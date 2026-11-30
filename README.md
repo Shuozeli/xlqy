@@ -8,7 +8,7 @@ It includes an authoritative Rust game server, a Bevy/WASM graphical client (pla
 
 > **Play it:** [play.koevol.com](https://play.koevol.com) in the browser, or the desktop app from [xlqy.koevol.com](https://xlqy.koevol.com)
 
-> **The story:** [I rewrote a 22-year-old Borland C++ MMO in Rust and WebAssembly for the browser](docs/blog/README.md)
+> **The story:** [I rewrote a 22-year-old Borland C++ MMO in Rust and WebAssembly for the browser](docs/blog/README.md) · [中文版](docs/blog/README.zh-CN.md)
 
 ## Architecture Documentation
 

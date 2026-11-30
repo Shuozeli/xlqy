@@ -2,6 +2,8 @@
 
 *Disclaimer: this article's ideas and structure are our own; AI only rephrased them.*
 
+[中文版](README.zh-CN.md)
+
 I finally rebuilt a Borland C++ game using Claude Code.
 
 ## The original game
