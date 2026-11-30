@@ -1,0 +1,66 @@
+{
+  "id": "往日重现",
+  "name": "往日重现",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【比翼双飞】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "孙冰雪"
+      ],
+      "task_text": "到天台山的毒蜂和疯羊那帮冰雪和天乐找到去仙境所需要的疾风符和五雷护身符各6个",
+      "description": "冰雪的婚事遭到家人反对，无奈只能选择与心爱的人一起逃走，帮助这对有情人，有情人终成眷属。",
+      "required_items": [
+        {
+          "item_name": "二生石",
+          "count": 1
+        },
+        {
+          "item_name": "疾风符",
+          "count": 6
+        },
+        {
+          "item_name": "五雷护身符",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "孙冰雪"
+      ],
+      "task_text": "到天台山的毒蜂和疯羊那帮冰雪和天乐找到去仙境所需要的疾风符和五雷护身符各6个",
+      "description": "冰雪的婚事遭到家人反对，无奈只能选择与心爱的人一起逃走，帮助这对有情人，有情人终成眷属。",
+      "required_items": [
+        {
+          "item_name": "二生石",
+          "count": 1
+        },
+        {
+          "item_name": "疾风符",
+          "count": 6
+        },
+        {
+          "item_name": "五雷护身符",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

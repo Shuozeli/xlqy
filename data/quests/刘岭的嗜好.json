@@ -1,0 +1,126 @@
+{
+  "id": "刘岭的嗜好",
+  "name": "刘岭的嗜好",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【智者侠义】",
+  "category": "旅行任务",
+  "chapter": "【惜缘篇】",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鸥冶子",
+        "贺道长"
+      ],
+      "task_text": "帮贺道长取回炼金蟾珠所需的炼阳鼎和炼制配方。",
+      "description": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器已经炼制的配方.",
+      "required_items": [
+        {
+          "item_name": "炼阳鼎",
+          "count": 1
+        },
+        {
+          "item_name": "火结晶",
+          "count": 10
+        },
+        {
+          "item_name": "千年玄玉",
+          "count": 10
+        },
+        {
+          "item_name": "紫龙晶",
+          "count": 5
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "炼阳鼎",
+          "count": 1
+        },
+        {
+          "npc_name": "火结晶",
+          "count": 10
+        },
+        {
+          "npc_name": "千年玄玉",
+          "count": 10
+        },
+        {
+          "npc_name": "紫龙晶",
+          "count": 5
+        }
+      ],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "鸥冶子",
+        "贺道长"
+      ],
+      "task_text": "帮贺道长取回炼金蟾珠所需的炼阳鼎和炼制配方。",
+      "description": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器已经炼制的配方.",
+      "required_items": [
+        {
+          "item_name": "炼阳鼎",
+          "count": 1
+        },
+        {
+          "item_name": "火结晶",
+          "count": 10
+        },
+        {
+          "item_name": "千年玄玉",
+          "count": 10
+        },
+        {
+          "item_name": "紫龙晶",
+          "count": 5
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "炼阳鼎",
+          "count": 1
+        },
+        {
+          "npc_name": "火结晶",
+          "count": 10
+        },
+        {
+          "npc_name": "千年玄玉",
+          "count": 10
+        },
+        {
+          "npc_name": "紫龙晶",
+          "count": 5
+        }
+      ],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

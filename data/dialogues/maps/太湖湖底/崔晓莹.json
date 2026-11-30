@@ -1,0 +1,150 @@
+{
+  "npc_name": "崔晓莹",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "崔晓莹",
+      "text": "我终于自由了!多谢大侠!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "崔晓莹",
+      "text": "呜呜呜,谁能救我出去?",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($英雄救美 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "崔晓莹",
+      "text": "大侠救命啊,求大侠救我出去!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "姑娘为何在这里?发生了什么事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "崔晓莹",
+      "text": "我本是杭州城崔员外的独女,成婚那天被一只鳄鱼精抓到了这.鳄鱼精把我锁在这里已有多日,要逼我嫁给它.求大侠杀了它拿到钥匙,救救我吧?",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [
+        {
+          "text": "竟有这种事?我这就去杀了可恶的妖怪!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这个,我手无缚鸡之力,恐怕帮不了你.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "崔晓莹",
+      "text": "多谢大侠,请务必找来鳄嘴钥救我,多加小心!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"英雄救美\")",
+          "SetTaskVar($英雄救美,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "崔晓莹",
+      "text": "呜呜呜,我还是咬舌自尽吧!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($英雄救美 == 1)",
+          "GetItem(\"鳄嘴钥\",1,$ezy)",
+          "If($ezy << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "崔晓莹",
+      "text": "请大侠多加小心!务必找来鳄嘴钥!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "崔晓莹",
+      "text": "谢谢大侠相救,小女子这就回去.这枚戒指送给大侠,以报大侠救命之恩.",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\崔晓莹的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($英雄救美 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "崔晓莹",
+      "text": "我终于自由了!多谢大侠!",
+      "img": "\\Head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

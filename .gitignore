@@ -1,0 +1,40 @@
+# Rust and generated web builds
+target/
+# Static login catalogue assets (server --export-catalogue, build step)
+/assets/catalogue/
+dist/
+# The distribution workspace and its schema are source, not build output.
+!/dist/
+!/schema/dist/
+
+# JavaScript dependencies and test output
+node_modules/
+client/test/artifacts/
+client/test/*.png
+client/test/package-lock.json
+client/*.png
+test-results/
+playwright-report/
+
+# Local runtime state and credentials
+.runtime/
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+*.sqlite-shm
+*.sqlite-wal
+dev-cert*.pem
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+
+# Local experiment and E2E outputs (several GB)
+/.artifacts/

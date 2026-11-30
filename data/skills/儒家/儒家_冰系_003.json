@@ -1,0 +1,405 @@
+{
+  "id": "儒家/冰系/003",
+  "name": "冰河寒冬",
+  "description": "自身范围释放冰环",
+  "profession": "儒家",
+  "school": "冰系",
+  "func": "6",
+  "func_name": "LOWER",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 17,
+  "move_type": "OWNER_REGION_EIGHT_DIRECTION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 9,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 8,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 5,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 45,
+        "duration": 2,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 2
+      }
+    },
+    {
+      "req_level": 16,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 12,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 45,
+        "duration": 3,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 3
+      }
+    },
+    {
+      "req_level": 24,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 20,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 45,
+        "duration": 4,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 4
+      }
+    },
+    {
+      "req_level": 32,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 28,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 45,
+        "duration": 5,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 5
+      }
+    },
+    {
+      "req_level": 40,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 36,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 45,
+        "duration": 6,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 6
+      }
+    },
+    {
+      "req_level": 48,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 44,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 40,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 56,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 52,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 35,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 60,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 72,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 68,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 25,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 76,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 20,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\冰系\\冰河寒冬.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\儒家\\冰系\\冰河寒冬.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\冰系\\冰河寒冬.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\冰系\\冰河寒冬.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/冰河寒冬.Img",
+          "sha256": "4b3d6a8f5b2d8b976169aec0e98e6a087f32a51787feb5e8ad1b1e5ad6b9ae51"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\冰系\\冰河寒冬.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/冰系/冰河寒冬.Img",
+          "sha256": "e3b37bf00299ffc1aea05995a19b7a1730cc7afab3a301f70637d4e7add09c49"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\冰系\\冰河寒冬.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/冰系/冰河寒冬.wav",
+          "sha256": "2843e69eb64a0be1b067e8f9b35b55d36447809f5cacff499783ca599c63a08d"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/003.txt",
+  "_source_sha256": "8cea8781e9ed7d918e488829ea66f39725733f05715cddc29d4c24c7aba98335"
+}

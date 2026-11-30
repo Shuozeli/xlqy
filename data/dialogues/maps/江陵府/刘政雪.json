@@ -1,0 +1,171 @@
+{
+  "npc_name": "刘政雪",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "刘政雪",
+      "text": "多谢大侠帮我报了杀父之仇!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 58)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "刘政雪",
+      "text": "我父亲被一群怪物害死了，我好想为他报仇啊.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($猎人之子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "刘政雪",
+      "text": "过路的爷爷奶奶叔叔阿姨大哥大姐们，谁能帮我报我的杀父之仇，我就告诉他一个藏宝的秘密!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "藏宝?小兄弟，告诉我这个秘密好不好?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "刘政雪",
+      "text": "你必须帮我给我父亲报仇我才告诉你这个秘密.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [
+        {
+          "text": "好吧，我可以帮你报仇.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "帮你报仇好像很难，还是算了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "刘政雪",
+      "text": "我父亲是江陵府很有名的猎人，可半个月前去巫山打猎的时候误入巫山秘道，遇到了一群手拿石锤的象魔，惨死在那些象魔之手。你要愿意帮我报仇的话，就帮我去杀15个石锤象魔吧.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"猎人之子\")",
+          "RunTask(\"\\Task\\江陵府\\猎人之子.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "ResetKillNum($石锤象魔)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "刘政雪",
+      "text": "一看你就是个想骗我藏宝信息的家伙!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($猎人之子 == 1)",
+          "If($石锤象魔 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "刘政雪",
+      "text": "你找到那些石锤象魔了吗?",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "刘政雪",
+      "text": "你帮我报了父仇，那我就把这张藏宝图送给你吧。你拿着这张象魔的藏宝图去找江陵府的摸金校尉路路通，他会告诉你宝藏的地点的.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "好，藏宝图我收下了，有时间的时候我会去寻找这些宝藏的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\猎人之子.txt\")",
+          "Return",
+          "EndIf",
+          "If($猎人之子 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "刘政雪",
+      "text": "去找路路通帮忙破解宝图之谜吧!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If($象魔的宝藏 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "刘政雪",
+      "text": "多谢大侠帮我报了杀父之仇!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

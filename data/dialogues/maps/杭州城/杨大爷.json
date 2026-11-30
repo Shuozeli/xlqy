@@ -1,0 +1,317 @@
+{
+  "npc_name": "杨大爷",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杨大妈",
+      "text": "老头子，眼看结婚60年了，要怎么庆祝一下呢？",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "杨大爷",
+      "text": "你昏头啦，还庆祝什么啊，都这么大年纪了。（风风雨雨一直有老伴陪伴，太不容易，一定得庆祝一下的）",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "杨大妈",
+      "text": "你你你~~~~~~",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "杨大爷",
+      "text": "好啦，回家给我做碗面!我饿了!",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "杨大妈",
+      "text": "就知道吃!",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "GetPartner($情侣)",
+          "GetTeamPartner($队友情侣)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "杨大妈",
+      "text": "怎么就你一个人呀，你的情侣呢？",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "杨大妈",
+      "text": "老头子，眼看结婚60年了，要怎么庆祝一下呢？",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "杨大爷",
+      "text": "你昏头啦，还庆祝什么啊，都这么大年纪了。（风风雨雨一直有老伴陪伴，太不容易，一定得庆祝一下的）",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "杨大妈",
+      "text": "老头子，眼看结婚60年了，要怎么庆祝一下呢？",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "杨大爷",
+      "text": "你昏头啦，还庆祝什么啊，都这么大年纪了。（风风雨雨一直有老伴陪伴，太不容易，一定得庆祝一下的）",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($感受平淡 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "杨大妈",
+      "text": "老头子，眼看结婚60年了，要怎么庆祝一下呢？",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "杨大爷",
+      "text": "你昏头啦，还庆祝什么啊，都这么大年纪了。（风风雨雨一直有老伴陪伴，太不容易，一定得庆祝一下的）",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "杨大妈",
+      "text": "跟你过了一辈子了，就没听你说过一句漂亮话（习惯老头子做事，说话都踏踏实实的，叫人安心。）怎么，看我老了，就要怠慢啦",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "杨大妈",
+      "text": "这么多年算是白跟你过了，唔~~~唔",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "大爷大妈，你们在干嘛呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "杨大爷",
+      "text": "没事，和老婆子逗嘴玩呢。过会就好了",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "杨大爷",
+      "text": "（悄悄的说），人老了就是这样，你们可愿意帮老头我做点事？其实我爱我家老婆子的，这么多年家境一直不好，老婆子无怨无悔一直陪我走到现在，眼看我们结婚就60年了，我确实想带给老婆子一点惊喜。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "你有什么需要我们帮忙的，您直说就行了",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "杨大爷",
+      "text": "那真是太好了，我和我老伴也不想太铺张，我已经想好了，现在我们已经不能象当年那样骑马驰骋了，想做套大马车，带着老太婆出去转转，走走我们曾经的路。马车我都已经做好了，<color=255,128,0>就差一匹拉车的良驹</color>。我也去过很多驿站、马厩场，包括在马贩那都跑过，没找到中意的马。那你们就帮我找一匹好马来吧。有三种上好的马，一名步景、二叫飞香最后一种做玉逍遥。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [
+        {
+          "text": "我们帮你找找看吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我们还有事先离开了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "你就放心吧，我们这就帮你去找，尽快满足你们出行的愿望满足你们的心愿。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "杨大爷",
+      "text": "那就拜托你们了~!如果没有头绪可以找<color=255,128,0>马贩</color>打听打听!",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "不客气。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\感受平淡奖励.txt\")",
+          "AddTaskLog(\"感受平淡\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "杨大爷",
+      "text": "夕阳无限好，只是近黄昏!",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($感受平淡 == 1)",
+          "GetItem(\"步景\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "杨大爷",
+      "text": "怎么样有消息吗？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "杨大爷",
+      "text": "终于找到了步景，老伴快来看看啊，看看这个马，再看看我做的车，我们可以好好的庆祝我们结婚六十年了。谢谢你陪我走了这么久!",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "杨大妈",
+      "text": "呜呜～！死老头子，一大把年纪了还来赚人家的眼泪!死老头子，呜呜",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\感受平淡奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($感受平淡 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "杨大爷",
+      "text": "年轻人，你们帮了我们大忙了，我和老婆子真是无限感激呀~也希望你们二位珍惜以后在一起的日子。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "主角",
+      "text": "我们会的，谢谢你老人家!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\感受平淡奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "杨大爷",
+      "text": "人生一世能在一起不容易，应当好好珍惜啊。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

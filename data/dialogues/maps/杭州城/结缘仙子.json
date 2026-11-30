@@ -1,0 +1,122 @@
+{
+  "npc_name": "结缘仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Intro_0",
+      "speaker": "结缘仙子",
+      "text": "结情侣，需要完成一个前提条件和三个必要条件，当你和你的同伴准备好后，可随时来找我。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [
+        {
+          "text": "一个前提条件是什么？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "三个必要条件是什么？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "知道了，谢谢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_4",
+      "speaker": "结缘仙子",
+      "text": "前提条件：欲结情侣的双方，<color=255,128,0>好友好感</color>不得为0。<BR>好友好感是通过玩家在组队过程中积累获得的，每<color=255,128,0>10</color>分钟可增加双方好友好感<color=255,128,0>1</color>。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call Intro",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Intro_9",
+      "speaker": "结缘仙子",
+      "text": "结情侣，需要完成的三个必要条件：",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_10",
+      "speaker": "结缘仙子",
+      "text": "一、每个人收集11朵<color=255,128,0>并蒂莲</color>。<BR>千百年来，<color=255,128,0>并蒂莲</color>带着美丽的爱情传说，成为人们心中多情纯洁、幸福美满的象征。因此，收集<color=255,128,0>并蒂莲</color>是结情侣必不可少的一个环节。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_11",
+      "speaker": "结缘仙子",
+      "text": "在杭州城周围，随处可见美丽的<color=255,128,0>并蒂莲</color>。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_12",
+      "speaker": "结缘仙子",
+      "text": "二、每个人都要通过<color=255,128,0>镜花缘</color>系统获得自己前世所属花神或花神使者。<BR>当玩家达到10级的时候，可以找<color=255,128,0>百花仙子</color>取得自己的称号。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_13",
+      "speaker": "结缘仙子",
+      "text": "三、每个人都要找<color=255,128,0>王大仙</color>求得一支<color=255,128,0>灵签</color>。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call Intro",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "IntroJHY_0",
+      "speaker": "结缘仙子",
+      "text": "相传世间的每个女子都曾经是仙界的一位花神，而每个男子都是一位守护花神的使者，花神与护花使者相依相恋，快乐无边。经过轮回转世，你还想知道自己曾经是仙界的哪位花神吗？你是不是希望知道自己曾经是哪位护花使者呢？",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "IntroJHY_1",
+      "speaker": "结缘仙子",
+      "text": "百花仙子会告诉你一切！当你等级达到10级时，就可以去找她了。在获得称号的同时，她也会赠与你极为丰厚的奖励。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "IntroJHY_2",
+      "speaker": "结缘仙子",
+      "text": "还有更重要的一点，花名匹配的情侣，只要在一起，便会得到我们的祝福。",
+      "img": "\\head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Intro",
+    "IntroJHY"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,1184 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "script.messages",
+ "date": "2026-11-19T20:36:01Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 2978,
+  "distinct_sources": 2978,
+  "translated_sources": 2978,
+  "catalog_entries": 2978,
+  "skipped_local": 0,
+  "skipped_model": 0,
+  "failed": 0,
+  "qa_warnings": 96,
+  "reviewed": 451,
+  "review_changes": 77,
+  "review_flags": 41,
+  "main_story_reviewed": 65,
+  "proxy_calls": 136,
+  "proxy_call_seconds": 924,
+  "wall_seconds": 337
+ },
+ "failed": [],
+ "skipped": [],
+ "qa_warnings": [
+  {
+   "source": "你还没有组队哦！！",
+   "target": "You are not in a party yet!",
+   "warning": "glossary term not used: Form Party"
+  },
+  {
+   "source": "此任务已重置，请找萧木重新接此篇任务！",
+   "target": "This quest has been reset. Please find Xiao Mu to accept this chapter's quest again!",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "您的组队人数不够。",
+   "target": "Your party does not have enough members.",
+   "warning": "glossary term not used: Form Party"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得50万经验，队友每人获得10万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 500,000 EXP! Each party member gains 100,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得60万经验，队友每人获得12万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 600,000 EXP! Each party member gains 120,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得80万经验，队友每人获得16万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 800,000 EXP! Each party member gains 160,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得100万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,000,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得120万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,200,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得140万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,400,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得50万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 500,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得60万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 600,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得80万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 800,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得100万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,000,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得120万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,200,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败65级黄金BOSS，获得140万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 65 Gold BOSS and gaining 1,400,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得70万经验，队友每人获得10万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 700,000 EXP! Each party member gains 100,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得80万经验，队友每人获得12万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 800,000 EXP! Each party member gains 120,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得100万经验，队友每人获得16万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,000,000 EXP! Each party member gains 160,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得120万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,200,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得140万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,400,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得160万经验，队友每人获得20万经验",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,600,000 EXP! Each party member gains 200,000 EXP.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得70万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 700,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得80万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 800,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得100万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,000,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得120万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,200,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得140万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,400,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』打败80级黄金BOSS，获得160万经验,1000元神",
+   "target": "Congratulations to %s for defeating the Lv. 80 Gold BOSS and gaining 1,600,000 EXP and 1,000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "火融兽出现在太湖[40,205]附近！",
+   "target": "A Fire Fusion Beast has appeared near Taihu [40,205]!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "附近没有可疑的盗贼。",
+   "target": "There are no Suspect Thieves nearby.",
+   "warning": "glossary term not used: Suspect Thief"
+  },
+  {
+   "source": "现在玩家可以使用霸王帖进入比武场地，活动开始后，将不能进入",
+   "target": "Players can now use an Overlord Notice to enter the martial grounds. Once the event begins, entry will no longer be allowed.",
+   "warning": "glossary term not used: Martial Arena"
+  },
+  {
+   "source": "您身边没有NPC火鸡",
+   "target": "There is no NPC Turkey near you.",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "您的物品栏内没有七宝神仙图",
+   "target": "You do not have a Seven Treasure Immortal Painting in your inventory.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "您的物品栏内的七宝神仙图不足10张",
+   "target": "You have fewer than 10 Seven Treasure Immortal Paintings in your inventory.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "您物品栏内的七宝神仙图不足100张",
+   "target": "You have fewer than 100 Seven Treasure Immortal Paintings in your inventory.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "您物品栏内的七宝神仙图不足50张",
+   "target": "You have fewer than 50 Seven Treasure Immortal Paintings in your inventory.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "您的物品栏内没有侠客令或者侠客令已过期",
+   "target": "You do not have a Hero Token in your inventory, or your Hero Token has expired.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "还有土匪",
+   "target": "Bandits still remain.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "天目山『184，87』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tianmu Mountain (184, 87), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "天目山『17，18』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tianmu Mountain (17, 18), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "天目山『75，112』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tianmu Mountain (75, 112), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "武夷山『20，222』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Wuyi Mountain (20, 222), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "武夷山『75，36』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Wuyi Mountain (75, 36), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "武夷山『99，253』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Wuyi Mountain (99, 253), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "太湖『40，69』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tai Lake (40, 69), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "太湖『80，7』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tai Lake (80, 7), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "太湖『115，272』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊",
+   "target": "A large number of Nether Realm Ghosts have appeared near Tai Lake (115, 272), come wipe them out!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "『%s』提交赃物。贪官楮太守及其替身现已逃到天目山『168，223』附近！",
+   "target": "%s has turned in Stolen Goods. Corrupt official Chu Taishou and his decoys have fled near Tianmu Mountain (168, 223)!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "请两人组队来",
+   "target": "Please come in a party of two.",
+   "warning": "glossary term not used: Form Party"
+  },
+  {
+   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "target": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
+   "warning": "glossary term not used: Lovers"
+  },
+  {
+   "source": "『%s』对他的情侣说“这一生我只牵你的手，因为今生有你早已足够”",
+   "target": "%s says to their lover, \"In this life I will only hold your hand, because having you in this life is already more than enough!\"",
+   "warning": "glossary term not used: Lovers"
+  },
+  {
+   "source": "『%s』祝亲友们好事连连、好梦圆圆!",
+   "target": "%s wishes friends and family one good thing after another and sweet dreams come true!",
+   "warning": "glossary term not used: Yuanyuan"
+  },
+  {
+   "source": "恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)",
+   "target": "Congratulations to %s for smashing the Golden Egg and winning the New Year Grand Prize!! (1 Level 90 Divine Gear Equipment!)",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "恭喜『%s』砸开金蛋，获得元旦大礼！(强化宝石20个，强化灵符4个)",
+   "target": "Congratulations to %s for smashing the Golden Egg and winning the New Year Grand Prize! (20 Enhance Gems, 4 Enhance Spirit Talismans)",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得100万经验！",
+   "target": "%s smashed the Golden Egg and got 1,000,000 EXP!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得100000元神！",
+   "target": "%s smashed the Golden Egg and got 100000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得100000金钱！",
+   "target": "%s smashed the Golden Egg and got 100000 Money!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得强化宝石！",
+   "target": "%s smashed the Golden Egg and got an Enhance Gem!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得强化灵符！",
+   "target": "%s smashed the Golden Egg and got an Enhance Spirit Talisman!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得循环任务符纸！",
+   "target": "%s smashed the Golden Egg and got a Repeatable Talisman!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得五行驯化符！",
+   "target": "%s smashed the Golden Egg and got a 5E Taming Charm!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得宠物经验丹！",
+   "target": "%s smashed the Golden Egg and got a Pet EXP Pill!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得3点声望！",
+   "target": "%s smashed the Golden Egg and got 3 Reputation!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得七宝神仙图！",
+   "target": "%s smashed the Golden Egg and got a Seven Treasure Immortal Painting!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得七星符！",
+   "target": "%s smashed the Golden Egg and got a Seven Star Talisman!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得试炼诀！",
+   "target": "%s smashed the Golden Egg and got a Trial Manual!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋,获得30文采",
+   "target": "%s smashed the Golden Egg and got 30 Literary Talent.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得金宝箱钥匙！",
+   "target": "%s smashed the Golden Egg and got a Gold Chest Key!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得木宝箱钥匙！",
+   "target": "%s smashed the Golden Egg and got a Wood Chest Key!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得水宝箱钥匙！",
+   "target": "%s smashed the Golden Egg and got a Water Chest Key!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得火宝箱钥匙！",
+   "target": "%s smashed the Golden Egg and got a Fire Chest Key!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得土宝箱钥匙！",
+   "target": "%s smashed the Golden Egg and got an Earth Chest Key!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍攻击奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Attack reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍防御奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Defense reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍伤害奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Damage reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍生命奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double HP reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍经验奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double EXP reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍元神奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Primal Spirit reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时挂机经验奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Auto Battle EXP reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时挂机元神奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Auto Battle Primal Spirit reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍好感奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Affection reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍宠物经验奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Pet EXP reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得一小时双倍生活经验奖励。",
+   "target": "%s smashed the Golden Egg and got a 1-hour Double Life EXP reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得土地神符！",
+   "target": "%s smashed the Golden Egg and got an Earth God Talisman!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得20000经验！",
+   "target": "%s smashed the Golden Egg and got 20000 EXP!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "『%s』砸开金蛋，获得1000元神！",
+   "target": "%s smashed the Golden Egg and got 1000 Primal Spirit!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "您身上的金钱不足100仙币",
+   "target": "You do not have 100 Immortal Coins.",
+   "warning": "glossary term not used: Money"
+  },
+  {
+   "source": "你已经结婚了,不能再发放红包！",
+   "target": "You are already married and cannot send out red envelopes again!",
+   "warning": "glossary term not used: Marriage"
+  },
+  {
+   "source": "你还没有结婚",
+   "target": "You are not married yet.",
+   "warning": "glossary term not used: Marriage"
+  },
+  {
+   "source": "离婚需要11碗忘情水",
+   "target": "Divorce requires 11 bowls of Forgetting Water.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "你已经结婚了",
+   "target": "You are already married.",
+   "warning": "glossary term not used: Marriage"
+  },
+  {
+   "source": "离婚需要11颗绝情丹",
+   "target": "Divorce requires 11 Sever Love Pills.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "倭寇头子丰臣野望带领援兵出现在杭州城东门附近！",
+   "target": "Wokou leader Toyotomi Yabou, leading reinforcements, has appeared near the East Gate of Hangzhou City!",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "今天的『怪物攻城』活动还有1分钟就开始啦！",
+   "target": "Today's \"Monster Siege\" event will begin in 1 minute!",
+   "warning": "glossary term not used: P. ATK"
+  },
+  {
+   "source": "『怪物攻城』活动开始！",
+   "target": "The \"Monster Siege\" event has begun!",
+   "warning": "glossary term not used: P. ATK"
+  },
+  {
+   "source": "今天的『怪物攻城』活动还有1分钟就结束啦！",
+   "target": "Today's \"Monster Siege\" event will end in 1 minute!",
+   "warning": "glossary term not used: P. ATK"
+  },
+  {
+   "source": "今天的『怪物攻城』活动结束！",
+   "target": "Today's \"Monster Siege\" event has ended!",
+   "warning": "glossary term not used: P. ATK"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "你的队友已经完成过此任务!",
+   "before": "Your party member has already completed this Quest!",
+   "after": "Your party member has already completed this quest!",
+   "reason": "Keep 'quest' lowercase consistent with id 572"
+  },
+  {
+   "source": "你的等级不够！",
+   "before": "Your Level is not high enough!",
+   "after": "Your level is not high enough!",
+   "reason": "Keep 'level' lowercase consistent with glossary/ordinary usage"
+  },
+  {
+   "source": "你还没有组队哦！！",
+   "before": "You have not used Form Party yet!",
+   "after": "You are not in a party yet!",
+   "reason": "Unidiomatic 'used Form Party'; '组队' means being in a party here"
+  },
+  {
+   "source": "你朋友还没有完成上面的任务！",
+   "before": "Your friend has not completed the Quest above yet!",
+   "after": "Your friend has not completed the quest above yet!",
+   "reason": "Keep 'quest' lowercase consistent with other quest messages"
+  },
+  {
+   "source": "你红蚂蚁粉还没有完成！",
+   "before": "You have not completed Red Ant Powder yet!",
+   "after": "You have not completed the Red Ant Powder quest yet!",
+   "reason": "Source is a quest step/name ('红蚂蚁粉'), not completing an item"
+  },
+  {
+   "source": "你送桂花糕还没有完成！",
+   "before": "You have not completed Delivering Osmanthus Cake yet!",
+   "after": "You have not completed the Delivering Osmanthus Cake quest yet!",
+   "reason": "Source is a quest name ('送桂花糕') containing glossary item '桂花糕'"
+  },
+  {
+   "source": "造谣公告不足",
+   "before": "Not enough Slander Notice",
+   "after": "Not enough Slander Notices",
+   "reason": "Pluralize countable noun phrase"
+  },
+  {
+   "source": "没有魔云上师",
+   "before": "Master Moyun is not here.",
+   "after": "No Master Moyun",
+   "reason": "Matches source and parallel \"No <Name>\" notices"
+  },
+  {
+   "source": "没有原界之门",
+   "before": "Origin Gate is not here.",
+   "after": "No Origin Gate",
+   "reason": "Matches source and parallel \"No <Name>\" notices"
+  },
+  {
+   "source": "缺少大包药材",
+   "before": "Missing Large Medicinal Pack.",
+   "after": "Missing Large Medicinal Pack",
+   "reason": "Fragment should not have a final period"
+  },
+  {
+   "source": "此任务已经完成",
+   "before": "This quest is already completed.",
+   "after": "This quest is already completed",
+   "reason": "Fragment should not have a final period"
+  },
+  {
+   "source": "【启缘篇】毛衣传情已删除",
+   "before": "[Bond Begins] Sweater of Affection deleted.",
+   "after": "[Bond Begins] Sweater of Affection has been deleted",
+   "reason": "Preserve \"has been deleted\" and remove period on fragment"
+  },
+  {
+   "source": "任务【飞飞仙女－仙】已完成",
+   "before": "Quest Fairy Feifei - Immortal has been completed.",
+   "after": "Quest \"Fairy Feifei - Immortal\" has been completed",
+   "reason": "Quote quest title and remove period on fragment"
+  },
+  {
+   "source": "夺取火狼髓已经完成",
+   "before": "Claim Fire Wolf Marrow has been completed.",
+   "after": "\"Claim Fire Wolf Marrow\" has been completed",
+   "reason": "Quote quest title and remove period on fragment"
+  },
+  {
+   "source": "往生之镜已删除",
+   "before": "Mirror of Rebirth has been deleted.",
+   "after": "\"Mirror of Rebirth\" has been deleted",
+   "reason": "Quote quest title and remove period on fragment"
+  },
+  {
+   "source": "止咳药已删除",
+   "before": "Cough Medicine has been deleted.",
+   "after": "\"Cough Medicine\" has been deleted",
+   "reason": "Quote quest title and remove period on fragment"
+  },
+  {
+   "source": "红叶剑客已删除，请找释武尊重新接此（此篇）任务！",
+   "before": "Red Leaf Swordsman has been deleted. Please find Shi Wuzun to accept this quest again!",
+   "after": "Red Leaf Swordsman has been deleted. Please find Shi Wuzun to accept this quest (chapter) again!",
+   "reason": "Missed parenthetical '（此篇）' in source."
+  },
+  {
+   "source": "恭喜『%s』用16个70级神器碎片合成了1个70级神器头盔。",
+   "before": "Congratulations to %s for Crafting 1 Lv.70 Divine Helm using 16 Lv.70 Divine Shards.",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Divine Gear Helm using 16 Lv.70 Divine Shards.",
+   "reason": "Use glossary term 'Divine Gear' and lowercase 'crafting'."
+  },
+  {
+   "source": "恭喜『%s』用12个70级神器碎片合成了1个神器鞋子。",
+   "before": "Congratulations to %s for crafting 1 Divine Gear Shoes with 12 Divine Gear Shards!",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Divine Gear Shoes using 12 Lv.70 Divine Shards!",
+   "reason": "Source has '70级神器碎片' (Lv.70 Divine Shards) and '神器鞋子' (Divine Gear Shoes)."
+  },
+  {
+   "source": "恭喜『%s』用14个70级神器碎片合成了1个神器饰品。",
+   "before": "Congratulations to %s for crafting 1 Divine Gear Accessory with 14 Divine Gear Shards!",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Divine Gear Accessory using 14 Lv.70 Divine Shards!",
+   "reason": "Source has '70级神器碎片' (Lv.70 Divine Shards) and '神器饰品' (Divine Gear Accessory)."
+  },
+  {
+   "source": "恭喜『%s』用8个70级仙器碎片合成了1个70级仙器头盔。",
+   "before": "Congratulations to %s for Crafting 1 Lv.70 Immortal Shard helmet using 8 Lv.70 Immortal Shards.",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Immortal Gear Helm using 8 Lv.70 Immortal Shards.",
+   "reason": "Mistranslated '70级仙器头盔' as 'Lv.70 Immortal Shard helmet' instead of 'Lv.70 Immortal Gear Helm'."
+  },
+  {
+   "source": "恭喜『%s』用10个70级仙器碎片合成了1个70级仙器武器。",
+   "before": "Congratulations to %s for Crafting 1 Lv.70 Immortal Shard Weapon using 10 Lv.70 Immortal Shards.",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Immortal Gear Weapon using 10 Lv.70 Immortal Shards.",
+   "reason": "Mistranslated '70级仙器武器' as 'Lv.70 Immortal Shard Weapon' instead of 'Lv.70 Immortal Gear Weapon'."
+  },
+  {
+   "source": "恭喜『%s』用9个70级仙器碎片合成了1个70级仙器衣服。",
+   "before": "Congratulations to %s for Crafting 1 Lv.70 Immortal Shard Armor using 9 Lv.70 Immortal Shards.",
+   "after": "Congratulations to %s for crafting 1 Lv.70 Immortal Gear Armor using 9 Lv.70 Immortal Shards.",
+   "reason": "Mistranslated '70级仙器衣服' as 'Lv.70 Immortal Shard Armor' instead of 'Lv.70 Immortal Gear Armor'."
+  },
+  {
+   "source": "恭喜『%s』用6个70级仙器碎片合成了1个仙器鞋子。",
+   "before": "Congratulations to %s for Crafting 1 Immortal Gear Shoes using 6 Immortal Shards.",
+   "after": "Congratulations to %s for crafting 1 Immortal Gear Shoes using 6 Lv.70 Immortal Shards.",
+   "reason": "Source has '70级仙器碎片' (Lv.70 Immortal Shards)."
+  },
+  {
+   "source": "恭喜『%s』用7个70级仙器碎片合成了1个仙器饰品。",
+   "before": "Congratulations to %s for Crafting 1 Immortal Gear accessory using 7 Immortal Shards.",
+   "after": "Congratulations to %s for crafting 1 Immortal Gear Accessory using 7 Lv.70 Immortal Shards.",
+   "reason": "Source has '70级仙器碎片' (Lv.70 Immortal Shards)."
+  },
+  {
+   "source": "恭喜『%s』用1000声望，100万金钱换取一件80级神器护手！",
+   "before": "Congratulations to %s for exchanging 1000 Reputation and 1,000,000 Money for a Lv. 80 Divine Gear Bracers!",
+   "after": "Congratulations to %s for exchanging 1000 Reputation and 1,000,000 Money for a Lv.80 Divine Gear Bracers!",
+   "reason": "Fix spacing in 'Lv.80' and plural noun agreement ('Bracers' with 'a')."
+  },
+  {
+   "source": "恭喜『%s』上缴赃物受到官府奖励获得1个七星符",
+   "before": "Congratulations to %s for receiving an official reward of 1 Seven Star Talisman for turning in stolen goods!",
+   "after": "Congratulations to %s for receiving an official reward of 1x Seven Star Talisman for turning in stolen goods!",
+   "reason": "Add counter unit for item count"
+  },
+  {
+   "source": "恭喜『%s』上缴赃物受到官府奖励获得1个火宝箱钥匙",
+   "before": "Congratulations to %s for receiving an official reward of 1 Fire Chest Key for turning in stolen goods!",
+   "after": "Congratulations to %s for receiving an official reward of 1x Fire Chest Key for turning in stolen goods!",
+   "reason": "Add counter unit for item count"
+  },
+  {
+   "source": "恭喜『%s』上缴赃物受到官府奖励获得1个奇门遁甲符",
+   "before": "Congratulations to %s for receiving an official reward of 1 Qimen Talisman for turning in stolen goods!",
+   "after": "Congratulations to %s for receiving an official reward of 1x Qimen Talisman for turning in stolen goods!",
+   "reason": "Add counter unit for item count"
+  },
+  {
+   "source": "您的等级无法获得奖励",
+   "before": "Your Level cannot receive rewards.",
+   "after": "Your Level is not eligible to receive rewards.",
+   "reason": "Fix awkward phrasing 'Level cannot receive rewards'"
+  },
+  {
+   "source": "恭喜『%s』打败五行妖王，获得100万经验奖励。他的队友获得20万经验。",
+   "before": "Congratulations to %s for defeating Five-Element Demon King and gaining a 1,000,000 EXP reward. Their teammates gain 200,000 EXP.",
+   "after": "Congratulations to %s for defeating Five-Element Demon King and gaining a 1,000,000 EXP reward! Their teammates gain 200,000 EXP.",
+   "reason": "Match exclamation style of boss defeat broadcasts"
+  },
+  {
+   "source": "恭喜『%s』打败五行妖王，获得50万经验奖励。",
+   "before": "Congratulations to %s for defeating Five-Element Demon King and gaining a 500,000 EXP reward.",
+   "after": "Congratulations to %s for defeating Five-Element Demon King and gaining a 500,000 EXP reward!",
+   "reason": "Match exclamation style of boss defeat broadcast"
+  },
+  {
+   "source": "火融兽出现在太湖[40,205]附近！",
+   "before": "Fire Fusion Beast has appeared near Taihu [40,205]!",
+   "after": "A Fire Fusion Beast has appeared near Taihu [40,205]!",
+   "reason": "Add missing article before singular countable monster name."
+  },
+  {
+   "source": "恭喜『%s』打败倭寇刀卫，获得20万经验,300元神",
+   "before": "Congratulations to %s for defeating Wokou Blade Guard and gaining 200,000 EXP and 300 Primal Spirit.",
+   "after": "Congratulations to %s for defeating a Wokou Blade Guard and gaining 200,000 EXP and 300 Primal Spirit.",
+   "reason": "Add article before singular enemy name."
+  },
+  {
+   "source": "恭喜『%s』打败倭寇头目，获得50万经验,500元神",
+   "before": "Congratulations to %s for defeating Wokou Chief and gaining 500,000 EXP and 500 Primal Spirit.",
+   "after": "Congratulations to %s for defeating a Wokou Chief and gaining 500,000 EXP and 500 Primal Spirit.",
+   "reason": "Add article before singular enemy name."
+  },
+  {
+   "source": "恭喜『%s』获得天斩龙剑。",
+   "before": "Congratulations to %s for obtaining Sky Dragon-Slaying Sword.",
+   "after": "Congratulations to %s for obtaining the Sky Dragon-Slaying Sword.",
+   "reason": "Add definite article before unique sword name."
+  },
+  {
+   "source": "恭喜『%s』获得天业火剑。",
+   "before": "Congratulations to %s for obtaining Sky Karma Sword.",
+   "after": "Congratulations to %s for obtaining the Sky Karma Sword.",
+   "reason": "Add definite article before unique sword name."
+  },
+  {
+   "source": "恭喜完成劳动节任务幸运的获得随机奖励",
+   "before": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward.",
+   "after": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward!",
+   "reason": "Source ends with implied exclamation; 'luckily' is slightly awkward, keep accurate and match punctuation."
+  },
+  {
+   "source": "恭喜『%s』与情侣获得情侣名人堂提名",
+   "before": "Congratulations to %s and their Lovers for earning a Lovers Hall of Fame nomination!",
+   "after": "Congratulations to %s and their lover for earning a Lovers Hall of Fame nomination!",
+   "reason": "In Chinese '与情侣' refers to the player's partner/lover ('their lover'), while 'Lovers Hall of Fame' uses the glossary name."
+  },
+  {
+   "source": "恭喜『%s』仙侣结抽奖获得强化宝石",
+   "before": "Congratulations to %s for winning Enhance Gem in the Immortal Bond Knot lucky draw!",
+   "after": "Congratulations to %s for winning an Enhance Gem in the Immortal Bond Knot lucky draw!",
+   "reason": "Add article before singular item name."
+  },
+  {
+   "source": "附近没有可疑的盗贼。",
+   "before": "There are no Suspect Thieves Nearby.",
+   "after": "There are no Suspect Thieves nearby.",
+   "reason": "Lowercase 'nearby' at end of sentence."
+  },
+  {
+   "source": "您身上没有随身玉佩!",
+   "before": "You do not have Personal Jade!",
+   "after": "You do not have a Personal Jade!",
+   "reason": "Missing article before singular item name"
+  },
+  {
+   "source": "今天的个人比武活动没有第9名！",
+   "before": "There is no 9th place in today's Solo Martial Arts Tournament event!",
+   "after": "There is no 9th place in today's Solo Martial event!",
+   "reason": "Invented 'Arts Tournament' not in source"
+  },
+  {
+   "source": "未飞升的30级玩家无法烹饪优质火鸡肉",
+   "before": "Unascended players of level 30 cannot cook Quality Turkey Meat.",
+   "after": "Level 30 players who have not completed Ascension cannot cook Quality Turkey Meat.",
+   "reason": "Missed 'Ascension' (飞升) and awkward phrasing"
+  },
+  {
+   "source": "您的物品栏内的七宝神仙图不足10张",
+   "before": "You have fewer than 10 Seven Treasure Immortal Painting in your inventory.",
+   "after": "You have fewer than 10 Seven Treasure Immortal Paintings in your inventory.",
+   "reason": "Pluralize item name for count of 10"
+  },
+  {
+   "source": "您物品栏内的七宝神仙图不足100张",
+   "before": "You have fewer than 100 Seven Treasure Immortal Painting in your inventory.",
+   "after": "You have fewer than 100 Seven Treasure Immortal Paintings in your inventory.",
+   "reason": "Pluralize item name for count of 100"
+  },
+  {
+   "source": "您物品栏内的七宝神仙图不足50张",
+   "before": "You have fewer than 50 Seven Treasure Immortal Painting in your inventory.",
+   "after": "You have fewer than 50 Seven Treasure Immortal Paintings in your inventory.",
+   "reason": "Pluralize item name for count of 50"
+  },
+  {
+   "source": "恭喜『%s』第三个完成团聚中秋活动，获得200万经验奖励2000元神3个强化宝石1张强化灵符1张强化幸运符",
+   "before": "Congratulations to %s for being the third to complete the Mid-Autumn Reunion event, earning 2,000,000 EXP, 2,000 Primal Spirit, 3 Enhance Gem, 1 Enhance Spirit Talisman, and 1 Enhance Luck Talisman!",
+   "after": "Congratulations to %s for being the third to complete the Mid-Autumn Reunion event, earning 2,000,000 EXP, 2,000 Primal Spirit, 3 Enhance Gems, 1 Enhance Spirit Talisman, and 1 Enhance Luck Talisman!",
+   "reason": "Pluralize 'Enhance Gems' for count of 3"
+  },
+  {
+   "source": "红宝石数量不够",
+   "before": "Not enough Rubies.",
+   "after": "Not enough Ruby.",
+   "reason": "Glossary term '红宝石' is 'Ruby' (uncountable/singular in item context)."
+  },
+  {
+   "source": "您的70级神器碎片不足7个",
+   "before": "You do not have enough Lv.70 Divine Shard (less than 7).",
+   "after": "You do not have enough Lv.70 Divine Shards (fewer than 7).",
+   "reason": "Natural pluralization for count of 7 shards and 'fewer' for countable items."
+  },
+  {
+   "source": "你身上的花粉不够10个！",
+   "before": "You do not have 10 Flower Pollen!",
+   "after": "You do not have enough Flower Pollen (fewer than 10)!",
+   "reason": "'不够10个' means fewer than 10, not an exact count of 10."
+  },
+  {
+   "source": "恭喜『%s』完成百草学堂活动获得20万经验奖励",
+   "before": "Congratulations to \"%s\" for completing the Hundred Herbs Academy event and earning 200,000 EXP!",
+   "after": "Congratulations to %s for completing the Hundred Herbs Academy event and earning 200,000 EXP!",
+   "reason": "Remove unnecessary quotation marks around token ⟦0⟧."
+  },
+  {
+   "source": "恭喜『%s』完成百草学堂活动获得36万经验奖励",
+   "before": "Congratulations to \"%s\" for completing the Hundred Herbs Academy event and earning 360,000 EXP!",
+   "after": "Congratulations to %s for completing the Hundred Herbs Academy event and earning 360,000 EXP!",
+   "reason": "Remove unnecessary quotation marks around token ⟦0⟧."
+  },
+  {
+   "source": "恭喜『%s』获得灵兽斑点狗。",
+   "before": "Congratulations to %s for obtaining the Spirit Beast Spotted Dog!",
+   "after": "Congratulations to %s for obtaining the Spirit Beast Spotted Dog.",
+   "reason": "Source ends with a period rather than an exclamation mark."
+  },
+  {
+   "source": "恭喜『%s』获得瑞兽土狼。",
+   "before": "Congratulations to %s for obtaining the Auspicious Beast Earth Wolf!",
+   "after": "Congratulations to %s for obtaining the Auspicious Beast Earth Wolf.",
+   "reason": "Source ends with a period, and '土狼' (earth wolf / coyote) is not in the glossary."
+  },
+  {
+   "source": "恭喜『%s』打败红衣鬼魅获得6万经验，队友获得3万经验",
+   "before": "Congratulations to %s for defeating the Red-Clad Specter and earning 60000 EXP; teammates earn 30000 EXP!",
+   "after": "Congratulations to %s for defeating the Red-Clad Specter and earning 60,000 EXP; teammates earn 30,000 EXP.",
+   "reason": "Source ends with a period rather than an exclamation mark."
+  },
+  {
+   "source": "您周围没有大树！",
+   "before": "There is no Big Tree Nearby!",
+   "after": "There is no Big Tree nearby!",
+   "reason": "Capitalizing 'Nearby' forces glossary term '附近' onto ordinary adverbial usage."
+  },
+  {
+   "source": "恭喜『%s』完成绿化杭州城活动获得2万经验500元神奖励",
+   "before": "Congratulations to %s for completing the Greening Hangzhou City event and earning 20000 EXP and 500 Primal Spirit as a reward!",
+   "after": "Congratulations to %s for completing the Greening Hangzhou City event and earning 20,000 EXP and 500 Primal Spirit as a reward.",
+   "reason": "Source ends with no terminal punctuation, and numbers lack comma formatting."
+  },
+  {
+   "source": "恭喜『%s』完成绿化杭州城活动获得55000经验1400元神奖励",
+   "before": "Congratulations to %s for completing the Greening Hangzhou City event and earning 55000 EXP and 1400 Primal Spirit as a reward!",
+   "after": "Congratulations to %s for completing the Greening Hangzhou City event and earning 55,000 EXP and 1,400 Primal Spirit as a reward.",
+   "reason": "Source ends with no terminal punctuation, and numbers lack comma formatting."
+  },
+  {
+   "source": "恭喜『%s』完成绿化杭州城活动获得50000经验1300元神奖励",
+   "before": "Congratulations to %s for completing the Greening Hangzhou City event and earning 50000 EXP and 1300 Primal Spirit as a reward!",
+   "after": "Congratulations to %s for completing the Greening Hangzhou City event and earning 50,000 EXP and 1,300 Primal Spirit as a reward.",
+   "reason": "Source ends with no terminal punctuation, and numbers lack comma formatting."
+  },
+  {
+   "source": "恭喜『%s』获得额外的50万经验奖励！",
+   "before": "Congratulations to %s for receiving an extra reward of 500000 EXP!",
+   "after": "Congratulations to %s for receiving an extra reward of 500,000 EXP!",
+   "reason": "Format large number with a comma."
+  },
+  {
+   "source": "恭喜『%s』获得额外的5万元神奖励！",
+   "before": "Congratulations to %s for receiving an extra reward of 50000 Primal Spirit!",
+   "after": "Congratulations to %s for receiving an extra reward of 50,000 Primal Spirit!",
+   "reason": "Format large number with a comma."
+  },
+  {
+   "source": "『%s』提交赃物。贪官楮太守及其替身现已逃到天目山『168，223』附近！",
+   "before": "%s has turned in Stolen Goods. Corrupt official Chu Taishou and his decoys have fled to Tianmu Mountain (168, 223) Nearby!",
+   "after": "%s has turned in Stolen Goods. Corrupt official Chu Taishou and his decoys have fled near Tianmu Mountain (168, 223)!",
+   "reason": "Awkward 'Nearby!' at end; '赃物' and '替身' (decoys) are unglossed."
+  },
+  {
+   "source": "恭喜『%s』提交赃物，获得400000经验奖励",
+   "before": "Congratulations to %s for turning in Stolen Goods and receiving 400000 EXP reward!",
+   "after": "Congratulations to %s for turning in Stolen Goods and receiving a 400,000 EXP reward.",
+   "reason": "Source ends with no terminal punctuation; '赃物' is unglossed."
+  },
+  {
+   "source": "恭喜『%s』获得冯秀才额外嘉奖，获得180000经验和600元神。",
+   "before": "Congratulations to %s for receiving an extra reward from Scholar Feng, gaining 180000 EXP and 600 Primal Spirit.",
+   "after": "Congratulations to %s for receiving an extra reward from Scholar Feng, gaining 180,000 EXP and 600 Primal Spirit.",
+   "reason": "'冯秀才' is translated as 'Scholar Feng', which is not in the glossary."
+  },
+  {
+   "source": "您身上的金钱不足4万仙币",
+   "before": "You do not have enough Immortal Coins (40000 required).",
+   "after": "You do not have enough Money (40,000 Immortal Coins required).",
+   "reason": "Source mentions both Money and 40,000 Immortal Coins; MT omitted Money."
+  },
+  {
+   "source": "恭喜『%s』成功飞升成地仙",
+   "before": "Congratulations to %s for ascending into an Earth Immortal!",
+   "after": "Congratulations to %s for completing Ascension into an Earth Immortal!",
+   "reason": "Uses glossary term Ascension for 飞升."
+  },
+  {
+   "source": "恭喜『%s』成功飞升成地魔",
+   "before": "Congratulations to %s for ascending into an Earth Demon!",
+   "after": "Congratulations to %s for completing Ascension into an Earth Demon!",
+   "reason": "Uses glossary term Ascension for 飞升."
+  },
+  {
+   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "before": "%s says to their Lovers, \"I will hold you tightly in my arms and kiss you ten thousand times ten thousand times!\"",
+   "after": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
+   "reason": "忆万次 is a typo for 亿万次 (hundreds of millions/hundred million); 'Lovers' is unidiomatic after 'their'."
+  },
+  {
+   "source": "『%s』对他的情侣说“这一生我只牵你的手，因为今生有你早已足够”",
+   "before": "%s says to their Lovers, \"In this life I will only hold your hand, because having you in this life is already more than enough!\"",
+   "after": "%s says to their lover, \"In this life I will only hold your hand, because having you in this life is already more than enough!\"",
+   "reason": "'Lovers' is unidiomatic after 'their'."
+  },
+  {
+   "source": "组队人数不足1人",
+   "before": "Not enough members in the party (at least 1 required).",
+   "after": "Not enough Form Party members (at least 1 required).",
+   "reason": "Use glossary term Form Party for 组队."
+  },
+  {
+   "source": "倭寇头子丰臣野望带领援兵出现在杭州城东门附近！",
+   "before": "Wokou leader Toyotomi Yabou leading reinforcements has appeared Near the East Gate of Hangzhou City!",
+   "after": "Wokou leader Toyotomi Yabou, leading reinforcements, has appeared near the East Gate of Hangzhou City!",
+   "reason": "Fix capitalization/punctuation on 'near' and add commas for natural phrasing."
+  },
+  {
+   "source": "获得1000点造衣服技能熟练度补偿！",
+   "before": "Gained 1000 Armor making Skill proficiency compensation!",
+   "after": "Gained 1000 Armor-making Skill proficiency compensation!",
+   "reason": "Hyphenate 'Armor-making' for idiomatic phrasing while preserving glossary terms."
+  },
+  {
+   "source": "缺少物品大悲",
+   "before": "Missing the Item Great Grief.",
+   "after": "Missing Item Great Grief.",
+   "reason": "Remove extra 'the' before 'Item' and flag to verify whether 'Great Grief' is an item or quest name."
+  },
+  {
+   "source": "您身上的水灵元不足100个",
+   "before": "You do not have 100 Water Spirit Essence.",
+   "after": "You have fewer than 100 Water Spirit Essences.",
+   "reason": "Fix mistranslation of 'insufficient 100' (不足100个 means fewer than 100) and keep 'Water' from glossary."
+  },
+  {
+   "source": "您身上的仙币不足2000",
+   "before": "You do not have 2000 Immortal Coins.",
+   "after": "You have fewer than 2000 Immortal Coins.",
+   "reason": "Fix mistranslation of '不足2000' (fewer than 2000, not lacking 2000)."
+  },
+  {
+   "source": "您的金钱不足100,无法传递到相应NPC处",
+   "before": "You do not have 100 Money, unable to teleport to the corresponding NPC.",
+   "after": "You have less than 100 Money and cannot be teleported to the corresponding NPC.",
+   "reason": "Fix mistranslation of '不足100' (less than 100) and smooth out the comma splice."
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "没有元元师太",
+   "target": "Missing Nun Yuanyuan.",
+   "reason": "Verify whether '没有元元师太' means an NPC/entity is missing or the player lacks a required item/pet"
+  },
+  {
+   "source": "缺少人皮面具",
+   "target": "Missing Human Skin Mask.",
+   "reason": "Verify whether '缺少人皮面具' refers to a missing NPC/entity or a required quest item"
+  },
+  {
+   "source": "没有乩童",
+   "target": "Missing Spirit Medium.",
+   "reason": "Verify whether '没有乩童' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有仙字石",
+   "target": "Missing Immortal Rune Stone.",
+   "reason": "Verify whether '没有仙字石' refers to a missing NPC/entity or a required quest item"
+  },
+  {
+   "source": "没有天涯",
+   "target": "Missing Tianya.",
+   "reason": "Unlisted proper name '天涯' and ambiguous '没有' (missing NPC vs. missing item/pet)"
+  },
+  {
+   "source": "没有人厨子",
+   "target": "Missing Human Cook.",
+   "reason": "Verify whether '没有人厨子' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有妙善",
+   "target": "Missing Miaoshan.",
+   "reason": "Unlisted proper name '妙善' and ambiguous '没有' (missing NPC vs. missing item/pet)"
+  },
+  {
+   "source": "没有巧姑",
+   "target": "Missing Qiaogu.",
+   "reason": "Verify whether '没有巧姑' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有羊皮卷拓本",
+   "target": "Missing Scroll Rubbing.",
+   "reason": "Verify whether '没有羊皮卷拓本' refers to a missing quest item or NPC/entity"
+  },
+  {
+   "source": "没有文丑丑",
+   "target": "Missing Wen Chouchou.",
+   "reason": "Verify whether '没有文丑丑' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有龙文",
+   "target": "Missing Long Wen.",
+   "reason": "Verify whether '没有龙文' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有赵老爵爷",
+   "target": "Missing Old Lord Zhao.",
+   "reason": "Verify whether '没有赵老爵爷' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "没有方竹",
+   "target": "Missing Fang Zhu.",
+   "reason": "Verify whether '没有方竹' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "你红蚂蚁粉还没有完成！",
+   "target": "You have not completed the Red Ant Powder quest yet!",
+   "reason": "Source is a quest step/name ('红蚂蚁粉'), not completing an item"
+  },
+  {
+   "source": "你送桂花糕还没有完成！",
+   "target": "You have not completed the Delivering Osmanthus Cake quest yet!",
+   "reason": "Source is a quest name ('送桂花糕') containing glossary item '桂花糕'"
+  },
+  {
+   "source": "没有浪翻云",
+   "target": "Missing Lang Fanyun.",
+   "reason": "Verify whether '没有浪翻云' refers to a missing NPC/entity or a required quest item/pet"
+  },
+  {
+   "source": "恭喜『%s』用1000声望，100万金钱换取一件80级神器护手！",
+   "target": "Congratulations to %s for exchanging 1000 Reputation and 1,000,000 Money for a Lv.80 Divine Gear Bracers!",
+   "reason": "Fix spacing in 'Lv.80' and plural noun agreement ('Bracers' with 'a')."
+  },
+  {
+   "source": "您等级不足1飞，无法领取奖励！",
+   "target": "Your Level is below Ascension 1, so you cannot claim the reward!",
+   "reason": "Verify '1飞' localization (Ascension 1 vs First Rebirth/Transcendence)"
+  },
+  {
+   "source": "恭喜完成劳动节任务幸运的获得随机奖励",
+   "target": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward!",
+   "reason": "Source ends with implied exclamation; 'luckily' is slightly awkward, keep accurate and match punctuation."
+  },
+  {
+   "source": "恭喜『%s』与情侣获得情侣名人堂提名",
+   "target": "Congratulations to %s and their lover for earning a Lovers Hall of Fame nomination!",
+   "reason": "In Chinese '与情侣' refers to the player's partner/lover ('their lover'), while 'Lovers Hall of Fame' uses the glossary name."
+  },
+  {
+   "source": "元宵节杭州城天降怒火活动结束，因为未杀死所有天庭大将，无法获得全服奖励。",
+   "target": "The Lantern Festival Hangzhou City Skyward Wrath Fire event has ended. Because not all Heavenly Court Gens were slain, the server-wide reward cannot be claimed.",
+   "reason": "Unidiomatic pluralization of glossary term 'Heavenly Court Gen'"
+  },
+  {
+   "source": "恭喜『%s』完成混元五行任务获得100万经验，800元神!",
+   "target": "Congratulations to %s for completing the Hunyuan Five Elements Quest and earning 1,000,000 EXP and 800 Primal Spirit!",
+   "reason": "Hunyuan Five Elements Quest is an unglossed quest name; human check recommended."
+  },
+  {
+   "source": "恭喜『%s』获得瑞兽土狼。",
+   "target": "Congratulations to %s for obtaining the Auspicious Beast Earth Wolf.",
+   "reason": "Source ends with a period, and '土狼' (earth wolf / coyote) is not in the glossary."
+  },
+  {
+   "source": "今天是地福日！",
+   "target": "Today is Earth Fortune Day!",
+   "reason": "'地福日' is an unglossed calendar/event day name; verify intended phrasing."
+  },
+  {
+   "source": "只有三飞以上玩家可以兑换！",
+   "target": "Only players with Three-Ascension or higher can exchange!",
+   "reason": "'三飞' (Three-Ascension) is a game-specific progression tier not in the glossary."
+  },
+  {
+   "source": "你身上赃物不够10个！",
+   "target": "You do not have 10 Stolen Goods on you!",
+   "reason": "'赃物' is translated as 'Stolen Goods', which is not in the glossary."
+  },
+  {
+   "source": "『%s』提交赃物。贪官楮太守及其替身现已逃到天目山『168，223』附近！",
+   "target": "%s has turned in Stolen Goods. Corrupt official Chu Taishou and his decoys have fled near Tianmu Mountain (168, 223)!",
+   "reason": "Awkward 'Nearby!' at end; '赃物' and '替身' (decoys) are unglossed."
+  },
+  {
+   "source": "恭喜『%s』提交赃物，获得400000经验奖励",
+   "target": "Congratulations to %s for turning in Stolen Goods and receiving a 400,000 EXP reward.",
+   "reason": "Source ends with no terminal punctuation; '赃物' is unglossed."
+  },
+  {
+   "source": "恭喜『%s』获得冯秀才额外嘉奖，获得180000经验和600元神。",
+   "target": "Congratulations to %s for receiving an extra reward from Scholar Feng, gaining 180,000 EXP and 600 Primal Spirit.",
+   "reason": "'冯秀才' is translated as 'Scholar Feng', which is not in the glossary."
+  },
+  {
+   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "target": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
+   "reason": "忆万次 is a typo for 亿万次 (hundreds of millions/hundred million); 'Lovers' is unidiomatic after 'their'."
+  },
+  {
+   "source": "『%s』祝亲友们好事连连、好梦圆圆!",
+   "target": "%s wishes friends and family one good thing after another and sweet dreams come true!",
+   "reason": "好梦圆圆 means sweet dreams come true, not the character name Yuanyuan."
+  },
+  {
+   "source": "队友并蒂莲数量不够",
+   "target": "Your party member does not have enough Twin Lotus.",
+   "reason": "Flag to verify whether Twin Lotus is treated as a mass/singular item or plural in UI."
+  },
+  {
+   "source": "这次的题目是“猪崽饲养员”。(打三国时人名)",
+   "target": "This riddle is \"Piglet Breeder\". (Three Kingdoms person)",
+   "reason": "Culture-bound lantern riddle answer/clue (猪崽饲养员 = 养猪 -> 阮籍/other?); human check needed."
+  },
+  {
+   "source": "2、扪",
+   "target": "2. Men",
+   "reason": "Lantern riddle answer/option '扪'; verify character rendering/riddle context."
+  },
+  {
+   "source": "3、鞋带",
+   "target": "3. Shoelace",
+   "reason": "Lantern riddle answer/option '鞋带'; verify riddle context."
+  },
+  {
+   "source": "这次的题目是“哥哥怕弟弟”。(打一地名)",
+   "target": "This riddle is \"Older brother fears younger brother\". (Guess a place name)",
+   "reason": "Culture-bound Chinese riddle (哥哥怕弟弟); human check needed."
+  },
+  {
+   "source": "1、观",
+   "target": "1. Guan",
+   "reason": "Lantern riddle answer/option '观'; verify riddle context."
+  },
+  {
+   "source": "这次的题目是“彼此各有一半”。(打一字)",
+   "target": "This riddle is \"Each has half\". (Guess a Chinese character)",
+   "reason": "Culture-bound Chinese character riddle (彼此各有一半); human check needed."
+  },
+  {
+   "source": "2、化",
+   "target": "2. Hua",
+   "reason": "Lantern riddle answer/option '化'; verify riddle context."
+  },
+  {
+   "source": "3、坡",
+   "target": "3. Po",
+   "reason": "Lantern riddle answer/option '坡'; verify riddle context."
+  },
+  {
+   "source": "缺少物品大悲",
+   "target": "Missing Item Great Grief.",
+   "reason": "Remove extra 'the' before 'Item' and flag to verify whether 'Great Grief' is an item or quest name."
+  }
+ ]
+}

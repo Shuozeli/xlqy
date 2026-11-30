@@ -1,0 +1,1711 @@
+{
+  "npc_name": "项处",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "cup1_3",
+      "speaker": "项处",
+      "text": "神奇教练米卢蒂诺维奇率队征战过几次世界杯？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、4次",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、5次",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、6次",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_7",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_11",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_15",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_21",
+      "speaker": "项处",
+      "text": "世界杯将参加决赛阶段的球队增加到32支是在哪一届? ",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、第16届世界杯",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、第15届世界杯",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、第13届世界杯",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_25",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_30",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_34",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_39",
+      "speaker": "项处",
+      "text": "世界杯历史上第1支在非本大陆夺取冠军的球队是? ",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、意大利。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、德国。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、巴西。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_43",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_47",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_51",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_57",
+      "speaker": "项处",
+      "text": "世界杯历史上仅有一次是由两个国家联合主办的，这两个国家是?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、韩国和中国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、韩国和印尼",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、韩国和日本",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_61",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_65",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_69",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 5)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_75",
+      "speaker": "项处",
+      "text": "被称为“意大利之夏”的世界杯是第几届?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、13次",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、14次",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、15次",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_79",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_83",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_88",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_93",
+      "speaker": "项处",
+      "text": "第一位在世界杯中出示黄牌的裁判是谁?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、比利时的兰格纽斯",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、联邦德国裁判科特.特琴塞尔",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、土耳其的巴巴坎",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_97",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_101",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_106",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_111",
+      "speaker": "项处",
+      "text": "1966年世界杯冠军是谁?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、葡萄牙",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、苏联",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、英格兰",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_115",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_119",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_123",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_129",
+      "speaker": "项处",
+      "text": "乌拉圭与阿根廷世界杯史上交锋战绩如何?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、乌拉圭一胜一负",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、阿根廷两胜",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、阿根廷一平",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_133",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_138",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_142",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_147",
+      "speaker": "项处",
+      "text": "1970第九届世界杯金靴奖获得者是谁?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、巴西的阿德米尔",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、葡萄牙的欧塞比奥",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、德国的穆勒",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_151",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_155",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_159",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_165",
+      "speaker": "项处",
+      "text": "阿根廷著名球星马里奥·肯佩斯共为国家队贡献了多少粒进球?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、20",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、21",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、22",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup1_169",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup2",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_174",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup1_178",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_2",
+      "speaker": "项处",
+      "text": "本届世界杯的吉祥物是狮子，最早用狮子做吉祥物的是那一届世界杯?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、1966",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、1968",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、1969",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_6",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_10",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_13",
+      "speaker": "项处",
+      "text": "那个国家第一次用狮子作为吉祥物?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、法国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、英格兰",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、德国",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_17",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_21",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_24",
+      "speaker": "项处",
+      "text": "那届世界杯上还首次创立了换人和红黄牌制度?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、1974",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、1978",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、1970",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_28",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_32",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_35",
+      "speaker": "项处",
+      "text": "那两支球队卫冕了世界杯?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、英格兰和法国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、德国和巴西",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、意大利和巴西",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_39",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_43",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 5)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_46",
+      "speaker": "项处",
+      "text": "第一支参加世界杯的亚洲国家是?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、荷属东印度群岛",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、沙特",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、伊朗",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_50",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_54",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_57",
+      "speaker": "项处",
+      "text": "哪个国家参加了全部的世界杯比赛？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、英格兰",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、德国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、巴西",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_61",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_65",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_68",
+      "speaker": "项处",
+      "text": "那届世界杯没有卫冕冠军参加?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、1950",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、1938",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、1966",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_72",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_76",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_79",
+      "speaker": "项处",
+      "text": "那位球员曾经力捧过三次雷米特杯?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、马拉多纳",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、贝利",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、贝肯鲍尔",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_83",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_87",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_90",
+      "speaker": "项处",
+      "text": "2006年本届比赛最矮的球员身高是？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、161",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、162",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、163",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_94",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_98",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "cup2_101",
+      "speaker": "项处",
+      "text": "2006世界杯由多少个城市共同主办?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、11",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、12",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、13",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup2_105",
+      "speaker": "项处",
+      "text": "恭喜你答对了，开始下道题吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call cup3",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup2_109",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_2",
+      "speaker": "项处",
+      "text": "足球中，角旗杆高度为?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、1.5公尺",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、1.45公尺",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、1.6公尺",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_6",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_10",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_13",
+      "speaker": "项处",
+      "text": "足球圆周不得超过？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、60cm",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、70cm",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、80cm",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_17",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_21",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_24",
+      "speaker": "项处",
+      "text": "足球的气压，在海平面为多少大气压力？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、.6至1.1",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、0.5至1.2",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、0.9至1.3",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_28",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_32",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_35",
+      "speaker": "项处",
+      "text": "世界杯赛从1930年至今有过几奖杯？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、1",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、2",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、3",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_39",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_43",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 5)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_46",
+      "speaker": "项处",
+      "text": "世界杯赛的奖杯分别叫?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、金球杯和和平杯.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、雷米特杯和自由女神杯.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、雷米特杯和大力神杯",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_50",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_54",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_57",
+      "speaker": "项处",
+      "text": "世界杯历史上第一个两次吃到红牌的球员是谁?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、巴西的加尔维奥",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、喀麦隆的里格贝特.宋",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、哥伦比亚的埃斯科巴",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_61",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_65",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_68",
+      "speaker": "项处",
+      "text": "从1930年第一届到1970年第9届，使用的奖杯都是？",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、大力神杯",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、金球杯",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、雷米特杯",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_72",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_76",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_79",
+      "speaker": "项处",
+      "text": "最后一个捧起雷米特杯的人是?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、阿尔贝托",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、贝利",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、马拉多纳",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_83",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_87",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_90",
+      "speaker": "项处",
+      "text": "世界杯单场进球最多达到?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、11颗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、12颗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、13颗",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_94",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_98",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "cup3_101",
+      "speaker": "项处",
+      "text": "世界杯单场进球最多的比赛中比分是?",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [
+        {
+          "text": "1、7-5",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、6-5",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、7-3",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cup3_105",
+      "speaker": "项处",
+      "text": "恭喜你全答对了，这个礼物就送给你好了。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\世界杯奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "cup3_109",
+      "speaker": "项处",
+      "text": "很可惜你答错了。重新开始吧。",
+      "img": "\\head\\城镇\\路人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "cup1",
+    "cup2",
+    "cup3"
+  ],
+  "_source": "kmscript"
+}

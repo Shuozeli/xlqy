@@ -1,0 +1,133 @@
+{
+  "npc_name": "风雷",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "风雷",
+      "text": "哎，絮妹，我该怎么才好啊？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这位公子发生了什么事，让你这样一筹莫展？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "风雷",
+      "text": "说来话长，絮妹有2只非常可爱的宠物，可是有次她去武夷山玩耍，玩的累了，她就在青石上睡着了，当她醒来发现那两只宠物不知跑到哪去了。找遍了整个武夷山，脚都磨破了也没找到，她坚信在武夷山秘道里，非要去那里找，我怎么劝说她都不听。那里是如何的危险啊！你说万一絮妹有个什么三长两短的，这可怎么办啊。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetTeamNum($人数)",
+          "If($人数 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "风雷",
+      "text": "虽然没找到那2只宠物，但我遇到一世外高人，她教我变身之法，我到是想了个好的方法，但你需要2人组队来帮忙。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "嗯，好的，我这就去找人。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "风雷",
+      "text": "虽然没找到那2只宠物，但我遇到一世外高人，她教我变身之法。我到是想到个好的方法，不知道你们2位是否乐意帮忙？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "怎么帮呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "风雷",
+      "text": "变身每人需用5个仙侣结，我帮你们变成絮妹的宠物，你们去武夷山秘道里，找到絮妹，让她到杭州城来，其他的事我来处理。你们乐意帮助我吗？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "1、好的，我们决定帮助你了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我们还没有想好。我们再考虑考虑。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "风雷",
+      "text": "你身上的仙侣结不够用。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\task\\活动\\风雷的请求.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "风雷",
+      "text": "那真是太好了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "风雷",
+      "text": "飞絮在武夷山秘道里,切记，2个人组队去找她。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

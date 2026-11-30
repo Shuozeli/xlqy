@@ -1,0 +1,98 @@
+{
+  "id": "水草之患",
+  "name": "水草之患",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刘香"
+      ],
+      "task_text": "在武夷山偶遇刘香，帮她找到泉水。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "泉水",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 110000,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杨柴夫"
+      ],
+      "task_text": "武夷山里寻找当时目睹大战的杨柴夫。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 110000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "刘香"
+      ],
+      "task_text": "带着道冠将事情告诉刘香。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "道冠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 110000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "刘香"
+      ],
+      "task_text": "请求你在武夷山上杀龙蜕并收集龙蜕筋和龙蜕皮。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "龙蜕筋",
+          "count": 1
+        },
+        {
+          "item_name": "龙蜕皮",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 110000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

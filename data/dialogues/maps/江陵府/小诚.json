@@ -1,0 +1,19 @@
+{
+  "npc_name": "小诚",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小诚",
+      "text": "爸爸出去了，要我看店，不让我出去玩，呜呜呜。",
+      "img": "\\head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

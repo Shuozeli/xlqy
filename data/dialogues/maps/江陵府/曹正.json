@@ -1,0 +1,141 @@
+{
+  "npc_name": "曹正",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "曹正",
+      "text": "本大人的游兴正高.",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "曹正",
+      "text": "你是什么人,敢败本大人的游兴?",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "我是仙霞岭密道巨斧大王的手下.识相的交出刘恭谨的回信,不然送你归西.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "曹正",
+      "text": "混账!找死!",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($曹正)",
+          "NpcAttack(\"曹正\")",
+          "RunTask(\"\\Task\\江陵府\\忍死须臾.txt\")",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 3)",
+          "If($曹正 << 1)",
+          "NpcAttack(\"曹正\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "曹正",
+      "text": "好汉饶命!好汉饶命!我愿送大侠一百万钱,求大侠放过我.",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "还想贿赂我?交出刘恭谨的回信,或者去见阎王,你自己选择.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "曹正",
+      "text": "回信在此,请大侠笑纳.",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "早交出来不就免了皮肉之苦?真是个狗官.巨斧大王一定会提拔我的,哈哈哈.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "",
+      "text": "（事件结束后，李绅:不知为什么,曹正派人到处张贴悬赏仙霞岭密道巨斧大王的告示）",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()",
+          "RunTask(\"\\Task\\江陵府\\忍死须臾.txt\")",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "曹正",
+      "text": "回信已经给大侠了,大侠高抬贵手.",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "曹正",
+      "text": "仙霞岭秘道的巨斧大王居然没了音信,难道是怕了本官.",
+      "img": "\\Head\\城镇\\公子\\021.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

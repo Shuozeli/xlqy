@@ -1,0 +1,2848 @@
+{
+ "format": "xlqy-i18n-width-budgets",
+ "version": 1,
+ "generator": "i18n Phase 2: dialogue choice rows (51 song12 ASCII cells)",
+ "metrics": {
+  "ascii_px": 6
+ },
+ "budgets": [
+  {
+   "domain": "dialogue.choices",
+   "source": "(1)我要用仙币和仙侣结兑换英雄帖",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1.原地普通复活，费用为100×等级×飞升次数。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1.反正也没什么用，就送给你吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1.我想了解如何解除夫妻关系？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、不知细叶谁裁出，二月春风似剪刀。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、东边日出西边雨，道是无晴还有晴",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、举头望明月，低头思故乡。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、众鸟高飞尽，孤云独去闲。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、你不要着急，我这就去帮你爷爷找药。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、你是来做<color=255,128,0>白玫瑰</color>活动的？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、南朝四百八十寺，多少楼台烟雨中。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、听你哭声都是沙哑的，这样哭下去可不是个事啊。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、呵呵，难怪拉我不放，那我就帮你这个忙吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、哦,居然有这样的事发生?你别着急,我这就帮你把东西找回来.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、因思杜陵梦，凫雁满回塘。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、好吧，我就帮大师跑一趟太湖就是了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、好吧，真能造福百姓，我们愿意去",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、好的，我们这就去取两种箭",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、好的，神医放心，我这就去帮你。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、姑苏城外寒山寺， 夜半钟声到客船。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、姑苏城外寒山寺，夜半钟声到客船。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、孤帆远影碧空尽，惟见长江天际流。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、宝马香车拾坠钿",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、平明寻白羽,没在石棱中。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、恩，我是来做千里姻缘一线牵这个活动的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、我们是情侣玩家，我们是来做这个游戏的",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、我天不怕地不怕,当然敢了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、我是来兑换10个怪物变身符的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、我是终免玩家，我是来领取奖励的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、我现在要用文采兑换奖励。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、把火药放在竹子里，点燃引线，使其爆炸",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、旧时王谢堂前燕，飞入寻常百姓家。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、晓看红湿处，花重锦官城。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、欲向海天寻月去",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、正是江南好风景，落花时节又逢君。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、泥融飞燕子，沙暖睡鸳鸯。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、深林人不知，明月来相照。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、白日放歌须纵酒，青春作伴好还乡。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、看他这么可怜，我还是帮帮这个孩子吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、看你如此孝敬老人的份上，我就帮你的忙好了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、窗含西岭千秋雪，门泊东吴万里船。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、笑语盈盈暗香去",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、羌笛何须怨杨柳，春风不度玉门关。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、莫愁前路无知已，天下谁人不识君。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、蛾儿雪柳黄金缕，笑语盈盈暗香去。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、谁知盘中餐，粒粒皆辛苦。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、路人借问遥招手，怕得鱼惊不应人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、返景入深林，复照青苔上。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、远芳侵古道，晴翠接荒城。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、遥知不是雪，为有暗香来。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、那好吧，正好我也看看到底出了什么事。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、醉卧沙场君莫笑，古人征战几人回。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、野旷天低树，江清月近人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、阳春布德泽，万物生光辉。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1、鸡声茅店月，人迹板桥霜。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "1）我要用元神和金钱合成神器碎片",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2.原地健康复活，费用为150×等级×飞升次数。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2.居然还有这么多事，我现在可没空，先等等吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "22日至24日玩家每日经验补偿",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、不知明镜里，何处得秋霜。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、不知明镜里，何处得秋霜！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、不，我没有天兽令，有了再来兑换。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、东边日出西边雨，道是无晴却有晴。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、两岸猿声啼不住，轻舟已过万重山。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、临行密密逢，意恐迟迟归。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、乖乖，太可怕了，还是不去了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、人面不知何处去，桃花依旧笑春风。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、今日把示君，谁有不平事？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、但见泪痕湿， 不知心恨谁。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、你先忙，我一会再来。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、你是来做<color=255,128,0>红玫瑰</color>活动的？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、你还另请他人吧。我无暇顾及此事。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、借问酒家何处有，牧童遥指杏花村。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、儿童相见不相识，笑问客从何处来。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、劝君更尽一杯酒，西出阳关无故人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、千里黄云白日曛，北风吹雁雪纷纷。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、南朝四百八十寺，多少楼台烟雨中。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、又不是我结婚,才不管这事呢。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、哇，跑路得累死，抱歉了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、唐顺之《元夕影永冰灯》",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、啊？这也要我们送？还是找别人去吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、四海无闲田，农夫犹饿死。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、夜来风雨声， 花落知多少？ ",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、她也太不识抬举了，算了，我才不管她呢。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、宝马雕车香满路，凤萧声动，壶光转，一夜鱼龙舞。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、寒雨连江夜入吴，平明送客楚山孤。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、对不起,我还有其他事情,暂时帮不了你.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、对不起,我还有其他事情,暂时帮不了你。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、对不起，我还有其它事情，你找别人吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、小扣柴扉久不开。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、少壮不努力，老大徒伤悲！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、居然有这么可怕的怪物，等我修炼差不多再帮大侠吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、山上蛇太多，我还是不帮的好。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我们是情侣玩家，我们是来做这个游戏的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我们还没有想好。我们再考虑考虑。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我和情侣是来抽取情人节奖励的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我很忙，没空帮你做这无聊的事!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我想了解知识问答的详细规则",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我想请你帮我制作忘情水",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我是来兑换10个动物变身符的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我是来将灵兽启娴幻灵变为仙兽的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我有事在身，暂时无法帮你。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我现在有别的事，我可没空。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我还有事要做，怕是心有余而力不足啊，还望大师见谅!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我还有其事，以后再帮你吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、我还有其它事，再找别人吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、打兔子这样的小事，你还找其它人吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、抱歉神医，我还有别的事情不能帮你的忙了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、春潮带雨晚来急，野渡无人舟自横。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、晓看红湿处，花重锦官城。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、柴门闻犬吠，风雪夜归人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、桃花潭水深千尺，不及汪伦送我情。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、欲穷千里目，更上一层楼。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、正是江南好风景，落花时节又逢君。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、此曲只应天上有，人间能得几回闻。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、洛阳亲友如相问，一片冰心在玉壶。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、留连戏蝶时时舞，自在娇莺恰恰啼。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、相看两不厌，只有敬亭山。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、算了吧,话可以乱说,东西可不能乱吃啊!我还是走了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、蓦然回首，那人却在，灯火阑珊处。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、这事和我无关，我可管不了那么多。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、野火烧不尽，春风吹又生。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2、香车宝盖隘通衢",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2）我要用70级仙器碎片兑换70级仙器装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "2，说不帮就不帮，就不帮就不帮。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3.我来拿朋友送的平安果。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、两岸青山相对出，孤帆一片日边来。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、但使龙城飞将在，不教胡马度阴山。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、停车坐爱枫林晚，霜叶红于二月花。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、儿童散学归来早，忙趁东风放纸鸢。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、出海鲛珠犹带水",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、即从巴峡穿巫峡，便下襄阳向洛阳。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、却看妻子愁何在，漫卷诗书喜欲狂。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、又送王孙去，萋萋满别情。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、只在此山中，云深不知处。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、夜来风雨声，花落知多少。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、孤舟蓑笠翁，独钓寒江雪。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、我要查询文采和兑换奖励",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、日暮汉宫传蜡烛，轻烟散入五侯家。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、昔时人已没，今日水犹寒。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、月满冰轮，灯烧陆海，人踏春阳。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、本是同根生，相煎何太急!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、村庄儿女各当家。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、槲叶落山路，枳花明驿墙。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、独在异乡为异客，每逢佳节倍思亲。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、独坐幽篁里，弹琴复长啸。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、百川东到海，何时复西归？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、至今思项羽，不肯过江东。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、葡萄美酒夜光杯，欲饮琵琶马上催。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、谁言寸草心，报得三春晖。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、遥望洞庭山水翠，白银盘里一青螺。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、遥知兄弟登高处， 遍插茱萸少一人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、遥知兄弟登高处，遍插茱萸少一人。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、野径云俱黑，江船火独明。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、随风潜入夜，润物细无声。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、飞流直下三千尽，疑是银河落九天。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "3、黄沙百战穿金甲，不破楼兰终不还。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不就24个仙侣结吗？我换了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不巧的很，在下正有要事，待我办完手中之事，便帮姑娘逃出禁制。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不是说好免费的吗？那我不做了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不用再考虑了，能救人间数万万生灵，就是我一人牺牲又有何憾！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不能容这等妖孽横行,我管到底了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不跟他浪费唇舌了，买就买吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不错，我刚得到官府的认可，特地来帮助你。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "不错，那个贼秃三番五次惹我，我当然要杀他！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "为了知道玲珑盾的下落，只能先做做看了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "也好,我倒要看看古铜镜怎么跑到螃蟹身上的.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "了解关于红名召唤和传送的制作.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "事不宜迟，我马上启程",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "事到如今，大家共赴难关吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "交给我好了,我这就去帮你找.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "他杀了太多无辜,我不能救他.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你不说我怎么知道你想要什么？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你们也不容易啊，我来帮帮你吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你们是兄弟之间的事还是你们自己解决吧...",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你做错了事那自己承担吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你去找别人吧，我现在忙。这里人多，会有人帮你的.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你去找别人吧，我现在忙。这里人多，会有人帮你的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你希望自己将来修仙吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你希望自己将来修魔吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你还不如去抢，懒得理你！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你这么诚恳的看着我,我就帮你一次吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "你这样纯粹是刁难我，算了，我自己去找！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "修仙悟道终不悔，岂因祸福避趋之！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "做太久了,我想休息休息.这事儿先放着吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "其他倒是好说，只是那神纸，看来不给他点好处是不会帮我了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "再等等，这么危险的事我要充分准备。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "再苦不能苦孩子,我就帮帮你吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "别看我,我没有时间,你另请高明吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "别看我，我可不再管这闲事了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "前后几趟折腾,我已经受够了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "剪烛催干消夜酒，倾囊分遍买春钱。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "区区盗贼何足惧也，你等着，我去去就回",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "反正只身江湖一人，无扯无挂。就答应你了！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "反正我的货物好一口价也没关系。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "古木精?打打杀杀太危险了,我不去.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "另请高明吧,我不屑跟小贼过招.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "另请高明吧,我还想多活几天.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "吃苦？我已经吃够苦头了，后会有期吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "听烧爆竹童心在，看换桃符老兴偏。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "听说答上你的问题可以得饺子馅，我来试试。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "听说那里有去无回，我还是看看再说",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "听闻幽冥界正妄图进攻人界，特来帮忙。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "哦?那我这就跑一趟天台山.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "哦，居然有这样的事？好啊，我就帮你!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "啥?太湖龙女?我可惹不起,你找别人吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "在下还有要事在身，下次再来帮助您老人家吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "在下还有要事在身，下次再来帮助您老人家吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "在帮我报仇去杀西山老妖之前,能满足我一个请求么?",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "地仙也是为了您好，您就不要再为此难过了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "士可杀,不可辱!我不会为你做任何事.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "多一事不如少一事,没兴趣!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "大丈夫能屈能伸,给你200两。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "大侠不必担心，宝图我这里有，送于大侠如何？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "天道循环,因果报应,恐非人力所可为之,不可强求.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好,你能振作我就放心了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好,刚好我也要去那边办点事情.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好,我也打算去西湖看看,顺便帮你送过去好了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好,我这就去帮你找.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好,我这就去帮你找镜子.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,帮人帮到底,你的事我管定了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,帮人帮到底,我这就去!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,帮人帮到底,我这就去.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,我对这件怪事越来越感兴趣了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,我最喜欢听故事,帮你也无妨!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,我正想看看令公子是怎样的人.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,既然能救你,我就试试看.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,正好我身上有,就交给你!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,行侠仗义乃我辈之职责.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧,说到底是我的错,我这就去找来.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，不过我是来找你借东西的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，你们伤得这么重，不治疗可不行",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，如果巧遇，定将书信转达",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，我就带着武小姐的玉佩去寻找索魂帝君",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，我来给你们当护法。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好吧，魔尊在此，我也想证明一下我的实力",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好的,我也想为令郎他们做些事",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好的看在乡亲们的份上我帮你了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好的，放心吧，我一定帮你扫除这些祸害！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好的，放心吧，我一定帮你铲除这些祸害！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好的，请姑娘稍后，我这边去杀了那可恨的控灵巫师。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好，<color=255,128,64>仙霞岭密道</color>这东西挺多的!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好，你大老远的来这里一趟，我就帮你找找吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好，反正顺道，我帮你留意一下！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "好，我到要看看这些马贼有多厉害。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "如果前辈不从，我只好……",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "姐姐尽管吩咐，在下敢不从命？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "姑娘说说看吧,帮人帮到底,我会尽力的.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "宾客还没到齐,过一会再发",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "对不起,你找别人去说吧,我不想多管闲事.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "对不起,我不想再跑这趟冤枉路了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "对不起啊,小弟弟,我现在有很重要的事要办，以后再帮你啊!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "对不起我还有别的事,等有时间的吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "就算我有钱也不会给你这种无赖",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "就给半个小时？让我好歹准备一下啊。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "属下尚未准备好，请魔君稍候！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "属下愿单枪匹马，去找白虎煞神的晦气！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "帮人帮到底,我再给你跑一趟吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "帮人帮到底,我能帮上什么忙请老人家尽管吩咐.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "帮人帮到底,这件事我管定了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "年画这东西到处都有，我帮你去找几张!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "店家不要发愁,我帮你去衡山看一看.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "当然可以,我帮人帮到底.什么事?",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "当然愿意,请问先生有何办法?",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "当然愿意，我不怕吃苦。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "当然，既然来了就是来拿饺子馅的！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "您就可怜可怜我吧，我上有八十老母，下有黄口小儿……",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "惩奸除恶,这个忙我帮定了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我不是个爱管闲事的人.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我也不知道要什么，还是随机选吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我们还有事先离开了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我们还点其它的事，过些时候再来找你吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我修为浅薄，你还是找别人吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我只是一介武夫，对这方面知之甚少。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我只是随便问问,没有别的意思.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我可没空哦，你自己找酒喝去吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我可没闲功夫陪你，我还有事先走了！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我定要将那天仙壶救出苦海.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我实在已经很累了,让我休息片刻!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我已受内伤，不可再战",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我已经懂了，我确定要洗点。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我当然愿意,成侠成仙是我的夙愿.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我很忙,有空了再来听你讲故事吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想将清冥宝剑改为青冥宝剑",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想用4万仙币来替代任务需求",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想用7万5千仙币来替代任务需求",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想用七宝神仙图兑换七星符",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想用仙侣结和仙币换取七星符",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我想详细了解一下升级宝石和升级装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我才没空管你呢，你还是找你的韩大侠吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我是来参加花雨洞二层的神器活动的",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我是来将60级神器装备提升到70级神器装备的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我最爱听故事了,老人家请说说看.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我有5个邪灵元魄，请让我看下消耗的声望及仙币数量",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我有要事在身，我有空了就帮你好吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我没有空，闲事少管.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在不太方便,下次吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在不太方便,老丈稍等几日.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在很忙呢，下次有机会再帮你吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在有些累,等我恢复恢复再说!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在有要事在身，等有空了就帮你好吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在没空陪你闹，你找别人吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在能力还不够啊，我想我帮不上你。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在还打不过三叶花魔，怕心有余而力不足啊！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在还有事在身，帮不了你啊！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我现在还行，等我再修练一段时间吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我的修为达到了瓶颈，请老先生给些指点",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定我身上带的只有认主的神器碎片.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费20万仙币转职为儒家",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费20万仙币转职为道家",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费20万仙币转职为释家",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成儒家职业装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成道家职业装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成释家职业装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我突然想起来还有点事情要做，回头再联系啊。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我考虑清楚了，为了修炼更高境界，我要飞升。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我自感能力不足，您老还是另找他人吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我要换取100级神器装备",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我要消耗仙币换取1小时双倍经验时间",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我要用10声望兑换10个强化宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我要用10声望兑换10个精致升级宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我要用1声望兑换1个精致升级宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我觉得我还不能胜任，您找别人吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我身上有1万仙币请帮我传送吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还是不要答应你了，我比较喜欢一个人自由自在的！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有事在身,下次再帮你吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有事在身呢，以后再说吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有事在身，帮不了你!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有事情要做，改日再来吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有事，下次再帮你",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有其他事，你还是找别人吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有其它的事，帮不了你，你找其它人吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有别的事，一会儿我再帮你好吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有要事在身,你另请高明吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有要事在身,帮不了你了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有要事在身,改天再帮姑娘你找镜子.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我还有要事在身，没有时间帮你.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我这就闪开，韩大侠你自己小心应付！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我这有块青龙玉佩请大师帮忙查看一下",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我这里有仙侣结，请给我兑换一下",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "我马上去寻找天书残卷！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "找他们就行了，我这就去瞧瞧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找去找他!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "收不收走龙关我什么事.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "改变花名同自己的队友的花名一样",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "救民于水火本就是我辈之人当做之事，我一定帮你找来！！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "无功不受禄,大师留着送别人吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "无聊,我没有时间和你在这胡扯.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "无聊，莫名奇妙，懒得理你！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "既然如此，那好，我即刻动身",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "既然是小事就找别人帮忙吧.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "既然有办法可以让前辈走出密道，我去帮前辈看看吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "时机不成熟,再等等",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我想花100仙币传送过去",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我想马上出师",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定将生活技能栏中的升级宝石绑定",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定将生活技能栏中的强化宝石绑定",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用100个仙侣结换200万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用100点声望换2000万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用10张七宝神仙图换1张天书残卷",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用10张七宝神仙图换1张强化灵符",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用10点声望换10颗强化宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用10点声望换10颗精致升级宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1个仙侣结换20万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1个仙侣结换2万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1点声望换1颗强化宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1点声望换1颗精致升级宝石",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1点声望换200万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用1点声望换20万经验",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用20万仙币兑换10个仙侣结",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用2万仙币兑换1个仙侣结",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用40万仙币兑换20个仙侣结",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用4万仙币来替代任务需求",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我确定用7万5千仙币来替代任务需求",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的我这里有多余的水晶片，我想换水晶!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我不会放弃继续爱我身边的人的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我会对我身边的爱人不离不弃的。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我确定用试炼石兑换随机奖励",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我确定要用用五行幻石兑换奖励",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我要用1个仙侣结和20000仙币兑换",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "是的，我要用1张七宝神仙图兑换1张七星符",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "晕倒，还赖上了，打死都不去了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "晚辈明白，晚辈这就把药材如数夺回来！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "晚辈身边还有点事需要要先处理，怕暂时分不开身。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "晚辈还有别的事情恐怕不能帮师太了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "更岁交子",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "有好东西当然要拿咯！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "有钱就了不起啊?哼,懒得理你!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "杀鸡焉用牛刀?这种小角色不需要我出马!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "松烟墨适用于书法，油烟墨适用于作画",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "查询当前级别可学的技能及建议升级地图",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "查询镜花缘系统,情侣系统及师徒系统",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "正好,我也打算看看公子口中的<color=255,128,0>翠玉</color>姑娘到底有多美.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "正好这几天无事可做，就赚点小钱吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "此乃利国利民的大事，当然义不容辞。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "此乃天地灵物，可遇不可求啊.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "此事何用前辈出手，交给晚辈来办吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "此事无妨，观音大士已告知我天机，我可代为寻之。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "此时怎可无酒，请上神稍侯，我马上就买来！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "没错!我正想会会那只巨猿.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "没门，你不去让我去送死，没门 ",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "没问题,我这就帮你去问.你已经尽力了,不要灰心啊.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "没问题,这等败类人人得而诛之!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "没问题！这么大的事，我怎么可能袖手旁观。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "油烟墨适用于书法，松烟墨适用于作画",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "治标不治本,不要再做无用功了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在不太方便,我改日再来理会.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在天太冷,暖和了我再考虑下水帮你.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在我有急事要办,下次再帮你.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在我身上还有其它的事，这件事以后再说吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在我还有空余的时间就帮你跑一趟吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "现在最好的办法就是上香求菩萨保佑了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "看你伤得不轻啊，好吧，我去帮你找找！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "看你伤得不轻啊，我这就去帮你除掉三叶花魔。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "真够麻烦的，不行还有其它的事，还是离开吧!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "稍等片刻,我有一些私事要处理!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "竟有这种事?我这就去杀了可恶的妖怪!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "端砚、歙砚、洮河砚、澄泥砚",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "端砚、歙砚、玉石砚、澄泥砚",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "端砚、歙砚、红丝砚、澄泥砚",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "等等，我们先办点其它的事。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "算了，我不飞升了，现在挺好。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "算了，我对天书没什么兴趣。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "老先等等，我先处理点别的事。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "花蝴蝶可是很毒的,您还是找别人帮忙吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "萧疏白发不盈颠，守岁围炉竟废眠。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "虽然有点困难，不过我还是决定帮你!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "蜈蚣卵?别开玩笑了!我还不想死呢.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "行此不善，定有劫难，定要阻止",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "行行出状元,放牛有出息的多了!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "要事在身，恕难从命",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "要救妻子就得自己努力,别总是指望我!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "请再说一遍，我还没有明白补偿规则！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "请问您能够帮我绘制一张七宝神仙图吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "请龙王吩咐,只要不悖侠道不违良心,我愿意去做.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "谁出门会带仙侣结？我去给你找吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "跑腿？说的轻松，简直就是跑断腿！我才不去！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "身上有其它的事，没时间帮助他！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "身上没带钱，我回去拿",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还是不要了，我还有别的事要做，你找别人吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还是身体要紧，可有什么我能帮忙的吗？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还没有,不要吵我,我再好好考虑几天",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还要仙侣结啊，我考虑一下。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还要仙侣结，让我想想吧",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "还要去啊?这个,容我想想再说.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这,容我想想,我似乎对魔界更有好感.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这——属下一时糊涂，请魔君原谅！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这。。。好吧，谪仙露和仙侣结各1个及2万两都在这里了，请快点帮我绘制吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这个,我手无缚鸡之力,恐怕帮不了你.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这个恐怕不太方便,我已经很累了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这个我可帮不了你,斑纹虎太厉害了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这么多花一时半会怕是很难寻得，让我考虑一下吧。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这么好当然要答了",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这件事怕没有你说的这么严重，我还有别的事，先告辞了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这和我无关，要怪就怪黑炎子吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这怎么使得？这样我一个月给你2000",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这怎么行！我和你并肩解决这些妖怪！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这是你的家事,我不方便管.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这是我的东西,为什么要给你,莫名奇妙!再见",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这本是你份内之事，他人怎可代劳？",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这样做不知道会有什么后果，我还是不去了.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这次我真的有事，还是你自己去接吧！",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "这真是太邪门了,宋婶节哀!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "那不是我爱你一生一世的意思吗？看你这么有心，我去给你找。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "那当然,去太湖抓蟹对我来说只是举手之劳.",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "那怎么行？我还是去别的地方看看",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "铲除蛛患人人有责任，当然义不容辞了。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "除魔卫道，我辈之已任!",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  },
+  {
+   "domain": "dialogue.choices",
+   "source": "难道是和杀死老妖有关系？我去替你查查。",
+   "max_px": 306,
+   "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
+  }
+ ]
+}

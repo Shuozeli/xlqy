@@ -1,0 +1,97 @@
+{
+  "npc_name": "恶煞",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "恶煞",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($file != 001)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "恶煞",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"画魂符卷\",1,$画魂符卷)",
+          "If($画魂符卷 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "恶煞",
+      "text": "啊！拿命来啊！哦，救命啊！救命啊！谁有画魂符卷啊，帮帮我吧！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "恶煞",
+      "text": "啊！拿命来啊！哦，救命啊！救命啊！谁有画魂符卷啊，帮帮我吧！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "啊，你怎么了？一会要杀人，一会喊救命的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "恶煞",
+      "text": "哎，不提也罢。我因好打好杀，整天不务正业，到了阴间也旧习难改，无法再次转世，我是后悔莫及啊。听说用画魂符卷，可洗清以前罪恶，你是否有这东西，能否给我用下啊？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "嘿嘿，我们有什么你知道的还挺清楚啊。送你吧，祝你早日投胎。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "恶煞",
+      "text": "谢谢你啊。这东西就当是礼物送给你吧。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\恶煞奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

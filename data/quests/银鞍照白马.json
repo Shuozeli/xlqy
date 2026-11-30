@@ -1,0 +1,55 @@
+{
+  "id": "银鞍照白马",
+  "name": "银鞍照白马",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【天外飞仙－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "去武陵源抓8颗蝎子丹和8颗蜈蚣丹。",
+      "description": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
+      "required_items": [
+        {
+          "item_name": "蝎子丹",
+          "count": 8
+        },
+        {
+          "item_name": "蜈蚣丹",
+          "count": 8
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "带着白坤子给的痒粉，把痒粉撒在兰溪子的椅子上。",
+      "description": "白坤子交给我一包痒粉，让我撒在兰溪子的椅子上...，这两个前辈真够能闹腾的...。",
+      "required_items": [
+        {
+          "item_name": "痒粉",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "把痒粉撒在兰溪子的椅子上后，再找白坤子对话。",
+      "description": "白坤子知道兰溪子被戏弄后非常高兴，同意把青雉台借给我。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

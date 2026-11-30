@@ -1,0 +1,640 @@
+use super::*;
+use rusqlite::params;
+use std::path::PathBuf;
+use std::sync::{Arc, Barrier};
+
+struct TestDatabase {
+    directory: PathBuf,
+    path: PathBuf,
+    url: String,
+}
+
+impl TestDatabase {
+    fn new() -> Self {
+        let directory =
+            std::env::temp_dir().join(format!("xlqy3-local-sqlite-test-{}", uuid::Uuid::new_v4()));
+        let path = directory.join("save.sqlite3");
+        let url = format!("sqlite://{}", path.display());
+        Self {
+            directory,
+            path,
+            url,
+        }
+    }
+}
+
+impl Drop for TestDatabase {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+        let _ = std::fs::remove_dir(&self.directory);
+    }
+}
+
+fn player(name: &str, level: u8) -> PlayerState {
+    PlayerState {
+        name: name.to_string(),
+        level,
+        map: "杭州城".to_string(),
+        ..PlayerState::default()
+    }
+}
+
+#[test]
+fn local_sqlite_reopens_a_persisted_player_snapshot() {
+    // Arrange
+    let db = TestDatabase::new();
+    init_schema(&db.url).unwrap();
+    verify_account(&db.url, "local-account", "first-password").unwrap();
+    save_player(&db.url, "local-account", &player("local-hero", 7)).unwrap();
+    assert!(db.path.is_file());
+
+    // Act: each facade call opens a fresh connection to the on-disk file.
+    let loaded = load_player_record(&db.url, "local-account", "local-hero")
+        .unwrap()
+        .unwrap();
+
+    // Assert
+    assert_eq!(loaded.revision, 0);
+    assert_eq!(loaded.player.name, "local-hero");
+    assert_eq!(loaded.player.level, 7);
+}
+
+#[test]
+fn local_sqlite_reopens_account_and_character_list() {
+    // Arrange
+    let db = TestDatabase::new();
+    verify_account(&db.url, "local-account", "first-password").unwrap();
+    save_player(&db.url, "local-account", &player("local-hero", 7)).unwrap();
+
+    // Act
+    let characters = list_chars(&db.url, "local-account").unwrap();
+
+    // Assert
+    assert_eq!(characters.len(), 1);
+    assert_eq!(characters[0].name, "local-hero");
+    assert_eq!(characters[0].level, 7);
+}
+
+#[test]
+fn local_sqlite_direct_save_advances_past_a_future_revision_hint() {
+    // Arrange: the direct process-authoritative write follows Redis's
+    // max(current, expected) + 1 rule, not equality-rejecting CAS.
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 1)).unwrap();
+    let changed = player("hero", 2);
+
+    // Act
+    let revision = save_player_if_revision(&db.url, "account", 9, &changed).unwrap();
+
+    // Assert
+    assert_eq!(revision, 10);
+}
+
+#[test]
+fn local_sqlite_stale_mirror_cannot_replace_a_newer_snapshot() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 1)).unwrap();
+    save_player_if_revision(&db.url, "account", 0, &player("hero", 9)).unwrap();
+
+    // Act
+    let revision = mirror_player_snapshot(&db.url, "account", 0, &player("hero", 2)).unwrap();
+
+    // Assert
+    assert_eq!(revision, 1);
+    let persisted = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
+    assert_eq!(persisted.revision, 1);
+    assert_eq!(persisted.player.level, 9);
+}
+
+#[test]
+fn local_sqlite_concurrent_saves_allocate_distinct_revisions() {
+    // Arrange: both writers start with the same process snapshot revision.
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 1)).unwrap();
+    let barrier = Arc::new(Barrier::new(3));
+    let writers = (2..=3)
+        .map(|level| {
+            let url = db.url.clone();
+            let barrier = Arc::clone(&barrier);
+            std::thread::spawn(move || {
+                barrier.wait();
+                save_player_if_revision(&url, "account", 0, &player("hero", level))
+            })
+        })
+        .collect::<Vec<_>>();
+
+    // Act
+    barrier.wait();
+    let mut revisions = writers
+        .into_iter()
+        .map(|writer| writer.join().unwrap().unwrap())
+        .collect::<Vec<_>>();
+
+    // Assert
+    revisions.sort_unstable();
+    assert_eq!(revisions, [1, 2]);
+    assert_eq!(
+        load_player_record(&db.url, "account", "hero")
+            .unwrap()
+            .unwrap()
+            .revision,
+        2
+    );
+}
+
+#[test]
+fn local_sqlite_multi_player_save_advances_both_rows() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "a", &player("first", 1)).unwrap();
+    save_player(&db.url, "b", &player("second", 1)).unwrap();
+    let first = player("first", 2);
+    let second = player("second", 3);
+
+    // Act
+    let revisions =
+        save_players_if_revisions(&db.url, &[("a", 0, &first), ("b", 0, &second)]).unwrap();
+
+    // Assert
+    assert_eq!(revisions, [1, 1]);
+}
+
+#[test]
+fn local_sqlite_source_creation_rejects_another_accounts_occupied_name() {
+    // Arrange
+    let db = TestDatabase::new();
+    verify_account(&db.url, "first-account", "pw").unwrap();
+    verify_account(&db.url, "second-account", "pw").unwrap();
+    let spec = SourceCharacterCreationSpec {
+        name: "张三".to_string(),
+        source_gender: 0,
+        source_portrait: 0,
+        source_profession: 0,
+        spawn_index: 0,
+    };
+    assert!(matches!(
+        create_source_character(&db.url, "first-account", &spec).unwrap(),
+        SourceCharacterCreationOutcome::Created(_)
+    ));
+
+    // Act
+    let second = create_source_character(&db.url, "second-account", &spec).unwrap();
+
+    // Assert
+    assert!(matches!(
+        second,
+        SourceCharacterCreationOutcome::RejectedNameOccupied
+    ));
+}
+
+#[test]
+fn local_sqlite_rename_updates_actor_and_partner_in_one_transaction() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "actor-account", &player("old-name", 1)).unwrap();
+    save_player(&db.url, "partner-account", &player("partner", 1)).unwrap();
+    let actor = player("new-name", 2);
+    let partner = player("partner", 3);
+
+    // Act
+    let revisions = rename_player_and_partner_if_revisions(
+        &db.url,
+        "actor-account",
+        "old-name",
+        0,
+        &actor,
+        Some(("partner-account", 0, &partner)),
+    )
+    .unwrap();
+
+    // Assert
+    assert_eq!(revisions, (1, Some(1)));
+    assert!(load_player_record(&db.url, "actor-account", "old-name")
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        load_player_record(&db.url, "actor-account", "new-name")
+            .unwrap()
+            .unwrap()
+            .player
+            .level,
+        2
+    );
+    assert_eq!(
+        load_player_record(&db.url, "partner-account", "partner")
+            .unwrap()
+            .unwrap()
+            .player
+            .level,
+        3
+    );
+}
+
+#[test]
+fn local_sqlite_guild_registry_survives_a_new_connection() {
+    // Arrange
+    let db = TestDatabase::new();
+    let mut registry = crate::guild::GuildRegistry::new();
+    registry.guilds.insert(
+        "测试帮".to_string(),
+        crate::guild::Guild {
+            name: "测试帮".to_string(),
+            master: "hero".to_string(),
+            level: 1,
+            exp: 0,
+            fame: 0,
+            money: 0,
+            members: HashMap::from([(
+                "hero".to_string(),
+                crate::guild::GuildMember {
+                    name: "hero".to_string(),
+                    rank: "帮主".to_string(),
+                    title: "掌门".to_string(),
+                    level: 7,
+                    online: true,
+                    contribution: 0,
+                    online_client: Default::default(),
+                },
+            )]),
+            member_order: vec!["hero".to_string()],
+            notices: Vec::new(),
+        },
+    );
+    mirror_guild_registry_snapshot(&db.url, 0, &registry).unwrap();
+
+    // Act
+    let loaded = load_guild_registry(&db.url).unwrap();
+
+    // Assert
+    assert_eq!(loaded.revision, 1);
+    let guild = loaded.registry.guilds.get("测试帮").unwrap();
+    assert_eq!(guild.master, "hero");
+    assert!(!guild.members["hero"].online);
+}
+
+#[test]
+fn local_sqlite_restore_queue_is_drained_at_startup() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 1)).unwrap();
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    connection
+        .execute(
+            "UPDATE characters SET deleted = 1 WHERE account = ?1 AND name = ?2",
+            params!["account", "hero"],
+        )
+        .unwrap();
+    drop(connection);
+    enqueue_restores(&db.url, &["hero".to_string()]).unwrap();
+
+    // Act
+    let drained = drain_character_commands(&db.url).unwrap();
+
+    // Assert
+    assert_eq!(drained.completed, 1);
+    assert_eq!(drained.ambiguous, 0);
+    assert_eq!(
+        load_player_record(&db.url, "account", "hero")
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
+}
+
+#[test]
+fn local_sqlite_rejects_remote_authority() {
+    // Arrange
+    let url = "sqlite://remote.example/tmp/save.sqlite3";
+
+    // Act
+    let error = init_schema(url).unwrap_err();
+
+    // Assert
+    assert!(error.to_string().contains("absolute local file"));
+}
+
+#[test]
+fn local_sqlite_rejects_parent_traversal() {
+    // Arrange
+    let url = "sqlite:///tmp/../save.sqlite3";
+
+    // Act
+    let error = init_schema(url).unwrap_err();
+
+    // Assert
+    assert!(error.to_string().contains("parent traversal"));
+}
+
+#[test]
+fn local_sqlite_rejects_query_parameters() {
+    // Arrange
+    let url = "sqlite:///tmp/save.sqlite3?mode=memory";
+
+    // Act
+    let error = init_schema(url).unwrap_err();
+
+    // Assert
+    assert!(error.to_string().contains("query"));
+}
+
+#[test]
+fn local_sqlite_rejects_relative_paths() {
+    // Arrange
+    let url = "sqlite:relative/save.sqlite3";
+
+    // Act
+    let error = init_schema(url).unwrap_err();
+
+    // Assert
+    assert!(error.to_string().contains("absolute local file"));
+}
+
+#[test]
+fn local_sqlite_rejects_unknown_schema_version() {
+    // Arrange
+    let db = TestDatabase::new();
+    std::fs::create_dir_all(&db.directory).unwrap();
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    connection.pragma_update(None, "user_version", 3).unwrap();
+    drop(connection);
+
+    // Act
+    let error = init_schema(&db.url).unwrap_err();
+
+    // Assert
+    assert!(error
+        .to_string()
+        .contains("unsupported SQLite storage schema version 3"));
+}
+
+#[test]
+fn local_sqlite_dispatch_does_not_capture_redis_urls() {
+    // Arrange
+    let url = "redis://127.0.0.1:6379/0#xlqy3";
+
+    // Act
+    let sqlite = local_sqlite::handles(url);
+
+    // Assert
+    assert!(!sqlite);
+}
+
+#[test]
+fn strict_login_requires_the_matching_password_for_an_existing_account() {
+    // Arrange
+    let db = TestDatabase::new();
+    register_account(&db.url, "player-one", "secret-pass")
+        .unwrap()
+        .unwrap();
+
+    // Act
+    let right = local_sqlite::verify_account_strict(&db.url, "player-one", "secret-pass").unwrap();
+    let wrong = local_sqlite::verify_account_strict(&db.url, "player-one", "not-it").unwrap();
+
+    // Assert
+    assert!(right);
+    assert!(!wrong);
+}
+
+#[test]
+fn strict_login_with_a_new_account_name_creates_the_account() {
+    // Arrange
+    let db = TestDatabase::new();
+
+    // Act
+    let first = local_sqlite::verify_account_strict(&db.url, "newcomer", "first-pass").unwrap();
+
+    // Assert
+    assert!(first);
+    assert!(local_sqlite::account_exists(&db.url, "newcomer").unwrap());
+    assert!(!local_sqlite::verify_account_strict(&db.url, "newcomer", "other-pass").unwrap());
+    assert!(local_sqlite::verify_account_strict(&db.url, "newcomer", "first-pass").unwrap());
+}
+
+#[test]
+fn strict_login_accepts_a_short_password_for_a_new_account() {
+    // Arrange
+    let db = TestDatabase::new();
+
+    // Act
+    let short = local_sqlite::verify_account_strict(&db.url, "alice", "alice").unwrap();
+
+    // Assert
+    assert!(short);
+}
+
+#[test]
+fn strict_login_auto_creation_follows_registration_rules() {
+    // Arrange
+    let db = TestDatabase::new();
+
+    // Act
+    let empty_password = local_sqlite::verify_account_strict(&db.url, "newcomer", "").unwrap();
+
+    // Assert
+    assert!(!empty_password);
+    assert!(!local_sqlite::account_exists(&db.url, "newcomer").unwrap());
+}
+
+#[test]
+fn strict_login_auto_created_password_is_stored_hashed() {
+    // Arrange
+    let db = TestDatabase::new();
+
+    // Act
+    local_sqlite::verify_account_strict(&db.url, "newcomer", "first-pass").unwrap();
+
+    // Assert
+    let stored: String = rusqlite::Connection::open(&db.path)
+        .unwrap()
+        .query_row(
+            "SELECT password FROM accounts WHERE account = 'newcomer'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(stored.starts_with("$argon2id$"));
+}
+
+#[test]
+fn registering_an_existing_account_is_refused_without_changing_its_password() {
+    // Arrange
+    let db = TestDatabase::new();
+    register_account(&db.url, "player-two", "first-pass")
+        .unwrap()
+        .unwrap();
+
+    // Act
+    let again = register_account(&db.url, "player-two", "other-pass").unwrap();
+
+    // Assert
+    assert_eq!(again, Err(RegisterError::AccountExists));
+    assert!(local_sqlite::verify_account_strict(&db.url, "player-two", "first-pass").unwrap());
+    assert!(!local_sqlite::verify_account_strict(&db.url, "player-two", "other-pass").unwrap());
+}
+
+#[test]
+fn registration_rejects_blank_account_and_empty_password() {
+    // Arrange
+    let db = TestDatabase::new();
+
+    // Act
+    let blank = register_account(&db.url, " ", "secret-pass").unwrap();
+    let empty = register_account(&db.url, "player-three", "").unwrap();
+
+    // Assert
+    assert_eq!(blank, Err(RegisterError::InvalidAccount));
+    assert_eq!(empty, Err(RegisterError::InvalidPassword));
+}
+
+#[test]
+fn legacy_plaintext_password_row_is_upgraded_to_a_hash_on_strict_login() {
+    // Arrange
+    let db = TestDatabase::new();
+    register_account(&db.url, "legacy", "placeholder")
+        .unwrap()
+        .unwrap();
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    connection
+        .execute(
+            "UPDATE accounts SET password = 'old-plain' WHERE account = 'legacy'",
+            [],
+        )
+        .unwrap();
+
+    // Act
+    let accepted = local_sqlite::verify_account_strict(&db.url, "legacy", "old-plain").unwrap();
+
+    // Assert
+    assert!(accepted);
+    let stored: String = connection
+        .query_row(
+            "SELECT password FROM accounts WHERE account = 'legacy'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(stored.starts_with("$argon2id$"));
+}
+
+#[test]
+fn source_account_rule_accepts_letters_digits_and_five_symbols_only() {
+    // Arrange
+    let valid = ["alice", "a.b@c#d-e_f", "abc123"];
+    let invalid = ["", "测试", "has space", "a!b", &"x".repeat(31)];
+
+    // Act
+    let accepted: Vec<bool> = valid
+        .iter()
+        .map(|name| crate::db::valid_account_name(name))
+        .collect();
+    let rejected: Vec<bool> = invalid
+        .iter()
+        .map(|name| crate::db::valid_account_name(name))
+        .collect();
+
+    // Assert
+    assert!(accepted.iter().all(|ok| *ok));
+    assert!(rejected.iter().all(|ok| !*ok));
+}
+
+#[test]
+fn account_names_are_lowercased_like_source_strlwr() {
+    // Arrange
+    let typed = "AlIcE";
+
+    // Act
+    let normalized = crate::db::normalize_account(typed);
+
+    // Assert
+    assert_eq!(normalized, "alice");
+}
+
+fn ledger_entry(character: &str, source: &str, day: i32) -> crate::rewards::ledger::RewardLedgerEntry {
+    crate::rewards::ledger::RewardLedgerEntry {
+        id: 0,
+        at_unix_ms: 1_763_500_000_000,
+        account: "acct".into(),
+        character: character.into(),
+        source: source.into(),
+        day,
+        gold: 20_000,
+        numen: 20,
+        item_gold: 0,
+        items: vec![("强化宝石".into(), 2), ("神器碎片".into(), 1)],
+    }
+}
+
+#[test]
+fn local_sqlite_reward_ledger_persists_rows_newest_first() {
+    // Arrange
+    let db = TestDatabase::new();
+    let first = ledger_entry("一号", "sign_in", 20_411);
+    let second = ledger_entry("一号", "activity_chest:20", 20_411);
+    crate::db::append_reward_ledger(&db.url, &[first.clone(), second.clone()]).unwrap();
+
+    // Act
+    let rows = crate::db::reward_ledger(&db.url, "一号", 10).unwrap();
+
+    // Assert
+    let sources: Vec<_> = rows.iter().map(|row| row.source.as_str()).collect();
+    assert_eq!(sources, ["activity_chest:20", "sign_in"]);
+    assert_eq!(rows[0].items, second.items);
+    assert!(rows[0].id > rows[1].id);
+}
+
+#[test]
+fn local_sqlite_reward_chest_claimers_are_per_day_and_distinct() {
+    // Arrange
+    let db = TestDatabase::new();
+    crate::db::append_reward_ledger(
+        &db.url,
+        &[
+            ledger_entry("一号", "activity_chest:20", 20_411),
+            ledger_entry("一号", "activity_chest:40", 20_411),
+            ledger_entry("二号", "sign_in", 20_411),
+            ledger_entry("三号", "activity_chest:20", 20_410),
+        ],
+    )
+    .unwrap();
+
+    // Act
+    let claimers = crate::db::reward_chest_claimers(&db.url, 20_411).unwrap();
+
+    // Assert
+    assert_eq!(claimers, [("acct".to_owned(), "一号".to_owned())]);
+}
+
+#[test]
+fn local_sqlite_migrates_a_version_one_store_to_the_reward_ledger() {
+    // Arrange
+    let db = TestDatabase::new();
+    std::fs::create_dir_all(&db.directory).unwrap();
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    connection.execute_batch(local_sqlite::SCHEMA_V1).unwrap();
+    connection
+        .execute(
+            "INSERT INTO accounts (account, password) VALUES (?1, ?2)",
+            params!["old", "pw"],
+        )
+        .unwrap();
+    drop(connection);
+
+    // Act
+    crate::db::append_reward_ledger(&db.url, &[ledger_entry("老角色", "sign_in", 20_411)]).unwrap();
+
+    // Assert
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    let version: i64 = connection
+        .pragma_query_value(None, "user_version", |row| row.get(0))
+        .unwrap();
+    let accounts: i64 = connection
+        .query_row("SELECT COUNT(*) FROM accounts", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!((version, accounts), (2, 1));
+    assert_eq!(crate::db::reward_ledger(&db.url, "", 10).unwrap().len(), 1);
+}

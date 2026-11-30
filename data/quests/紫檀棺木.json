@@ -1,0 +1,52 @@
+{
+  "id": "紫檀棺木",
+  "name": "紫檀棺木",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【七星寻宝】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "白发老人"
+      ],
+      "task_text": "去七星洞的青翼蝠王那夺得开启宝箱的钥匙-金池玉匙",
+      "description": "打开箱子除了射杀二龙,还要得到钥匙,钥匙被七星洞的青翼蝠王看管着.",
+      "required_items": [
+        {
+          "item_name": "金池玉匙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "白发老人"
+      ],
+      "task_text": "去七星洞的青翼蝠王那夺得开启宝箱的钥匙-金池玉匙",
+      "description": "打开箱子除了射杀二龙,还要得到钥匙,钥匙被七星洞的青翼蝠王看管着.",
+      "required_items": [
+        {
+          "item_name": "金池玉匙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

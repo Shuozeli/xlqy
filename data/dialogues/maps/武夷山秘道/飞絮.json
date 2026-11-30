@@ -1,0 +1,62 @@
+{
+  "npc_name": "飞絮",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_4",
+      "speaker": "飞絮",
+      "text": "啊，我的宝宝，贝贝我终于找到你们了。真是太好了，太好了。来让我仔细看看。",
+      "img": "\\Head\\城镇\\老板娘\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "这里，这么危险，主人我们还是赶紧回杭州城吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "飞絮",
+      "text": "嗯，好的，我们这就回杭州城。",
+      "img": "\\Head\\城镇\\老板娘\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\飞絮的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "飞絮",
+      "text": "啊，宝宝怎么就你一个呢？贝贝呢？！",
+      "img": "\\Head\\城镇\\老板娘\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "飞絮",
+      "text": "啊，宝宝，贝贝，你们在哪啊！",
+      "img": "\\Head\\城镇\\老板娘\\014.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

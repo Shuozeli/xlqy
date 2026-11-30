@@ -1,0 +1,43 @@
+{
+  "npc_name": "贾秀才",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "贾秀才",
+      "text": "远看城墙锯锯齿.",
+      "img": "\\head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "易秀才",
+      "text": "近看城墙齿齿锯.",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "贾秀才",
+      "text": "兄台好文采!",
+      "img": "\\head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "易秀才",
+      "text": "终于遇到知音了.",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

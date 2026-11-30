@@ -1,0 +1,11 @@
+{
+  "id": "湖底渔翁",
+  "name": "湖底渔翁",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【飞飞仙女－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 5,
+  "steps": [],
+  "_source": "merged"
+}

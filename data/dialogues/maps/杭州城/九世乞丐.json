@@ -1,0 +1,208 @@
+{
+  "npc_name": "九世乞丐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "九世乞丐",
+      "text": "几时才可以遇到神仙呢，我可以求他给我变出很多钱，这样就可以做个有钱的乞丐了！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($上当受骗 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "九世乞丐",
+      "text": "你有钱吗？ 我有祖传宝物一件，现如今对我来说已经没有用了。还不如换点钱，让我吃顿饱饭那。",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "那你先拿给我看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "九世乞丐",
+      "text": "没门，给你看了还不让你抢了阿。不如这样吧，刚才出去乞讨的时候被<color=255,128,0>仙霞岭密道</color>可恶的<color=255,128,0>独眼盗贼</color>欺负了，真是来气，只要你帮我报仇，我自会给你！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [
+        {
+          "text": "好吧，给倒要看看什么好东西！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你还不如去抢，懒得理你！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "九世乞丐",
+      "text": "你帮我去仙霞岭密道杀20个盗贼。",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "好的，我知道了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\上当受骗奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "九世乞丐",
+      "text": "看你也不是神仙富人，只能穷一辈子！走吧，走吧，不要挡着我做生意！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "真是势力眼，转眼就不认人了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($上当受骗 == 1)",
+          "If($独眼盗贼 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "九世乞丐",
+      "text": "还不够20个呢，这帮强盗就欺负我这叫花子！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "九世乞丐",
+      "text": "既然你已经帮我了，那就把祖上留给我的破碗送你吧！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "啊？居然是一只破碗!你...你....",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "九世乞丐",
+      "text": "我哪知道啊，祖上留下的，你不妨找杭州城的金石商人李源鉴定一下，没准让你捡个大便宜呢！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "我服了你了，算我倒霉！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\上当受骗奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($上当受骗 == 2)",
+          "If($意外之喜 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "九世乞丐",
+      "text": "你还有什么事要我呀！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"破碗\",\"1\",$tmp)",
+          "If($tmp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "九世乞丐",
+      "text": "既然你已经帮我了，那就把祖上留给我的<color=255,128,0>破碗</color>送你吧！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补破碗.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "九世乞丐",
+      "text": "去找杭州城的金石商人<color=255,128,0>李源</color>鉴定一下吧!",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "九世乞丐",
+      "text": "你还有什么事要我呀！",
+      "img": "\\Head\\城镇\\特色\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

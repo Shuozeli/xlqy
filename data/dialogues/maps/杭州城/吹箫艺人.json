@@ -1,0 +1,19 @@
+{
+  "npc_name": "吹箫艺人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "吹箫艺人",
+      "text": "呜~~~~~~呜~~~~呜~~.",
+      "img": "\\head\\城镇\\伙计\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

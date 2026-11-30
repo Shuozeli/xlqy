@@ -1,0 +1,20 @@
+[
+  {
+    "template_id": "npc-template/npc-list/大壮",
+    "entity_kind": "Enemy",
+    "chr_file": "/char/怪物/038.chr",
+    "interaction": "Talk",
+    "source_action": 0,
+    "fixed_position": false,
+    "name": "大壮",
+    "level": 33,
+    "life_max": 865,
+    "phys_atk": 104,
+    "phys_def": 68,
+    "element": "Wood",
+    "behavior": 1,
+    "respawn_secs": 30,
+    "exp_reward": 660,
+    "drop_table": "灵草:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  }
+]

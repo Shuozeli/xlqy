@@ -1,0 +1,258 @@
+{
+  "npc_name": "守阵一族--天星",
+  "map_name": "七星洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_6",
+      "speaker": "守阵一族--天星",
+      "text": "少侠此八卦秘阵乃本门创派祖师爷创造，一般人进去后根本无法找到出口.因为邪魔龙神挣脱封印所以我又在八卦秘阵入口处画了一个封印咒.防止邪魔龙神轻易找到出口.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "守阵一族--天星",
+      "text": "少侠此去凶多吉少.不知少侠是否愿意前往消灭邪魔龙神?",
+      "img": "head\\天宫\\019.Img",
+      "options": [
+        {
+          "text": "既然来了,我定会尽力的!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是让我再想想吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "守阵一族--天星",
+      "text": "你先进入八卦秘阵去先给我带<color=255,128,0>破碎火之水晶</color>8片、<color=255,128,0>破碎冰之水晶</color>8片、 <color=255,128,0>破碎雷之水晶</color>8片回来.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"初探八卦阵\")",
+          "SetTaskVar($初探八卦阵,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "守阵一族--天星",
+      "text": "看来我对少侠的期望真是太高了!",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($初探八卦阵 == 1)",
+          "GetItem(\"破碎火之水晶\",8,$tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够,在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"破碎冰之水晶\",8,$tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够,在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"破碎雷之水晶\",8,$tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够,在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "守阵一族--天星",
+      "text": "不错少侠我马上帮你将这些碎片合在一起.少侠对八卦秘阵也有所熟悉了,赶快进八卦秘阵去找我的大师兄<color=255,128,0>守阵一族--罗刹</color>吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\初探八卦阵奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($初探八卦阵 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "守阵一族--天星",
+      "text": "赶快进八卦秘阵去找我的大师兄<color=255,128,0>守阵一族--罗刹</color>吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "//暂不开放",
+          "If($初探八卦阵 >> 1)",
+          "If($收集水晶 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "守阵一族--天星",
+      "text": "少侠可以将合好的<color=255,128,0>完整的水晶</color>与<color=255,128,0>守阵一族--宝星</color>换取仙家物品.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "守阵一族--天星",
+      "text": "少侠还有<color=255,128,0>破碎的水晶</color>吗？少侠可以将以后收集到的<color=255,128,0>破碎的水晶</color>拿来我这里帮你合成<color=255,128,0>完整的水晶</color>.",
+      "img": "head\\天宫\\019.Img",
+      "options": [
+        {
+          "text": "是的我这里有多余的水晶片，我想换水晶!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我可没那个闲功夫!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够.在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"破碎冰之水晶\",8,$tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够.在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"破碎雷之水晶\",8,$tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "守阵一族--天星",
+      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够.在去收集些吧.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "守阵一族--天星",
+      "text": "少侠请稍等.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\收集水晶.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "守阵一族--天星",
+      "text": "后会有期!",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "守阵一族--天星",
+      "text": "少侠八卦秘阵可不是什么好玩的地方.",
+      "img": "head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

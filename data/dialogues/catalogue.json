@@ -1,0 +1,4768 @@
+{
+  "total": 680,
+  "kmscript_count": 679,
+  "json_count": 1,
+  "total_nodes": 9669,
+  "dialogues": [
+    {
+      "npc_name": "传送",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/七星洞/传送.json"
+    },
+    {
+      "npc_name": "原界之门",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/七星洞/原界之门.json"
+    },
+    {
+      "npc_name": "守阵一族--天星",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/七星洞/守阵一族--天星.json"
+    },
+    {
+      "npc_name": "守阵一族--宝星",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/七星洞/守阵一族--宝星.json"
+    },
+    {
+      "npc_name": "无为道长",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/七星洞/无为道长.json"
+    },
+    {
+      "npc_name": "浪翻云",
+      "map_name": "七星洞",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/七星洞/浪翻云.json"
+    },
+    {
+      "npc_name": "守阵一族--罗刹",
+      "map_name": "七星洞二层",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/七星洞二层/守阵一族--罗刹.json"
+    },
+    {
+      "npc_name": "主角死亡",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/主角/主角死亡.json"
+    },
+    {
+      "npc_name": "土地神符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/土地神符.json"
+    },
+    {
+      "npc_name": "土地符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/土地符.json"
+    },
+    {
+      "npc_name": "奇门遁甲符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/奇门遁甲符.json"
+    },
+    {
+      "npc_name": "提示_10级",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 105,
+      "file": "maps/主角/提示_10级.json"
+    },
+    {
+      "npc_name": "提示_30级",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 109,
+      "file": "maps/主角/提示_30级.json"
+    },
+    {
+      "npc_name": "提示_60级",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 158,
+      "file": "maps/主角/提示_60级.json"
+    },
+    {
+      "npc_name": "新手帮助",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/主角/新手帮助.json"
+    },
+    {
+      "npc_name": "系统提示",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/系统提示.json"
+    },
+    {
+      "npc_name": "藏珍阁",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/藏珍阁.json"
+    },
+    {
+      "npc_name": "通灵传送符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/通灵传送符.json"
+    },
+    {
+      "npc_name": "通灵召唤符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/通灵召唤符.json"
+    },
+    {
+      "npc_name": "通灵恢复丹",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/通灵恢复丹.json"
+    },
+    {
+      "npc_name": "驿站符",
+      "map_name": "主角",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/主角/驿站符.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/仙霞岭/小宝.json"
+    },
+    {
+      "npc_name": "张大贵",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/仙霞岭/张大贵.json"
+    },
+    {
+      "npc_name": "收货商人",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/仙霞岭/收货商人.json"
+    },
+    {
+      "npc_name": "月之魂",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/仙霞岭/月之魂.json"
+    },
+    {
+      "npc_name": "猎人江大叔",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/仙霞岭/猎人江大叔.json"
+    },
+    {
+      "npc_name": "苦道人",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 30,
+      "file": "maps/仙霞岭/苦道人.json"
+    },
+    {
+      "npc_name": "钟仙",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/仙霞岭/钟仙.json"
+    },
+    {
+      "npc_name": "鸿蒙老人",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/仙霞岭/鸿蒙老人.json"
+    },
+    {
+      "npc_name": "黄老实",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/仙霞岭/黄老实.json"
+    },
+    {
+      "npc_name": "龙文",
+      "map_name": "仙霞岭",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/仙霞岭/龙文.json"
+    },
+    {
+      "npc_name": "巧姑",
+      "map_name": "仙霞岭秘道",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/仙霞岭秘道/巧姑.json"
+    },
+    {
+      "npc_name": "赵开",
+      "map_name": "仙霞岭秘道",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/仙霞岭秘道/赵开.json"
+    },
+    {
+      "npc_name": "乩童",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/天台山/乩童.json"
+    },
+    {
+      "npc_name": "唐四",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 24,
+      "file": "maps/天台山/唐四.json"
+    },
+    {
+      "npc_name": "妙善",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 39,
+      "file": "maps/天台山/妙善.json"
+    },
+    {
+      "npc_name": "守阵一族--万象",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/天台山/守阵一族--万象.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/天台山/小宝.json"
+    },
+    {
+      "npc_name": "收货商人",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/天台山/收货商人.json"
+    },
+    {
+      "npc_name": "无为道长",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/天台山/无为道长.json"
+    },
+    {
+      "npc_name": "柳魂道人",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/天台山/柳魂道人.json"
+    },
+    {
+      "npc_name": "炼魂",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/天台山/炼魂.json"
+    },
+    {
+      "npc_name": "白发老人",
+      "map_name": "天台山",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/天台山/白发老人.json"
+    },
+    {
+      "npc_name": "大愚先生",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/天目山/大愚先生.json"
+    },
+    {
+      "npc_name": "天涯",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/天目山/天涯.json"
+    },
+    {
+      "npc_name": "孙道士",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/天目山/孙道士.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/天目山/小宝.json"
+    },
+    {
+      "npc_name": "小牧",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/天目山/小牧.json"
+    },
+    {
+      "npc_name": "收货商人",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/天目山/收货商人.json"
+    },
+    {
+      "npc_name": "无师通",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/天目山/无师通.json"
+    },
+    {
+      "npc_name": "赵老爵爷",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/天目山/赵老爵爷.json"
+    },
+    {
+      "npc_name": "风月婆婆",
+      "map_name": "天目山",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/天目山/风月婆婆.json"
+    },
+    {
+      "npc_name": "元元师太",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 28,
+      "file": "maps/太湖/元元师太.json"
+    },
+    {
+      "npc_name": "张逞",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/太湖/张逞.json"
+    },
+    {
+      "npc_name": "张遗家人",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/太湖/张遗家人.json"
+    },
+    {
+      "npc_name": "收货商人",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/太湖/收货商人.json"
+    },
+    {
+      "npc_name": "李青",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/太湖/李青.json"
+    },
+    {
+      "npc_name": "游客",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/太湖/游客.json"
+    },
+    {
+      "npc_name": "潘介",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/太湖/潘介.json"
+    },
+    {
+      "npc_name": "王子奇",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/太湖/王子奇.json"
+    },
+    {
+      "npc_name": "翟宣",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/太湖/翟宣.json"
+    },
+    {
+      "npc_name": "胡人",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/太湖/胡人.json"
+    },
+    {
+      "npc_name": "船夫",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/太湖/船夫.json"
+    },
+    {
+      "npc_name": "葛玄",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/太湖/葛玄.json"
+    },
+    {
+      "npc_name": "裴母",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/太湖/裴母.json"
+    },
+    {
+      "npc_name": "阴阳书生",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/太湖/阴阳书生.json"
+    },
+    {
+      "npc_name": "陶寡妇",
+      "map_name": "太湖",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/太湖/陶寡妇.json"
+    },
+    {
+      "npc_name": "万年草精",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/太湖湖底/万年草精.json"
+    },
+    {
+      "npc_name": "华陀",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 49,
+      "file": "maps/太湖湖底/华陀.json"
+    },
+    {
+      "npc_name": "垂钓翁",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/太湖湖底/垂钓翁.json"
+    },
+    {
+      "npc_name": "太湖龙王",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/太湖湖底/太湖龙王.json"
+    },
+    {
+      "npc_name": "孙永福",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/太湖湖底/孙永福.json"
+    },
+    {
+      "npc_name": "崔晓莹",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/太湖湖底/崔晓莹.json"
+    },
+    {
+      "npc_name": "张遗",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/太湖湖底/张遗.json"
+    },
+    {
+      "npc_name": "惠延",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/太湖湖底/惠延.json"
+    },
+    {
+      "npc_name": "杨衡",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/太湖湖底/杨衡.json"
+    },
+    {
+      "npc_name": "潘俊",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/太湖湖底/潘俊.json"
+    },
+    {
+      "npc_name": "王维",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/太湖湖底/王维.json"
+    },
+    {
+      "npc_name": "真娘",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/太湖湖底/真娘.json"
+    },
+    {
+      "npc_name": "裴松",
+      "map_name": "太湖湖底",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/太湖湖底/裴松.json"
+    },
+    {
+      "npc_name": "古岩精的宝箱",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/奇石洞/古岩精的宝箱.json"
+    },
+    {
+      "npc_name": "玲珑宝盒",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/奇石洞/玲珑宝盒.json"
+    },
+    {
+      "npc_name": "百草仙",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/奇石洞/百草仙.json"
+    },
+    {
+      "npc_name": "赵大侠",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/奇石洞/赵大侠.json"
+    },
+    {
+      "npc_name": "齐云",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/奇石洞/齐云.json"
+    },
+    {
+      "npc_name": "齐雨",
+      "map_name": "奇石洞",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/奇石洞/齐雨.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "巫山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/巫山/小宝.json"
+    },
+    {
+      "npc_name": "雷啸",
+      "map_name": "巫山",
+      "source": "kmscript",
+      "node_count": 36,
+      "file": "maps/巫山/雷啸.json"
+    },
+    {
+      "npc_name": "缚魂塔",
+      "map_name": "巫山秘道",
+      "source": "kmscript",
+      "node_count": 49,
+      "file": "maps/巫山秘道/缚魂塔.json"
+    },
+    {
+      "npc_name": "象魔的宝箱",
+      "map_name": "巫山秘道",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/巫山秘道/象魔的宝箱.json"
+    },
+    {
+      "npc_name": "赤魔侯",
+      "map_name": "巫山秘道",
+      "source": "kmscript",
+      "node_count": 55,
+      "file": "maps/巫山秘道/赤魔侯.json"
+    },
+    {
+      "npc_name": "夫妻对拜",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/夫妻对拜.json"
+    },
+    {
+      "npc_name": "拜天地",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/拜天地.json"
+    },
+    {
+      "npc_name": "拜恩师",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/拜恩师.json"
+    },
+    {
+      "npc_name": "撒花女",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/情缘岛/撒花女.json"
+    },
+    {
+      "npc_name": "礼成",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/礼成.json"
+    },
+    {
+      "npc_name": "船夫",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/情缘岛/船夫.json"
+    },
+    {
+      "npc_name": "鸾凤合鸣",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/鸾凤合鸣.json"
+    },
+    {
+      "npc_name": "龙凤两仪",
+      "map_name": "情缘岛",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛/龙凤两仪.json"
+    },
+    {
+      "npc_name": "吉祥",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/情缘岛室内/吉祥.json"
+    },
+    {
+      "npc_name": "善财",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/情缘岛室内/善财.json"
+    },
+    {
+      "npc_name": "如意",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/情缘岛室内/如意.json"
+    },
+    {
+      "npc_name": "情缘仙子",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/情缘岛室内/情缘仙子.json"
+    },
+    {
+      "npc_name": "撒花女",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/情缘岛室内/撒花女.json"
+    },
+    {
+      "npc_name": "离婚",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/情缘岛室内/离婚.json"
+    },
+    {
+      "npc_name": "红娘",
+      "map_name": "情缘岛室内",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/情缘岛室内/红娘.json"
+    },
+    {
+      "npc_name": "一灯大师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 116,
+      "file": "maps/杭州城/一灯大师.json"
+    },
+    {
+      "npc_name": "万事通",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/万事通.json"
+    },
+    {
+      "npc_name": "万百问",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/万百问.json"
+    },
+    {
+      "npc_name": "三娘",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/三娘.json"
+    },
+    {
+      "npc_name": "三生石",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/三生石.json"
+    },
+    {
+      "npc_name": "上灵仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/上灵仙子.json"
+    },
+    {
+      "npc_name": "东施",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/东施.json"
+    },
+    {
+      "npc_name": "东来",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/东来.json"
+    },
+    {
+      "npc_name": "丝线商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/丝线商人.json"
+    },
+    {
+      "npc_name": "严老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/严老汉.json"
+    },
+    {
+      "npc_name": "丫鬟丹儿",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/丫鬟丹儿.json"
+    },
+    {
+      "npc_name": "丫鬟小翠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/丫鬟小翠.json"
+    },
+    {
+      "npc_name": "丫鬟小莲",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/丫鬟小莲.json"
+    },
+    {
+      "npc_name": "丫鬟小薇",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/丫鬟小薇.json"
+    },
+    {
+      "npc_name": "丫鬟月娥",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/丫鬟月娥.json"
+    },
+    {
+      "npc_name": "丫鬟翠玉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/丫鬟翠玉.json"
+    },
+    {
+      "npc_name": "丫鬟翠霞",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/丫鬟翠霞.json"
+    },
+    {
+      "npc_name": "丫鬟豆儿",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/丫鬟豆儿.json"
+    },
+    {
+      "npc_name": "丹丹",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/丹丹.json"
+    },
+    {
+      "npc_name": "九世乞丐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/九世乞丐.json"
+    },
+    {
+      "npc_name": "乞丐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/杭州城/乞丐.json"
+    },
+    {
+      "npc_name": "二妮",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/二妮.json"
+    },
+    {
+      "npc_name": "于公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/于公子.json"
+    },
+    {
+      "npc_name": "于季",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/于季.json"
+    },
+    {
+      "npc_name": "云游僧人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/云游僧人.json"
+    },
+    {
+      "npc_name": "仓库管理员",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/仓库管理员.json"
+    },
+    {
+      "npc_name": "任大侠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/任大侠.json"
+    },
+    {
+      "npc_name": "伯玉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/伯玉.json"
+    },
+    {
+      "npc_name": "何应九",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/何应九.json"
+    },
+    {
+      "npc_name": "傻柱子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/傻柱子.json"
+    },
+    {
+      "npc_name": "儒家传功长老",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 94,
+      "file": "maps/杭州城/儒家传功长老.json"
+    },
+    {
+      "npc_name": "元道长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/元道长.json"
+    },
+    {
+      "npc_name": "冬灵仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/冬灵仙子.json"
+    },
+    {
+      "npc_name": "冯老伯",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/冯老伯.json"
+    },
+    {
+      "npc_name": "冰熊怪",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/冰熊怪.json"
+    },
+    {
+      "npc_name": "凌源",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/凌源.json"
+    },
+    {
+      "npc_name": "凤仙",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/凤仙.json"
+    },
+    {
+      "npc_name": "刑老六",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/刑老六.json"
+    },
+    {
+      "npc_name": "刑部尚书",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/刑部尚书.json"
+    },
+    {
+      "npc_name": "刘公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/刘公子.json"
+    },
+    {
+      "npc_name": "刘十全",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/刘十全.json"
+    },
+    {
+      "npc_name": "刘岭",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/刘岭.json"
+    },
+    {
+      "npc_name": "刘香",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 30,
+      "file": "maps/杭州城/刘香.json"
+    },
+    {
+      "npc_name": "删除主线序言",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/删除主线序言.json"
+    },
+    {
+      "npc_name": "单道长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/单道长.json"
+    },
+    {
+      "npc_name": "卖柴人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/卖柴人.json"
+    },
+    {
+      "npc_name": "卖艺老者",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/卖艺老者.json"
+    },
+    {
+      "npc_name": "卖花女",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/卖花女.json"
+    },
+    {
+      "npc_name": "厨师老赵",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/厨师老赵.json"
+    },
+    {
+      "npc_name": "发货商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 25,
+      "file": "maps/杭州城/发货商人.json"
+    },
+    {
+      "npc_name": "古岩精的宝箱",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/古岩精的宝箱.json"
+    },
+    {
+      "npc_name": "叶老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/叶老汉.json"
+    },
+    {
+      "npc_name": "吕公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/吕公子.json"
+    },
+    {
+      "npc_name": "启缘使者",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/启缘使者.json"
+    },
+    {
+      "npc_name": "吴阿三",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/吴阿三.json"
+    },
+    {
+      "npc_name": "吹箫艺人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/吹箫艺人.json"
+    },
+    {
+      "npc_name": "周大哥",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/周大哥.json"
+    },
+    {
+      "npc_name": "商贩",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/商贩.json"
+    },
+    {
+      "npc_name": "囡囡",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/囡囡.json"
+    },
+    {
+      "npc_name": "图先",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/图先.json"
+    },
+    {
+      "npc_name": "坐骑商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/坐骑商人.json"
+    },
+    {
+      "npc_name": "城门守卫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/城门守卫.json"
+    },
+    {
+      "npc_name": "城门守卫长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/城门守卫长.json"
+    },
+    {
+      "npc_name": "墨翟",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 33,
+      "file": "maps/杭州城/墨翟.json"
+    },
+    {
+      "npc_name": "夏阿牛",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/夏阿牛.json"
+    },
+    {
+      "npc_name": "大盗无影",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/大盗无影.json"
+    },
+    {
+      "npc_name": "天一居士",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/杭州城/天一居士.json"
+    },
+    {
+      "npc_name": "天乐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/天乐.json"
+    },
+    {
+      "npc_name": "太公佑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/太公佑.json"
+    },
+    {
+      "npc_name": "太白金星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/太白金星.json"
+    },
+    {
+      "npc_name": "头饰店老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/头饰店老板.json"
+    },
+    {
+      "npc_name": "女侠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/女侠.json"
+    },
+    {
+      "npc_name": "好酒书生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/好酒书生.json"
+    },
+    {
+      "npc_name": "妞妞",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/妞妞.json"
+    },
+    {
+      "npc_name": "婉秀",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/婉秀.json"
+    },
+    {
+      "npc_name": "媒婆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/媒婆.json"
+    },
+    {
+      "npc_name": "嫣红",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/嫣红.json"
+    },
+    {
+      "npc_name": "嫦娥",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/嫦娥.json"
+    },
+    {
+      "npc_name": "孙八方",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/孙八方.json"
+    },
+    {
+      "npc_name": "孙冰剑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/孙冰剑.json"
+    },
+    {
+      "npc_name": "孙冰雪",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/杭州城/孙冰雪.json"
+    },
+    {
+      "npc_name": "孙婆婆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/孙婆婆.json"
+    },
+    {
+      "npc_name": "孙小姐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/孙小姐.json"
+    },
+    {
+      "npc_name": "孙道士",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/孙道士.json"
+    },
+    {
+      "npc_name": "守卫军官",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/守卫军官.json"
+    },
+    {
+      "npc_name": "守卫长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/守卫长.json"
+    },
+    {
+      "npc_name": "守桥人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/守桥人.json"
+    },
+    {
+      "npc_name": "守阵一族--地星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/守阵一族--地星.json"
+    },
+    {
+      "npc_name": "定禅大师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/定禅大师.json"
+    },
+    {
+      "npc_name": "宠物商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/宠物商人.json"
+    },
+    {
+      "npc_name": "客栈老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/客栈老板.json"
+    },
+    {
+      "npc_name": "寿星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/寿星.json"
+    },
+    {
+      "npc_name": "小丫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/小丫.json"
+    },
+    {
+      "npc_name": "小二",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/小二.json"
+    },
+    {
+      "npc_name": "小兰",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/小兰.json"
+    },
+    {
+      "npc_name": "小和尚",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/小和尚.json"
+    },
+    {
+      "npc_name": "小威",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/小威.json"
+    },
+    {
+      "npc_name": "小学徒",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/小学徒.json"
+    },
+    {
+      "npc_name": "小安",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/小安.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/小宝.json"
+    },
+    {
+      "npc_name": "小旺",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/小旺.json"
+    },
+    {
+      "npc_name": "小梅",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/小梅.json"
+    },
+    {
+      "npc_name": "小毛",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/小毛.json"
+    },
+    {
+      "npc_name": "小燕",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/小燕.json"
+    },
+    {
+      "npc_name": "小破孩",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 52,
+      "file": "maps/杭州城/小破孩.json"
+    },
+    {
+      "npc_name": "小菏",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/小菏.json"
+    },
+    {
+      "npc_name": "小虎",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/小虎.json"
+    },
+    {
+      "npc_name": "小豆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/小豆.json"
+    },
+    {
+      "npc_name": "小货郎",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/小货郎.json"
+    },
+    {
+      "npc_name": "小青",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/小青.json"
+    },
+    {
+      "npc_name": "小鱼",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/小鱼.json"
+    },
+    {
+      "npc_name": "少林叛僧",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/少林叛僧.json"
+    },
+    {
+      "npc_name": "崔六叔",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/崔六叔.json"
+    },
+    {
+      "npc_name": "嵇筑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/嵇筑.json"
+    },
+    {
+      "npc_name": "工作一",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/工作一.json"
+    },
+    {
+      "npc_name": "工作二",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 68,
+      "file": "maps/杭州城/工作二.json"
+    },
+    {
+      "npc_name": "布店老板娘",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/布店老板娘.json"
+    },
+    {
+      "npc_name": "布料商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/布料商人.json"
+    },
+    {
+      "npc_name": "常风",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/常风.json"
+    },
+    {
+      "npc_name": "庞龙",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/杭州城/庞龙.json"
+    },
+    {
+      "npc_name": "张三元",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/张三元.json"
+    },
+    {
+      "npc_name": "张有教",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/张有教.json"
+    },
+    {
+      "npc_name": "张生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/张生.json"
+    },
+    {
+      "npc_name": "张道陵",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/张道陵.json"
+    },
+    {
+      "npc_name": "张遗家人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/张遗家人.json"
+    },
+    {
+      "npc_name": "当铺掌柜",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/当铺掌柜.json"
+    },
+    {
+      "npc_name": "彩凤",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/彩凤.json"
+    },
+    {
+      "npc_name": "彩霞",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/彩霞.json"
+    },
+    {
+      "npc_name": "徐老",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/徐老.json"
+    },
+    {
+      "npc_name": "徐老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/徐老汉.json"
+    },
+    {
+      "npc_name": "徒弟奖励",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/徒弟奖励.json"
+    },
+    {
+      "npc_name": "忘情仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/忘情仙子.json"
+    },
+    {
+      "npc_name": "恶煞",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/恶煞.json"
+    },
+    {
+      "npc_name": "慧明方丈",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 64,
+      "file": "maps/杭州城/慧明方丈.json"
+    },
+    {
+      "npc_name": "慧海禅师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/慧海禅师.json"
+    },
+    {
+      "npc_name": "慧清",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/慧清.json"
+    },
+    {
+      "npc_name": "憔悴老者",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/憔悴老者.json"
+    },
+    {
+      "npc_name": "执事",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/执事.json"
+    },
+    {
+      "npc_name": "护寺武僧",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/护寺武僧.json"
+    },
+    {
+      "npc_name": "护腕商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/护腕商人.json"
+    },
+    {
+      "npc_name": "捕快",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/捕快.json"
+    },
+    {
+      "npc_name": "故事老人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/故事老人.json"
+    },
+    {
+      "npc_name": "文曲星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/文曲星.json"
+    },
+    {
+      "npc_name": "文清",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/文清.json"
+    },
+    {
+      "npc_name": "断水流",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/断水流.json"
+    },
+    {
+      "npc_name": "新手指导员",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 55,
+      "file": "maps/杭州城/新手指导员.json"
+    },
+    {
+      "npc_name": "施老头",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/施老头.json"
+    },
+    {
+      "npc_name": "旅行商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/杭州城/旅行商人.json"
+    },
+    {
+      "npc_name": "无为道长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/无为道长.json"
+    },
+    {
+      "npc_name": "无名道士",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/无名道士.json"
+    },
+    {
+      "npc_name": "无师通",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/杭州城/无师通.json"
+    },
+    {
+      "npc_name": "易秀才",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/易秀才.json"
+    },
+    {
+      "npc_name": "普贤大师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/普贤大师.json"
+    },
+    {
+      "npc_name": "晴老爹",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/晴老爹.json"
+    },
+    {
+      "npc_name": "智者",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/智者.json"
+    },
+    {
+      "npc_name": "月老",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/月老.json"
+    },
+    {
+      "npc_name": "朱妮",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 34,
+      "file": "maps/杭州城/朱妮.json"
+    },
+    {
+      "npc_name": "朱小七",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/朱小七.json"
+    },
+    {
+      "npc_name": "朱老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/朱老汉.json"
+    },
+    {
+      "npc_name": "杂耍艺人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/杂耍艺人.json"
+    },
+    {
+      "npc_name": "杂货铺掌柜",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/杂货铺掌柜.json"
+    },
+    {
+      "npc_name": "李四齐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/李四齐.json"
+    },
+    {
+      "npc_name": "李昆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/李昆.json"
+    },
+    {
+      "npc_name": "李普",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/李普.json"
+    },
+    {
+      "npc_name": "李氏",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/李氏.json"
+    },
+    {
+      "npc_name": "李源",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/李源.json"
+    },
+    {
+      "npc_name": "李货郎",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/李货郎.json"
+    },
+    {
+      "npc_name": "李道长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/李道长.json"
+    },
+    {
+      "npc_name": "李长生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/李长生.json"
+    },
+    {
+      "npc_name": "杜十娘",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/杜十娘.json"
+    },
+    {
+      "npc_name": "杜员外",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/杭州城/杜员外.json"
+    },
+    {
+      "npc_name": "杨大妈",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/杨大妈.json"
+    },
+    {
+      "npc_name": "杨大爷",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/杭州城/杨大爷.json"
+    },
+    {
+      "npc_name": "杭州兵卫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/杭州兵卫.json"
+    },
+    {
+      "npc_name": "杭州城守卫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/杭州城守卫.json"
+    },
+    {
+      "npc_name": "杭州守卫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/杭州守卫.json"
+    },
+    {
+      "npc_name": "杭州老妪",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/杭州老妪.json"
+    },
+    {
+      "npc_name": "柳叔",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/柳叔.json"
+    },
+    {
+      "npc_name": "柳如烟",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/柳如烟.json"
+    },
+    {
+      "npc_name": "柳慕年",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/柳慕年.json"
+    },
+    {
+      "npc_name": "柳管家",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/柳管家.json"
+    },
+    {
+      "npc_name": "校场守卫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/校场守卫.json"
+    },
+    {
+      "npc_name": "梁老伯",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/梁老伯.json"
+    },
+    {
+      "npc_name": "楚老伯",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/楚老伯.json"
+    },
+    {
+      "npc_name": "欧阳苦书",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/欧阳苦书.json"
+    },
+    {
+      "npc_name": "武曲星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/武曲星.json"
+    },
+    {
+      "npc_name": "武雄",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/杭州城/武雄.json"
+    },
+    {
+      "npc_name": "殷翠翠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/殷翠翠.json"
+    },
+    {
+      "npc_name": "毒蜂精",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/毒蜂精.json"
+    },
+    {
+      "npc_name": "沈三万",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/沈三万.json"
+    },
+    {
+      "npc_name": "沈九",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/沈九.json"
+    },
+    {
+      "npc_name": "沈公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/沈公子.json"
+    },
+    {
+      "npc_name": "流浪汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/流浪汉.json"
+    },
+    {
+      "npc_name": "清风",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/清风.json"
+    },
+    {
+      "npc_name": "渔翁",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 34,
+      "file": "maps/杭州城/渔翁.json"
+    },
+    {
+      "npc_name": "渡者",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/渡者.json"
+    },
+    {
+      "npc_name": "活动大使",
+      "map_name": "杭州城",
+      "source": "server-generated",
+      "node_count": 1,
+      "file": "maps/杭州城/活动大使.json"
+    },
+    {
+      "npc_name": "满神",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/满神.json"
+    },
+    {
+      "npc_name": "潘大江",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/潘大江.json"
+    },
+    {
+      "npc_name": "牛郎",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 24,
+      "file": "maps/杭州城/牛郎.json"
+    },
+    {
+      "npc_name": "牧童",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/牧童.json"
+    },
+    {
+      "npc_name": "猎人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/猎人.json"
+    },
+    {
+      "npc_name": "猎人江大叔",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/猎人江大叔.json"
+    },
+    {
+      "npc_name": "猪妖",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/猪妖.json"
+    },
+    {
+      "npc_name": "玉兔",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/玉兔.json"
+    },
+    {
+      "npc_name": "玉环",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/杭州城/玉环.json"
+    },
+    {
+      "npc_name": "王五",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/王五.json"
+    },
+    {
+      "npc_name": "王五瓜",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/王五瓜.json"
+    },
+    {
+      "npc_name": "王大仙",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 390,
+      "file": "maps/杭州城/王大仙.json"
+    },
+    {
+      "npc_name": "王巍",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/王巍.json"
+    },
+    {
+      "npc_name": "王文",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 46,
+      "file": "maps/杭州城/王文.json"
+    },
+    {
+      "npc_name": "王晓丫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/王晓丫.json"
+    },
+    {
+      "npc_name": "王迷糊",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/王迷糊.json"
+    },
+    {
+      "npc_name": "王道婆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/王道婆.json"
+    },
+    {
+      "npc_name": "王难姑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/王难姑.json"
+    },
+    {
+      "npc_name": "珠宝商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/珠宝商人.json"
+    },
+    {
+      "npc_name": "瑞珠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/瑞珠.json"
+    },
+    {
+      "npc_name": "生活技能商人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/生活技能商人.json"
+    },
+    {
+      "npc_name": "生活技能指导员",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/杭州城/生活技能指导员.json"
+    },
+    {
+      "npc_name": "白夫子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/白夫子.json"
+    },
+    {
+      "npc_name": "白姑娘",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/白姑娘.json"
+    },
+    {
+      "npc_name": "白牡丹",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 31,
+      "file": "maps/杭州城/白牡丹.json"
+    },
+    {
+      "npc_name": "白豆豆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/白豆豆.json"
+    },
+    {
+      "npc_name": "白铁匠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/白铁匠.json"
+    },
+    {
+      "npc_name": "百晓生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/百晓生.json"
+    },
+    {
+      "npc_name": "百花仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/百花仙子.json"
+    },
+    {
+      "npc_name": "知客僧",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/知客僧.json"
+    },
+    {
+      "npc_name": "知百事",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/知百事.json"
+    },
+    {
+      "npc_name": "石夫人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/石夫人.json"
+    },
+    {
+      "npc_name": "石痴张",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/石痴张.json"
+    },
+    {
+      "npc_name": "码头船夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/码头船夫.json"
+    },
+    {
+      "npc_name": "碧柔",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/碧柔.json"
+    },
+    {
+      "npc_name": "禄星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/禄星.json"
+    },
+    {
+      "npc_name": "福星",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/福星.json"
+    },
+    {
+      "npc_name": "福神",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/福神.json"
+    },
+    {
+      "npc_name": "秀姑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/杭州城/秀姑.json"
+    },
+    {
+      "npc_name": "秦公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/秦公子.json"
+    },
+    {
+      "npc_name": "程义",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/程义.json"
+    },
+    {
+      "npc_name": "程仁",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/程仁.json"
+    },
+    {
+      "npc_name": "穷鬼",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/穷鬼.json"
+    },
+    {
+      "npc_name": "章大夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/章大夫.json"
+    },
+    {
+      "npc_name": "符纸道人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/符纸道人.json"
+    },
+    {
+      "npc_name": "算命先生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/算命先生.json"
+    },
+    {
+      "npc_name": "粮店老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/粮店老板.json"
+    },
+    {
+      "npc_name": "紫玉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/紫玉.json"
+    },
+    {
+      "npc_name": "织女",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/杭州城/织女.json"
+    },
+    {
+      "npc_name": "结缘仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/结缘仙子.json"
+    },
+    {
+      "npc_name": "绝情仙子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/绝情仙子.json"
+    },
+    {
+      "npc_name": "绣花婆婆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/绣花婆婆.json"
+    },
+    {
+      "npc_name": "翠兰",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 25,
+      "file": "maps/杭州城/翠兰.json"
+    },
+    {
+      "npc_name": "老猎人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/老猎人.json"
+    },
+    {
+      "npc_name": "聚义碑",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/聚义碑.json"
+    },
+    {
+      "npc_name": "肉铺老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/肉铺老板.json"
+    },
+    {
+      "npc_name": "胡老头",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/胡老头.json"
+    },
+    {
+      "npc_name": "胡老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/杭州城/胡老汉.json"
+    },
+    {
+      "npc_name": "船夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/船夫.json"
+    },
+    {
+      "npc_name": "艾九弟",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/艾九弟.json"
+    },
+    {
+      "npc_name": "芙蓉小姐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/芙蓉小姐.json"
+    },
+    {
+      "npc_name": "花童",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/花童.json"
+    },
+    {
+      "npc_name": "苏氏",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/苏氏.json"
+    },
+    {
+      "npc_name": "范宽",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/范宽.json"
+    },
+    {
+      "npc_name": "茅山道士",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 390,
+      "file": "maps/杭州城/茅山道士.json"
+    },
+    {
+      "npc_name": "茶摊伙计",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/茶摊伙计.json"
+    },
+    {
+      "npc_name": "药店伙计",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/药店伙计.json"
+    },
+    {
+      "npc_name": "药王",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/药王.json"
+    },
+    {
+      "npc_name": "药铺郎中",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/药铺郎中.json"
+    },
+    {
+      "npc_name": "莫再提",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 39,
+      "file": "maps/杭州城/莫再提.json"
+    },
+    {
+      "npc_name": "莫再讲",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/莫再讲.json"
+    },
+    {
+      "npc_name": "莫言道长",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/杭州城/莫言道长.json"
+    },
+    {
+      "npc_name": "莹月",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/莹月.json"
+    },
+    {
+      "npc_name": "菜店老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/菜店老板.json"
+    },
+    {
+      "npc_name": "菜摊老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/菜摊老板.json"
+    },
+    {
+      "npc_name": "萧木",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/萧木.json"
+    },
+    {
+      "npc_name": "董瓜",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/杭州城/董瓜.json"
+    },
+    {
+      "npc_name": "蓝迦",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/杭州城/蓝迦.json"
+    },
+    {
+      "npc_name": "蔡乐师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/杭州城/蔡乐师.json"
+    },
+    {
+      "npc_name": "薛公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/薛公子.json"
+    },
+    {
+      "npc_name": "薛大夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/薛大夫.json"
+    },
+    {
+      "npc_name": "薛神医",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/薛神医.json"
+    },
+    {
+      "npc_name": "藏经阁执事",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/藏经阁执事.json"
+    },
+    {
+      "npc_name": "虎虎",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/虎虎.json"
+    },
+    {
+      "npc_name": "虚业",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/虚业.json"
+    },
+    {
+      "npc_name": "蛋蛋",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/蛋蛋.json"
+    },
+    {
+      "npc_name": "行脚商",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/杭州城/行脚商.json"
+    },
+    {
+      "npc_name": "行货商",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/行货商.json"
+    },
+    {
+      "npc_name": "裁缝",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/裁缝.json"
+    },
+    {
+      "npc_name": "许季山",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 21,
+      "file": "maps/杭州城/许季山.json"
+    },
+    {
+      "npc_name": "谢四",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/谢四.json"
+    },
+    {
+      "npc_name": "谢老汉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/谢老汉.json"
+    },
+    {
+      "npc_name": "谭公子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/谭公子.json"
+    },
+    {
+      "npc_name": "财神",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/财神.json"
+    },
+    {
+      "npc_name": "贩夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/贩夫.json"
+    },
+    {
+      "npc_name": "贾小姐",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/贾小姐.json"
+    },
+    {
+      "npc_name": "贾真人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/贾真人.json"
+    },
+    {
+      "npc_name": "贾秀才",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/贾秀才.json"
+    },
+    {
+      "npc_name": "赵举人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/赵举人.json"
+    },
+    {
+      "npc_name": "赵大妈",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/赵大妈.json"
+    },
+    {
+      "npc_name": "赵老大",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/赵老大.json"
+    },
+    {
+      "npc_name": "道家传功长老",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 92,
+      "file": "maps/杭州城/道家传功长老.json"
+    },
+    {
+      "npc_name": "邪魔龙神现世",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/杭州城/邪魔龙神现世.json"
+    },
+    {
+      "npc_name": "郑铁口",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/郑铁口.json"
+    },
+    {
+      "npc_name": "酒楼伙计",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/酒楼伙计.json"
+    },
+    {
+      "npc_name": "酒楼老板娘",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/酒楼老板娘.json"
+    },
+    {
+      "npc_name": "采药人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/采药人.json"
+    },
+    {
+      "npc_name": "释家传功长老",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 88,
+      "file": "maps/杭州城/释家传功长老.json"
+    },
+    {
+      "npc_name": "释武尊",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 44,
+      "file": "maps/杭州城/释武尊.json"
+    },
+    {
+      "npc_name": "金仆一",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 25,
+      "file": "maps/杭州城/金仆一.json"
+    },
+    {
+      "npc_name": "钟兴",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/杭州城/钟兴.json"
+    },
+    {
+      "npc_name": "钟步庭",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/钟步庭.json"
+    },
+    {
+      "npc_name": "铁匠徒弟",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/铁匠徒弟.json"
+    },
+    {
+      "npc_name": "铁铺掌柜",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/铁铺掌柜.json"
+    },
+    {
+      "npc_name": "铸杖师",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/铸杖师.json"
+    },
+    {
+      "npc_name": "镇妖之石",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/镇妖之石.json"
+    },
+    {
+      "npc_name": "阴阳书生",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/阴阳书生.json"
+    },
+    {
+      "npc_name": "阿三",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/阿三.json"
+    },
+    {
+      "npc_name": "阿呆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/阿呆.json"
+    },
+    {
+      "npc_name": "阿呆妻子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/阿呆妻子.json"
+    },
+    {
+      "npc_name": "阿强",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/阿强.json"
+    },
+    {
+      "npc_name": "阿德",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/杭州城/阿德.json"
+    },
+    {
+      "npc_name": "阿浩",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/杭州城/阿浩.json"
+    },
+    {
+      "npc_name": "阿福",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/杭州城/阿福.json"
+    },
+    {
+      "npc_name": "陆人甲",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/陆人甲.json"
+    },
+    {
+      "npc_name": "陈三",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/陈三.json"
+    },
+    {
+      "npc_name": "陈久",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/陈久.json"
+    },
+    {
+      "npc_name": "陈大嫂",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/杭州城/陈大嫂.json"
+    },
+    {
+      "npc_name": "陈成",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/陈成.json"
+    },
+    {
+      "npc_name": "陈树",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/陈树.json"
+    },
+    {
+      "npc_name": "隐士王方平",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/隐士王方平.json"
+    },
+    {
+      "npc_name": "雷天",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/雷天.json"
+    },
+    {
+      "npc_name": "露露",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/露露.json"
+    },
+    {
+      "npc_name": "鞋店老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/鞋店老板.json"
+    },
+    {
+      "npc_name": "韩大侠",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/杭州城/韩大侠.json"
+    },
+    {
+      "npc_name": "韩闯",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/韩闯.json"
+    },
+    {
+      "npc_name": "项处",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 100,
+      "file": "maps/杭州城/项处.json"
+    },
+    {
+      "npc_name": "颜碧玉",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/颜碧玉.json"
+    },
+    {
+      "npc_name": "风月婆婆",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 30,
+      "file": "maps/杭州城/风月婆婆.json"
+    },
+    {
+      "npc_name": "风雷",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/风雷.json"
+    },
+    {
+      "npc_name": "饰品店老板",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/饰品店老板.json"
+    },
+    {
+      "npc_name": "香客",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/杭州城/香客.json"
+    },
+    {
+      "npc_name": "马大个",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/杭州城/马大个.json"
+    },
+    {
+      "npc_name": "马如龙",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/杭州城/马如龙.json"
+    },
+    {
+      "npc_name": "马致远",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 40,
+      "file": "maps/杭州城/马致远.json"
+    },
+    {
+      "npc_name": "马贩",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/马贩.json"
+    },
+    {
+      "npc_name": "驿站车夫",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/杭州城/驿站车夫.json"
+    },
+    {
+      "npc_name": "鬼魂1",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/杭州城/鬼魂1.json"
+    },
+    {
+      "npc_name": "魏闲",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/魏闲.json"
+    },
+    {
+      "npc_name": "鲁南",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/杭州城/鲁南.json"
+    },
+    {
+      "npc_name": "鲁班",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 16,
+      "file": "maps/杭州城/鲁班.json"
+    },
+    {
+      "npc_name": "鸿蒙老人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/杭州城/鸿蒙老人.json"
+    },
+    {
+      "npc_name": "鹿妖",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/杭州城/鹿妖.json"
+    },
+    {
+      "npc_name": "黑白子",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/杭州城/黑白子.json"
+    },
+    {
+      "npc_name": "齐云",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/齐云.json"
+    },
+    {
+      "npc_name": "齐夫人",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/杭州城/齐夫人.json"
+    },
+    {
+      "npc_name": "齐雨",
+      "map_name": "杭州城",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/杭州城/齐雨.json"
+    },
+    {
+      "npc_name": "撒花女",
+      "map_name": "桃花岛",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/桃花岛/撒花女.json"
+    },
+    {
+      "npc_name": "柳慕年",
+      "map_name": "桃花岛",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/桃花岛/柳慕年.json"
+    },
+    {
+      "npc_name": "柳管家",
+      "map_name": "桃花岛",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/桃花岛/柳管家.json"
+    },
+    {
+      "npc_name": "船夫",
+      "map_name": "桃花岛",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/桃花岛/船夫.json"
+    },
+    {
+      "npc_name": "吉祥",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/桃花岛室内/吉祥.json"
+    },
+    {
+      "npc_name": "善财",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/桃花岛室内/善财.json"
+    },
+    {
+      "npc_name": "如意",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/桃花岛室内/如意.json"
+    },
+    {
+      "npc_name": "情缘仙子",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/桃花岛室内/情缘仙子.json"
+    },
+    {
+      "npc_name": "撒花女",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/桃花岛室内/撒花女.json"
+    },
+    {
+      "npc_name": "离婚",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 0,
+      "file": "maps/桃花岛室内/离婚.json"
+    },
+    {
+      "npc_name": "红娘",
+      "map_name": "桃花岛室内",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/桃花岛室内/红娘.json"
+    },
+    {
+      "npc_name": "大酒坛",
+      "map_name": "桐柏山",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/桐柏山/大酒坛.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "桐柏山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/桐柏山/小宝.json"
+    },
+    {
+      "npc_name": "尸鬼魔人",
+      "map_name": "桐柏山",
+      "source": "kmscript",
+      "node_count": 47,
+      "file": "maps/桐柏山/尸鬼魔人.json"
+    },
+    {
+      "npc_name": "杨玉欢",
+      "map_name": "桐柏山秘道",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/桐柏山秘道/杨玉欢.json"
+    },
+    {
+      "npc_name": "云上仙人",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/武夷山/云上仙人.json"
+    },
+    {
+      "npc_name": "刘香",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/武夷山/刘香.json"
+    },
+    {
+      "npc_name": "小五子",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/武夷山/小五子.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/武夷山/小宝.json"
+    },
+    {
+      "npc_name": "山羊",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/武夷山/山羊.json"
+    },
+    {
+      "npc_name": "弦真",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/武夷山/弦真.json"
+    },
+    {
+      "npc_name": "杨柴夫",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/武夷山/杨柴夫.json"
+    },
+    {
+      "npc_name": "民兵",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/武夷山/民兵.json"
+    },
+    {
+      "npc_name": "红叶居士",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 34,
+      "file": "maps/武夷山/红叶居士.json"
+    },
+    {
+      "npc_name": "胡猎头",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/武夷山/胡猎头.json"
+    },
+    {
+      "npc_name": "蓝迦",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/武夷山/蓝迦.json"
+    },
+    {
+      "npc_name": "诸葛一世",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/武夷山/诸葛一世.json"
+    },
+    {
+      "npc_name": "陆童",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/武夷山/陆童.json"
+    },
+    {
+      "npc_name": "鬼谷",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 26,
+      "file": "maps/武夷山/鬼谷.json"
+    },
+    {
+      "npc_name": "黄石老人",
+      "map_name": "武夷山",
+      "source": "kmscript",
+      "node_count": 28,
+      "file": "maps/武夷山/黄石老人.json"
+    },
+    {
+      "npc_name": "文丑丑",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/武夷山秘道/文丑丑.json"
+    },
+    {
+      "npc_name": "李保正",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 34,
+      "file": "maps/武夷山秘道/李保正.json"
+    },
+    {
+      "npc_name": "烟魔",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/武夷山秘道/烟魔.json"
+    },
+    {
+      "npc_name": "血魔",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/武夷山秘道/血魔.json"
+    },
+    {
+      "npc_name": "西山老妖",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/武夷山秘道/西山老妖.json"
+    },
+    {
+      "npc_name": "飞絮",
+      "map_name": "武夷山秘道",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/武夷山秘道/飞絮.json"
+    },
+    {
+      "npc_name": "华禄",
+      "map_name": "武当山",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/武当山/华禄.json"
+    },
+    {
+      "npc_name": "华福",
+      "map_name": "武当山",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/武当山/华福.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "武当山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/武当山/小宝.json"
+    },
+    {
+      "npc_name": "常娥道姑",
+      "map_name": "武当山",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/武当山/常娥道姑.json"
+    },
+    {
+      "npc_name": "谷神农",
+      "map_name": "武当山",
+      "source": "kmscript",
+      "node_count": 24,
+      "file": "maps/武当山/谷神农.json"
+    },
+    {
+      "npc_name": "二黑子",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/武陵源/二黑子.json"
+    },
+    {
+      "npc_name": "侯英",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 15,
+      "file": "maps/武陵源/侯英.json"
+    },
+    {
+      "npc_name": "农夫周老汉",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/武陵源/农夫周老汉.json"
+    },
+    {
+      "npc_name": "华大猛",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/武陵源/华大猛.json"
+    },
+    {
+      "npc_name": "叶秋寒",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/武陵源/叶秋寒.json"
+    },
+    {
+      "npc_name": "大磊",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/武陵源/大磊.json"
+    },
+    {
+      "npc_name": "小七",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/武陵源/小七.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/武陵源/小宝.json"
+    },
+    {
+      "npc_name": "朱海",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/武陵源/朱海.json"
+    },
+    {
+      "npc_name": "李大嫂",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/武陵源/李大嫂.json"
+    },
+    {
+      "npc_name": "李绅",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 20,
+      "file": "maps/武陵源/李绅.json"
+    },
+    {
+      "npc_name": "武梦回",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 62,
+      "file": "maps/武陵源/武梦回.json"
+    },
+    {
+      "npc_name": "民兵",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/武陵源/民兵.json"
+    },
+    {
+      "npc_name": "种桃道士",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/武陵源/种桃道士.json"
+    },
+    {
+      "npc_name": "赵大婶",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/武陵源/赵大婶.json"
+    },
+    {
+      "npc_name": "陈老汉",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/武陵源/陈老汉.json"
+    },
+    {
+      "npc_name": "飞飞",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/武陵源/飞飞.json"
+    },
+    {
+      "npc_name": "飞飞仙女",
+      "map_name": "武陵源",
+      "source": "kmscript",
+      "node_count": 51,
+      "file": "maps/武陵源/飞飞仙女.json"
+    },
+    {
+      "npc_name": "丑丫",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/丑丫.json"
+    },
+    {
+      "npc_name": "东门公告栏",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/东门公告栏.json"
+    },
+    {
+      "npc_name": "丝线商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/丝线商人.json"
+    },
+    {
+      "npc_name": "丫鬟",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/丫鬟.json"
+    },
+    {
+      "npc_name": "丫鬟小玉",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/丫鬟小玉.json"
+    },
+    {
+      "npc_name": "丫鬟小红",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/丫鬟小红.json"
+    },
+    {
+      "npc_name": "丫鬟小青",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/丫鬟小青.json"
+    },
+    {
+      "npc_name": "丫鬟春月",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/丫鬟春月.json"
+    },
+    {
+      "npc_name": "乔俏",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/乔俏.json"
+    },
+    {
+      "npc_name": "乞丐",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/江陵府/乞丐.json"
+    },
+    {
+      "npc_name": "乞丐乙",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/乞丐乙.json"
+    },
+    {
+      "npc_name": "乞丐甲",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/乞丐甲.json"
+    },
+    {
+      "npc_name": "五损魔君",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 79,
+      "file": "maps/江陵府/五损魔君.json"
+    },
+    {
+      "npc_name": "五毒虫痴",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/江陵府/五毒虫痴.json"
+    },
+    {
+      "npc_name": "仓库管理员",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/仓库管理员.json"
+    },
+    {
+      "npc_name": "仵作",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 47,
+      "file": "maps/江陵府/仵作.json"
+    },
+    {
+      "npc_name": "公子禹",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 32,
+      "file": "maps/江陵府/公子禹.json"
+    },
+    {
+      "npc_name": "兰溪子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 54,
+      "file": "maps/江陵府/兰溪子.json"
+    },
+    {
+      "npc_name": "兰溪子的椅子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/江陵府/兰溪子的椅子.json"
+    },
+    {
+      "npc_name": "农夫胡谷",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 41,
+      "file": "maps/江陵府/农夫胡谷.json"
+    },
+    {
+      "npc_name": "冯寡妇",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/江陵府/冯寡妇.json"
+    },
+    {
+      "npc_name": "冯小吃",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/冯小吃.json"
+    },
+    {
+      "npc_name": "冷铁鸣",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 26,
+      "file": "maps/江陵府/冷铁鸣.json"
+    },
+    {
+      "npc_name": "刘政雪",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/江陵府/刘政雪.json"
+    },
+    {
+      "npc_name": "刘郎",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/江陵府/刘郎.json"
+    },
+    {
+      "npc_name": "北斗破军星君",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/江陵府/北斗破军星君.json"
+    },
+    {
+      "npc_name": "北门公告栏",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/北门公告栏.json"
+    },
+    {
+      "npc_name": "华大官人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 52,
+      "file": "maps/江陵府/华大官人.json"
+    },
+    {
+      "npc_name": "华安",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 52,
+      "file": "maps/江陵府/华安.json"
+    },
+    {
+      "npc_name": "卖柴人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/江陵府/卖柴人.json"
+    },
+    {
+      "npc_name": "卖画先生",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/卖画先生.json"
+    },
+    {
+      "npc_name": "卖花女",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/卖花女.json"
+    },
+    {
+      "npc_name": "卖货郎",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/卖货郎.json"
+    },
+    {
+      "npc_name": "南门公告栏",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/南门公告栏.json"
+    },
+    {
+      "npc_name": "叶冠英",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/叶冠英.json"
+    },
+    {
+      "npc_name": "吕公子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/吕公子.json"
+    },
+    {
+      "npc_name": "吹箫艺人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/吹箫艺人.json"
+    },
+    {
+      "npc_name": "唐公子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/唐公子.json"
+    },
+    {
+      "npc_name": "坐骑商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/坐骑商人.json"
+    },
+    {
+      "npc_name": "垂钓老翁",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/垂钓老翁.json"
+    },
+    {
+      "npc_name": "城门守卫",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/江陵府/城门守卫.json"
+    },
+    {
+      "npc_name": "墨",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/墨.json"
+    },
+    {
+      "npc_name": "墨翟",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/墨翟.json"
+    },
+    {
+      "npc_name": "大牛",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/江陵府/大牛.json"
+    },
+    {
+      "npc_name": "天命道人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/江陵府/天命道人.json"
+    },
+    {
+      "npc_name": "姜子牙",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/江陵府/姜子牙.json"
+    },
+    {
+      "npc_name": "宋婶",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/江陵府/宋婶.json"
+    },
+    {
+      "npc_name": "宠物商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/宠物商人.json"
+    },
+    {
+      "npc_name": "客栈伙计",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/客栈伙计.json"
+    },
+    {
+      "npc_name": "客栈老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/客栈老板.json"
+    },
+    {
+      "npc_name": "家丁",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/家丁.json"
+    },
+    {
+      "npc_name": "小丫",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/江陵府/小丫.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/江陵府/小宝.json"
+    },
+    {
+      "npc_name": "小虎",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/江陵府/小虎.json"
+    },
+    {
+      "npc_name": "小诚",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/小诚.json"
+    },
+    {
+      "npc_name": "岳大叔",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/岳大叔.json"
+    },
+    {
+      "npc_name": "岳无瑕",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/江陵府/岳无瑕.json"
+    },
+    {
+      "npc_name": "崔夫人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/崔夫人.json"
+    },
+    {
+      "npc_name": "工作二",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 61,
+      "file": "maps/江陵府/工作二.json"
+    },
+    {
+      "npc_name": "布店老板娘",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/布店老板娘.json"
+    },
+    {
+      "npc_name": "布料商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/布料商人.json"
+    },
+    {
+      "npc_name": "帽子商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/帽子商人.json"
+    },
+    {
+      "npc_name": "庙祝",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 29,
+      "file": "maps/江陵府/庙祝.json"
+    },
+    {
+      "npc_name": "庾谨",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/江陵府/庾谨.json"
+    },
+    {
+      "npc_name": "当铺老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/当铺老板.json"
+    },
+    {
+      "npc_name": "慧能大师",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/慧能大师.json"
+    },
+    {
+      "npc_name": "护腕商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/护腕商人.json"
+    },
+    {
+      "npc_name": "无赖张四",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 26,
+      "file": "maps/江陵府/无赖张四.json"
+    },
+    {
+      "npc_name": "智善",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/智善.json"
+    },
+    {
+      "npc_name": "曹正",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/江陵府/曹正.json"
+    },
+    {
+      "npc_name": "杂耍艺人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/杂耍艺人.json"
+    },
+    {
+      "npc_name": "杂货铺掌柜",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/杂货铺掌柜.json"
+    },
+    {
+      "npc_name": "李先生",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/李先生.json"
+    },
+    {
+      "npc_name": "李公子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/李公子.json"
+    },
+    {
+      "npc_name": "李包子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/李包子.json"
+    },
+    {
+      "npc_name": "李捕头",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/江陵府/李捕头.json"
+    },
+    {
+      "npc_name": "李木",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 19,
+      "file": "maps/江陵府/李木.json"
+    },
+    {
+      "npc_name": "李碧莲",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/江陵府/李碧莲.json"
+    },
+    {
+      "npc_name": "李龙极",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 70,
+      "file": "maps/江陵府/李龙极.json"
+    },
+    {
+      "npc_name": "杨大侠",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/杨大侠.json"
+    },
+    {
+      "npc_name": "林小姐",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/林小姐.json"
+    },
+    {
+      "npc_name": "柳承志",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/柳承志.json"
+    },
+    {
+      "npc_name": "棺材铺老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/江陵府/棺材铺老板.json"
+    },
+    {
+      "npc_name": "武器铺老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/武器铺老板.json"
+    },
+    {
+      "npc_name": "武大炊",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/武大炊.json"
+    },
+    {
+      "npc_name": "水果商贩",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/水果商贩.json"
+    },
+    {
+      "npc_name": "灵卜子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 100,
+      "file": "maps/江陵府/灵卜子.json"
+    },
+    {
+      "npc_name": "牛牛",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/江陵府/牛牛.json"
+    },
+    {
+      "npc_name": "牛贩子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/牛贩子.json"
+    },
+    {
+      "npc_name": "猎人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/猎人.json"
+    },
+    {
+      "npc_name": "王怪医",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/江陵府/王怪医.json"
+    },
+    {
+      "npc_name": "瓷器商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/瓷器商人.json"
+    },
+    {
+      "npc_name": "疯癫和尚",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 24,
+      "file": "maps/江陵府/疯癫和尚.json"
+    },
+    {
+      "npc_name": "白坤子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 81,
+      "file": "maps/江陵府/白坤子.json"
+    },
+    {
+      "npc_name": "白小姐",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/白小姐.json"
+    },
+    {
+      "npc_name": "皮货商人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/皮货商人.json"
+    },
+    {
+      "npc_name": "相面道士",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/相面道士.json"
+    },
+    {
+      "npc_name": "秋老伯",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/江陵府/秋老伯.json"
+    },
+    {
+      "npc_name": "符纸道人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/符纸道人.json"
+    },
+    {
+      "npc_name": "粮店老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/粮店老板.json"
+    },
+    {
+      "npc_name": "纳凉老者",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/纳凉老者.json"
+    },
+    {
+      "npc_name": "绣花女",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/绣花女.json"
+    },
+    {
+      "npc_name": "羊皮",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/羊皮.json"
+    },
+    {
+      "npc_name": "老妇人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/江陵府/老妇人.json"
+    },
+    {
+      "npc_name": "肉铺掌柜",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/肉铺掌柜.json"
+    },
+    {
+      "npc_name": "胡八卦",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 98,
+      "file": "maps/江陵府/胡八卦.json"
+    },
+    {
+      "npc_name": "臭蛋",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/江陵府/臭蛋.json"
+    },
+    {
+      "npc_name": "苏散骑",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 30,
+      "file": "maps/江陵府/苏散骑.json"
+    },
+    {
+      "npc_name": "苏石",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/江陵府/苏石.json"
+    },
+    {
+      "npc_name": "药铺郎中",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/药铺郎中.json"
+    },
+    {
+      "npc_name": "蔬菜贩子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/蔬菜贩子.json"
+    },
+    {
+      "npc_name": "虞定国",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 18,
+      "file": "maps/江陵府/虞定国.json"
+    },
+    {
+      "npc_name": "西门公告栏",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/西门公告栏.json"
+    },
+    {
+      "npc_name": "赤风子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 99,
+      "file": "maps/江陵府/赤风子.json"
+    },
+    {
+      "npc_name": "赤魔侯",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/江陵府/赤魔侯.json"
+    },
+    {
+      "npc_name": "路路精",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 10,
+      "file": "maps/江陵府/路路精.json"
+    },
+    {
+      "npc_name": "路路通",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/江陵府/路路通.json"
+    },
+    {
+      "npc_name": "辛可鉴",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/江陵府/辛可鉴.json"
+    },
+    {
+      "npc_name": "送货伙计",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/送货伙计.json"
+    },
+    {
+      "npc_name": "郭督军",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 26,
+      "file": "maps/江陵府/郭督军.json"
+    },
+    {
+      "npc_name": "酒贩子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/酒贩子.json"
+    },
+    {
+      "npc_name": "钟步修",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/江陵府/钟步修.json"
+    },
+    {
+      "npc_name": "铁匠",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/铁匠.json"
+    },
+    {
+      "npc_name": "铁卦真人",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 27,
+      "file": "maps/江陵府/铁卦真人.json"
+    },
+    {
+      "npc_name": "阿强",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 1,
+      "file": "maps/江陵府/阿强.json"
+    },
+    {
+      "npc_name": "鞋店老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/鞋店老板.json"
+    },
+    {
+      "npc_name": "韩闯",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 54,
+      "file": "maps/江陵府/韩闯.json"
+    },
+    {
+      "npc_name": "风大侠",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/江陵府/风大侠.json"
+    },
+    {
+      "npc_name": "饰品店老板",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 2,
+      "file": "maps/江陵府/饰品店老板.json"
+    },
+    {
+      "npc_name": "驿站车夫",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 12,
+      "file": "maps/江陵府/驿站车夫.json"
+    },
+    {
+      "npc_name": "鬼卜子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 37,
+      "file": "maps/江陵府/鬼卜子.json"
+    },
+    {
+      "npc_name": "魏信灵",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/江陵府/魏信灵.json"
+    },
+    {
+      "npc_name": "黄大嫂",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/江陵府/黄大嫂.json"
+    },
+    {
+      "npc_name": "黄雷子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 49,
+      "file": "maps/江陵府/黄雷子.json"
+    },
+    {
+      "npc_name": "黑炎子",
+      "map_name": "江陵府",
+      "source": "kmscript",
+      "node_count": 120,
+      "file": "maps/江陵府/黑炎子.json"
+    },
+    {
+      "npc_name": "候易",
+      "map_name": "洞庭湖",
+      "source": "kmscript",
+      "node_count": 7,
+      "file": "maps/洞庭湖/候易.json"
+    },
+    {
+      "npc_name": "周生",
+      "map_name": "洞庭湖",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/洞庭湖/周生.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "洞庭湖",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/洞庭湖/小宝.json"
+    },
+    {
+      "npc_name": "洞庭船夫",
+      "map_name": "洞庭湖",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/洞庭湖/洞庭船夫.json"
+    },
+    {
+      "npc_name": "渔夫老大",
+      "map_name": "洞庭湖",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/洞庭湖/渔夫老大.json"
+    },
+    {
+      "npc_name": "清瑶公主",
+      "map_name": "洞庭湖底",
+      "source": "kmscript",
+      "node_count": 8,
+      "file": "maps/洞庭湖底/清瑶公主.json"
+    },
+    {
+      "npc_name": "连城璧",
+      "map_name": "洞庭湖底",
+      "source": "kmscript",
+      "node_count": 37,
+      "file": "maps/洞庭湖底/连城璧.json"
+    },
+    {
+      "npc_name": "阿蛮",
+      "map_name": "花雨洞",
+      "source": "kmscript",
+      "node_count": 11,
+      "file": "maps/花雨洞/阿蛮.json"
+    },
+    {
+      "npc_name": "魔云上师",
+      "map_name": "花雨洞",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/花雨洞/魔云上师.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/衡山/小宝.json"
+    },
+    {
+      "npc_name": "木材店伙计",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 17,
+      "file": "maps/衡山/木材店伙计.json"
+    },
+    {
+      "npc_name": "李旺年",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 4,
+      "file": "maps/衡山/李旺年.json"
+    },
+    {
+      "npc_name": "梦影石",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/衡山/梦影石.json"
+    },
+    {
+      "npc_name": "樵夫周",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 23,
+      "file": "maps/衡山/樵夫周.json"
+    },
+    {
+      "npc_name": "洒扫丫鬟",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/衡山/洒扫丫鬟.json"
+    },
+    {
+      "npc_name": "虬髯道人",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 22,
+      "file": "maps/衡山/虬髯道人.json"
+    },
+    {
+      "npc_name": "衡山船夫",
+      "map_name": "衡山",
+      "source": "kmscript",
+      "node_count": 3,
+      "file": "maps/衡山/衡山船夫.json"
+    },
+    {
+      "npc_name": "人厨子",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 14,
+      "file": "maps/雁荡山/人厨子.json"
+    },
+    {
+      "npc_name": "倚哥",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/雁荡山/倚哥.json"
+    },
+    {
+      "npc_name": "寿星",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 13,
+      "file": "maps/雁荡山/寿星.json"
+    },
+    {
+      "npc_name": "小墩墩",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/雁荡山/小墩墩.json"
+    },
+    {
+      "npc_name": "小宝",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 6,
+      "file": "maps/雁荡山/小宝.json"
+    },
+    {
+      "npc_name": "方竹",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/雁荡山/方竹.json"
+    },
+    {
+      "npc_name": "欧阳苦书",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 9,
+      "file": "maps/雁荡山/欧阳苦书.json"
+    },
+    {
+      "npc_name": "阿呆",
+      "map_name": "雁荡山",
+      "source": "kmscript",
+      "node_count": 5,
+      "file": "maps/雁荡山/阿呆.json"
+    },
+    {
+      "npc_name": "陈老汉",
+      "map_name": "",
+      "source": "json",
+      "node_count": 1,
+      "file": "json_source/陈老汉.json"
+    }
+  ]
+}

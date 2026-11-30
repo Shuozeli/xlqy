@@ -1,0 +1,73 @@
+{
+  "id": "熊患之忧",
+  "name": "熊患之忧",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "农夫胡谷",
+        "棺材铺老板"
+      ],
+      "task_text": "帮农夫胡谷到棺材铺老板那置办两套上好的棺材.",
+      "description": "农夫胡谷子侄死于非命。农夫胡谷要整理死去儿子和侄子的遗物,帮他找一趟棺材铺老板,选两套好棺木来安葬死者.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 49000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "棺材铺老板"
+      ],
+      "task_text": "去武陵源浣熊那收集制作棺材的材料--紫檀香木20块",
+      "description": "棺材铺的货源断了,去武陵源打浣熊,收集20个紫檀香木给棺材店老板.",
+      "required_items": [
+        {
+          "item_name": "紫檀香木",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 49000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "农夫胡谷"
+      ],
+      "task_text": "将做好的棺材拿回去给农夫胡谷.",
+      "description": "棺木已经做好，将棺木拿给农夫胡谷.",
+      "required_items": [
+        {
+          "item_name": "上好的棺木",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 49000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

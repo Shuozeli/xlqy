@@ -1,0 +1,44 @@
+{
+  "id": "感受平淡",
+  "name": "感受平淡",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "到天台山，找妙善.",
+      "description": "受释武尊之托，到天台山找妙山！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "妙善,要求你到武夷山密道，找三件东西.",
+      "description": "善有善报,恶有恶报.施主一身修为虽然已经有相当的火候,但是要对付摄取柳夫人魂魄的人怕还有一定的差距.如果现在告诉你是谁,其实是害了你.如果你相信我,就去帮我找三件东西!",
+      "required_items": [
+        {
+          "item_name": "百草鉴",
+          "count": 1
+        },
+        {
+          "item_name": "龙云撅",
+          "count": 1
+        },
+        {
+          "item_name": "吞云谱",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,366 @@
+{
+  "npc_name": "苏散骑",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "苏散骑",
+      "text": "唉,通过虞定国这件事我明白一个道理:眼睛看到的未必就是真的.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "我可被你害苦了!我明白的道理是:烦恼皆因强出头.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 52)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "苏散骑",
+      "text": "虞定国!小人!哼……",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忘恩负义 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "苏散骑",
+      "text": "虞定国真是个无情之人!",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "老丈这么愤怒,想必是事出有因.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "苏散骑",
+      "text": "前番他落魄时,在老夫家中住了月余,老夫好生款待他,还送他盘缠上路.如今他中了榜眼,竟然说不认得老夫.真是气死我也!年轻人,能否帮老夫教训他?",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "没问题,这等败类人人得而诛之!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在不太方便,老丈稍等几日.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "没问题,这等败类人人得而诛之!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "苏散骑",
+      "text": "虞定国是武榜眼,拳脚很硬,你小心些.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($忘恩负义,1)",
+          "AddTaskLog(\"忘恩负义\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "我现在不太方便,老丈稍等几日.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "苏散骑",
+      "text": "罢了,就让我老人家气死好了.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($忘恩负义 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "苏散骑",
+      "text": "虞定国拳脚很硬,你小心点!",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忘恩负义 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "苏散骑",
+      "text": "虞定国拳脚很硬,你小心点!",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忘恩负义 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "苏散骑",
+      "text": "天下最厚的东西莫过于虞定国的脸皮!",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\苏散骑的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($忘恩负义 >> 3)",
+          "GetLevel($L)",
+          "If($L << 53)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "苏散骑",
+      "text": "天下最厚的东西莫过于虞定国的脸皮!",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($假作真时 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "苏散骑",
+      "text": "虞定国脸皮真厚,刚刚又来找老夫借钱.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "老丈,这是几时的事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "苏散骑",
+      "text": "就在刚才,你走了不久他就来了,你没有和他照面?",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "这怎么可能呢?我刚刚教训了他一顿,他没有理由这么快来你这.老丈没有借钱给他吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "苏散骑",
+      "text": "没有.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "主角",
+      "text": "那就好……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "苏散骑",
+      "text": "没有借给他钱,给了他一块碧血宝玉.我太好面子了,见不得别人求我.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "这……唉,老丈受骗了!事情有蹊跷,恐怕是什么妖怪假扮的虞定国.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "苏散骑",
+      "text": "那可糟了,他往武陵源方向去了,你是否愿意再帮老夫一次?",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "帮人帮到底,我再给你跑一趟吧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在我有急事要办,下次再帮你.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "苏散骑",
+      "text": "多加小心,请务必帮我讨回那块碧血宝玉.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($假作真时,1)",
+          "AddTaskLog(\"假作真时\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "苏散骑",
+      "text": "唉,都怪老夫心软,我自作自受啊.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($假作真时 == 1)",
+          "GetItem(\"碧血宝玉\",1,$bxby)",
+          "If($bxby << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "苏散骑",
+      "text": "那个假虞定国往武陵源方向去了,请务必帮我讨回碧血宝玉.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "苏散骑",
+      "text": "多谢少侠!唉,我误会虞定国了,改日要登门道歉才是.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "主角",
+      "text": "我可是无缘无故殴打了朝廷命官,以后有的受了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\苏散骑的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($假作真时 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "苏散骑",
+      "text": "唉,通过虞定国这件事我明白一个道理:眼睛看到的未必就是真的.",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "主角",
+      "text": "我可被你害苦了!我明白的道理是:烦恼皆因强出头.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,215 @@
+{
+  "npc_name": "药店伙计",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "药店伙计",
+      "text": "凤仙的爷爷？那也是老顾客了，他需要的药是<color=255,128,0>麝香虎骨膏</color>。不过确实不巧，现在我们这里正好没有了，如果你能找到材料，我可以免费帮你制药。",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "药店伙计",
+      "text": "你可以考虑找<color=255,128,0>行脚商</color>和<color=255,128,0>老猎人</color>问问，他们那里应该比较容易得到！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [
+        {
+          "text": "找他们就行了，我这就去瞧瞧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "真够麻烦的，不行还有其它的事，还是离开吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "药店伙计",
+      "text": "缺少虎骨！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "药店伙计",
+      "text": "缺少麝香！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "药店伙计",
+      "text": "好的，您稍等，我这就帮你去做！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "药店伙计",
+      "text": "少侠，不对呀！您的这个麝香是从哪里来的？",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "就是那个行脚商卖给我的呀！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "药店伙计",
+      "text": "少侠，不瞒您说，这个麝香是假的，您被骗了.还是回去找行脚商问个明白吧！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\收回麝香.txt\")",
+          "SetTaskVar($帮助凤仙,3)",
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "药店伙计",
+      "text": "少侠，找来麝香了？",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"虎骨\",1,$hg)",
+          "GetItem(\"真麝香\",1,$zsx)",
+          "If($hg << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "药店伙计",
+      "text": "虎骨还没有！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($zsx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "药店伙计",
+      "text": "麝香还没有！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "恩，看看这回怎么样？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "药店伙计",
+      "text": "没错，这回是真的了！少侠稍等，我马上帮您做成药！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "药店伙计",
+      "text": "药做好了，赶快拿给凤仙吧！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\凤仙的药.txt\")",
+          "SetTaskVar($帮助凤仙,5)",
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 == 5)",
+          "GetItem(\"麝香虎骨膏\",1,$pmp)",
+          "If($pmp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "药店伙计",
+      "text": "赶快拿给凤仙吧！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "药店伙计",
+      "text": "请把它收好！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补麝香虎骨膏.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "药店伙计",
+      "text": "少侠，还需要点什么？",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

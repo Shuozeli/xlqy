@@ -1,0 +1,184 @@
+"""Real-input 藏珍阁 E2E: the 元宝 balance is drawn and the quantity box works.
+
+Source `KmItemShop` (GameClient ItemShop.cpp:74-82) draws `m_GoldNum`, the
+character's remaining 元宝, on the shop's bottom row; GameMain.cpp:3460-3461
+refreshes it after every purchase. `KmItemShop::OnMouseDown` opens
+`GpInputBox->Input("输入购买数量：", ...)`, an empty, focused edit box that
+takes digits and confirms on Return (InputBox.cpp:56-118).
+
+A freshly registered character starts with 100,000 元宝. The script opens the
+藏珍阁 from the HUD, buys 土地神符 (10 元宝 each, 符纸 page) by typing the
+quantity without clicking the edit box first, and checks the drawn balance,
+the bag, and that Return did not leak into the chat editor. It never injects
+state. (Treasure keys left 藏珍阁 on 2026-11-22; the menu has no 钥匙 row.)
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import uuid
+from pathlib import Path
+from urllib.parse import urlencode
+
+from gameplay_browser import GameBrowser
+
+R = "JSON.parse(window.xlqy_render())"
+UI = "JSON.parse(window.xlqy_ui_state())"
+KEY = "土地神符"
+UNIT_PRICE = 10
+QUANTITY = 3
+START_ITEM_GOLD = 100_000
+
+
+def build_url(base_url: str, ws_url: str, backend_url: str, asset_base: str) -> str:
+    return base_url.rstrip("/") + "/?" + urlencode(
+        {
+            "asset-base": asset_base.rstrip("/"),
+            "debug-simulation": "1",
+            "ws-url": ws_url,
+            "server-http-base": backend_url.rstrip("/"),
+        }
+    )
+
+
+def character_name(account: str) -> str:
+    return "Cs" + hashlib.sha256(account.encode("utf-8")).hexdigest()[:12]
+
+
+def create_character(browser: GameBrowser, account: str) -> None:
+    browser.wait("window.xlqy_ready===true && document.visibilityState==='visible'")
+    browser.websocket_preflight()
+    browser.forget_remembered_login()
+    browser.click("session.login.clear")
+    for identifier, value in [("account", account), ("password", "play")]:
+        browser.click("session.login." + identifier)
+        for character in value:
+            browser.pw("press", character)
+    browser.click("session.login.register")
+    browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
+    browser.click("session.character-select.create")
+    browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")
+    browser.click("session.character-create.choice.taoist-female")
+    browser.click("session.character-create.name")
+    for character in character_name(account):
+        browser.pw("press", character)
+    browser.click("session.character-create.confirm")
+    browser.wait("JSON.parse(window.xlqy_session_state()).screen==='Game'")
+    browser.ready()
+
+
+def drawn_item_gold(browser: GameBrowser):
+    return browser.ev(
+        "(()=>{const n=" + R + ".ui_trace.nodes.find(n=>n.id==='shop.cash.item-gold');"
+        "return n?{visible:n.visible,text:n.components?.text_value??null,rect:n.rect}:null;})()"
+    )
+
+
+def bag_quantity(browser: GameBrowser, name: str) -> int:
+    return browser.ev(
+        "(" + R + ".inventory_state.bag.filter(i=>i.name===" + json.dumps(name, ensure_ascii=False)
+        + ").reduce((s,i)=>s+i.quantity,0))"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--backend-url", required=True)
+    parser.add_argument("--ws-url", required=True)
+    parser.add_argument("--asset-base", required=True)
+    parser.add_argument("--work-dir", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--account", default="cash" + uuid.uuid4().hex[:10])
+    options = parser.parse_args()
+    options.out.mkdir(parents=True, exist_ok=True)
+    options.work_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    url = build_url(options.base_url, options.ws_url, options.backend_url, options.asset_base)
+    browser = GameBrowser(options.work_dir)
+    report: dict[str, object] = {"status": "running", "scenario": "cash-shop", "url": url}
+    try:
+        # Arrange: a new character through the real registration screens.
+        browser.pw("open", url)
+        browser.activate()
+        create_character(browser, options.account)
+        assert bag_quantity(browser, KEY) == 0
+
+        # Act 1: open 藏珍阁 -> 符纸 from the HUD button (no 钥匙 row any more).
+        browser.click("hud.action.shop")
+        browser.wait(R + ".dialogue?.options?.includes('符纸')")
+        assert "钥匙" not in browser.ev(R + ".dialogue.options")
+        browser.click("dialogue.table.row.1")
+        browser.click("dialogue.table.confirm")
+        browser.wait(UI + ".open.includes('Shop')")
+        browser.wait(
+            "(()=>{const n=" + R + ".ui_trace.nodes.find(n=>n.id==='shop.cash.item-gold');"
+            "return n?.visible&&n.components?.text_value===" + json.dumps(str(START_ITEM_GOLD)) + ";})()"
+        )
+        browser.settle_paint()
+        opened = drawn_item_gold(browser)
+        report["opened"] = opened
+        browser.pw("screenshot", "--filename", str(options.out / "cash-shop-opened.png"))
+
+        # Assert 1: KmItemShop m_GoldNum at source (89, 18+347).
+        assert opened and opened["text"] == str(START_ITEM_GOLD), opened
+        assert (opened["rect"]["x"], opened["rect"]["y"]) == (8900, 36500), opened
+
+        # Act 2: click the 土地神符 shelf item (符纸 row 5), then type with the keyboard
+        # only; the source edit box is focused as soon as it opens.
+        browser.click("shop.slot.4")
+        browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
+        prompt = browser.ev(UI)
+        report["prompt"] = {"modal": prompt["modal"], "draft": prompt["modal_draft"]}
+        assert prompt["modal"] == "ShopQuantityInput:输入购买数量：", prompt["modal"]
+        assert prompt["modal_draft"] == "", "the source box opens empty"
+        browser.settle_paint()
+        for key in ["a", str(QUANTITY)]:
+            browser.pw("press", key)
+        browser.wait(UI + ".modal_draft===" + json.dumps(str(QUANTITY)))
+        browser.pw("screenshot", "--filename", str(options.out / "cash-shop-quantity.png"))
+        browser.pw("press", "Enter")
+
+        # Assert 2: exact purchase, drawn balance drops, Enter stayed in the box.
+        expected = START_ITEM_GOLD - QUANTITY * UNIT_PRICE
+        browser.wait(
+            "(()=>{const r=" + R + ";return r.inventory_state.bag.some(i=>i.name==="
+            + json.dumps(KEY, ensure_ascii=False) + "&&i.quantity===" + str(QUANTITY) + ")"
+            "&&r.ui_trace.nodes.some(n=>n.id==='shop.cash.item-gold'&&n.components?.text_value==="
+            + json.dumps(str(expected)) + ");})()"
+        )
+        browser.settle_paint()
+        bought = drawn_item_gold(browser)
+        after = browser.ev(UI)
+        report["bought"] = {"item_gold": bought, "bag": bag_quantity(browser, KEY),
+                            "modal": after.get("modal"), "chat_focus": after.get("chat_focus")}
+        browser.pw("screenshot", "--filename", str(options.out / "cash-shop-bought.png"))
+        assert bought["text"] == str(expected), bought
+        assert bag_quantity(browser, KEY) == QUANTITY
+        assert after.get("modal") is None, after.get("modal")
+        assert after.get("chat_focus") in (None, "None"), after.get("chat_focus")
+        report.update(status="passed", passed=True)
+    except Exception as error:
+        report.update(status="failed", passed=False, error=repr(error))
+        try:
+            report["failure_ui"] = browser.ev(UI)
+            browser.pw("screenshot", "--filename", str(options.out / "failure.png"))
+        except RuntimeError as diagnostic_error:
+            report["diagnostic_error"] = repr(diagnostic_error)
+        raise
+    finally:
+        (options.out / "report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        try:
+            browser.pw("close")
+        except RuntimeError:
+            pass
+
+
+if __name__ == "__main__":
+    main()

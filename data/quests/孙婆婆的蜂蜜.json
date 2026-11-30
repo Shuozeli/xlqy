@@ -1,0 +1,63 @@
+{
+  "id": "孙婆婆的蜂蜜",
+  "name": "孙婆婆的蜂蜜",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到仙霞岭杀死一定数量的花妖.",
+      "description": "仙霞岭的花妖虽然并不很危险,但是驿站车夫害怕影响生意.",
+      "required_items": [
+        {
+          "item_name": "食人草",
+          "count": 10
+        },
+        {
+          "item_name": "毒刺兰",
+          "count": 10
+        },
+        {
+          "item_name": "食人花",
+          "count": 10
+        },
+        {
+          "item_name": "血祭葵",
+          "count": 10
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "食人草",
+          "count": 10
+        },
+        {
+          "npc_name": "毒刺兰",
+          "count": 10
+        },
+        {
+          "npc_name": "食人花",
+          "count": 10
+        },
+        {
+          "npc_name": "血祭葵",
+          "count": 10
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：40\n经验：一定经验\n随机材料奖励",
+        "gold": 40,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

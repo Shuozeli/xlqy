@@ -1,0 +1,37 @@
+{
+  "description": "A fresh character's untouched first-open settings bind 辅助技能4 to F10 (捕捉宠物). The auxiliary row casts at the player's own position, where a catch can never hit a monster, so the assistant must not self-cast 捕捉 even after the 30 s 辅助间隔 elapses.",
+  "source": [
+    "Assistant.cpp:145-148,155-158 GetFromIniFile: 辅助技能1..4 default to F7..F10 every 30 s",
+    "Assistant.cpp:1312-1336 AutoSkill: GpSpc->UseSkill(Index, GpSpc->m_X, GpSpc->m_Y)"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "儒家",
+      "trained_to_level": 80
+    },
+    "character": "辅助新人"
+  },
+  "assistant": {
+    "character_defaults": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    }
+  },
+  "run": {
+    "duration_ms": 70000
+  },
+  "expect": [
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "detail": "生活/捕捉"
+      }
+    }
+  ]
+}

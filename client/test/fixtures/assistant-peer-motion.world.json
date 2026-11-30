@@ -1,0 +1,41 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/peer-motion-replication",
+  "random_seed": 0,
+  "clock": { "kind": "controlled", "unix_ms": 1787788800000 },
+  "accounts": [
+    {
+      "id": "assistant-peer-motion-owner",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "owner",
+          "name": "MotionOwn",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "assistant-peer-motion-peer",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "peer",
+          "name": "MotionPeer",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -1,0 +1,19 @@
+{
+  "npc_name": "杭州城守卫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "杭州城守卫",
+      "text": "当班时不得与他人讲话！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

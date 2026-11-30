@@ -1,0 +1,150 @@
+<!doctype html>
+<!--
+  Download page for {{DL_DOMAIN}} (docs/installer-launcher-design.md §1.4, §3.6).
+  Template: `xlqy_pages_deploy.py stage` renders it into every deployed tree as
+  /index.html, filling the double-brace fields from the site setup/ directory
+  (file names and sizes). Do not copy it by hand.
+  Fully static: plain HTML/CSS only, no external requests (the site gate
+  in `xlqy-dist verify --site` rejects scripts and data formats here).
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="仙侣奇缘2 重制版：下载 macOS / Windows 安装程序，或直接玩网页版。">
+<title>仙侣奇缘2 重制版 · 下载</title>
+<style>
+  :root {
+    --bg: #f6f1e7; --bg2: #ece3d2; --fg: #221c17; --muted: #6b5f53; --card: #fffdf8; --line: #e0d5c2;
+    --accent: #9b3b24; --accent2: #c8742f; --accent-fg: #fffaf2; --soft: #f3e8d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15121a; --bg2: #1e1923; --fg: #f3ece0; --muted: #b5a99c; --card: #211c26; --line: #3a3240;
+      --accent: #d9774f; --accent2: #e6a65a; --accent-fg: #1a1410; --soft: #2a2330;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--fg); line-height: 1.7;
+    background: linear-gradient(180deg, var(--bg2) 0, var(--bg) 360px) no-repeat, var(--bg);
+    font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 40px; }
+  header { text-align: center; margin-bottom: 32px; }
+  .seal {
+    display: inline-block; font-size: 0.8rem; letter-spacing: 0.3em; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 2px 14px 2px 18px; margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.2; margin: 0; letter-spacing: 0.06em; }
+  h1 small { display: block; font-size: 0.42em; letter-spacing: 0.5em; color: var(--muted); margin-top: 8px; font-weight: 500; }
+  .lead { color: var(--muted); max-width: 36em; margin: 16px auto 0; }
+  .en { color: var(--muted); font-size: 0.9rem; margin: 6px auto 0; max-width: 40em; }
+  .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0 0 16px; }
+  a.dl {
+    display: block; text-decoration: none; color: var(--accent-fg); border-radius: 14px; padding: 20px 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 6px 18px rgba(120, 50, 20, 0.22); transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  a.dl:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(120, 50, 20, 0.3); }
+  a.dl:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  a.dl .os { display: block; font-size: 1.35rem; font-weight: 700; }
+  a.dl .req { display: block; font-size: 0.9rem; opacity: 0.92; }
+  a.dl .file { display: block; font-size: 0.8rem; opacity: 0.85; margin-top: 10px; word-break: break-all; }
+  .note { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0 0 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 0 0 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  ol, ul { padding-left: 1.4em; margin: 6px 0 0; }
+  li { margin: 4px 0; }
+  b.ui { font-weight: 600; white-space: nowrap; }
+  .tip { color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; word-break: break-all;
+  }
+  .web { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+  .web a {
+    display: block; text-decoration: none; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .web a:hover { border-color: var(--accent); }
+  .web a strong { color: var(--accent); }
+  .web a span { display: block; color: var(--muted); font-size: 0.88rem; }
+  footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="seal">重制版</div>
+    <h1>仙侣奇缘2<small>XIAN LV QI YUAN 2</small></h1>
+    <p class="lead">经典国产网游《仙侣奇缘2》的重制版：原版美术与音乐，重写的客户端与服务端。下载一个很小的安装程序，它会自动下载并安装游戏。</p>
+    <p class="en" lang="en">Xian Lv Qi Yuan 2 Remake — download the small installer for macOS (Apple Silicon) or Windows; the launcher installs the game and keeps it up to date.</p>
+  </header>
+
+  <section class="downloads" aria-label="下载安装程序">
+    <a class="dl" id="mac" href="setup/{{MAC_FILE}}" download>
+      <span class="os">macOS 下载</span>
+      <span class="req">Apple 芯片（M1 及更新）· {{MAC_SIZE}}</span>
+      <span class="file">{{MAC_FILE}}</span>
+    </a>
+    <a class="dl" id="win" href="setup/{{WIN_FILE}}" download>
+      <span class="os">Windows 下载</span>
+      <span class="req">Windows 10 / 11（64 位）· {{WIN_SIZE}}</span>
+      <span class="file">{{WIN_FILE}}</span>
+    </a>
+  </section>
+  <p class="note">当前版本 <b>0.8.23</b>（2026-11-29）· 启动器 0.5.2<br>
+  安装程序会装好启动器并下载游戏（首次约 1 GB）。之后启动器会自动保持游戏为最新版本，每次更新只下载有变化的部分。</p>
+
+  <section class="card">
+    <h2>下载太慢？用完整安装包</h2>
+    <p>完整安装包是一个约 1 GB 的压缩包，里面有安装程序和整个游戏，装游戏时不需要再从网上下载。完整安装包在玩家交流群 <b>{{QQ_GROUP}}</b> 的群文件里提供（Windows、macOS 各一个），本站不提供下载。</p>
+    <ol>
+      <li>从群文件下载 <code>XLQY-0.8.23-完整版-Windows.zip</code> 或 <code>XLQY-0.8.23-完整版-macOS.zip</code>。</li>
+      <li><b class="ui">先完整解压</b>，再运行解压出来的安装程序（Windows 不要在压缩包里直接双击）。首次打开的系统提示与上面相同。</li>
+      <li>装好后与普通安装完全一样：以后的更新照常自动下载，只下载有变化的部分。</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>macOS：首次打开</h2>
+    <p>安装程序没有购买苹果开发者签名，第一次打开时系统会拦截，这是预期的。只需要放行一次：</p>
+    <ol>
+      <li>打开下载的 <code>{{MAC_FILE}}</code>，双击里面的 <b class="ui">XLQY 安装程序</b>。</li>
+      <li>提示“未能验证……是否包含恶意软件”时，点 <b class="ui">完成</b>。</li>
+      <li>打开 <b class="ui">系统设置 → 隐私与安全性</b>，滚到底部，点 <b class="ui">仍要打开</b>，输入登录密码，再点 <b class="ui">打开</b>。</li>
+      <li>安装程序会把 <b class="ui">XLQY Launcher</b> 装到“应用程序”并开始下载游戏。以后从启动台或“应用程序”打开它即可。</li>
+    </ol>
+    <p class="tip">macOS 14 及更早的版本也可以在安装程序上 <b class="ui">右键 → 打开</b>。不支持 Intel 芯片的 Mac（可以玩下面的网页版）。</p>
+  </section>
+
+  <section class="card">
+    <h2>Windows：首次运行</h2>
+    <ol>
+      <li>浏览器可能提示“不常下载”：选 <b class="ui">保留</b>（Edge 在“…”菜单里选 <b class="ui">保留</b> → <b class="ui">仍然保留</b>）。</li>
+      <li>双击 <code>{{WIN_FILE}}</code>。出现“Windows 已保护你的电脑”（SmartScreen）时，点 <b class="ui">更多信息</b> → <b class="ui">仍要运行</b>。安装程序没有代码签名证书，这是预期的。</li>
+      <li>无需管理员权限，只为当前用户安装；开始菜单和桌面会出现“仙侣奇缘2 启动器”。</li>
+    </ol>
+    <p class="tip">卸载：设置 → 应用 → 已安装的应用 → 仙侣奇缘2 → 卸载。</p>
+  </section>
+
+  <section class="card">
+    <h2>不想安装？玩网页版</h2>
+    <div class="web">
+      <a href="{{PLAY_URL}}"><strong>完整网页版 →</strong><span>{{PLAY_HOST}} · 电脑浏览器，完整画面与功能</span></a>
+      <a href="{{COMPANION_URL}}"><strong>轻量网页版 →</strong><span>{{COMPANION_HOST}} · 手机也能打开，加载更快</span></a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>安全说明</h2>
+    <p>系统提示只针对你从浏览器下载的这一个安装程序。启动器之后下载的每个文件都经过离线密钥（Ed25519）签名校验，被篡改的内容不会被安装。启动器不收集个人信息或使用数据。</p>
+  </section>
+
+  <footer>仙侣奇缘2 重制版 · {{DL_DOMAIN}}</footer>
+</main>
+</body>
+</html>

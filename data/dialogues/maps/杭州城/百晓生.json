@@ -1,0 +1,79 @@
+{
+  "npc_name": "百晓生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "百晓生",
+      "text": "天下事事皆通晓，人间百态合手知.",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "既然你通晓万事，可知世间仅存的仙侣风云榜现存何处？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "百晓生",
+      "text": "仙侣风云榜记载的乃当今江湖风云人物之排名，曾经由我手整理，我又岂能不知？",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "哦？真的吗？可否借我看一下？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "百晓生",
+      "text": "整理仙侣风云榜煞费时日，这样吧，付10个仙侣币便让你一览榜中当世豪杰。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [
+        {
+          "text": "1.好的，那就借来看一下。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.那我还是先不看了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "百晓生",
+      "text": "等等，先给我10个仙侣币，我再借给你看。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "TakeGold(10)",
+          "ShowTopTen();",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

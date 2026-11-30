@@ -1,0 +1,143 @@
+{
+  "npc_name": "聚义碑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "聚义碑",
+      "text": "一座古老的石碑，散发着神秘的气息…….",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"奉天令牌\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "聚义碑",
+      "text": "一座古老的石碑，散发着神秘的气息…….",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "聚义碑",
+      "text": "天尊地卑，乾坤定矣。卑高以陈，贵贱位矣.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "聚义碑",
+      "text": "命，数数皆已定。奉天，持令者，帝王星现.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "聚义碑",
+      "text": "………………………………",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "聚义碑",
+      "text": "相传，在人间，每千年便会出现一位杰出的帝王。此人豪气盖天，智慧过人；能领导群雄决战沙场，能广施恩惠普渡苍生.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "聚义碑",
+      "text": "若要开启帝王天命之数，则需置奉天令于聚义碑中.",
+      "img": "",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "聚义碑",
+      "text": "身在派中,无法自立门派.",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($f << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "聚义碑",
+      "text": "声望不够,如何开启帝王天命之数？",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($m << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "聚义碑",
+      "text": "决战沙场，施恩普渡，若无足够金钱，大业很难完成.",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "InputValue(\"输入帮派名称：\",10);",
+          "GetInput($帮派)",
+          "CompString($帮派,\"\",$结果)",
+          "If ($结果 == 0)",
+          "Return",
+          "EndIf",
+          "SetGroupName($帮派)",
+          "RunTask(\"\\Task\\杭州城\\创建帮派.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

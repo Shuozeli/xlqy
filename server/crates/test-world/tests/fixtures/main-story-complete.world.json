@@ -1,0 +1,105 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/main-story-complete",
+  "random_seed": 260825,
+  "clock": { "kind": "controlled", "unix_ms": 1787616000000 },
+  "accounts": [
+    {
+      "id": "main-story-immortal-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-immortal-player",
+          "name": "主线仙甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 10,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "celerity": 16,
+            "body": 20,
+            "soul": 55,
+            "base_points": 5,
+            "fight_points": 8,
+            "life_skill_points": 8
+          },
+          "currencies": { "gold": 100 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "equipment": [
+            { "slot": "head", "item": "碧玉笄" },
+            { "slot": "accessory", "item": "藤花项链" },
+            { "slot": "ring-left", "item": "花雕戒指" },
+            { "slot": "ring-right", "item": "花雕戒指" },
+            { "slot": "wrist", "item": "曙光镯" },
+            { "slot": "body", "item": "天音之裙" },
+            { "slot": "feet", "item": "紫玉连珠靴" },
+            { "slot": "weapon", "item": "青霜剑" }
+          ],
+          "bag": [
+            { "slot": 0, "item": "红升散", "quantity": 20 }
+          ],
+          "skills": [
+            { "skill": "生活/剥取", "level": 0 },
+            { "skill": "生活/捕捉", "level": 0 },
+            { "skill": "生活/采集", "level": 0 },
+            { "skill": "生活/挖矿", "level": 0 },
+            { "skill": "道家/咒术/001", "level": 0 },
+            { "skill": "道家/咒术/002", "level": 0 },
+            { "skill": "道家/符术/001", "level": 0 },
+            { "skill": "道家/符术/002", "level": 0 },
+            { "skill": "道家/剑术/001", "level": 0 },
+            { "skill": "道家/剑术/002", "level": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main-story-demon-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-demon-player",
+          "name": "主线魔甲",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 10,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "body": 45,
+            "base_points": 5,
+            "fight_points": 8,
+            "life_skill_points": 8
+          },
+          "currencies": { "gold": 100 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "equipment": [
+            { "slot": "weapon", "item": "金顶杖" },
+            { "slot": "body", "item": "夕云法袍" }
+          ],
+          "bag": [
+            { "slot": 0, "item": "红升散", "quantity": 20 }
+          ],
+          "skills": [
+            { "skill": "生活/剥取", "level": 0 },
+            { "skill": "生活/捕捉", "level": 0 },
+            { "skill": "生活/采集", "level": 0 },
+            { "skill": "生活/挖矿", "level": 0 },
+            { "skill": "儒家/火系/001", "level": 0 },
+            { "skill": "儒家/火系/003", "level": 0 },
+            { "skill": "儒家/电系/001", "level": 0 },
+            { "skill": "儒家/电系/002", "level": 0 },
+            { "skill": "儒家/电系/003", "level": 0 },
+            { "skill": "儒家/冰系/001", "level": 0 },
+            { "skill": "儒家/冰系/002", "level": 0 },
+            { "skill": "儒家/冰系/003", "level": 0 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

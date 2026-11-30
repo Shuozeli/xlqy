@@ -1,0 +1,469 @@
+{
+  "id": "儒家/火系/002",
+  "name": "牧野流星",
+  "description": "释放一群下坠流星",
+  "profession": "儒家",
+  "school": "火系",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 21,
+  "move_type": "RANDOM_MULTI_SLOPE_FALL_REGION",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 5,
+  "damage_hits": 3,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 2,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 10,
+      "fight_point_cost": 6,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 9,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -80,
+        "fire": 24,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 18,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 20,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -77,
+        "fire": 40,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 31,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -73,
+        "fire": 56,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 43,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -69,
+        "fire": 69,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 54,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -64,
+        "fire": 82,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 65,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -58,
+        "fire": 93,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 76,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -52,
+        "fire": 102,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 50
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 87,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -44,
+        "fire": 108,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 50
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 99,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -35,
+        "fire": 111,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 50
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 110,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -25,
+        "fire": 114,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 32,
+        "projectile_speed": 50
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\火系\\牧野流星.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\火系\\牧野流星.img",
+    "img_explode": "\\Magic\\儒家\\火系\\牧野流星爆炸.img",
+    "sound_cast": "\\sound\\法术\\儒家\\火系\\牧野流星.wav",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\火系\\牧野流星爆炸.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\火系\\牧野流星.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/牧野流星.Img",
+          "sha256": "6a43ab315b48b355bb0a60864ad9df7568fb46e351234f3bda80323753158296"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\火系\\牧野流星.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/火系/牧野流星.Img",
+          "sha256": "d50249748753965b867de2d09d32d574d4cefdd267827dfdafd5005f3c685bc0"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\火系\\牧野流星爆炸.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/火系/牧野流星爆炸.Img",
+          "sha256": "821f6508eb931b12ec7fcec2271e5978e0deeb7740a164407654aab66bf20348"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\牧野流星.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/牧野流星.wav",
+          "sha256": "449fd0a5c32242525572cf2ef052c8055d44d50334a723d84a46a2648a416cc7"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\牧野流星爆炸.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/牧野流星爆炸.wav",
+          "sha256": "767b1451ee9539b039672fc88caf45ce2c3fb0edee1a106a30a10e9efcacff7b"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/002.txt",
+  "_source_sha256": "94952e8b8549b9c75f9cfa797ac31fcc596a46c098a20a44281ca96a56cfbd6a"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "古迹驱鬼",
+  "name": "古迹驱鬼",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李保正"
+      ],
+      "task_text": "帮助民兵队长消灭密道里的流星骷髅——流星骷髅.",
+      "description": "由于密道里骷髅成灾,做为大侠的你义不容辞的要帮助这些被威胁的士兵和那些受苦的百姓.",
+      "required_items": [
+        {
+          "item_name": "流星骷髅",
+          "count": 45
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 400,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

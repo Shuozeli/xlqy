@@ -1,0 +1,63 @@
+{
+  "description": "A 释家 casting only 须弥显圣刃 (an owner region of 200x100 around the caster) at a 野兔 300 px away: the assistant first runs into the skill's reach, then casts and kills it instead of casting from 300 px and hitting nothing.",
+  "source": [
+    "Assistant.cpp:579-603 within 400 GetDownMount + AutoUseSkill, else DoRun(Npc->m_X, Npc->m_Y)",
+    "KmMagic owner region (move 17): the area is centred on the caster, so a cast outside it covers nothing"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "释家",
+      "trained_to_level": 80
+    },
+    "character": "近身释家"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 2,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27216,
+        "y": 13712
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 20000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "野兔"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "野兔",
+        "detail": "释家/武道/005"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    }
+  ]
+}

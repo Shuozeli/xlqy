@@ -1,0 +1,100 @@
+{
+  "npc_name": "太白金星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "太白金星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "啊！！太白金星，久仰，久仰，您都下凡了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "太白金星",
+      "text": "玉帝降旨，命我前来恭贺仙侣II公测。",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那你给我们带来什么礼物啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "太白金星",
+      "text": "还真有好东西,<color=255,128,0>仙侣结</color>此物乃天界宝物。可用它来兑换开心券，也可用它开兑换<color=255,128,0>凝神丹</color>，<color=255,128,0>凝心丹</color>，<color=255,128,0>冥神丹</color>，<color=255,128,0>冥心丹</color>。",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "那你给我些吧？？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "太白金星",
+      "text": "可以，只需累计在线一个小时，便可获得<color=255,128,0>仙侣结</color>，你是来换取仙侣结的吗？",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换仙侣结的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我是来看看您老的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "太白金星",
+      "text": "祝你们在仙侣II中玩的开心。",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\领取仙侣结.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "太白金星",
+      "text": "祝你生活幸福快乐。",
+      "img": "\\Head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

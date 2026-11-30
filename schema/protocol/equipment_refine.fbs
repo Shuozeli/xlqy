@@ -1,0 +1,60 @@
+// 欧冶子 洗练 (2026-11-19, docs/equipment-progression-v2.md, design §9.5).
+//
+// Every 仙器 has 2 洗练 lines and every 神器 3 (other classes none). A roll
+// spends 洗练石 and rerolls every unlocked line into a candidate the server
+// keeps; the player then keeps the candidate or discards it. Locked lines are
+// copied unchanged and cost one more 洗练石 each. Tiers 白 60% / 蓝 28% /
+// 紫 10% / 金 2% with per-character pity (20 rolls without 紫 → the next is
+// at least 紫, 100 without 金 → the next is 金). Attribute pool and values
+// come from the versioned declaration data/items/equipment_refine.json.
+//
+// The window works only while the 欧冶子 equipment window is open on the same
+// map. Every reply is one S2cEquipmentRefineState.
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+enum EquipmentRefineAction : uint8 {
+  EquipmentRefineActionUnspecified = 0,
+  Preview = 1,   // show the craft-slot item's lines and the cost for lock_mask
+  Roll = 2,      // spend stones, make a candidate (rejected while one is pending)
+  Keep = 3,      // replace the item's lines with the pending candidate
+  Discard = 4,   // drop the pending candidate
+  Close = 5,     // leave the 洗练 view (drops a pending candidate)
+}
+
+// Reject reasons in the order the server checks them.
+enum EquipmentRefineReject : uint8 {
+  EquipmentRefineRejectNone = 0,
+  NotOpen = 1,          // 请先与欧冶子对话
+  CraftSlotCount = 2,   // 生活技能栏只能放置一件物品
+  NotRefinable = 3,     // 只有仙器和神器装备、坐骑可以洗练
+  LockInvalid = 4,      // 锁定的属性不存在，或不能全部锁定
+  StoneShort = 5,       // 洗练石不足N个
+  CandidatePending = 6, // 请先选择保留或放弃上一次的洗练结果
+  NoCandidate = 7,      // 没有待确认的洗练结果
+  Stale = 8,            // 装备已经变化，请重新洗练
+}
+
+table C2sEquipmentRefine {
+  action: EquipmentRefineAction;
+  lock_mask: uint8;     // bit i locks line i (Preview and Roll)
+}
+
+table S2cEquipmentRefineState {
+  reject: EquipmentRefineReject;
+  message: string;      // reject wording, or the last action's result text
+  item_name: string;    // empty when the craft slot holds nothing usable
+  item_class: uint8;
+  line_slots: uint8;    // 2 for 仙器, 3 for 神器, 0 otherwise
+  lines: [RefineLine];  // the item's current lines (may be fewer than slots)
+  candidate: [RefineLine]; // pending result, line_slots long; empty when none
+  lock_mask: uint8;     // the locks the cost (or the pending candidate) used
+  stone: string;        // 洗练石
+  stone_cost: uint16;   // 1 + one per locked line
+  stones_available: uint32; // all usable 洗练石 in the backpack
+  rolls_since_purple: uint16; // per character, saved
+  rolls_since_gold: uint16;
+  purple_pity: uint16;  // 20
+  gold_pity: uint16;    // 100
+}

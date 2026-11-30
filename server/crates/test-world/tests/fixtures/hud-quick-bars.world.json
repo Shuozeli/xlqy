@@ -1,0 +1,44 @@
+{
+  "format": "xlqy-test-world",
+  "id": "hud/quick-bars",
+  "random_seed": 240827,
+  "clock": { "kind": "controlled", "unix_ms": 1787788800000 },
+  "accounts": [
+    {
+      "id": "browser-hud-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "hud-quick-bars-player",
+          "name": "界面甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 10
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "quick_items": [
+            { "slot": 0, "item": "馒头", "quantity": 3 }
+          ],
+          "skills": [
+            { "skill": "道家/剑术/001", "level": 1 },
+            { "skill": "道家/剑术/003", "level": 1 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/剑术/001" },
+            { "slot": 1, "skill": "道家/剑术/003" }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

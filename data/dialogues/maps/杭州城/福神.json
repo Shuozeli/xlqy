@@ -1,0 +1,116 @@
+{
+  "npc_name": "福神",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "福神",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "CompDateTime(\"2006-02-20 09:00\",$temp);",
+          "If ($temp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "福神",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "福神",
+      "text": "因为上次系统出了些问题，导致很多玩家没有及时兑换奖励，为了弥补各位玩家的损失，在2月20号前，只要你手中还有奖券，那么你直接就可以兑换物品。",
+      "img": "\\head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "福神",
+      "text": "只要你有奖券，你就有机会获得新年大礼包。你是来兑换大礼包的吗？",
+      "img": "\\head\\天宫\\076.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换大礼包的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看你的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "财神",
+      "text": "你的等级不够10级，等你到了10级再来吧。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"新年奖券\",1,$新年奖券)",
+          "If($新年奖券 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "福神",
+      "text": "你身上没有新年奖券。",
+      "img": "\\head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "福神",
+      "text": "拿好了大礼包，祝你好运。",
+      "img": "\\head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\给大礼包.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "福神",
+      "text": "祝你快乐。",
+      "img": "\\head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

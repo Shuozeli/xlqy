@@ -1,0 +1,165 @@
+{
+  "npc_name": "施老头",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "施老头",
+      "text": "气喘吁吁，是找我有什么事吗？",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "是胡大伯让我来找你的,并且让我把这个交给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"蟒蛇鳞\",10,$蟒蛇鳞)",
+          "If($蟒蛇鳞 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "施老头",
+      "text": "需要10个蟒蛇鳞呢，还不赶紧去武夷山搜寻？",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "施老头",
+      "text": "啊，原来武夷山的蟒蛇王，同代的居然有这么多？少侠看来你得帮我个大忙了，去消灭掉这些蛇，要不武夷山以后就是蛇山了。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "恩，好吧。那我现在就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($眼镜蛇)",
+          "ResetKillNum($蝮蛇)",
+          "ResetKillNum($竹叶青)",
+          "ResetKillNum($蟒蛇王)",
+          "RunTask(\"\\task\\杭州城\\施老头的奖励.txt\")",
+          "AddTaskLog(\"消灭毒蛇\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($消灭毒蛇 == 1)",
+          "If($眼镜蛇 << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "施老头",
+      "text": "<color=255,128,0>眼睛蛇</color>的数量不够。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蝮蛇 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "施老头",
+      "text": "<color=255,128,0>蝮蛇</color>的数量不够。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($竹叶青 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "施老头",
+      "text": "<color=255,128,0>竹叶青</color>的数量不够。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蟒蛇王 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "施老头",
+      "text": "<color=255,128,0>蟒蛇王</color>的数量不够。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "施老头",
+      "text": "辛苦你了。希望这下能回复武夷山的现状。这些就做为你的奖励吧。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\施老头的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "施老头",
+      "text": "辛苦你了。希望这下能回复武夷山的现状。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "施老头",
+      "text": "最近胡老头老不来下棋了呢。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

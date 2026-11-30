@@ -1,0 +1,152 @@
+{
+  "npc_name": "铁匠徒弟",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "铁匠徒弟",
+      "text": "多谢少侠帮我!",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 19)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "铁匠徒弟",
+      "text": "师傅最近火气可真大!",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "铁匠徒弟",
+      "text": "哎，少侠，你来得正好!师傅最近火气可真大!……非要我去找<color=255,128,0>10块铜矿结晶</color>和<color=255,128,0>10块玛瑙结晶</color>啊！可我又不知道上哪儿去找，不知少侠能否帮我去找呢？",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "放心吧，此事就交给我去办吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"铁匠的烦恼\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($铁匠的烦恼,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我还有事，帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "铁匠徒弟",
+      "text": "好吧，我再找别人想想办法！",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 1)",
+          "GetItem(\"铜矿结晶\",10,$tkjj)",
+          "GetItem(\"玛瑙结晶\",10,$mnjj)",
+          "If($tkjj << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "铁匠徒弟",
+      "text": "铜矿结晶还不够啊，师傅一眼就能看出来啊。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($mnjj << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "铁匠徒弟",
+      "text": "玛瑙结晶还不够啊，师傅一眼就能看出来啊。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "铁匠徒弟",
+      "text": "真是多谢少侠了!你去找我妻子<color=255,128,0>小兰</color>吧，我曾经偷偷从客人送给师傅的礼物中留下过一件衣服!就送给你做为感谢你帮我的报酬吧！",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\铁匠徒弟的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "铁匠徒弟",
+      "text": "你去找我妻子小兰吧!",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

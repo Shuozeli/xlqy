@@ -1,0 +1,11 @@
+{
+  "id": "帮助图先",
+  "name": "帮助图先",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

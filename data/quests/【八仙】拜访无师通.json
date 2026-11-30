@@ -1,0 +1,51 @@
+{
+  "id": "【八仙】拜访无师通",
+  "name": "【八仙】拜访无师通",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【牛刀小试】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮小青在杭州城外收集年画!",
+      "description": "要见到柳老爷，必需得到柳府腰牌，小青让帮他收集10张年画，他就把腰牌给你，没办法只能先在杭州城收集年画了。",
+      "required_items": [
+        {
+          "item_name": "年画",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "找柳管家，请他帮忙通报一声!",
+      "description": "在桃花岛找到柳管家，请他向柳老爷通报。",
+      "required_items": [
+        {
+          "item_name": "柳府腰牌",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "向柳爷打听柳府闹鬼的事。",
+      "description": "终于见老柳老爷，向他说明身分，同时向他打听柳府闹鬼的真正原因。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

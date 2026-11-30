@@ -1,0 +1,56 @@
+{
+  "id": "蛇皮鞋子",
+  "name": "蛇皮鞋子",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "胡猎人"
+      ],
+      "task_text": "前往武夷山里杀掉10个玉桂兔。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "玉桂兔",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 40000,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "胡猎人"
+      ],
+      "task_text": "前往武夷山里杀掉10个玉桂兔。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "玉桂兔",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 40000,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

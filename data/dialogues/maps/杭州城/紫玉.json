@@ -1,0 +1,124 @@
+{
+  "npc_name": "紫玉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "紫玉",
+      "text": "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "姑娘唱的真是好听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生别死恋 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "紫玉",
+      "text": "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "姑娘唱的真是好听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生别死恋 == 2)",
+          "GetItem(\"珍珠袋\",5,$zzd)",
+          "If($zzd << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "紫玉",
+      "text": "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "姑娘唱的真是好听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "紫玉姑娘,这五个珍珠袋是孙永福托我带给你的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "紫玉",
+      "text": "孙永福?怎么可能呢?他确实是我未婚夫,但一年前采珍珠时就已经淹死在太湖里了.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "看来一直到死后他还惦记着你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "紫玉",
+      "text": "他的恩情我不会忘的,这个手帕请你转交给他,我愿意和他来生再作夫妻.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\紫玉的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "紫玉",
+      "text": "孙永福,你的恩情我不会忘的,我们来生再作夫妻.",
+      "img": "\\head\\城镇\\小姐\\030.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

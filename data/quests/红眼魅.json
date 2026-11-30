@@ -1,0 +1,114 @@
+{
+  "id": "红眼魅",
+  "name": "红眼魅",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "施老头"
+      ],
+      "task_text": "前往武夷山里杀掉30个眼镜蛇；20个蝮蛇；10个竹叶青；3个蟒蛇王。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "眼镜蛇",
+          "count": 30
+        },
+        {
+          "item_name": "蝮蛇",
+          "count": 20
+        },
+        {
+          "item_name": "竹叶青",
+          "count": 10
+        },
+        {
+          "item_name": "蟒蛇王",
+          "count": 3
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "眼镜蛇",
+          "count": 30
+        },
+        {
+          "npc_name": "蝮蛇",
+          "count": 20
+        },
+        {
+          "npc_name": "竹叶青",
+          "count": 10
+        },
+        {
+          "npc_name": "蟒蛇王",
+          "count": 3
+        }
+      ],
+      "reward": {
+        "exp": 80000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "施老头"
+      ],
+      "task_text": "前往武夷山里杀掉30个眼镜蛇；20个蝮蛇；10个竹叶青；3个蟒蛇王。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "眼镜蛇",
+          "count": 30
+        },
+        {
+          "item_name": "蝮蛇",
+          "count": 20
+        },
+        {
+          "item_name": "竹叶青",
+          "count": 10
+        },
+        {
+          "item_name": "蟒蛇王",
+          "count": 3
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "眼镜蛇",
+          "count": 30
+        },
+        {
+          "npc_name": "蝮蛇",
+          "count": 20
+        },
+        {
+          "npc_name": "竹叶青",
+          "count": 10
+        },
+        {
+          "npc_name": "蟒蛇王",
+          "count": 3
+        }
+      ],
+      "reward": {
+        "exp": 80000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

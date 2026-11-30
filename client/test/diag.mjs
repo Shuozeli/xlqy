@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p = await b.newPage();
+const all=[]; p.on('console',m=>all.push(m.text())); p.on('pageerror',e=>all.push('ERR '+e.message));
+await p.goto('http://localhost:8894/',{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,10000));
+const st = await p.evaluate(()=>window.xlqy_ui_state?window.xlqy_ui_state():'no-ui-state').catch(()=>'err');
+console.log('UI_STATE:', (st||'').slice(0,200));
+console.log('--- console (fbs/fail/ERR/asset/404) ---');
+for(const l of all) if(/\[fbs|fail|ERR |asset|404|refused|error/i.test(l)) console.log(l.slice(0,180));
+await b.close();

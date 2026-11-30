@@ -1,0 +1,75 @@
+{
+  "id": "巫山灭象",
+  "name": "巫山灭象",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "农夫胡谷",
+        "牛贩子"
+      ],
+      "task_text": "到农夫胡谷到牛贩子那询问子侄胡子能和胡子兴的下落.",
+      "description": "农夫胡谷的儿子和侄子去北城门买牛,一直没有回来.去北城门的牛贩子那里问问吧.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 48500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "无赖张四"
+      ],
+      "task_text": "去找无赖张四打听一下情况，并得知两人有可能在巫山遇难。",
+      "description": "两个年轻人买牛之后居然出城去了,这件事很奇怪.无论如何,找到城外的无赖张四问一问.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 48500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "农夫胡谷"
+      ],
+      "task_text": "杀死巫山的黑熊看看是否为无赖张四所说的那样，并将这个噩耗告知于农夫胡谷.",
+      "description": "原来胡谷子侄果然已经遇害，事到如今，只能将这一噩耗告知于农夫胡谷.",
+      "required_items": [
+        {
+          "item_name": "死去的水牛",
+          "count": 1
+        },
+        {
+          "item_name": "胡子能的尸体",
+          "count": 1
+        },
+        {
+          "item_name": "胡子兴的尸体",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 48500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

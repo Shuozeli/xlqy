@@ -1,0 +1,465 @@
+{
+  "id": "道家/剑术/003",
+  "name": "青龙气",
+  "description": "提升电属性法术伤害",
+  "profession": "道家",
+  "school": "剑术",
+  "func": "1",
+  "func_name": "ENHANCE",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 2,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 10,
+      "fight_point_cost": 6,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 23,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 2,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 18,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 47,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 5,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 71,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 8,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 95,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 12,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 119,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 20,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 143,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 27,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 167,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 36,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 191,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 48,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 215,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 60,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 239,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 75,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 30,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\青龙气.img",
+    "img_cast": "\\Magic\\道家\\剑术\\青龙气.img",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\法术\\道家\\剑术\\青龙气.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\青龙气.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/青龙气.Img",
+          "sha256": "b0a3586f0ff717cb18d9af635596e4b2a8ae9f34d873bd8665580c9aeae92264"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Magic\\道家\\剑术\\青龙气.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/剑术/青龙气.Img",
+          "sha256": "c842dece74faf50d03543fd44eb8bb903387e9be0c9dadf5f28e17d4ef4b1828"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\青龙气.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/青龙气.wav",
+          "sha256": "a8b90d160be5095aaad1acd0cd33b19a94cfdfe338d6dd668a4c19c1abc917a0"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/003.txt",
+  "_source_sha256": "ebafd59361a62456860c1e80ff47160863d04dad0afb435399cac88d3b2ab4b8"
+}

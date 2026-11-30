@@ -1,0 +1,64 @@
+{
+  "npc_name": "小宝",
+  "map_name": "桐柏山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小宝",
+      "text": "来来来，瞧一瞧，看一看，停一停,站一站了啊!真正出血大甩卖了啊,行走江湖的绝对好用的东西。",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "哦，你这小孩还会有什么好东西？从小骗人可不好。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小宝",
+      "text": "嘿嘿，大侠们，你别开玩笑了，我这里当然有好多好东西哦。不信给你看看，就怕你光看不买。",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "是吗？货物不好自然不买了。来让我看看，你那卖什么好宝贝吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "是吗？货物不好自然不买了。来让我看看，你那卖什么好宝贝吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "小宝",
+      "text": "好吧，您请上眼。",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ShowItemShop(\"\\Shop\\藏珍阁\\特价.txt\")",
+          "RunTask(\"\\Task\\活动\\兑换奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

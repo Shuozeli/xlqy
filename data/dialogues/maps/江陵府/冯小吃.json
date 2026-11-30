@@ -1,0 +1,35 @@
+{
+  "npc_name": "冯小吃",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "冯小吃",
+      "text": "江陵府风味小吃，大家快来尝一尝啊！",
+      "img": "\\head\\城镇\\路人\\011.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "现在风好大，为什么不撑个棚子挡挡风呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "冯小吃",
+      "text": "不用啊，我们这里卖的就是“风”味小吃啊。",
+      "img": "\\head\\城镇\\路人\\011.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

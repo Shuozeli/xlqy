@@ -1,0 +1,41 @@
+{
+  "id": "齐云涉水",
+  "name": "齐云涉水",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到巫山清理熊患.",
+      "description": "巫山上的熊最近可能受到妖魔的魔化，到处伤人。你愿意前往清理熊患么",
+      "required_items": [
+        {
+          "item_name": "黑熊",
+          "count": 5
+        },
+        {
+          "item_name": "白熊",
+          "count": 5
+        },
+        {
+          "item_name": "灰熊",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：730\n经验：一定经验",
+        "gold": 730,
+        "exp_scaled": true
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,116 @@
+// item.fbs — Item MASTER definitions (static template data) for xlqy3.
+//
+// The per-instance owned item is `ItemSlot` (player.fbs). THIS file is the static
+// template every instance references: base attributes, requirements, economy, and
+// use behavior. Faithful to server/src/items.rs (ItemDefinition / ItemStats /
+// ItemRequirements / ItemEconomy / ItemBehavior). Categorical fields are enums
+// (ItemKind / EquipSlot / WuXing / ItemUseKind from common.fbs) — never numbers.
+//
+// Delivery: the server pushes an `ItemCatalogue` once (login/patch); clients cache
+// it and resolve tooltips by ItemSlot.name → ItemDef. Not yet wired into the S2c
+// union — this defines the shape first.
+
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+// ── Fixed numeric bundles (fbs struct = inline, no heap, cheapest) ────────────
+
+// Six-element combat array [物理, 法术, 火, 电, 冰, 毒].
+struct ElementStats {
+  phys:      int32;
+  magic:     int32;
+  fire:      int32;
+  lightning: int32;
+  ice:       int32;
+  poison:    int32;
+}
+
+// Four base attributes [力, 敏, 体, 魂] — the item's `enhance` bonus.
+struct AttrBonus {
+  strength: int32;
+  celerity: int32;
+  body:     int32;
+  soul:     int32;
+}
+
+// Three vice pools [气血, 体力, 法力] — used by restore(回复) / fetch(汲取).
+struct ViceStats {
+  life: int32;
+  thew: int32;
+  mana: int32;
+}
+
+// ── Item stat block (equipment bonuses) ───────────────────────────────────────
+table ItemStats {
+  attack:          ElementStats;  // 攻击六系
+  defend:          ElementStats;  // 防御六系
+  accuracy:        int32;         // 命中
+  dodge:           int32;         // 闪避
+  life:            int32;         // 气血上限
+  thew:            int32;         // 体力上限
+  mana:            int32;         // 法力上限
+  enhance:         AttrBonus;     // 四维加成
+  restore:         ViceStats;     // 每 tick 回复
+  fetch:           ViceStats;     // 击中汲取
+  luck:            int32;         // 幸运
+  speed:           int32;         // 移速 (坐骑/鞋)
+  durability_max:  int32;         // 耐久上限
+  gem_max:         int32;         // 可镶嵌数
+  suit:            int32;         // 套装编号 (0=无)
+  hurt_max:        int32;         // 最大伤害
+  unit_hurt:       int32;         // 单位伤害
+}
+
+// ──穿戴 / 使用需求 ───────────────────────────────────────────────────────────
+table ItemRequirements {
+  gender:        int32;  // 性别 (0=任意, 1=男, 2=女)
+  profession: int32;  // 职业/门派 (0=任意)
+  level:      int32;  // 等级
+  numen:      int32;  // 元神
+  strength:   int32;  // 力
+  celerity:   int32;  // 敏
+  body:       int32;  // 体
+  soul:       int32;  // 魂
+}
+
+// ── 经济 ──────────────────────────────────────────────────────────────────────
+table ItemEconomy {
+  base_price:      int32;  // NPC 基础价
+  can_general_sell: bool;  // 杂货店可售
+  can_trade:       bool;   // 可交易
+  can_drop:        bool;   // 可丢弃
+  can_player_sell: bool;   // 可摆摊卖
+}
+
+// ── 使用行为 ──────────────────────────────────────────────────────────────────
+table ItemBehavior {
+  use_kind:        ItemUseKind;  // 使用类型 (enum)
+  script_file:     string;       // server_script 用: 脚本路径
+  client_use_mode: int32 = -1;   // 源 client_use_mode; -1 = 不可客户端触发 (原 None)
+  duration_seconds: int32;       // timed_restore 分摊时长
+  stackable:       bool;         // 可堆叠
+  stack_limit:     uint16;       // 堆叠上限
+}
+
+// ── 物品主定义 (one per template) ─────────────────────────────────────────────
+table ItemDef {
+  id:           string;      // 唯一 id (文件路径→slug)
+  name:         string;      // 显示名 (ItemSlot.name → 此表)
+  description:  string;
+  kind:         ItemKind;    // 大类 (enum)
+  equip_slot:   EquipSlot;   // 默认装备槽 (非装备=EquipSlotUnspecified)
+  quality:      int32;       // 品质档 (m_Quality)
+  wu_xing:      WuXing = WuXingUnspecified;  // 模板五行 (实例可覆盖)
+  requirements: ItemRequirements;
+  stats:        ItemStats;   // 装备类才有意义
+  economy:      ItemEconomy;
+  behavior:     ItemBehavior;
+  icon_file:    string;      // 图标
+  image_base:   string;      // 贴图基名
+}
+
+// ── 目录 (登录/补丁时整批下发, 客户端缓存) ───────────────────────────────────
+table ItemCatalogue {
+  items: [ItemDef];
+}

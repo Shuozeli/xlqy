@@ -1,0 +1,75 @@
+{
+  "npc_name": "赵老大",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "赵老大",
+      "text": "客官您看此剑如何啊?",
+      "img": "\\head\\城镇\\路人\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "恩!不错!好剑!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "赵老大",
+      "text": "您再好好看看!",
+      "img": "\\head\\城镇\\路人\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "恩!不错!寒光闪现,果然好剑!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "赵老大",
+      "text": "看客官如此喜欢此剑,那就赠与客官您吧!",
+      "img": "\\head\\城镇\\路人\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "这怎么行?不行,不行,君子不夺人所好嘛!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "赵老大",
+      "text": "啊!这样啊?既然此剑与客官您有缘,那我便宜点卖您总行了吧?就算您一百万两吧!如何?",
+      "img": "\\head\\城镇\\路人\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "你去抢劫好了!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

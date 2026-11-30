@@ -1,0 +1,138 @@
+// 挂机 batch 3 (2026-11-19): 每日委托 and 离线挂机结算.
+//
+// Server-authoritative: the client asks for the status or changes one
+// setting and always gets one complete S2cAfkStatus back. The server also
+// pushes a status when a 每日委托 completes or an offline settlement is
+// granted at login. All values are per character.
+// Append-only: older field slots and enum values are a wire ABI.
+//
+// 2026-11-23: 仙侣助手 任务挂机 was removed. Its actions, enums and fields
+// below are DEPRECATED and kept only as wire slots: the server refuses the
+// actions with `result = Rejected` and never writes the fields, so an older
+// client reads "not running".
+namespace xlqy3.proto;
+
+enum AfkAction : uint8 {
+  Status = 0,          // just answer with the current status
+  SetQuestConfig = 1,  // DEPRECATED (任务挂机 removed): refused with Rejected
+  StartQuest = 2,      // DEPRECATED (任务挂机 removed): refused with Rejected
+  StopQuest = 3,       // DEPRECATED (任务挂机 removed): refused with Rejected
+  SetOffline = 4,      // turn 离线挂机 on/off (`offline_enabled`)
+}
+
+enum AfkResult : uint8 {
+  None = 0,       // plain status answer or push
+  Ok = 1,         // the request was applied
+  Rejected = 2,   // refused; `message` says why
+}
+
+/// DEPRECATED (任务挂机 removed 2026-11-23): 任务挂机 step.
+enum AfkQuestPhase : uint8 {
+  Idle = 0,
+  Choosing = 1,     // picking the next eligible task
+  ToGiver = 2,      // travelling to the NPC that gives the task
+  Accepting = 3,    // driving the NPC dialogue to accept
+  ToTarget = 4,     // travelling to the target map / spawn
+  Hunting = 5,      // normal 仙侣助手 combat/gathering on the targets
+  ToTurnIn = 6,     // travelling back to hand in
+  TurningIn = 7,    // driving the hand-in dialogue
+  Waiting = 8,      // dead: resumes after revival
+}
+
+/// DEPRECATED (任务挂机 removed 2026-11-23): why 任务挂机 is not running.
+enum AfkQuestStop : uint8 {
+  None = 0,
+  User = 1,         // stopped by the player
+  DailyDone = 2,    // today's 循环任务 count and every other task are done
+  BagFull = 3,
+  NoTask = 4,       // no eligible task (all done, skipped or unreachable)
+  Interrupted = 5,  // the session ended or another exclusive activity started
+}
+
+table AfkCommission {
+  /// 0 = kill `target`, 1 = gather `target` (a resource node).
+  kind:uint8;
+  target:string;
+  map:string;
+  required:uint16;
+  progress:uint16;
+  accepted:bool;
+  completed:bool;
+  /// Server's short Chinese description of the reward.
+  reward:string;
+}
+
+table AfkItemRate {
+  name:string;
+  /// Items per hour × 1000 (after the per-item cap).
+  milli_per_hour:uint32;
+}
+
+/// Measured online assistant efficiency (median of the last 7 days).
+table AfkRate {
+  numen_per_hour:uint32;
+  gold_per_hour:uint32;
+  items:[AfkItemRate];
+  /// Days that contributed (at least 10 minutes of assistant running).
+  sample_days:uint8;
+}
+
+table AfkItemCount {
+  name:string;
+  count:uint32;
+}
+
+/// The last 离线挂机 settlement.
+table AfkOfflineReport {
+  at_unix_ms:uint64;
+  /// Whole offline duration, and the part that was paid.
+  offline_secs:uint32;
+  settled_secs:uint32;
+  /// Paid from the free 8 h/day, and from 托管 time (extension to 16 h).
+  free_secs:uint32;
+  extra_secs:uint32;
+  numen:int64;
+  gold:int64;
+  items:[AfkItemCount];
+}
+
+table C2sAfkRequest {
+  action:AfkAction;
+  quest_cycle:bool;         // DEPRECATED (任务挂机 removed): ignored
+  quest_side:bool;          // DEPRECATED (任务挂机 removed): ignored
+  quest_commissions:bool;   // DEPRECATED (任务挂机 removed): ignored
+  offline_enabled:bool;
+}
+
+table S2cAfkStatus {
+  result:AfkResult;
+  message:string;
+  /// DEPRECATED (任务挂机 removed 2026-11-23): every quest_* field below
+  /// is never written.
+  quest_cycle:bool;
+  quest_side:bool;
+  quest_commissions:bool;
+  quest_running:bool;
+  quest_phase:AfkQuestPhase;
+  quest_stop:AfkQuestStop;
+  quest_task:string;
+  quest_target:string;
+  quest_map:string;
+  quest_done:uint16;
+  /// Manual 循环任务 (钟步庭/钟步修) handed in today, and the daily cap.
+  /// Still written: the 活动 hub shows them.
+  cycle_done_today:uint8;
+  cycle_max:uint8;
+  quest_log:[string];       // DEPRECATED (任务挂机 removed): never written
+  /// 每日委托 of `commission_day` (server local day number).
+  commission_day:int32;
+  commissions:[AfkCommission];
+  /// 离线挂机.
+  offline_enabled:bool;
+  offline_rate:AfkRate;
+  /// Free time left today and 托管 time available for the extension.
+  offline_free_left_secs:uint32;
+  offline_extra_available_secs:uint32;
+  offline_percent:uint8;
+  last_report:AfkOfflineReport;
+}

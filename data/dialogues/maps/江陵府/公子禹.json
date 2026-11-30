@@ -1,0 +1,396 @@
+{
+  "npc_name": "公子禹",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "公子禹",
+      "text": "经历了这一遭,以后我再也不胡闹了!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($等级 << 52)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "公子禹",
+      "text": "好宅院,真是好宅院,这三十万两银子花得值!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($护院猛兽 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "公子禹",
+      "text": "好宅院,可惜不够雅致.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这么好的宅院还嫌不够雅致?你想要什么样的雅致?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "公子禹",
+      "text": "一般人护院无非用保镖和猛犬,本公子有的是钱,不能落入俗套.看你是个练武之人,去给本公子抓几只猎豹崽子来,我要把它们从小豢养,调教成护院的猛兽.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "养猎豹?弄不好你会养豹自伤.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "公子禹",
+      "text": "本公子有的是钱,弄十只幼豹来给你千两银子够多了吧?其余的不用你操心.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [
+        {
+          "text": "价钱当然还算合适……",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "有钱就了不起啊?哼,懒得理你!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "幼豹只有从母豹那里弄来了,但这么多猎豹我分不清哪只是母豹……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "公子禹",
+      "text": "闲话不用多说!你只管弄来,我不管你怎么弄.<color=255,128,0>十只幼豹</color>,记好了!快去.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($护院猛兽,1)",
+          "AddTaskLog(\"护院猛兽\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "公子禹",
+      "text": "有钱就是大爷,你不去拉倒,想去的人多了.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($护院猛兽 == 1)",
+          "GetItem(\"幼豹\",10,$yb)",
+          "If($yb << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "公子禹",
+      "text": "这<color=255,128,0>十只幼豹</color>你磨蹭到现在还抓不来,小心我扣你工钱!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "公子禹",
+      "text": "哈哈,果然牙尖爪利,比狗强多了.钱你拿去,以后这个宅院就叫豹房吧.哈哈哈.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "它们可不好惹,你好自为之吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\公子禹的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($护院猛兽 >> 1)",
+          "GetLevel($等级)",
+          "If($等级 << 53)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "公子禹",
+      "text": "威猛!真是威猛!我的豹房真是江陵一大胜景.哈哈哈.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "奉劝你一句,别太得意,但愿养虎为患的故事别在你身上重演.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($豹之报 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "公子禹",
+      "text": "唉,作孽!作孽!这真是要我的命啊!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "你不是前些日子养幼豹改豹房的公子禹吗?怎么失魂落魄的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "公子禹",
+      "text": "别提了,都是因为那些豹崽子.不知怎么招来了好多黑豹和白豹,冲进院子里咬伤了我的家人,还把我的一箱古玩拖走了.价值连城的一箱古玩啊!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "整箱古玩都拖走了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "公子禹",
+      "text": "被豹子们撞散了,拖出去好多.你能不能帮我找回来?",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [
+        {
+          "text": "好吧,只要你能吸取教训.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我不管,这是你咎由自取.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "公子禹",
+      "text": "我一定吸取教训,再也不敢胡闹了.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "丢失的古玩都有哪些?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "公子禹",
+      "text": "六个景德镇青花瓶,两把徽宗花鸟扇,四块极品琥珀石,还有三个紫钻镏金镯.我的家人说这些豹子是桐柏山的,你在江陵府肯定找不到.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "这么复杂?我去桐柏山帮你找找看吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "公子禹",
+      "text": "太感谢了,我全家的希望就系在大侠身上.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($豹之报,1)",
+          "AddTaskLog(\"豹之报\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "公子禹",
+      "text": "这可怎么办啊?我明天就要变乞丐了.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($豹之报 == 1)",
+          "GetItem(\"景德镇青花瓶\",6,$jdhp)",
+          "GetItem(\"徽宗花鸟扇\",2,$hzhn)",
+          "GetItem(\"极品琥珀石\",4,$jphp)",
+          "GetItem(\"紫钻镏金镯\",3,$zzlj)",
+          "If($jdhp << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "公子禹",
+      "text": "还差<color=255,128,0>六个景德镇青花瓶</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hzhn << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "公子禹",
+      "text": "还差<color=255,128,0>两把徽宗花鸟扇</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($jphp << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "公子禹",
+      "text": "还差<color=255,128,0>四块极品琥珀石</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($zzlj << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "公子禹",
+      "text": "还差<color=255,128,0>三个紫钻镏金镯</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_94",
+      "speaker": "公子禹",
+      "text": "大侠真的找回来了!这些礼物不成敬意,我以后一定洗心革面.",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\公子禹的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($豹之报 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "公子禹",
+      "text": "经历了这一遭,以后我再也不胡闹了!",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

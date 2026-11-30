@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "client": "root web/ JavaScript DOM on the fixed 800x600 source plane",
+    "authority": "selected Windows Trade.cpp, MessageTip.cpp, KmItemList.cpp geometry/state transitions and packaged assets",
+    "overlay_order": {
+      "face": [
+        "face2",
+        "face"
+      ],
+      "sound": [
+        "sound2",
+        "sound"
+      ]
+    },
+    "selection": "face2 overrides the invitation panel; the trade panel, close/action/gold controls are absent there and fall through to face",
+    "renderer_boundary": "presentation and input only; invitations, offer ownership, locks, confirmation, item/gold transfer and settlement remain Rust-server authoritative",
+    "item_icon_policy": "offer panes reuse selected item catalogue state 1 icons; this export contains only Trade.cpp-owned interface art",
+    "substitution_policy": "fail on source hash, byte-size, geometry, package or output drift; never select by basename"
+  },
+  "sources": {
+    "trade_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Trade.cpp",
+      "sha256": "b886765250bc9649e0fc218a5c418a4b9be4b9c218891cb4a0564c539515621d",
+      "bytes": 11842
+    },
+    "trade_h": {
+      "path": "archive/xlqy2/GameClient/Src/Trade.h",
+      "sha256": "f2e3b515a50ee57de29e26679d8af93572a39e5b723cbc116d592d2a98837ac9",
+      "bytes": 1689
+    },
+    "message_tip_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/MessageTip.cpp",
+      "sha256": "1536b29df2272310960830226a02f78e6f27de0928bcf6833666bbb7d04d40ae",
+      "bytes": 2556
+    },
+    "message_tip_h": {
+      "path": "archive/xlqy2/GameClient/Src/MessageTip.h",
+      "sha256": "7d7c2655de69d9c60155aadd885ac30df08b1b1133293791a0278563eb11318b",
+      "bytes": 984
+    },
+    "item_list_cpp": {
+      "path": "originalxlqy2/blade2/src/KmItemList.cpp",
+      "sha256": "85825f31825bba4d451efb09530af2d918bc5f1e2afa6293922b651a03e3db47",
+      "bytes": 6912
+    },
+    "client_ini": {
+      "path": "仙侣奇缘2/xlqy2.ini",
+      "sha256": "dac4b8e55379169f789423afbf80a14df8031de3a2826dce9cf0e7b618395276",
+      "bytes": 1413
+    },
+    "face_big": {
+      "path": "仙侣奇缘2/face.big",
+      "sha256": "12ca36cf483d4f1111cd8554daaea121062684afefb3541641d664425b1e4f8b",
+      "bytes": 1521900
+    },
+    "face2_big": {
+      "path": "仙侣奇缘2/face2.big",
+      "sha256": "e766f6b9e9a5d8d0a34d9fc21301a7d29d9a98b4d6711358a075983f372c1d66",
+      "bytes": 857246
+    }
+  },
+  "layout": {
+    "canvas": {
+      "width": 800,
+      "height": 600
+    },
+    "window": {
+      "x": 0,
+      "y": 18,
+      "width": 309,
+      "height": 376
+    },
+    "close": {
+      "x": 289,
+      "y": 10,
+      "width": 15,
+      "height": 15
+    },
+    "partner_name": {
+      "x": 26,
+      "y": 40,
+      "width": 108,
+      "height": 13
+    },
+    "self_name": {
+      "x": 26,
+      "y": 207,
+      "width": 108,
+      "height": 13
+    },
+    "partner_lock": {
+      "x": 26,
+      "y": 179,
+      "width": 60,
+      "height": 13
+    },
+    "self_lock": {
+      "x": 26,
+      "y": 347,
+      "width": 60,
+      "height": 13
+    },
+    "partner_gold": {
+      "x": 184,
+      "y": 40,
+      "width": 83,
+      "height": 13
+    },
+    "self_gold": {
+      "x": 184,
+      "y": 207,
+      "width": 83,
+      "height": 13
+    },
+    "partner_gold_icon": {
+      "x": 162,
+      "y": 38,
+      "width": 16,
+      "height": 15
+    },
+    "self_gold_icon": {
+      "x": 162,
+      "y": 205,
+      "width": 16,
+      "height": 15
+    },
+    "partner_items": {
+      "x": 7,
+      "y": 62,
+      "cell_width": 36,
+      "cell_height": 36,
+      "pitch_x": 37,
+      "pitch_y": 37,
+      "columns": 8,
+      "rows": 3
+    },
+    "self_items": {
+      "x": 7,
+      "y": 227,
+      "cell_width": 36,
+      "cell_height": 36,
+      "pitch_x": 37,
+      "pitch_y": 37,
+      "columns": 8,
+      "rows": 3
+    },
+    "lock_button": {
+      "x": 102,
+      "y": 345,
+      "width": 74,
+      "height": 20
+    },
+    "confirm_button": {
+      "x": 165,
+      "y": 345,
+      "width": 74,
+      "height": 20
+    },
+    "cancel_button": {
+      "x": 228,
+      "y": 345,
+      "width": 74,
+      "height": 20
+    },
+    "invitation": {
+      "window": {
+        "x": 504,
+        "y": 463,
+        "width": 296,
+        "height": 76
+      },
+      "text": {
+        "x": 15,
+        "y": 23,
+        "width": 280,
+        "height": 14
+      },
+      "accept": {
+        "x": 126,
+        "y": 45,
+        "width": 74,
+        "height": 20
+      },
+      "decline": {
+        "x": 210,
+        "y": 45,
+        "width": 74,
+        "height": 20
+      }
+    }
+  },
+  "counts": {
+    "images": 5,
+    "frames": 8,
+    "sounds": 3,
+    "offer_slots_per_player": 24
+  },
+  "images": [
+    {
+      "id": "panel",
+      "virtual_path": "/face/物品交易.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/物品交易.Img",
+      "source_sha256": "b1663063051fd6f6ed3ea6bd99c9fd8c24401cedad8ded0f81b28da9e500daa4",
+      "source_bytes": 130075,
+      "shadowed_sources": [],
+      "width": 309,
+      "height": 376,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/trade/panel_f000.png",
+          "sha256": "e94f0bf1daf640e9e31b0b16dedcf24c39d4ce0d54089f8f681eccca3d0a5217",
+          "bytes": 20204
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "virtual_path": "/face/button/关闭.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/关闭.Img",
+      "source_sha256": "34ed357464d1cc96c537c3477f110442bbfa664e3585849739fe59cabc0c4856",
+      "source_bytes": 1342,
+      "shadowed_sources": [],
+      "width": 15,
+      "height": 15,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/trade/close_f000.png",
+          "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+          "bytes": 436
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/trade/close_f001.png",
+          "sha256": "da0e507faa0256d2b39f9345939a6a0a6fba491911a4e014b76c8fa249b77e97",
+          "bytes": 515
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "virtual_path": "/face/button/角色按钮.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/角色按钮.Img",
+      "source_sha256": "fd11fbf2b286c057b9377e03e5c3abce05a00cc3f09b883a04ea8c3cf1fda01b",
+      "source_bytes": 3998,
+      "shadowed_sources": [],
+      "width": 72,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/trade/action_f000.png",
+          "sha256": "a4fa86941cec00db0d148542fd1f1c99fb3058702690ab6d3e5b66126f66b73c",
+          "bytes": 1706
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/trade/action_f001.png",
+          "sha256": "3a937136132fd21431e05bb7cbe92977dfbfccfeea14a869a58f5cfc3a43e071",
+          "bytes": 1510
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "virtual_path": "/face/金子.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/金子.Img",
+      "source_sha256": "0a1276e25bf884c343762003fa087d5b14560bcfd28d5a1f7d17f7f89f7aeb63",
+      "source_bytes": 1372,
+      "shadowed_sources": [],
+      "width": 16,
+      "height": 15,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/trade/gold_f000.png",
+          "sha256": "e7dee1b9f597ca471d4c4dcd82a5e702f035f792c7660a32e7bfa295649fb9c4",
+          "bytes": 538
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/trade/gold_f001.png",
+          "sha256": "e6b3642bfcb1d6c52e30c6f4da2c53f6052446232804d9d6f15d79fb23d313ee",
+          "bytes": 505
+        }
+      ]
+    },
+    {
+      "id": "invitation",
+      "virtual_path": "/face/提示面板.img",
+      "selected_package": "face2",
+      "source_path": "originalxlqy2/extracted_big/face2/face/提示面板.Img",
+      "source_sha256": "ca1edf4158b672266b433268b0bf5a0db199a20b9c695b18cc78686ba4dcf854",
+      "source_bytes": 24884,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/提示面板.Img",
+          "sha256": "2ad252ba65de70163e1e918801d04d6513bdea378c2579f118348c4ef060aa25",
+          "bytes": 27978
+        }
+      ],
+      "width": 296,
+      "height": 73,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/trade/invitation_f000.png",
+          "sha256": "4f03a0cd7bb8ac959e40445577ca4c3d55baa1ce8e0bb3f10bc0399e137408cf",
+          "bytes": 2145
+        }
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "id": "button",
+      "virtual_path": "/sound/界面/按钮.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/按钮.wav",
+      "source_sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "source_bytes": 3792,
+      "url": "/static/ui/trade/button.wav",
+      "sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "bytes": 3792
+    },
+    {
+      "id": "gold",
+      "virtual_path": "/sound/界面/金子.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/金子.wav",
+      "source_sha256": "4330e9a38beaa931b7e564d7915cc2b27ab6372661b5689a88d8d2a17630a3ba",
+      "source_bytes": 28520,
+      "url": "/static/ui/trade/gold.wav",
+      "sha256": "4330e9a38beaa931b7e564d7915cc2b27ab6372661b5689a88d8d2a17630a3ba",
+      "bytes": 28520
+    },
+    {
+      "id": "invitation",
+      "virtual_path": "/sound/效果/006.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/效果/006.wav",
+      "source_sha256": "d6a01be2afe430d77ddd3dc86a80227a51e7381fb8342dd37aabe768e991c3ea",
+      "source_bytes": 25980,
+      "url": "/static/ui/trade/invitation.wav",
+      "sha256": "d6a01be2afe430d77ddd3dc86a80227a51e7381fb8342dd37aabe768e991c3ea",
+      "bytes": 25980
+    }
+  ]
+}

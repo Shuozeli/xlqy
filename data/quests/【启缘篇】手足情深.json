@@ -1,0 +1,40 @@
+{
+  "id": "【启缘篇】手足情深",
+  "name": "【启缘篇】手足情深",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【仙河饮马】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "妙善"
+      ],
+      "task_text": "妙善让你去找3个人：百草仙、赵老爵爷、人厨子。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "乩童"
+      ],
+      "task_text": "消灭慧清的时刻终于到来。切记多叫些你的朋友来。慧清可不是个省油的灯。\n第一章到此结束！",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "封印的元神",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

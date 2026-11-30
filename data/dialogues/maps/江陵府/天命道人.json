@@ -1,0 +1,113 @@
+{
+  "npc_name": "天命道人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "天命道人",
+      "text": "算天、算地、算人命，天地万事我最知，少侠是否要算一卦？",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [
+        {
+          "text": "好啊，请先生为我算上一卦。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事情要做，改日再来吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "天命道人",
+      "text": "我已经算到你要让我算上一卦，哈哈，少侠，一卦5两银子，你觉得我这卦算的可准否？",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "我不知道你算的这一卦到底是否会准，只是我刚给你算了一卦，后果很严重啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "天命道人",
+      "text": "噢？少侠也会算卦？卦相如何，少侠可否说来听听？",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "卦相说，你将马上被我打断一条腿，而且我很看好这个卦相哦！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "天命道人",
+      "text": "少侠饶命，我上有老下有小，全靠我这里算命养活，请少侠放我一马吧！",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "太老套了吧，算了，也罢放你一马，快走吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "天命道人",
+      "text": "谢谢少侠，谢谢少侠。",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "天命道人",
+      "text": "不算卦就不要挡着我的财路嘛，快走开。",
+      "img": "\\head\\城镇\\特色\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "这算命先生是不是川剧变脸的出身？变脸变的好快啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,281 @@
+//! One-time backfill of the maxed starter mount for existing characters
+//! (user decision 2026-11-22; `xlqy3-server --backfill-starter-mount
+//! [--dry-run]`, run against a stopped server's local SQLite file; see
+//! docs/new-character-starter-pack.md).
+//!
+//! For every active character:
+//!
+//! * a character that already owns a maxed mount of its sect's line, at any
+//!   level, is left alone, so a re-run changes nothing;
+//! * otherwise the first mount of its sect's 坐骑升级 line it owns (equipped,
+//!   then bag, then storage, then the quick/craft/sale bars and the cursor) is
+//!   maxed in place at its own level and model
+//!   ([`super::mount::MountRules::maxed`]: a level is never lowered; same
+//!   instance, binding, stars and gems);
+//! * a character without one gets a new bound level-60 maxed mount in the bag,
+//!   else in storage; with both full it is reported as skipped.
+//!
+//! Saves are decoded through the durable save codec (migrating older
+//! versions), changed through the typed models and written back at the
+//! current save version in one SQLite transaction. A dry run reports the
+//! same summary and writes nothing.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use anyhow::{Context, Result};
+use xlqy3_shared::models::{ItemContainer, ItemSlot, PlayerState, Profession};
+
+use super::mount::MountRules;
+use crate::{
+    equipment_lines::EquipmentLineCatalogue, equipment_progression::refine::RefineRules,
+    items::ItemCatalogue, pet_mount::PetMountRules,
+};
+
+/// What the backfill did (or would do) to one character.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    /// Already owns the maxed mount.
+    Already,
+    /// Upgraded an owned sect mount in `container`, from `from`.
+    Upgraded {
+        container: ItemContainer,
+        from: String,
+    },
+    /// Added a new maxed mount to `container` (bag or storage).
+    Granted { container: ItemContainer },
+    /// Nothing done, with the reason.
+    Skipped(&'static str),
+}
+
+impl Outcome {
+    fn changed(&self) -> bool {
+        matches!(self, Self::Upgraded { .. } | Self::Granted { .. })
+    }
+}
+
+/// Totals and one line per changed or skipped character.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(crate) struct Summary {
+    pub(crate) dry_run: bool,
+    pub(crate) scanned: usize,
+    pub(crate) upgraded: usize,
+    pub(crate) granted_bag: usize,
+    pub(crate) granted_storage: usize,
+    pub(crate) already: usize,
+    pub(crate) skipped: usize,
+    pub(crate) lines: Vec<String>,
+}
+
+impl Summary {
+    pub(crate) fn render(&self) -> String {
+        let mut out = String::new();
+        let mode = if self.dry_run {
+            "DRY RUN (nothing written)"
+        } else {
+            "APPLIED"
+        };
+        let _ = writeln!(out, "starter mount backfill: {mode}");
+        for line in &self.lines {
+            let _ = writeln!(out, "  {line}");
+        }
+        let _ = writeln!(
+            out,
+            "characters scanned={} upgraded={} granted={} (bag={} storage={}) already_maxed={} skipped={}",
+            self.scanned,
+            self.upgraded,
+            self.granted_bag + self.granted_storage,
+            self.granted_bag,
+            self.granted_storage,
+            self.already,
+            self.skipped
+        );
+        out
+    }
+
+    fn record(&mut self, account: &str, player: &PlayerState, outcome: &Outcome, mount: &str) {
+        self.scanned += 1;
+        let who = format!("{account}/{}", player.name);
+        match outcome {
+            Outcome::Already => self.already += 1,
+            Outcome::Upgraded { container, from } => {
+                self.upgraded += 1;
+                self.lines
+                    .push(format!("upgraded {who}: {from} ({container:?}) maxed"));
+            }
+            Outcome::Granted { container } => {
+                match container {
+                    ItemContainer::Store => self.granted_storage += 1,
+                    _ => self.granted_bag += 1,
+                }
+                self.lines
+                    .push(format!("granted {who}: {mount} ({container:?})"));
+            }
+            Outcome::Skipped(reason) => {
+                self.skipped += 1;
+                self.lines.push(format!("skipped {who}: {reason}"));
+            }
+        }
+    }
+}
+
+/// Owned item slots in backfill priority order.
+fn owned_slots(player: &mut PlayerState) -> Vec<(ItemContainer, &mut Option<ItemSlot>)> {
+    let inventory = &mut player.inventory;
+    let mut slots = Vec::new();
+    slots.extend(
+        inventory
+            .equip
+            .iter_mut()
+            .map(|slot| (ItemContainer::Equip, slot)),
+    );
+    slots.extend(
+        inventory
+            .bag
+            .iter_mut()
+            .map(|slot| (ItemContainer::Bag, slot)),
+    );
+    slots.extend(
+        inventory
+            .store
+            .iter_mut()
+            .map(|slot| (ItemContainer::Store, slot)),
+    );
+    slots.extend(
+        inventory
+            .quick
+            .iter_mut()
+            .map(|slot| (ItemContainer::Quick, slot)),
+    );
+    slots.extend(
+        inventory
+            .craft
+            .iter_mut()
+            .map(|slot| (ItemContainer::Craft, slot)),
+    );
+    slots.extend(
+        inventory
+            .sale
+            .iter_mut()
+            .map(|slot| (ItemContainer::Sale, slot)),
+    );
+    slots.push((ItemContainer::Cursor, &mut inventory.cursor));
+    slots
+}
+
+/// Put `item` in the first empty storage slot.
+fn add_to_storage(player: &mut PlayerState, items: &ItemCatalogue, mut item: ItemSlot) -> bool {
+    if items.validate_slot(&item).is_err() {
+        return false;
+    }
+    let inventory = &mut player.inventory;
+    let Some(index) = inventory.store.iter().position(Option::is_none) else {
+        return false;
+    };
+    inventory.prepare_source_item_for_insert(&mut item);
+    let id = item.source_instance_id;
+    inventory.store[index] = Some(item);
+    inventory.note_source_item_appended(ItemContainer::Store, id);
+    true
+}
+
+/// Give `player` its maxed sect mount (see the module docs).
+pub(crate) fn backfill_player(rules: &MountRules<'_>, player: &mut PlayerState) -> Result<Outcome> {
+    let profession = player.profession;
+    if profession == Profession::None {
+        return Ok(Outcome::Skipped("no playable profession"));
+    }
+    if owned_slots(player).iter().any(|(_, slot)| {
+        slot.as_ref()
+            .is_some_and(|item| rules.is_maxed(item, profession))
+    }) {
+        return Ok(Outcome::Already);
+    }
+    let name = player.name.clone();
+    for (container, slot) in owned_slots(player) {
+        let Some(item) = slot
+            .as_ref()
+            .filter(|item| rules.is_sect_mount(item, profession))
+        else {
+            continue;
+        };
+        let from = item.name.clone();
+        let maxed = rules
+            .maxed(item, profession)
+            .with_context(|| format!("upgrade {from} of {name}"))?;
+        *slot = Some(maxed);
+        return Ok(Outcome::Upgraded { container, from });
+    }
+    let mount = rules.new_maxed(profession)?;
+    match crate::inventory::add_to_bag(&mut player.inventory, rules.items, mount.clone()) {
+        Ok(_) => {
+            return Ok(Outcome::Granted {
+                container: ItemContainer::Bag,
+            })
+        }
+        Err(error) if error.0 == "inventory-full" => {}
+        Err(error) => anyhow::bail!("maxed mount rejected for {}: {}", player.name, error.0),
+    }
+    if add_to_storage(player, rules.items, mount) {
+        return Ok(Outcome::Granted {
+            container: ItemContainer::Store,
+        });
+    }
+    Ok(Outcome::Skipped("bag and storage are full"))
+}
+
+/// Run the backfill over every active character of `storage_url`.
+pub(crate) fn run(storage_url: &str, data: &Path, dry_run: bool) -> Result<Summary> {
+    let items = ItemCatalogue::load(data)?;
+    let pet_mount = PetMountRules::load(data, &items)?;
+    let mut lines = EquipmentLineCatalogue::load(data, &items)?;
+    lines.install_mount_lines(&pet_mount, &items)?;
+    let refine = RefineRules::load(data, &items)?;
+    let rules = MountRules {
+        items: &items,
+        lines: &lines,
+        refine: &refine,
+        pet_mount: &pet_mount,
+    };
+    run_with(&rules, storage_url, dry_run)
+}
+
+pub(crate) fn run_with(
+    rules: &MountRules<'_>,
+    storage_url: &str,
+    dry_run: bool,
+) -> Result<Summary> {
+    let records = crate::db::active_player_records(storage_url)?;
+    let mut summary = Summary {
+        dry_run,
+        ..Summary::default()
+    };
+    let mut changed = Vec::new();
+    for (account, loaded) in records {
+        let mut player = loaded.player;
+        let outcome = backfill_player(rules, &mut player)?;
+        let mount = rules
+            .sect_line(player.profession)
+            .ok()
+            .and_then(|line| line.members.first())
+            .map(|member| member.name.clone())
+            .unwrap_or_default();
+        summary.record(&account, &player, &outcome, &mount);
+        if outcome.changed() {
+            changed.push((account, loaded.revision, player));
+        }
+    }
+    if !dry_run && !changed.is_empty() {
+        let rows = changed
+            .iter()
+            .map(|(account, revision, player)| (account.as_str(), *revision, player))
+            .collect::<Vec<_>>();
+        crate::db::save_players_if_revisions(storage_url, &rows)
+            .context("write the backfilled characters")?;
+    }
+    Ok(summary)
+}
+
+#[cfg(test)]
+#[path = "backfill_tests.rs"]
+mod tests;

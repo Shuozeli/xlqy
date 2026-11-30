@@ -1,0 +1,74 @@
+{
+  "id": "璇玑碎片",
+  "name": "璇玑碎片",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【贞光明珠】",
+  "category": "旅行任务",
+  "chapter": "【惜缘篇】",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "金凤"
+      ],
+      "task_text": "帮金凤取回碧澜圣水和五味汁液各10瓶以除明珠附着的妖气。",
+      "description": "贞光明珠虽然被取回但却因长期停留在妖洞而不能重现往日光彩，帮金凤找回所要的物品令明珠重放异彩。",
+      "required_items": [
+        {
+          "item_name": "碧澜圣水",
+          "count": 10
+        },
+        {
+          "item_name": "五味汁液",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "金凤"
+      ],
+      "task_text": "帮金凤取回碧澜圣水和五味汁液各10瓶以除明珠附着的妖气。",
+      "description": "贞光明珠虽然被取回但却因长期停留在妖洞而不能重现往日光彩，帮金凤找回所要的物品令明珠重放异彩。",
+      "required_items": [
+        {
+          "item_name": "碧澜圣水",
+          "count": 10
+        },
+        {
+          "item_name": "五味汁液",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

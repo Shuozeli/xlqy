@@ -1,0 +1,137 @@
+// dist.fbs — XLQY desktop distribution (installer/launcher CDN) schema.
+//
+// Design: docs/installer-launcher-design.md §3.4. Every structured object the
+// CDN serves (release manifest, channel pointer, key set) is one of these
+// FlatBuffers, wrapped in a `Signed` envelope. The CDN never serves JSON.
+//
+// Signature message (domain separated):
+//   "XLQY-DIST-SIG-v1\0" || payload_type || "\0" || payload
+//
+// Compatibility: only append fields; never renumber or reuse enum values.
+
+namespace Xlqy.Dist;
+
+/// Supported targets: macOS arm64 and Windows x64. New platforms append values.
+enum Platform : ubyte { Any = 0, MacosArm64 = 1, WindowsX64 = 2 }
+enum Codec : ubyte { Raw = 0, Zstd = 1 }
+enum EntryKind : ubyte { File = 0, Dir = 1, Symlink = 2 }
+enum Product : ubyte { Unknown = 0, Game = 1, Launcher = 2 }
+
+table Blob {
+  sha256:[ubyte] (required);        // 32 bytes of the stored bytes; also the URL name
+  stored_length:ulong;
+  decoded_length:ulong;
+  decoded_sha256:[ubyte];
+  codec:Codec = Zstd;
+}
+
+struct Segment { blob_index:uint; offset:ulong; length:ulong; }
+
+table Entry {
+  path:string (required);           // NFC, '/'-separated, relative, validated
+  kind:EntryKind = File;
+  mode:ushort = 420;                // 0644; 0755 for executables
+  size:ulong;
+  sha256:[ubyte];
+  segments:[Segment];
+  link_target:string;               // Symlink only; must resolve inside the tree
+}
+
+table LaunchSpec { executable:string (required); args:[string]; }
+
+/// Packing parameters recorded for reproducibility (determinism contract).
+table PackParams {
+  cdc_min:uint;
+  cdc_avg:uint;
+  cdc_max:uint;
+  chunk_threshold:ulong;            // files larger than this are FastCDC-chunked
+  blob_target_decoded:ulong;
+  blob_max_stored:ulong;
+  zstd_level_text:int;
+  zstd_level_media:int;
+}
+
+table ReleaseManifest {
+  format_version:uint = 1;
+  product:Product;
+  platform:Platform;
+  version:string (required);
+  build_seq:ulong;
+  source_commit:string;
+  protocol_tag:[ubyte];
+  save_schema_version:uint;
+  min_launcher_build_seq:ulong;
+  launch:LaunchSpec;
+  blobs:[Blob] (required);          // sorted by sha256
+  entries:[Entry] (required);       // sorted by path bytes
+  install_size:ulong;
+  created_unix:ulong;
+  pack_params:PackParams;
+}
+
+table ChannelEntry {
+  product:Product;
+  platform:Platform;
+  build_seq:ulong;
+  version:string;
+  manifest_sha256:[ubyte] (required);
+  manifest_length:ulong;
+  mandatory_min_build_seq:ulong;
+  rollout_permille:ushort = 1000;
+  allow_downgrade:bool = false;
+}
+
+table ChannelPointer {
+  channel:string (required);
+  seq:ulong;                        // strictly increasing; client rejects <= last seen
+  issued_unix:ulong;
+  expires_unix:ulong;               // soft expiry: warn, never block offline play
+  base_urls:[string];               // primary mirrors, tried in order
+  entries:[ChannelEntry] (required);
+  // Appended (launcher build 5, 2026-11-20; design §4.9): backup mirrors,
+  // used for a file only after it failed on every primary. Launchers up to
+  // build 4 do not know this field and never see these URLs.
+  backup_base_urls:[string];
+}
+
+table KeyRef { key_id:[ubyte]; ed25519_public:[ubyte]; not_after_unix:ulong; }
+table KeySet { version:ulong; release_keys:[KeyRef] (required); threshold:ubyte = 1; }
+
+// ---- Launcher-local storage (never served by the CDN) ----
+// `<GameRoot>/state/installed.xst` (design §4.5): the launcher's single
+// atomic commit point. Encoded as a plain (non-root) table and wrapped by the
+// launcher in a magic + SHA-256 header so torn writes are detected.
+
+table InstalledVersion {
+  build_seq:ulong;
+  version:string (required);
+  manifest_sha256:[ubyte] (required);   // digest of the signed manifest file
+}
+
+table TrustedChannel {
+  channel:string (required);
+  seq:ulong;
+  pointer_sha256:[ubyte] (required);
+}
+
+table InstallState {
+  format_version:uint = 1;
+  product:Product;
+  platform:Platform;
+  channel:string;                     // channel the install follows
+  current:InstalledVersion;
+  previous:InstalledVersion;
+  keyset_version:ulong;               // last accepted keys.xsg version
+  keyset_sha256:[ubyte];
+  channels:[TrustedChannel];          // last accepted seq per channel
+  updated_unix:ulong;
+}
+
+table Signature { key_id:[ubyte] (required); ed25519:[ubyte] (required); }
+table Signed {
+  payload_type:string (required);   // "xlqy.dist.manifest.v1" | ".channel.v1" | ".keyset.v1"
+  payload:[ubyte] (required);       // nested FlatBuffer bytes
+  signatures:[Signature] (required);
+}
+root_type Signed;
+file_identifier "XDS1";

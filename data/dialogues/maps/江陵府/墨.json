@@ -1,0 +1,40 @@
+{
+  "npc_name": "墨",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "墨翟",
+      "text": "如何？三个时辰，一毫不差！哈哈哈，鲁班老头这回一定输得心服口服。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "多谢墨前辈的宝船！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "墨翟",
+      "text": "想回杭州便来找我，顺风顺水，一个时辰便回去了！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

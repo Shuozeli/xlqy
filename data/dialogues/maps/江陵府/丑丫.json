@@ -1,0 +1,51 @@
+{
+  "npc_name": "丑丫",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "臭蛋",
+      "text": "姐姐，姐姐，我们玩母亲和儿子的游戏好吗？",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "丑丫",
+      "text": "好啊，母亲和儿子的游戏怎么玩呢？",
+      "img": "\\head\\城镇\\小孩\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "臭蛋",
+      "text": "你来当母亲，我来当孩子，你把好吃的东西喂给我吃就行了。",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "丑丫",
+      "text": "那我们不如来玩父亲和女儿的游戏好了。",
+      "img": "\\head\\城镇\\小孩\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "臭蛋",
+      "text": "好吧，那我来当父亲，你去帮我拿好吃的东西过来就可以了。",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

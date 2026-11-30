@@ -1,0 +1,43 @@
+{
+  "id": "清除花妖",
+  "name": "清除花妖",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "崔六叔",
+        "万事通"
+      ],
+      "task_text": "找万事通了解一些相关信息",
+      "description": "村民被鬼魂骚扰,欲除之,先去万事通那打探一下情况",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "一定经验\n一定金钱\n一定声望"
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "万事通"
+      ],
+      "task_text": "去武夷山秘道杀掉厉鬼,将所得之物交给万事通.",
+      "description": "去了一趟秘道,没想到获益匪浅,还真的查出了某些线索.",
+      "required_items": [
+        {
+          "item_name": "血衣",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

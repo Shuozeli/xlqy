@@ -1,0 +1,520 @@
+{
+  "id": "道家/剑术/016",
+  "name": "上善若水",
+  "description": "清除所有技能间隔时间",
+  "profession": "道家",
+  "school": "剑术",
+  "func": "1",
+  "func_name": "ENHANCE",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 84,
+      "fight_point_cost": 82,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 63,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 1080,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 86,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 103,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 980,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 88,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 143,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 880,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 183,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 780,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 92,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 223,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 680,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 263,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 580,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 303,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 480,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 343,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 380,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 383,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 280,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 423,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 180,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 463,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 150,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 503,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 150,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 543,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 120,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 583,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 120,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 623,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 90,
+        "cast_delay": 5
+      },
+      "effects": {
+        "cool": 1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\上善若水.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\道家\\剑术\\上善若水.img",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\儒家\\火系\\存心转念.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\上善若水.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/上善若水.img",
+          "sha256": "acb6fa4acd22c757e2c3124954546b403b270be9ae4c5fe43415e229dc2ba1af"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\道家\\剑术\\上善若水.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/道家/剑术/上善若水.Img",
+          "sha256": "147c0012fa4f35192adccde9d1b6d8983db8f48c94243dc30fca56e5b27a3487"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\存心转念.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/存心转念.wav",
+          "sha256": "8bc7fe8485b73c9f162d40655721b395ec07a7f961a52a91749a1032d7eed13a"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/016.txt",
+  "_source_sha256": "524a8899fed94660c1e920ab3313696d866e3c1e68d69f18151e20b3b8405177"
+}

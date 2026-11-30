@@ -1,0 +1,19 @@
+{
+  "npc_name": "杨大妈",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "杨大妈",
+      "text": "呜呜～！死老头子，死老头子，呜呜～！",
+      "img": "\\head\\城镇\\夫人\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

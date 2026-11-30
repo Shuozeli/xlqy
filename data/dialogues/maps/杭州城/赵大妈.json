@@ -1,0 +1,148 @@
+{
+  "npc_name": "赵大妈",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "赵大妈",
+      "text": "人老了不中用了......",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($刑部尚书 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "赵大妈",
+      "text": "还是年轻好啊......",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($刑部尚书 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "赵大妈",
+      "text": "咳~~~咳~~~",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "听说你身子不太好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "赵大妈",
+      "text": "是啊，我这哮喘病是越来越重了，家里又只有我一个老太婆，上一次听黄大夫说一定要1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>才可以医得好，可我一个穷老太婆，怎么找得到那么好的药啊。",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "赵大妈，你不要太担心了，我去帮你找吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\赵大妈的药.txt\")",
+          "//SetTaskVar($刑部尚书,3)",
+          "Return",
+          "EndIf",
+          "If($刑部尚书 == 3)",
+          "GetItem(\"千年人参\",1,$参)",
+          "GetItem(\"千年雪莲\",1,$莲)",
+          "If($参 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "赵大妈",
+      "text": "好像还差1棵<color=255,128,64>千年人参</color>...",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($莲 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "赵大妈",
+      "text": "好像还差1棵<color=255,128,64>千年雪莲</color>...",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "赵大妈，这是你的药，放心吧!您会好起来的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "赵大妈",
+      "text": "这么珍贵的药材都找到了，真是谢谢你！",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\赵大妈的药.txt\")",
+          "//SetTaskVar($刑部尚书,4)",
+          "AddTaskLog(\"【八仙】回复尚书\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($刑部尚书 >= 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "赵大妈",
+      "text": "这回我的病可以根治了......",
+      "img": "\\Head\\城镇\\夫人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

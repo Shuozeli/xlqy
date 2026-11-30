@@ -1,0 +1,67 @@
+{
+  "description": "自动逃跑 with 绿怪逃跑: a class-1 锦鸡 within 700 switches to emEscape; OnEscape RandomMoves while it stays within 800 and the monster is never attacked.",
+  "source": [
+    "Assistant.cpp:1476-1484 AutoEscape: GetBossNpc(1,700) -> ResetNpcName, m_NpcClass=1, emEscape",
+    "Assistant.cpp:844-857 OnEscape: GetBossNpc(m_NpcClass,800) -> RandomMove; else back to emNormal on m_Timer%4 (853)",
+    "Assistant.cpp:1767-1779 GetBossNpc: m_Class >= Class within Dist"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "escape": {
+      "enabled": true,
+      "green": true
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "锦鸡",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 8000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "phase",
+        "phase": "escaping"
+      },
+      "within_ms": 2500
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_roam"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "锦鸡"
+      }
+    }
+  ]
+}

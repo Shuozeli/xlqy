@@ -1,0 +1,405 @@
+{
+  "id": "释家/武道/016",
+  "name": "破胆怒吼",
+  "description": "爆发怒气眩晕周围敌人",
+  "profession": "释家",
+  "school": "武道",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 17,
+  "move_type": "OWNER_REGION_EIGHT_DIRECTION",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "释家",
+  "max_level": 10,
+  "damage_cap": 5,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 84,
+      "fight_point_cost": 82,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 274,
+        "life": 0,
+        "dander": 563,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 1280,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 86,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 283,
+        "life": 0,
+        "dander": 663,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 1180,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 2
+      }
+    },
+    {
+      "req_level": 88,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 291,
+        "life": 0,
+        "dander": 763,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 300,
+        "life": 0,
+        "dander": 863,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 980,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 4
+      }
+    },
+    {
+      "req_level": 92,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 309,
+        "life": 0,
+        "dander": 963,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 880,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 5
+      }
+    },
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 318,
+        "life": 0,
+        "dander": 1063,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 780,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 6
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 327,
+        "life": 0,
+        "dander": 1163,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 680,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 7
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 337,
+        "life": 0,
+        "dander": 1263,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 580,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 8
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 347,
+        "life": 0,
+        "dander": 1363,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 480,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 9
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 357,
+        "life": 0,
+        "dander": 1463,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 380,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 10
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\释家\\武道\\破胆怒吼.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\释家\\武道\\破胆怒吼.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\剑术\\天地无极.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\释家\\武道\\破胆怒吼.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/释家/武道/破胆怒吼.img",
+          "sha256": "c0b3a5b58b6081927b67d25f8c8052701c900c43a58c64509b350b090c47d60e"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\释家\\武道\\破胆怒吼.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/释家/武道/破胆怒吼.Img",
+          "sha256": "4455e846be3c27117fbd7b0c89e51a51a79568bd0eeb951973b2f58c1b438e1a"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\天地无极.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/天地无极.wav",
+          "sha256": "330f0b09228ec3d921e4b880585e23076980412a9349c8f7f18c7976a4ddca51"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/释家/武道/016.txt",
+  "_source_sha256": "a16683cb814521a81fb37deb2a1cbee36eb27ac4205f4b855851a43b679ec18a"
+}

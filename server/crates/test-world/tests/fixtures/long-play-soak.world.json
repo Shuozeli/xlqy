@@ -1,0 +1,867 @@
+{
+  "format": "xlqy-test-world",
+  "id": "client/long-play-soak",
+  "random_seed": 261126,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "long-play-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-player",
+          "name": "Art长玩甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "experience": 0,
+          "ascension": 3,
+          "numen": 100000,
+          "currencies": {
+            "gold": 10000000,
+            "item_gold": 10000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "虎影刀",
+              "item_class": 1,
+              "identified": true
+            },
+            {
+              "slot": 1,
+              "item": "金鳞刀",
+              "identified": false
+            },
+            {
+              "slot": 2,
+              "item": "生命宝石",
+              "quantity": 20
+            },
+            {
+              "slot": 3,
+              "item": "火攻宝石",
+              "quantity": 2
+            },
+            {
+              "slot": 4,
+              "item": "馒头",
+              "quantity": 3
+            },
+            {
+              "slot": 20,
+              "item": "小还丹",
+              "quantity": 50
+            },
+            {
+              "slot": 21,
+              "item": "馒头",
+              "quantity": 50
+            }
+          ],
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100,
+            "life_skill_points": 100
+          },
+          "pools": {
+            "life": 3271,
+            "thew": 996,
+            "mana": 3201,
+            "pet_life": 2826
+          },
+          "equipment": [
+            {
+              "slot": "head",
+              "item": "金蝶钗"
+            },
+            {
+              "slot": "accessory",
+              "item": "吉祥项链"
+            },
+            {
+              "slot": "ring-left",
+              "item": "缘启钻戒"
+            },
+            {
+              "slot": "ring-right",
+              "item": "缘启钻戒"
+            },
+            {
+              "slot": "wrist",
+              "item": "含香手镯"
+            },
+            {
+              "slot": "body",
+              "item": "三霄法裙"
+            },
+            {
+              "slot": "feet",
+              "item": "莲花环绕靴"
+            },
+            {
+              "slot": "mount",
+              "item": "幻象"
+            },
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "pet_level": 80,
+              "pet_faith": 220
+            }
+          ],
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            },
+            {
+              "skill": "生活/剥取",
+              "level": 10
+            },
+            {
+              "skill": "生活/采集",
+              "level": 10
+            },
+            {
+              "skill": "生活/挖矿",
+              "level": 10
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-00",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-00-player",
+          "name": "Art压测A",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-01",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-01-player",
+          "name": "Art压测B",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9632,
+            "y": 11248
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-02",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-02-player",
+          "name": "Art压测C",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9696,
+            "y": 11248
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-03",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-03-player",
+          "name": "Art压测D",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9760,
+            "y": 11248
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-04",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-04-player",
+          "name": "Art压测E",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11280
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-05",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-05-player",
+          "name": "Art压测F",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9632,
+            "y": 11280
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-06",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-06-player",
+          "name": "Art压测G",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9696,
+            "y": 11280
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-07",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-07-player",
+          "name": "Art压测H",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9760,
+            "y": 11280
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-08",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-08-player",
+          "name": "Art压测I",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11312
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-09",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-09-player",
+          "name": "Art压测J",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9632,
+            "y": 11312
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-10",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-10-player",
+          "name": "Art压测K",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9696,
+            "y": 11312
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-11",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-11-player",
+          "name": "Art压测L",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9760,
+            "y": 11312
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-12",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-12-player",
+          "name": "Art压测M",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11344
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-13",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-13-player",
+          "name": "Art压测N",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9632,
+            "y": 11344
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-14",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-14-player",
+          "name": "Art压测O",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9696,
+            "y": 11344
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-play-bot-15",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "long-play-bot-15-player",
+          "name": "Art压测P",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "currencies": {
+            "gold": 1000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9760,
+            "y": 11344
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            },
+            {
+              "skill": "道家/咒术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            },
+            {
+              "slot": 1,
+              "skill": "道家/咒术/001"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

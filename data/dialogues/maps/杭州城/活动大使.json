@@ -1,0 +1,51 @@
+{
+  "npc_name": "活动大使",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "活动大使",
+      "text": "我是活动大使，每天的日常、每周的活动和福利都可以找我。",
+      "img": "\\Head\\城镇\\老板娘\\014.Img",
+      "options": [
+        {
+          "text": "今日日常",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "本周周常",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "活跃度与福利",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "进入通天塔",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "活动日历",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "离开",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "generated_by": "server/crates/server/src/rewards/ambassador.rs",
+        "note": "The server builds this menu from today's data; the original 游戏推广员 options (活动奖励, CDKEY) were removed (design afk-quest-reward-design.md 6.1, decision 12)."
+      }
+    }
+  ],
+  "proc_names": [],
+  "_source": "server-generated"
+}

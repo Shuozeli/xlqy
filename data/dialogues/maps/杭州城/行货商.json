@@ -1,0 +1,202 @@
+{
+  "npc_name": "行货商",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "行货商",
+      "text": "客官要点什么？",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "行货商",
+      "text": "客官要点什么？",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛮横行货商 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "行货商",
+      "text": "加入沈三万？行！当然行喽，可是我是有要求的！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "你这么横，还有要求?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "行货商",
+      "text": "不然怎么样，你难不成还想强迫我？",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "……（把刀晃一晃）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "行货商",
+      "text": "你少吓唬我，这里严禁PK，特别是严禁PK我们NPC，哼，想杀我？你做梦吧！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "＆＃＾%￥＊这么厉害！那好吧，你想怎么样？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "行货商",
+      "text": "去给我找<color=255,128,0>10张狐皮</color>，<color=255,128,0>10颗虎牙</color>吧，少一个都免谈！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "……这叫什么事儿啊？好吧，你等着！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($蛮横行货商,1)",
+          "AddTaskLog(\"蛮横行货商\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "我还没能力找到这些东西，先走开了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "行货商",
+      "text": "那好吧！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛮横行货商 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "行货商",
+      "text": "我会去找他的！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛮横行货商 == 1)",
+          "GetItem(\"狐皮\",1,$jm)",
+          "GetItem(\"虎牙\",1,$mt)",
+          "If($jm << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "行货商",
+      "text": "狐皮还不够！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($mt << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "行货商",
+      "text": "虎牙还不够！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "行货商",
+      "text": "行了，你回去吧，我自己会去找沈三万的！",
+      "img": "\\Head\\城镇\\老板\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\蛮横行货商.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

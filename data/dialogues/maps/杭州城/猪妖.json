@@ -1,0 +1,97 @@
+{
+  "npc_name": "猪妖",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "猪妖",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($file != 007)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "猪妖",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"腐木\",10,$腐木)",
+          "If($腐木 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "猪妖",
+      "text": "10个腐木，什么时候可以得到呢？",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "猪妖",
+      "text": "10个腐木，什么时候可以得到呢？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "你要腐木干什么？又不能吃？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "猪妖",
+      "text": "为什么总是要吃？我要把我的窝弄的舒舒服服的，当然就需要腐木。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "原来这样啊，给你10个腐木。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "猪妖",
+      "text": "太棒了，我终于有舒服的窝了，这个就当奖励送你了。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\猪妖奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

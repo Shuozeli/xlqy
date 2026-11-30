@@ -1,0 +1,750 @@
+{
+  "npc_name": "王文",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "王文",
+      "text": "补偿日期已过！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetClassLevel($l)",
+          "If($l == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "王文",
+      "text": "因为飞升而造成生活技能熟练度消失的玩家，可以从我这里得到一部分的补偿！你并未飞升，所以无法领取补偿！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "王文",
+      "text": "因为飞升而造成生活技能熟练度消失的玩家，可以从我这里得到一部分的补偿！我来说下补偿规则：",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "@L1:"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "王文",
+      "text": "<color=255,128,0>补偿次数10次，每次补偿1000熟练度，单个技能最高补偿到7级。请在6月27日18：00前领取完所有补偿。</color>",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "王文",
+      "text": "<color=255,0,0>熟练可能会超出，但升级后不会累计到下一个等级，请在获取熟练度后及时加上生活技能点，否则您将会浪费一次熟练度补偿的机会。</color>",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [
+        {
+          "text": "请再说一遍，我还没有明白补偿规则！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "谢谢，我已经明白补偿规则了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "王文",
+      "text": "你是来领取补偿的吗？",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [
+        {
+          "text": "1.是的我是来领取补偿的",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我随便逛逛",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "请选择你需要补偿的生活技能.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"选择需要补偿的生活技能\");",
+          "AddChoice(\"捕捉宠物\",\"\",\"\")",
+          "AddChoice(\"摘取\",\"\",\"\")",
+          "AddChoice(\"采矿\",\"\",\"\")",
+          "AddChoice(\"剥取\",\"\",\"\")",
+          "AddChoice(\"烹饪\",\"\",\"\")",
+          "AddChoice(\"酿酒\",\"\",\"\")",
+          "AddChoice(\"制药\",\"\",\"\")",
+          "AddChoice(\"炼丹\",\"\",\"\")",
+          "AddChoice(\"造帽子\",\"\",\"\")",
+          "AddChoice(\"造护腕\",\"\",\"\")",
+          "AddChoice(\"造衣服\",\"\",\"\")",
+          "AddChoice(\"制造鞋\",\"\",\"\")",
+          "AddChoice(\"造武器\",\"\",\"\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If($S == 1)",
+          "GetSkill($捕捉宠物)",
+          "If($捕捉宠物 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"捕捉宠物\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\捕捉宠物.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($摘取)",
+          "If($摘取 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"摘取\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\摘取.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($采矿)",
+          "If($采矿 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"采矿\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\采矿.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($剥取)",
+          "If($剥取 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_98",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_102",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"剥取\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\剥取.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($烹饪)",
+          "If($烹饪 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_120",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"烹饪\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_125",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\烹饪.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($酿酒)",
+          "If($酿酒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_134",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_138",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"酿酒\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_143",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\酿酒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($制药)",
+          "If($制药 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_152",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_156",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"制药\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_161",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\制药.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($炼丹)",
+          "If($炼丹 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_170",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_174",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"炼丹\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_179",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\炼丹.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($造帽子)",
+          "If($造帽子 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_188",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_192",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"造帽子\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_197",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\造帽子.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($造护腕)",
+          "If($造护腕 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_206",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_210",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"造护腕\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_215",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\造护腕.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($造衣服)",
+          "If($造衣服 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_224",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_228",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"造衣服\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_233",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\造衣服.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($制造鞋)",
+          "If($制造鞋 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_242",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_246",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"制造鞋\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_251",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\制造鞋.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($造武器)",
+          "If($造武器 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_260",
+      "speaker": "王文",
+      "text": "你还没有学习该技能！",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($B >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_264",
+      "speaker": "王文",
+      "text": "你已经够了十次补偿!不可以再领了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSkillLevel(\"造武器\",$等级)",
+          "If($等级 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_269",
+      "speaker": "王文",
+      "text": "该技能暂时无法升级。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\补偿\\造武器.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

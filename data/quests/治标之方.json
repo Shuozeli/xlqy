@@ -1,0 +1,35 @@
+{
+  "id": "治标之方",
+  "name": "治标之方",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "贾真人",
+        "黑熊精"
+      ],
+      "task_text": "帮助贾真人从奇石洞黑熊精那夺回道德经.",
+      "description": "贾真人曾有被黑熊精偷袭并抢夺师传宝经的经历，更重要的是黑熊精凭借宝经修炼为祸人间。",
+      "required_items": [
+        {
+          "item_name": "道德经",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

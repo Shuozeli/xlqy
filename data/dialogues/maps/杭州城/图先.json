@@ -1,0 +1,141 @@
+{
+  "npc_name": "图先",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "图先",
+      "text": "你可见过金蟾蜍、白蚁？我要去哪里弄到这两样东西呢？",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"帮助图先\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "图先",
+      "text": "谢谢少侠的帮助.",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($帮助图先 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "图先",
+      "text": "最近我得到一个治病的偏方，说是拿金蟾蜍和白蚁来泡酒。少侠，有没有兴趣帮我去<color=255,128,0>七星洞</color>抓<color=255,128,0>1只金蟾蜍</color>和<color=255,128,0>1只白蚁</color>？我会付给你报酬的！",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好，没问题！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($帮助图先,1)",
+          "AddTaskLog(\"帮助图先\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "我还有要事在身，没时间帮你！你再找其它人吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($帮助图先 == 1)",
+          "GetItem(\"金蟾蜍\",1,$jcc)",
+          "GetItem(\"白蚁\",1,$bmy)",
+          "If($jcc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "图先",
+      "text": "缺少金蟾蜍！",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bmy << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "图先",
+      "text": "缺少白蚁！",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "图先",
+      "text": "真是谢谢你了!",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\帮助图先奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "图先",
+      "text": "这个治病的偏方，真的有效！",
+      "img": "\\head\\城镇\\老板\\031.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

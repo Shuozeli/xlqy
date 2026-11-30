@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "renderer": "KmUiNode::DrawAlpha draws the loaded frame at natural size",
+    "source": "originalxlqy2/blade2/src/KmUiNode.cpp:30-45,66-79",
+    "policy": "never publish a mismatched basename payload as Windows interface art"
+  },
+  "panels": [
+    {
+      "id": "shop",
+      "virtual_path": "\\face\\物品买卖.img",
+      "source_path": "originalxlqy2/extracted_big/face/face/物品买卖.Img",
+      "source_sha256": "9924fad96b09000048874257d930a070aaf24fe453fb222fcf95e04cc9ddac28",
+      "source_bytes": 131490,
+      "source_code": "originalxlqy2/GameClient/Src/Shop.cpp:64-116",
+      "window_height": 400,
+      "window_width": 320,
+      "expected_payload_width": 309,
+      "expected_payload_height": 376,
+      "payload": {
+        "magic": "IMG",
+        "width": 309,
+        "height": 376,
+        "center_x": 0,
+        "center_y": 0,
+        "frames": 1,
+        "colors": 256
+      },
+      "status": "verified",
+      "publishable": true
+    },
+    {
+      "id": "inventory",
+      "virtual_path": "\\face\\物品装备.img",
+      "source_path": "originalxlqy2/extracted_big/face/face/物品装备.Img",
+      "source_sha256": "d6b21cb1662599658cef3541024ef1b96ed5cf56fc7a89842299c2565aeed138",
+      "source_bytes": 143523,
+      "source_code": "originalxlqy2/GameClient/Src/Equip.cpp:90-160",
+      "window_height": 376,
+      "window_width": 309,
+      "expected_payload_width": 309,
+      "expected_payload_height": 376,
+      "payload": {
+        "magic": "IMG",
+        "width": 309,
+        "height": 376,
+        "center_x": 0,
+        "center_y": 0,
+        "frames": 1,
+        "colors": 256
+      },
+      "status": "verified",
+      "publishable": true
+    },
+    {
+      "id": "crafting",
+      "virtual_path": "\\face\\装备合成.img",
+      "source_path": "originalxlqy2/extracted_big/face/face/装备合成.Img",
+      "source_sha256": "a86f6bf9721e51f2667b2c747effd0c189c514d2e0a6cb4ef2a978d1926a6316",
+      "source_bytes": 133435,
+      "source_code": "originalxlqy2/GameClient/Src/Combined.cpp:52-110",
+      "window_height": 376,
+      "window_width": 309,
+      "expected_payload_width": 309,
+      "expected_payload_height": 376,
+      "payload": {
+        "magic": "IMG",
+        "width": 309,
+        "height": 376,
+        "center_x": 0,
+        "center_y": 0,
+        "frames": 1,
+        "colors": 256
+      },
+      "status": "verified",
+      "publishable": true
+    },
+    {
+      "id": "vending",
+      "virtual_path": "\\face\\我的商店.img",
+      "source_path": "originalxlqy2/extracted_big/face/face/我的商店.Img",
+      "source_sha256": "277eb8274facc783a7978e23a9d5fdeb104fb0d633fac29c4964023aaad3a6b8",
+      "source_bytes": 130666,
+      "source_code": "originalxlqy2/GameClient/Src/SaleItem.cpp:118-166",
+      "window_height": 376,
+      "window_width": 309,
+      "expected_payload_width": 309,
+      "expected_payload_height": 376,
+      "payload": {
+        "magic": "IMG",
+        "width": 309,
+        "height": 376,
+        "center_x": 0,
+        "center_y": 0,
+        "frames": 1,
+        "colors": 256
+      },
+      "status": "verified",
+      "publishable": true
+    }
+  ],
+  "counts": {
+    "panels": 4,
+    "verified": 4,
+    "collisions": 0
+  }
+}

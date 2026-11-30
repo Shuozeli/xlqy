@@ -1,0 +1,171 @@
+{
+  "npc_name": "清风",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "清风",
+      "text": "真是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 11)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "清风",
+      "text": "如今土匪猖獗啊！我该如何是好啊？！",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($清风的顶戴 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "发生了什么事让你这么焦急!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "清风",
+      "text": "小人的传家之宝在回来的路上被强盗劫去了,不知如何向家人交代啊.如今土匪强盗这么猖獗,我该如何是好啊?",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "清风",
+      "text": "这位年轻的侠士,不知你可否帮我找回我的传家宝?",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "你的传家宝是在哪里丢的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "清风",
+      "text": "小人就在城北的野外被劫的,我家的宝贝名叫“<color=255,128,0>吉祥顶戴</color>”由玉器与珠宝镶嵌而成的.抢我的人好像是出了名的大盗<color=255,128,0>王二麻子</color>!",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "好了,我这就去帮你将东西拿回来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($清风的顶戴,1)",
+          "AddTaskLog(\"清风的顶戴\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "清风",
+      "text": "唉,我该怎么办啊?",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($清风的顶戴 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "清风",
+      "text": "真是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($清风的顶戴 == 1)",
+          "GetItem(\"吉祥顶戴\",1,$jxdd)",
+          "If($jxdd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "清风",
+      "text": "唉,我该怎么办啊?",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "东西我已经帮你抢回来了,这下也不用发愁了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "清风",
+      "text": "真是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\033.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\吉祥顶戴奖励.txt\")",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

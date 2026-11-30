@@ -1,0 +1,34 @@
+{
+  "id": "仙道降龙",
+  "name": "仙道降龙",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "石痴张"
+      ],
+      "task_text": "前往奇石洞从岩魔身上收集岩魔之心，交给石痴张。",
+      "description": "世上总有人收集各种各样的东西。而这位就单单偏好石头。奇石洞可是收集奇石的好地方。",
+      "required_items": [
+        {
+          "item_name": "岩魔之心",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

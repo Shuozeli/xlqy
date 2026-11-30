@@ -1,0 +1,309 @@
+{
+  "id": "怪物/万仞穿心",
+  "name": "万仞穿心",
+  "description": "群攻技能",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 20,
+  "move_type": "RANDOM_MULTI_VERTICAL_FALL_REGION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 5,
+  "damage_cap": 10,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 1,
+  "cast_action": 12,
+  "unlock": {
+    "req_level": 62,
+    "fight_point_cost": 60,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 208,
+        "thew": 0,
+        "life": 0,
+        "dander": 10,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 74,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 215,
+        "thew": 0,
+        "life": 0,
+        "dander": 20,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 76,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 221,
+        "thew": 0,
+        "life": 0,
+        "dander": 30,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 78,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 228,
+        "thew": 0,
+        "life": 0,
+        "dander": 40,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 80,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\万仞穿心.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\道家\\剑术\\万仞穿心.img",
+    "img_explode": "\\Magic\\道家\\剑术\\万仞穿心爆炸.img",
+    "sound_cast": "\\Sound\\法术\\道家\\剑术\\万仞穿心飞行.wav",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\剑术\\万仞穿心爆炸.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\万仞穿心.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/万仞穿心.Img",
+          "sha256": "642267a358df4d93da9825d18186242a206c073a9c2f0d3a99cbacbb96dfff2f"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\道家\\剑术\\万仞穿心.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/剑术/万仞穿心.Img",
+          "sha256": "66a9dfb14c0aa81cd6832aa85ba7e44df61ae919b0dca60ba65c96d842774cd7"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\道家\\剑术\\万仞穿心爆炸.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/剑术/万仞穿心爆炸.Img",
+          "sha256": "a72bc80c2127dba3f86d27ccc8c47872b2021643d2d26a5a4d2f347c91a25302"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\万仞穿心飞行.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/万仞穿心飞行.wav",
+          "sha256": "108202177e9aa528fc93b69663bbcdad7908ef3034bc0f59049c7ec8c77aed5b"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\万仞穿心爆炸.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/万仞穿心爆炸.wav",
+          "sha256": "a5f2c83baf336182b8a89c48bee8f90340f9710970841ec62377dc3de347d6ef"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/万仞穿心.txt",
+  "_source_sha256": "4ad3dff583e396cbe9b91188c70a09a3a7c4c1b535f49214db42e67c4c2f17ef"
+}

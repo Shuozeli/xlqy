@@ -1,0 +1,92 @@
+{
+  "npc_name": "无名道士",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "无名道士",
+      "text": "道无名...",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采和归元 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "无名道士",
+      "text": "凡亦仙来，仙亦凡...",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采和归元 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "无名道士",
+      "text": "你想将金仆一身体里的元神取出来啊？",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "是啊，道长，有没有办法？!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "无名道士",
+      "text": "嗯，有办法的，你现在去找<color=255,128,64>10张灵符，10个鸡蛋，10个雄黄</color>!将鸡煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方，就可以取出元神了!",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "谢谢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "//SetTaskVar($采和归元,2)",
+          "RunTask (\"\\Task\\杭州城\\金仆一的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($采和归元 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "无名道士",
+      "text": "凡亦仙来，仙亦凡...",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

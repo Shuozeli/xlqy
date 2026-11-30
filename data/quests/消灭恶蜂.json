@@ -1,0 +1,34 @@
+{
+  "id": "消灭恶蜂",
+  "name": "消灭恶蜂",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "许季山"
+      ],
+      "task_text": "在太湖湖底收集十份蟹肉交给许季山.",
+      "description": "杭州城的许季山是好吃之人,深得饮食真昧,太湖湖底有的是螃蟹,帮他剥取10份蟹肉来.",
+      "required_items": [
+        {
+          "item_name": "蟹肉",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16200,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

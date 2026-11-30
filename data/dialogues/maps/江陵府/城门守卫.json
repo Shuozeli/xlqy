@@ -1,0 +1,155 @@
+{
+  "npc_name": "城门守卫",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_7",
+      "speaker": "城门守卫",
+      "text": "站住！你手里拿的什么！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "一坛薄酒，孝敬几位军爷的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "城门守卫",
+      "text": "没事献殷勤，你小子安的什么心！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "军爷，小的不敢，小的不敢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "城门守卫",
+      "text": "别想贿赂我们，不然抓你进大牢。这次先饶了你，把酒放下，滚吧！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "是，小人告退！（遇上兵痞了，不过正好，马上有你们好看的。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "城门守卫",
+      "text": "好酒！好酒！哈——欠——好困啊——",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\001.txt\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($爱财如命==6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "城门守卫",
+      "text": "ZzzzzZzzzzZzzzzZzzzz",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Call A"
+        ]
+      }
+    },
+    {
+      "id": "A_2",
+      "speaker": "城门守卫",
+      "text": "城外有野兽出没,请注意安全!",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "主角",
+      "text": "多谢提醒.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($守卫 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_6",
+      "speaker": "城门守卫",
+      "text": "江陵府的居民可能有些事情需要帮忙,还望加以援手.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "主角",
+      "text": "助人乃快乐之根本,我会尽量帮忙的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($守卫 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "A_10",
+      "speaker": "城门守卫",
+      "text": "城内有很多店铺,一般的必备物品,都可以买到.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "谢谢,我正打算去看看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A"
+  ],
+  "_source": "kmscript"
+}

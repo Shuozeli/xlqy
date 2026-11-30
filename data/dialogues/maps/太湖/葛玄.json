@@ -1,0 +1,158 @@
+{
+  "npc_name": "葛玄",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "葛玄",
+      "text": "我要好生安葬道童.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "葛玄",
+      "text": "都怪为师道行疏浅,唉!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白特之灾 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "葛玄",
+      "text": "习武之人,能否为贫道做一件事?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "可以,做什么事?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不行,我现在没有时间.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "请问道长有何吩咐?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "葛玄",
+      "text": "我的道童刚才在湖边洗马,被一条白练状的怪物卷到了湖里.贫道能辨认出那种怪物名叫白特,却不识水性治不了它.现在道童已凶多吉少,请你帮我找回道童的尸体,并为太湖除掉此害.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($白特之灾,1)",
+          "AddTaskLog(\"白特之灾\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "葛玄",
+      "text": "贫道还没有说是什么事你就拒绝了?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "反正不是什么好事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($白特之灾 == 1)",
+          "GetItem(\"道童的尸体\",1,$dts)",
+          "If($dts << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "葛玄",
+      "text": "道童的尸体还没有找到?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "葛玄",
+      "text": "唉,都怪为师道行疏浅,害你枉送了性命.罢,罢,罢,我还是回山修行去吧.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "事已至此,道长节哀.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\葛玄的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($白特之灾 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "葛玄",
+      "text": "我要好生安葬道童.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

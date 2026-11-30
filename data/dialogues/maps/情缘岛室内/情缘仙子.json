@@ -1,0 +1,342 @@
+{
+  "npc_name": "情缘仙子",
+  "map_name": "情缘岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "情缘仙子",
+      "text": "恭祝两位新人，白发齐眉，新婚快乐!",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSex($Sex)",
+          "GetTeamNum($Num)",
+          "GetTeamPartner($队友情侣)",
+          "GetPartner($情侣)",
+          "GetFavor($Fav)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "情缘仙子",
+      "text": "我是专门帮助恋人举行婚礼的情缘仙子，请问你们来找我有什么事吗？",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [
+        {
+          "text": "1）我想请你为我们举行婚礼。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2）我想了解一下结婚的流程。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3）我只是来游览的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "情缘仙子",
+      "text": "结婚有三个基本条件，第一个就是你们必须是情侣；第二个主是你和情侣之间的好感值最好要到三万；第三个条件就是两个人都要高于三十级。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "情缘仙子",
+      "text": "结婚之前必须准备一些物品，包括：一对美丽的结婚戒指，一套漂亮的结婚礼服，此外还要找到两件结婚吉祥物同心结和同心锁。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "//结婚条件检测",
+          "If ($Num != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "情缘仙子",
+      "text": "你想和谁结婚？要结婚的话，必须和你的情侣一起来。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($队友情侣 != 1)",
+          "If ($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "情缘仙子",
+      "text": "你们现在连情侣都不是，怎么结婚，还是先去结为情侣吧。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($Fav << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "情缘仙子",
+      "text": "你们之间好感不够三万，说明感情不够深，还不能结婚。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "情缘仙子",
+      "text": "还没订做结婚戒指吧？去找珠宝商人帮忙吧！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚礼服 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "情缘仙子",
+      "text": "礼服还没有拿到吧！找裁缝订做一下吧！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sex == 1)",
+          "If($同心同锁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "情缘仙子",
+      "text": "你的同心结呢？准备好同心结再来找我吧。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($Sex == 0)",
+          "If($同心同锁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "情缘仙子",
+      "text": "你的同心锁呢？准备好同心锁再来找我吧。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "//结婚过程开始",
+          "If($自己同意 == 0)",
+          "//男方对话",
+          "If($Sex == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "情缘仙子",
+      "text": "少侠，你愿意娶你身边的姑娘为妻，并答应忠于她，无论遇到多大的困难都生死与共，照顾她一生一世吗？",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "//女方对话",
+          "If($Sex == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "情缘仙子",
+      "text": "姑娘，你愿意嫁给你身边的人为妻，从此患难与共，共度一生吗？",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [
+        {
+          "text": "1、是的，我愿意。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、让我再考虑考虑。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "主角",
+      "text": "我们两情相悦,真心相惜，请您为我们主持婚礼",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "情缘仙子",
+      "text": "我已经知道你的心意，待我问过对方的意思后，再做决定！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $自己同意 = 1",
+          "SetTeamVar($对方同意,1)",
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "情缘仙子",
+      "text": "结婚大事要考虑好是对的，那你先考虑一下吧！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($对方同意 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "情缘仙子",
+      "text": "我已经知道你的心意，待我问过对方的意思后，再做决定！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼成 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "主角",
+      "text": "我们两情相悦,真心相惜，请您为我们主持婚礼",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "情缘仙子",
+      "text": "好吧，既然二位真心诚意，我就为二位主持婚礼!",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_89",
+      "speaker": "情缘仙子",
+      "text": "这件物品给你，典礼何时开始由你们自己决定！过程分别为『拜天地』『拜恩师』『夫妻对拜』和『礼成』，只要右键点击『拜天地』，婚礼便可开始。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\给结婚物品.txt\")",
+          "Let $礼成 = 1",
+          "Return",
+          "EndIf",
+          "If($礼成 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "情缘仙子",
+      "text": "只要右键点击『拜天地』，婚礼便可开始。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼成 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "情缘仙子",
+      "text": "祝贺二位喜结良缘，从此患难与共，真情相惜",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_100",
+      "speaker": "情缘仙子",
+      "text": "这是你们在珠宝商人那订的结婚钻戒，现在交给你们，祝愿你们白头偕老，永结同心。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\结婚.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

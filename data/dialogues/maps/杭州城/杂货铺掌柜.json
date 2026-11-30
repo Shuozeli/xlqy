@@ -1,0 +1,24 @@
+{
+  "npc_name": "杂货铺掌柜",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "ZW_0",
+      "speaker": "杂货铺掌柜",
+      "text": "客官,您要点儿些什么?我们这儿的东西最齐全,应有尽有,居家旅行必备.",
+      "img": "\\Head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\杂货.txt\");"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "ZW"
+  ],
+  "_source": "kmscript"
+}

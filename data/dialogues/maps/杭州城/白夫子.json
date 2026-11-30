@@ -1,0 +1,263 @@
+{
+  "npc_name": "白夫子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "白夫子",
+      "text": "你帮不了我的.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天目山寻药 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "白夫子",
+      "text": "唉，可怜啊！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老丈，你怎么在这里唉声叹气？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "白夫子",
+      "text": "年轻人，十年前我路经天目山时，从狼口中救回了一个女孩。可惜的是我当时去晚了一步，孩子的父母已经死于狼口之下。女孩也因为伤心过度哭瞎了双眼。日前听城中老中医说，<color=255,128,0>花雨洞</color>中有一种蜘蛛叫<color=255,128,0>多目狼蛛</color>，用它的眼睛作药引可以治好孩子的眼睛。麻烦您帮忙收集好吗？ ",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "好的，我这就去找.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我觉得我还不能胜任，您找别人吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "白夫子",
+      "text": "老夫在这静候佳音。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($天目山寻药,1)",
+          "AddTaskLog(\"天目山寻药\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "白夫子",
+      "text": "那老夫只好另找他人了！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天目山寻药 == 1)",
+          "GetItem(\"狼蛛眼\",10,$lzy)",
+          "If($lzy << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "白夫子",
+      "text": "少侠，还未够剂量啊。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "白夫子",
+      "text": "多谢少侠相助，那苦命的孩子终于可以重见天日了.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\白夫子的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($天目山寻药 <= 1)",
+          "Return",
+          "EndIf",
+          "If($魂归故里 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "白夫子",
+      "text": "谢谢少侠成全,那孩子的眼睛已经治好了.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "行侠仗义是我辈的职责,老人家无需多礼.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "白夫子",
+      "text": "唉,只可惜,那孩子眼睛的伤能治好,心里的伤却不是那么容易痊愈的.十年前她的父母丧命狼口的那一幕她始终也忘不掉.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "帮人帮到底,我能帮上什么忙请老人家尽管吩咐.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让时间来冲淡这一切吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "帮人帮到底,我能帮上什么忙请老人家尽管吩咐.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "白夫子",
+      "text": "这孩子自打重见天日的那一刻起,就一直惦记着把当年散落在天目山的父母尸骨遗骸找回,好迁回祖坟入土为安.为这事天天和我念叨着要去花雨洞.她一个孩子家,我哪能放心得下啊!",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "既然她的父母是在天目山花雨洞附近遇害的,想必这十年来残骸有不少散落在洞里的蜘蛛那里.我这就去找来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "白夫子",
+      "text": "两具尸骨的<color=255,128,0>残骸</color>大约有二十块,有劳少侠费心寻找.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($魂归故里,1)",
+          "AddTaskLog(\"魂归故里\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "白夫子",
+      "text": "唉,也只能如此了!",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($魂归故里 == 1)",
+          "GetItem(\"残骸\",20,$ch)",
+          "If($ch << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "白夫子",
+      "text": "花雨洞的<color=255,128,0>多目狼蛛</color>和<color=255,128,0>水蓝妖蛛</color>有收藏动物尸骨的习性,少侠可以特别留意.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "这些就是在花雨洞找到的残骸,尽快安葬吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "白夫子",
+      "text": "唉!十年了,老夫终于帮那孩子了却一桩心愿.谢谢少侠大恩.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\魂归故里的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($魂归故里 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "白夫子",
+      "text": "十年了,老夫终于帮那苦命的孩子完成了一个心愿.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

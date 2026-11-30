@@ -1,0 +1,51 @@
+{
+  "npc_name": "孙八方",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "孙八方",
+      "text": "知道为什么来我这里买东西的女主顾那么多吗?",
+      "img": "\\head\\城镇\\伙计\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "不清楚,你说来听听,有什么高招?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "孙八方",
+      "text": "看见高的,你就说她婷婷玉立；看见矮的,那就说她小巧玲珑；看见瘦的是苗条迷人；看见胖的就是富态丰满,女人不打扮是朴素,女人勤快是贤惠...",
+      "img": "\\head\\城镇\\伙计\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "你嘴可真够甜的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "孙八方",
+      "text": "你可不许告诉别人,这是我的绝招,一般人儿我不告诉他.",
+      "img": "\\head\\城镇\\伙计\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

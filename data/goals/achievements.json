@@ -1,0 +1,374 @@
+{
+  "format": "xlqy-achievements",
+  "version": 1,
+  "provenance": "Batch 4 (docs/design/afk-quest-reward-design.md §3.6; docs/weekly-season-achievements.md). One-time goals; 元宝 shares the weekly 500 cap. Server-only declaration; clients see it inside the FlatBuffers S2cWelfareStatus.",
+  "achievements": [
+    {
+      "id": "enhance_10",
+      "name": "初露锋芒",
+      "category": "强化",
+      "description": "任意一件穿戴的装备强化到10星",
+      "condition": {
+        "kind": "enhance_star",
+        "target": 10
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "enhance_13",
+      "name": "强化名匠",
+      "category": "强化",
+      "description": "任意一件穿戴的装备强化到13星",
+      "condition": {
+        "kind": "enhance_star",
+        "target": 13
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 100
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "title": "强化名匠"
+        }
+      ]
+    },
+    {
+      "id": "enhance_16",
+      "name": "十六星传说",
+      "category": "强化",
+      "description": "任意一件穿戴的装备强化到16星",
+      "condition": {
+        "kind": "enhance_star",
+        "target": 16
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 200
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 3
+        },
+        {
+          "kind": "title",
+          "title": "十六星传说"
+        }
+      ]
+    },
+    {
+      "id": "equip_70",
+      "name": "七十级装备",
+      "category": "装备",
+      "description": "穿戴一件70级装备",
+      "condition": {
+        "kind": "equipment_level",
+        "target": 70
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "equip_80",
+      "name": "八十级装备",
+      "category": "装备",
+      "description": "穿戴一件80级装备",
+      "condition": {
+        "kind": "equipment_level",
+        "target": 80
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 100
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "equip_90",
+      "name": "九十级神装",
+      "category": "装备",
+      "description": "穿戴一件90级装备",
+      "condition": {
+        "kind": "equipment_level",
+        "target": 90
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 200
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 5
+        },
+        {
+          "kind": "title",
+          "title": "九十级神装"
+        }
+      ]
+    },
+    {
+      "id": "ascension_5",
+      "name": "五转飞仙",
+      "category": "成长",
+      "description": "完成五飞",
+      "condition": {
+        "kind": "ascension",
+        "target": 5
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 200
+        },
+        {
+          "kind": "title",
+          "title": "五转飞仙"
+        }
+      ]
+    },
+    {
+      "id": "tower_10",
+      "name": "登塔十层",
+      "category": "通天塔",
+      "description": "通天塔历史最高到达第10层",
+      "condition": {
+        "kind": "tower_floor",
+        "target": 10
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "tower_20",
+      "name": "登塔二十层",
+      "category": "通天塔",
+      "description": "通天塔历史最高到达第20层",
+      "condition": {
+        "kind": "tower_floor",
+        "target": 20
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 100
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "tower_30",
+      "name": "登塔三十层",
+      "category": "通天塔",
+      "description": "通天塔历史最高到达第30层",
+      "condition": {
+        "kind": "tower_floor",
+        "target": 30
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 150
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cycle_100",
+      "name": "循环百次",
+      "category": "日常",
+      "description": "累计完成循环任务100次",
+      "condition": {
+        "kind": "cycle_tasks",
+        "target": 100
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "cycle_1000",
+      "name": "循环达人",
+      "category": "日常",
+      "description": "累计完成循环任务1000次",
+      "condition": {
+        "kind": "cycle_tasks",
+        "target": 1000
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 200
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 3
+        },
+        {
+          "kind": "title",
+          "title": "循环达人"
+        }
+      ]
+    },
+    {
+      "id": "siege_ghost_king",
+      "name": "斩鬼英雄",
+      "category": "活动",
+      "description": "在怪物攻城中击杀幽冥鬼王分身",
+      "condition": {
+        "kind": "ghost_king_kills",
+        "target": 1
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 100
+        },
+        {
+          "kind": "title",
+          "title": "斩鬼英雄"
+        }
+      ]
+    },
+    {
+      "id": "maze_clear",
+      "name": "地宫行者",
+      "category": "活动",
+      "description": "完成一次黄鹤楼地宫",
+      "condition": {
+        "kind": "maze_clears",
+        "target": 1
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "title",
+          "title": "地宫行者"
+        }
+      ]
+    },
+    {
+      "id": "pet_aptitude_10",
+      "name": "灵兽宗师",
+      "category": "宠物坐骑",
+      "description": "出战宠物资质达到10级",
+      "condition": {
+        "kind": "pet_aptitude",
+        "target": 10
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 150
+        },
+        {
+          "kind": "title",
+          "title": "灵兽宗师"
+        }
+      ]
+    },
+    {
+      "id": "mount_tier_10",
+      "name": "御风骑士",
+      "category": "宠物坐骑",
+      "description": "坐骑升到10阶",
+      "condition": {
+        "kind": "mount_tier",
+        "target": 10
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 150
+        },
+        {
+          "kind": "title",
+          "title": "御风骑士"
+        }
+      ]
+    },
+    {
+      "id": "refine_gold",
+      "name": "洗练传说",
+      "category": "洗练",
+      "description": "穿戴的装备洗出一条传说（金）属性",
+      "condition": {
+        "kind": "refine_gold_line",
+        "target": 1
+      },
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 100
+        },
+        {
+          "kind": "title",
+          "title": "洗练传说"
+        }
+      ]
+    }
+  ]
+}

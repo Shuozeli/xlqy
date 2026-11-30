@@ -1,0 +1,145 @@
+{
+  "id": "白特之灾",
+  "name": "白特之灾",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 5,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "雷啸",
+        "李绅"
+      ],
+      "task_text": "应雷啸的请求,到武陵源找李绅询问证据是不是能搬倒曹正.",
+      "description": "密函已经稍去,现在急需得到消息,能否搬倒曹正至关重要.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "56级下品法器护腕",
+            "count": 1
+          },
+          {
+            "item_name": "益元丹*2，四相酒",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "曹正"
+      ],
+      "task_text": "去江陵府找曹正索要证据.",
+      "description": "曹正手中有重要的证据,找到曹正再想其他的办法.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "56级下品法器护腕",
+            "count": 1
+          },
+          {
+            "item_name": "益元丹*2，四相酒",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "曹正"
+      ],
+      "task_text": "索要刘恭谨的回信",
+      "description": "这一招果果然凑效,曹正乖乖的交出了回信.",
+      "required_items": [
+        {
+          "item_name": "刘恭谨的回信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "54级下品法器护腕",
+            "count": 1
+          },
+          {
+            "item_name": "益元丹*2，四相酒",
+            "count": 2
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "曹正",
+        "李绅"
+      ],
+      "task_text": "将得到的刘恭谨的回信叫给武陵源的李绅.",
+      "description": "威吓之下,曹正果然交出了回信,将信件拿给武陵源的李绅.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "54级下品法器护腕",
+            "count": 1
+          },
+          {
+            "item_name": "益元丹*2，四相酒",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "雷啸"
+      ],
+      "task_text": "将这个喜讯告诉再巫山的雷啸",
+      "description": "终于有了弹劾的证据,迅速将这一喜讯告知雷啸.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "54级下品法器护腕",
+            "count": 1
+          },
+          {
+            "item_name": "益元丹*2，四相酒",
+            "count": 2
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

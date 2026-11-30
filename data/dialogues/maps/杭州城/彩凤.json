@@ -1,0 +1,62 @@
+{
+  "npc_name": "彩凤",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "彩凤",
+      "text": "徐老汉要做个蛇皮鞋，现在怎么还没有消息啊。20个青蛇皮不是那么难找吧。",
+      "img": "\\head\\城镇\\老板娘\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "彩凤",
+      "text": "徐老汉要做个蛇皮鞋，现在怎么还没有消息啊。20个青蛇皮不是那么难找吧。",
+      "img": "\\head\\城镇\\老板娘\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "不难不难，你试试就知道了。竹叶青可不是那么好对付啊。我是帮徐老汉做蛇皮鞋的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "彩凤",
+      "text": "好的，马上就给你做好，彩凤的技术可不是吹的。",
+      "img": "\\head\\城镇\\老板娘\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\彩凤的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "彩凤",
+      "text": "杭州城内裁缝多，最近生意不好做。",
+      "img": "\\head\\城镇\\老板娘\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

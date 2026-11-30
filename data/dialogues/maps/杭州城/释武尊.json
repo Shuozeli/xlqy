@@ -1,0 +1,476 @@
+{
+  "npc_name": "释武尊",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "释武尊",
+      "text": "弦真君的气?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_1",
+      "speaker": "主角",
+      "text": "是的，是他让我来找你的。我刚到杭州很多东西都还不懂，希望前辈可以多多指点。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "释武尊",
+      "text": "…嗯…原来是这样。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "释武尊",
+      "text": "弦真君这老儿几十年没见，想不到一来就给我带这么多麻烦。也罢，正道将变，我等也不敢苟安。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "释武尊",
+      "text": "修身者，要以修心为重。外在的强弱并不能代表什么，内在的修养往往才是一件事情的关键，所以自古以来，都有仁者无敌之说。你的资质相当不错，可是因为年纪尚浅，弦真君怕担心将来天下大乱之时，你心性把持不住，到时候就大大的不好了。所以让你先跟我修行一段日子。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_5",
+      "speaker": "主角",
+      "text": "那我要从那里修起呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "释武尊",
+      "text": "这个问题问的好。要修心就要知道自己的不足，而要想知道自己的不足，除了自己常反思之外，就是帮助有需要的人，在帮助别人的过程中提高自己的修为。你现在去杭州城里四处看看，帮助城里有需要的人吧。当你做完十二件好事的时候再来找我。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"洗心先贤\")",
+          "RunTask(\"\\Task\\主线任务\\洗心先贤奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "B_0",
+      "speaker": "释武尊",
+      "text": "嗯~~~~差不多了!这些时日，我已经从路人口中知道你所做的好事，现在已经基本合格了。接下来的一段日子里，我会交给你一件比较棘手的事。希望在未来很长的一段时间里，你能把它办好!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_1",
+      "speaker": "主角",
+      "text": "不知道是什么事?听起来像是要做很久!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_2",
+      "speaker": "释武尊",
+      "text": "在杭州城里有一大户，姓柳。柳家世代行商，丰盈有佳，几乎是富可敌国。可是从前几个月开始，他家就屡屡发生怪事。我与柳老庄主是莫逆之交，他曾经请我到他府上，对我讲起了一件事!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_3",
+      "speaker": "主角",
+      "text": "哦!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_4",
+      "speaker": "释武尊",
+      "text": "柳家世代信佛，可是不知道为什么，每逢十五，他们大院就开始闹鬼!正巧，这几天就要到十五了，我因为有一些紧要的事要办，来不急赶去他们家，你代我去看看，我随后便到!此去应该祸福难料，所以你要小心为上，因为在这之前柳庄主已经请过很多人，但都死掉了!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "正好，我可以试试!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "哇，这么恐怖!那我还是不要去了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "释武尊",
+      "text": "你要小心为上!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "主角",
+      "text": "前辈放心，我会的!!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"柳家大院\")",
+          "SetTaskVar($洗心先贤,3)",
+          "SetTaskVar($柳家大院,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_17",
+      "speaker": "释武尊",
+      "text": "那你想好了再来找我吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "主角",
+      "text": "嗯，我知道!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "C_0",
+      "speaker": "释武尊",
+      "text": "你在江湖上所做的事，我都听说了。想不到，你成长的如此之快。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_1",
+      "speaker": "主角",
+      "text": "还是多亏了尊者提点，让我结实了江湖上那么多高人前辈，晚辈才有了今日的成就。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_2",
+      "speaker": "释武尊",
+      "text": "总之无论怎么样都好，这说明弦真君当时没有看走眼。你的资质当真是非常的好。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_3",
+      "speaker": "主角",
+      "text": "不知道前辈这次找我来有什么事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_4",
+      "speaker": "释武尊",
+      "text": "我听说慧明方丈让你给十二位江湖名宿传过信，相信你与他们也都相识了吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_5",
+      "speaker": "主角",
+      "text": "是啊，我与十二前辈确有一面之缘。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_6",
+      "speaker": "释武尊",
+      "text": "这就好办了!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_7",
+      "speaker": "主角",
+      "text": "怎么，发生什么事了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_8",
+      "speaker": "释武尊",
+      "text": "因为慧清和尚得到古玉剑和玲珑盾的关系，如今他利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。如果杭州城外越来越多的人被害了。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_9",
+      "speaker": "主角",
+      "text": "竟有这样的事？想不到当时一念之仁，害的这么多人的性命。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_10",
+      "speaker": "释武尊",
+      "text": "你也不用太自责了，毕竟这过失不在你。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_11",
+      "speaker": "主角",
+      "text": "那不知道现在我能做点什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_12",
+      "speaker": "释武尊",
+      "text": "现在只有联合四方的前辈高人一同铲出妖魔方是上策，同时还要想办法找到慧清的真身。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "好，晚辈这就前往通知几位前辈。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "晚辈身边还有点事需要要先处理，怕暂时分不开身。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_16",
+      "speaker": "释武尊",
+      "text": "如此甚好!你现在先去一趟<color=255,128,0>太湖</color>，找<color=255,128,0>元元师太</color>稍后再去找其他两位前辈,路上小心！",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_17",
+      "speaker": "主角",
+      "text": "晚辈知道，前辈放心!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"仁心之祸\")",
+          "RunTask(\"\\Task\\主线任务\\仁心之祸奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "C_24",
+      "speaker": "释武尊",
+      "text": "那你尽快办好你的事吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "D_0",
+      "speaker": "主角",
+      "text": "我已经把消息传给他们三人了,他们也答应出山相助.前辈请放心!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_1",
+      "speaker": "释武尊",
+      "text": "嗯,这就好.刚才我接到消息说前阵子,柳家大院闹鬼之后.慧明方丈去柳家大院里一连做了七场法事.具大师说,那只是鬼现在已经转世去了.可是不知道为什么柳夫人突然一病不起.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_2",
+      "speaker": "主角",
+      "text": "这是为什么呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_3",
+      "speaker": "释武尊",
+      "text": "我去看过了,发现柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一间我也束手无策.当世神医里,<color=255,128,0>华陀</color>算是回春圣手.你到<color=255,128,0>太湖湖底</color>去找找他,前些日子他们说要到太湖底去找千年草精,你去问问他柳氏这样的病要怎么个治法才好?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "嗯,那好.我这就去!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "做太久了,我想休息休息.这事儿先放着吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "D_7",
+      "speaker": "释武尊",
+      "text": "那你快去快回,有什么消息记得通知我.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_8",
+      "speaker": "主角",
+      "text": "好,我知道了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($病失三魂,1)",
+          "AddTaskLog(\"病失三魂\")",
+          "RunTask(\"\\Task\\主线任务\\仁心之祸奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "D_16",
+      "speaker": "释武尊",
+      "text": "那好吧!看你最近也挺累的,你就先休息休息吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "E_0",
+      "speaker": "释武尊",
+      "text": "啊~~~~~~,原来如此.现在要找到摄取柳夫人生魂的人,在我的记忆里怕只有<color=255,128,0>天台山</color>的<color=255,128,0>妙善仙子</color>可以办的到了.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "E_1",
+      "speaker": "主角",
+      "text": "你是说天台山的妙善仙子?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "E_2",
+      "speaker": "释武尊",
+      "text": "妙善仙子是佛门高徒,一身佛法修为高深莫测.特别是她拥有佛门大神通天眼通.可以利用佛眼洞察世间之事.柳夫人的事,要找到真凶,我看还真要靠她不可了.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "哦?那我这就跑一趟天台山.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我看再等等吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "E_6",
+      "speaker": "释武尊",
+      "text": "那好吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($慈航普渡,1)",
+          "AddTaskLog(\"慈航普渡\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($s1==2)"
+        ]
+      }
+    },
+    {
+      "id": "E_13",
+      "speaker": "释武尊",
+      "text": "……",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "_source": "kmscript"
+}

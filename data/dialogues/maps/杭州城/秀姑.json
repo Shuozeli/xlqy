@@ -1,0 +1,389 @@
+{
+  "npc_name": "秀姑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "秀姑",
+      "text": "你的等级还不够，结婚需要30级才可以。",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetFavor($好感)",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "秀姑",
+      "text": "你还没有情人哦！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($好感 << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "秀姑",
+      "text": "你俩的感情还不是太深！好感还差一些!",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "//女性做同心结",
+          "GetSex($性别)",
+          "If($性别 != 0)",
+          "If($同心同锁 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "秀姑",
+      "text": "同心同性，结锁连心！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "请问，我从媒婆哪儿知道，你会做同心结，可以帮我做一件吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "秀姑",
+      "text": "同心结！如结如劫。结婚的两个人，同心一气，才可以走到爱情的尽头。在做同心结之前，你答应我，好好珍惜你现在的爱人！很多事只有经历过了才知道现在拥有的幸福！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [
+        {
+          "text": "是的，我会对我身边的爱人不离不弃的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我才不要承诺！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "秀姑",
+      "text": "同心同性，结锁连心！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "秀姑",
+      "text": "这样，那好，你去找一些<color=255,128,0>彩绸</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>金线</color>！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "好的，我这就去找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"同心同锁\")",
+          "SetTaskVar($同心同锁,1)",
+          "Return",
+          "EndIf",
+          "If($sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "秀姑",
+      "text": "既然如此，那你想好了再来找我吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "GetItem(\"彩绸\",5,$a)",
+          "GetItem(\"香料\",5,$b)",
+          "GetItem(\"金线\",5,$c)",
+          "If($同心同锁 == 1)",
+          "If($a << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "秀姑",
+      "text": "还没找到彩绸吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($b << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "秀姑",
+      "text": "还没找到香料吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($c << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "秀姑",
+      "text": "还没找到金线吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "秀姑",
+      "text": "已经找到了吗？好，你稍等一下，我这就帮你做！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "多谢你了！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\给同心结.txt\")",
+          "Return",
+          "EndIf",
+          "If($同心同锁 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "秀姑",
+      "text": "好好遵守你的誓言！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "//男性做同心锁",
+          "If($同心同锁 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "秀姑",
+      "text": "同心同性，结锁连心！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "主角",
+      "text": "请问，我从媒婆哪儿知道，你会做同心结，可以帮我做一件吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "秀姑",
+      "text": "同心结！如结如劫。结婚的两个人，同心一气，才可以走到爱情的尽头。在做同心结之前，你答应我，好好珍惜你现在的爱人！很多事只有经历过了才知道现在拥着的幸福！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [
+        {
+          "text": "是的，我不会放弃继续爱我身边的人的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我才不要承诺！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "秀姑",
+      "text": "同心同性，结锁连心！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "秀姑",
+      "text": "这样，那好，你去找一些<color=255,128,0>铂金片</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>珍珠</color>！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_74",
+      "speaker": "主角",
+      "text": "好的，我这就去找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"同心同锁\")",
+          "SetTaskVar($同心同锁,1)",
+          "Return",
+          "EndIf",
+          "If($sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "秀姑",
+      "text": "既然如此，那你想好了再来找我吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "GetItem(\"铂金片\",5,$s)",
+          "GetItem(\"香料\",5,$d)",
+          "GetItem(\"珍珠\",5,$f)",
+          "If($同心同锁 == 1)",
+          "If($s << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_90",
+      "speaker": "秀姑",
+      "text": "还没找到铂金片吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($d << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_94",
+      "speaker": "秀姑",
+      "text": "还没找到香料吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($f << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_98",
+      "speaker": "秀姑",
+      "text": "还没找到珍珠吧！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_101",
+      "speaker": "秀姑",
+      "text": "已经找到了吗？好，你稍等一下，我这就帮你做！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_102",
+      "speaker": "主角",
+      "text": "多谢你了！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\给同心锁.txt\")",
+          "Return",
+          "EndIf",
+          "If($同心同锁 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "秀姑",
+      "text": "好好遵守你的誓言！",
+      "img": "\\Head\\城镇\\小姐\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

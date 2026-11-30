@@ -1,0 +1,39 @@
+{
+  "id": "序言",
+  "name": "序言",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "齐夫人"
+      ],
+      "task_text": "到仙霞岭帮助齐夫人找回失落的装古董的包袱",
+      "description": "齐夫人的丈夫高价购买了一件古董。但在回家途中受怪物攻击失落在仙霞岭。齐夫人的丈夫因此成疾。在仙霞岭杀死那些植物怪得到包袱交给齐夫人，以解其丈夫之心病。",
+      "required_items": [
+        {
+          "item_name": "装古董的包袱",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "止血散5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

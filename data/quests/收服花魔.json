@@ -1,0 +1,76 @@
+{
+  "id": "收服花魔",
+  "name": "收服花魔",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "魏信灵",
+        "侯英"
+      ],
+      "task_text": "将魏信陵的书信交给侯英.",
+      "description": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
+      "required_items": [
+        {
+          "item_name": "魏信灵的书信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 60500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "魏信灵",
+        "侯英"
+      ],
+      "task_text": "将魏信陵的书信交给侯英.",
+      "description": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
+      "required_items": [
+        {
+          "item_name": "魏信灵的书信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "魏信灵",
+        "侯英"
+      ],
+      "task_text": "帮侯英从桐柏山秘道找到15块双斧猪妖的盾牌",
+      "description": "侯英接到信件，但苦于没有上好的兵器，请人到衡山山洞找铸造神兵利器的材料。",
+      "required_items": [
+        {
+          "item_name": "双斧猪妖的盾牌",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 60500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

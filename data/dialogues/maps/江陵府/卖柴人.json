@@ -1,0 +1,135 @@
+{
+  "npc_name": "卖柴人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "卖柴人",
+      "text": "一担柴,两肩挑,这山望着那山高.",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($祸不单行 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "卖柴人",
+      "text": "一担柴,两肩挑,这山望着那山高.",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($案中之案 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "卖柴人",
+      "text": "蹊跷,蹊跷,竟有这样的怪事?",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "大叔,什么怪事蹊跷啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "卖柴人",
+      "text": "昨夜我起来解手,看到一个怪物扛着棺材在前面跑,一个骑剑的道士在后面追.在城外不远的地方棺材里的尸体掉了出来.怪物和道士都跑远了,谁也没顾上回来捡这尸体.",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "那具尸体现在在哪?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "卖柴人",
+      "text": "当然是送到衙门的李捕头那里去了.你要不要去看看?",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [
+        {
+          "text": "我正有此意.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "多一事不如少一事,没兴趣!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "我正有此意,冯寡妇丈夫的尸体说什么也得找回来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($案中之案,1)",
+          "AddTaskLog(\"案中之案\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "卖柴人",
+      "text": "劝你别去看热闹,李捕头脾气可不好.",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($案中之案 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "卖柴人",
+      "text": "只卖自家木柴,不管人家闲事.别问我,什么都与我无关.",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

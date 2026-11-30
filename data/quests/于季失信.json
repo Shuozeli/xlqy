@@ -1,0 +1,56 @@
+{
+  "id": "于季失信",
+  "name": "于季失信",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "九世乞丐"
+      ],
+      "task_text": "到仙霞岭密道帮九世乞丐杀20个独眼盗贼。",
+      "description": "九世乞丐乞讨的过程中被仙霞岭的独眼盗贼欺负，以家传宝贝为代价请人帮忙教训这些欺软怕硬的家伙。",
+      "required_items": [
+        {
+          "item_name": "独眼盗贼",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 8500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "九世乞丐"
+      ],
+      "task_text": "到仙霞岭密道帮九世乞丐杀20个独眼盗贼。",
+      "description": "九世乞丐乞讨的过程中被仙霞岭的独眼盗贼欺负，以家传宝贝为代价请人帮忙教训这些欺软怕硬的家伙。",
+      "required_items": [
+        {
+          "item_name": "独眼盗贼",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 8500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

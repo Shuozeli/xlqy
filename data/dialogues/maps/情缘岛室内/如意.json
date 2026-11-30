@@ -1,0 +1,173 @@
+{
+  "npc_name": "如意",
+  "map_name": "情缘岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "如意",
+      "text": "发红包之前要订做好结婚礼服！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($同心同锁 << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "如意",
+      "text": "发红包之前要准备好同心锁",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "如意",
+      "text": "发红包之前要先做结婚戒指",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "如意",
+      "text": "请稍等，正在检测你的同伴是否已经符合条件……",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\判断礼服.txt\")",
+          "Return",
+          "EndIf",
+          "If($发红包 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "如意",
+      "text": "大喜的日子,送宾客红包是再好不过的了!我给人包的红包只收很少的费用,只图个喜庆,也顺便沾染一些喜气!",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "如意",
+      "text": "那就多谢了",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "如意",
+      "text": "我的红包外表一样,但里面的玄机就多了,在场的宾客我都会发给他们，不过费用方面就得要你自己来支付了.每个红包售价30。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "如意",
+      "text": "你现在需要向在场的宾客发放红包吗?",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [
+        {
+          "text": "我想发放红包",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "宾客还没到齐,过一会再发",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "如意",
+      "text": "你要和爱人一起来，我才会帮你们发哦。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Valen != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "如意",
+      "text": "你怎么能随便找个人就来了呢？",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Favor << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "如意",
+      "text": "你的好感还没到三万啊。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($tmp << 3000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "如意",
+      "text": "你没有带够钱哦。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)",
+          "Return",
+          "EndIf",
+          "If ($Sel == 1)",
+          "RunTask(\"\\Task\\结婚\\发红包.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

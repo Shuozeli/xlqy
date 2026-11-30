@@ -1,0 +1,161 @@
+{
+  "npc_name": "石痴张",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "石痴张",
+      "text": "真是太感谢少侠了!",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 34)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "石痴张",
+      "text": "不知何日才能完成我的心愿？",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($收集魔心 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "石痴张",
+      "text": "不知何日才能完成我的心愿？",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你出什么事了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "张石痴",
+      "text": "我这人好收集奇石，数年来我已集齐了杭州城附近的各类奇石，只差一种--<color=255,128,0>岩魔之心</color>。你若能帮我找到我定有重谢。",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [
+        {
+          "text": "我这就去.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事，你自己去吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "石痴张",
+      "text": "太谢谢您了.",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"收集魔心\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($收集魔心,1)",
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "石痴张",
+      "text": "那我找别人吧。",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($收集魔心 == 1)",
+          "GetItem(\"岩魔之心\",1,$ymzx)",
+          "If($ymzx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "石痴张",
+      "text": "唉，就差一块啊！",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "是这块石头吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "石痴张",
+      "text": "就是它，真是太感谢少侠了!多年心愿终于完成了！",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\石痴张奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($收集魔心 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "石痴张",
+      "text": "真是太感谢少侠了!",
+      "img": "\\head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

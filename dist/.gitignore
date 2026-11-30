@@ -1,0 +1,6 @@
+target/
+# Never commit signing keys, stores or assembled sites.
+*.key
+store/
+site/
+staged/

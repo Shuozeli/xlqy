@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{page_title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#1b2226">
+{{canonical}}<link rel="icon" href="{{root}}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/css/site.css?v={{asset_version}}">
+<script src="{{root}}assets/js/site.js?v={{asset_version}}" defer></script>
+</head>
+<body class="page-{{slug}}">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="{{root}}">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 24c5-2 8-8 12-8s6 5 12 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="currentColor"/></svg>
+      <span class="brand-text"><b>{{site_short}}</b><small>{{tagline}}</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">菜单</button>
+    <nav id="nav" class="nav" aria-label="主导航">
+{{nav}}
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{content}}
+</main>
+<footer class="footer">
+  <svg class="cloud-band" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22c40 0 50-16 90-16s48 18 84 18 40-14 76-14 46 16 86 16 54-20 96-20 46 18 84 18 44-12 80-12 50 16 90 16 50-18 92-18 46 16 82 16 48-14 86-14 50 14 86 14 52-18 94-18 52 16 74 16V40z" fill="currentColor"/></svg>
+  <div class="wrap footer-in">
+    <p><b>{{site_name}}</b> 是爱好者制作的免费同人重制项目，不进行商业运营，没有充值。</p>
+    <p>与原版游戏的著作权人、发行商以及 xlqy2.com 等其他同名网站均无关联。游戏原版名称与美术素材的权利归原权利人所有。</p>
+    <p class="footer-links"><a href="{{root}}about/">关于本项目</a><span>·</span><a href="{{root}}changelog/">更新日志</a><span>·</span>玩家 QQ 群 {{qq_group}}</p>
+  </div>
+</footer>
+</body>
+</html>

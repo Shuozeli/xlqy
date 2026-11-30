@@ -1,0 +1,92 @@
+{
+  "id": "浪子回头",
+  "name": "浪子回头",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "嵇筑",
+        "蔡乐师"
+      ],
+      "task_text": "寻找杭州城东的蔡乐师打听广陵散曲谱的下落。",
+      "description": "传送了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1950,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "红花酒3个",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "蔡乐师"
+      ],
+      "task_text": "到天目山的白蚂蚁和黑蚂蚁那收集桐木和杉木交给杭州城郊的蔡乐师.",
+      "description": "汉代名琴焦尾琴乃不世名琴，帮助蔡乐师集齐修琴的物品。",
+      "required_items": [
+        {
+          "item_name": "桐木",
+          "count": 10
+        },
+        {
+          "item_name": "杉木",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1950,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "红花酒3个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "嵇筑"
+      ],
+      "task_text": "将广陵散交给杭州城的嵇筑.",
+      "description": "将神秘的广陵散曲谱归还给杭州城的嵇筑。",
+      "required_items": [
+        {
+          "item_name": "广陵散曲谱",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1950,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "红花酒3个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

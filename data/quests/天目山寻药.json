@@ -1,0 +1,34 @@
+{
+  "id": "天目山寻药",
+  "name": "天目山寻药",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "三娘",
+        "倚哥"
+      ],
+      "task_text": "为三娘寻找因在学堂受到同学欺负而离家出走的倚哥儿.",
+      "description": "每一位母亲都值得他人的尊敬。而少年的无知却总是无意间伤了母亲的心。孩子只是一时负气，应该不会走远，在雁荡山城周围找找吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "18级戒指",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

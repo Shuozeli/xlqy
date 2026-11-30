@@ -1,0 +1,31 @@
+{
+  "npc_name": "鬼魂1",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "",
+      "text": "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由的打了一个寒颤",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "",
+      "text": "没走几步就感觉眼前隐隐出现了一只鬼魂！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

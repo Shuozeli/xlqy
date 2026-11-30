@@ -1,0 +1,349 @@
+{
+  "id": "道家/符术/015",
+  "name": "化神符",
+  "description": "回复法力和体力",
+  "profession": "道家",
+  "school": "符术",
+  "func": "2",
+  "func_name": "RECOVER",
+  "kind": 2,
+  "target": "POINT_OR_AREA",
+  "target_code": "2",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "道家",
+  "max_level": 7,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 62,
+    "fight_point_cost": 60,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 200,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 1000,
+        "bonus_mana": 1000
+      },
+      "timing": {
+        "cooldown": 240,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 400,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 2000,
+        "bonus_mana": 2000
+      },
+      "timing": {
+        "cooldown": 210,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 600,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 3000,
+        "bonus_mana": 3000
+      },
+      "timing": {
+        "cooldown": 180,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 800,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 4000,
+        "bonus_mana": 4000
+      },
+      "timing": {
+        "cooldown": 150,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 75,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 1000,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 5000,
+        "bonus_mana": 5000
+      },
+      "timing": {
+        "cooldown": 120,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 80,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 1200,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 6000,
+        "bonus_mana": 6000
+      },
+      "timing": {
+        "cooldown": 110,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "画魂纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 1500,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_thew": 7000,
+        "bonus_mana": 7000
+      },
+      "timing": {
+        "cooldown": 100,
+        "duration": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\符术\\化神符.img",
+    "img_cast": "\\Magic\\道家\\符术\\自身符.img",
+    "img_fly": "\\Magic\\道家\\符术\\化神符.img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\法术\\道家\\符术\\自身符.wav",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\符术\\化神符.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\符术\\化神符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/符术/化神符.Img",
+          "sha256": "cb064998f1eb4ef04588bb457dd2b38df5a53817cb6d47a062c07afdd447cd7c"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Magic\\道家\\符术\\自身符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/符术/自身符.Img",
+          "sha256": "97dee27ad85f26d2ef6bbddf1dde1f1f9c87b21da70f7514a27709dd8252491c"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\道家\\符术\\化神符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/符术/化神符.Img",
+          "sha256": "c67aadfaa30140a1ca5e0667a290d629ffb9a72847f5a13acb8ed19cdc3840a8"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\符术\\自身符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/自身符.wav",
+          "sha256": "350e4aadddc2138cd2050dbcf56e24668d427e16781ed638048b5f6a667ad3fe"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\符术\\化神符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/化神符.wav",
+          "sha256": "d637841be6c9b5a811fcb2475b54dfec375eaaf2a28106099cf0fe8c4491f374"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/符术/015.txt",
+  "_source_sha256": "2008ebb800ad4c5bdb8e468e5b9c05bb9e00e2b52e641ea5a5aa7ccaff5b3354"
+}

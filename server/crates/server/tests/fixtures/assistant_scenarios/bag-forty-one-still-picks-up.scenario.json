@@ -1,0 +1,49 @@
+{
+  "description": "41 occupied bag entries in the 200-slot bag: the source `> 40` gate is the original 40-slot bag's capacity, so AutoOpenItem and AutoPickItem keep running.",
+  "source": [
+    "Assistant.cpp:1031-1033 AutoPickItem: m_CarryItem.GetCount() > 40 (Equip.cpp:154 bag is 40 slots)",
+    "Assistant.cpp:998-1000 AutoOpenItem: m_CarryItem.GetCount() > 40"
+  ],
+  "world": {
+    "fixture": "assistant-auto-open-matrix.world.json",
+    "character": "package-forty-one-occupied"
+  },
+  "assistant": {
+    "pickup": {},
+    "auto_open_package": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "ground_items": [
+      {
+        "label": "drop",
+        "item": "小还丹",
+        "x": 27040,
+        "y": 13712
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "open_package"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "pickup_item"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "不肖之子",
+  "name": "不肖之子",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "王子奇",
+        "大鳄鱼"
+      ],
+      "task_text": "帮助王子奇从太湖湖底大鳄鱼那夺回百宝箱.",
+      "description": "王子奇的百宝箱被太湖湖底的大鳄鱼抢走了,马上帮他夺回来,这可是他的全部家当.",
+      "required_items": [
+        {
+          "item_name": "百宝箱",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 13500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

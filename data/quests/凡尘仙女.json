@@ -1,0 +1,49 @@
+{
+  "id": "凡尘仙女",
+  "name": "凡尘仙女",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到桐柏山秘道前去修行.",
+      "description": "武当山洞是一个修行者常去的修行之所，那里有很厉害的怪物。前去修行。",
+      "required_items": [
+        {
+          "item_name": "黑狼妖",
+          "count": 3
+        },
+        {
+          "item_name": "白猪妖",
+          "count": 3
+        },
+        {
+          "item_name": "黑猪妖",
+          "count": 3
+        },
+        {
+          "item_name": "狼牙猪妖",
+          "count": 3
+        },
+        {
+          "item_name": "双斧猪妖",
+          "count": 3
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：860\n经验：一定经验",
+        "gold": 860,
+        "exp_scaled": true
+      },
+      "req_kind": 5
+    }
+  ],
+  "_source": "merged"
+}

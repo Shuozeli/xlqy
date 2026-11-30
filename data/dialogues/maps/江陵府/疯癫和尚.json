@@ -1,0 +1,304 @@
+{
+  "npc_name": "疯癫和尚",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "疯癫和尚",
+      "text": "我也不登天子船,我也不上长安眠.一锅豹肉一囊酒,何须苦苦作神仙.嘻嘻!",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 51)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "疯癫和尚",
+      "text": "千江有水千江月,万里无云万里天.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($酒肉和尚 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "疯癫和尚",
+      "text": "千江有水千江月,万里无云万里天.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "好诗!好境界!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "疯癫和尚",
+      "text": "嘻嘻,施主也是个雅人.不如帮和尚找些雅斋来?",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [
+        {
+          "text": "可以啊,但什么叫雅斋?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没工夫,以后再说吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "什么叫雅斋?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "疯癫和尚",
+      "text": "<color=255,128,0>豹子头,豹子尾,豹子心,豹子胆,豹子筋各三样</color>.我要一锅煮来下酒.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "啊?大师不是吃素的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "疯癫和尚",
+      "text": "酒肉穿肠过,佛祖心中留.快去,快去.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($酒肉和尚,1)",
+          "AddTaskLog(\"酒肉和尚\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "疯癫和尚",
+      "text": "嘻嘻,行乐及时时已晚,对酒当歌歌不成.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($酒肉和尚 == 1)",
+          "GetItem(\"豹子头\",3,$bzt)",
+          "GetItem(\"豹子尾\",3,$bzw)",
+          "GetItem(\"豹子心\",3,$bzx)",
+          "GetItem(\"豹子胆\",3,$bzd)",
+          "GetItem(\"豹子筋\",3,$bzj)",
+          "If($bzt << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "疯癫和尚",
+      "text": "还差<color=255,128,0>三个豹子头</color>,快去,快去.想起这一品豹子锅,和尚的口水直流.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bzw << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "疯癫和尚",
+      "text": "还差<color=255,128,0>三个豹子尾</color>,快去,快去.想起这一品豹子锅,和尚的口水直流.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bzx << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "疯癫和尚",
+      "text": "还差<color=255,128,0>三个豹子心</color>,快去,快去.想起这一品豹子锅,和尚的口水直流.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bzd << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "疯癫和尚",
+      "text": "还差<color=255,128,0>三个豹子胆</color>,快去,快去.想起这一品豹子锅,和尚的口水直流.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bzj << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "疯癫和尚",
+      "text": "还差<color=255,128,0>三个豹子筋</color>,快去,快去.想起这一品豹子锅,和尚的口水直流.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "疯癫和尚",
+      "text": "真是新鲜的一品豹子锅,施主也来尝尝?",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "主角",
+      "text": "免了,大师还是自己用吧.我先告辞了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "疯癫和尚",
+      "text": "慢着!酒呢?",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "主角",
+      "text": "啊?大师什么时候吩咐我买酒的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "疯癫和尚",
+      "text": "就是现在.嘻嘻,十瓶二锅头,快去快去.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\疯癫和尚的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($酒肉和尚 == 2)",
+          "GetItem(\"二锅头\",10,$egt)",
+          "If($egt << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "疯癫和尚",
+      "text": "快去买来<color=255,128,0>十瓶二锅头</color>,一品豹子锅要凉了.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "疯癫和尚",
+      "text": "嘻嘻,好酒好酒.和尚不会让施主白跑腿的,这几颗泥丸是刚从和尚身上搓下来的,施主拿好了.",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "主角",
+      "text": "真恶心!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\疯癫和尚的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($酒肉和尚 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "疯癫和尚",
+      "text": "我也不登天子船,我也不上长安眠.一锅豹肉一囊酒,何须苦苦作神仙.嘻嘻!",
+      "img": "\\head\\城镇\\特色\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

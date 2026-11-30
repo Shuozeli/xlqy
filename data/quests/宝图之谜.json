@@ -1,0 +1,37 @@
+{
+  "id": "宝图之谜",
+  "name": "宝图之谜",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到巫山秘道消灭邪恶象怪.",
+      "description": "巫山秘道里栖居着一些邪恶象怪，他们常常危害附近百姓，前去消灭它们",
+      "required_items": [
+        {
+          "item_name": "石锤象魔",
+          "count": 7
+        },
+        {
+          "item_name": "大力象魔",
+          "count": 7
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：810\n经验：一定经验",
+        "gold": 810,
+        "exp_scaled": true
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

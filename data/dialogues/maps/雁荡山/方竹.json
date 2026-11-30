@@ -1,0 +1,58 @@
+{
+  "npc_name": "方竹",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是方竹吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "方竹",
+      "text": "正是小女子。请问有什么事吗？",
+      "img": "\\head\\城镇\\老板娘\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "方竹",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\城镇\\老板娘\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\方竹的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "方竹",
+      "text": "雁荡山的风景真的是很美啊。",
+      "img": "\\head\\城镇\\老板娘\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

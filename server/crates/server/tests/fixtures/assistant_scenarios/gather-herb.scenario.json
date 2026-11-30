@@ -1,0 +1,64 @@
+{
+  "description": "Gather enabled, two real 初级药草 nodes in view: the assistant walks to the nearer one and starts the ordinary 采集 action on it.",
+  "source": [
+    "Assistant.cpp:510 OnNormal calls AutoGet (after AutoOpenItem 501 / AutoPickItem 504 / AutoPeel 507)",
+    "Assistant.cpp:646-665 GetNearestGetNpc: minimum GetDistance over IsNpcCanBeGet && IsNpcNeedGet",
+    "Assistant.cpp:1577-1592 AutoGet: GetDistance <= 100 -> GetNpc + emGetItem, else DoRun to the node"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "gather": {}
+  },
+  "state": {
+    "npcs": [
+      {
+        "label": "near-herb",
+        "name": "初级药草",
+        "x": 8400,
+        "y": 7777
+      },
+      {
+        "label": "far-herb",
+        "name": "初级药草",
+        "x": 7600,
+        "y": 7500
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 12000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "near-herb"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "near-herb"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "resource_finished",
+        "npc": "near-herb"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "far-herb"
+      }
+    }
+  ]
+}

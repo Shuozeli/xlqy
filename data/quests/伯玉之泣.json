@@ -1,0 +1,114 @@
+{
+  "id": "伯玉之泣",
+  "name": "伯玉之泣",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "杭州守卫"
+      ],
+      "task_text": "应杭州守卫的要求到花雨洞杀各类蜘蛛各20只.",
+      "description": "从守卫口中得到天目山花雨洞中蜘蛛成患，现在悬赏高手去除患。",
+      "required_items": [
+        {
+          "item_name": "黑寡妇",
+          "count": 20
+        },
+        {
+          "item_name": "多目狼蛛",
+          "count": 20
+        },
+        {
+          "item_name": "水蓝妖蛛",
+          "count": 20
+        },
+        {
+          "item_name": "金甲魔蛛",
+          "count": 20
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "黑寡妇",
+          "count": 20
+        },
+        {
+          "npc_name": "多目狼蛛",
+          "count": 20
+        },
+        {
+          "npc_name": "水蓝妖蛛",
+          "count": 20
+        },
+        {
+          "npc_name": "金甲魔蛛",
+          "count": 20
+        }
+      ],
+      "reward": {
+        "exp": 15500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杭州守卫"
+      ],
+      "task_text": "应杭州守卫的要求到花雨洞杀各类蜘蛛各20只.",
+      "description": "从守卫口中得到天目山花雨洞中蜘蛛成患，现在悬赏高手去除患。",
+      "required_items": [
+        {
+          "item_name": "黑寡妇",
+          "count": 20
+        },
+        {
+          "item_name": "多目狼蛛",
+          "count": 20
+        },
+        {
+          "item_name": "水蓝妖蛛",
+          "count": 20
+        },
+        {
+          "item_name": "金甲魔蛛",
+          "count": 20
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "黑寡妇",
+          "count": 20
+        },
+        {
+          "npc_name": "多目狼蛛",
+          "count": 20
+        },
+        {
+          "npc_name": "水蓝妖蛛",
+          "count": 20
+        },
+        {
+          "npc_name": "金甲魔蛛",
+          "count": 20
+        }
+      ],
+      "reward": {
+        "exp": 15500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,59 @@
+{
+  "npc_name": "李货郎",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "李货郎",
+      "text": "老天爷对每个人都是公平的.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "对,你说的没错.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "李货郎",
+      "text": "老天爷会把我们身边最好的东西拿走,告诫我们得到的已经太多.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "老天爷拿走了你什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "李货郎",
+      "text": "拿走了我辛苦挣的银子.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "哦.原来你遇见小偷了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

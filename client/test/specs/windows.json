@@ -1,0 +1,16 @@
+{
+  "url": "http://localhost:8894/",
+  "setup": [
+    { "wait_ready": true },
+    { "wait": { "get": "state.char", "op": "exists", "timeout_ms": 15000 } },
+    { "wait": { "get": "render.window.manifest_loaded", "op": "eq", "value": true, "timeout_ms": 15000 } },
+    { "cmd": "window 背包" },
+    { "sleep_ms": 2500 }
+  ],
+  "assert": [
+    { "desc": "windows manifest loaded", "get": "render.window.manifest_loaded", "op": "eq", "value": true },
+    { "desc": "背包 window is open", "get": "render.window.open", "op": "eq", "value": "背包" },
+    { "desc": "inventory panel texture (panel-inventory) available", "get": "render.window.has_inventory_tex", "op": "eq", "value": true },
+    { "desc": "character panel texture (character-panel) available", "get": "render.window.has_character_tex", "op": "eq", "value": true }
+  ]
+}

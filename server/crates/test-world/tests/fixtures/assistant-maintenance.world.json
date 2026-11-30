@@ -1,0 +1,42 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/maintenance-browser",
+  "random_seed": 260921,
+  "clock": { "kind": "controlled", "unix_ms": 1790006400000 },
+  "accounts": [
+    {
+      "id": "maintenance-browser-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "maintenance-browser-player",
+          "name": "维护助手甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 1000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [
+            {
+              "slot": 7,
+              "item": "金鳞刀",
+              "quantity": 1,
+              "identified": false,
+              "wear": 50
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

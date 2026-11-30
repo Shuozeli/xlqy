@@ -1,0 +1,116 @@
+{
+  "npc_name": "黄老实",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "黄老实",
+      "text": "还是你的脚力好,没过多久,陈顺就来了.",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If ($L << 21)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "黄老实",
+      "text": "老实人，说老实话，办老实事...",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($黄老实的请求 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "黄老实",
+      "text": "陈顺在我这里寄放了一些东西,已经很久了.最近我们会搬家到外地去,你可不可以帮我去给陈顺捎个信,让他快来我这里取回他寄放的东西.要是晚了我可就走了,陈顺的家在<color=255,128,0>杭州城布店</color>那个地方!",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [
+        {
+          "text": "好吧那我就帮你这个忙吧.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起我还有别的事,等有时间的吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "黄老实",
+      "text": "不过最近陈顺好像也不在家,你看看<color=255,128,0>陈大嫂</color>在不在,她要是在家的话,你直接跟她说也可以!",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"黄老实的请求\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($黄老实的请求,1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "黄老实",
+      "text": "我再去找别人吧!",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($黄老实的请求 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "黄老实",
+      "text": "赶快帮我找下陈顺吧,要不来不及了.",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($黄老实的请求 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "黄老实",
+      "text": "还是你的脚力好,没过多久,陈顺就来了.",
+      "img": "\\Head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

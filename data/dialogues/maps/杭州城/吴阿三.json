@@ -1,0 +1,59 @@
+{
+  "npc_name": "吴阿三",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "郑铁口",
+      "text": "铁口直断,不灵不要钱.",
+      "img": "head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "吴阿三",
+      "text": "先生帮我看看我的财运如何?",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "郑铁口",
+      "text": "男子手如绵,身边有余钱,妇女手如姜,财物堆满箱.",
+      "img": "head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "吴阿三",
+      "text": "太好了,我的老婆的手就是像生姜啊!",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "为什么说你老婆的手象生姜?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "吴阿三",
+      "text": "我昨天被她打了一个嘴巴,到现在还火辣辣的呢!",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

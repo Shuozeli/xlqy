@@ -1,0 +1,19 @@
+{
+  "npc_name": "憔悴老者",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "憔悴老者",
+      "text": "一身是病，生活艰难，苦啊~~~~~~！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,144 @@
+{
+  "npc_name": "棺材铺老板",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "棺材铺老板",
+      "text": "...",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "老板,我要两套上好的棺材,多少银两?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "棺材铺老板",
+      "text": "客官,很不巧,我们店里的好木材一个月以前就已经用完了.不知什么原因,最近进来的木料材质非常差,只能凑合钉成下等棺材.客官一定要好棺木的话,可以自己找木材来我们店里加工.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "在哪里能找到好木材?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "棺材铺老板",
+      "text": "双溪舴艋舟,傍水紫檀秋.欲求良等木,须向武陵头.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "是武陵源吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "棺材铺老板",
+      "text": "正是.武陵源的浣熊生性喜欢收集紫檀香木,客官去取20个紫檀香木来,刚好够两套棺木的材料.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "好吧，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\紫檀棺木.txt\")",
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 2)",
+          "GetItem(\"紫檀香木\",20,$tmp)",
+          "If($tmp << 20 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "棺材铺老板",
+      "text": "这些紫檀香木不够打两副棺材的！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "棺材铺老板",
+      "text": "哈哈哈,好木材!客官请看,棺材做好了,只用了16块木料,其余4块就权当手工费吧.客官走好.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\紫檀棺木.txt\")",
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "棺材铺老板",
+      "text": "赶快拿给农夫胡谷吧!",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "棺材铺老板",
+      "text": "本店信誉第一,绝对不偷工减料!",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

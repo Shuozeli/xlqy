@@ -1,0 +1,177 @@
+{
+  "npc_name": "凌源",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "凌源",
+      "text": "阿弥陀佛...",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "凌源",
+      "text": "阿弥陀佛...",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "凌源",
+      "text": "阿弥陀佛...",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "凌源",
+      "text": "阿弥陀佛...",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($事之缘由 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "凌源",
+      "text": "阿弥陀佛，烧香拜佛，保佑我没事…",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "你念叨什么，我想找你打听点事情.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "凌源",
+      "text": "我什么都不知道，也什么都没看见，别问我。",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "我还没问呢，你怎么知道是什么事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "凌源",
+      "text": "这个，这个...",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "直接说吧，萧木到底怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "凌源",
+      "text": "不是我不肯说啊，太离奇了，赶考回来的路上，突然狂风大作，天空出现一道亮影，狂风过后萧木就不见了踪影。城内有位得道高人普贤大师，你不妨去看看是不是有什么解救之法。",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "好的，不管怎么样，还是谢谢你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "凌源",
+      "text": "事情说出来了也不用老是烧香拜佛，心惊胆战了，也算解除了我的心病了.",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\事之缘由的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($事之缘由 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "凌源",
+      "text": "事情说出来了也不用老是烧香拜佛，心惊胆战了，也算解除了我的心病了.盼望你们能救出萧木。",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\事之缘由的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($事之缘由 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "凌源",
+      "text": "普贤大师正好云游到此,你们不妨碍找他问问.",
+      "img": "\\Head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

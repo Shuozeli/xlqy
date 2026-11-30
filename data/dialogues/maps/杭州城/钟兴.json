@@ -1,0 +1,206 @@
+{
+  "npc_name": "钟兴",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "钟兴",
+      "text": "哼......",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为蓝迦报仇 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "钟兴",
+      "text": "离我远点......",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "钟兴",
+      "text": "想不到躲了这么久，还是被人找到了!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "你知道我找你？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "钟兴",
+      "text": "该来的终究会来，没什么知道不知道的!这都是注定的!来吧，你要是赢得了我，东西我就交给你!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "这么爽快!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($钟兴)",
+          "NpcAttack(\"钟兴\")",
+          "SetTaskVar($钟离后人,1)",
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 1)",
+          "If($钟兴 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "钟兴",
+      "text": "唉，看来我还没有练到家啊!这东西就给你吧!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\寻找钟兴.txt\")",
+          "//SetTaskVar($钟离后人,2)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "钟兴",
+      "text": "赢了我再说!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($钟兴)",
+          "NpcAttack(\"钟兴\")",
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 2)",
+          "GetItem(\"五香扇\",1,$扇子)",
+          "If($扇子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "钟兴",
+      "text": "唉，看来我还没有练到家啊!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "不对啊，我不是要这个!你搞错了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "钟兴",
+      "text": "我哪有搞错啊？找我的人都是打算得到我钟家秘传的五香扇，难道你不是？因为五香扇到我这一代只剩这最后一把了。",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "我对你说的扇子没兴趣，我只想知道钟离权当年留下的元神是不是在你这里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "钟兴",
+      "text": "早就没在我这里了!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "那现在它在哪里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "钟兴",
+      "text": "几天前卖给了一个叫做<color=255,128,64>断水流</color>的方士!听说他打算用那个修仙。反正我是不知道有什么用了，他价钱出得挺合理的，所以就卖给他了,他就住在<color=255,128,64>杭州城</color>!",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "这把扇子我要来也没用，你还是自己留着吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\寻找钟兴.txt\")",
+          "//SetTaskVar($钟离后人,3)",
+          "AddTaskLog(\"【八仙】断水流\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($钟离后人 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "钟兴",
+      "text": "人活一世......",
+      "img": "\\Head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

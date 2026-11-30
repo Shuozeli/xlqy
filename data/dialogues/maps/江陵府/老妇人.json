@@ -1,0 +1,54 @@
+{
+  "npc_name": "老妇人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "老妇人",
+      "text": "最近常见赵虎来找冯寡妇！好奇怪啊！",
+      "img": "\\head\\城镇\\夫人\\015.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($old==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "老妇人",
+      "text": "好象冯寡妇丈夫死的那天晚上，似乎听到了什么动静，现在想想是不是碰到什么妖魔鬼怪了！好可怕啊！",
+      "img": "\\head\\城镇\\夫人\\015.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "难道真的有夜叉？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

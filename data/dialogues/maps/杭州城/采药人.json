@@ -1,0 +1,170 @@
+{
+  "npc_name": "采药人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "采药人",
+      "text": "少侠好本事，真是犀利！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 34)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "采药人",
+      "text": "城郊的野兽越来越多,都不敢出城采药,只能在这里找找看了.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($丧女之痛 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "采药人",
+      "text": "花雨洞中有花雨涧，涧里滋生着许多药力强劲的药草。可是最近一段时间，花雨洞里不知道为何出现很多蜘蛛。连唯一的道路也给堵上了。一般的毒蜘蛛对我们这些采药的来讲也没什么了，可是其中有两只毒魅儿则是万毒之首，只要遇上它的人必死无疑啊！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "采药人",
+      "text": "我两个女儿都不幸丧生在里边了！唉~~~~~~~~~!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "难道没有人去除掉它吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "采药人",
+      "text": "说得容易，很多人去了都是有去无回，看你也是江湖人。要是你能将毒魅儿除掉，虽然我身上没有值钱的东西，但是我愿意拿我身上的药物做为报酬！怎么样？",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [
+        {
+          "text": "有这种好事，好啊，我去试试！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是不要了，我还有别的事要做，你找别人吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "采药人",
+      "text": "不要轻敌哦，毒魅儿可是很厉害的妖怪！你必须杀掉两只毒魅儿，花雨洞里才会变得安全一些，切记切记！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "我知道了，你放心吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"丧女之痛\")",
+          "SetTaskVar($丧女之痛,1)",
+          "ResetKillNum($毒魅儿)",
+          "RunTask(\"\\Task\\杭州城\\丧女之痛奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "采药人",
+      "text": ".....！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": ".....!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($丧女之痛 == 1)",
+          "If($毒魅儿 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "采药人",
+      "text": "千万小心！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "采药人",
+      "text": "真想不到，你居然这么大本事，太好了！我所说的话也绝不失言，这些是送给你的！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\丧女之痛奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "采药人",
+      "text": "城郊的野兽越来越多,都不敢出城采药,只能在这里找找看了.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

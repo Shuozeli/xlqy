@@ -1,0 +1,240 @@
+{
+  "npc_name": "宋婶",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "宋婶",
+      "text": "我家小哲哲竟有如此劫数.这次又麻烦少侠和铁卦真人了,改天我要去铁卦真人那当面道谢.少侠来尝尝宋婶的手艺.",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 52)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "宋婶",
+      "text": "小哲哲,我的命根子!你可别吓唬为娘的啊!",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "宋婶",
+      "text": "这可如何是好?我就小哲哲这一个命根子.这孩子莫非从此就傻了?",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "怎么了,宋婶?小哲哲出什么事了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "宋婶",
+      "text": "这孩子几天前去看杂技,爬到了广场临时搭建的看台顶部,突然就不动了.到现在请了好多医生,一点用也没有.这可让我怎么活呢?",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [
+        {
+          "text": "宋婶先别急,我来帮你.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这真是太邪门了,宋婶节哀!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "宋婶你别急,这或许是中邪了.我去问问城里的铁卦真人,看看到底怎么回事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "宋婶",
+      "text": "唉!谢谢你啊!请千万救醒我家孩子!",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($失魂落魄,1)",
+          "AddTaskLog(\"失魂落魄\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "宋婶",
+      "text": "节什么哀!我拼了命也要救醒小哲哲!",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($失魂落魄 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "宋婶",
+      "text": "请务必让铁卦真人救救我家小哲哲!呜呜……",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "宋婶",
+      "text": "请务必让铁卦真人救救我家小哲哲!呜呜……",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 3)",
+          "GetItem(\"紫魄灵蕨丹\",1,$zpd)",
+          "If($zpd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "宋婶",
+      "text": "请务必让铁卦真人救救我家小哲哲!呜呜……",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "宋婶",
+      "text": "谢谢少侠,我这就给小哲哲喂药.",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "宋婶快些,看看能不能救醒小哲哲.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "宋婶",
+      "text": "你真是我们全家的大恩人,小哲哲醒了.这些东西不成敬意,你说什么也得收下.",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\宋婶的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($失魂落魄 >> 3)",
+          "If($八字纯阳 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "宋婶",
+      "text": "你真是我们全家的大恩人,有空常来玩,宋婶请你喝茶.",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"魂鸟护符\",1,$hhhf)",
+          "If($hhhf << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "宋婶",
+      "text": "少侠这回造访有什么事吗?",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "宋婶快看,这个护符能把小哲哲的病根治……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "宋婶",
+      "text": "我家小哲哲竟有如此劫数.这次又麻烦少侠和铁卦真人了,改天我要去铁卦真人那当面道谢.少侠来尝尝宋婶的手艺.",
+      "img": "\\Head\\城镇\\夫人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\宋婶的奖励2.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

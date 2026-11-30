@@ -1,0 +1,135 @@
+{
+  "npc_name": "颜碧玉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "颜碧玉",
+      "text": "望海楼明照曙霞,护江堤白蹋晴沙.涛声夜入伍员庙,柳色春藏苏小家.",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "红袖织绫夸柿蒂,青旗沽酒趁梨花.谁开湖寺西南路?草绿裙腰一道斜.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "颜碧玉",
+      "text": "好美的诗!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "好美的人!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSex($Sex)",
+          "If ($Sex ==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "颜碧玉",
+      "text": "谢姐姐夸奖.",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "颜碧玉",
+      "text": "公子请自重.",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($东施借镜 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "颜小姐,东施姑娘想从你这里借一面镜子,不知是否可以达成她的愿望?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "颜碧玉",
+      "text": "东施是一个坚强的姑娘,她的忙我肯定会帮,拜托你把镜子带给她.",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "多谢颜小姐.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\东施借镜.txt\")",
+          "SetTaskVar($东施借镜,2)",
+          "Return",
+          "EndIf",
+          "If($东施借镜 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "颜碧玉",
+      "text": "送给他了吗？",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($东施借镜 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "颜碧玉",
+      "text": "望海楼明照曙霞,护江堤白蹋晴沙.涛声夜入伍员庙,柳色春藏苏小家.",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

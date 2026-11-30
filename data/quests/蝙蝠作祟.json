@@ -1,0 +1,62 @@
+{
+  "id": "蝙蝠作祟",
+  "name": "蝙蝠作祟",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刑部尚书",
+        "大凶徒",
+        "二凶徒",
+        "三凶徒",
+        "四凶徒"
+      ],
+      "task_text": "四个凶徒犯了案，逃到奇石洞去了，去把他们抓回来,死活不论!",
+      "description": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅原神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
+      "required_items": [
+        {
+          "item_name": "大凶徒头颅",
+          "count": 1
+        },
+        {
+          "item_name": "二凶徒头颅",
+          "count": 1
+        },
+        {
+          "item_name": "三凶徒头颅",
+          "count": 1
+        },
+        {
+          "item_name": "四凶徒头颅",
+          "count": 1
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "大凶徒头颅",
+          "count": 1
+        },
+        {
+          "npc_name": "二凶徒头颅",
+          "count": 1
+        },
+        {
+          "npc_name": "三凶徒头颅",
+          "count": 1
+        },
+        {
+          "npc_name": "四凶徒头颅",
+          "count": 1
+        }
+      ],
+      "reward": {},
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

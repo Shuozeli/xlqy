@@ -1,0 +1,23 @@
+// Original Shift+left-click commands. The authenticated session owns BOTH
+// companion slots; clients cannot supply a pet owner or forge actor positions.
+namespace xlqy3.proto;
+
+table C2sCompanionAttack {
+  map_id:string;
+  target_id:string;
+}
+
+table C2sCompanionMove {
+  map_id:string;
+  x:uint16;
+  y:uint16;
+}
+
+// Original plain left-click on a combat object: `GameMain.cpp:686`
+// `m_Spc.m_Object = m_SelObj`. The owner's TYPE_PET/TYPE_SMN AI
+// (`KmNpc.cpp:1137-1146`) adopts that object when it has none, before the
+// owner reaches it. An empty target clears the object (`GameMain.cpp:667`).
+table C2sCombatObject {
+  map_id:string;
+  target_id:string;
+}

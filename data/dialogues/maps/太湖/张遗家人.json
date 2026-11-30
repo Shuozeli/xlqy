@@ -1,0 +1,186 @@
+{
+  "npc_name": "张遗家人",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "张遗家人",
+      "text": "我这就备轿去接老爷,太感谢少侠了!",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 44)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "张遗家人",
+      "text": "老爷啊!谁能救救我家老爷!",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "张遗家人",
+      "text": "少侠,求你救救我家老爷!",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "老人家有话慢讲,到底是怎么回事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "张遗家人",
+      "text": "我和老爷张遗赶路,突然出现一只有着血红眼珠的怪物追我们,我们跑出二里地才摆脱它.后来路上有个年轻人与我们同行,老爷和他讲了刚才遇怪物的事.那个年轻人便对老爷说:“你看我的眼睛!”说完就变成了红眼怪物,抱起我家老爷跳下太湖底了.少侠,求你去救救我家老爷吧!",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [
+        {
+          "text": "老人家别急,包在我身上.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我是心有余而力不足,请老人家原谅.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "是什么妖怪在这里害人?我先去太湖湖底找到你家老爷再说.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($红眼魅,1)",
+          "AddTaskLog(\"红眼魅\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "张遗家人",
+      "text": "这可如何是好?老爷啊!谁能救救我家老爷?",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "张遗家人",
+      "text": "少侠,找到我家老爷了吗?",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "张遗家人",
+      "text": "少侠,找到我家老爷了吗?",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "张遗家人",
+      "text": "少侠,找到我家老爷了吗?",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "张遗家人",
+      "text": "我马上去接老爷,这些礼物请务必收下,谢谢你救了我家老爷的命.",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张遗家人的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($红眼魅 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "张遗家人",
+      "text": "我这就备轿去接老爷,太感谢少侠了!",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "主角",
+      "text": "举手之劳,老人家不必客气.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

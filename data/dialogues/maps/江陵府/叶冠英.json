@@ -1,0 +1,43 @@
+{
+  "npc_name": "叶冠英",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "叶冠英",
+      "text": "书山有路勤为径。",
+      "img": "\\head\\城镇\\公子\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "柳承志",
+      "text": "学海无涯苦作舟。",
+      "img": "\\head\\城镇\\公子\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "叶冠英",
+      "text": "承志兄，与君共勉！今年的科举我们一定要有所作为。",
+      "img": "\\head\\城镇\\公子\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "柳承志",
+      "text": "冠英兄说的对，只要我们以苦为乐，以书为伴，今年的科考我们必能有所作为。",
+      "img": "\\head\\城镇\\公子\\019.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

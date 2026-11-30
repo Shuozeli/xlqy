@@ -1,0 +1,31 @@
+{
+  "format": "xlqy-test-world",
+  "id": "skills/life-skill-upgrade",
+  "random_seed": 260924,
+  "clock": { "kind": "controlled", "unix_ms": 1790236800000 },
+  "accounts": [
+    {
+      "id": "life-skill-upgrade-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "life-skill-upgrade-player",
+          "name": "技能甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "life_skill_points": 2
+          },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 1, "experience": 400 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

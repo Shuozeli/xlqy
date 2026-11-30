@@ -1,0 +1,78 @@
+{
+  "id": "清风的顶戴",
+  "name": "清风的顶戴",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "徐老汉"
+      ],
+      "task_text": "前往武夷山里集齐20个青蛇皮，交给徐老汉。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "青蛇皮",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 20000,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "彩凤"
+      ],
+      "task_text": "将集齐20个青蛇皮，交给杭州城的彩凤。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "青蛇皮",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 20000,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "徐老汉"
+      ],
+      "task_text": "将做好的青蛇皮鞋，交给徐老汉。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "青蛇皮鞋",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 20000,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

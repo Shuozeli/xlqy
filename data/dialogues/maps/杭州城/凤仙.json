@@ -1,0 +1,194 @@
+{
+  "npc_name": "凤仙",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "凤仙",
+      "text": "谢谢你,爷爷的病已经好多了!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 14)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "凤仙",
+      "text": "呜呜呜呜,爷爷!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "小姑娘你怎么哭得这么伤心呀?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "凤仙",
+      "text": "爷爷的病又犯了,可是家里已经没钱买药了.",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "需要什么药呀?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "凤仙",
+      "text": "我也不知道是叫什么药,以前就是药店老板配好了给我爷爷的.",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "凤仙",
+      "text": "您能帮帮我吗?",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [
+        {
+          "text": "1、你不要着急，我这就去帮你爷爷找药。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我有事在身，暂时无法帮你。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "凤仙",
+      "text": "<color=255,128,0>药店伙计</color>应该知道爷爷的药,你可以去问问他!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($帮助凤仙,1)",
+          "AddTaskLog(\"帮助凤仙\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "凤仙",
+      "text": "呜呜呜呜,爷爷!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 == 5)",
+          "GetItem(\"麝香虎骨膏\",1,$麝香虎骨膏)",
+          "If($麝香虎骨膏 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "凤仙",
+      "text": "呜呜呜呜,爷爷!大侠，麝香虎骨膏还没好吗？",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "凤仙",
+      "text": "这就是可以医治爷爷的药吗?",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "是的,大夫说就是这个了,收好吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "凤仙",
+      "text": "多谢少侠帮忙.",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\帮助凤仙的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "凤仙",
+      "text": "呜呜呜呜,爷爷!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 >= 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "凤仙",
+      "text": "谢谢你,爷爷的病已经好多了!",
+      "img": "\\Head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

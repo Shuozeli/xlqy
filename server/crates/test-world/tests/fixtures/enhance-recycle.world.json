@@ -1,0 +1,56 @@
+{
+  "format": "xlqy-test-world",
+  "id": "equipment/enhance-recycle",
+  "random_seed": 261124,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "enhance-recycle-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "enhance-recycle-player",
+          "name": "Art强化回收",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "experience": 0,
+          "ascension": 0,
+          "numen": 100000,
+          "currencies": {
+            "gold": 10000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "虎影刀",
+              "item_class": 1,
+              "identified": true
+            },
+            {
+              "slot": 1,
+              "item": "金鳞刀",
+              "identified": true
+            },
+            {
+              "slot": 2,
+              "item": "强化宝石",
+              "quantity": 60
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

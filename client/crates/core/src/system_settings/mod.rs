@@ -1,0 +1,223 @@
+//! 系统设置 client-local settings beyond the `Option.cpp` checkboxes: the
+//! 画面缩放 world zoom, the 界面缩放 UI scale, the redesigned window's selected
+//! section, and the single 恢复默认 reset. Never server-owned; persisted per
+//! device.
+
+use crate::model::{SystemOption, UiModel};
+
+/// 画面缩放: how large the world camera draws the 800x600 source view. Only
+/// the world (map, actors, effects, overhead labels) zooms; the HUD, windows,
+/// minimap and cursor keep the source plane's scale.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum WorldZoom {
+    Full,
+    Ninety,
+    Eighty,
+    /// The default for every player who never picked a step (design doc
+    /// decision 35: the owner asked for 70% on 2026-11-25; it was 80%).
+    #[default]
+    Seventy,
+    Sixty,
+    /// The widest view: 1600x1200 world pixels, four times the 100% area.
+    Fifty,
+}
+
+impl WorldZoom {
+    pub const ALL: [Self; 6] =
+        [Self::Full, Self::Ninety, Self::Eighty, Self::Seventy, Self::Sixty, Self::Fifty];
+
+    pub const fn percent(self) -> u8 {
+        match self {
+            Self::Full => 100,
+            Self::Ninety => 90,
+            Self::Eighty => 80,
+            Self::Seventy => 70,
+            Self::Sixty => 60,
+            Self::Fifty => 50,
+        }
+    }
+
+    /// World-to-screen factor: 0.8 draws the world at 80% and shows 1/0.8 of it.
+    pub fn factor(self) -> f32 {
+        f32::from(self.percent()) / 100.0
+    }
+
+    /// Persisted `world_zoom=<percent>`; any other value is refused.
+    pub fn from_percent(percent: u8) -> Option<Self> {
+        Self::ALL.into_iter().find(|zoom| zoom.percent() == percent)
+    }
+}
+
+/// 界面缩放: how large the source UI layer (HUD, windows, modals, cursor and
+/// tooltips) is drawn, independent of the 画面缩放 world zoom. Edge-anchored
+/// HUD parts keep their edge and centred windows stay centred, so a smaller
+/// UI leaves more of the screen to the world (design doc decision 37).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum UiScale {
+    Seventy,
+    Eighty,
+    Ninety,
+    /// The source size: nothing changes for a player who never picks a step.
+    #[default]
+    Full,
+    OneTen,
+    OneTwenty,
+}
+
+impl UiScale {
+    pub const ALL: [Self; 6] =
+        [Self::Seventy, Self::Eighty, Self::Ninety, Self::Full, Self::OneTen, Self::OneTwenty];
+
+    pub const fn percent(self) -> u8 {
+        match self {
+            Self::Seventy => 70,
+            Self::Eighty => 80,
+            Self::Ninety => 90,
+            Self::Full => 100,
+            Self::OneTen => 110,
+            Self::OneTwenty => 120,
+        }
+    }
+
+    /// Source-plane pixels per UI pixel: 0.8 draws the UI at 80%.
+    pub fn factor(self) -> f32 {
+        f32::from(self.percent()) / 100.0
+    }
+
+    /// Persisted `ui_scale=<percent>`; any other value is refused.
+    pub fn from_percent(percent: u8) -> Option<Self> {
+        Self::ALL.into_iter().find(|scale| scale.percent() == percent)
+    }
+}
+
+/// Sections of the redesigned 系统设置 window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SettingsSection {
+    #[default]
+    Display,
+    Sound,
+    Game,
+    Language,
+}
+
+impl SettingsSection {
+    pub const ALL: [Self; 4] = [Self::Display, Self::Sound, Self::Game, Self::Language];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Display => crate::tr!("画面"),
+            Self::Sound => crate::tr!("声音"),
+            Self::Game => crate::tr!("游戏"),
+            Self::Language => crate::tr!("语言"),
+        }
+    }
+
+    /// The `Option.cpp` checkboxes this section shows. Every option belongs to
+    /// exactly one section.
+    pub const fn options(self) -> &'static [SystemOption] {
+        use SystemOption as O;
+        match self {
+            Self::Display => &[
+                O::SmoothScroll,
+                O::TransparentMask,
+                O::TransparentMap,
+                O::HideNearbyPlayers,
+                O::CharacterName,
+                O::CharacterLife,
+                O::GuildTitle,
+                O::ItemName,
+                O::OverheadChat,
+                O::MinimapVisible,
+                O::MinimapCoordinates,
+                O::MinimapNpcs,
+            ],
+            Self::Sound => &[O::Sound, O::Music],
+            Self::Game => &[
+                O::TradeEnabled,
+                O::StallAdvertisement,
+                O::AutoMedicine,
+                O::ConfirmItemSale,
+                O::CloseWindowsOnMove,
+                O::FriendPresenceTip,
+                O::ItemAcquisitionTip,
+                O::GoldAcquisitionTip,
+                O::SystemLog,
+                O::SingleLineChat,
+                O::ChatBackground,
+                O::ErrorReports,
+            ],
+            Self::Language => &[],
+        }
+    }
+}
+
+/// Client-local state of the 系统设置 window beyond the checkboxes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SystemSettings {
+    /// The zoom in effect (the player's step, a run-only page override, or
+    /// the default).
+    pub world_zoom: WorldZoom,
+    /// The step the player picked in 画面缩放. Only a chosen step is stored,
+    /// so changing the default moves every untouched player.
+    world_zoom_choice: Option<WorldZoom>,
+    /// The UI scale in effect (the player's step, a run-only page override,
+    /// or the 100% default).
+    pub ui_scale: UiScale,
+    /// The step the player picked in 界面缩放 (`None`: follow the default).
+    ui_scale_choice: Option<UiScale>,
+    pub section: SettingsSection,
+}
+
+impl SystemSettings {
+    /// The step the player picked, if any; `None` follows the default.
+    pub fn chosen_world_zoom(&self) -> Option<WorldZoom> {
+        self.world_zoom_choice
+    }
+
+    /// Apply a stored choice (`None`: never chosen, keep the default).
+    pub fn restore_world_zoom(&mut self, chosen: Option<WorldZoom>) {
+        self.world_zoom_choice = chosen;
+        self.world_zoom = chosen.unwrap_or_default();
+    }
+
+    /// The 界面缩放 step the player picked, if any; `None` follows the default.
+    pub fn chosen_ui_scale(&self) -> Option<UiScale> {
+        self.ui_scale_choice
+    }
+
+    /// Apply a stored 界面缩放 choice (`None`: never chosen, keep 100%).
+    pub fn restore_ui_scale(&mut self, chosen: Option<UiScale>) {
+        self.ui_scale_choice = chosen;
+        self.ui_scale = chosen.unwrap_or_default();
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SystemSettingsEvent {
+    SetWorldZoom(WorldZoom),
+    SetUiScale(UiScale),
+    SelectSection(SettingsSection),
+    /// 恢复默认: every checkbox, the screen mode, the zoom and the UI scale
+    /// return to their defaults (`KmOption::Load` defaults the checkboxes and
+    /// 全屏模式 = 1).
+    /// The UI language is not an original option and stays as chosen.
+    ResetDefaults,
+}
+
+pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
+    match event {
+        SystemSettingsEvent::SetWorldZoom(zoom) => model.settings.restore_world_zoom(Some(zoom)),
+        SystemSettingsEvent::SetUiScale(scale) => model.settings.restore_ui_scale(Some(scale)),
+        SystemSettingsEvent::SelectSection(section) => model.settings.section = section,
+        SystemSettingsEvent::ResetDefaults => {
+            let defaults = UiModel::default();
+            model.system_options = defaults.system_options;
+            model.screen_mode = defaults.screen_mode;
+            model.settings.restore_world_zoom(None);
+            model.settings.restore_ui_scale(None);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

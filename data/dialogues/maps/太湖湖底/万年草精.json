@@ -1,0 +1,47 @@
+{
+  "npc_name": "万年草精",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "我都已经抓够了阿.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "哈哈……抓到一只万年草精.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\万年草精奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "这是什么东西?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,166 @@
+{
+  "npc_name": "惠延",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "惠延",
+      "text": "今日缘尽,后会无期.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "惠延",
+      "text": "佛法之所存,修行之所在.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($神秘僧人 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "大师为何在这种地方?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "惠延",
+      "text": "僧人修行不受时间空间的局限,佛法之所存,修行之所在.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "您是在修行?打扰了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "惠延",
+      "text": "无妨,无妨.既然相见,便是有缘.贫僧送一件法器与你,如何?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "白送我?那敢情好.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "无功不受禄,大师留着送别人吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "惠延",
+      "text": "你去找<color=255,128,0>二十个田螺壳</color>来.其余休问,找来便知;二十足矣,切勿滥杀.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($神秘僧人,1)",
+          "AddTaskLog(\"神秘僧人\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "惠延",
+      "text": "施主颇有慧根,难得,难得.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($神秘僧人 == 1)",
+          "GetItem(\"田螺壳\",20,$tlk)",
+          "If($tlk << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "惠延",
+      "text": "田螺壳尚未凑足,施主仍需努力.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "大师,找齐了,你的葫芦里到底卖的什么药啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "惠延",
+      "text": "你我有缘,贫僧便做一件装备与你,这太湖湖底的田螺壳刚而不折韧而不断,正是制作装备的极品材料.今日缘尽,后会无期.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\惠延的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($神秘僧人 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "惠延",
+      "text": "今日缘尽,后会无期.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

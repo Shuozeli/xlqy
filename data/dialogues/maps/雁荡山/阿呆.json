@@ -1,0 +1,51 @@
+{
+  "npc_name": "阿呆",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "阿呆",
+      "text": "我闺女今天整整一周岁了,刚刚还有人上门来说媒定娃娃亲.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "虽然早了一点,不过这也不能算是什么坏事吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "阿呆",
+      "text": "我闺女刚一岁,那个男孩有两岁多了,大了一倍多,等闺女十八岁的时候,他该快到四十了,我怎么忍心让闺女嫁给老头子呢?",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "年龄不是那么算的,你搞错了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "阿呆妻子",
+      "text": "就是,你真够笨的!现在我们的女儿一岁,明年她不就同那个男孩同岁了吗?",
+      "img": "\\head\\城镇\\丫鬟\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

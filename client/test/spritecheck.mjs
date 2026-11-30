@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p = await b.newPage();
+const fbs=[]; p.on('console',m=>{const t=m.text(); if(t.includes('[fbs] world'))fbs.push(t);});
+const sprites=[]; p.on('response',r=>{const u=r.url(); if(u.includes('/sprite/'))sprites.push(r.status());});
+await p.goto('http://localhost:8894/',{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,2000));
+await p.evaluate(()=>window.xlqy_debug&&window.xlqy_debug(true)).catch(()=>{});
+await new Promise(r=>setTimeout(r,9000));
+console.log('world log:', fbs[fbs.length-1] ? fbs[fbs.length-1].slice(0,150) : '(none)');
+const ok=sprites.filter(s=>s===200).length;
+console.log('/sprite requests:', sprites.length, '| 200:', ok, '| statuses:', [...new Set(sprites)].join(','));
+await b.close();

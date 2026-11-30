@@ -1,0 +1,59 @@
+{
+  "npc_name": "风大侠",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "看你的脸色不是很好啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "风大侠",
+      "text": "是啊，我老婆夜里根本不让我睡觉。稍有动静，她就惊叫起来，以为是贼来了。",
+      "img": "\\head\\城镇\\特色\\013.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你可以告诉她小偷行窃是不会出声的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "风大侠",
+      "text": "我也是这么对她说的，可那更糟了。",
+      "img": "\\head\\城镇\\特色\\013.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "风大侠",
+      "text": "从此，她夜里听不到声音，就把我叫醒。",
+      "img": "\\head\\城镇\\特色\\013.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

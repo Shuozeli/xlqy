@@ -1,0 +1,21 @@
+{
+  "id": "【八仙】帮助赵大妈",
+  "name": "【八仙】帮助赵大妈",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【月落西陲】",
+  "category": "第一章",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮助风月婆婆还人情。",
+      "description": "虽然找到了风月婆婆，但是风月婆婆却让自己帮助她找渔翁还她当年欠渔翁的人情。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

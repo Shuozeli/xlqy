@@ -1,0 +1,54 @@
+{
+  "format": "xlqy-test-world",
+  "id": "trade/negative-boundaries",
+  "random_seed": 240828,
+  "clock": { "kind": "controlled", "unix_ms": 1787875200000 },
+  "accounts": [
+    {
+      "id": "trade-negative-account-a",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "trade-negative-a",
+          "name": "负测甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "bag": [
+            { "slot": 0, "item": "金鳞刀", "quantity": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trade-negative-account-b",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "trade-negative-b",
+          "name": "负测乙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 100 },
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 },
+          "bag_ranges": [
+            {
+              "first_slot": 0,
+              "last_slot": 199,
+              "item": "馒头",
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

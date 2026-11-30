@@ -1,0 +1,23 @@
+{
+  "id": "镇妖之石",
+  "name": "镇妖之石",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "无师通"
+      ],
+      "task_text": "到天目山找到无师通，并向他打听其他元神的下落。",
+      "description": "机缘巧合总算知道无师通也保存着八仙的元神之一，不知道这个古怪的老头会提出什么要求呢！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

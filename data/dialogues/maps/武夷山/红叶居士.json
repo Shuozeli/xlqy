@@ -1,0 +1,374 @@
+{
+  "npc_name": "红叶居士",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "红叶居士",
+      "text": "忙。",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($秋风鸿雁 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "请问你是红叶居士吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "红叶居士",
+      "text": "是！",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "红叶居士",
+      "text": "谢！",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\红叶居士的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf",
+          "If($秋风鸿雁 == 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "红叶居士",
+      "text": "忙。",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 40)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "红叶居士",
+      "text": "级别不够无法帮我。",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 2)",
+          "If($红叶剑客 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "红叶居士",
+      "text": "你来了？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "我来了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "红叶居士",
+      "text": "为何？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "为你!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "红叶居士",
+      "text": "这么酷？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "没错!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "红叶居士",
+      "text": "直说吧!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "请你出山？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "红叶居士",
+      "text": "理由？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "释武尊的面子!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "红叶居士",
+      "text": "哦!现在不行!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "我帮你!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "红叶居士",
+      "text": "你？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "我!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "红叶居士",
+      "text": "出现<color=255,128,0>10个魔盗</color>!杀!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [
+        {
+          "text": "杀~!!!!!!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "忙,等等!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "红叶居士",
+      "text": "等你!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($魔盗)",
+          "AddTaskLog(\"红叶剑客\")",
+          "SetTaskVar($红叶剑客,1)",
+          "RunTask(\"\\Task\\主线任务\\红叶剑客奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "红叶居士",
+      "text": "好!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($红叶剑客 == 1)",
+          "If($魔盗 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "红叶居士",
+      "text": "没杀净!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "红叶居士",
+      "text": "回来了？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "主角",
+      "text": "回来了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "红叶居士",
+      "text": "如何？",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "搞定!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "红叶居士",
+      "text": "先走!就到!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\红叶剑客奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "红叶居士",
+      "text": "先走!就到!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "红叶居士",
+      "text": "先走!就到!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($十步一杀 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_82",
+      "speaker": "红叶居士",
+      "text": "忙!",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

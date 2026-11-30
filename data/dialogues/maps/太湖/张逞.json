@@ -1,0 +1,285 @@
+{
+  "npc_name": "张逞",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "张逞",
+      "text": "嘿嘿,真是个好机会!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($市井无赖 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "张逞",
+      "text": "大侠,帮小人一个小忙吧?",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [
+        {
+          "text": "你这么诚恳的看着我,我就帮你一次吧.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起,给我个帮你的理由先.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "什么小忙?说来听听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "张逞",
+      "text": "我在湖里放养了许多螃蟹龙虾,昨天下暴雨,把护网冲开了.现在我养的虾蟹和湖底的野生虾蟹混在了一起.你帮我分开如何?",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "开什么玩笑?太湖那么大,我怎么可能分辨出虾蟹是你养的还是野生的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "张逞",
+      "text": "很简单,个大的都是我养的.你只要下去湖底看见螃蟹和龙虾就拣个大的打死,我在岸上自然能捡到.",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "你这分明是从中取利,拿我消遣.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "张逞",
+      "text": "你是大侠,不会计较这些小事的.帮小人打死<color=255,128,0>螃蟹十五只,龙虾十只</color>,小人会给大侠好处的.",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($螃蟹)",
+          "ResetKillNum($龙虾)",
+          "AddTaskLog(\"市井无赖\")",
+          "RunTask(\"\\Task\\杭州城\\张逞的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "张逞",
+      "text": "呸!看你这副熊样,也配当大侠!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($市井无赖 == 1)",
+          "If ($螃蟹 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "张逞",
+      "text": "你也太慢了!<color=255,128,0>15只螃蟹</color>到现在都搞定不了,怎么在江湖上混?",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($龙虾 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "张逞",
+      "text": "你也太慢了!<color=255,128,0>10只龙虾</color>到现在都搞定不了,怎么在江湖上混?",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "张逞",
+      "text": "呸,什么大侠,滥杀太湖水族,龙王爷早晚收拾你.还有脸找我要好处,不要惹怒了大爷讨打!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "算我晦气,不和你这小人计较.你别栽到我手里,有你的好看!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "张逞",
+      "text": "呸!呸!呸!有种你来杀了我啊!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张逞的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($市井无赖 >> 1)",
+          "If($除恶逞凶 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "张逞",
+      "text": "嘿嘿,这回发财了!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "上次你告诉我是你在太湖里放养的螃蟹龙虾,其实是陶寡妇家的,那个护网也是你给剪坏的吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "张逞",
+      "text": "就是我干的,怎么着吧?你还敢在光天化日下打死我不成?我还就不信了.呸!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "今天打不死你也要你一辈子躺着!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张逞的奖励2.txt\")",
+          "ResetKillNum($张逞)",
+          "NpcAttack(\"张逞\")",
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 == 2)",
+          "If($张逞 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "张逞",
+      "text": "来呀,来打我呀!你打得着吗?呸!",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"张逞\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "张逞",
+      "text": "大爷饶命!大人不记小人过,饶了小人的狗命吧!我愿痛改前非,我这就给陶寡妇家修护网,赔她的全部损失.",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "真是不见棺材不落泪!限你今天修好,明天离开,再让我在太湖看见你,见你一次打你一次!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "张逞",
+      "text": "是,是.小人照办,小人照办.",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张逞的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "张逞",
+      "text": "小人这就离开太湖.",
+      "img": "\\Head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

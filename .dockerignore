@@ -1,0 +1,9 @@
+**/target
+**/dist
+**/node_modules
+**/.git
+**/.DS_Store
+**/*.log
+server/dev-cert.pem
+server/dev-cert-key.pem
+experiments

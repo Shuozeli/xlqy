@@ -1,0 +1,129 @@
+{
+  "npc_name": "小兰",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小兰",
+      "text": "哎，我的相公遇到困难了。",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "小兰",
+      "text": "哎，我的相公遇到困难了。",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "小兰",
+      "text": "少侠来了!!我家<color=255,128,0>小墩墩</color>少不知道跑哪儿去了!他老喜欢去山上玩少侠能帮我去看看吗？",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "好的，我这就去帮你找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "//AddTaskLog(\"寻找小墩墩\")",
+          "RunTask(\"\\Task\\杭州城\\小兰奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "啊，我现在还有事，帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "小兰",
+      "text": "少侠还没找到我们家小墩墩啊，急死我了啊。",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "小兰",
+      "text": "真是谢谢小侠了，这是我相公让我给你的!你收起来吧。",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\小兰奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 >= 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "小兰",
+      "text": "太谢谢少侠了，以后长来玩啊。",
+      "img": "\\Head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

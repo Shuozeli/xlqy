@@ -1,0 +1,39 @@
+{
+  "id": "护院猛兽",
+  "name": "护院猛兽",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "首先去太湖，找元元师太",
+      "description": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "去武夷山的红叶居士。",
+      "description": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "去武夷山密道的文丑丑。",
+      "description": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

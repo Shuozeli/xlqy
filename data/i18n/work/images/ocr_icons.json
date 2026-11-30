@@ -1,0 +1,744 @@
+{
+ "format": "xlqy-ui-image-ocr",
+ "version": 1,
+ "engine": "macos-vision-accurate-zh-Hans-v1",
+ "root": "assets",
+ "scanned": 1311,
+ "images": [
+  {
+   "path": "items/031c6e31e11aaffd.png",
+   "sha256": "9f749291e2b8d0b5b9d94ec27971871aa68909e22d3606c37b8cfd6aa398d10c",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "登併！",
+     "confidence": 0.3,
+     "box": [
+      8,
+      2,
+      18,
+      32
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/4348fdad1c4a84a9.png",
+   "sha256": "26a600f0ac33078f732f2e38a2b29fbddb12569c6a81318b5e312b5a87d2c24b",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "閻",
+     "confidence": 0.3,
+     "box": [
+      6,
+      6,
+      22,
+      26
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/4d44b8895c3dd469.png",
+   "sha256": "b9b63adc6b6333ac970b52f4d512955eda07f1fa871b6f66884e7bc887a1cd0c",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "管识",
+     "confidence": 0.3,
+     "box": [
+      8,
+      0,
+      18,
+      30
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/5cd8dd62e322923b.png",
+   "sha256": "b71398d56e07e6823f693e3c523c79c50aff0ca6e11b12dd02bfb73c6476aca2",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "救",
+     "confidence": 0.3,
+     "box": [
+      6,
+      6,
+      24,
+      24
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/6a388a85250032db.png",
+   "sha256": "03c8ec22a570ba88212a7d5fbfbd0bc3b307454592c7cfd85c379f244e873350",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "P。",
+     "confidence": 0.3,
+     "box": [
+      31,
+      5,
+      4,
+      6
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/6a527efe055d482c.png",
+   "sha256": "e3b149481d0e52045a85328bae6a51d73863cd5202c37c4ae6302e375ff8f98b",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "2",
+     "confidence": 0.3,
+     "box": [
+      6,
+      6,
+      24,
+      28
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/6e3ba1bd34bf98ba.png",
+   "sha256": "8d28c297a578347d3caa2443bbff457f36a03b2db0d3c1d6cd34085b845f0164",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "H",
+     "confidence": 0.3,
+     "box": [
+      13,
+      5,
+      10,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/762133735f0fdff5.png",
+   "sha256": "1fe9f709fbb2b3922a487828bac4e60faba4ab0ded1bf1d4e34449210f4ec560",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "真",
+     "confidence": 0.5,
+     "box": [
+      0,
+      2,
+      34,
+      32
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/a558a13045f23b87.png",
+   "sha256": "4408dc38cda24235a3bf216c17a5003a51814c9c71ba7b81b06bc283e2fa0279",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "众",
+     "confidence": 0.3,
+     "box": [
+      0,
+      4,
+      33,
+      31
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/ae995e0997a0e307.png",
+   "sha256": "4e8b3eedcb4966ce20cf3e67efbe110189bb5486b80f5a3edb75aa8800fee285",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "5",
+     "confidence": 0.3,
+     "box": [
+      17,
+      25,
+      6,
+      8
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/b93fa96dcd25a932.png",
+   "sha256": "28f11c01d2db880b1baeae20b6fc26246b0c6334858f515c7e0c76b669ba7725",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "当甜",
+     "confidence": 0.3,
+     "box": [
+      2,
+      19,
+      8,
+      16
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/bed9f14c29b39748.png",
+   "sha256": "ef40498cf9542c6b8b06e0bb57d70ec4fc9e18c60271ce9f4c91c1c2a7c12108",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "41",
+     "confidence": 0.3,
+     "box": [
+      22,
+      9,
+      5,
+      5
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/cbde622b362f4475.png",
+   "sha256": "ecde7ca922c428d6e6f20926cb8d77d01935509f8fcf5166ee643dcba56783b3",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "𠃑",
+     "confidence": 0.5,
+     "box": [
+      2,
+      3,
+      31,
+      32
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/d778611df5f688a9.png",
+   "sha256": "af63b13164d0dfd96ce02d18301ba6cdba40c23629a420ae9714ed5ce070834c",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "了",
+     "confidence": 0.3,
+     "box": [
+      3,
+      5,
+      27,
+      28
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/d7991648ccd36c3b.png",
+   "sha256": "affb91424be2cd1fcf0ff41a99d5c2c59459b602484b45778685384108fd2f93",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "◎",
+     "confidence": 0.3,
+     "box": [
+      0,
+      4,
+      32,
+      30
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/eea825c94efab48b.png",
+   "sha256": "f76f70bc4b8d1d39cd491c747219f0ca22811edf891ad5d000f0919bc073f47b",
+   "w": 36,
+   "h": 36,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "•",
+     "confidence": 0.5,
+     "box": [
+      8,
+      8,
+      16,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "skills/18664b461b5b3d39_icon.png",
+   "sha256": "605984dc7116a9f7cd5e480fa5f9949fa80f8c82aa3f3095dcc6b035fcf6707f",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "母的安",
+     "confidence": 0.3,
+     "box": [
+      2,
+      2,
+      26,
+      11
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "予",
+     "confidence": 0.3,
+     "box": [
+      3,
+      20,
+      8,
+      7
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "中居",
+     "confidence": 0.3,
+     "box": [
+      10,
+      20,
+      17,
+      8
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "出",
+     "confidence": 0.5,
+     "box": [
+      19,
+      20,
+      7,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/3408a995e6a95146_icon.png",
+   "sha256": "de9be6052ea8d78411c8d8bb2a862f4de74be5c5c4f7bdf61107f40c4653cef6",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "mm",
+     "confidence": 0.3,
+     "box": [
+      9,
+      6,
+      2,
+      4
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "skills/66882180fde1ca5f_icon.png",
+   "sha256": "4283cc468beb3edf2a7201c8ce9e29e6b6ba1eec0957caf2550f4bc2985786d9",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "7",
+     "confidence": 0.3,
+     "box": [
+      3,
+      3,
+      10,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "skills/79a8d4eed4ae9278_icon.png",
+   "sha256": "2bd7e33b5df320697bdac27a1be59f6ac8bc3374324d469819f0d787b1716a58",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "翻",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      28,
+      28
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/8d1e9221465c953b_icon.png",
+   "sha256": "2a5dc40effc77872f3a87400c1674bc55101415c64a16c15c79398c1206931d0",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "味梨",
+     "confidence": 0.3,
+     "box": [
+      1,
+      2,
+      7,
+      19
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/be7fc7e1e7bea62a_icon.png",
+   "sha256": "58321ed27a93f8d8548bac06ab8f93cd300dcafa5e72a18c9e2a183b32558e53",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "◎",
+     "confidence": 0.3,
+     "box": [
+      2,
+      2,
+      24,
+      24
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "skills/ce895861e031dadb_icon.png",
+   "sha256": "e219ece818ff8893e5fd1605be5b1a35447ab65d7791e00b304effeea93e0480",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "中",
+     "confidence": 0.5,
+     "box": [
+      2,
+      12,
+      6,
+      6
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/dc681e083575cfc8_icon.png",
+   "sha256": "233016524ebf4cef56a7e5c0e6c46c045afad1c073e562136fb5ad76cb0eb9ce",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "冻",
+     "confidence": 0.3,
+     "box": [
+      13,
+      5,
+      13,
+      22
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "-.",
+     "confidence": 0.3,
+     "box": [
+      20,
+      8,
+      5,
+      13
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    },
+    {
+     "text": "一H",
+     "confidence": 0.3,
+     "box": [
+      5,
+      11,
+      7,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/df50de51ff9430e4_icon.png",
+   "sha256": "73c6c3ff03b3bfb5e92c841927355f3431e784f10c7fbf1f94d5550f403101a7",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "焱",
+     "confidence": 0.3,
+     "box": [
+      17,
+      21,
+      6,
+      6
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "skills/e01b8c50eef86a14_icon.png",
+   "sha256": "b2d274e358c60c9e23b96997802a5b9f3b3ed0fd25c6d221b2baff84e8b2aa97",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "LIAL，",
+     "confidence": 0.3,
+     "box": [
+      5,
+      20,
+      23,
+      9
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "skills/e59d89cf2f242687_icon.png",
+   "sha256": "31ceb3d929ed7e9016772cd323d711b06342a88b5b2ad3db8337e4d5690f0e99",
+   "w": 30,
+   "h": 30,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "mm",
+     "confidence": 0.3,
+     "box": [
+      3,
+      5,
+      2,
+      3
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+  "npc_name": "董瓜",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "董瓜",
+      "text": "这么热的天,您来一个西瓜吧,保证清凉解渴.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"灭门血案\",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "董瓜",
+      "text": "谢谢少侠帮我报仇雪恨。",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($灭门血案 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "董瓜",
+      "text": "可恨我只是个买卖人,大仇报不了啊!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "究竟发生了什么事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "董瓜",
+      "text": "我在杭州城卖瓜已有多年,几天前一伙客商来到我的瓜摊,吃饱了瓜却不肯给钱.我娘子和他们理论,却被为首的一个独眼客商一巴掌抡倒了.之后他们就扬长而去.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [
+        {
+          "text": "岂有此理!简直没有王法了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起,你找别人去说吧,我不想多管闲事.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "岂有此理!简直没有王法了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "董瓜",
+      "text": "事情才刚刚开始.那天晚上我去瓜田守夜,没有回家住.谁知早上回来时才发现一家老小都被杀了.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "什么!这等大事,你没有报官吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "董瓜",
+      "text": "邻居们都说是那伙客商干的,他们是仙霞岭密道的大王.我没有钱打点官府,官府根本不愿意为我这个草民做主.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "我不会放过他们的,这些强盗有何特征?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "董瓜",
+      "text": "总共二十三人,二十个佩戴着<color=255,128,0>金钥匙</color>,三个是<color=255,128,0>独眼</color>.请大侠为小人全家报仇!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($金匙盗贼)",
+          "ResetKillNum($独眼盗贼)",
+          "RunTask(\"\\Task\\杭州城\\董瓜的奖励.txt\")",
+          "AddTaskLog(\"灭门血案\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "对不起,你找别人去说吧,我不想多管闲事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "董瓜",
+      "text": "不为民做主,枉为持刀人.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($灭门血案 == 1)",
+          "If ($金匙盗贼 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "董瓜",
+      "text": "仙霞岭密道的那些强盗人多势众,大侠千万留神!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($独眼盗贼 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "董瓜",
+      "text": "仙霞岭密道的那些强盗人多势众,大侠千万留神!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "董瓜",
+      "text": "谢谢大侠,小人的全家终于可以瞑目了.可惜小人家已破败,实在没有可以酬谢大侠的,来生定当为大侠做牛做马.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "言重了,路见不平拔刀相助,我不是贪图你的回报.安葬了家人,好生过日子吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "董瓜",
+      "text": "谢大侠大恩!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\董瓜的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($灭门血案 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "董瓜",
+      "text": "大侠若要吃瓜,尽管来找小人!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,98 @@
+{
+  "npc_name": "牛牛",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "牛牛",
+      "text": "呜呜...我找不到妈妈了,谁能帮我找妈妈啊!",
+      "img": "\\Head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If($Sex==0);"
+        ]
+      }
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "小弟弟不要哭了,你的家在哪?哥哥带你回家好吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "牛牛",
+      "text": "你不会是要绑架我吧?我们家很穷,没有钱付赎金的!",
+      "img": "\\Head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "不会的,我长的有那么象坏人吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "牛牛",
+      "text": "其实我在玩迷路小孩的游戏,我自己能回去的!",
+      "img": "\\Head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "......",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sex==1);"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "小弟弟不要哭了,你的家在哪?姐姐带你回家好吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "牛牛",
+      "text": "姐姐你好漂亮啊!我在玩迷路小孩的游戏,你来当我妈妈好吗?妈妈抱!",
+      "img": "\\Head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "...... 姐姐还很忙,改天再来陪你玩好了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

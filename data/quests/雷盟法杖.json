@@ -1,0 +1,66 @@
+{
+  "id": "雷盟法杖",
+  "name": "雷盟法杖",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【璇玑图】",
+  "category": "旅行任务",
+  "chapter": "【惜缘篇】",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "若兰"
+      ],
+      "task_text": "帮若兰寻找失落已久的璇玑图碎片以复原绝品璇玑图",
+      "description": "若兰与夫婿因事不合，夫婿出兵打仗，若兰想重新织好失传已久的璇玑图以求夫婿的谅解。",
+      "required_items": [
+        {
+          "item_name": "璇玑图碎片",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "若兰"
+      ],
+      "task_text": "帮若兰寻找失落已久的璇玑图碎片以复原绝品璇玑图",
+      "description": "若兰与夫婿因事不合，夫婿出兵打仗，若兰想重新织好失传已久的璇玑图以求夫婿的谅解。",
+      "required_items": [
+        {
+          "item_name": "璇玑图碎片",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

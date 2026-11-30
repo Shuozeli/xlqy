@@ -1,0 +1,127 @@
+{
+  "npc_name": "民兵",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "民兵",
+      "text": "何日才能回家与我老母团聚啊.",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": " 为民除害此乃男儿大任，但老母也很重要，难全啊.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忠孝两全 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "民兵",
+      "text": "在下很是思念家中老母啊.",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "真是孝子啊，忠孝两全，你家里老母也很担心你呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "民兵",
+      "text": "但愿老母身体安康?",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "有你挂念在心，想必老人家肯定安康，而且还托我给你带来了一件东西.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"护心镜\",1,$hxj)",
+          "If($hxj<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "民兵",
+      "text": "东西在哪里呢?",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "民兵",
+      "text": "见物如睹人,想必老母肯定健康,在下也就不担心了.",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "嗯,不必担心了.男儿当报国尽忠。家中老母也会为你高兴的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\忠孝两全.txt\")",
+          "Return",
+          "EndIf",
+          "If($忠孝两全== 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "民兵",
+      "text": "家里放心了,就能安心的在这里为民除害了.",
+      "img": "\\Head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "加油吧,别让大伙失望!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,445 @@
+{
+  "npc_name": "马致远",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_7",
+      "speaker": "马致远",
+      "text": "你来找我有什么事呢？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "马致远",
+      "text": "啊``~~~~~你说什么？我的结义兄弟……",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "是的，你不要太伤心了，节哀顺便。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "马致远",
+      "text": "我现在想知道是谁把他给杀害的，我要为他报仇。再则，赵鸣兄弟不远千里之遥给我带的来的<color=255,128,0>南冥之戒</color>，也一定要找到。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "马致远",
+      "text": "看你一身江湖打扮，你帮帮我好不好，我兄弟死的这么惨，我求求你了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "这件事，确实让人心寒，放心交给我吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\南湘之戒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($南湘之戒 == 4)",
+          "GetItem(\"南冥之戒\",1,$nxj)",
+          "If($nxj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "马致远",
+      "text": "还没找到南冥之戒吗？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "马致远",
+      "text": "'君有南湘玉，没于沙石中。莹莹一点辉，青麝漫穹窿'，想不到这传说中楼兰古国才有的南冥之戒真的存在。你来闻闻，这股味道。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\南湘之戒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($南湘之戒 << 5)",
+          "Return",
+          "EndIf",
+          "If($玉剑青桐 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "马致远",
+      "text": "你听说过古玉剑吗？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "哦？说说看，这什么剑的究竟是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "马致远",
+      "text": "在你离开之后，释武尊已经托人告诉我你的来历了。我可以告诉你一点我的事，曾经我是魔道中人，后来遇上释武尊之后，才开始放弃魔道，转修正道。曾经修魔的时候我听过一个传说，古玉剑加上玲珑盾，再由魔种之血，可以召唤出最凶的魔神。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "马致远",
+      "text": "古玉剑又被称作天剑，玲珑盾又被称作地盾，天剑地盾之合，天下无敌。这把剑是不是天剑，我也说不好。不过有一点可以肯定的，古玉剑出，玲珑盾和魔种都会现世了。世人又将会有一场灾劫了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "那要怎么办才好呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "马致远",
+      "text": "现在最好的办法就是找到<color=255,128,0>古玉剑</color>并把它封印起来。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "封印？如何封法？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "马致远",
+      "text": "利用一些特别的物品再加上高僧法力的加持，可以将古玉剑封印起来，一段时间里可以让它就算遇到另外两件东西也不会起作用。当然这是治标的方法，治本的方法一时间我也想不到更好的。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "那现在可以做的是什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "马致远",
+      "text": "我听说<color=255,128,0>镇妖石、降魔扇</color>是封印古玉剑所以需要的，你不防去<color=255,128,0>七星洞</color>找找<color=255,128,0>树精</color>，因为有人曾经在树精身上得到过这两件东西.至于<color=255,128,0>古玉剑</color>，根据一位道长推测，也可能在<color=255,128,0>七星洞</color>附近，等找到它们，我们再去灵隐寺找得道高僧将古玉剑给封印起来，这不祥之物留在世间也是祸根。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "既然如此，那好，我即刻动身",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这件事怕没有你说的这么严重，我还有别的事，先告辞了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "马致远",
+      "text": "如此那太好了",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "马致远",
+      "text": "你快去吧，路上小心!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "是，我会小心的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"玉剑青桐\")",
+          "SetTaskVar($玉剑青桐,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "...",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($玉剑青桐 == 1)",
+          "GetItem(\"古玉剑\",1,$xmc)",
+          "GetItem(\"镇妖石\",1,$amc)",
+          "GetItem(\"降魔扇\",1,$bmc)",
+          "If($xmc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "马致远",
+      "text": "古玉剑呢？还没拿回来吧！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "马致远",
+      "text": "镇妖石还没拿回来吧！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "马致远",
+      "text": "降魔扇还没拿回来吧！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "马致远",
+      "text": "果然是我们要找的东西..可是，你出去的这段时间又出了大事了~",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\玉剑青桐奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($玉剑青桐 << 2)",
+          "Return",
+          "EndIf",
+          "If($魔种初踪 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "马致远",
+      "text": "把你盼回来真不容易呀~",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_84",
+      "speaker": "主角",
+      "text": "发生什么事了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_85",
+      "speaker": "马致远",
+      "text": "上回我刚与你谈完话，你刚离开。就有一个和尚打扮的人来找我，说是灵隐寺慧明方丈的师弟，说是与你相识，又受慧明方丈之托来询问古玉剑的问题。我当时不疑有它，就将你的行踪告诉了他。后来，越想越不对，于是急忙前往灵隐寺求证，谁知道从慧明方丈哪知道，慧清原来是个叛徒，已经反出灵隐寺。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_86",
+      "speaker": "马致远",
+      "text": "慧明方丈还说他是因为修练魔功，才反出灵隐寺的。如果他去了那个地方找不到古玉剑，定知是被你拿回，这剑即使放在我这有不怎么安全了，都怪我，太大意了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_87",
+      "speaker": "主角",
+      "text": "啊，想不到慧清这个贼秃，居然这么狡猾。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "马致远",
+      "text": "现在剑在手，我们一定要先他一步找到玲珑盾，不然，大魔神一出，就大事不妙了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "好的，我马上去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不想冒这个险.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_95",
+      "speaker": "主角",
+      "text": "可是我又不知道在哪儿才能找到玲珑盾？怎么才能先他一步呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_96",
+      "speaker": "马致远",
+      "text": "这个你就放心好了，在<color=255,128,0>七星洞</color>有一处就叫做<color=255,128,0>原界之门</color>的地方，我给你一个原界珠，你<color=255,128,0>使用</color>这个<color=255,128,0>原界珠</color>后就会被传送到原界之门跟前，只要一碰触此门，便有两只魔界守门犬出现，只要打败它们，便可以从它们嘴里得知玲珑盾的下落。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_97",
+      "speaker": "马致远",
+      "text": "你要小心，魔界守门犬非常厉害，如果可以的话，找上你的朋友和你一块儿去。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_98",
+      "speaker": "主角",
+      "text": "好，我知道了，我会小心应付!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_99",
+      "speaker": "马致远",
+      "text": "知道玲珑盾在哪儿之后，你就直接找吧!我也得把这件事告诉一些前辈，让他们做好万一的准备。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_100",
+      "speaker": "主角",
+      "text": "那我就去了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\给原界珠.txt\")",
+          "//给原界珠",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_106",
+      "speaker": "马致远",
+      "text": "魔神将现...",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_111",
+      "speaker": "马致远",
+      "text": "魔神将现...",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "捉万年草精",
+  "name": "捉万年草精",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【潇湘五丑－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "打败黄雷子.",
+      "description": "潇湘五丑之一的黄雷子脾气暴戾,要想拉他加盟,少不得一场恶战.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "找回被魔猴崽偷走的雷电杵还给黄雷子.",
+      "description": "江陵府的魔猴崽偷走了黄雷子的得意兵器雷电杵,使他大发雷霆.将雷电杵找回来,或许拉他加入的事能有转机.",
+      "required_items": [
+        {
+          "item_name": "雷电杵",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "买来二十瓶二锅头.",
+      "description": "黄雷子脾气暴戾但性格豪爽,不打不相识,去买酒来与他大醉一场吧!",
+      "required_items": [
+        {
+          "item_name": "二锅头",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,43 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/speed-change-expiry",
+  "random_seed": 0,
+  "clock": { "kind": "controlled", "unix_ms": 1787788800000 },
+  "accounts": [
+    {
+      "id": "assistant-speed-change-owner",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "owner",
+          "name": "SpeedOwn",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "skills": [{ "skill": "释家/武道/009", "level": 1 }],
+          "quick_skills": [{ "slot": 0, "skill": "释家/武道/009" }]
+        }
+      ]
+    },
+    {
+      "id": "assistant-speed-change-peer",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "peer",
+          "name": "SpeedPeer",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8366, "y": 7992 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

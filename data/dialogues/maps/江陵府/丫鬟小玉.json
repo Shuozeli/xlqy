@@ -1,0 +1,67 @@
+{
+  "npc_name": "丫鬟小玉",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "丫鬟小玉",
+      "text": "我们家老爷最喜欢结交朋友了，所以府上来往的客人很多，你也是来找老爷的吗？",
+      "img": "\\head\\城镇\\丫鬟\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "我只是来看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSex($sex)",
+          "If($sex==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_4",
+      "speaker": "丫鬟小玉",
+      "text": "难道你是来看我的吗？人家会不好意思的。",
+      "img": "\\head\\城镇\\丫鬟\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "。。。。。。我想我还是先去找你们家老爷好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sex==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "丫鬟小玉",
+      "text": "姑娘四处看看吧。",
+      "img": "\\head\\城镇\\丫鬟\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "血图天月",
+  "name": "血图天月",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【牛刀小试】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "完成释武尊的要求，做十二件好事!",
+      "description": "初见释武尊，受弦真君的嘱托，指导自己的修练，第一件事就是让自己帮助杭州城里的人，做新手任务的十二件好事。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "完成释武尊的要求，做十二件好事!",
+      "description": "初见释武尊，受弦真君的嘱托，指导自己的修练，第一件事就是让自己帮助杭州城里的人，做新手任务的十二件好事。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

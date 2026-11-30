@@ -1,0 +1,10 @@
+{
+  "npc_name": "古岩精的宝箱",
+  "map_name": "奇石洞",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

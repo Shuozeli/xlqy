@@ -1,0 +1,240 @@
+{
+  "npc_name": "王难姑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "王难姑",
+      "text": "有事吗？",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($归还金河图 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "王难姑",
+      "text": "有事吗？",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($归还金河图 == 1)",
+          "GetItem(\"金河图\",1\"$jht\")",
+          "If($jht << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "王难姑",
+      "text": "有事吗？",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "你就是王难姑吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "我受朋友之托，将这副金河图交还于你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "王难姑",
+      "text": "金河图！？",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "王难姑",
+      "text": "……",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "王难姑",
+      "text": "果真是金河图，终于找回来了，多谢少侠！",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\归还金河图.txt\")",
+          "//此处完成归还金河图任务",
+          "Return",
+          "EndIf",
+          "If($归还金河图 == 2)",
+          "If($帮助王难姑 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "王难姑",
+      "text": "少侠，不知可否帮我个忙？",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "什么事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "王难姑",
+      "text": "几年前,家父为完成先师遗愿,去找[金雀刀].不料,途中被小人暗算,先是中毒,后又被强盗打伤,虽然父亲逃了回来,可最终还是逃离不了死亡的命运...而且父亲的宝物[金雀灵甲]也被他们夺了去,可恨啊!",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "金雀...难道是那套传说消失已久的[大将军]?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "王难姑",
+      "text": "少侠说的没错,就是那套[大将军],[大将军]总共有6件,分别是[金雀刀],[金雀灵甲],[金雀头盔],[金雀战靴],[金雀宝戒]和[金雀之眼],在战场上,只要拥有一件,便可所向披靡,以一敌百,六件集齐,如战神降临,金刚不死.只是这[大将军]消失已久,实难集齐.家父耗尽毕生精力得到[金雀灵甲],不想却遭杀身之祸.",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "你是想我帮你找回[金雀灵甲]?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "王难姑",
+      "text": "是的,多年前我自己也曾经去过,可是却什么都没有找到,而且险些丧命,多亏一仙长将我及时医治,保住了性命,仙长在临走前告诉我,归还<<金河图>>之人,便是帮你找回[金雀灵甲]之人.等了这么多年,我终于等到了少侠,不知少侠可否帮我去寻找家父遗失的<color=255,128,0>金雀灵甲</color>?最近听说<color=255,128,0>七星洞</color>隐有宝光闪现，你不妨去那儿看看！",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "好的没问题。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($归还金河图,3)",
+          "SetTaskVar($帮助王难姑,1)",
+          "AddTaskLog(\"帮助王难姑\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "对不起，我身有要事，怕帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($帮助王难姑 == 1)",
+          "GetItem(\"金雀灵甲\",1,$jqlj)",
+          "If($jqlj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "王难姑",
+      "text": "少侠是否找到[金雀灵甲]?",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "王难姑",
+      "text": "多谢少侠侠义心肠!",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\帮助王难姑奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "王难姑",
+      "text": "多谢少侠侠义心肠!",
+      "img": "\\head\\城镇\\小姐\\014.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

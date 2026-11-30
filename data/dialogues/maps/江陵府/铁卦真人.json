@@ -1,0 +1,321 @@
+{
+  "npc_name": "铁卦真人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "铁卦真人",
+      "text": "铁口直断,未卜先知.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "铁卦真人",
+      "text": "铁口直断,未卜先知.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "铁卦真人",
+      "text": "铁口直断,未卜先知.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "铁卦先生,宋婶家里出事了,请你来断断……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "铁卦真人",
+      "text": "待老夫来卜一卦.卦象出来了,小孩的魂魄被妖物摄走了.当务之急就是先把小孩救醒.你去找来<color=255,128,0>五根灵骨,六份蕨根</color>,老夫要配丹药救人.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "灵骨?蕨根?在哪里能找到?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "铁卦真人",
+      "text": "武当山有黑鹰可取灵骨,江陵府外有相思藤可得蕨根,路途艰险,多加小心.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "谢谢铁卦先生提醒.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\铁卦真人的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 2)",
+          "GetItem(\"灵骨\",5,$lg)",
+          "GetItem(\"蕨根\",6,$jg)",
+          "If($lg << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "铁卦真人",
+      "text": "去武当山黑鹰处取五根灵骨,江陵府外相思藤处取六份蕨根.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($jg << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "铁卦真人",
+      "text": "去武当山黑鹰处取五根灵骨,江陵府外相思藤处取六份蕨根.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "铁卦真人",
+      "text": "材料齐了就好,老夫这就动手配药.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "有劳铁卦先生.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "铁卦真人",
+      "text": "药已经配好了,你把这颗<color=255,128,0>紫魄灵蕨丹</color>给小孩服下,越快越好.一会老夫还有话说.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "遵命!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\铁卦真人的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($失魂落魄 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "铁卦真人",
+      "text": "你快去把<color=255,128,0>紫魄灵蕨丹</color>给小孩服下,然后来找老夫.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失魂落魄 >> 3)",
+          "If($八字纯阳 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "铁卦真人",
+      "text": "那副药只能治标,治不了本啊!",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "小哲哲已经醒了,怎么会治不了本呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "铁卦真人",
+      "text": "他的魂魄确实回来了,但不能保证以后不会丢.从卦象来看,那个孩子的生辰八字为纯阳,很可能会再次召来妖怪.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "那该怎么办?有办法改变吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "铁卦真人",
+      "text": "生辰为天数,人力不可改.但是有一个办法可以将他的纯阳之气隐藏起来,妖怪发现不了.你若有心救他救到底,便去城外杀死收魂鸟,取回魂鸟之羽.老夫做个护符给那个孩子戴上,可保长久平安.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [
+        {
+          "text": "好吧,帮人帮到底,我这就去!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "稍等片刻,我有一些私事要处理!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "既然有长久之法,我愿意再跑一趟.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "铁卦真人",
+      "text": "收魂鸟不知害了多少性命,收了多少魂魄,你可要当心!",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($八字纯阳,1)",
+          "AddTaskLog(\"八字纯阳\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "铁卦真人",
+      "text": "也罢,快去快回,迟则有变!",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($八字纯阳 == 1)",
+          "GetItem(\"魂鸟之羽\",1,$hnzy)",
+          "If($hnzy << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "铁卦真人",
+      "text": "收魂鸟性喜阴湿,你顺着江陵府外有水的地方搜,不难寻到.请少侠务必取回<color=255,128,0>魂鸟之羽</color>.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "铁卦真人",
+      "text": "就是这种羽毛,有了它就能做护身符了.你把这<color=255,128,0>魂鸟护符</color>交给宋婶,给孩子戴上以后就不会再发生这种事了.",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_70",
+      "speaker": "主角",
+      "text": "遵命.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\铁卦真人的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($八字纯阳 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "铁卦真人",
+      "text": "八字纯阳,这小儿大难不死,将来必有非凡的造化!",
+      "img": "\\head\\城镇\\老爷\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

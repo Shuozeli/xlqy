@@ -1,0 +1,445 @@
+{
+  "id": "道家/剑术/017",
+  "name": "乾坤万剑",
+  "description": "召唤乾坤万剑攻击敌人",
+  "profession": "道家",
+  "school": "剑术",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "0",
+  "move_code": 16,
+  "move_type": "FIXED_REGION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 10,
+  "damage_hits": 2,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 1,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 92,
+    "fight_point_cost": 90,
+    "req_numen": 0,
+    "req_skill": "万仞穿心",
+    "req_skill_level": 5,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 597,
+        "thew": 0,
+        "life": 0,
+        "dander": 570,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2065,
+        "fire": 100,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 653,
+        "thew": 0,
+        "life": 0,
+        "dander": 630,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2565,
+        "fire": 120,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 698,
+        "thew": 0,
+        "life": 0,
+        "dander": 680,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3025,
+        "fire": 140,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 845,
+        "thew": 0,
+        "life": 0,
+        "dander": 770,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3505,
+        "fire": 160,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 861,
+        "thew": 0,
+        "life": 0,
+        "dander": 820,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 4085,
+        "fire": 180,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 899,
+        "thew": 0,
+        "life": 0,
+        "dander": 860,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 4515,
+        "fire": 200,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 957,
+        "thew": 0,
+        "life": 0,
+        "dander": 895,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 5045,
+        "fire": 220,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 985,
+        "thew": 0,
+        "life": 0,
+        "dander": 930,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 5505,
+        "fire": 240,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 1043,
+        "thew": 0,
+        "life": 0,
+        "dander": 990,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 6105,
+        "fire": 280,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 1151,
+        "thew": 0,
+        "life": 0,
+        "dander": 1070,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 6535,
+        "fire": 300,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\乾坤万剑.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\道家\\剑术\\乾坤万剑.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\火系\\燎原十方.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\乾坤万剑.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/乾坤万剑.img",
+          "sha256": "8af65de722f4fe6ea8de85af951944f1ce6e89fe61022137a6f606565012404c"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\道家\\剑术\\乾坤万剑.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/道家/剑术/乾坤万剑.Img",
+          "sha256": "a26a3b8b971b404e8f6f661317bb32355606172f3f33c85add275e2284e72b57"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\燎原十方.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/燎原十方.wav",
+          "sha256": "a189323cfcc7044de1e17845bc71a3c46332570bf881557351df784067cbc43f"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/017.txt",
+  "_source_sha256": "ecdb905655e2de2c9386979912fd5efa427fc914a31d2b05d87e83c0b3bf7151"
+}

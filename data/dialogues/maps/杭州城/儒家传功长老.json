@@ -1,0 +1,1657 @@
+{
+  "npc_name": "儒家传功长老",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "LearnSkill_0",
+      "speaker": "儒家传功长老",
+      "text": "在这里可以学习儒家的所有本领。火系、电系、冰系，请思量选择。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "学习火系技能",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "学习电系技能",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "学习冰系技能",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "LearnSkill_18",
+      "speaker": "儒家传功长老",
+      "text": "您要选择哪种重置方式？",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "洗掉全部技能点",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "分各系洗点",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不用了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "LearnSkill_22",
+      "speaker": "儒家传功长老",
+      "text": "您的所有技能点将重置。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "我已经准备好了",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "先不用了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "LearnSkill_28",
+      "speaker": "儒家传功长老",
+      "text": "物品启世轮回卷轴不足。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\全部.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($Q == 2)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_40",
+      "speaker": "儒家传功长老",
+      "text": "在这里可以为您分别洗掉火系、电系、冰系三系的战斗技能点。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "洗掉火系的技能点",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "洗掉电系的技能点",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "洗掉冰系的技能点",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree1_0",
+      "speaker": "儒家传功长老",
+      "text": "火系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree1_6",
+      "speaker": "儒家传功长老",
+      "text": "物品尚儒徙心经不足。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\火.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetFree2_0",
+      "speaker": "儒家传功长老",
+      "text": "电系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree2_6",
+      "speaker": "儒家传功长老",
+      "text": "物品尚儒徙心经不足。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\电.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetFree3_0",
+      "speaker": "儒家传功长老",
+      "text": "冰系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree3_6",
+      "speaker": "儒家传功长老",
+      "text": "物品尚儒徙心经不足。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\冰.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_21",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\灵台幻火.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($雪养天颜)",
+          "If($雪养天颜 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_30",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雪养天颜.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($牧野流星)",
+          "If($牧野流星 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_39",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_44",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\牧野流星.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($心火之怒)",
+          "If($心火之怒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_53",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_58",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\心火之怒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($炼火连绵)",
+          "If($炼火连绵 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_67",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_72",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\炼火连绵.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($冥思)",
+          "If($冥思 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_81",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_86",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\冥思.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($心斋百念)",
+          "If($心斋百念 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_95",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_100",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\心斋百念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($天相宝轮)",
+          "If($天相宝轮 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_109",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_114",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天相宝轮.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($光影流行)",
+          "If($光影流行 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_123",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_128",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\光影流行.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($火欲轮华)",
+          "If($火欲轮华 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_137",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_142",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\火欲轮华.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($烽火无尽)",
+          "If($烽火无尽 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_151",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_156",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\烽火无尽.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($存心转念)",
+          "If($存心转念 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_165",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_170",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\存心转念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($燎原十方)",
+          "If($燎原十方 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_179",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_184",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\燎原十方.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($三昧真火)",
+          "If($三昧真火 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_193",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_198",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\三昧真火.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($天默人间)",
+          "If($天默人间 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_207",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_212",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天默人间.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_21",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\内观一念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($一念穿云)",
+          "If($一念穿云 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_30",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\一念穿云.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($百念雷动)",
+          "If($百念雷动 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_39",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\百念雷动.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($大衍天雷)",
+          "If($大衍天雷 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_48",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_53",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\大衍天雷.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($偷天换日)",
+          "If($偷天换日 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_62",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_67",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\偷天换日.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($雷盾之华)",
+          "If($雷盾之华 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_76",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_81",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雷盾之华.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($心雷天凑)",
+          "If($心雷天凑 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_90",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_95",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\心雷天凑.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($闪雷之劫)",
+          "If($闪雷之劫 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_104",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_109",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\闪雷之劫.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($电光火石)",
+          "If($电光火石 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_118",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_123",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\电光火石.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($风驰电擎)",
+          "If($风驰电擎 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_132",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_137",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\风驰电擎.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($雷啸千里)",
+          "If($雷啸千里 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_146",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_151",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雷啸千里.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($雷遁护域)",
+          "If($雷遁护域 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_160",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_165",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雷遁护域.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($电疾之悟)",
+          "If($电疾之悟 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_174",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_179",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\电疾之悟.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($内观百念)",
+          "If($内观百念 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_188",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_193",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\内观百念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($万丈雷霆)",
+          "If($万丈雷霆 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_202",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_207",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\万丈雷霆.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_21",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\极目冰凝.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($明心一念)",
+          "If($明心一念 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_30",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\明心一念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($冰河寒冬)",
+          "If($冰河寒冬 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_39",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\冰河寒冬.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($明心百念)",
+          "If($明心百念 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_48",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_53",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\明心百念.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($雪崩天极)",
+          "If($雪崩天极 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_62",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_67",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雪崩天极.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($光芒冰晶)",
+          "If($光芒冰晶 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_76",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_81",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\光芒冰晶.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($江山易手)",
+          "If($江山易手 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_90",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_95",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\江山易手.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($冰盾护域)",
+          "If($冰盾护域 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_104",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_109",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\冰盾护域.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($一灵三化)",
+          "If($一灵三化 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_118",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_123",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\一灵三化.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($寒冰护体)",
+          "If($寒冰护体 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_132",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_137",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\寒冰护体.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($冰天雪地)",
+          "If($冰天雪地 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_146",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_151",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\冰天雪地.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($冰冻三尺)",
+          "If($冰冻三尺 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_160",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_165",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\冰冻三尺.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($雪漫苍穹)",
+          "If($雪漫苍穹 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_174",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_179",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\雪漫苍穹.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($零度时刻)",
+          "If($零度时刻 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_188",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_193",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\零度时刻.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($怒雪狂暴)",
+          "If($怒雪狂暴 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_202",
+      "speaker": "儒家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_207",
+      "speaker": "儒家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\怒雪狂暴.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetSkill_0",
+      "speaker": "儒家传功长老",
+      "text": "我先说明一下洗点的规则吧，10级以下的新手可以免费洗技能点，10级以上则需要特定的洗点道具。",
+      "img": "\\Head\\城镇\\公子\\004.img",
+      "options": [
+        {
+          "text": "我已经懂了，我确定要洗点。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再考虑一下吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "LearnSkill",
+    "ResetFree1",
+    "ResetFree2",
+    "ResetFree3",
+    "LearnSkills1",
+    "LearnSkills2",
+    "LearnSkills3",
+    "ResetSkill"
+  ],
+  "_source": "kmscript"
+}

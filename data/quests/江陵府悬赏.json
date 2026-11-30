@@ -1,0 +1,39 @@
+{
+  "id": "江陵府悬赏",
+  "name": "江陵府悬赏",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "梁老伯"
+      ],
+      "task_text": "帮梁老伯到武夷山秘道打三种怪的魂魄,以制作镇妖之石.",
+      "description": "村子最近老被妖怪骚扰,原来是村中的镇妖灵石被毁坏,帮助村民收集重铸镇妖灵石的材料.",
+      "required_items": [
+        {
+          "item_name": "拾骨魂魄",
+          "count": 10
+        },
+        {
+          "item_name": "流星魂魄",
+          "count": 10
+        },
+        {
+          "item_name": "鬼火魂魄",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"云上仙人\"的任务方可拿到奖励"
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

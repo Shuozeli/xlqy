@@ -1,0 +1,173 @@
+{
+  "npc_name": "嵇筑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "嵇筑",
+      "text": "真是太好了，我终于找到广陵散了。",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 14)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "嵇筑",
+      "text": "我自幼酷爱音律。",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "嵇筑",
+      "text": "我自幼酷爱音律，传闻古代流传下来的神秘曲谱<<color=255,128,0>广陵散</color>>重现人间，您是否能帮我找到，在下必有重谢！",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "嵇筑",
+      "text": "如此真是多谢少侠了！",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "嵇筑",
+      "text": "听说在城东的野外有一位<color=255,128,0>姓蔡的乐师</color>拥有广陵散，不知道是真是假！",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "好了，我去帮你问问！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($寻找乐谱,1)",
+          "AddTaskLog(\"寻找乐谱\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "嵇筑",
+      "text": "唉，如果是真的就好了！",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 <= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "嵇筑",
+      "text": "请少侠尽快帮我找一找吧!",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 == 3)",
+          "GetItem(\"广陵散曲谱\",1,$amp)",
+          "If($amp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "嵇筑",
+      "text": "怎么样，有消息了吗？",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "嵇筑",
+      "text": "真是太好了，果然是它啊!真不知如何谢你!",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "不用谢了，你收好它吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\广陵散3.txt\")",
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "嵇筑",
+      "text": "真是太好了，我终于找到广陵散了。",
+      "img": "\\Head\\城镇\\老爷\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

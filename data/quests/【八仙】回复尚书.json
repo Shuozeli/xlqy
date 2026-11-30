@@ -1,0 +1,38 @@
+{
+  "id": "【八仙】回复尚书",
+  "name": "【八仙】回复尚书",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鲁南"
+      ],
+      "task_text": "到七星洞集齐10个蝙蝠翼和10个蝙蝠骨.",
+      "description": "一把蝙蝠扇难住了制造师鲁南，不是因为扇子本身，而是因为所需的材料非常特殊。集齐材料，鲁南会以师傅鲁班最喜欢的雪里烧酒相赠.据说七星洞里有一群蝙蝠群居而生,可以从幻影蝙蝠身上得到。",
+      "required_items": [
+        {
+          "item_name": "蝙蝠翼",
+          "count": 10
+        },
+        {
+          "item_name": "蝙蝠骨",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 12350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

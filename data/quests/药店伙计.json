@@ -1,0 +1,27 @@
+{
+  "id": "药店伙计",
+  "name": "药店伙计",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【天外飞仙－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "杀死江陵府外的魔猴崽，得到雷电杵。",
+      "description": "想要找黄雷子借飞仙台但他的脾气却异常暴躁，暗中观察才知道原来黄雷子的雷电杵被猴子偷走了，索性先帮他找回雷电杵，再作打算。",
+      "required_items": [
+        {
+          "item_name": "雷电杵",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

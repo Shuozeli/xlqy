@@ -1,0 +1,11 @@
+{
+  "id": "楚老伯的酒",
+  "name": "楚老伯的酒",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 59,
+  "steps": [],
+  "_source": "merged"
+}

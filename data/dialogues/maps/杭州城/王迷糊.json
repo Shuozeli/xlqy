@@ -1,0 +1,51 @@
+{
+  "npc_name": "王迷糊",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "王迷糊",
+      "text": "没事不要打扰我睡觉.",
+      "img": "\\head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问,灵隐寺怎么走?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "王迷糊",
+      "text": "向前走,遇到路口就右转,一共右转四次就到了.",
+      "img": "\\head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "右转四次?那不是一个圈吗?我可不想绕个圈再回来看你了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "王迷糊",
+      "text": "ZZZzzz.....ZZZzzz",
+      "img": "\\head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

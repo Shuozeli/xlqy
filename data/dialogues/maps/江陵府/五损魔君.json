@@ -1,0 +1,841 @@
+{
+  "npc_name": "五损魔君",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "五损魔君",
+      "text": "你不去执行命令，还在这里磨蹭什么",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "主角",
+      "text": "属下有一事不明，究竟属下做错了什么，魔君一定要属下死？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "五损魔君",
+      "text": "你在胡说什么！我几时加害过你！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "主角",
+      "text": "刚才我正要行刺韩大侠，突然冒出两批魔怪对我下毒手，难道不是魔君你的安排！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_5",
+      "speaker": "五损魔君",
+      "text": "绝无此事！你是我的左右手，我怎么可能害你！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "主角",
+      "text": "（以他的手段，只能是过河拆桥，事情未成不会杀我，看来主谋另有其人！）",
+      "img": "主角",
+      "options": [
+        {
+          "text": "请魔君为属下主持公道！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "魔君你不要狡辩了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "五损魔君",
+      "text": "你是我的亲信，对你不利就是对我不利。放心！这件事我会查个水落石出！能够调集两批杀手的绝非泛泛之辈，这件事我来处理！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "多谢魔君！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "五损魔君",
+      "text": "刺杀大侠的任务取消，在江陵府恐怕还会有人对你不利，你最好能出去躲避一时。我这里刚好得到一些五色仙石的线索……",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "主角",
+      "text": "五色仙石！！！（弦真君当初嘱咐我留意五色仙石的下落，没想到在这里出现。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "五损魔君",
+      "text": "不错，师尊朱雀凶鬼密令，说玄武尸妖的弟子寒冰尸魔很可能已经得到了仙石，准备作为礼物献给魔主。被他们拔了头筹，师尊很不满意，吩咐我们暗中行动，伺机把仙石抢夺到手。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_15",
+      "speaker": "主角",
+      "text": "寒冰尸魔目前何在？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "五损魔君",
+      "text": "五色仙石非同小可，魔界四将人人觊觎，都不肯放过这个立功的机会。寒冰尸魔乔装改扮，已经好几个月不见踪迹，他之前在华中的据点武当山秘道只剩下些小喽罗，我们只能从那里开刀！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "主角",
+      "text": "魔君的意思是——",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "五损魔君",
+      "text": "杀！直到找出线索为止！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_19",
+      "speaker": "主角",
+      "text": "属下遵命！（真歹毒！为了争权连同道都不放过！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"引蛇出洞\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\主线任务\\引蛇出洞.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "A_26",
+      "speaker": "五损魔君",
+      "text": "哼！我无须与你多说！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($引蛇出洞==2)",
+          "GetItem(\"羊皮卷拓本\",1,$yp)",
+          "If($yp<<1)"
+        ]
+      }
+    },
+    {
+      "id": "A_34",
+      "speaker": "五损魔君",
+      "text": "线索呢？",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_37",
+      "speaker": "五损魔君",
+      "text": "快看来五色仙石之前在衡山出现过。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_38",
+      "speaker": "主角",
+      "text": "我们知道的太晚了，五色仙石很可能在几个月前就已经到了寒冰尸魔的手里。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_39",
+      "speaker": "五损魔君",
+      "text": "哼哼，无妨！玄武尸妖在攻打华东之眼的战斗中指挥不利，座下的三个得力弟子两死一伤，他现在被魔主召回魔界受罚去了。寒冰尸魔失去了靠山，已经是丧家之犬，我看他能躲几时！。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_40",
+      "speaker": "主角",
+      "text": "玄武尸妖的得力弟子想必也非泛泛之辈，竟然两死一伤！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_41",
+      "speaker": "五损魔君",
+      "text": "哼哼，他们以为用巧计调走了弦真君，又把释武尊用行尸白骨阵围困住就算万无一失了，结果一个死在红叶居士的剑下，一个被元元师太重伤，还有一个被文丑丑震死。杭州城不知从哪聚来这许多高手！着实厉害！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_42",
+      "speaker": "主角",
+      "text": "……（这些人是我给传信聚到一起的……）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_43",
+      "speaker": "五损魔君",
+      "text": "哼哼，这些与我们无关，现在要全力逼出寒冰尸魔，抢到仙石。你再去一趟武当山洞，把寒冰尸魔手下的牛头妖人、双锤牛头怪、巨斧牛头怪、银甲牛神和剪刀羊精各杀十名。属下都死绝了，我看他还要当缩头乌龟到几时！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_44",
+      "speaker": "主角",
+      "text": "遵命！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($牛头妖人)",
+          "ResetKillNum($双锤牛头怪)",
+          "ResetKillNum($巨斧牛头怪)",
+          "ResetKillNum($银甲牛神)",
+          "ResetKillNum($剪刀羊精)",
+          "RunTask(\"\\Task\\主线任务\\引蛇出洞.txt\")",
+          "Return",
+          "EndIf",
+          "If($引蛇出洞==3)",
+          "If($牛头妖人<<10)"
+        ]
+      }
+    },
+    {
+      "id": "A_55",
+      "speaker": "五损魔君",
+      "text": "快去实行我们的计划阿.",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($双锤牛头怪<<10)"
+        ]
+      }
+    },
+    {
+      "id": "A_59",
+      "speaker": "五损魔君",
+      "text": "快去实行我们的计划阿.",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($巨斧牛头怪<<10)"
+        ]
+      }
+    },
+    {
+      "id": "A_63",
+      "speaker": "五损魔君",
+      "text": "快去实行我们的计划阿.",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($银甲牛神<<10)"
+        ]
+      }
+    },
+    {
+      "id": "A_67",
+      "speaker": "五损魔君",
+      "text": "快去实行我们的计划阿.",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($剪刀羊精<<10)"
+        ]
+      }
+    },
+    {
+      "id": "A_71",
+      "speaker": "五损魔君",
+      "text": "快去实行我们的计划阿.",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_74",
+      "speaker": "五损魔君",
+      "text": "哼哼，很好，这一次引蛇出洞你做得很漂亮。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_75",
+      "speaker": "主角",
+      "text": "属下愧不敢当。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\引蛇出洞.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_1",
+      "speaker": "五损魔君",
+      "text": "你去执行任务的时候，我派出的探子有了消息，寒冰尸魔很可能就藏在衡山。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_2",
+      "speaker": "主角",
+      "text": "那不是他得手的地方吗？藏在那里岂不是……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_3",
+      "speaker": "五损魔君",
+      "text": "最危险的地方反而最安全，这厮又油又滑，不会不明白这个道理。你在武当山秘道行动的时候，衡山一带突然有很多信鸽出入，我派人顺藤摸瓜，结果发现了一些蛛丝马迹。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_4",
+      "speaker": "主角",
+      "text": "寒冰尸魔的藏身处？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_5",
+      "speaker": "五损魔君",
+      "text": "八九不离十。那些信鸽是由一个叫樵夫周的人收放的，你现在就去拷问他。必要的话把人带回来，我来亲自用刑，不信他不肯说！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [
+        {
+          "text": "属下遵命！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "如果这个人只是普通的樵夫……",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "五损魔君",
+      "text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免的夜长梦多。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"同室操戈\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "B_16",
+      "speaker": "五损魔君",
+      "text": "宁肯枉杀，不可错放，就是把衡山翻过来也要找出仙石！！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($同室操戈==6)",
+          "GetItem(\"仙字石\",1,$xzs)",
+          "If($xzs<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_24",
+      "speaker": "五损魔君",
+      "text": "有什么消息?",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_27",
+      "speaker": "五损魔君",
+      "text": "哼哼，终于到手了，你做的非常漂亮，我会重赏你！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_28",
+      "speaker": "主角",
+      "text": "多谢魔君！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_32",
+      "speaker": "五损魔君",
+      "text": "有什么消息?",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_1",
+      "speaker": "五损魔君",
+      "text": "你在黄鹤楼被人行刺的事有了下文，竟然是白虎煞神的人做的！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_2",
+      "speaker": "主角",
+      "text": "什么！那不是魔界四将之一！（糟了！一定是得罪尸鬼魔人的事败露了！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_3",
+      "speaker": "五损魔君",
+      "text": "师尊现在调去了开封府，无暇顾及这些，我们的精锐大半同师尊去华北了，眼下不宜轻举妄动。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_4",
+      "speaker": "主角",
+      "text": "师尊为何会调往开封府？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_5",
+      "speaker": "五损魔君",
+      "text": "据说另有一块仙石的线索出现在华北地区，仙界派出大量精锐去探查，师尊奉命与其周旋。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_6",
+      "speaker": "主角",
+      "text": "华中之眼战况如何？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_7",
+      "speaker": "五损魔君",
+      "text": "总算是攻下了，但伤亡惨巨，这一回当真是两败俱伤。再加上华东战况不利，大军向北推进的时间只得延后。下一阶段的重点要放在保护仙石上，你不要冲动，徒惹麻烦。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [
+        {
+          "text": "属下愿单枪匹马，去找白虎煞神的晦气！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "谨遵魔君法旨！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_11",
+      "speaker": "五损魔君",
+      "text": "你这是找死！我抽不出一兵一卒给你！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_12",
+      "speaker": "主角",
+      "text": "无须！属下一人担当！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_13",
+      "speaker": "五损魔君",
+      "text": "哼！随便你！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_14",
+      "speaker": "主角",
+      "text": "（祸是帮黑炎子惹的，找尸鬼魔人前先去找他说个清楚！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"快意恩仇\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "C_21",
+      "speaker": "五损魔君",
+      "text": "如此甚好，你下去歇息吧，不要放松警惕。",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "D_1",
+      "speaker": "五损魔君",
+      "text": "你真是个惹祸精！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_2",
+      "speaker": "主角",
+      "text": "有怨必报，这也是我的风格。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_3",
+      "speaker": "五损魔君",
+      "text": "哼哼，漏子捅大了。白虎煞神的事以后再说，现在有一件更麻烦的事！你上次抢回来的五色仙石居然是赝品！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_4",
+      "speaker": "主角",
+      "text": "什么！假货！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_5",
+      "speaker": "五损魔君",
+      "text": "哼哼，我把仙石献给师尊，师尊一眼便识破这是假货，根本没有一点仙灵之气，只是一块普通的上乘宝石罢了！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [
+        {
+          "text": "请魔君再给属下一个机会！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "属下确实杀了寒冰尸魔啊！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "D_9",
+      "speaker": "五损魔君",
+      "text": "如果三日之内找不到真的仙石，你就提头来见我吧！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_10",
+      "speaker": "主角",
+      "text": "属下遵命！（千功不抵一过，这五损魔君翻脸无情，看来要和他一拍两散了！我在巫山秘道埋下的那支伏笔终于要派上用场了。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"一拍两散\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "D_17",
+      "speaker": "五损魔君",
+      "text": "这与我无关！师尊要的是五色仙石！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($一拍两散==11)"
+        ]
+      }
+    },
+    {
+      "id": "D_23",
+      "speaker": "五损魔君",
+      "text": "你知道你去了多久？！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_24",
+      "speaker": "主角",
+      "text": "四天。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_25",
+      "speaker": "五损魔君",
+      "text": "仙石呢？",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_26",
+      "speaker": "主角",
+      "text": "毫无线索。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_27",
+      "speaker": "五损魔君",
+      "text": "期限已过毫无进展，你可以去死了！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "D_29",
+      "speaker": "五损魔君",
+      "text": "哇——你，你——",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_30",
+      "speaker": "主角",
+      "text": "你真的以为能驾驭的了我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_31",
+      "speaker": "五损魔君",
+      "text": "混——混账——你要造反！",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_32",
+      "speaker": "主角",
+      "text": "攻下华中之眼，夺取五色仙石，大半功劳是我建的，你却据为己有，给我的封赏尚不足功劳之十一。你这样的主子，不跟也罢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_33",
+      "speaker": "五损魔君",
+      "text": "住手！你，你真要杀我？",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_34",
+      "speaker": "主角",
+      "text": "哼哼，你这样的实力，根本不用我动手。白虎煞神一行不久就会来寻仇，他们知道我是你的属下，找不到我自然拿你出气。你现在筋脉尽断，就在这等死吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_35",
+      "speaker": "五损魔君",
+      "text": "你，你——好毒辣的手段——啊——",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_36",
+      "speaker": "主角",
+      "text": "（江陵府不是久留之地，去问问兰溪子消息打听的如何了，赶紧离开这是非之地！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散>=12)"
+        ]
+      }
+    },
+    {
+      "id": "D_41",
+      "speaker": "五损魔君",
+      "text": "你，你——好毒辣的手段——啊——",
+      "img": "\\head\\邪派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_42",
+      "speaker": "主角",
+      "text": "（江陵府不是久留之地，去问问兰溪子消息打听的如何了，赶紧离开这是非之地！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "_source": "kmscript"
+}

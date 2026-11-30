@@ -1,0 +1,42 @@
+{
+  "id": "【启缘篇】送桂花糕",
+  "name": "【启缘篇】送桂花糕",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "谷神农"
+      ],
+      "task_text": "在武当山的走路草,野菊精和兰芷仙身上收集三株奇草。",
+      "description": "谷神农说如果要救雷啸，那么就得找到三株奇草，没办法，只能去他的药圃里去找了。",
+      "required_items": [
+        {
+          "item_name": "忘魂草",
+          "count": 3
+        },
+        {
+          "item_name": "忘心菊",
+          "count": 3
+        },
+        {
+          "item_name": "忘情兰",
+          "count": 3
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

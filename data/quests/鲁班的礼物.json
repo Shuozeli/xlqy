@@ -1,0 +1,30 @@
+{
+  "id": "鲁班的礼物",
+  "name": "鲁班的礼物",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "首先去太湖湖底，找华陀问问他柳氏这样的病要怎么个治法才好?",
+      "description": "柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一间我也束手无策.当世神医里,华陀算是回春圣手.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "到杭州城，找释武尊.",
+      "description": "帮华陀捉到草精之后，回去找释武尊.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

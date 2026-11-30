@@ -1,0 +1,96 @@
+{
+  "format": "xlqy-test-world",
+  "id": "resources/gathering-level-gates",
+  "random_seed": 240830,
+  "clock": { "kind": "controlled", "unix_ms": 1788134400000 },
+  "accounts": [
+    {
+      "id": "gather-eligible-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "gather-eligible-player",
+          "name": "采集合格甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 20,
+          "location": { "map": "仙霞岭秘道", "x": 9760, "y": 8368 },
+          "skills": [
+            { "skill": "生活/采集", "level": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gather-level-low-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "gather-player-level-low-player",
+          "name": "人物不足乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 19,
+          "location": { "map": "仙霞岭秘道", "x": 23136, "y": 7312 },
+          "skills": [
+            { "skill": "生活/采集", "level": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gather-skill-level-low-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "gather-skill-level-low-player",
+          "name": "技能不足丙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 20,
+          "location": { "map": "仙霞岭秘道", "x": 10080, "y": 1200 },
+          "skills": [
+            { "skill": "生活/采集", "level": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gather-unlearned-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "gather-unlearned-player",
+          "name": "未学采集丁",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 20,
+          "location": { "map": "仙霞岭秘道", "x": 12640, "y": 8784 }
+        }
+      ]
+    },
+    {
+      "id": "gather-lotus-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "gather-lotus-player",
+          "name": "莲花采集戊",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 1,
+          "location": { "map": "杭州城", "x": 4640, "y": 14800 },
+          "skills": [
+            { "skill": "生活/采集", "level": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

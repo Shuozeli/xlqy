@@ -1,0 +1,38 @@
+{
+  "format": "xlqy-test-world",
+  "id": "shop/cash-menu",
+  "random_seed": 240827,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787788800000
+  },
+  "accounts": [
+    {
+      "id": "shop-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "shop-player",
+          "name": "商店甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": {
+            "gold": 10000,
+            "item_gold": 100
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8142,
+            "y": 7777
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -1,0 +1,293 @@
+{
+  "npc_name": "无赖张四",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "无赖张四",
+      "text": "走走走,我游游游,不学无术我不发愁.",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "无赖张四",
+      "text": "走走走,我游游游,不学无术我不发愁.",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "请问兄台是否见过两个年轻人赶着头青色水牛从这里过?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "无赖张四",
+      "text": "看你的打扮也是个体面人,怎么一点规矩也不懂?求人办事应该怎么做?",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "(岂有此理!看我以后怎么收拾你!)兄台对不起,在下资质愚钝,请兄台明示!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "无赖张四",
+      "text": "识相的拿出200两银子给我,不识相的就闪开,别耽误我的正经事.",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [
+        {
+          "text": "大丈夫能屈能伸,给你200两。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "就算我有钱也不会给你这种无赖",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "无赖张四",
+      "text": "没钱居然来骗我，哼！",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "无赖张四",
+      "text": "算你小子识相.那两个赶牛的进了巫山,没的活了.劝你甭白费力气，能得回尸体就不错了！",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\一牛两命.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "无赖张四",
+      "text": "没钱少耽误我时间！",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "无赖张四",
+      "text": "去巫山看看吧,没准尸体还能找的到,哈哈哈!",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L << 54)",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "这张纸你应该认得吧?让胡子能兄弟两个带牛进巫山,你的目的是什么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "无赖张四",
+      "text": "就是一张破纸,有什么大不了.我一时高兴恶作剧,难道犯法了?",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "《云梦楚阁图》真的在你身上?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "无赖张四",
+      "text": "小子,你真想知道?那我告诉你,胡家两个兄弟就是听我的才去巫山的.他们不偏不斜撞上雷啸,也是我给指的路线,连雷啸发疯的时辰我都算得清清楚楚.你还想知道什么?",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "我好像还没有和你提雷啸,你居然不打自招了.你害死胡家兄弟对你有什么好处?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "无赖张四",
+      "text": "知道《云梦楚阁图》的人都要死,我司马追魂十几年来隐姓埋名,就是为了云梦宝藏.姓胡的两个小子居然从古籍上查到了线索,又稀里糊涂撞到了我这,那我就不妨借用雷啸的快刀来送他们上路.",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "你就是江湖上消失了十五年的'追魂毒手'司马追魂?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "无赖张四",
+      "text": "在江陵我的名字叫无赖张四",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "我还有一件事不明白.你为何要他们带一头牛前去呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "无赖张四",
+      "text": "雷啸惯穿一身红衣,牛看到后必然发狂,此时雷啸便会比牛更疯.我必须保证那两个兄弟有去无回,万无一失.我司马追魂从来不做没有把握的事,这件事之所以让你知道得这么详细,是因为你没有可能活过今天.",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "你与雷啸有何瓜葛?为什么要增加他的杀孽?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "无赖张四",
+      "text": "你的问题太多了,到地府去好好琢磨吧!",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\幕后真凶.txt\")",
+          "NpcAttack(\"无赖张四\")",
+          "ResetKillNum($无赖张四)",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 3)",
+          "If($无赖张四 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "无赖张四",
+      "text": "送你去见阎王。",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"无赖张四\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "无赖张四",
+      "text": "你...你...呼哧呼哧...老夫纵横江湖几十年，也罢也罢，《云梦楚阁图》给你便是。",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "你好自为之。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\幕后真凶.txt\")",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "无赖张四",
+      "text": "从此以后退隐江湖,不问世事!",
+      "img": "\\Head\\城镇\\公子\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,449 @@
+{
+  "id": "道家/符术/014",
+  "name": "换影符",
+  "description": "反转攻击防御五行",
+  "profession": "道家",
+  "school": "符术",
+  "func": "8",
+  "func_name": "TURN",
+  "kind": 2,
+  "target": "POINT_OR_AREA",
+  "target_code": "2",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 0,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 10,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 18,
+      "fight_point_cost": 14,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 74,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 600,
+        "duration": 60,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 20,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 126,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 540,
+        "duration": 120,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 26,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 178,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 480,
+        "duration": 180,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 32,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 232,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 420,
+        "duration": 240,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 38,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 282,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 360,
+        "duration": 300,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 44,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 338,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 360,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 50,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 390,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 240,
+        "duration": 420,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 56,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 442,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 180,
+        "duration": 480,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 82,
+      "fight_point_cost": 62,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 496,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 120,
+        "duration": 540,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "桃木纸",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 548,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 60,
+        "duration": 600,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "attack_wu": 1,
+        "defend_wu": 1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\符术\\换影符.img",
+    "img_cast": "\\Magic\\道家\\符术\\自身符.img",
+    "img_fly": "\\Magic\\道家\\符术\\换影符.img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\法术\\道家\\符术\\自身符.wav",
+    "sound_fly": "\\Sound\\法术\\道家\\符术\\换影符.wav",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\符术\\换影符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/符术/换影符.Img",
+          "sha256": "328e924ba1bd41ca8a1e39d2291499623ff73ff2514bb570cb39bf91ecc4ceb6"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Magic\\道家\\符术\\自身符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/符术/自身符.Img",
+          "sha256": "97dee27ad85f26d2ef6bbddf1dde1f1f9c87b21da70f7514a27709dd8252491c"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\道家\\符术\\换影符.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/符术/换影符.Img",
+          "sha256": "dc3182cfbcb36d706f4ad827ecb382fc511fef4684abad6050b547da4ca0d733"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\符术\\自身符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/自身符.wav",
+          "sha256": "350e4aadddc2138cd2050dbcf56e24668d427e16781ed638048b5f6a667ad3fe"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "飞行",
+      "virtual_path": "\\Sound\\法术\\道家\\符术\\换影符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/换影符.wav",
+          "sha256": "f14edbcdfc5f60b630189da64d2e937d43aed65c9d46df628f0f259cc0c4759c"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/符术/014.txt",
+  "_source_sha256": "f16e157741ede1d341906b364b807efabd5b8c258304d26bc8dd1842e6e754d4"
+}

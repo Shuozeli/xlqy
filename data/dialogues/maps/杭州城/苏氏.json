@@ -1,0 +1,182 @@
+{
+  "npc_name": "苏氏",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "苏氏",
+      "text": "昨天晚上做了一个奇怪的梦...",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "苏氏",
+      "text": "昨天晚上做了一个奇怪的梦...",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "苏氏",
+      "text": "昨天晚上做了一个奇怪的梦...",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "苏氏",
+      "text": "昨天晚上做了一个奇怪的梦...",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($梦之所托 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "苏氏",
+      "text": "昨晚上做了一个梦….那个白胡子老头说的话是真的吗？",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "发生什么事了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "苏氏",
+      "text": "一个白发红颜的老人同时托梦给我和丈夫，说只要不怕艰难困苦，就可以去一洞中寻找宝物，用来解救偏远的撒尼寨子中贫苦的百姓，我想也许是老人可怜我们的处境吧~本想与丈夫一起去看看~无奈他这些天身体不适，不能长途跋涉，二位能否代我们夫妻俩去探查一下呢",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [
+        {
+          "text": "1、好吧，真能造福百姓，我们愿意去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、抱歉，我们还有别的事",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "苏氏",
+      "text": "梦中出现的场景有许多的蝙蝠，宝物的位置大概就是七星洞吧~老人只说路经天台山时要先杀死狩猎毒蜂王，得到一株幻仙紫叶，他才会告诉你们下一步骤该如何去做!",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "好的，我们知道了~",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "苏氏",
+      "text": "梦中所说的究竟为何事呢？",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($梦之所托 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "苏氏",
+      "text": "梦中所说的究竟为何事呢？",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($梦之所托 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "苏氏",
+      "text": "梦中所说的究竟为何事呢？",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($梦之所托 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "苏氏",
+      "text": "最近怪事特别多呀!",
+      "img": "\\Head\\城镇\\夫人\\013.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

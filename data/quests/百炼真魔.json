@@ -1,0 +1,81 @@
+{
+  "id": "百炼真魔",
+  "name": "百炼真魔",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极"
+      ],
+      "task_text": "到武当山搜集猎鹰的尾羽六根,黑鹰的翅膀四个,刀魔隼的长羽五根.",
+      "description": "要救杨玉欢只能去武当山一趟,帮李龙极取猎鹰的尾羽六根,黑鹰的翅膀四个,刀魔隼的长羽五根.",
+      "required_items": [
+        {
+          "item_name": "猎鹰的尾羽",
+          "count": 6
+        },
+        {
+          "item_name": "黑鹰的翅膀",
+          "count": 4
+        },
+        {
+          "item_name": "刀魔隼的长羽",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李龙极"
+      ],
+      "task_text": "去买来4匹丝绸和6捆银线.",
+      "description": "李龙极能够制造比翼斗篷救他的妻子,现在我能做的就是从城里的商人那买来丝绸和银线.",
+      "required_items": [
+        {
+          "item_name": "丝绸",
+          "count": 4
+        },
+        {
+          "item_name": "银线",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "把比翼斗篷交给杨玉欢.",
+      "description": "终于万事具备了,只要我把这件斗篷给杨玉欢送去,这两个人便有机会团聚了.",
+      "required_items": [
+        {
+          "item_name": "比翼斗篷",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 67000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

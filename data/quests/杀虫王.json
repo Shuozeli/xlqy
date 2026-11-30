@@ -1,0 +1,27 @@
+{
+  "id": "杀虫王",
+  "name": "杀虫王",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "在太湖湖底，捉娃娃鱼交给华陀.",
+      "description": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
+      "required_items": [
+        {
+          "item_name": "娃娃鱼",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

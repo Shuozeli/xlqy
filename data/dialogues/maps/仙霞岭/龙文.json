@@ -1,0 +1,71 @@
+{
+  "npc_name": "龙文",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "慧明方丈的信哪去了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "请问你是龙文吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "龙文",
+      "text": "正是在下。请问有什么事吗？",
+      "img": "\\head\\城镇\\公子\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "龙文",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\城镇\\公子\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\文龙的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "龙文",
+      "text": "来仙霞岭采集些草药。",
+      "img": "\\head\\城镇\\公子\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,563 @@
+{
+  "npc_name": "韩闯",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_2",
+      "speaker": "韩闯",
+      "text": "久违了！许久不见，听说你的功力精进不少！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "主角",
+      "text": "多亏韩大侠当初相助，不然在下哪能有今天？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "韩闯",
+      "text": "你确是习武的奇才，可惜堕入了魔道！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_5",
+      "speaker": "主角",
+      "text": "人各有志，韩大侠何必强求？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "韩闯",
+      "text": "你的脸上充满杀气，眼里满是凶光，这次找我怕是来者不善吧？",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "主角",
+      "text": "魔界大军即将开进，黄鹤楼危险重重，请韩大侠离开这里！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "韩闯",
+      "text": "我要是不走呢？",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "主角",
+      "text": "那我只好执行魔君的命令，“请”韩大侠离开了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "韩闯",
+      "text": "动手吧！我正想看看你现在的功夫高到何等境界！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "得罪了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"韩闯\")",
+          "ResetKillNum($韩闯)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_16",
+      "speaker": "韩闯",
+      "text": "看来搓衣板跪多了，功夫也倒退的厉害，既然要杀我，你动手吧！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "主角",
+      "text": "我决无此意，只是想请韩大侠离开这里。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "韩闯",
+      "text": "休想！要进黄鹤楼，你就踩着我的尸体过去！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_19",
+      "speaker": "主角",
+      "text": "糟糕！是魔界的杀手！韩大侠小心！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔海螳螂.txt\")",
+          "ResetKillNum($无头魔)",
+          "Return",
+          "EndIf",
+          "If($魔海螳螂==2)",
+          "If($无头魔<<4)"
+        ]
+      }
+    },
+    {
+      "id": "A_26",
+      "speaker": "韩闯",
+      "text": "我不会离开这里的。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔海一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_30",
+      "speaker": "韩闯",
+      "text": "你小心些！这些怪物怎么看都是冲你来的！！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_31",
+      "speaker": "主角",
+      "text": "这怎么可能！（是谁？莫非是五损魔君？怎么会在这个时候派出杀手对付我？）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_32",
+      "speaker": "韩闯",
+      "text": "人心险恶，魔界的饭也不容易吃！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_33",
+      "speaker": "主角",
+      "text": "岂有此理！我这就回去问个清楚！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_34",
+      "speaker": "韩闯",
+      "text": "小心！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "A_36",
+      "speaker": "主角",
+      "text": "韩大侠！！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($夜叉)",
+          "RunTask(\"\\Task\\主线任务\\魔海螳螂.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔海螳螂==3)",
+          "If($夜叉<<4)"
+        ]
+      }
+    },
+    {
+      "id": "A_43",
+      "speaker": "韩闯",
+      "text": "这些怪物很难对付，我来帮你消灭他们。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔海一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_47",
+      "speaker": "韩闯",
+      "text": "幸好有护心镜！不然刚才那一下我就归西了！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_48",
+      "speaker": "主角",
+      "text": "韩大侠……你……你为何救我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_49",
+      "speaker": "韩闯",
+      "text": "你在杭州帮我不少忙，让我少跪了一回搓衣板，这一下大家扯平了，你好自为之吧！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_50",
+      "speaker": "主角",
+      "text": "谢韩大侠教诲！（是谁暗算我？先去找五损魔君问清楚再说。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔海螳螂.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔海螳螂==4)"
+        ]
+      }
+    },
+    {
+      "id": "A_55",
+      "speaker": "韩闯",
+      "text": "你在杭州帮我不少忙，让我少跪了一回搓衣板，这一下大家扯平了，你好自为之吧！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_56",
+      "speaker": "主角",
+      "text": "是谁暗算我？先去找五损魔君问清楚再说.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_4",
+      "speaker": "主角",
+      "text": "韩大侠！你怎么……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_5",
+      "speaker": "韩闯",
+      "text": "小心！这里很危险，你别管我，快走！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "这怎么行！我和你并肩解决这些妖怪！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我这就闪开，韩大侠你自己小心应付！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "韩闯",
+      "text": "你小心些，这些怪物很棘手！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($夜叉)",
+          "AddTaskLog(\"他乡故知\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\主线任务\\他乡故知.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "B_17",
+      "speaker": "韩闯",
+      "text": "不用管我，你快离开！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($他乡故知==1)",
+          "If($夜叉<<4)"
+        ]
+      }
+    },
+    {
+      "id": "B_24",
+      "speaker": "韩闯",
+      "text": "这些怪物很难对付，你快点消灭他们阿。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_28",
+      "speaker": "韩闯",
+      "text": "真是厉害，看来黄鹤楼果然是“华中之眼”的所在。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_29",
+      "speaker": "主角",
+      "text": "“华中之眼”？什么意思？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_30",
+      "speaker": "韩闯",
+      "text": "小心背后！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($刀隼)",
+          "ResetKillNum($九尾狐)",
+          "RunTask(\"\\Task\\主线任务\\他乡故知.txt\")",
+          "Return",
+          "EndIf",
+          "If($他乡故知==2)",
+          "If($刀隼<<2)"
+        ]
+      }
+    },
+    {
+      "id": "B_38",
+      "speaker": "韩闯",
+      "text": "这些怪物很难对付，你快点消灭他们阿。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
+          "Return",
+          "EndIf",
+          "If($九尾狐<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_43",
+      "speaker": "韩闯",
+      "text": "这些怪物很难对付，你快点消灭他们阿。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_47",
+      "speaker": "韩闯",
+      "text": "呼——呼——看来这次真的不妙，释武尊前辈的顾虑是对的。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_48",
+      "speaker": "主角",
+      "text": "释武尊前辈派您来华中的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_49",
+      "speaker": "韩闯",
+      "text": "不错，魔神降世的预言就要实现了。预言说神州九脉将全部打通，凡间通往魔界的九处要害将尽数被魔界占据，之后魔神降世，带来末日浩劫。而神州九脉的脉眼便是仙魔争抢的关键。弦真君夜观天象，判断“华中之眼”在黄鹤楼，于是释武尊前辈便派我来江陵府广发英雄贴。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_50",
+      "speaker": "主角",
+      "text": "原来如此……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_51",
+      "speaker": "韩闯",
+      "text": "我到了江陵府报上姓名却发现江湖中人个个捂着嘴偷笑，仔细打听才发现是赤风子和胡八卦两个混球在到处传我的闲话，于是刚才教训了他们一顿。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_52",
+      "speaker": "主角",
+      "text": "……（果然如此，我早就知道这两个家伙胡说八道早晚会惹祸上身。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_53",
+      "speaker": "韩闯",
+      "text": "虽然释武尊前辈一再嘱咐我不要单独行动，必须齐集华中侠士共赴“华中之眼”退魔，但我还是忍不住好奇跑了过来。说起来还真要多谢你了。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_54",
+      "speaker": "主角",
+      "text": "韩大侠过奖了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_55",
+      "speaker": "韩闯",
+      "text": "一段日子不见，你的修为竟然已经达到如此高的造诣，真是长江后浪推前浪，后生可畏啊！闲话不说了，英雄贴我已经发完了，朱妮还在家里等着我呢，再不回去晚上又要跪搓衣板了！后会有期！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_56",
+      "speaker": "主角",
+      "text": "韩大侠留步！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_57",
+      "speaker": "韩闯",
+      "text": "还有什么事？",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_58",
+      "speaker": "主角",
+      "text": "我想问问“华东之眼”在何处？有谁在看守呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_59",
+      "speaker": "韩闯",
+      "text": "这个你无需担心，“华东之眼”在灵隐寺内，释武尊前辈和元元师太、红叶居士等一众高手都已经去守护了。黄鹤楼这边不日也将有众多大侠到来，魔界想要卷土重来没那么容易。",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_60",
+      "speaker": "主角",
+      "text": "如此我就放心了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_61",
+      "speaker": "韩闯",
+      "text": "告辞！",
+      "img": "\\head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_62",
+      "speaker": "主角",
+      "text": "后会有期！（出来了这么久，飞飞仙女那边怎么样了？）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\他乡故知.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

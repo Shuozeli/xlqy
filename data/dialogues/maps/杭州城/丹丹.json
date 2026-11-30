@@ -1,0 +1,35 @@
+{
+  "npc_name": "丹丹",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "虎虎",
+      "text": "我爹爹游水游的特别好,在水里一个时辰都没关系.",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "蛋蛋",
+      "text": "我叔叔才厉害呢,他在水里游一天都没问题.",
+      "img": "\\head\\城镇\\小孩\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "丹丹",
+      "text": "那有什么,我爷爷的水性更好!他去年掉到水里,到现在都还没上来呢!",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,167 @@
+{
+  "npc_name": "酒楼老板娘",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "酒楼老板娘",
+      "text": "多谢少侠，以后常来照顾生意啊。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($l)",
+          "If($l << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "酒楼老板娘",
+      "text": "等你到了18级后再来找我吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生意兴隆 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "酒楼老板娘",
+      "text": "最近小店生意太好了，很多食物货源不够了啊。因为他们都有了灵性想要抓住非常困难，相信少侠一定有办法搞到。不知少侠意下如何？",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好的，就交给我吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "酒楼老板娘",
+      "text": "需要的材料分别是，<color=255,128,0>鹿肉精华、虎肉精华、狼肉精华</color>,每种需要十个。这些东西你可以在<color=255,128,0>雁荡山</color>找到！",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($生意兴隆,1)",
+          "AddTaskLog(\"生意兴隆\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "现在没空啊，以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($生意兴隆 == 1)",
+          "GetItem(\"鹿肉精华\",10,$a)",
+          "GetItem(\"虎肉精华\",10,$b)",
+          "GetItem(\"狼肉精华\",10,$c)",
+          "If($a << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "酒楼老板娘",
+      "text": "鹿肉精华还不够，少侠再多收集点来吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($b << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "酒楼老板娘",
+      "text": "虎肉精华还不够，少侠再多收集点来吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($c << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "酒楼老板娘",
+      "text": "狼肉精华还不够，少侠再多收集点来吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "酒楼老板娘",
+      "text": "恩，多谢少侠！",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\生意兴隆奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "酒楼老板娘",
+      "text": "多谢少侠，以后常来照顾生意啊。",
+      "img": "\\Head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,70 @@
+{
+  "npc_name": "石夫人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "石夫人",
+      "text": "我要去灵隐寺烧香,愿佛祖保佑我的儿子做生意平安归来.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "令公子吉人天相,肯定会平安归来的",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "石夫人",
+      "text": "多谢你的吉言.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($石夫人 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "石夫人",
+      "text": "昨夜我做梦,梦到我活了整整一千年呢.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "是吗?听说梦是都反的,梦生得死.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "石夫人",
+      "text": "啐!是我说差了,我正是梦到我死了整整一千年.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

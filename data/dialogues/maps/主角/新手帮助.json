@@ -1,0 +1,191 @@
+{
+  "npc_name": "新手帮助",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "ShortCuts_0",
+      "speaker": "系统",
+      "text": "按<color=255,128,0>A</color>可以查看你当前状态,<color=255,128,0>E</color>查看你身上物品,<color=255,128,0>R</color>是交易窗口,<color=255,128,0>S</color>是技能列表,<color=255,128,0>Z</color>是打坐,<color=255,128,0>W</color>显示附近玩家列表.<color=255,128,0>P</color>是帮派窗口.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "ShortCuts_1",
+      "speaker": "系统",
+      "text": "<color=255,128,0>F</color>是好友列表,<color=255,128,0>D</color>是队友列表,<color=255,128,0>T</color>是游戏任务列表,<color=255,128,0>L</color>是生活技能列表,<color=255,128,0>B</color>是摆摊界面,<color=255,128,0>Tab</color>是小地图显示开关,<color=255,128,0>`</color>键是切换地图大小.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "ShortCuts_2",
+      "speaker": "系统",
+      "text": "而<color=255,128,0>O</color>则是游戏相关选项,<color=255,128,0>H</color>是游戏的帮助系统!",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "ShortCuts_3",
+      "speaker": "系统",
+      "text": "对于基本功能快捷键的使用,你是否需要再了解一下呢？",
+      "img": "",
+      "options": [
+        {
+          "text": "是的,我还想再了解一下!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我已经都了解了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_0",
+      "speaker": "系统",
+      "text": "在地图上任意空地上点击<color=255,128,0>鼠标左键</color>,角色便会<color=255,128,0>移动</color>到点击地点,持续按住鼠标左键,角色会按照所指方向持续移动.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_1",
+      "speaker": "系统",
+      "text": "按住<color=255,128,0>ALT</color>,<color=255,128,0>鼠标左键</color>点击想要移动到的地点,角色即可<color=255,128,0>跳跃</color>.跳跃消耗体力,消耗量与跳跃距离有关.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_2",
+      "speaker": "系统",
+      "text": "对于游戏中的基本操作,你是否需要再了解一下呢？",
+      "img": "",
+      "options": [
+        {
+          "text": "是的,我还想再了解一下!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我已经都了解了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Skills_0",
+      "speaker": "系统",
+      "text": "在<color=255,128,0><仙侣奇缘II></color>中的技能,需要从每一个职业的<color=255,128,0>传功长老</color>处购买<color=255,128,0>卷轴</color>学习.当级别提升后,系统会自动分配给每个玩家相应的战斗技能点和生活技能点.按下<color=255,128,0>S</color>键打开技能栏,玩家可以通过点击<color=255,128,0>右键</color>,选择想要升级的技能.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Skills_1",
+      "speaker": "系统",
+      "text": "当技能图标不再是灰暗的时候,此技能便可以使用了.将法术图标拖放到快捷法术栏里,使用数字键F1-F2-F3-F4-F5-F6-F7-F8-F9-F10切换法术.在技能图标上点击鼠标右键后,可选择法术使用.用鼠标右键选取施放技能的对象,即可放出技能.注意,技能中的“心法”类技能都是被动技能,只要技能等级大于1,就会自动产生作用.只有等级 1 以上的技能才能使用.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Skills_2",
+      "speaker": "系统",
+      "text": "对于游戏中技能的修炼与使用,你是否需要再了解一下呢？",
+      "img": "",
+      "options": [
+        {
+          "text": "是的,我还想再了解一下!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我已经都了解了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Chat_0",
+      "speaker": "系统",
+      "text": "按<color=255,128,0>回车键</color>即可在屏幕下方的聊天输入框内输入想说的话,再按回车键便可发送.按住Ctrl,在聊天显示屏幕上,用鼠标左键点击玩家的发言,可将此玩家的名字复制到聊天对象框内；用右键点击其他玩家名字后可以选择加对方为好友或者屏蔽此人.",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Chat_1",
+      "speaker": "系统",
+      "text": "对于游戏中的聊天系统,你是否需要再了解一下呢？",
+      "img": "",
+      "options": [
+        {
+          "text": "是的,我还想再了解一下!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我已经都了解了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Group_0",
+      "speaker": "系统",
+      "text": "点击<color=255,128,0>组队</color>按钮以后（快捷键<color=255,128,0>D</color>）出现组队的界面，点击组队界面上的<color=255,128,0>新建队伍</color>按钮输入想要成立的队伍名称，即可成功创建队伍。前提是自己不在组队状态，否则创建队伍不会成功。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Group_1",
+      "speaker": "系统",
+      "text": "Ctrl加鼠标右键点击其他玩家可以开启常用功能菜单，选择常用功能菜单的第一项<color=255,128,0>组队</color>可查看此玩家当前组队状态，包括此玩家是否已经组队、当前队伍成员、队伍名称、队长名称。如果对方已组队并且是队长，点击组队状态界面上的<color=255,128,0>申请加入</color>按钮即可发送申请加入请求，对方同意后并且队伍人数未满，即可成功加入队伍。前提是玩家自己不能是已组队状态，否则点击<color=255,128,0>申请加入</color>按钮后会提示<color=255,128,0>你已经组队了</color>。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Group_2",
+      "speaker": "系统",
+      "text": "对于游戏中的组队,你是否需要再了解一下呢？",
+      "img": "",
+      "options": [
+        {
+          "text": "是的,我还想再了解一下!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我已经都了解了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "ShortCuts",
+    "Intro",
+    "Skills",
+    "Chat",
+    "Group"
+  ],
+  "_source": "kmscript"
+}

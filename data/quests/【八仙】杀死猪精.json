@@ -1,0 +1,84 @@
+{
+  "id": "【八仙】杀死猪精",
+  "name": "【八仙】杀死猪精",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "常娥道姑"
+      ],
+      "task_text": "帮助武当山的常娥道姑找到一些炼药的材料：衡山的白虎骨1副、洞庭湖的百年人蛇胆4个、武当山的黑鹰羽8个.",
+      "description": "常娥道姑独自服食了长生不死的灵药，不料服药方法不对，导致在其体内产生了心魔。为了驱除心魔，我答应了帮她收集炼制驱除心魔的奇药的材料。",
+      "required_items": [
+        {
+          "item_name": "白虎骨",
+          "count": 1
+        },
+        {
+          "item_name": "百年人蛇胆",
+          "count": 4
+        },
+        {
+          "item_name": "黑鹰羽",
+          "count": 8
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "常娥道姑"
+      ],
+      "task_text": "收集炼制长生不死灵药的材料：桐柏山的柳鬼的树根4个，武当山的毒火蝎精的内丹5颗，衡山的石傀儡的头8个把这些材料交给常娥道姑。",
+      "description": "常娥道姑因为独自服食了长生不死的灵药觉得对不起她的丈夫候易，所以请我收集的材料炼制延年益寿的灵药。",
+      "required_items": [
+        {
+          "item_name": "柳鬼的树根",
+          "count": 4
+        },
+        {
+          "item_name": "毒火蝎精的内丹",
+          "count": 5
+        },
+        {
+          "item_name": "石傀儡的头",
+          "count": 8
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "候易"
+      ],
+      "task_text": "把益寿延年的灵药带给常娥道姑的丈夫洞庭湖的渔民候易.",
+      "description": "常娥道炼制好延年益寿的灵药要我帮她把要给她的丈夫候易。",
+      "required_items": [
+        {
+          "item_name": "益寿延年的灵药",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 118500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "怪事接连",
+  "name": "怪事接连",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "到武夷山找苦道人的师父弦真。",
+      "description": "到武夷山找苦道人师父弦真，带句话给他，说灵石已经有消息了，只是暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "到武夷山找苦道人的师父弦真。",
+      "description": "到武夷山找苦道人师父弦真，带句话给他，说灵石已经有消息了，只是暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "找释武尊。",
+      "description": "到杭州城拜访一位修为很高的前辈释武尊。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

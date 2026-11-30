@@ -1,0 +1,146 @@
+{
+  "npc_name": "大盗无影",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "无影",
+      "text": "要不是那天我身上的伤尚未痊愈,我一定会杀掉那个家伙!",
+      "img": "\\Head\\天宫\\071.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "不宽恕众生,不原谅众生,是苦了你自己.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "你就是无影?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "无影",
+      "text": "来者不善,我就知道肯定会有人追杀我,来吧,今天就算一死,也要跟你拼一个同归于尽!",
+      "img": "\\Head\\天宫\\071.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "你盗窃财物,欺凌百姓、意图调戏小翠姑娘,还打伤了薛公子,天理难容,我今天要替天行道.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "无影",
+      "text": "满口仁义道德,却也是一个不辨是非的人.我无影一生光磊落,盗富济贫,从未做过任何伤天害理的事情.",
+      "img": "\\Head\\天宫\\071.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "那薛公子家发生的事情是怎么回事?难道是我冤枉了你不成?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "无影",
+      "text": "那姓薛的小子平时欺男霸女,为祸四邻,那天酒后意图对<color=255,128,0>小翠</color>不轨,我及时出现,打破了那个小子的头.",
+      "img": "\\Head\\天宫\\071.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "我也一直怀疑另有隐情,我这就回去找姓薛的小子算账.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\行侠仗义.txt\")",
+          "SetTaskVar($行侠仗义,2)",
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "我也一直怀疑另有隐情,我这就回去找姓薛的小子算账.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "一切真相大白了,现在我来主持公道.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "小翠姑娘的事情解决了,你可以安心养伤了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "无影",
+      "text": "要不是那天我身上的伤尚未痊愈,我一定会杀掉那个家伙!",
+      "img": "\\Head\\天宫\\071.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

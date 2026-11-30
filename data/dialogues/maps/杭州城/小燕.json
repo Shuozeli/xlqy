@@ -1,0 +1,51 @@
+{
+  "npc_name": "小燕",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小燕",
+      "text": "你觉得是太阳有用还是月亮有用呢?",
+      "img": "\\head\\城镇\\小孩\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "应该是太阳!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小燕",
+      "text": "不对……!应该是月亮!",
+      "img": "\\head\\城镇\\小孩\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "为什么是月亮",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小燕",
+      "text": "月亮总是在夜晚人们需要光亮的时候出来,而太阳则是大白天不需要它的时候才挂在那!",
+      "img": "\\head\\城镇\\小孩\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

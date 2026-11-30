@@ -1,0 +1,66 @@
+{
+  "id": "清除赤血蝶",
+  "name": "清除赤血蝶",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【两小无猜】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小破孩"
+      ],
+      "task_text": "帮助小破孩和小丫到天台山的蜜蜂身上找到唤醒宠物所需的蓝色矿石",
+      "description": "小破孩和小丫的宠虽然可以被召回，可是仍需要一些材料才能将宠物唤醒，蓝色矿石在天台山的蜜蜂身上可以找到，孔雀石和灯芯草就需要平时收集了。",
+      "required_items": [
+        {
+          "item_name": "灯芯草",
+          "count": 10
+        },
+        {
+          "item_name": "孔雀石",
+          "count": 10
+        },
+        {
+          "item_name": "蓝色矿石",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "小破孩"
+      ],
+      "task_text": "帮助小破孩和小丫到天台山的蜜蜂身上找到唤醒宠物所需的蓝色矿石",
+      "description": "小破孩和小丫的宠虽然可以被召回，可是仍需要一些材料才能将宠物唤醒，蓝色矿石在天台山的蜜蜂身上可以找到，孔雀石和灯芯草就需要平时收集了。",
+      "required_items": [
+        {
+          "item_name": "灯芯草",
+          "count": 10
+        },
+        {
+          "item_name": "孔雀石",
+          "count": 10
+        },
+        {
+          "item_name": "蓝色矿石",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,230 @@
+{
+  "npc_name": "刑部尚书",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "刑部尚书",
+      "text": "身正不怕影斜......",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无师自通 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "刑部尚书",
+      "text": "我现在有公务在身不能与你多说......",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($刑部尚书 == 0)",
+          "RunTask(\"\\Task\\杭州城\\找尚书大人.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "尚书大人，我想向你打听一下……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "刑部尚书",
+      "text": "你先不要说，我现在正缺人手，刚才接到消息，有四个凶徒犯了案，现在逃到<color=255,128,64>奇石洞</color>去了，你去把他们抓回来,死活不论!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "刑部尚书",
+      "text": "他们四个人都很厉害,你要小心!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【八仙】缉捕凶徒\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($刑部尚书,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($刑部尚书 == 1)",
+          "GetItem(\"大凶徒头颅\",1,$大头)",
+          "GetItem(\"二凶徒头颅\",1,$二头)",
+          "GetItem(\"三凶徒头颅\",1,$三头)",
+          "GetItem(\"四凶徒头颅\",1,$四头)",
+          "If($大头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "刑部尚书",
+      "text": "人没抓齐啊,再努努力吧!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($二头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "刑部尚书",
+      "text": "人没抓齐啊,再努努力吧!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "刑部尚书",
+      "text": "人没抓齐啊,再努努力吧!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($四头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "刑部尚书",
+      "text": "人没抓齐啊,再努努力吧!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "刑部尚书",
+      "text": "嗯，人是抓住了，不过我还不能把在世元神给你，听说<color=255,128,64>杭州城</color>里的<color=255,128,64>赵大妈</color>，身子一直有病，你想办法帮帮她吧!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "......好吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【八仙】帮助赵大妈\")",
+          "RunTask(\"\\Task\\杭州城\\刑部尚书的奖励.txt\")",
+          "//SetTaskVar($刑部尚书,2)",
+          "Return",
+          "EndIf",
+          "If($刑部尚书 <= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "刑部尚书",
+      "text": "赵大妈也不容易，多帮帮她吧！",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($刑部尚书 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "刑部尚书",
+      "text": "嗯，不错!我听说你想办法帮赵大妈医好了病，好吧，国舅爷的在世元神就交给你!",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\再找尚书.txt\")",
+          "//SetTaskVar($刑部尚书,5)",
+          "Return",
+          "EndIf",
+          "If($刑部尚书 >= 5)",
+          "GetItem(\"曹国舅元神\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "刑部尚书",
+      "text": "请将此物保管好！不要落入坏人的手里！",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补曹国舅元神.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "刑部尚书",
+      "text": "事情是一件接着一件，真是累啊......",
+      "img": "\\Head\\城镇\\老板\\028.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

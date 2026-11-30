@@ -1,0 +1,58 @@
+{
+  "npc_name": "王维",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是王维吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "王维",
+      "text": "正是在下。请问有什么事吗？",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "王维",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\王维的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "王维",
+      "text": "这是学习闭气的好地方啊。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

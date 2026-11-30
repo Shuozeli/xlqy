@@ -1,0 +1,59 @@
+{
+  "npc_name": "烟魔",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你是烟魔？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "烟魔",
+      "text": "我就是。你找我何事？",
+      "img": "\\Head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "我就是杀死你弟弟的人，我一人做事一人当。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "烟魔",
+      "text": "好，我终于找到罪魁祸首了。好，兄弟，哥哥我给你报仇了！",
+      "img": "\\Head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"烟魔\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "烟魔",
+      "text": "走开。当心我灭了你。",
+      "img": "\\Head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

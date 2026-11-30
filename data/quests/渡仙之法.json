@@ -1,0 +1,35 @@
+{
+  "id": "渡仙之法",
+  "name": "渡仙之法",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "贩夫"
+      ],
+      "task_text": "到雁荡山帮助贩夫集齐桃木十根和蚕丝十个",
+      "description": "从土狼那收集到桃木,蚕丝可以到丝线商人那去购买,收集齐全交给贩夫，才能让贩夫加入沈三万的行会.",
+      "required_items": [
+        {
+          "item_name": "桃木",
+          "count": 10
+        },
+        {
+          "item_name": "蚕丝",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"商人的烦恼\"得最终奖励"
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

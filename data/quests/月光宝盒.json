@@ -1,0 +1,35 @@
+{
+  "id": "月光宝盒",
+  "name": "月光宝盒",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "行货商"
+      ],
+      "task_text": "到雁荡山收集狐皮十张和虎牙十颗交给行货商。",
+      "description": "行货商倒是同意加入沈三万的行会，可也是有交换条件的，看来雁荡山的狐狸和斑纹虎要受苦了。狐皮可从狐狸身上剥取获得。",
+      "required_items": [
+        {
+          "item_name": "狐皮",
+          "count": 10
+        },
+        {
+          "item_name": "虎牙",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"商人的烦恼\"得最终奖励"
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

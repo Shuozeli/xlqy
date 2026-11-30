@@ -1,0 +1,50 @@
+// Uncapped single-attribute gem inlay panel (2026-11-21).
+//
+// Any identified equipment piece or mount in the craft bar can stack any of the
+// 19 single-attribute gems with no slot cap. Each stack adds a flat bonus and
+// doubles the gem cost for the next stack of that same stat on that item
+// (`base_cost * 2^stacks`).
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+enum EquipmentInlayAction : uint8 {
+  EquipmentInlayActionUnspecified = 0,
+  Preview = 1, // inspect the craft-slot item and gem availability
+  Inlay = 2,   // spend gems from backpack and add +1 stack of `stat`
+  Close = 3,   // close the panel
+}
+
+enum EquipmentInlayReject : uint8 {
+  EquipmentInlayRejectNone = 0,
+  CraftEmpty = 1,      // 请先将装备或坐骑放入生活技能栏
+  CraftSlotCount = 2,  // 生活技能栏只能放置一件物品
+  NotInlayable = 3,    // 只有已鉴定的装备和坐骑可以镶嵌宝石
+  InvalidStat = 4,     // 无效的镶嵌属性
+  GemShort = 5,        // 宝石不足
+}
+
+table EquipmentInlayRow {
+  stat: InlayStat;
+  tier: uint8;            // 1..=5
+  gem: string;            // single-attribute gem name
+  stacks: uint16;         // current stacks on the item
+  total_bonus: int32;     // current additive bonus
+  next_bonus: int32;      // additive bonus gained from +1 stack
+  next_cost: uint32;      // exponential gem cost for +1 stack
+  gems_available: uint32; // usable gems across the backpack
+}
+
+table C2sEquipmentInlay {
+  action: EquipmentInlayAction;
+  stat: InlayStat;        // target stat for Inlay
+}
+
+table S2cEquipmentInlayState {
+  reject: EquipmentInlayReject;
+  message: string;
+  item_name: string;
+  item_class: uint8;
+  total_stacks: uint32;
+  rows: [EquipmentInlayRow];
+}

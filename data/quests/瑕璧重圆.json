@@ -1,0 +1,42 @@
+{
+  "id": "瑕璧重圆",
+  "name": "瑕璧重圆",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刘公子"
+      ],
+      "task_text": "路见不平拔刀相助，到仙霞岭密道帮助刘公子夺回宝玉、书稿和金钥匙。",
+      "description": "刘公子的包裹被仙霞岭的强盗抢走，包裹里的宝玉，书稿，金钥匙及其珍贵，希望能得到武功高强的侠客相助.据说仙霞岭密道的金匙盗贼和独眼盗贼都厉害非凡，此行一定多加小心。",
+      "required_items": [
+        {
+          "item_name": "书稿",
+          "count": 1
+        },
+        {
+          "item_name": "宝玉",
+          "count": 1
+        },
+        {
+          "item_name": "金钥匙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 8500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

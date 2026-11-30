@@ -1,0 +1,35 @@
+{
+  "npc_name": "吕公子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "吕公子",
+      "text": "我爱你，我离不开你，你是我的太阳，不，你是我的灯笼。",
+      "img": "\\head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "白小姐",
+      "text": "为什么不是太阳呢？",
+      "img": "\\head\\城镇\\小姐\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "吕公子",
+      "text": "太阳还会照到别的人，而我只希望你爱我一个人。",
+      "img": "\\head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

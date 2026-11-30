@@ -1,0 +1,170 @@
+{
+  "npc_name": "三娘",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "三娘",
+      "text": "真是多谢少侠了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 17)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "三娘",
+      "text": "我家倚哥在学堂里被其它的小孩子欺负!刚才回到家里告诉我说他不去上学了!现在不知道跑到哪儿去了!",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三娘教子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "三娘",
+      "text": "我家<color=255,128,0>倚哥</color>在学堂里被其它的小孩子欺负!刚才回到家里告诉我说他不去上学了!现在不知道跑到哪儿去了!真是让人担心，少侠，帮我去找找我家倚哥吧！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好的，我这就去帮你找一找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($三娘教子,1)",
+          "AddTaskLog(\"三娘教子\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我还有事，不能帮你了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "三娘",
+      "text": "真不知道他跑到哪里去了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($三娘教子 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "三娘",
+      "text": "真不知道他跑到哪里去了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三娘教子 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "三娘",
+      "text": "辛苦少侠了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三娘教子 == 3)",
+          "If($帮助倚哥 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "三娘",
+      "text": "真不知道这孩子跑到哪里去了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "三娘",
+      "text": "真是多谢少侠了！我没有什么可以感谢少侠的，这个戒指就送给少侠吧！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\三娘教子奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($三娘教子 >= 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "三娘",
+      "text": "真是多谢少侠了！",
+      "img": "\\Head\\城镇\\小姐\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

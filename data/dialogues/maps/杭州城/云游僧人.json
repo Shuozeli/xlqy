@@ -1,0 +1,27 @@
+{
+  "npc_name": "云游僧人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "云游僧人",
+      "text": "三十年前看山是山，看水是水，三十年后看山不是山，看水不是水，而今看山还是山，看水还是水！阿弥陀佛！.",
+      "img": "\\head\\城镇\\特色\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "多谢.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

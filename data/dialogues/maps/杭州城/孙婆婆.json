@@ -1,0 +1,150 @@
+{
+  "npc_name": "孙婆婆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "孙婆婆",
+      "text": "多谢少侠的帮助。",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "孙婆婆",
+      "text": "这个季节是采蜂蜜的时候!每年我都要采很多蜂蜜。",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($孙婆婆的蜂蜜 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "孙婆婆",
+      "text": "这个季节是采蜂蜜的时候!每年我都要采很多蜂蜜。不过现在年纪大了，走不动了!想要到野外去采些蜂蜜也不行了。少侠你愿意帮我吗？",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "没问题,就交给我吧！只是不知道在哪儿有蜂？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "孙婆婆",
+      "text": "好，少侠真是好人。你只需要帮我到两个蜂巢就可以了!取蜜还是我自己来，在<color=255,128,0>雁荡山</color>附近有野蜂出没。不过少侠可要小心了，如果被山上的大马蜂蜇了可不好受!",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($孙婆婆的蜂蜜,1)",
+          "AddTaskLog(\"孙婆婆的蜂蜜\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "对不起老婆婆，我现在还有急事在身，帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "孙婆婆",
+      "text": "没关系，年轻人，你忙你的去吧！",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($孙婆婆的蜂蜜 == 1)",
+          "GetItem(\"蜂巢\",2,$fc)",
+          "If($fc << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "孙婆婆",
+      "text": "少侠还没有打够呢！",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "孙婆婆",
+      "text": "多谢少侠的帮助.",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\孙婆婆的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($孙婆婆的蜂蜜 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "孙婆婆",
+      "text": "多谢少侠的帮助。",
+      "img": "\\Head\\城镇\\夫人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

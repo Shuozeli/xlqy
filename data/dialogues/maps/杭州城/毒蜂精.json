@@ -1,0 +1,97 @@
+{
+  "npc_name": "毒蜂精",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "毒蜂精",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($file != 018)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "毒蜂精",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"花粉\",10,$花粉)",
+          "If($花粉 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "毒蜂精",
+      "text": "送我些花粉吧？",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "毒蜂精",
+      "text": "送我些花粉吧？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "你要多少啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "毒蜂精",
+      "text": "10个吧。好吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "好就送你10个花粉吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "毒蜂精",
+      "text": "谢谢你，这个就当送你的奖励了。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\毒蜂精奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

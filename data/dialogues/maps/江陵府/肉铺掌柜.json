@@ -1,0 +1,19 @@
+{
+  "npc_name": "肉铺掌柜",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "肉铺掌柜",
+      "text": "今天的肉都卖完了，明天再来吧...",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

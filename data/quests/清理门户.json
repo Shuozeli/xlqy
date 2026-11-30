@@ -1,0 +1,41 @@
+{
+  "id": "清理门户",
+  "name": "清理门户",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "凌源",
+        "彩霞"
+      ],
+      "task_text": "到杭州城的灵隐寺里找凌源查问事情的真相",
+      "description": "萧木和几个考生一起赶考,考试结束,众考生也都回来了,唯独不见萧木,彩霞心急不已,请人帮忙询问同行考生凌源",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "凌源"
+      ],
+      "task_text": "到杭州城的灵隐寺里找凌源查问事情的真相",
+      "description": "萧木和几个考生一起赶考,考试结束,众考生也都回来了,唯独不见萧木,彩霞心急不已,请人帮忙询问同行考生凌源",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      }
+    }
+  ],
+  "_source": "merged"
+}

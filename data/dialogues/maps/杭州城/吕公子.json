@@ -1,0 +1,51 @@
+{
+  "npc_name": "吕公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "吕公子",
+      "text": "我到底该怎么办?",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "有什么要帮忙的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "吕公子",
+      "text": "每一个我带回家的姑娘,家母都非常不喜欢.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这个好办,你只要找一个各方面都很像你娘亲的姑娘就可以了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "吕公子",
+      "text": "我试过,家母倒是很喜欢,但是,家父又不喜欢.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,82 @@
+{
+  "id": "寻找虎骨",
+  "name": "寻找虎骨",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "触发任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "二妮",
+        "柳魂道人"
+      ],
+      "task_text": "帮二妮到天台山找柳魂道人要一张符纸。",
+      "description": "帮二妮找柳魂道人要一张符纸，不然她就会魂飞魄散没办法再找有缘人为村中的父老乡亲报仇了。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "二妮",
+        "柳魂道人"
+      ],
+      "task_text": "帮柳魂道人从天目山小妖精那里夺回30个小妖角。还得从花雨洞蜘蛛那里给我剥来20张蛛丝来合成符纸。",
+      "description": "帮柳魂道人从天目山小妖精那里夺回30个小妖角。还得从花雨洞蜘蛛那里给我剥来20张蛛丝来合成符纸。",
+      "required_items": [
+        {
+          "item_name": "小妖角",
+          "count": 30
+        },
+        {
+          "item_name": "蛛丝",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "二妮",
+        "柳魂道人"
+      ],
+      "task_text": "帮柳魂道人抓一只杀人蜂来固花魂。",
+      "description": "帮柳魂道人还需要一只杀人蜂来固花魂，帮他抓来。",
+      "required_items": [
+        {
+          "item_name": "杀人蜂",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "二妮",
+        "柳魂道人"
+      ],
+      "task_text": "使用固魂符，把固魂之符交给二妮。",
+      "description": "把固魂之符交给二妮。",
+      "required_items": [
+        {
+          "item_name": "固魂之符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

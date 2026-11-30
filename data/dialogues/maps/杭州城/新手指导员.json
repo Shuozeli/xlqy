@@ -1,0 +1,730 @@
+{
+  "npc_name": "新手指导员",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Intro_0",
+      "speaker": "新手指导员",
+      "text": "初入仙侣，先向您介绍一下几位知名人士：首先是你所属职业的<color=255,128,0>传功长老</color>，他会负责传授你相关的职业技能。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_1",
+      "speaker": "新手指导员",
+      "text": "<color=255,128,0>铁铺掌柜</color>、<color=255,128,0>布店老板娘</color>、<color=255,128,0>头饰店老板</color>、<color=255,128,0>护腕商人</color>、<color=255,128,0>鞋店老板</color>、<color=255,128,0>饰品店老板</color>、<color=255,128,0>坐骑商人</color>，这些人可以为你提供大量优质的装备，使你的仙侣之行畅通无阻。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_2",
+      "speaker": "新手指导员",
+      "text": "而<color=255,128,0>客栈老板</color>、<color=255,128,0>药铺郎中</color>、<color=255,128,0>酒楼伙计</color>分别为你提供了不同的初级补给品。高级的补给品只能自己制造，或是从其他玩家手中购买。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_3",
+      "speaker": "新手指导员",
+      "text": "另外还有一位比较特殊的人--<color=255,128,0>宠物商人</color>，她会一直为你的宠物提供优质的服务。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_4",
+      "speaker": "新手指导员",
+      "text": "在旅程开始前，建议少侠先去拜访一下他们，并熟悉一下他们所在的位置。在那里，你会更多的感受到他们的热情。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_5",
+      "speaker": "新手指导员",
+      "text": "说了这么多，不知少侠都记下来了吗？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "请再说一遍",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "都记下来了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_12",
+      "speaker": "新手指导员",
+      "text": "在新手阶段，若少侠遇到困难，可以随时来找我，祝你旅途愉快！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ShowHelp();"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_21",
+      "speaker": "新手指导员",
+      "text": "<color=255,128,0>东施(97,148)</color>是个好姑娘,你一定要尽可能的帮助她!",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_22",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_32",
+      "speaker": "新手指导员",
+      "text": "东施的问题还没处理完吧？她的心情还是很差哦！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_35",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 3)",
+          "If($兄弟情深 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_39",
+      "speaker": "新手指导员",
+      "text": "<color=255,128,0>程仁(65,191)</color>和<color=255,128,0>程义</color>是一对很好的兄弟,为人很正直!程仁是杭州城的守卫，现在正在杭州南门当值。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_40",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_50",
+      "speaker": "新手指导员",
+      "text": "程仁程义兄弟很需要你的帮助的。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_53",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 4)",
+          "If($消灭害虫 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_57",
+      "speaker": "新手指导员",
+      "text": "听说<color=255,128,0>严老汉(55,154)</color>最近总是闷闷不乐，麻烦你去看看好吗?",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_58",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_68",
+      "speaker": "新手指导员",
+      "text": "严老汉还在为今年的收成担忧呢！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_71",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 5)",
+          "If($送桂花糕 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_75",
+      "speaker": "新手指导员",
+      "text": "<color=255,128,0>丫鬟月娥(82,153)</color>今天总是心不在焉的，看看他出什么事了?",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_76",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_86",
+      "speaker": "新手指导员",
+      "text": "还没有帮月娥姑娘解决问题吗？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_89",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 6)",
+          "If($情定终生 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_93",
+      "speaker": "新手指导员",
+      "text": "才子<color=255,128,0>李普(100,186)</color>最近老是神不守舍的，帮忙看看他出了什么事吧!",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_94",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_104",
+      "speaker": "新手指导员",
+      "text": "去帮帮李普吧！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_107",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 7)",
+          "If($收集红蚂蚁粉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_111",
+      "speaker": "新手指导员",
+      "text": "可怜的<color=255,128,0>冯老伯(86,196)</color>又犯哮喘了，去看看能帮上什么忙吧!",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_112",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_122",
+      "speaker": "新手指导员",
+      "text": "冯老伯还是一直咳个不停啊！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_125",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 8)",
+          "If($行侠仗义 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_129",
+      "speaker": "新手指导员",
+      "text": "麻烦你去找一下城东附近的<color=255,128,0>薛公子(101,175)</color>!他家中好像出了点事情。",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_130",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_140",
+      "speaker": "新手指导员",
+      "text": "薛公子家的问题怎么样了？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_143",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 9)",
+          "If($搜集羊毛 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_147",
+      "speaker": "新手指导员",
+      "text": "二八女儿情初开，懵懂少年浑不觉。待问少年心属谁，欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了，你看看她要不要帮忙？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_148",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_158",
+      "speaker": "新手指导员",
+      "text": "翠兰的事情还没解决吧？赶快去帮忙吧!",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_161",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 10)",
+          "If($救死扶伤 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_165",
+      "speaker": "新手指导员",
+      "text": "你来了太好了，赶快去看看<color=255,128,0>李氏(104,214)</color>吧。她家出大事了！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_166",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_176",
+      "speaker": "新手指导员",
+      "text": "李氏是很需要帮助的！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_179",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 11)",
+          "If($失而复得 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_183",
+      "speaker": "新手指导员",
+      "text": "心病终归是要心药去医啊！啊，你来的太及时了。正好<color=255,128,0>齐夫人(121,176)</color>正到处求人帮忙呢！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_184",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_194",
+      "speaker": "新手指导员",
+      "text": "赶快去帮帮齐夫人吧,她着急着呢！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_197",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 12)",
+          "If($清除隐患 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_201",
+      "speaker": "新手指导员",
+      "text": "<color=255,128,0>谢老汉(74,133)</color>，那可是杭州城里有名的好人，可这两天总是闷闷不乐的。可能又在担心什么。你看看能帮上他什么忙吧！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_202",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_212",
+      "speaker": "新手指导员",
+      "text": "谢老汉还是闷闷不乐的,问题还没解决吧？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_215",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 13)",
+          "If($搜集羊毛 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_219",
+      "speaker": "新手指导员",
+      "text": "二八女儿情初开，懵懂少年浑不觉。待问少年心属谁，欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了，你看看她要不要帮忙？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_220",
+      "speaker": "新手指导员",
+      "text": "我可以免费把你送过去，少侠是否需要我送你一程呢？",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_230",
+      "speaker": "新手指导员",
+      "text": "翠兰的事情还没解决吧？别忘了翠兰织好毛衣后帮她转赠给<color=255,128,0>小安</color>哦！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_233",
+      "speaker": "新手指导员",
+      "text": "该任务已经完成！",
+      "img": "\\head\\主角\\女主角\\050.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Intro",
+    "NewBieTasks"
+  ],
+  "_source": "kmscript"
+}

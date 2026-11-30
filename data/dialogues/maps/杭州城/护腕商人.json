@@ -1,0 +1,31 @@
+{
+  "npc_name": "护腕商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "护腕商人",
+      "text": "来看一下吧.上好的护腕，做工精良，品质俱佳.",
+      "img": "\\Head\\主角\\女主角\\044.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "我挑一挑吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\护腕.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

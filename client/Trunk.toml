@@ -1,0 +1,19 @@
+[build]
+target = "index.html"
+release = true
+public_url = "/xlqy-bevy-native/"
+
+[watch]
+# The pre_build hook writes these; watching them would rebuild forever.
+ignore = ["web/observe/dist", "web/observe/node_modules"]
+
+[serve]
+addresses = ["0.0.0.0"]
+port = 8893
+
+# Bundle the error-reporting script (pinned Sentry SDK + privacy policy)
+# that index.html inlines; see web/observe/build.sh.
+[[hooks]]
+stage = "pre_build"
+command = "sh"
+command_arguments = ["web/observe/build.sh"]

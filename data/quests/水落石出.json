@@ -1,0 +1,67 @@
+{
+  "id": "水落石出",
+  "name": "水落石出",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "东施",
+        "颜碧玉"
+      ],
+      "task_text": "帮助想看到自己容貌的东施姑娘借得铜镜.",
+      "description": "东施姑娘因容貌的原因而备受冷落。在您的劝说下，东施姑娘很欣慰。但仍想看自己的容貌，应东施姑娘的要求去杭州城南药店附近找到颜碧玉借得铜镜，帮助东施姑娘完成心愿。",
+      "required_items": [
+        {
+          "item_name": "铜镜",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "止血散2个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "东施"
+      ],
+      "task_text": "将铜镜交给东施姑娘.",
+      "description": "颜碧玉听说东施是个非常坚强的姑娘，很痛快的答应你借镜子给你。并请求你将镜子转交给东施姑娘。",
+      "required_items": [
+        {
+          "item_name": "铜镜",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "止血散2个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

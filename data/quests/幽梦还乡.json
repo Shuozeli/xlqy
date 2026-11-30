@@ -1,0 +1,32 @@
+{
+  "id": "幽梦还乡",
+  "name": "幽梦还乡",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "谢老汉",
+        "兽王"
+      ],
+      "task_text": "消灭兽王并从兽王身上获得兽王的尖牙。",
+      "description": "城外的野兽虽然还不会对人们造成伤害，但任其如此闹下去终有一天会出大乱子的。消灭野兽，并集到兽王尖牙，将其交给谢老汉以安其心.",
+      "required_items": [
+        {
+          "item_name": "兽王的尖牙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "经验：根据等级奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

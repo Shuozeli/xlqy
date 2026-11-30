@@ -1,0 +1,53 @@
+{
+  "id": "遗宝端倪",
+  "name": "遗宝端倪",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "潘介",
+        "潘俊"
+      ],
+      "task_text": "到太湖湖底教训潘介的不肖子潘俊.",
+      "description": "潘介的儿子不学无术,整天躲在太湖湖底摸鱼,我要替老爷子教训他.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "潘介",
+        "潘俊"
+      ],
+      "task_text": "到太湖湖底教训潘介的不肖子潘俊.",
+      "description": "潘介的儿子不学无术,整天躲在太湖湖底摸鱼,我要替老爷子教训他.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "潘介",
+        "潘俊"
+      ],
+      "task_text": "回太湖答复潘介.",
+      "description": "朽木不可雕也,潘介就是执迷不悟.没办法,先找潘介老爷子复命吧.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

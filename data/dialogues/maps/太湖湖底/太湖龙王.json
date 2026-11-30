@@ -1,0 +1,277 @@
+{
+  "npc_name": "太湖龙王",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "太湖龙王",
+      "text": "太湖龙宫,不得擅闯!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($屠龙记 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "太湖龙王",
+      "text": "太湖龙宫,不得擅闯!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "太湖龙王",
+      "text": "岂有此理!虽然我女儿是不死之身,你伤不了她的元神,但冒犯我们太湖水族其罪当诛!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我做错了事万分愧疚,龙王要杀要剐悉听尊便,我决不皱一下眉头.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "太湖龙王",
+      "text": "你倒够硬气,我就给你一个将功赎罪的机会.你去为本王做一件事,如何?",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [
+        {
+          "text": "请龙王吩咐,只要不悖侠道不违良心,我愿意去做.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "士可杀,不可辱!我不会为你做任何事.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "太湖龙王",
+      "text": "我女儿的元神真娘和那个裴松的鬼魂私奔了,我女儿死心塌地要和那个穷小子在一起,本王劝不回她.你去把裴松的魂魄打散,让他永世不得超生,免得耽误我女儿终身.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "这么做太过分了,你干脆杀了我.我能做到的就是去劝你的女儿回来,伤天害理的事我死都不做.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "太湖龙王",
+      "text": "你能让我的女儿回心转意也行,本王就饶了那个穷小子.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($龙女奇缘,1)",
+          "AddTaskLog(\"龙女奇缘\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "太湖龙王",
+      "text": "大胆!好生无礼!趁本王没有发怒快快离开,否则让你葬身这太湖湖底.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($龙女奇缘 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "太湖龙王",
+      "text": "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "太湖龙王",
+      "text": "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "太湖龙王",
+      "text": "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "太湖龙王",
+      "text": "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 5)",
+          "GetItem(\"溪山行旅图\",1,$xsxl)",
+          "If($xsxl << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "太湖龙王",
+      "text": "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "太湖龙王",
+      "text": "<color=10,250,200>溪山行旅图</color>!你居然能得到这幅神品!把这幅画让给本王,本王送你一座金山.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "金山我不稀罕,只要你肯把真娘嫁给裴松,这幅画我可以赠你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "太湖龙王",
+      "text": "我不会把女儿嫁给没有本事的脓包,那个穷小子也好,你也好,胜过本王才有的商量.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "裴秀才手无缚鸡之力,看来只好我来与前辈过两招了.点到为止吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\太湖龙王的奖励.txt\")",
+          "ResetKillNum($太湖龙王)",
+          "NpcAttack(\"太湖龙王\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 6)",
+          "If($太湖龙王 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "太湖龙王",
+      "text": "你打赢了本王才有的商量.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"太湖龙王\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "太湖龙王",
+      "text": "你的功夫如此了得,不日必然在江湖扬名.裴秀才有你这样的朋友,做本王的女婿也不算辱我门庭.看在<color=10,250,200>溪山行旅图</color>的份上,这门婚事我答应了,你去叫他们回来吧.",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\太湖龙王的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 >> 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "太湖龙王",
+      "text": "<color=10,250,200>溪山行旅图</color>,真是世间神品!本王终于得到了,哈哈哈!",
+      "img": "\\Head\\天宫\\066.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

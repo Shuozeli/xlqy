@@ -1,0 +1,63 @@
+{
+  "id": "前尘往事",
+  "name": "前尘往事",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鸿蒙老人"
+      ],
+      "task_text": "帮鸿蒙老人到仙霞岭密道的巨斧强盗夺回紫缨葫芦并找回一些药材以供葫芦给养。",
+      "description": "鸿蒙老人要得到可以收龙的紫缨葫芦，可是仙霞岭密道盗贼横行，可是要费一番功夫的，那葫芦有没有那么大的功效还尚未可知呢，谁让咱好奇心强呢，去看看啦。",
+      "required_items": [
+        {
+          "item_name": "紫缨葫芦",
+          "count": 1
+        },
+        {
+          "item_name": "三七",
+          "count": 10
+        },
+        {
+          "item_name": "甘草",
+          "count": 10
+        },
+        {
+          "item_name": "山泉水",
+          "count": 5
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "紫缨葫芦",
+          "count": 1
+        },
+        {
+          "npc_name": "三七",
+          "count": 10
+        },
+        {
+          "npc_name": "甘草",
+          "count": 10
+        },
+        {
+          "npc_name": "山泉水",
+          "count": 5
+        }
+      ],
+      "reward": {
+        "exp": 10000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,35 @@
+{
+  "npc_name": "猎人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "皮货商人",
+      "text": "现在城外来了一批不知名的怪物，猎户都不能出外打猎，我都好几天没有收到货了！",
+      "img": "\\head\\城镇\\老板\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "猎人",
+      "text": "是啊是啊，外面的怪物似乎变的比以前强了好多，一个人都不敢去深山里面打猎了，今天又是一张皮都没有弄到，这日子可怎么过啊！",
+      "img": "\\head\\城镇\\特色\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "皮货商人",
+      "text": "没办法啊，看来只能抬抬价格看看能不能收到皮了。这位客官，现在没有货，今天不做生意了。",
+      "img": "\\head\\城镇\\老板\\010.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

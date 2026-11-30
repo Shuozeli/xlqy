@@ -1,0 +1,34 @@
+{
+  "id": "【启缘篇】救死扶伤",
+  "name": "【启缘篇】救死扶伤",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "牧童"
+      ],
+      "task_text": "在雁荡山打驯鹿,找来十根驯鹿茸交给牧童.",
+      "description": "牧童说他的父亲生病了,家里欠了张财主很多钱,还狮子大开口找我赞助十根驯鹿茸.这可不是笔小数目,但看在他是个孩子的份上,就帮他这一次吧!",
+      "required_items": [
+        {
+          "item_name": "驯鹿茸",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4200,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

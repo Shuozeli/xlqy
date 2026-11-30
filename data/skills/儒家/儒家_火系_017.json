@@ -1,0 +1,457 @@
+{
+  "id": "儒家/火系/017",
+  "name": "洪荒之火",
+  "description": "召唤洪荒之火攻击敌人",
+  "profession": "儒家",
+  "school": "火系",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "0",
+  "move_code": 16,
+  "move_type": "FIXED_REGION",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 10,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 92,
+    "fight_point_cost": 90,
+    "req_numen": 0,
+    "req_skill": "天默人间",
+    "req_skill_level": 5,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 497,
+        "thew": 0,
+        "life": 0,
+        "dander": 380,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1000,
+        "fire": 650,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 513,
+        "thew": 0,
+        "life": 0,
+        "dander": 420,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2000,
+        "fire": 750,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 549,
+        "thew": 0,
+        "life": 0,
+        "dander": 480,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3000,
+        "fire": 850,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 595,
+        "thew": 0,
+        "life": 0,
+        "dander": 580,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 4000,
+        "fire": 950,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 689,
+        "thew": 0,
+        "life": 0,
+        "dander": 660,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 5000,
+        "fire": 1050,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 789,
+        "thew": 0,
+        "life": 0,
+        "dander": 780,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 6000,
+        "fire": 1150,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 877,
+        "thew": 0,
+        "life": 0,
+        "dander": 850,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 7000,
+        "fire": 1250,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 990,
+        "thew": 0,
+        "life": 0,
+        "dander": 940,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 8000,
+        "fire": 1350,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1100,
+        "thew": 0,
+        "life": 0,
+        "dander": 1080,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 9000,
+        "fire": 1450,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1180,
+        "thew": 0,
+        "life": 0,
+        "dander": 1150,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 10000,
+        "fire": 1550,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 120
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\火系\\洪荒之火.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\火系\\洪荒之火.img",
+    "img_explode": "\\Magic\\儒家\\火系\\洪荒之火.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\火系\\燎原十方.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\火系\\洪荒之火.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/洪荒之火.img",
+          "sha256": "4a63ad6c2adb6244481b9d81b764a651821b869f358fc88fb8aff5b5b084678e"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\火系\\洪荒之火.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/儒家/火系/洪荒之火.Img",
+          "sha256": "97a49628fca31a4830f9d667f7310ccc42740826cff35312f7bb652099557b54"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\火系\\洪荒之火.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/儒家/火系/洪荒之火.Img",
+          "sha256": "97a49628fca31a4830f9d667f7310ccc42740826cff35312f7bb652099557b54"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\燎原十方.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/燎原十方.wav",
+          "sha256": "a189323cfcc7044de1e17845bc71a3c46332570bf881557351df784067cbc43f"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/017.txt",
+  "_source_sha256": "a73ebb00793be1e3aadbdf6c39b79b8402ef14ab2d38d53d8fa84ca0efd9ff4c"
+}

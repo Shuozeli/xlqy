@@ -1,0 +1,148 @@
+{
+  "npc_name": "元道长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "元道长",
+      "text": "此次活动需要等级在20级以上才可参加。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "元道长",
+      "text": "七月十五为中元节,又到了一年一度的鬼节了。此期间鬼门关大门常开不闭，众鬼可以出游人间。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "道长，道长！听说杭州城有鬼怪出现？是真的吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "元道长",
+      "text": "无量天尊！中元节嘛，当然是真的了。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "好！我这就要去消灭它们。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "元道长",
+      "text": "不可，不可啊。只希望它们能超登三善道，超生西方极乐世界去享受大。必定有些可怜的鬼怪，因种种原因无法超度，还望你能帮它们一把。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "哦，原来是这样啊！那我应该如何做才能帮它们呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "元道长",
+      "text": "若知其心，必明其言。必须变成和它一样才知道它的想法。你完全可以通过动物变身符或怪物变身符变化其模样。如若你没有这两个符，可以用仙侣结兑换换取。1个仙侣结兑换1个变身符。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "元道长",
+      "text": "每次最少兑换10个变身符，你是来兑换的符的吗？？",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [
+        {
+          "text": "1、我是来兑换10个怪物变身符的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我是来兑换10个动物变身符的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、我就是随便看看的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "元道长",
+      "text": "你的仙侣结数目不够10个。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSelection($S)",
+          "If($S == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "元道长",
+      "text": "这是你要的怪物变身符。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\兑换怪物变身符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "元道长",
+      "text": "这是你要的动物变身符。",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\兑换动物变身符.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

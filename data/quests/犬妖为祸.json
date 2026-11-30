@@ -1,0 +1,35 @@
+{
+  "id": "犬妖为祸",
+  "name": "犬妖为祸",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "到仙霞岭密道和奇石洞找1个玉莲钗,10捆天蚕丝,1个铁仙护腕给无师通。",
+      "description": "无师通提出交换条件，只要能找到1个玉莲钗，10捆天蚕丝和1个铁仙护腕，就会告知你其他五个元神的所在。",
+      "required_items": [
+        {
+          "item_name": "玉莲钗",
+          "count": 1
+        },
+        {
+          "item_name": "天蚕丝",
+          "count": 10
+        },
+        {
+          "item_name": "铁仙护腕",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

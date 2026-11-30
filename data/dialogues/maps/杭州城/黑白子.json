@@ -1,0 +1,236 @@
+{
+  "npc_name": "黑白子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "黑白子",
+      "text": "我平生独好弈道！可以说颇有造诣啊！要不要来试两盘？",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($棋鬼黑白子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "黑白子",
+      "text": "这弈之道，也是黑白之道，更是世情之道。万事万物逃不开这一张天罗地网！我平生独好弈道，沉迷其中不可自拔。世间之情于我眼中也是梦里浮花。",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "黑白子",
+      "text": "可惜啊，可惜……",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "可惜什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "黑白子",
+      "text": "一年前，我因外出寻找失传的古棋谱，而被路匪抢走了金银棋盘，其价值并非在于金银制的棋子、棋盘，而在于我将毕生所学都记录在那副棋盘中，哎，真是可惜啊！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "那先生没有托人去寻找吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "黑白子",
+      "text": "怎么没有，但是谈何容易啊？我曾拜访过奕友云上大师，他告诉我，若非得有缘人相助，实难寻回……哎，到如今，我只得望‘棋’兴叹啊！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "黑白子",
+      "text": "小兄弟，你我也算有缘，有朝一日你若能帮我夺回<color=255,128,0>金银棋具</color>，我必有重谢！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "黑白子",
+      "text": "那真是谢谢少侠了，那些抢我棋盘的是一些<color=255,128,0>巨斧强盗</color>只是不知道在哪个身上！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"棋鬼黑白子\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($棋鬼黑白子,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "我还有事在身，你找别人帮你吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($棋鬼黑白子 == 1)",
+          "GetItem(\"金银棋具\",1,$jyqj)",
+          "If($jyqj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "黑白子",
+      "text": "少侠，若能找回，一定速来通知我，我必有重谢！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "黑白子",
+      "text": "少侠真乃吾之有缘人，这些东西就送给少侠!还有,可否将此<color=255,128,0>金河图</color>带给<color=255,128,0>王难姑</color>?",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\棋鬼奖励.txt\");",
+          "EndIf",
+          "If($棋鬼黑白子 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "请问，这金河图的来历是什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "黑白子",
+      "text": "这图说来也蹊跷，早日我得之于故人之手，他令我转交王难姑，谁曾想这金河图却是一张棋谱，叫我好生心动。因此，我打算先研究后再迟些归还。平日，我皆置棋谱于金银棋盘中，哪想却被贼人抢走，这一隔便有了一年之久啊！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "黑白子",
+      "text": "到如今，也是该归换的时候了！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "黑白子",
+      "text": "那就烦劳少侠了!",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($棋鬼黑白子,3)",
+          "AddTaskLog(\"归还金河图\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($归还金河图,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "黑白子",
+      "text": "看来此图还要留在我这里一段时间了!",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($棋鬼黑白子 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "黑白子",
+      "text": "多谢少侠！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

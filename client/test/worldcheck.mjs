@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p = await b.newPage();
+const fbs=[]; p.on('console',m=>{const t=m.text(); if(t.includes('[fbs'))fbs.push(t);});
+const assets=[]; p.on('response',r=>{if(r.url().includes('/asset/'))assets.push(r.status());});
+await p.goto('http://localhost:8894/',{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,10000));
+console.log('fbs logs:'); for(const l of fbs.slice(0,6)) console.log('  '+l.slice(0,140));
+console.log('asset reqs:', assets.length, assets.slice(0,5).join(','));
+await b.close();

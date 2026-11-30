@@ -1,0 +1,121 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/main-story-wash-heart-mantis-eggs",
+  "random_seed": 260826,
+  "clock": { "kind": "controlled", "unix_ms": 1787702400000 },
+  "accounts": [
+    {
+      "id": "main-story-immortal-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-immortal-player",
+          "name": "主线仙甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 16,
+          "experience": 52899,
+          "numen": 12,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": { "celerity": 16, "body": 20, "soul": 55, "base_points": 25, "fight_points": 12, "life_skill_points": 12 },
+          "currencies": { "gold": 270 },
+          "fame": 5,
+          "location": { "map": "杭州城", "x": 10592, "y": 16784 },
+          "equipment": [
+            { "slot": "head", "item": "碧玉笄" },
+            { "slot": "accessory", "item": "藤花项链" },
+            { "slot": "ring-left", "item": "花雕戒指" },
+            { "slot": "ring-right", "item": "花雕戒指" },
+            { "slot": "wrist", "item": "曙光镯" },
+            { "slot": "body", "item": "天音之裙" },
+            { "slot": "feet", "item": "紫玉连珠靴" },
+            { "slot": "weapon", "item": "青霜剑" },
+            { "slot": "mount", "item": "苍松" }
+          ],
+          "bag": [
+            { "slot": 0, "item": "红升散", "quantity": 98 },
+            { "slot": 1, "item": "曙光镯", "quantity": 1, "bound": true, "item_class": 1, "wu_xing": 1, "appearance_flags": 25165824 },
+            { "slot": 2, "item": "青霜剑", "quantity": 1 },
+            { "slot": 3, "item": "止血散", "quantity": 8 },
+            { "slot": 4, "item": "清酒", "quantity": 3 },
+            { "slot": 5, "item": "仙舞之裙", "quantity": 1, "bound": true, "item_class": 1, "wu_xing": 5, "appearance_flags": 7340032 },
+            { "slot": 6, "item": "蝴蝶粉末", "quantity": 5 }
+          ],
+          "tasks": {
+            "variables": {
+              "仙侣起程": 3,
+              "捕捉山鸡": 3,
+              "河东母狮": 3,
+              "朱妮被劫": 2,
+              "治伤白药": 4,
+              "仙霞接人": 3,
+              "收服花魔": 4,
+              "月光宝盒": 6,
+              "弦真之虑": 3,
+              "洗心先贤": 2,
+              "东施借镜": 3,
+              "【启缘篇】东施借镜": 2,
+              "【启缘篇】失而复得": 1,
+              "情定终生": 3,
+              "兄弟情深": 2,
+              "搜集羊毛": 1,
+              "救死扶伤": 1
+            },
+            "completed": ["仙侣起程", "捕捉山鸡", "河东母狮", "朱妮被劫", "治伤白药", "仙霞接人", "收服花魔", "月光宝盒", "弦真之虑", "【启缘篇】东施借镜", "【启缘篇】失而复得", "【启缘篇】情定终生", "【启缘篇】手足情深", "【启缘篇】搜集羊毛"],
+            "active": [
+              { "id": "洗心先贤", "title": "洗心先贤", "step": 1 },
+              { "id": "【启缘篇】救死扶伤", "title": "【启缘篇】救死扶伤", "step": 0 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-story-demon-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-demon-player",
+          "name": "主线魔甲",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 10,
+          "experience": 17,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": { "body": 45, "base_points": 5, "fight_points": 8, "life_skill_points": 8 },
+          "currencies": { "gold": 90 },
+          "location": { "map": "杭州城", "x": 10592, "y": 16784 },
+          "equipment": [
+            { "slot": "body", "item": "夕云法袍" },
+            { "slot": "weapon", "item": "金顶杖" }
+          ],
+          "bag": [
+            { "slot": 0, "item": "红升散", "quantity": 100 },
+            { "slot": 1, "item": "苍松", "quantity": 1 }
+          ],
+          "tasks": {
+            "variables": {
+              "仙侣起程": 3,
+              "捕捉山鸡": 3,
+              "河东母狮": 3,
+              "朱妮被劫": 2,
+              "治伤白药": 4,
+              "仙霞接人": 3,
+              "收服花魔": 4,
+              "月光宝盒": 6,
+              "弦真之虑": 3,
+              "洗心先贤": 2
+            },
+            "completed": ["仙侣起程", "捕捉山鸡", "河东母狮", "朱妮被劫", "治伤白药", "仙霞接人", "收服花魔", "月光宝盒", "弦真之虑"],
+            "active": [{ "id": "洗心先贤", "title": "洗心先贤", "step": 1 }]
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

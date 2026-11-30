@@ -1,0 +1,147 @@
+{
+  "npc_name": "李昆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李昆",
+      "text": "这次客官真的帮上了大忙，多谢，多谢。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 48)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李昆",
+      "text": "小本生意,还靠客官您多多照顾。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($美味的烤兔肉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李昆",
+      "text": "小本生意,还靠客官您多多照顾。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "嗯？你拉我干什么？我不吃饭。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "李昆",
+      "text": "我不是叫你吃饭，请你帮我一个忙。有个客官特喜欢吃烤兔肉，可是现在武夷山上的兔子很难打到，你能帮我打<color=255,128,0>2个海棠兔</color>吗？",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [
+        {
+          "text": "1、呵呵，难怪拉我不放，那我就帮你这个忙吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还有其事，以后再帮你吧",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "李昆",
+      "text": "那太谢谢客官了，在武夷山上打2只海棠兔就好。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "好的，好的。放心吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "AddTaskLog(\"美味的烤兔肉\")",
+          "SetTaskVar($美味的烤兔肉,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($美味的烤兔肉 == 1)",
+          "GetItem(\"海棠兔肉\",2,$海棠兔肉)",
+          "If($海棠兔肉 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "李昆",
+      "text": "2个海棠兔肉还没打到吗？",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "李昆",
+      "text": "谢谢客官，稍等下，请帮我把这个烤兔肉送给秦公子吧。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "你以后别叫我客官了，我都快成你家的小二了。拿来吧。我帮你送过去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\美味的兔肉.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "李昆",
+      "text": "小本生意,还靠客官您多多照顾。",
+      "img": "\\head\\城镇\\老板\\021.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

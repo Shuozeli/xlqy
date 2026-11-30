@@ -1,0 +1,11 @@
+{
+  "id": "再遇学徒",
+  "name": "再遇学徒",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 26,
+  "steps": [],
+  "_source": "merged"
+}

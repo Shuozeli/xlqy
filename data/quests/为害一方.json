@@ -1,0 +1,29 @@
+{
+  "id": "为害一方",
+  "name": "为害一方",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "黄老实",
+        "陈大嫂"
+      ],
+      "task_text": "帮助仙霞岭的黄老实给杭州城的陈大嫂捎口信.",
+      "description": "黄老实要搬家了，陈顺的一些东西还寄存在黄老实家里，通知在杭州城的陈顺尽快将东西取走，如果陈顺不在家，跟陈大嫂说也是一样的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4600,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

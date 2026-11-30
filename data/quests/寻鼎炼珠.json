@@ -1,0 +1,47 @@
+{
+  "id": "寻鼎炼珠",
+  "name": "寻鼎炼珠",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "厨师老赵"
+      ],
+      "task_text": "到天目山给杭州城酒楼附近的厨师老赵收集做菜的材料：十个鹿筋；十个银耳；十个鹿脯。",
+      "description": "厨师老赵可是杭州城有名的厨师，赶快帮忙找找材料吧，没准儿日后有机会一饱口福呢。鹿筋,鹿脯出自于天目山的四角鹿身上.银耳随处可见，但也要用心收集哦！",
+      "required_items": [
+        {
+          "item_name": "鹿筋",
+          "count": 10
+        },
+        {
+          "item_name": "银耳",
+          "count": 10
+        },
+        {
+          "item_name": "鹿脯",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "14级中品凡器护腕",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

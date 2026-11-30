@@ -1,0 +1,209 @@
+//! Per-connection hooks for the authenticated game loop.
+//!
+//! The WebSocket loop (`ws::game_loop`, used by the desktop, Web and native
+//! clients over TCP `ws://` or the private Unix socket) is the only game loop;
+//! the raw-TCP loop (`session::run_inner`) was retired 2026-11-15. The hooks
+//! stay a separate module so per-iteration behaviour lives in one place and
+//! cannot drift if another transport is added. `tests` enforces structurally
+//! that `ws::game_loop` calls every hook and no hooked primitive directly, and
+//! that no second loop reappears in `session.rs`.
+//!
+//! Per-iteration contract, in order:
+//! 1. [`SessionLoopHooks::before_event`] at the top of every loop iteration,
+//!    before the deadlines are computed and the next event is selected.
+//! 2. [`SessionLoopHooks::effect_tick_ran`] in the one-second effect-tick arm.
+//! 3. [`forward_map_event`] for every map broadcast event.
+//! 4. [`SessionLoopHooks::retire_on_disconnect`] once the loop has ended, on
+//!    every exit path, before the trust-manage handoff and the final save.
+//! 5. [`SessionLoopHooks::consume_log_request`] for every inbound message
+//!    before session handling (日志 pages are answered on the loop).
+//!
+//! On entry, [`write_entry_motion_plans`] replays active NPC paths for the
+//! entities in the login `EnterMap`, and [`task_snapshot`] stamps the task log
+//! with the simulation clock.
+
+use anyhow::Result;
+use rand::Rng;
+use xlqy3_shared::{
+    codec::write_frame,
+    encode::encode_s2c,
+    models::{PlayerState, S2cMsg},
+};
+
+use super::{
+    item_preparation, npc_motion, source_receipt_context, speed_announcement::SpeedAnnouncement,
+    state_update,
+};
+use crate::world::{SessionVisibility, SharedWorld};
+
+#[cfg(test)]
+mod tests;
+
+/// Connection-local state of the shared per-iteration hooks.
+#[derive(Debug)]
+pub(crate) struct SessionLoopHooks {
+    item_preparation: item_preparation::ItemPreparationWatch,
+    item_preparation_tick: bool,
+    speed_announcement: SpeedAnnouncement,
+    log_watch: crate::player_log::PlayerLogWatch,
+    log_requests: crate::player_log::LogRequestLimiter,
+    task_marks: crate::npc_task_marks::NpcTaskMarkWatch,
+}
+
+impl SessionLoopHooks {
+    /// The login baseline already carried the player's speed and no 聚气
+    /// presentation is attached yet.
+    pub(crate) fn new(player: &PlayerState) -> Self {
+        Self {
+            item_preparation: item_preparation::ItemPreparationWatch::default(),
+            item_preparation_tick: false,
+            speed_announcement: SpeedAnnouncement::announced(player),
+            log_watch: crate::player_log::PlayerLogWatch::new(player),
+            log_requests: crate::player_log::LogRequestLimiter::new(),
+            task_marks: crate::npc_task_marks::NpcTaskMarkWatch::default(),
+        }
+    }
+
+    /// Run at the top of every loop iteration: after the previous event has
+    /// been applied and before the next one is selected.
+    pub(crate) async fn before_event(
+        &mut self,
+        world: &SharedWorld,
+        player: &mut PlayerState,
+        writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    ) -> Result<()> {
+        // Any session event may have changed the authoritative speed; a stale
+        // client speed makes every Run fail the RecvSpcRun check.
+        if self.speed_announcement.observe(player) {
+            write_frame(writer, &encode_s2c(&state_update(player, world).await)).await?;
+        }
+        // 准备使用: derive the 聚气 start/cancel from the item timer, and
+        // retire a timer orphaned by death or a map change.
+        let variant = rand::thread_rng().gen_range(1..=3);
+        let interrupted = self.item_preparation.interrupt_orphaned(player);
+        let message = self.item_preparation.observe(
+            player,
+            std::mem::take(&mut self.item_preparation_tick),
+            variant,
+        );
+        if let Some(message) = &message {
+            write_frame(writer, &encode_s2c(message)).await?;
+        }
+        if interrupted || message.is_some() {
+            item_preparation::publish(world, player, message, interrupted).await;
+        }
+        // RecvSpcGetItem overflow reads AutoForm->IsRunning()/m_ItemLock.
+        source_receipt_context::refresh(world, player).await;
+        // 福利 grants of committed events become reward ledger rows.
+        crate::rewards::session::flush_pending_grants(player, world).await;
+        // 日志: diff level/death/quests/gold/挂机, then push committed entries.
+        self.log_watch.observe(player);
+        if let Some(frame) = self.log_watch.take_append(player) {
+            write_frame(writer, &frame).await?;
+        }
+        // ! / ? over task NPCs: one complete list per map/level/task change.
+        if let Some(frame) = self.task_marks.take_frame(player) {
+            write_frame(writer, &frame).await?;
+        }
+        // NPC_JUMP ends at its flight deadline (OnJump frame 0 → Stand).
+        Box::pin(super::jump::expire_overdue(player, world, writer)).await?;
+        Ok(())
+    }
+
+    /// Answer a `C2sPlayerLogRequest` with a page; true when `msg` was one
+    /// and must not reach session handling.
+    pub(crate) async fn consume_log_request(
+        &mut self,
+        msg: &xlqy3_shared::models::C2sMsg,
+        player: &PlayerState,
+        writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    ) -> Result<bool> {
+        let Some(frame) = self.log_requests.answer(msg, player) else {
+            return Ok(false);
+        };
+        write_frame(writer, &frame).await?;
+        Ok(true)
+    }
+
+    /// The one-second effect tick ran (it advances `m_ItemTimer`).
+    pub(crate) fn effect_tick_ran(&mut self) {
+        self.item_preparation_tick = true;
+    }
+
+    /// A closing connection can never finish a delayed item use: clear the
+    /// timer and cancel its 聚气 effect for every viewer on that map.
+    pub(crate) async fn retire_on_disconnect(
+        &mut self,
+        world: &SharedWorld,
+        player: &mut PlayerState,
+    ) {
+        let message = self.item_preparation.retire_on_disconnect(player);
+        if message.is_some() {
+            item_preparation::publish(world, player, message, true).await;
+        }
+    }
+}
+
+/// Apply one map broadcast to the owner and forward the visible projection,
+/// followed by the active motion plans of any entity it introduces.
+pub(crate) async fn forward_map_event(
+    world: &SharedWorld,
+    player: &mut PlayerState,
+    visibility: &mut SessionVisibility,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    event: S2cMsg,
+) {
+    let stats = {
+        let world = world.lock().await;
+        crate::effects::effective_player_stats(player, &world.skills)
+    };
+    let player_changed =
+        super::apply_authoritative_event_to_player_with_stats(player, &event, stats);
+    let Some(event) = visibility
+        .filter_map_event_with_world(event, &player.map, player.x, player.y, world)
+        .await
+    else {
+        return;
+    };
+    if let S2cMsg::NpcChanged { npc } = &event {
+        tracing::debug!(
+            viewer = %player.name,
+            actor = %npc.name,
+            on_sale = npc.on_sale,
+            "forwarding visible player projection"
+        );
+    }
+    // A broken writer ends the session through the inbound/outbound path;
+    // map fan-out never aborts the loop on its own.
+    let _ = npc_motion::write_projection(world, &player.map, writer, event).await;
+    if player_changed {
+        let state = encode_s2c(&state_update(player, world).await);
+        let _ = write_frame(writer, &state).await;
+    }
+}
+
+/// Replay the active NPC paths for the entities of the login `EnterMap`.
+///
+/// The WebSocket client drops incremental events that precede its
+/// `WorldSnapshot`, so the WS loop calls this after the baseline.
+pub(crate) async fn write_entry_motion_plans(
+    world: &SharedWorld,
+    player: &PlayerState,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    enter_map: &S2cMsg,
+) -> Result<()> {
+    let plans = npc_motion::plans_for_projection(world, &player.map, enter_map).await;
+    super::write_s2c_messages(writer, &plans).await
+}
+
+/// Login task-log snapshot stamped with the (debug-controllable) simulation
+/// clock rather than the wall clock.
+pub(crate) fn task_snapshot(
+    player: &PlayerState,
+    clock: &dyn crate::simulation_clock::SimulationClock,
+) -> S2cMsg {
+    crate::task_state::snapshot_at(
+        player,
+        i64::try_from(clock.unix_time_ms() / 1_000).unwrap_or(i64::MAX),
+    )
+}

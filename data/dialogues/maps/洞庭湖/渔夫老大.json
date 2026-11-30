@@ -1,0 +1,143 @@
+{
+  "npc_name": "渔夫老大",
+  "map_name": "洞庭湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "渔夫老大",
+      "text": "你可是为乡亲们做了件大好事啊.",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 56)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "渔夫老大",
+      "text": "最近洞庭湖鳄鱼多了不少，你途经此地可要多加小心.",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为民除鳄 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "渔夫老大",
+      "text": "最近洞庭湖的食人鳄多了许多，很多渔民打鱼的时候被鳄鱼所伤。大侠行侠仗义，能不能帮我们教训一下这些鳄鱼?",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [
+        {
+          "text": "好.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我打不过鳄鱼.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "渔夫老大",
+      "text": "你去给我扒上二十张食人鳄鱼的皮回来，我就把乡亲们捐的奖金给你!",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "好，我这就去除掉这些可恶的鳄鱼.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($为民除鳄,1)",
+          "AddTaskLog(\"为民除鳄\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "渔夫老大",
+      "text": "空有一身武艺，却不愿为民除害，也不知道学了本事干什么用的.",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($为民除鳄 == 1)",
+          "GetItem(\"食人鳄的皮\",20,$ep)",
+          "If($ep << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "渔夫老大",
+      "text": "食人鳄的皮还不够呢.",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "渔夫老大",
+      "text": "你为乡亲们作了件大好事，这是你的奖金，请收下!",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\渔夫老大的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($为民除鳄 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "渔夫老大",
+      "text": "你可是为乡亲们做了件大好事啊.",
+      "img": "\\Head\\城镇\\路人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

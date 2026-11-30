@@ -1,0 +1,102 @@
+{
+  "id": "豹之报",
+  "name": "豹之报",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "触发任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 5,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "张大贵",
+        "柳魂道人"
+      ],
+      "task_text": "到天台山找到柳魂道人打听消息。",
+      "description": "找到柳魂道人打听消息。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "柳魂道人",
+        "张大贵",
+        "炼魂"
+      ],
+      "task_text": "在天台山找到炼魂打听烟魔的消息。",
+      "description": "找到炼魂打听烟魔的消息。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "柳魂道人",
+        "张大贵",
+        "炼魂",
+        "烟魔"
+      ],
+      "task_text": "在武夷山秘道找到烟魔杀死烟魔获得斩天断地棍，然后告诉炼魂。",
+      "description": "找到烟魔杀死烟魔，并告诉炼魂。",
+      "required_items": [
+        {
+          "item_name": "烟魔",
+          "count": 1
+        },
+        {
+          "item_name": "斩天断地棍",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "柳魂道人",
+        "张大贵"
+      ],
+      "task_text": "把从烟魔那里的到的斩天断地棍交给柳魂道人。",
+      "description": "把斩天断地棍交给柳魂道人。",
+      "required_items": [
+        {
+          "item_name": "斩天断地棍",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "柳魂道人",
+        "张大贵"
+      ],
+      "task_text": "把柳魂道人的信交给张大贵。",
+      "description": "把柳魂道人的信交给张大贵，以示证明张大贵家的难题已经解决了。",
+      "required_items": [
+        {
+          "item_name": "柳魂道长的信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 50000,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

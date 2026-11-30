@@ -1,0 +1,105 @@
+{
+  "npc_name": "西山老妖",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($炼火<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($乱木<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厚土<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($吞金<<!)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($西山老妖<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "西山老妖",
+      "text": "你竟然杀了我5个手下,是可忍孰不可忍。我今天要杀了你。",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"西山老妖\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "西山老妖",
+      "text": "离我远点,小心我吃了你.",
+      "img": "\\Head\\邪派\\掌门\\009.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,331 @@
+{
+  "npc_name": "魏信灵",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "魏信灵",
+      "text": "少侠的大恩在下铭感于心!",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 57)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "魏信灵",
+      "text": "世风日下，人心不古.",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($银鞍照白马 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "魏信灵",
+      "text": "在下欲请一位侠士助我，不知过往的习武之人有没有愿意帮忙的？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你有什么事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "魏信灵",
+      "text": "我的一匹宝马照夜玉狮子前日被武当山的一群凶僧盗走了，马上还带着我家祖传的白银马鞍。我最近要去办一件大事，急需此马，不知道大侠是不是愿意帮我找回宝马和马鞍？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [
+        {
+          "text": "好吧，我帮你去找",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还忙着呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "魏信灵",
+      "text": "这群凶僧躲在武当山的一座破庙附近，大侠此行务必小心。",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"银鞍照白马\")",
+          "SetTaskVar($银鞍照白马,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "魏信灵",
+      "text": "现在的习武之人哪还有前人的侠肝义胆？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($银鞍照白马 == 1)",
+          "GetItem(\"照夜玉狮子马\",1,$my)",
+          "GetItem(\"银马鞍\",1,$ma)",
+          "If($my << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "魏信灵",
+      "text": "照夜玉狮子马还没抢回来！",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ma << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "魏信灵",
+      "text": "银马鞍还没抢回来！",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "魏信灵",
+      "text": "多谢大侠帮我寻回宝马和马鞍，些许金银不成敬意，望大侠笑纳！",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\银鞍照白马.txt\")",
+          "Return",
+          "EndIf",
+          "If($银鞍照白马 << 2)",
+          "Return",
+          "EndIf",
+          "If($脱剑膝前横 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "魏信灵",
+      "text": "近日衡山上土匪横行，我有心去剿灭这群土匪，但无奈人单势孤，大侠能不能帮我去找些帮手来？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [
+        {
+          "text": "好吧，我现在就去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没空",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "魏信灵",
+      "text": "我这里有封信，你帮我去送给武陵源的侯英，他会告诉你该做什么。",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "好的，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"脱剑膝前横\")",
+          "RunTask(\"\\Task\\江陵府\\脱剑膝前横.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "魏信灵",
+      "text": "你不想管就算了。",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($脱剑膝前横 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "魏信灵",
+      "text": "世风日下，人心不古.",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($意气素霓生 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "主角",
+      "text": "侯英已经准备的差不多了，另外带上他的朋友朱海，只问什么时候汇合！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_71",
+      "speaker": "魏信灵",
+      "text": "多谢大侠替我找到了这两位好帮手，在下这就通知他们出发去清剿土匪。但我现在还不太了解土匪的实力，大侠能不能帮我去打探一下？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还忙着呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "魏信灵",
+      "text": "这群土匪大都戴有斗笠，大侠帮我拿回20顶斗笠来就行了",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\意气素霓生.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "魏信灵",
+      "text": "既然如此，后会有期了！",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($意气素霓生 == 2)",
+          "GetItem(\"土匪的斗笠\",20,$dl)",
+          "If($dl << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "魏信灵",
+      "text": "少侠还没有帮我打探到情况吗？",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "魏信灵",
+      "text": "阁下如此轻易就拿回来20顶斗笠，看来这群土匪不过尔尔。多谢大侠鼎力相助了，这件器物赠与大侠，希望您能用得上。",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\意气素霓生.txt\")",
+          "Return",
+          "EndIf",
+          "If($意气素霓生 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_96",
+      "speaker": "魏信灵",
+      "text": "少侠的大恩在下铭感于心!",
+      "img": "\\Head\\天宫\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

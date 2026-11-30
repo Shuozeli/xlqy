@@ -1,0 +1,65 @@
+{
+  "description": "Combat with attack slot F1: of two passive monsters the nearer 野兔 is attacked first; after it dies the assistant moves on to the 山鸡.",
+  "source": [
+    "Assistant.cpp:625-644 GetNearestNpc: minimum GetDistance over IsNpcCanBeAttack && IsNpcNeedAttack",
+    "Assistant.cpp:532-544 AutoAttack caches m_AttNpc; 552-558 a dead target counts the kill and clears it",
+    "Assistant.cpp:579-603 within 400 GetDownMount + AutoUseSkill, else DoRun"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      },
+      {
+        "name": "山鸡",
+        "x": 26528,
+        "y": 13552
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 40000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "use_skill",
+      "target": "野兔"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "山鸡"
+      }
+    }
+  ]
+}

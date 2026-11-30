@@ -1,0 +1,10 @@
+{
+  "npc_name": "象魔的宝箱",
+  "map_name": "巫山秘道",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

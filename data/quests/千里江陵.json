@@ -1,0 +1,34 @@
+{
+  "id": "千里江陵",
+  "name": "千里江陵",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "孙道士"
+      ],
+      "task_text": "到七星洞青翼蝠王抢回翻天印给孙道士。",
+      "description": "玉帝所用的翻天印不慎落入凡间，被一妖怪所得，若被破除印封则魔功大进，现寻有志之士拯之！",
+      "required_items": [
+        {
+          "item_name": "翻天印",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

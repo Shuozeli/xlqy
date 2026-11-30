@@ -1,0 +1,43 @@
+{
+  "npc_name": "叶老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "叶老汉",
+      "text": "年轻人,你是专门来听我讲故事的吧?多谢你站得这么直,靠得这么近来听我讲故事!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "叶老汉",
+      "text": "今天我要说的人就是地天会的总舵主陈远南,所谓平生不见陈远南,便称英雄也枉然,此人身高八尺,腰围也是八尺....",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "身高八尺,腰围八尺,那岂不是成了四方的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "叶老汉",
+      "text": "四方的又怎样,所谓一样米养百样人,我告诉你,连八角型的都有呢,哈哈...",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,94 @@
+{
+  "npc_name": "玉兔",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "哇，哇好大的兔兔啊。莫非你就是传说中的玉兔吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "玉兔",
+      "text": "嗯，对啊，我就是玉兔。",
+      "img": "\\head\\天宫\\052.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "哇～哇！好漂亮啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "玉兔",
+      "text": "我好歹也是个仙，是会变化的啦。这也不算什么稀奇的吧？",
+      "img": "\\head\\天宫\\052.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "不稀奇，不稀奇。中秋节要到了，你给我们带什么好东西了呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "玉兔",
+      "text": "用3个葛根便可有机会和我兑换到制作月饼的材料。你是来打算兑换的吗？",
+      "img": "\\head\\天宫\\052.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看你的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "玉兔",
+      "text": "你身上的葛根数不够3个。",
+      "img": "\\head\\天宫\\052.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\活动\\玉兔的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "玉兔",
+      "text": "祝你节日快乐！合家欢乐！",
+      "img": "\\head\\天宫\\052.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

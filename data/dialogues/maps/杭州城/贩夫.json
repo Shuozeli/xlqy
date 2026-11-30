@@ -1,0 +1,179 @@
+{
+  "npc_name": "贩夫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "贩夫",
+      "text": "客官要点什么？",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "贩夫",
+      "text": "客官要点什么？",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "贩夫",
+      "text": "噫，这位客官，你想买点什么，我这里零落百货，日常用品，什么都有，你要不要看看?",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我不是来向你买东西的，我是来让你加入沈三万的商业行会的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "贩夫",
+      "text": "这……这客官，你这不是强迫我们吗？",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "那你是加还是不加？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "贩夫",
+      "text": "我看这样吧！要是客官能帮我找够<color=255,128,0>10个桃木</color>、<color=255,128,0>10个蚕丝</color>的话，我就加入。",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "那好，你在这里等着我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($商人的烦恼,2)",
+          "AddTaskLog(\"贩夫的要求\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($贩夫的要求,1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "我还有事，帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($贩夫的要求 == 1)",
+          "GetItem(\"桃木\",1,$tm)",
+          "GetItem(\"蚕丝\",1,$cs)",
+          "If($tm << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "贩夫",
+      "text": "桃木还不够！",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($cs << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "贩夫",
+      "text": "蚕丝还不够！",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "贩夫",
+      "text": "好吧，既然这样，我就答应你，你回去和沈三万说一声吧！",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\贩夫的要求.txt\")",
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "贩夫",
+      "text": "和沈三万说了吗？",
+      "img": "\\Head\\城镇\\老板\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

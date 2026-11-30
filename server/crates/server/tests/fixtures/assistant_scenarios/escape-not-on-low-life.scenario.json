@@ -1,0 +1,62 @@
+{
+  "description": "The original escape is class-based only: at 5% life with every 逃跑 flag on, an ordinary class-0 野兔 is still fought and no escape starts.",
+  "source": [
+    "Assistant.cpp:1470-1518 AutoEscape reads only 绿/蓝/紫/金怪逃跑 + GetBossNpc; there is no life threshold",
+    "Assistant.cpp:1767-1779 GetBossNpc(1,...) never matches m_Class 0"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "escape": {
+      "enabled": true,
+      "green": true,
+      "blue": true,
+      "purple": true,
+      "gold": true
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 5,
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 8000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "野兔"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "phase",
+        "phase": "escaping"
+      }
+    }
+  ]
+}

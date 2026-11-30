@@ -1,0 +1,76 @@
+{
+  "description": "Settings saved but 运行 never pressed: MainLoop still runs AutoEatItem, so the low-life medicine is eaten while the assistant stays idle and never moves.",
+  "source": [
+    "Assistant.cpp:427-435 MainLoop: AutoEatItem (430) runs before the `if (!m_Running) return;` gate (434)",
+    "Assistant.cpp:1373-1383 生命保护"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 2,
+        "item_name": "小还丹"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 30,
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 5000,
+    "start": false
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "小还丹"
+      },
+      "within_ms": 3500
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_roam"
+      }
+    },
+    {
+      "expect": "final",
+      "phase": "idle"
+    }
+  ]
+}

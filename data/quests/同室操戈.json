@@ -1,0 +1,64 @@
+{
+  "id": "同室操戈",
+  "name": "同室操戈",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "白姑娘"
+      ],
+      "task_text": "帮助白姑娘到雁荡山杀20只斑纹虎和15只白狼.",
+      "description": "白姑娘梦到一群野兽化做厉鬼来索命，搅的她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
+      "required_items": [
+        {
+          "item_name": "斑纹虎",
+          "count": 20
+        },
+        {
+          "item_name": "白狼",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 5400,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "白姑娘"
+      ],
+      "task_text": "帮助白姑娘到雁荡山杀20只斑纹虎和15只白狼.",
+      "description": "白姑娘梦到一群野兽化做厉鬼来索命，搅的她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
+      "required_items": [
+        {
+          "item_name": "斑纹虎",
+          "count": 20
+        },
+        {
+          "item_name": "白狼",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 5400,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,19 @@
+{
+  "format": "xlqy-gathering-additions",
+  "schema_version": 1,
+  "provenance": {
+    "design": "docs/potion-scaling-design.md section 4 (orphan herbs)",
+    "decision": "2026-11-16 section 6.3: the orphan herbs are gatherable from the 六级/七级药草 nodes",
+    "placement": "inserted right after the table's 等级 row in declared order; GmRandom(1,10000) <= value, successful key moves to the tail as in the source walk"
+  },
+  "additions": [
+    { "table": "六级药草", "item": "鹿茸", "value": 800 },
+    { "table": "六级药草", "item": "牛黄", "value": 800 },
+    { "table": "六级药草", "item": "黄芩", "value": 800 },
+    { "table": "六级药草", "item": "三界水", "value": 800 },
+    { "table": "七级药草", "item": "冬虫夏草", "value": 600 },
+    { "table": "七级药草", "item": "蒴翟叶", "value": 600 },
+    { "table": "七级药草", "item": "王不留行", "value": 600 },
+    { "table": "七级药草", "item": "犀角", "value": 600 }
+  ]
+}

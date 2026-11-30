@@ -1,0 +1,185 @@
+{
+  "description": "生命保护 with the cash potion 长白参王 on the same large pool: it stays flat and restores exactly its source 5000 life on the next tick.",
+  "source": [
+    "Assistant.cpp:1373-1383 生命保护: m_Life < m_LifeMax*N/100 -> AutoUseItem",
+    "GameMain.cpp:19819 SpcUseItem ITEM_FOOD with m_Time = 1: the whole amount lands on the next SpcOnTimer",
+    "docs/potion-scaling-design.md section 6.4: cash/event items keep their flat value"
+  ],
+  "world": {
+    "inline": {
+      "format": "xlqy-test-world",
+      "id": "assistant/medicine-cash",
+      "random_seed": 261003,
+      "clock": {
+        "kind": "controlled",
+        "unix_ms": 1791090000000
+      },
+      "accounts": [
+        {
+          "id": "assistant-medicine-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "assistant-medicine-browser-player",
+              "name": "助手用药甲",
+              "archetype": "fresh-character",
+              "profession": "taoist",
+              "gender": "female",
+              "level": 80,
+              "ascension": 3,
+              "attributes": {
+                "strength": 200,
+                "celerity": 200,
+                "body": 1500,
+                "soul": 400,
+                "fight_points": 100,
+                "life_skill_points": 100
+              },
+              "pools": {
+                "life": 1,
+                "thew": 996,
+                "mana": 2771,
+                "pet_life": 2826
+              },
+              "currencies": {
+                "gold": 10000000,
+                "item_gold": 10000000
+              },
+              "location": {
+                "map": "杭州城",
+                "x": 8142,
+                "y": 7777
+              },
+              "equipment": [
+                {
+                  "slot": "head",
+                  "item": "金蝶钗"
+                },
+                {
+                  "slot": "accessory",
+                  "item": "吉祥项链"
+                },
+                {
+                  "slot": "ring-left",
+                  "item": "缘启钻戒"
+                },
+                {
+                  "slot": "ring-right",
+                  "item": "缘启钻戒"
+                },
+                {
+                  "slot": "wrist",
+                  "item": "含香手镯"
+                },
+                {
+                  "slot": "body",
+                  "item": "三霄法裙"
+                },
+                {
+                  "slot": "feet",
+                  "item": "莲花环绕靴"
+                },
+                {
+                  "slot": "weapon",
+                  "item": "业火剑"
+                },
+                {
+                  "slot": "mount",
+                  "item": "幻象"
+                },
+                {
+                  "slot": "pet",
+                  "item": "雪刃虎",
+                  "pet_level": 80,
+                  "pet_faith": 220
+                }
+              ],
+              "bag": [],
+              "skills": [
+                {
+                  "skill": "道家/符术/001",
+                  "level": 9
+                },
+                {
+                  "skill": "道家/咒术/001",
+                  "level": 9
+                },
+                {
+                  "skill": "生活/剥取",
+                  "level": 10
+                },
+                {
+                  "skill": "生活/采集",
+                  "level": 10
+                },
+                {
+                  "skill": "生活/挖矿",
+                  "level": 10
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "道家/符术/001"
+                },
+                {
+                  "slot": 1,
+                  "skill": "道家/咒术/001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "guilds": []
+    },
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 2,
+        "item_name": "长白参王"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 10,
+    "bag": [
+      {
+        "item": "长白参王",
+        "quantity": 1
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "长白参王"
+      },
+      "within_ms": 3500
+    },
+    {
+      "expect": "final",
+      "item": "长白参王",
+      "item_at_most": 0,
+      "life_gain_at_least": 5000,
+      "life_gain_at_most": 5000
+    }
+  ]
+}

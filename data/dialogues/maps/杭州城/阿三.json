@@ -1,0 +1,160 @@
+{
+  "npc_name": "阿三",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "阿三",
+      "text": "实在是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 11)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "阿三",
+      "text": "我老婆好可怜啊!可惜你目前还帮不了我，唉，如何是好啊！",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($阿三的烦恼 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "阿三",
+      "text": "我老婆好可怜啊!呜呜呜......",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你老婆怎么了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "阿三",
+      "text": "她得了疟疾,已经奄奄一息了,她临死前还有一个小小的愿望!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "什么愿望呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "阿三",
+      "text": "她说死后想用<color=255,128,0>20朵白玫瑰</color>铺满她的棺材!听说只有<color=255,128,0>天台山</color>才能收集到。",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "阿三",
+      "text": "少侠可以帮我一下吗?",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "阿三",
+      "text": "谢谢你!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($阿三的烦恼,1)",
+          "AddTaskLog(\"阿三的烦恼\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($阿三的烦恼 == 1)",
+          "GetItem(\"白玫瑰\",20,$bmg)",
+          "If($bmg << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "阿三",
+      "text": "还是无法铺满啊!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "阿三",
+      "text": "实在是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\阿三奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($阿三的烦恼 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "阿三",
+      "text": "真是太感谢少侠了!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

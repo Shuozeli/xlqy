@@ -1,0 +1,52 @@
+{
+  "id": "魔海螳螂",
+  "name": "魔海螳螂",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【比翼双飞】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "孙冰剑",
+        "孙冰雪"
+      ],
+      "task_text": "帮孙冰剑找到妹妹孙冰雪并将书信转交给她",
+      "description": "妹妹冰雪因婚事与家里闹翻，哥哥孙冰剑托人寻找妹妹并将一封家书转交给妹妹。",
+      "required_items": [
+        {
+          "item_name": "冰雪家书",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "孙冰剑",
+        "孙冰雪"
+      ],
+      "task_text": "帮孙冰剑找到妹妹孙冰雪并将书信转交给她",
+      "description": "妹妹冰雪因婚事与家里闹翻，哥哥孙冰剑托人寻找妹妹并将一封家书转交给妹妹。",
+      "required_items": [
+        {
+          "item_name": "冰雪家书",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

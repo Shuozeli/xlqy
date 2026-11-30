@@ -1,0 +1,697 @@
+{
+ "format": "xlqy-i18n-width-budgets",
+ "version": 1,
+ "generator": "tools/i18n/layout_budgets.py",
+ "metrics": {
+  "ascii_px": 6,
+  "wide_px": 12,
+  "placeholder_cells": 4
+ },
+ "budgets": [
+  {
+   "domain": "ui.client",
+   "source": "% 时自动使用",
+   "max_px": 59,
+   "where": "client/src/screen_ui/assistant/medicine/view.rs:98"
+  },
+  {
+   "domain": "ui.client",
+   "source": "% 时自动打坐",
+   "max_px": 90,
+   "where": "client/src/screen_ui/assistant/protection/view.rs:171"
+  },
+  {
+   "domain": "ui.client",
+   "source": "NPC列表",
+   "max_px": 66,
+   "where": "client/src/screen_ui/assistant/tasks/view.rs:18"
+  },
+  {
+   "domain": "ui.client",
+   "source": "NPC名称",
+   "max_px": 56,
+   "where": "client/src/screen_ui/tasks/query.rs:45"
+  },
+  {
+   "domain": "ui.client",
+   "source": "X坐标",
+   "max_px": 56,
+   "where": "client/src/screen_ui/npc_search/view.rs:45"
+  },
+  {
+   "domain": "ui.client",
+   "source": "Y坐标",
+   "max_px": 56,
+   "where": "client/src/screen_ui/npc_search/view.rs:46"
+  },
+  {
+   "domain": "ui.client",
+   "source": "{label}少于",
+   "max_px": 52,
+   "where": "client/src/screen_ui/assistant/medicine/view.rs:78"
+  },
+  {
+   "domain": "ui.client",
+   "source": "上一页",
+   "max_px": 54,
+   "where": "client/src/screen_ui/session/character_select.rs:186"
+  },
+  {
+   "domain": "ui.client",
+   "source": "下一页",
+   "max_px": 54,
+   "where": "client/src/screen_ui/session/character_select.rs:196"
+  },
+  {
+   "domain": "ui.client",
+   "source": "事件",
+   "max_px": 56,
+   "where": "client/src/screen_ui/player_log/view.rs:44"
+  },
+  {
+   "domain": "ui.client",
+   "source": "仙侣助手",
+   "max_px": 411,
+   "where": "client/src/screen_ui/assistant/window/view.rs:107"
+  },
+  {
+   "domain": "ui.client",
+   "source": "任务列表",
+   "max_px": 66,
+   "where": "client/src/screen_ui/assistant/tasks/view.rs:18"
+  },
+  {
+   "domain": "ui.client",
+   "source": "任务名称",
+   "max_px": 116,
+   "where": "client/src/screen_ui/tasks/query.rs:46"
+  },
+  {
+   "domain": "ui.client",
+   "source": "位置",
+   "max_px": 44,
+   "where": "client/src/screen_ui/social/view.rs:724"
+  },
+  {
+   "domain": "ui.client",
+   "source": "使用物品",
+   "max_px": 63,
+   "where": "client/src/screen_ui/assistant/items/view.rs:137"
+  },
+  {
+   "domain": "ui.client",
+   "source": "保存中…",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/window/controls.rs:96"
+  },
+  {
+   "domain": "ui.client",
+   "source": "保存设置",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:270"
+  },
+  {
+   "domain": "ui.client",
+   "source": "停止兑换",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:331"
+  },
+  {
+   "domain": "ui.client",
+   "source": "兑换助手",
+   "max_px": 149,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:275"
+  },
+  {
+   "domain": "ui.client",
+   "source": "全区第{}名",
+   "max_px": 104,
+   "where": "client/src/screen_ui/social/view.rs:796"
+  },
+  {
+   "domain": "ui.client",
+   "source": "全屏",
+   "max_px": 70,
+   "where": "client/src/screen_ui/system/view.rs:93"
+  },
+  {
+   "domain": "ui.client",
+   "source": "公",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:19"
+  },
+  {
+   "domain": "ui.client",
+   "source": "公聊",
+   "max_px": 77,
+   "where": "client/src/screen_ui/assistant/chat/view.rs:58"
+  },
+  {
+   "domain": "ui.client",
+   "source": "关系",
+   "max_px": 56,
+   "where": "client/src/screen_ui/social/view.rs:714"
+  },
+  {
+   "domain": "ui.client",
+   "source": "关闭助手",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/window/controls.rs:119"
+  },
+  {
+   "domain": "ui.client",
+   "source": "出售物品",
+   "max_px": 63,
+   "where": "client/src/screen_ui/assistant/items/view.rs:138"
+  },
+  {
+   "domain": "ui.client",
+   "source": "分类",
+   "max_px": 56,
+   "where": "client/src/screen_ui/player_log/view.rs:35"
+  },
+  {
+   "domain": "ui.client",
+   "source": "删除角色",
+   "max_px": 94,
+   "where": "client/src/screen_ui/session/character_select.rs:163"
+  },
+  {
+   "domain": "ui.client",
+   "source": "刷新",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/tasks/view.rs:106"
+  },
+  {
+   "domain": "ui.client",
+   "source": "区",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:20"
+  },
+  {
+   "domain": "ui.client",
+   "source": "区域",
+   "max_px": 77,
+   "where": "client/src/screen_ui/assistant/chat/view.rs:58"
+  },
+  {
+   "domain": "ui.client",
+   "source": "原版此选项没有绑定功能；统计记录由服务端保存。",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/statistics/view.rs:91"
+  },
+  {
+   "domain": "ui.client",
+   "source": "启动仙侣助手，游戏快捷键：CTRL＋K",
+   "max_px": 205,
+   "where": "client/src/screen_ui/assistant/window/controls.rs:133"
+  },
+  {
+   "domain": "ui.client",
+   "source": "在下面填写发言内容，每行一句，循环发言：",
+   "max_px": 77,
+   "where": "client/src/screen_ui/assistant/chat/view.rs:53"
+  },
+  {
+   "domain": "ui.client",
+   "source": "基本功能",
+   "max_px": 44,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:22"
+  },
+  {
+   "domain": "ui.client",
+   "source": "声望",
+   "max_px": 30,
+   "where": "client/src/screen_ui/social/view.rs:695"
+  },
+  {
+   "domain": "ui.client",
+   "source": "好感",
+   "max_px": 30,
+   "where": "client/src/screen_ui/social/view.rs:686"
+  },
+  {
+   "domain": "ui.client",
+   "source": "学习助手",
+   "max_px": 149,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:212"
+  },
+  {
+   "domain": "ui.client",
+   "source": "完成任务：{}/{}",
+   "max_px": 116,
+   "where": "client/src/screen_ui/tasks/view.rs:70"
+  },
+  {
+   "domain": "ui.client",
+   "source": "寻路",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/tasks/view.rs:107"
+  },
+  {
+   "domain": "ui.client",
+   "source": "尚未创建角色，请选择“新建角色”",
+   "max_px": 356,
+   "where": "client/src/screen_ui/session/character_select.rs:208"
+  },
+  {
+   "domain": "ui.client",
+   "source": "已锁定",
+   "max_px": 56,
+   "where": "client/src/screen_ui/trade/view.rs:63"
+  },
+  {
+   "domain": "ui.client",
+   "source": "师傅",
+   "max_px": 28,
+   "where": "client/src/screen_ui/social/view.rs:861"
+  },
+  {
+   "domain": "ui.client",
+   "source": "帮",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:23"
+  },
+  {
+   "domain": "ui.client",
+   "source": "应用设置",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/window/controls.rs:100"
+  },
+  {
+   "domain": "ui.client",
+   "source": "开始兑换",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:323"
+  },
+  {
+   "domain": "ui.client",
+   "source": "当前：{}",
+   "max_px": 48,
+   "where": "client/src/screen_ui/session/play_mode.rs:18"
+  },
+  {
+   "domain": "ui.client",
+   "source": "徒弟",
+   "max_px": 28,
+   "where": "client/src/screen_ui/social/view.rs:859"
+  },
+  {
+   "domain": "ui.client",
+   "source": "情侣",
+   "max_px": 28,
+   "where": "client/src/screen_ui/social/view.rs:853"
+  },
+  {
+   "domain": "ui.client",
+   "source": "打开仓库",
+   "max_px": 63,
+   "where": "client/src/screen_ui/assistant/items/view.rs:121"
+  },
+  {
+   "domain": "ui.client",
+   "source": "打开商店",
+   "max_px": 63,
+   "where": "client/src/screen_ui/assistant/items/view.rs:120"
+  },
+  {
+   "domain": "ui.client",
+   "source": "打开商店：",
+   "max_px": 56,
+   "where": "client/src/screen_ui/assistant/items/view.rs:62"
+  },
+  {
+   "domain": "ui.client",
+   "source": "打开物品：",
+   "max_px": 56,
+   "where": "client/src/screen_ui/assistant/items/view.rs:59"
+  },
+  {
+   "domain": "ui.client",
+   "source": "效率保护",
+   "max_px": 45,
+   "where": "client/src/screen_ui/assistant/protection/view.rs:229"
+  },
+  {
+   "domain": "ui.client",
+   "source": "新建角色",
+   "max_px": 94,
+   "where": "client/src/screen_ui/session/character_select.rs:153"
+  },
+  {
+   "domain": "ui.client",
+   "source": "新建队伍",
+   "max_px": 116,
+   "where": "client/src/screen_ui/social/view.rs:394"
+  },
+  {
+   "domain": "ui.client",
+   "source": "无",
+   "max_px": 104,
+   "where": "client/src/screen_ui/trade/view.rs:49"
+  },
+  {
+   "domain": "ui.client",
+   "source": "时间",
+   "max_px": 56,
+   "where": "client/src/screen_ui/player_log/view.rs:39"
+  },
+  {
+   "domain": "ui.client",
+   "source": "昵称",
+   "max_px": 30,
+   "where": "client/src/screen_ui/social/view.rs:681"
+  },
+  {
+   "domain": "ui.client",
+   "source": "未配置",
+   "max_px": 61,
+   "where": "client/src/screen_ui/assistant/skills/view.rs:46"
+  },
+  {
+   "domain": "ui.client",
+   "source": "未锁定",
+   "max_px": 56,
+   "where": "client/src/screen_ui/trade/view.rs:65"
+  },
+  {
+   "domain": "ui.client",
+   "source": "查看排行",
+   "max_px": 63,
+   "where": "client/src/screen_ui/assistant/items/view.rs:119"
+  },
+  {
+   "domain": "ui.client",
+   "source": "查询NPC坐标",
+   "max_px": 6,
+   "where": "client/src/screen_ui/hud/top.rs:101"
+  },
+  {
+   "domain": "ui.client",
+   "source": "没有排名",
+   "max_px": 104,
+   "where": "client/src/screen_ui/social/view.rs:798"
+  },
+  {
+   "domain": "ui.client",
+   "source": "法力",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/protection/view.rs:142"
+  },
+  {
+   "domain": "ui.client",
+   "source": "注册",
+   "max_px": 70,
+   "where": "client/src/screen_ui/session/login.rs:68"
+  },
+  {
+   "domain": "ui.client",
+   "source": "洗练",
+   "max_px": 239,
+   "where": "client/src/screen_ui/equipment_refine/view.rs:124"
+  },
+  {
+   "domain": "ui.client",
+   "source": "测试版：首次登录会自动注册账号",
+   "max_px": 263,
+   "where": "client/src/screen_ui/session/login.rs:184"
+  },
+  {
+   "domain": "ui.client",
+   "source": "清空",
+   "max_px": 70,
+   "where": "client/src/screen_ui/session/login.rs:78"
+  },
+  {
+   "domain": "ui.client",
+   "source": "物品分配",
+   "max_px": 96,
+   "where": "client/src/screen_ui/social/view.rs:430"
+  },
+  {
+   "domain": "ui.client",
+   "source": "物品列表",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/items/view.rs:58"
+  },
+  {
+   "domain": "ui.client",
+   "source": "生命显示",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:196"
+  },
+  {
+   "domain": "ui.client",
+   "source": "登录",
+   "max_px": 70,
+   "where": "client/src/screen_ui/session/login.rs:58"
+  },
+  {
+   "domain": "ui.client",
+   "source": "确定",
+   "max_px": 47,
+   "where": "client/src/screen_ui/character/view.rs:167"
+  },
+  {
+   "domain": "ui.client",
+   "source": "离线托管",
+   "max_px": 94,
+   "where": "client/src/screen_ui/hud/popups.rs:305"
+  },
+  {
+   "domain": "ui.client",
+   "source": "私",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:24"
+  },
+  {
+   "domain": "ui.client",
+   "source": "秒",
+   "max_px": 12,
+   "where": "client/src/screen_ui/assistant/medicine/view.rs:100"
+  },
+  {
+   "domain": "ui.client",
+   "source": "窗口",
+   "max_px": 70,
+   "where": "client/src/screen_ui/system/view.rs:87"
+  },
+  {
+   "domain": "ui.client",
+   "source": "等级",
+   "max_px": 30,
+   "where": "client/src/screen_ui/social/view.rs:692"
+  },
+  {
+   "domain": "ui.client",
+   "source": "等级 {}",
+   "max_px": 78,
+   "where": "client/src/screen_ui/session/character_select.rs:114"
+  },
+  {
+   "domain": "ui.client",
+   "source": "系统选项",
+   "max_px": 94,
+   "where": "client/src/screen_ui/hud/popups.rs:304"
+  },
+  {
+   "domain": "ui.client",
+   "source": "经验分配",
+   "max_px": 96,
+   "where": "client/src/screen_ui/social/view.rs:459"
+  },
+  {
+   "domain": "ui.client",
+   "source": "统计记录",
+   "max_px": 66,
+   "where": "client/src/screen_ui/assistant/statistics/view.rs:22"
+  },
+  {
+   "domain": "ui.client",
+   "source": "职业",
+   "max_px": 30,
+   "where": "client/src/screen_ui/social/view.rs:703"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动修理",
+   "max_px": 61,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:123"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动剥取",
+   "max_px": 61,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:31"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动吃药",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/medicine/view.rs:64"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动寻找",
+   "max_px": 56,
+   "where": "client/src/screen_ui/npc_search/view.rs:152"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动开包",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:101"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动打坐",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/protection/view.rs:129"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动打怪",
+   "max_px": 44,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:27"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动拾取",
+   "max_px": 44,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:28"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动挖矿",
+   "max_px": 61,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:30"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动捕捉",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:169"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动组队",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:79"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动逃跑",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/protection/view.rs:129"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动采集",
+   "max_px": 61,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:29"
+  },
+  {
+   "domain": "ui.client",
+   "source": "自动鉴定",
+   "max_px": 53,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:145"
+  },
+  {
+   "domain": "ui.client",
+   "source": "设置助手",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:255"
+  },
+  {
+   "domain": "ui.client",
+   "source": "读取中…",
+   "max_px": 56,
+   "where": "client/src/screen_ui/player_log/view.rs:52"
+  },
+  {
+   "domain": "ui.client",
+   "source": "读取设置",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/basic/view.rs:261"
+  },
+  {
+   "domain": "ui.client",
+   "source": "踢出队伍",
+   "max_px": 116,
+   "where": "client/src/screen_ui/social/view.rs:395"
+  },
+  {
+   "domain": "ui.client",
+   "source": "辅助技能",
+   "max_px": 60,
+   "where": "client/src/screen_ui/assistant/skills/view.rs:16"
+  },
+  {
+   "domain": "ui.client",
+   "source": "近",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:21"
+  },
+  {
+   "domain": "ui.client",
+   "source": "返回上步",
+   "max_px": 94,
+   "where": "client/src/screen_ui/session/character_select.rs:173"
+  },
+  {
+   "domain": "ui.client",
+   "source": "返回游戏",
+   "max_px": 94,
+   "where": "client/src/screen_ui/hud/popups.rs:307"
+  },
+  {
+   "domain": "ui.client",
+   "source": "进入游戏",
+   "max_px": 94,
+   "where": "client/src/screen_ui/session/character_select.rs:140"
+  },
+  {
+   "domain": "ui.client",
+   "source": "退出游戏",
+   "max_px": 94,
+   "where": "client/src/screen_ui/hud/popups.rs:306"
+  },
+  {
+   "domain": "ui.client",
+   "source": "配偶",
+   "max_px": 28,
+   "where": "client/src/screen_ui/social/view.rs:853"
+  },
+  {
+   "domain": "ui.client",
+   "source": "重新载入",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/window/controls.rs:98"
+  },
+  {
+   "domain": "ui.client",
+   "source": "重置",
+   "max_px": 71,
+   "where": "client/src/screen_ui/assistant/statistics/view.rs:95"
+  },
+  {
+   "domain": "ui.client",
+   "source": "间隔",
+   "max_px": 12,
+   "where": "client/src/screen_ui/assistant/medicine/view.rs:99"
+  },
+  {
+   "domain": "ui.client",
+   "source": "间隔时间：",
+   "max_px": 56,
+   "where": "client/src/screen_ui/assistant/skills/view.rs:122"
+  },
+  {
+   "domain": "ui.client",
+   "source": "队",
+   "max_px": 8,
+   "where": "client/src/screen_ui/hud/chat/controls.rs:22"
+  }
+ ],
+ "overflows": []
+}

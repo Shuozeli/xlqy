@@ -1,0 +1,264 @@
+{
+  "npc_name": "薛神医",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "薛神医",
+      "text": "不错，不错，年轻人办事稳重踏实。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($l)",
+          "If($l << 45)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "薛神医",
+      "text": "我就是薛神医。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手到病除 == 2)",
+          "GetItem(\"眼镜蛇肉\",10,$眼镜蛇肉)",
+          "If($眼镜蛇肉 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "薛神医",
+      "text": "我就是薛神医。你找老夫有何贵干啊？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"小五的信笺\",1,$小五的信笺)",
+          "If($小五的信笺 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "薛神医",
+      "text": "我就是薛神医。你找老夫有何贵干啊？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "请问你就是薛神医啊？是小五子让我来找你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "薛神医",
+      "text": "哦，是他老父亲的事吧。他是否已经找好眼镜蛇肉了？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "是啊，是啊，是他让我把这些转交给你的。顺便把这封信笺给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "薛神医",
+      "text": "少侠稍等片刻，蛇汤很好就出来了。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "薛神医",
+      "text": "少侠久等了，蛇汤你你拿去吧。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "我代小五子谢谢你了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\手到病除.txt\")",
+          "Return",
+          "EndIf",
+          "If($l << 46)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "薛神医",
+      "text": "武夷山上有好多不同种类的毒蛇，现在药材紧缺。唉～！我的儿身在外地，也无法帮我捕捉毒蛇。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛇之药材 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "薛神医",
+      "text": "武夷山上有好多不同种类的毒蛇，现在药材紧缺。唉～！我的儿身在外地，也无法帮我捕捉毒蛇。不知少侠是否能帮老夫这一忙吗？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [
+        {
+          "text": "1、好的，神医放心，我这就去帮你。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、抱歉神医，我还有别的事情不能帮你的忙了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "薛神医",
+      "text": "老夫先谢过少侠了。老朽现需要<color=255,128,0>5个蝮蛇的牙</color>和<color=255,128,0>10个竹叶青的胆。</color>",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "好的，神医稍等，我马上就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($蛇之药材,1)",
+          "AddTaskLog(\"蛇之药材\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "薛神医",
+      "text": "那老夫再另请高人吧。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛇之药材 == 1)",
+          "GetItem(\"蝮蛇牙\",5,$蝮蛇牙)",
+          "If($蝮蛇牙 << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "薛神医",
+      "text": "少侠，<color=255,128,0>5个蝮蛇牙</color>的数目还不够啊。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"竹叶青的胆\",10,$竹叶青的胆)",
+          "If($竹叶青的胆 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "薛神医",
+      "text": "少侠，<color=255,128,0>10个竹叶青的胆</color>还不够啊。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "薛神医",
+      "text": "啊东西都找齐全了？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "找齐了，你看看吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "薛神医",
+      "text": "不错，不错，这些做为你的奖励。",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\蛇之药材.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "薛神医",
+      "text": "我就是薛神医。你找老夫有何贵干啊？",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

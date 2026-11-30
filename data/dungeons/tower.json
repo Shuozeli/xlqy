@@ -1,0 +1,1192 @@
+{
+  "format": "xlqy-tower",
+  "version": 1,
+  "base_map": "小比武场",
+  "time_limit_secs": 600,
+  "empty_grace_secs": 60,
+  "scale_pct_per_floor": 8,
+  "gatekeeper_every": 10,
+  "party": {
+    "min": 1,
+    "max": 5,
+    "boss_hp_bonus_pct_per_extra_member": 50
+  },
+  "entry": {
+    "x": 1312,
+    "y": 1488
+  },
+  "boss_spot": {
+    "x": 1312,
+    "y": 976
+  },
+  "add_radius": 256,
+  "return_point": {
+    "map": "杭州城",
+    "x": 10139,
+    "y": 10265
+  },
+  "portal": {
+    "template_id": "npc-template/fixed/华东/七星洞/002",
+    "name": "通天塔传送阵",
+    "anchor_x": 158,
+    "anchor_y": 161
+  },
+  "sweep": {
+    "below_last_week_best": 5,
+    "daily_floor_cap": 10
+  },
+  "floors": [
+    {
+      "floor": 1,
+      "boss": "九尾冥狐",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "牛头妖人",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 100
+        },
+        {
+          "kind": "gold",
+          "amount": 20000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "boss": "噬魂魔",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "刀魔隼",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 200
+        },
+        {
+          "kind": "gold",
+          "amount": 40000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "floor": 3,
+      "boss": "天庭大将",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "无头魔甲妖",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 300
+        },
+        {
+          "kind": "gold",
+          "amount": 60000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "floor": 4,
+      "boss": "幽冥战将",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "双锤牛头怪",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 400
+        },
+        {
+          "kind": "gold",
+          "amount": 80000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "floor": 5,
+      "boss": "血刀魔卫",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "金甲牛头怪",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 500
+        },
+        {
+          "kind": "gold",
+          "amount": 100000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 1
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 1
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "floor": 6,
+      "boss": "血狼魔王",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "青面羊魔",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 600
+        },
+        {
+          "kind": "gold",
+          "amount": 120000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "floor": 7,
+      "boss": "无头刑天",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "金斧牛怪",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 700
+        },
+        {
+          "kind": "gold",
+          "amount": 140000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "floor": 8,
+      "boss": "赤影狼魔",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "镇山虎",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 800
+        },
+        {
+          "kind": "gold",
+          "amount": 160000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "floor": 9,
+      "boss": "羊角大仙",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "鹿角魔人",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 900
+        },
+        {
+          "kind": "gold",
+          "amount": 180000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "floor": 10,
+      "boss": "九幽魔君",
+      "gatekeeper": true,
+      "adds": [
+        {
+          "monster": "血刀猪妖",
+          "count": 4
+        },
+        {
+          "monster": "衡山匪王",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1000
+        },
+        {
+          "kind": "gold",
+          "amount": 200000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 2
+        },
+        {
+          "kind": "item",
+          "name": "无瑕升级宝石",
+          "count": 2
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 5
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 3
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 20
+        },
+        {
+          "kind": "title",
+          "title": "通天塔·十层"
+        }
+      ]
+    },
+    {
+      "floor": 11,
+      "boss": "九尾狐妖",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "鹿角怪",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1100
+        },
+        {
+          "kind": "gold",
+          "amount": 220000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 22
+        }
+      ]
+    },
+    {
+      "floor": 12,
+      "boss": "巫毒象魔",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "巨狰魔",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1200
+        },
+        {
+          "kind": "gold",
+          "amount": 240000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 24
+        }
+      ]
+    },
+    {
+      "floor": 13,
+      "boss": "幽冥血王",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "银甲牛神",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1300
+        },
+        {
+          "kind": "gold",
+          "amount": 260000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 26
+        }
+      ]
+    },
+    {
+      "floor": 14,
+      "boss": "地狱将军",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "青面羊魔",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1400
+        },
+        {
+          "kind": "gold",
+          "amount": 280000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 28
+        }
+      ]
+    },
+    {
+      "floor": 15,
+      "boss": "烈鬼巨象",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "火龙蛟",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1500
+        },
+        {
+          "kind": "gold",
+          "amount": 300000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 3
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 1
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "floor": 16,
+      "boss": "索命无常",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "剪刀羊精",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1600
+        },
+        {
+          "kind": "gold",
+          "amount": 320000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "floor": 17,
+      "boss": "天帅侍卫",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "食人妖女",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1700
+        },
+        {
+          "kind": "gold",
+          "amount": 340000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 34
+        }
+      ]
+    },
+    {
+      "floor": 18,
+      "boss": "魔帅侍卫",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "洞庭龙女",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1800
+        },
+        {
+          "kind": "gold",
+          "amount": 360000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 36
+        }
+      ]
+    },
+    {
+      "floor": 19,
+      "boss": "炼狱九尾",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "蝠翼鬼王",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 1900
+        },
+        {
+          "kind": "gold",
+          "amount": 380000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 38
+        }
+      ]
+    },
+    {
+      "floor": 20,
+      "boss": "幽冥鬼王",
+      "gatekeeper": true,
+      "adds": [
+        {
+          "monster": "索命白无常",
+          "count": 4
+        },
+        {
+          "monster": "腐尸将军",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2000
+        },
+        {
+          "kind": "gold",
+          "amount": 400000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 4
+        },
+        {
+          "kind": "item",
+          "name": "完美升级宝石",
+          "count": 2
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 10
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 3
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 40
+        },
+        {
+          "kind": "title",
+          "title": "通天塔·二十层"
+        }
+      ]
+    },
+    {
+      "floor": 21,
+      "boss": "幽冥鬼狐",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "腐尸将军",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2100
+        },
+        {
+          "kind": "gold",
+          "amount": 420000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 42
+        }
+      ]
+    },
+    {
+      "floor": 22,
+      "boss": "守护兽",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "赤发鬼",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2200
+        },
+        {
+          "kind": "gold",
+          "amount": 440000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 44
+        }
+      ]
+    },
+    {
+      "floor": 23,
+      "boss": "五毒虫王",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "赤发鬼王",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2300
+        },
+        {
+          "kind": "gold",
+          "amount": 460000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "floor": 24,
+      "boss": "怒斩金将",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "天宫刀兵",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2400
+        },
+        {
+          "kind": "gold",
+          "amount": 480000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 48
+        }
+      ]
+    },
+    {
+      "floor": 25,
+      "boss": "战魔元帅",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "魔界刀将",
+          "count": 5
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2500
+        },
+        {
+          "kind": "gold",
+          "amount": 500000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 5
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 1
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "floor": 26,
+      "boss": "冥界夜叉",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "天宫刀兵",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2600
+        },
+        {
+          "kind": "gold",
+          "amount": 520000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 52
+        }
+      ]
+    },
+    {
+      "floor": 27,
+      "boss": "异域修罗分身",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "魔界刀将",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2700
+        },
+        {
+          "kind": "gold",
+          "amount": 540000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 54
+        }
+      ]
+    },
+    {
+      "floor": 28,
+      "boss": "赤角仙分身",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "血斧战神",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2800
+        },
+        {
+          "kind": "gold",
+          "amount": 560000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 56
+        }
+      ]
+    },
+    {
+      "floor": 29,
+      "boss": "异域修罗",
+      "gatekeeper": false,
+      "adds": [
+        {
+          "monster": "血斧战神",
+          "count": 6
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 2900
+        },
+        {
+          "kind": "gold",
+          "amount": 580000
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 58
+        }
+      ]
+    },
+    {
+      "floor": 30,
+      "boss": "赤角仙",
+      "gatekeeper": true,
+      "adds": [
+        {
+          "monster": "天宫刀兵",
+          "count": 4
+        },
+        {
+          "monster": "魔界刀将",
+          "count": 4
+        }
+      ],
+      "first_clear": [
+        {
+          "kind": "numen",
+          "amount": 3000
+        },
+        {
+          "kind": "gold",
+          "amount": 600000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 6
+        },
+        {
+          "kind": "item",
+          "name": "完美升级宝石",
+          "count": 3
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 10
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 3
+        }
+      ],
+      "all_time": [
+        {
+          "kind": "yuanbao",
+          "amount": 60
+        },
+        {
+          "kind": "title",
+          "title": "通天塔·三十层"
+        }
+      ]
+    }
+  ],
+  "weekly_chests": [
+    {
+      "min_floor": 1,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 500
+        },
+        {
+          "kind": "gold",
+          "amount": 50000
+        }
+      ]
+    },
+    {
+      "min_floor": 5,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 1000
+        },
+        {
+          "kind": "gold",
+          "amount": 100000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 2
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "min_floor": 10,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 2000
+        },
+        {
+          "kind": "gold",
+          "amount": 200000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 4
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 2
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "min_floor": 15,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 3000
+        },
+        {
+          "kind": "gold",
+          "amount": 300000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 6
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 3
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "min_floor": 20,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 4000
+        },
+        {
+          "kind": "gold",
+          "amount": 400000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 8
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 5
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "min_floor": 25,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 5000
+        },
+        {
+          "kind": "gold",
+          "amount": 500000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 10
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 7
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "min_floor": 30,
+      "rewards": [
+        {
+          "kind": "numen",
+          "amount": 6000
+        },
+        {
+          "kind": "gold",
+          "amount": 600000
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 12
+        },
+        {
+          "kind": "item",
+          "name": "70级神器碎片",
+          "count": 3
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 6
+        }
+      ]
+    }
+  ],
+  "leaderboard": {
+    "size": 10,
+    "rewards": [
+      {
+        "rank_max": 1,
+        "title": "通天塔周冠军",
+        "rewards": [
+          {
+            "kind": "yuanbao",
+            "amount": 100
+          },
+          {
+            "kind": "item",
+            "name": "神器碎片",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "rank_max": 3,
+        "title": "通天塔周三甲",
+        "rewards": [
+          {
+            "kind": "yuanbao",
+            "amount": 60
+          },
+          {
+            "kind": "item",
+            "name": "神器碎片",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "rank_max": 10,
+        "title": "通天塔周十强",
+        "rewards": [
+          {
+            "kind": "yuanbao",
+            "amount": 30
+          },
+          {
+            "kind": "item",
+            "name": "神器碎片",
+            "count": 3
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1963 @@
+//! TASK-004 active-task objective subscriptions and source kill-counter bridge.
+//!
+//! A subscription is useful only when its owning lifecycle record still has
+//! the same active cycle and step. Stale records remain durable evidence but
+//! can never receive an event. One event advances the player ledger once and
+//! stamps every matching objective with that same revision.
+
+use anyhow::{bail, Context, Result};
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::path::Path;
+use xlqy3_shared::models::{
+    PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord, TaskPresentationTimer,
+};
+
+#[derive(Debug, Clone, Deserialize)]
+struct SourceRequirement {
+    id: String,
+    name: String,
+    required: u32,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+struct SourceStep {
+    index: i32,
+    #[serde(default)]
+    npc_names: Vec<String>,
+    #[serde(default)]
+    requirement_text: String,
+    #[serde(default)]
+    description: String,
+    #[serde(default)]
+    reward_text: String,
+    timer_seconds: u32,
+    requirements: Vec<SourceRequirement>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+struct SourceTask {
+    id: String,
+    #[serde(default)]
+    task_type: String,
+    /// Source `[层次]` tree parents, joined from task_presentation.json.
+    #[serde(skip)]
+    hierarchy: Vec<String>,
+    completion_steps: i32,
+    steps: Vec<SourceStep>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SourceSummary {
+    task_count: usize,
+    step_count: usize,
+    requirement_count: usize,
+}
+
+#[derive(Debug, Deserialize)]
+struct SourceContract {
+    authority: String,
+    requirement_count_field: String,
+    progress_resolution: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct SourceCatalogue {
+    schema_version: u8,
+    contract: SourceContract,
+    summary: SourceSummary,
+    tasks: Vec<SourceTask>,
+}
+
+#[derive(Debug, Default)]
+pub struct TaskObjectiveCatalogue {
+    tasks: HashMap<String, SourceTask>,
+    step_count: usize,
+    requirement_count: usize,
+}
+
+fn canonical_source_task_id(id: &str) -> &str {
+    // Selected source scripts address task variables/logs without filename
+    // padding. One original definition is stored as `青炔火玉 .txt`, while
+    // every executable dialogue/reward script uses `$青炔火玉`. Treat file
+    // boundary whitespace as packaging noise so both surfaces share the one
+    // authoritative lifecycle identity.
+    id.trim()
+}
+
+impl TaskObjectiveCatalogue {
+    #[cfg(test)]
+    pub fn load(data_root: &Path) -> Result<Self> {
+        let task_ir = crate::task_ir::TaskIrCatalogue::load(data_root)?;
+        Self::load_with_ir(data_root, &task_ir)
+    }
+
+    pub fn load_with_ir(
+        data_root: &Path,
+        task_ir: &crate::task_ir::TaskIrCatalogue,
+    ) -> Result<Self> {
+        let path = data_root.join("tasks/task_objectives.json");
+        let raw = std::fs::read(&path)
+            .with_context(|| format!("read task objective catalogue {}", path.display()))?;
+        let source: SourceCatalogue = serde_json::from_slice(&raw)
+            .with_context(|| format!("parse task objective catalogue {}", path.display()))?;
+        if source.schema_version != 1
+            || source.contract.authority != "server"
+            || !source
+                .contract
+                .requirement_count_field
+                .contains("cardinality")
+            || !source
+                .contract
+                .progress_resolution
+                .contains("inventory count")
+            || source.summary.task_count != source.tasks.len()
+        {
+            bail!("invalid task objective catalogue contract");
+        }
+        let mut tasks = HashMap::with_capacity(source.tasks.len());
+        let mut step_count = 0usize;
+        let mut requirement_count = 0usize;
+        for mut task in source.tasks {
+            task.id = canonical_source_task_id(&task.id).to_string();
+            task.hierarchy = task_ir.task_hierarchy(&task.id).to_vec();
+            if task.id.is_empty() || tasks.contains_key(&task.id) {
+                bail!("invalid or duplicate task objective definition");
+            }
+            step_count += task.steps.len();
+            for step in &task.steps {
+                for requirement in &step.requirements {
+                    if requirement.id.is_empty()
+                        || requirement.name.is_empty()
+                        || requirement.required == 0
+                    {
+                        bail!(
+                            "invalid source requirement in {} step {}",
+                            task.id,
+                            step.index
+                        );
+                    }
+                    requirement_count += 1;
+                }
+            }
+            tasks.insert(task.id.clone(), task);
+        }
+        if step_count != source.summary.step_count
+            || requirement_count != source.summary.requirement_count
+        {
+            bail!("task objective catalogue summary mismatch");
+        }
+        requirement_count += derive_scripted_kill_requirements(&mut tasks, task_ir)?;
+        Ok(Self {
+            tasks,
+            step_count,
+            requirement_count,
+        })
+    }
+
+    pub fn len(&self) -> usize {
+        self.tasks.len()
+    }
+
+    pub fn step_count(&self) -> usize {
+        self.step_count
+    }
+
+    pub fn requirement_count(&self) -> usize {
+        self.requirement_count
+    }
+
+    pub fn completion_steps(&self, task_id: &str) -> Option<i32> {
+        self.tasks.get(task_id).map(|task| task.completion_steps)
+    }
+
+    pub fn timer_seconds(&self, task_id: &str, step: i32) -> Option<u32> {
+        self.tasks
+            .get(task_id)
+            .and_then(|task| task.steps.iter().find(|candidate| candidate.index == step))
+            .map(|candidate| candidate.timer_seconds)
+            .filter(|seconds| *seconds != 0)
+    }
+
+    /// Materialize only source requirements whose name is an authoritative
+    /// item identity. All remaining rows stay ambiguous until a trusted script
+    /// registers a concrete event subscription (notably SetKillNpc).
+    pub fn materialize_item_requirements(
+        &self,
+        player: &mut PlayerState,
+        items: &crate::items::ItemCatalogue,
+    ) -> Result<bool> {
+        let mut changed = self.sync_presentations(player);
+        changed |= self.rebind_explicit_requirements(player)?;
+        changed |= self.materialize_registered_kill_requirements(player)?;
+        let mut pending = Vec::new();
+        for task in player.task_state.records.values() {
+            if task.status != TaskLifecycleStatus::Active {
+                continue;
+            }
+            let Some(source_task) = self.tasks.get(&task.id) else {
+                continue;
+            };
+            let Some(step) = source_task
+                .steps
+                .iter()
+                .find(|step| step.index == task.step)
+            else {
+                continue;
+            };
+            for requirement in &step.requirements {
+                let has_explicit_subscription =
+                    player.task_state.objectives.values().any(|objective| {
+                        objective.task_id == task.id
+                            && objective.cycle == task.cycle
+                            && objective.step == task.step
+                            && objective.target == requirement.name
+                            && objective.kind != TaskObjectiveKind::Item
+                    });
+                if !has_explicit_subscription && items.definition(&requirement.name).is_some() {
+                    pending.push((
+                        task.id.clone(),
+                        requirement.id.clone(),
+                        requirement.name.clone(),
+                        requirement.required,
+                    ));
+                }
+            }
+        }
+        for (task_id, objective_id, item_name, required) in pending {
+            let progress = source_requirement_progress(player, &item_name);
+            changed |= register(
+                player,
+                &task_id,
+                &objective_id,
+                TaskObjectiveKind::Item,
+                &item_name,
+                required,
+                progress,
+            )?;
+        }
+        Ok(changed)
+    }
+
+    /// The selected client can call `ResetKillNum` before the following
+    /// `AddTaskLog` in the same dialogue branch (太湖妖怪 is the canonical
+    /// example). The reset is already an authoritative raw kill subscription;
+    /// once its owner task becomes active, bind it to the matching declared
+    /// requirement so snapshots expose the same counter as a typed objective.
+    /// A raw target that is absent from the active source step remains raw and
+    /// is never classified from prose or its name alone.
+    fn materialize_registered_kill_requirements(&self, player: &mut PlayerState) -> Result<bool> {
+        let mut pending = Vec::new();
+        for task in player.task_state.records.values() {
+            if task.status != TaskLifecycleStatus::Active {
+                continue;
+            }
+            let Some(step) = self
+                .tasks
+                .get(&task.id)
+                .and_then(|source| source.steps.iter().find(|step| step.index == task.step))
+            else {
+                continue;
+            };
+            for requirement in &step.requirements {
+                let Some(progress) = player
+                    .task_state
+                    .source_kill_counts
+                    .get(&requirement.name)
+                    .copied()
+                else {
+                    continue;
+                };
+                let is_current_kill = player
+                    .task_state
+                    .objectives
+                    .get(&requirement.id)
+                    .is_some_and(|objective| {
+                        objective.task_id == task.id
+                            && objective.cycle == task.cycle
+                            && objective.step == task.step
+                            && objective.target == requirement.name
+                            && objective.kind == TaskObjectiveKind::Kill
+                    });
+                if !is_current_kill {
+                    pending.push((
+                        task.id.clone(),
+                        requirement.id.clone(),
+                        requirement.name.clone(),
+                        requirement.required,
+                        progress,
+                    ));
+                }
+            }
+        }
+
+        let mut changed = false;
+        for (task_id, objective_id, target, required, progress) in pending {
+            changed |= register(
+                player,
+                &task_id,
+                &objective_id,
+                TaskObjectiveKind::Kill,
+                &target,
+                required,
+                progress,
+            )?;
+        }
+        Ok(changed)
+    }
+
+    /// Keep the typed lifecycle record aligned with the exact source TaskLog
+    /// section selected by the authoritative task step. Presentation belongs
+    /// in the snapshot so every client renders the same source-backed text.
+    fn sync_presentations(&self, player: &mut PlayerState) -> bool {
+        // The 层次 parents belong to the task, not the step, so finished
+        // records get them too (TaskLog.cpp:175-186 nests both groups).
+        let mut changed = false;
+        for record in player.task_state.records.values_mut() {
+            if let Some(task) = self.tasks.get(&record.id) {
+                if record.hierarchy != task.hierarchy {
+                    record.hierarchy.clone_from(&task.hierarchy);
+                    changed = true;
+                }
+            }
+        }
+        let source_logs = &player.task_state.source_logs;
+        let pending = player
+            .task_state
+            .records
+            .values()
+            .filter_map(|record| {
+                let task = self.tasks.get(&record.id)?;
+                // TaskLog.cpp:236-350 ShowIntro reads the section numbered by
+                // the current `完成` value, so a finished task shows its
+                // terminal section (usually absent, hence empty) rather than
+                // the last active step.
+                let (index, finished) = match record.status {
+                    TaskLifecycleStatus::Active => (record.step, false),
+                    TaskLifecycleStatus::Completed => {
+                        (source_logs.get(&record.id).copied().unwrap_or(0), true)
+                    }
+                    _ => return None,
+                };
+                let step = task.steps.iter().find(|candidate| candidate.index == index);
+                if step.is_none() && !finished {
+                    return None;
+                }
+                Some((
+                    record.id.clone(),
+                    task.task_type.clone(),
+                    step.map(|step| step.npc_names.clone()).unwrap_or_default(),
+                    step.map(|step| step.requirement_text.clone()).unwrap_or_default(),
+                    step.map(|step| step.description.clone()).unwrap_or_default(),
+                    step.map(|step| step.reward_text.clone()).unwrap_or_default(),
+                ))
+            })
+            .collect::<Vec<_>>();
+        for (id, task_type, npc_names, requirement_text, description, reward_text) in pending {
+            let Some(record) = player.task_state.records.get_mut(&id) else {
+                continue;
+            };
+            if record.task_type != task_type
+                || record.npc_names != npc_names
+                || record.requirement_text != requirement_text
+                || record.description != description
+                || record.reward_text != reward_text
+            {
+                record.task_type = task_type;
+                record.npc_names = npc_names;
+                record.requirement_text = requirement_text;
+                record.description = description;
+                record.reward_text = reward_text;
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    /// A selected-server script can register an objective immediately before
+    /// `SetTaskLog` advances the task panel step. Rebind that explicit,
+    /// authoritative classification to the matching requirement in the new
+    /// step. This also prevents an NPC/item name collision from downgrading a
+    /// script-declared Kill objective into an inferred Item objective.
+    fn rebind_explicit_requirements(&self, player: &mut PlayerState) -> Result<bool> {
+        let mut pending = Vec::new();
+        for task in player.task_state.records.values() {
+            if task.status != TaskLifecycleStatus::Active {
+                continue;
+            }
+            let Some(step) = self
+                .tasks
+                .get(&task.id)
+                .and_then(|source| source.steps.iter().find(|step| step.index == task.step))
+            else {
+                continue;
+            };
+            for requirement in &step.requirements {
+                if player
+                    .task_state
+                    .objectives
+                    .get(&requirement.id)
+                    .is_some_and(|objective| {
+                        objective.task_id == task.id
+                            && objective.cycle == task.cycle
+                            && objective.step == task.step
+                            && objective.target == requirement.name
+                    })
+                {
+                    continue;
+                }
+                if let Some(explicit) = player.task_state.objectives.values().find(|objective| {
+                    objective.task_id == task.id
+                        && objective.cycle == task.cycle
+                        && objective.target == requirement.name
+                        && objective.kind != TaskObjectiveKind::Item
+                }) {
+                    pending.push((
+                        explicit.id.clone(),
+                        task.id.clone(),
+                        requirement.id.clone(),
+                        explicit.kind,
+                        requirement.name.clone(),
+                        requirement.required,
+                        explicit.progress,
+                    ));
+                }
+            }
+        }
+
+        let mut changed = false;
+        for (old_id, task_id, objective_id, kind, target, required, progress) in pending {
+            changed |= register(
+                player,
+                &task_id,
+                &objective_id,
+                kind,
+                &target,
+                required,
+                progress,
+            )?;
+            if old_id != objective_id {
+                changed |= player.task_state.objectives.remove(&old_id).is_some();
+            }
+        }
+        Ok(changed)
+    }
+
+    /// Register the four explicit selected-build timed steps. The timer row is
+    /// source data, so this does not classify prose or requirement names.
+    pub fn materialize_timer_requirements(&self, player: &mut PlayerState) -> Result<bool> {
+        self.materialize_timer_requirements_at(player, current_epoch_seconds())
+    }
+
+    pub fn materialize_timer_requirements_at(
+        &self,
+        player: &mut PlayerState,
+        now_epoch_seconds: i64,
+    ) -> Result<bool> {
+        let mut pending = Vec::new();
+        for task in player.task_state.records.values() {
+            if task.status != TaskLifecycleStatus::Active {
+                continue;
+            }
+            let Some(step) = self
+                .tasks
+                .get(&task.id)
+                .and_then(|source| source.steps.iter().find(|step| step.index == task.step))
+            else {
+                continue;
+            };
+            if step.timer_seconds == 0 {
+                continue;
+            }
+            let objective_id = format!("source-timer:{}:{}", task.id, task.step);
+            let objective_is_current =
+                player
+                    .task_state
+                    .objectives
+                    .get(&objective_id)
+                    .is_some_and(|objective| {
+                        objective.task_id == task.id
+                            && objective.cycle == task.cycle
+                            && objective.step == task.step
+                            && objective.kind == TaskObjectiveKind::Timer
+                            && objective.target == task.id
+                            && objective.required == step.timer_seconds
+                    });
+            let timer_is_current = player
+                .task_state
+                .presentation_timers
+                .get(&objective_id)
+                .is_some_and(|timer| {
+                    timer.task_id == task.id
+                        && timer.cycle == task.cycle
+                        && timer.step == task.step
+                        && timer.duration_seconds == step.timer_seconds
+                        && timer.deadline_epoch_seconds
+                            == timer
+                                .started_at_epoch_seconds
+                                .saturating_add(i64::from(timer.duration_seconds))
+                });
+            if !objective_is_current || !timer_is_current {
+                pending.push((
+                    task.id.clone(),
+                    task.step,
+                    objective_id,
+                    step.timer_seconds,
+                    objective_is_current,
+                    timer_is_current,
+                ));
+            }
+        }
+        let mut changed = false;
+        for (task_id, step, objective_id, seconds, objective_is_current, timer_is_current) in
+            pending
+        {
+            if !objective_is_current {
+                changed |= register(
+                    player,
+                    &task_id,
+                    &objective_id,
+                    TaskObjectiveKind::Timer,
+                    &task_id,
+                    seconds,
+                    0,
+                )?;
+            }
+            if !timer_is_current {
+                changed |= self.start_timer_at(player, &task_id, step, "", now_epoch_seconds)?;
+            }
+        }
+        Ok(changed)
+    }
+
+    /// Start or restart one selected timed step from an authoritative server
+    /// `GetCurrTime` call. `source_key` is retained exactly even when it is
+    /// the selected scripts' generic `t`/`lut` rather than the task panel's
+    /// expected `T<task>` key.
+    pub fn start_timer_at(
+        &self,
+        player: &mut PlayerState,
+        task_id: &str,
+        step: i32,
+        source_key: &str,
+        started_at_epoch_seconds: i64,
+    ) -> Result<bool> {
+        let Some(duration_seconds) = self.timer_seconds(task_id, step) else {
+            return Ok(false);
+        };
+        let owner = player
+            .task_state
+            .records
+            .get(task_id)
+            .ok_or_else(|| anyhow::anyhow!("unknown timer task"))?;
+        if owner.status != TaskLifecycleStatus::Active || owner.step != step {
+            bail!("timer start does not match the active task step");
+        }
+        let cycle = owner.cycle;
+        let id = format!("source-timer:{task_id}:{step}");
+        let deadline_epoch_seconds = started_at_epoch_seconds
+            .checked_add(i64::from(duration_seconds))
+            .ok_or_else(|| anyhow::anyhow!("task timer deadline overflow"))?;
+        let reliability_deviation = source_key != format!("T{task_id}");
+        let already_current = player
+            .task_state
+            .presentation_timers
+            .get(&id)
+            .is_some_and(|timer| {
+                timer.task_id == task_id
+                    && timer.cycle == cycle
+                    && timer.step == step
+                    && timer.duration_seconds == duration_seconds
+                    && timer.source_key == source_key
+                    && timer.started_at_epoch_seconds == started_at_epoch_seconds
+                    && timer.deadline_epoch_seconds == deadline_epoch_seconds
+                    && timer.reliability_deviation == reliability_deviation
+            });
+        if already_current {
+            return Ok(false);
+        }
+        let objective_is_current = player
+            .task_state
+            .objectives
+            .get(&id)
+            .is_some_and(|objective| {
+                objective.task_id == task_id
+                    && objective.cycle == cycle
+                    && objective.step == step
+                    && objective.kind == TaskObjectiveKind::Timer
+                    && objective.target == task_id
+                    && objective.required == duration_seconds
+            });
+        if !objective_is_current {
+            register(
+                player,
+                task_id,
+                &id,
+                TaskObjectiveKind::Timer,
+                task_id,
+                duration_seconds,
+                0,
+            )?;
+        }
+        let revision = crate::task_state::next_revision(player)?;
+        if let Some(objective) = player.task_state.objectives.get_mut(&id) {
+            objective.progress = 0;
+            objective.complete = false;
+            objective.revision = revision;
+        }
+        player.task_state.presentation_timers.insert(
+            id.clone(),
+            TaskPresentationTimer {
+                id,
+                task_id: task_id.to_string(),
+                cycle,
+                step,
+                duration_seconds,
+                source_key: source_key.to_string(),
+                started_at_epoch_seconds,
+                deadline_epoch_seconds,
+                reliability_deviation,
+                revision,
+            },
+        );
+        Ok(true)
+    }
+
+    pub fn register_source_requirement(
+        &self,
+        player: &mut PlayerState,
+        task_id: &str,
+        kind: TaskObjectiveKind,
+        target: &str,
+        progress: u32,
+    ) -> Result<bool> {
+        let task = player
+            .task_state
+            .records
+            .get(task_id)
+            .ok_or_else(|| anyhow::anyhow!("unknown source objective task"))?;
+        if task.status != TaskLifecycleStatus::Active {
+            bail!("source objective owner is not active");
+        }
+        let current_step = task.step;
+        let requirement = self.tasks.get(task_id).and_then(|source| {
+            // The selected Win32 scripts can call SetKillNpc/SetKillNum just
+            // before SetTaskLog advances the visible task step. Prefer the
+            // current step, but permit the nearest later step that explicitly
+            // declares the same source requirement. The objective is created
+            // inside the same server transaction; rebind_explicit_requirements
+            // moves its ownership to the declared step after SetTaskLog commits,
+            // before any snapshot is emitted. Targets absent from the task
+            // catalogue still fail closed.
+            source
+                .steps
+                .iter()
+                .find(|step| step.index == current_step)
+                .and_then(|step| {
+                    step.requirements
+                        .iter()
+                        .find(|requirement| requirement.name == target)
+                })
+                .or_else(|| {
+                    source
+                        .steps
+                        .iter()
+                        .filter(|step| step.index > current_step)
+                        .filter_map(|step| {
+                            step.requirements
+                                .iter()
+                                .find(|requirement| requirement.name == target)
+                                .map(|requirement| (step.index, requirement))
+                        })
+                        .min_by_key(|(step, _)| *step)
+                        .map(|(_, requirement)| requirement)
+                })
+        });
+        let Some(requirement) = requirement else {
+            return Ok(false);
+        };
+        match kind {
+            TaskObjectiveKind::Kill => register_kill(
+                player,
+                task_id,
+                &requirement.id,
+                target,
+                requirement.required,
+                progress,
+            ),
+            TaskObjectiveKind::Scripted => register(
+                player,
+                task_id,
+                &requirement.id,
+                kind,
+                target,
+                requirement.required,
+                progress,
+            ),
+            _ => bail!("source requirement adapter received invalid objective kind"),
+        }
+    }
+}
+
+/// The selected task package has a small set of combat steps whose prose names
+/// the target but whose task INI omits a structured requirement row. Their
+/// server reward scripts remain authoritative: `SetKillNum($Target, 0)` plus
+/// one unambiguous `If($Target < N)` gate declares the exact target and count.
+/// Join that compiled evidence back into the matching task step so the VM can
+/// register the typed kill subscription without weakening fail-closed checks.
+fn derive_scripted_kill_requirements(
+    tasks: &mut HashMap<String, SourceTask>,
+    task_ir: &crate::task_ir::TaskIrCatalogue,
+) -> Result<usize> {
+    let mut added = 0usize;
+    for script in &task_ir.server_scripts {
+        let Some(file_name) = script.virtual_path.rsplit(['\\', '/']).next() else {
+            continue;
+        };
+        let Some(stem) = file_name.strip_suffix(".txt") else {
+            continue;
+        };
+        // Most gates live in `<Task>奖励.txt`; some selected main-story
+        // scripts are named after the task itself, e.g. 尽释前嫌.txt:22-32
+        // (`SetKillNum($尸刀鬼魅,0)` then `If($尸刀鬼魅 << 1)`).
+        let task_id = stem.strip_suffix("奖励").unwrap_or(stem);
+        let Some(task) = tasks.get_mut(task_id) else {
+            continue;
+        };
+        let targets = script
+            .instructions
+            .iter()
+            .filter(|instruction| {
+                instruction.source_vm_reachable
+                    && matches!(instruction.host_name.as_str(), "SetKillNum" | "SetKillNpc")
+            })
+            .filter_map(|instruction| instruction.arguments.first())
+            .filter(|argument| argument.kind == "variable" && !argument.name.is_empty())
+            .map(|argument| argument.name.as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        for target in targets {
+            let thresholds = script
+                .instructions
+                .iter()
+                .filter(|instruction| {
+                    instruction.source_vm_reachable
+                        && instruction.op == "if"
+                        && instruction.left.kind == "variable"
+                        && instruction.left.name == target
+                        && instruction.operator.normalized == "<"
+                        && instruction.right.kind == "integer"
+                        && instruction.right.value > 0
+                })
+                .map(|instruction| instruction.right.value)
+                .collect::<std::collections::BTreeSet<_>>();
+            if thresholds.len() != 1 {
+                continue;
+            }
+            let required = u32::try_from(*thresholds.first().expect("one source threshold"))
+                .context("source scripted-kill threshold outside u32")?;
+            let matching_steps = task
+                .steps
+                .iter_mut()
+                .filter(|step| {
+                    step.requirement_text.contains(target) || step.description.contains(target)
+                })
+                .collect::<Vec<_>>();
+            if matching_steps.len() != 1 {
+                continue;
+            }
+            let step = matching_steps.into_iter().next().expect("one source step");
+            if step
+                .requirements
+                .iter()
+                .any(|requirement| requirement.name == target)
+            {
+                continue;
+            }
+            let id = format!("scripted-kill:{task_id}:{}:{target}", step.index);
+            validate_text(&id, "derived scripted-kill identity")?;
+            step.requirements.push(SourceRequirement {
+                id,
+                name: target.to_string(),
+                required,
+            });
+            added += 1;
+        }
+    }
+    Ok(added)
+}
+
+fn validate_text(value: &str, label: &str) -> Result<()> {
+    if value.is_empty() || value.len() > 160 || value.chars().any(char::is_control) {
+        bail!("invalid task objective {label}");
+    }
+    Ok(())
+}
+
+fn owner_is_active(player: &PlayerState, objective: &TaskObjectiveRecord) -> bool {
+    player
+        .task_state
+        .records
+        .get(&objective.task_id)
+        .is_some_and(|task| {
+            task.status == TaskLifecycleStatus::Active
+                && task.cycle == objective.cycle
+                && task.step == objective.step
+        })
+}
+
+pub fn register(
+    player: &mut PlayerState,
+    task_id: &str,
+    objective_id: &str,
+    kind: TaskObjectiveKind,
+    target: &str,
+    required: u32,
+    progress: u32,
+) -> Result<bool> {
+    validate_text(task_id, "task identity")?;
+    validate_text(objective_id, "identity")?;
+    validate_text(target, "target")?;
+    if kind == TaskObjectiveKind::Unspecified {
+        bail!("task objective kind is unspecified");
+    }
+    if required == 0 {
+        bail!("task objective target count is zero");
+    }
+    let owner = player
+        .task_state
+        .records
+        .get(task_id)
+        .ok_or_else(|| anyhow::anyhow!("unknown objective task"))?;
+    if owner.status != TaskLifecycleStatus::Active {
+        bail!("only an active task can register an objective");
+    }
+    let progress = progress.min(required);
+    let candidate = TaskObjectiveRecord {
+        id: objective_id.to_string(),
+        task_id: task_id.to_string(),
+        cycle: owner.cycle,
+        step: owner.step,
+        kind,
+        target: target.to_string(),
+        required,
+        progress,
+        complete: progress >= required,
+        revision: 0,
+    };
+    if player
+        .task_state
+        .objectives
+        .get(objective_id)
+        .is_some_and(|existing| {
+            let mut existing = existing.clone();
+            existing.revision = 0;
+            existing == candidate
+        })
+    {
+        return Ok(false);
+    }
+    let revision = crate::task_state::next_revision(player)?;
+    let mut candidate = candidate;
+    candidate.revision = revision;
+    player
+        .task_state
+        .objectives
+        .insert(objective_id.to_string(), candidate);
+    Ok(true)
+}
+
+pub fn register_kill(
+    player: &mut PlayerState,
+    task_id: &str,
+    objective_id: &str,
+    npc_name: &str,
+    required: u32,
+    initial: u32,
+) -> Result<bool> {
+    let checkpoint = player.clone();
+    let result = (|| {
+        let variable =
+            i32::try_from(initial).map_err(|_| anyhow::anyhow!("kill count outside i32"))?;
+        let changed = register(
+            player,
+            task_id,
+            objective_id,
+            TaskObjectiveKind::Kill,
+            npc_name,
+            required,
+            initial,
+        )?;
+        let kill_changed = player.task_state.source_kill_counts.get(npc_name) != Some(&initial);
+        let variable_changed = player.task_vars.get(npc_name) != Some(&variable);
+        if kill_changed || variable_changed {
+            let revision = crate::task_state::next_revision(player)?;
+            player
+                .task_state
+                .source_kill_counts
+                .insert(npc_name.to_string(), initial);
+            player.task_vars.insert(npc_name.to_string(), variable);
+            if let Some(objective) = player.task_state.objectives.get_mut(objective_id) {
+                objective.revision = revision;
+            }
+        }
+        Ok(changed || kill_changed || variable_changed)
+    })();
+    if result.is_err() {
+        *player = checkpoint;
+    }
+    result
+}
+
+pub fn source_kill_count(player: &PlayerState, npc_name: &str) -> u32 {
+    player
+        .task_state
+        .source_kill_counts
+        .get(npc_name)
+        .copied()
+        .unwrap_or(0)
+}
+
+/// Write the selected server's shared `杀怪记录` value without changing which
+/// task owns the subscription. This is used by client ResetKillNum and by the
+/// generic sectioned task-value API; active objective views follow the same
+/// global counter while historical records remain untouched.
+pub fn set_source_kill_value(player: &mut PlayerState, npc_name: &str, value: u32) -> Result<bool> {
+    validate_text(npc_name, "kill target")?;
+    let value_i32 = i32::try_from(value)
+        .map_err(|_| anyhow::anyhow!("kill count outside selected-server integer"))?;
+    let objective_ids: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == TaskObjectiveKind::Kill
+                && objective.target == npc_name
+                && owner_is_active(player, objective)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    let objective_changed = objective_ids.iter().any(|id| {
+        let objective = &player.task_state.objectives[id];
+        let progress = value.min(objective.required);
+        objective.progress != progress || objective.complete != (progress >= objective.required)
+    });
+    let count_changed = player.task_state.source_kill_counts.get(npc_name) != Some(&value);
+    let variable_changed = player.task_vars.get(npc_name) != Some(&value_i32);
+    if !count_changed && !variable_changed && !objective_changed {
+        return Ok(false);
+    }
+
+    let revision = crate::task_state::next_revision(player)?;
+    player
+        .task_state
+        .source_kill_counts
+        .insert(npc_name.to_string(), value);
+    player.task_vars.insert(npc_name.to_string(), value_i32);
+    for id in objective_ids {
+        let objective = player
+            .task_state
+            .objectives
+            .get_mut(&id)
+            .expect("source kill objective selected above");
+        objective.progress = value.min(objective.required);
+        objective.complete = objective.progress >= objective.required;
+        objective.revision = revision;
+    }
+    Ok(true)
+}
+
+pub fn reset_kill_count(player: &mut PlayerState, npc_name: &str) -> Result<bool> {
+    set_source_kill_value(player, npc_name, 0)
+}
+
+#[cfg(test)]
+pub fn set_kill_count(
+    player: &mut PlayerState,
+    task_id: &str,
+    objective_id: &str,
+    npc_name: &str,
+    required: u32,
+    value: u32,
+) -> Result<bool> {
+    register_kill(player, task_id, objective_id, npc_name, required, value)
+}
+
+pub fn delete_kill_count(player: &mut PlayerState, npc_name: &str) -> Result<bool> {
+    validate_text(npc_name, "kill target")?;
+    let objective_ids: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == TaskObjectiveKind::Kill && objective.target == npc_name
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    let has_count = player.task_state.source_kill_counts.contains_key(npc_name);
+    let has_variable = player.task_vars.contains_key(npc_name);
+    if objective_ids.is_empty() && !has_count && !has_variable {
+        return Ok(false);
+    }
+    crate::task_state::next_revision(player)?;
+    for id in objective_ids {
+        player.task_state.objectives.remove(&id);
+    }
+    player.task_state.source_kill_counts.remove(npc_name);
+    player.task_vars.remove(npc_name);
+    Ok(true)
+}
+
+pub fn advance(
+    player: &mut PlayerState,
+    kind: TaskObjectiveKind,
+    target: &str,
+    amount: u32,
+) -> Result<bool> {
+    if kind == TaskObjectiveKind::Unspecified || amount == 0 {
+        return Ok(false);
+    }
+    validate_text(target, "event target")?;
+    let matching: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == kind
+                && objective.target == target
+                && (kind == TaskObjectiveKind::Kill || !objective.complete)
+                && owner_is_active(player, objective)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    // The selected server's `杀怪记录` table is itself the subscription.
+    // ResetKillNum creates that row even for source-script combat whose task
+    // INI has no structured requirement (for example 慧清的魔宠).  A typed
+    // objective enriches the presentation when one exists, but must not be a
+    // second prerequisite for crediting an already registered source row.
+    let has_raw_kill_subscription = kind == TaskObjectiveKind::Kill
+        && player.task_state.source_kill_counts.contains_key(target);
+    if matching.is_empty() && !has_raw_kill_subscription {
+        return Ok(false);
+    }
+
+    let kill_value = if kind == TaskObjectiveKind::Kill {
+        let value = source_kill_count(player, target)
+            .checked_add(amount)
+            .ok_or_else(|| anyhow::anyhow!("kill counter exhausted"))?;
+        i32::try_from(value).map_err(|_| anyhow::anyhow!("kill count outside i32"))?;
+        Some(value)
+    } else {
+        None
+    };
+    let revision = crate::task_state::next_revision(player)?;
+    for id in matching {
+        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        let progress = kill_value.unwrap_or_else(|| objective.progress.saturating_add(amount));
+        objective.progress = progress.min(objective.required);
+        objective.complete = objective.progress >= objective.required;
+        objective.revision = revision;
+    }
+    if let Some(value) = kill_value {
+        let value_i32 = i32::try_from(value).expect("kill count validated before mutation");
+        player
+            .task_state
+            .source_kill_counts
+            .insert(target.to_string(), value);
+        player.task_vars.insert(target.to_string(), value_i32);
+    }
+    Ok(true)
+}
+
+/// Remove typed-objective kill rows once no objective in the current active
+/// task cycle/step owns them. A source-only row created by ResetKillNum has no
+/// TaskObjectiveRecord by design and remains subscribed until DelKillNpc,
+/// matching the selected server's four-slot `杀怪记录` lifecycle.
+pub fn reconcile_source_kill_counters(player: &mut PlayerState) -> Result<bool> {
+    let stale_targets: Vec<_> = player
+        .task_state
+        .source_kill_counts
+        .keys()
+        .filter(|target| {
+            let has_typed_owner = player.task_state.objectives.values().any(|objective| {
+                objective.kind == TaskObjectiveKind::Kill
+                    && objective.target.as_str() == target.as_str()
+            });
+            has_typed_owner
+                && !player.task_state.objectives.values().any(|objective| {
+                    objective.kind == TaskObjectiveKind::Kill
+                        && objective.target.as_str() == target.as_str()
+                        && owner_is_active(player, objective)
+                })
+        })
+        .cloned()
+        .collect();
+    if stale_targets.is_empty() {
+        return Ok(false);
+    }
+    crate::task_state::next_revision(player)?;
+    for target in stale_targets {
+        player.task_state.source_kill_counts.remove(&target);
+        player.task_vars.remove(&target);
+    }
+    Ok(true)
+}
+
+pub fn current_epoch_seconds() -> i64 {
+    chrono::Utc::now().timestamp()
+}
+
+fn timer_elapsed_seconds(timer: &TaskPresentationTimer, now_epoch_seconds: i64) -> u32 {
+    let elapsed = now_epoch_seconds
+        .saturating_sub(timer.started_at_epoch_seconds)
+        .max(0);
+    u32::try_from(elapsed)
+        .unwrap_or(u32::MAX)
+        .min(timer.duration_seconds)
+}
+
+/// Reconcile every current timed-step subscription to authoritative wall
+/// clock time on the global one-second session tick. Offline time therefore
+/// remains observable after reconnect.
+/// Called from the combat path: advance kill objectives for a given NPC type.
+///
+/// Also maintains the explicitly seeded legacy `kill_{npc}` task variable that
+/// source task scripts use as a subscription marker (moved from the retired
+/// `quest.rs`; semantics unchanged).
+pub fn record_kill(npc_name: &str, player: &mut PlayerState) -> Result<bool> {
+    let checkpoint = player.clone();
+    let result = (|| {
+        // The older normalized QuestCatalogue uses an explicitly seeded
+        // `kill_{npc}` task variable as its subscription marker. Keep that
+        // compatibility namespace separate from the selected server's
+        // same-name `杀怪记录` counter owned by TaskObjective records.
+        let legacy_key = format!("kill_{npc_name}");
+        let legacy_value = player
+            .task_vars
+            .get(&legacy_key)
+            .copied()
+            .map(|value| {
+                value
+                    .checked_add(1)
+                    .ok_or_else(|| anyhow::anyhow!("legacy kill count exhausted"))
+            })
+            .transpose()?;
+        let objective_changed = advance(
+            player,
+            xlqy3_shared::models::TaskObjectiveKind::Kill,
+            npc_name,
+            1,
+        )?;
+        let legacy_changed = if let Some(value) = legacy_value {
+            if objective_changed {
+                // `advance` already assigned this gameplay event one task
+                // revision; the compatibility projection joins that atomic
+                // event instead of manufacturing another revision.
+                player.task_vars.insert(legacy_key, value);
+                true
+            } else {
+                crate::task_state::set_source_var(player, &legacy_key, value)?
+            }
+        } else {
+            false
+        };
+        Ok(objective_changed || legacy_changed)
+    })();
+    if result.is_err() {
+        *player = checkpoint;
+    }
+    result
+}
+
+pub fn advance_timers(player: &mut PlayerState, seconds: u32) -> Result<bool> {
+    if seconds == 0 {
+        return Ok(false);
+    }
+    advance_timers_at(player, current_epoch_seconds())
+}
+
+pub fn advance_timers_at(player: &mut PlayerState, now_epoch_seconds: i64) -> Result<bool> {
+    let updates: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == TaskObjectiveKind::Timer
+                && !objective.complete
+                && owner_is_active(player, objective)
+        })
+        .filter_map(|(id, objective)| {
+            let timer = player.task_state.presentation_timers.get(id)?;
+            let progress = timer_elapsed_seconds(timer, now_epoch_seconds);
+            (progress != objective.progress).then_some((id.clone(), progress))
+        })
+        .collect();
+    if updates.is_empty() {
+        return Ok(false);
+    }
+    let revision = crate::task_state::next_revision(player)?;
+    for (id, progress) in updates {
+        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        objective.progress = progress;
+        objective.complete = progress >= objective.required;
+        objective.revision = revision;
+    }
+    Ok(true)
+}
+
+pub const PARTY_MEMBER_COUNT_TARGET: &str = "members";
+
+/// Project the source server's `GetTeamNum` value into any current party
+/// objective. A player outside a party has zero members, matching GameFunc.cpp.
+pub fn reconcile_party_progress(player: &mut PlayerState, members: usize) -> Result<bool> {
+    let members = u32::try_from(members).map_err(|_| anyhow::anyhow!("party size outside u32"))?;
+    set_progress(
+        player,
+        TaskObjectiveKind::Party,
+        PARTY_MEMBER_COUNT_TARGET,
+        members,
+    )
+}
+
+/// Replace current progress for non-accumulating events such as inventory,
+/// party size, escort state, or an authoritative timer remainder.
+pub fn set_progress(
+    player: &mut PlayerState,
+    kind: TaskObjectiveKind,
+    target: &str,
+    value: u32,
+) -> Result<bool> {
+    validate_text(target, "event target")?;
+    let updates: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == kind
+                && objective.target == target
+                && owner_is_active(player, objective)
+                && objective.progress != value.min(objective.required)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    if updates.is_empty() {
+        return Ok(false);
+    }
+    let revision = crate::task_state::next_revision(player)?;
+    for id in updates {
+        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        objective.progress = value.min(objective.required);
+        objective.complete = objective.progress >= objective.required;
+        objective.revision = revision;
+    }
+    Ok(true)
+}
+
+pub fn reconcile_item_progress(player: &mut PlayerState) -> Result<bool> {
+    let updates: Vec<_> = player
+        .task_state
+        .objectives
+        .iter()
+        .filter(|(_, objective)| {
+            objective.kind == TaskObjectiveKind::Item && owner_is_active(player, objective)
+        })
+        .filter_map(|(id, objective)| {
+            let progress =
+                source_requirement_progress(player, &objective.target).min(objective.required);
+            (progress != objective.progress).then_some((id.clone(), progress))
+        })
+        .collect();
+    if updates.is_empty() {
+        return Ok(false);
+    }
+    let revision = crate::task_state::next_revision(player)?;
+    for (id, progress) in updates {
+        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        objective.progress = progress;
+        objective.complete = progress >= objective.required;
+        objective.revision = revision;
+    }
+    Ok(true)
+}
+
+pub fn inventory_count(player: &PlayerState, item_name: &str) -> u32 {
+    for index in player.inventory.source_ordered_bag_indices() {
+        let item = player.inventory.bag[index]
+            .as_ref()
+            .expect("ordered occupied bag slot");
+        if item.name == item_name && item.quantity > 0 {
+            return u32::from(item.quantity);
+        }
+    }
+    for index in player.inventory.source_ordered_quick_indices() {
+        let item = player.inventory.quick[index]
+            .as_ref()
+            .expect("ordered occupied quick slot");
+        if item.name == item_name && item.quantity > 0 {
+            return u32::from(item.quantity);
+        }
+    }
+    0
+}
+
+/// Exact TaskLog.cpp requirement resolution: a nonzero same-name task
+/// variable wins; only zero falls back to the current carried-item count.
+pub fn source_requirement_progress(player: &PlayerState, name: &str) -> u32 {
+    let variable = player.task_vars.get(name).copied().unwrap_or(0);
+    if variable != 0 {
+        u32::try_from(variable.max(0)).unwrap_or(0)
+    } else {
+        inventory_count(player, name)
+    }
+}
+
+#[cfg(test)]
+pub fn snapshot_records(player: &PlayerState) -> Vec<TaskObjectiveRecord> {
+    snapshot_records_at(player, current_epoch_seconds())
+}
+
+pub fn snapshot_records_at(
+    player: &PlayerState,
+    now_epoch_seconds: i64,
+) -> Vec<TaskObjectiveRecord> {
+    player
+        .task_state
+        .objectives
+        .values()
+        .filter(|objective| owner_is_active(player, objective))
+        .map(|objective| {
+            let mut objective = objective.clone();
+            if objective.kind == TaskObjectiveKind::Item && owner_is_active(player, &objective) {
+                objective.progress =
+                    source_requirement_progress(player, &objective.target).min(objective.required);
+                objective.complete = objective.progress >= objective.required;
+            } else if objective.kind == TaskObjectiveKind::Timer
+                && owner_is_active(player, &objective)
+            {
+                if let Some(timer) = player.task_state.presentation_timers.get(&objective.id) {
+                    objective.progress = timer_elapsed_seconds(timer, now_epoch_seconds);
+                    objective.complete = objective.progress >= objective.required;
+                }
+            }
+            objective
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn active_player(task: &str) -> PlayerState {
+        let mut player = PlayerState::default();
+        crate::task_state::offer(&mut player, task, task, false).unwrap();
+        let revision = player.task_state.records[task].revision;
+        crate::task_state::apply_command(
+            &mut player,
+            task,
+            xlqy3_shared::models::TaskCommandKind::Accept,
+            revision,
+        )
+        .unwrap();
+        player
+    }
+
+    #[test]
+    fn source_filename_padding_does_not_split_the_task_lifecycle_identity() {
+        assert_eq!(canonical_source_task_id("青炔火玉 "), "青炔火玉");
+        assert_eq!(canonical_source_task_id("太公垂钓"), "太公垂钓");
+    }
+
+    #[test]
+    fn production_qinghuo_definition_uses_the_executable_script_identity() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = TaskObjectiveCatalogue::load(&data).expect("source objective catalogue");
+        assert_eq!(catalogue.completion_steps("青炔火玉"), Some(3));
+        assert_eq!(catalogue.completion_steps("青炔火玉 "), None);
+    }
+
+    #[test]
+    fn every_event_kind_updates_only_matching_active_owner() {
+        let mut player = active_player("source-task");
+        let kinds = [
+            TaskObjectiveKind::Talk,
+            TaskObjectiveKind::Item,
+            TaskObjectiveKind::Kill,
+            TaskObjectiveKind::Travel,
+            TaskObjectiveKind::Interact,
+            TaskObjectiveKind::Gather,
+            TaskObjectiveKind::Timer,
+            TaskObjectiveKind::Escort,
+            TaskObjectiveKind::Party,
+            TaskObjectiveKind::Scripted,
+        ];
+        for (index, kind) in kinds.into_iter().enumerate() {
+            register(
+                &mut player,
+                "source-task",
+                &format!("objective-{index}"),
+                kind,
+                &format!("target-{index}"),
+                2,
+                0,
+            )
+            .unwrap();
+        }
+        for (index, kind) in kinds.into_iter().enumerate() {
+            assert!(advance(&mut player, kind, &format!("target-{index}"), 1).unwrap());
+        }
+        assert!(player
+            .task_state
+            .objectives
+            .values()
+            .all(|objective| objective.progress == 1));
+
+        crate::task_state::fail(&mut player, "source-task", "fixture").unwrap();
+        assert!(!advance(&mut player, TaskObjectiveKind::Talk, "target-0", 1).unwrap());
+        assert_eq!(player.task_state.objectives["objective-0"].progress, 1);
+    }
+
+    #[test]
+    fn source_kill_counter_requires_a_registered_raw_or_typed_subscription() {
+        let mut player = active_player("hunt");
+        assert!(!advance(&mut player, TaskObjectiveKind::Kill, "土豹", 1).unwrap());
+        register_kill(&mut player, "hunt", "hunt:0:土豹", "土豹", 2, 0).unwrap();
+        assert!(advance(&mut player, TaskObjectiveKind::Kill, "土豹", 1).unwrap());
+        assert_eq!(source_kill_count(&player, "土豹"), 1);
+        assert_eq!(player.task_vars["土豹"], 1);
+        assert!(advance(&mut player, TaskObjectiveKind::Kill, "土豹", 5).unwrap());
+        assert_eq!(source_kill_count(&player, "土豹"), 6);
+        assert_eq!(player.task_state.objectives["hunt:0:土豹"].progress, 2);
+        assert!(delete_kill_count(&mut player, "土豹").unwrap());
+        assert!(!player.task_state.source_kill_counts.contains_key("土豹"));
+
+        assert!(reset_kill_count(&mut player, "慧清的魔宠").unwrap());
+        assert!(advance(&mut player, TaskObjectiveKind::Kill, "慧清的魔宠", 1,).unwrap());
+        assert_eq!(source_kill_count(&player, "慧清的魔宠"), 1);
+        assert_eq!(player.task_vars["慧清的魔宠"], 1);
+        assert!(player
+            .task_state
+            .objectives
+            .values()
+            .all(|objective| { objective.target != "慧清的魔宠" }));
+        assert!(!reconcile_source_kill_counters(&mut player).unwrap());
+        assert_eq!(source_kill_count(&player, "慧清的魔宠"), 1);
+        assert!(delete_kill_count(&mut player, "慧清的魔宠").unwrap());
+        assert!(!advance(&mut player, TaskObjectiveKind::Kill, "慧清的魔宠", 1,).unwrap());
+    }
+
+    #[test]
+    fn source_reset_keeps_the_subscription_and_rewinds_active_progress() {
+        let mut player = active_player("hunt");
+        register_kill(&mut player, "hunt", "hunt:狼", "野狼", 2, 1).unwrap();
+        assert!(advance(&mut player, TaskObjectiveKind::Kill, "野狼", 2).unwrap());
+        assert_eq!(source_kill_count(&player, "野狼"), 3);
+        assert!(player.task_state.objectives["hunt:狼"].complete);
+
+        assert!(reset_kill_count(&mut player, "野狼").unwrap());
+        assert_eq!(player.task_state.source_kill_counts.get("野狼"), Some(&0));
+        assert_eq!(player.task_vars.get("野狼"), Some(&0));
+        let objective = &player.task_state.objectives["hunt:狼"];
+        assert_eq!(objective.progress, 0);
+        assert!(!objective.complete);
+        assert!(!reset_kill_count(&mut player, "野狼").unwrap());
+
+        let mut unowned = PlayerState::default();
+        assert!(reset_kill_count(&mut unowned, "新目标").unwrap());
+        assert_eq!(
+            unowned.task_state.source_kill_counts.get("新目标"),
+            Some(&0)
+        );
+        assert_eq!(unowned.task_vars.get("新目标"), Some(&0));
+    }
+
+    #[test]
+    fn taihu_resets_before_task_activation_materialize_four_typed_kill_objectives() {
+        const TASK: &str = "太湖妖怪";
+        const TARGETS: [&str; 4] = ["虾将", "蛙魔", "蟾蜍妖", "蟹魔将"];
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = TaskObjectiveCatalogue::load(&data).expect("source objective catalogue");
+        let mut player = PlayerState::default();
+
+        // Original 慧明方丈 G_10 executes these resets before AddTaskLog.
+        for target in TARGETS {
+            assert!(reset_kill_count(&mut player, target).unwrap());
+        }
+        crate::task_state::activate_from_source(&mut player, TASK, TASK, 0, false)
+            .expect("activate Taihu task after source resets");
+
+        assert!(catalogue
+            .materialize_registered_kill_requirements(&mut player)
+            .expect("bind registered source counters"));
+        let visible = snapshot_records(&player);
+        assert_eq!(visible.len(), 4);
+        for target in TARGETS {
+            let objective = visible
+                .iter()
+                .find(|objective| objective.target == target)
+                .unwrap_or_else(|| panic!("missing typed Taihu objective for {target}"));
+            assert_eq!(objective.task_id, TASK);
+            assert_eq!(objective.kind, TaskObjectiveKind::Kill);
+            assert_eq!((objective.progress, objective.required), (0, 4));
+            assert!(!objective.complete);
+        }
+    }
+
+    #[test]
+    fn item_requirement_uses_nonzero_task_variable_then_inventory_fallback() {
+        let mut player = active_player("collect");
+        player.inventory.bag[0] = Some(xlqy3_shared::models::ItemSlot {
+            name: "药草".into(),
+            quantity: 2,
+            ..Default::default()
+        });
+        register(
+            &mut player,
+            "collect",
+            "collect:herb",
+            TaskObjectiveKind::Item,
+            "药草",
+            3,
+            0,
+        )
+        .unwrap();
+        assert!(reconcile_item_progress(&mut player).unwrap());
+        assert_eq!(player.task_state.objectives["collect:herb"].progress, 2);
+
+        player.task_vars.insert("药草".into(), 1);
+        assert!(reconcile_item_progress(&mut player).unwrap());
+        assert_eq!(player.task_state.objectives["collect:herb"].progress, 1);
+
+        player.task_vars.insert("药草".into(), 0);
+        assert!(reconcile_item_progress(&mut player).unwrap());
+        assert_eq!(player.task_state.objectives["collect:herb"].progress, 2);
+
+        player.inventory.bag[1] = Some(xlqy3_shared::models::ItemSlot {
+            name: "药草".into(),
+            quantity: 9,
+            ..Default::default()
+        });
+        player.inventory.quick[0] = Some(xlqy3_shared::models::ItemSlot {
+            name: "药草".into(),
+            quantity: 7,
+            ..Default::default()
+        });
+        assert_eq!(
+            source_requirement_progress(&player, "药草"),
+            2,
+            "TaskLog.cpp uses the first carried stack, not a sum",
+        );
+        player.inventory.bag[0] = None;
+        assert_eq!(source_requirement_progress(&player, "药草"), 9);
+        player.inventory.bag[1] = None;
+        assert_eq!(
+            source_requirement_progress(&player, "药草"),
+            7,
+            "quick items are the source FindItem fallback after carry items",
+        );
+
+        player.task_vars.insert("药草".into(), -3);
+        assert_eq!(
+            source_requirement_progress(&player, "药草"),
+            0,
+            "a negative nonzero variable suppresses inventory fallback",
+        );
+    }
+
+    #[test]
+    fn step_and_cycle_binding_prevent_stale_progress() {
+        let mut player = active_player("steps");
+        register(
+            &mut player,
+            "steps",
+            "old-step",
+            TaskObjectiveKind::Travel,
+            "杭州城",
+            1,
+            0,
+        )
+        .unwrap();
+        crate::task_state::set_step(&mut player, "steps", 1).unwrap();
+        assert!(!advance(&mut player, TaskObjectiveKind::Travel, "杭州城", 1).unwrap());
+        assert_eq!(player.task_state.objectives["old-step"].progress, 0);
+        assert!(snapshot_records(&player).is_empty());
+    }
+
+    #[test]
+    fn a_completed_task_shows_its_terminal_section_not_the_last_step() {
+        // Arrange: step 1 has text; the terminal 完成 value 2 has no section.
+        let task = "【启缘篇】消灭害虫";
+        let mut player = active_player(task);
+        let mut catalogue = TaskObjectiveCatalogue::default();
+        catalogue.tasks.insert(
+            task.into(),
+            SourceTask {
+                id: task.into(),
+                task_type: "新手任务".into(),
+                hierarchy: Vec::new(),
+                completion_steps: 2,
+                steps: vec![SourceStep {
+                    index: 1,
+                    npc_names: vec!["严老汉".into()],
+                    requirement_text: "帮助严老汉消灭花蝴蝶".into(),
+                    description: "田里的庄稼正遭受虫害。".into(),
+                    reward_text: "经验：根据等级奖励".into(),
+                    ..Default::default()
+                }],
+            },
+        );
+        crate::task_state::set_source_log(&mut player, task, 1).unwrap();
+        catalogue.sync_presentations(&mut player);
+        crate::task_state::set_source_log(&mut player, task, 2).unwrap();
+        crate::task_state::complete(&mut player, task).unwrap();
+
+        // Act
+        let changed = catalogue.sync_presentations(&mut player);
+
+        // Assert: TaskLog.cpp:236-350 reads section `完成` = 2.
+        assert!(changed);
+        let record = &player.task_state.records[task];
+        assert!(record.npc_names.is_empty());
+        assert!(record.requirement_text.is_empty());
+        assert!(record.description.is_empty());
+        assert!(record.reward_text.is_empty());
+    }
+
+    #[test]
+    fn explicit_kill_registration_survives_source_step_advance() {
+        let mut player = active_player("【启缘篇】消灭害虫");
+        let mut catalogue = TaskObjectiveCatalogue::default();
+        catalogue.tasks.insert(
+            "【启缘篇】消灭害虫".into(),
+            SourceTask {
+                id: "【启缘篇】消灭害虫".into(),
+                task_type: "新手任务".into(),
+                hierarchy: Vec::new(),
+                completion_steps: 2,
+                steps: vec![
+                    SourceStep {
+                        index: 0,
+                        timer_seconds: 0,
+                        requirements: vec![SourceRequirement {
+                            id: "step-0-butterfly".into(),
+                            name: "花蝴蝶".into(),
+                            required: 20,
+                        }],
+                        ..Default::default()
+                    },
+                    SourceStep {
+                        index: 1,
+                        npc_names: vec!["严老汉".into()],
+                        requirement_text: "帮助严老汉消灭花蝴蝶".into(),
+                        description: "田里的庄稼正遭受虫害。".into(),
+                        reward_text: "经验：根据等级奖励".into(),
+                        timer_seconds: 0,
+                        requirements: vec![SourceRequirement {
+                            id: "step-1-butterfly".into(),
+                            name: "花蝴蝶".into(),
+                            required: 20,
+                        }],
+                        ..Default::default()
+                    },
+                ],
+            },
+        );
+
+        assert!(catalogue
+            .register_source_requirement(
+                &mut player,
+                "【启缘篇】消灭害虫",
+                TaskObjectiveKind::Kill,
+                "花蝴蝶",
+                0,
+            )
+            .unwrap());
+        crate::task_state::set_source_log(&mut player, "【启缘篇】消灭害虫", 1).unwrap();
+        assert!(snapshot_records(&player).is_empty());
+
+        assert!(catalogue.sync_presentations(&mut player));
+        let record = &player.task_state.records["【启缘篇】消灭害虫"];
+        assert_eq!(record.task_type, "新手任务");
+        assert_eq!(record.npc_names, ["严老汉"]);
+        assert_eq!(record.requirement_text, "帮助严老汉消灭花蝴蝶");
+        assert_eq!(record.description, "田里的庄稼正遭受虫害。");
+        assert_eq!(record.reward_text, "经验：根据等级奖励");
+
+        assert!(catalogue.rebind_explicit_requirements(&mut player).unwrap());
+        let visible = snapshot_records(&player);
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].id, "step-1-butterfly");
+        assert_eq!(visible[0].kind, TaskObjectiveKind::Kill);
+        assert_eq!(visible[0].target, "花蝴蝶");
+        assert!(!player
+            .task_state
+            .objectives
+            .contains_key("step-0-butterfly"));
+    }
+
+    #[test]
+    fn compiled_liu_reward_script_declares_the_missing_ghost_kill_objective() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = TaskObjectiveCatalogue::load(&data).expect("source objective catalogue");
+        let mut player = PlayerState::default();
+        crate::task_state::activate_from_source(&mut player, "柳家大院", "柳家大院", 0, false)
+            .expect("active liu courtyard");
+
+        assert!(catalogue
+            .register_source_requirement(
+                &mut player,
+                "柳家大院",
+                TaskObjectiveKind::Kill,
+                "鬼魂",
+                0,
+            )
+            .expect("register source ghost tracker"));
+        let objective = player
+            .task_state
+            .objectives
+            .values()
+            .find(|objective| objective.task_id == "柳家大院" && objective.target == "鬼魂")
+            .expect("typed ghost objective");
+        assert_eq!(
+            (objective.required, objective.progress, objective.step),
+            (1, 0, 0)
+        );
+
+        crate::task_state::set_source_log(&mut player, "柳家大院", 1)
+            .expect("advance to ghost step");
+        assert!(catalogue
+            .rebind_explicit_requirements(&mut player)
+            .expect("rebind source ghost objective"));
+        let objective = snapshot_records(&player)
+            .into_iter()
+            .find(|objective| objective.task_id == "柳家大院" && objective.target == "鬼魂")
+            .expect("visible ghost objective");
+        assert_eq!(
+            (objective.required, objective.progress, objective.step),
+            (1, 0, 1)
+        );
+    }
+
+    #[test]
+    fn explicit_kill_registration_can_precede_declared_source_step() {
+        let mut player = active_player("月光宝盒");
+        let mut catalogue = TaskObjectiveCatalogue::default();
+        catalogue.tasks.insert(
+            "月光宝盒".into(),
+            SourceTask {
+                id: "月光宝盒".into(),
+                task_type: "【序篇】".into(),
+                hierarchy: Vec::new(),
+                completion_steps: 3,
+                steps: vec![
+                    SourceStep {
+                        index: 0,
+                        ..Default::default()
+                    },
+                    SourceStep {
+                        index: 1,
+                        requirements: vec![SourceRequirement {
+                            id: "step-1-fire-toad".into(),
+                            name: "守月火蟾精".into(),
+                            required: 1,
+                        }],
+                        ..Default::default()
+                    },
+                ],
+            },
+        );
+
+        assert!(catalogue
+            .register_source_requirement(
+                &mut player,
+                "月光宝盒",
+                TaskObjectiveKind::Kill,
+                "守月火蟾精",
+                0,
+            )
+            .unwrap());
+        let provisional = snapshot_records(&player);
+        assert_eq!(provisional.len(), 1);
+        assert_eq!(provisional[0].step, 0);
+
+        crate::task_state::set_source_log(&mut player, "月光宝盒", 1).unwrap();
+        assert!(catalogue.rebind_explicit_requirements(&mut player).unwrap());
+        let visible = snapshot_records(&player);
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].id, "step-1-fire-toad");
+        assert_eq!(visible[0].kind, TaskObjectiveKind::Kill);
+        assert_eq!(visible[0].target, "守月火蟾精");
+    }
+
+    #[test]
+    fn kill_counters_are_raw_atomic_and_retired_between_steps() {
+        let mut player = active_player("repeat-hunt");
+        register_kill(
+            &mut player,
+            "repeat-hunt",
+            "repeat-hunt:0:wolf",
+            "野狼",
+            2,
+            7,
+        )
+        .unwrap();
+        assert_eq!(source_kill_count(&player, "野狼"), 7);
+        assert_eq!(
+            player.task_state.objectives["repeat-hunt:0:wolf"].progress,
+            2
+        );
+
+        set_kill_count(
+            &mut player,
+            "repeat-hunt",
+            "repeat-hunt:0:wolf",
+            "野狼",
+            u32::MAX,
+            i32::MAX as u32,
+        )
+        .unwrap();
+        let checkpoint = player.clone();
+        assert!(advance(&mut player, TaskObjectiveKind::Kill, "野狼", 1).is_err());
+        assert_eq!(
+            serde_json::to_value(&player).unwrap(),
+            serde_json::to_value(&checkpoint).unwrap(),
+            "overflow must not partially mutate state"
+        );
+
+        crate::task_state::set_step(&mut player, "repeat-hunt", 1).unwrap();
+        assert!(reconcile_source_kill_counters(&mut player).unwrap());
+        assert_eq!(source_kill_count(&player, "野狼"), 0);
+        assert!(!player.task_vars.contains_key("野狼"));
+        assert!(player
+            .task_state
+            .objectives
+            .contains_key("repeat-hunt:0:wolf"));
+    }
+
+    #[test]
+    fn explicit_source_timers_and_party_rosters_use_authoritative_events() {
+        let mut player = active_player("timed-party");
+        let mut catalogue = TaskObjectiveCatalogue::default();
+        catalogue.tasks.insert(
+            "timed-party".into(),
+            SourceTask {
+                id: "timed-party".into(),
+                completion_steps: 1,
+                steps: vec![SourceStep {
+                    index: 0,
+                    timer_seconds: 3,
+                    requirements: vec![],
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+        assert!(catalogue
+            .materialize_timer_requirements_at(&mut player, 100)
+            .unwrap());
+        assert!(!catalogue
+            .materialize_timer_requirements_at(&mut player, 100)
+            .unwrap());
+        let durable = &player.task_state.presentation_timers["source-timer:timed-party:0"];
+        assert_eq!(
+            (
+                durable.started_at_epoch_seconds,
+                durable.deadline_epoch_seconds,
+                durable.source_key.as_str(),
+                durable.reliability_deviation,
+            ),
+            (100, 103, "", true),
+        );
+        assert!(advance_timers_at(&mut player, 102).unwrap());
+        let timer = &player.task_state.objectives["source-timer:timed-party:0"];
+        assert_eq!(
+            (timer.progress, timer.required, timer.complete),
+            (2, 3, false)
+        );
+        assert!(advance_timers_at(&mut player, 103).unwrap());
+        assert!(player.task_state.objectives["source-timer:timed-party:0"].complete);
+        assert!(!advance_timers_at(&mut player, 104).unwrap());
+
+        assert!(catalogue
+            .start_timer_at(&mut player, "timed-party", 0, "t", 200)
+            .unwrap());
+        assert_eq!(
+            player.task_state.presentation_timers["source-timer:timed-party:0"]
+                .deadline_epoch_seconds,
+            203,
+        );
+        assert!(!player.task_state.objectives["source-timer:timed-party:0"].complete);
+        assert!(matches!(
+            crate::task_state::snapshot_at(&player, 201),
+            xlqy3_shared::models::S2cMsg::TaskSnapshot {
+                server_time_epoch_seconds: 201,
+                ref timers,
+                ref objectives,
+                ..
+            } if timers.len() == 1
+                && timers[0].source_key == "t"
+                && timers[0].reliability_deviation
+                && objectives
+                    .iter()
+                    .find(|objective| objective.id == "source-timer:timed-party:0")
+                    .is_some_and(|objective| objective.progress == 1 && !objective.complete)
+        ));
+
+        register(
+            &mut player,
+            "timed-party",
+            "party-members",
+            TaskObjectiveKind::Party,
+            PARTY_MEMBER_COUNT_TARGET,
+            2,
+            0,
+        )
+        .unwrap();
+        assert!(reconcile_party_progress(&mut player, 1).unwrap());
+        assert_eq!(player.task_state.objectives["party-members"].progress, 1);
+        assert!(reconcile_party_progress(&mut player, 2).unwrap());
+        assert!(player.task_state.objectives["party-members"].complete);
+    }
+}
+
+#[cfg(test)]
+mod record_kill_tests {
+    use super::*;
+    use xlqy3_shared::models::TaskCommandKind;
+
+    fn make_player() -> PlayerState {
+        let mut p = PlayerState::default();
+        p.name = "TestPlayer".into();
+        p.level = 5;
+        p.exp = 0;
+        p
+    }
+
+    #[test]
+    fn record_kill_increments_counter() {
+        let mut player = make_player();
+        assert!(!record_kill("土豹", &mut player).unwrap());
+        crate::task_state::offer(&mut player, "hunt", "hunt", false).unwrap();
+        let revision = player.task_state.records["hunt"].revision;
+        crate::task_state::apply_command(&mut player, "hunt", TaskCommandKind::Accept, revision)
+            .unwrap();
+        register_kill(&mut player, "hunt", "hunt:土豹", "土豹", 3, 0).unwrap();
+        record_kill("土豹", &mut player).unwrap();
+        record_kill("土豹", &mut player).unwrap();
+        assert_eq!(player.task_vars.get("土豹").copied(), Some(2));
+        assert_eq!(source_kill_count(&player, "土豹"), 2);
+    }
+
+    #[test]
+    fn record_kill_preserves_the_explicit_legacy_quest_subscription() {
+        let mut player = make_player();
+        player.task_vars.insert("kill_山鸡".into(), 0);
+        let revision = player.task_state.transition_seq;
+        assert!(record_kill("山鸡", &mut player).unwrap());
+        assert_eq!(player.task_vars.get("kill_山鸡"), Some(&1));
+        assert_eq!(player.task_state.transition_seq, revision + 1);
+        assert!(!player.task_state.source_kill_counts.contains_key("山鸡"));
+
+        assert!(!record_kill("未订阅怪物", &mut player).unwrap());
+        assert!(!player.task_vars.contains_key("kill_未订阅怪物"));
+    }
+}

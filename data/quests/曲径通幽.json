@@ -1,0 +1,33 @@
+{
+  "id": "曲径通幽",
+  "name": "曲径通幽",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "少林叛僧"
+      ],
+      "task_text": "到奇石洞帮叛僧收集20个天青石，20个上等紫檀木.",
+      "description": "少林叛僧手里有何仙姑的原神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
+      "required_items": [
+        {
+          "item_name": "天青石",
+          "count": 20
+        },
+        {
+          "item_name": "上等紫檀木",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

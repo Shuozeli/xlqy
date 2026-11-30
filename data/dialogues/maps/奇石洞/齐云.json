@@ -1,0 +1,176 @@
+{
+  "npc_name": "齐云",
+  "map_name": "奇石洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "齐云",
+      "text": "已经够了哎，谢谢你了！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 33)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "齐云",
+      "text": "我只是个过路的！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($齐云涉水 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "齐云",
+      "text": "我和哥哥是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们哪儿，你身上有我需要的人物品吗？",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "那，也不知道你到底需要什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "齐云",
+      "text": "嗯，我需要寒铁矿和天青石。怎么样，你能帮我找一些来吗？",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [
+        {
+          "text": "好，你大老远的来这里一趟，我就帮你找找吧！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在还有事在身，帮不了你啊！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "齐云",
+      "text": "那真是太好了！谢谢你！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "你需要多少这些东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "齐云",
+      "text": "各10块就行了！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"齐云涉水\")",
+          "SetTaskVar($齐云涉水,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "齐云",
+      "text": "那下次再见！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($齐云涉水 == 1)",
+          "GetItem(\"寒铁矿\",10,$tmp)",
+          "GetItem(\"天青石\",10,$amp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "齐云",
+      "text": "寒铁矿还不够呢！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "齐云",
+      "text": "天青石还不够呢！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "齐云",
+      "text": "已经够了哎，谢谢你了！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\齐云涉水奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "齐云",
+      "text": "已经够了哎，谢谢你了！",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,45 @@
+{
+  "npc_name": "诸葛一世",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "tobea_0",
+      "speaker": "诸葛一世",
+      "text": "你选择的修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
+      "img": "\\Head\\正派\\掌门\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "tobea_1",
+      "speaker": "主角",
+      "text": "多谢先生。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "tobee_0",
+      "speaker": "诸葛一世",
+      "text": "你选择的是修魔，那么你现在可以到武夷山密道找血魔，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
+      "img": "\\Head\\正派\\掌门\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "tobee_1",
+      "speaker": "主角",
+      "text": "多谢.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "tobea",
+    "tobee"
+  ],
+  "_source": "kmscript"
+}

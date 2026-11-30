@@ -1,0 +1,68 @@
+{
+  "id": "对决山神",
+  "name": "对决山神",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "公子禹"
+      ],
+      "task_text": "去桐柏山的黑豹和白豹处找回丢失的古玩.",
+      "description": "黑豹和白豹拖走了公子禹的一箱古玩,跑到了桐柏山.帮公子禹从它们身上找回来吧,包括六个景德镇青花瓶,两把徽宗花鸟扇,四块极品琥珀石和三个紫钻镏金镯.",
+      "required_items": [
+        {
+          "item_name": "景德镇青花瓶",
+          "count": 6
+        },
+        {
+          "item_name": "徽宗花鸟扇",
+          "count": 2
+        },
+        {
+          "item_name": "极品琥珀石",
+          "count": 4
+        },
+        {
+          "item_name": "紫钻镏金镯",
+          "count": 3
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "景德镇青花瓶",
+          "count": 6
+        },
+        {
+          "npc_name": "徽宗花鸟扇",
+          "count": 2
+        },
+        {
+          "npc_name": "极品琥珀石",
+          "count": 4
+        },
+        {
+          "npc_name": "紫钻镏金镯",
+          "count": 3
+        }
+      ],
+      "reward": {
+        "exp": 47500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "48级中品法器佩饰",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

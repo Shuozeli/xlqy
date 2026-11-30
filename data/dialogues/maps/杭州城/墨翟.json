@@ -1,0 +1,382 @@
+{
+  "npc_name": "墨翟",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "墨翟",
+      "text": "哈哈，想来这“千里快哉”不会输给鲁班老头的“乘风万里”！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "墨前辈，我要去江陵，能搭您的船吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "墨翟",
+      "text": "来的正好，这是我发明的新船，正好测一下速度，不出意外三个时辰准到江陵！鲁班老头的船要三个半时辰，这次被我比下去了，哈哈哈。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "多谢墨前辈！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "墨翟",
+      "text": "抓好扶手，开船喽！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "啊！船舱下面炸出个大洞！进水了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "墨翟",
+      "text": "小心！快抓住舢板！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "墨翟",
+      "text": "真是晦气，本以为用火药作动力能速度快些的。阿嚏！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "墨前辈，您看这是……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "墨翟",
+      "text": "糟糕！可恶的白蚁！难怪会炸到船舱，白蚁把引爆火药的容器蛀穿了！看来要找更结实的材料！！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "更结实的？铁吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "墨翟",
+      "text": "对，我想起来了，用寒铁，别说是白蚁，刀枪箭矢都不怕！我现在要修理船，你帮我找来20个寒铁矿石如何？",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [
+        {
+          "text": "没问题，包在我身上。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这个，寒铁矿石很稀有的！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "墨翟",
+      "text": "只要有20个寒铁矿石，动力部分就能解决了。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"千里神舟\")",
+          "RunTask(\"\\task\\杭州城\\江陵传送.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "墨翟",
+      "text": "哼！小气鬼！你不帮我我就不让你搭船！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($千里神舟==1)",
+          "GetItem(\"寒铁矿\",20,$htk)",
+          "If($htk<<20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "墨翟",
+      "text": "寒铁矿石数量还不够啊",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "墨翟",
+      "text": "糟糕啊！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "怎么啦？前辈这么沮丧！寒铁矿石不够用吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "墨翟",
+      "text": "上次的意外把船的龙骨炸断了，如果没有紫檀木，这条船就永远修不好了！呜呜呜，我的“快哉千里”……",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "紫檀木？我好像在哪见到过。这件事交给我处理吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "墨翟",
+      "text": "只要有20根紫檀木，就能更换龙骨。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\江陵传送.txt\")",
+          "Return",
+          "EndIf",
+          "If($千里神舟==2)",
+          "GetItem(\"紫檀木\",20,$xlm)",
+          "If($xlm<<20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "墨翟",
+      "text": "紫檀木还不够啊。快去帮我找吧。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "墨翟",
+      "text": "我的“千里快哉”终于能修好了！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "呼！这一趟江陵之行可真不轻松。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "墨翟",
+      "text": "别高兴太早，还有件事劳你跑腿。这条船要想结实必须用20条牛筋捆扎，眼下料子不够了……！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "前辈你为何不把要找的材料一次说清楚！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "墨翟",
+      "text": "别发牢骚了，要想超过鲁班，不精益求精可不成！20条牛筋，弄齐了就开船！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\江陵传送.txt\")",
+          "Return",
+          "EndIf",
+          "If($千里神舟==3)",
+          "GetItem(\"牛筋\",20,$jj)",
+          "If($jj<<20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "墨翟",
+      "text": "牛筋还不够啊。不够我就不开船。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "墨翟",
+      "text": "呼……呼……东西收集全了，墨前辈还有什么吩咐？",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "哈哈，这次万事具备了，上船！起锚喽！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\江陵传送.txt\")",
+          "Return",
+          "EndIf",
+          "If($千里神舟==4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "墨翟",
+      "text": "多谢你的帮忙，现在给我200两就可以把你摆渡到江陵府了。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [
+        {
+          "text": "好的，我现在要去江陵府。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事，以后再来吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "墨翟",
+      "text": "少侠似乎带的钱不够啊。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "墨翟",
+      "text": "抓好扶手，开船喽！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\江陵传送.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "墨翟",
+      "text": "好的，随时来找我，都可以把你摆渡到江陵府。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

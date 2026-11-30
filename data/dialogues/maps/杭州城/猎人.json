@@ -1,0 +1,79 @@
+{
+  "npc_name": "猎人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "猎人",
+      "text": "我可以传授给你采集材料的剥取技能和获得宠物的捕捉技能，你想学习哪个？",
+      "img": "",
+      "options": [
+        {
+          "text": "学习剥取",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "学习捕捉",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我对这两个都没有兴趣",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "猎人",
+      "text": "我已经没有什么可以传授给你的了",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($剥取=0)",
+          "RunTask(\"\\Task\\杭州城\\学习剥取.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "GetSkill($捕捉)",
+          "If($捕捉=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "猎人",
+      "text": "我已经没有什么可以传授给你的了",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($捕捉=0)",
+          "RunTask(\"\\Task\\杭州城\\学习捕捉.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

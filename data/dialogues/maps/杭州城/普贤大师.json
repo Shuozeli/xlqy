@@ -1,0 +1,248 @@
+{
+  "npc_name": "普贤大师",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "普贤大师",
+      "text": "老衲出家六十年，一心向佛,普度众生.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If ($人数 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "普贤大师",
+      "text": "老衲出家六十年，一心向佛,普度众生.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "普贤大师",
+      "text": "老衲出家六十年，一心向佛,普度众生.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "普贤大师",
+      "text": "老衲出家六十年，一心向佛,普度众生.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($事之缘由 << 3)",
+          "Return",
+          "EndIf",
+          "If($聚魂灵丹 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "普贤大师",
+      "text": "听说最近妖物横行，还卷走了赴考考生，幻化成自己的奴仆.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "是啊，\"此行正式来向大师请教解救之法的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "普贤大师",
+      "text": "办法是有，可及难做到，你们二位可想好了？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "1、是的，请大师明示",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、乖乖，太可怕了，还是不去了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "普贤大师",
+      "text": "你们必须找到灵符5张，聚魂丹3颗，加上冰凝滴露5瓶，炼成驱魔珠，此珠只需要在离被施法者5丈之内的距离释放，便会大放异彩，清除被施法着被魔幻的记忆。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "好的，我们这就去办！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\聚魂灵丹的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "普贤大师",
+      "text": "这灾难总要有人破除~等待有缘人。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "普贤大师",
+      "text": "去救萧木吧！",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($聚魂灵丹 == 1)",
+          "GetItem(\"灵符\",\"5\",\"$lf\")",
+          "GetItem(\"聚魂丹\",\"3\",\"$jhd\")",
+          "GetItem(\"冰凝滴露\",\"5\",\"$bn\")",
+          "If($lf << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "普贤大师",
+      "text": "灵符数量不够！",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($jhd << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "普贤大师",
+      "text": "聚魂丹数量不够！",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bn << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "普贤大师",
+      "text": "冰凝滴露数量不够！",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "普贤大师",
+      "text": "两位少侠速度还真快。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\聚魂灵丹的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($聚魂灵丹 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "普贤大师",
+      "text": "恩。不错，就是这些东西。驱魔珠治好了，你们带着它去天目山找到被幻化的萧木，望你们能齐心协力，斩妖锄魔，救人于水火。老衲在这里谢过了。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "多谢道长，我们一定尽心尽力。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\聚魂灵丹的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "普贤大师",
+      "text": "阿弥陀佛...",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

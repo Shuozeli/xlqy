@@ -1,0 +1,56 @@
+{
+  "id": "【八仙】采和归元",
+  "name": "【八仙】采和归元",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刘政雪"
+      ],
+      "task_text": "帮江陵府的刘政雪杀死十五个石锤象魔.",
+      "description": "刘政雪的父亲在打猎的时候误入巫山秘道，被石锤象魔杀害了.他愿意用一张藏宝图的代价来让我帮他报杀父之仇.",
+      "required_items": [
+        {
+          "item_name": "石锤象魔",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 59500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "刘政雪"
+      ],
+      "task_text": "帮江陵府的刘政雪杀死十五个石锤象魔.",
+      "description": "刘政雪的父亲在打猎的时候误入巫山秘道，被石锤象魔杀害了.他愿意用一张藏宝图的代价来让我帮他报杀父之仇.",
+      "required_items": [
+        {
+          "item_name": "石锤象魔",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 59500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

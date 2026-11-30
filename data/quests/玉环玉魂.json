@@ -1,0 +1,32 @@
+{
+  "id": "玉环玉魂",
+  "name": "玉环玉魂",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "行脚商",
+        "强盗无踪"
+      ],
+      "task_text": "杀死强盗无踪夺回行脚商的家当.",
+      "description": "原来行脚商也是有难言之隐的，姑且帮助他吧，得到真麝香才是最好的.",
+      "required_items": [
+        {
+          "item_name": "行脚商的家当",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"帮助凤仙\"得到最终奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

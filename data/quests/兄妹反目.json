@@ -1,0 +1,37 @@
+{
+  "id": "兄妹反目",
+  "name": "兄妹反目",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到衡山消灭蛊惑一族.",
+      "description": "衡山白虎，性情本善。但污秽之物蛊惑于它。导致人们越来越惧怕白虎，前往消灭蛊惑一族。",
+      "required_items": [
+        {
+          "item_name": "羊头妖人",
+          "count": 8
+        },
+        {
+          "item_name": "土匪",
+          "count": 8
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：800\n经验：一定经验",
+        "gold": 800,
+        "exp_scaled": true
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

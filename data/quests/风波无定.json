@@ -1,0 +1,38 @@
+{
+  "id": "风波无定",
+  "name": "风波无定",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "图先"
+      ],
+      "task_text": "到七星洞抓住金蟾蜍和白蚁各一只交给图先.",
+      "description": "图先有一个治病的偏方，用金蟾蜍和白蚁泡酒，药用不错.去七星洞打吸血蝙蝠吧，注意安全哦！",
+      "required_items": [
+        {
+          "item_name": "金蟾蜍",
+          "count": 1
+        },
+        {
+          "item_name": "白蚁",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 9550,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

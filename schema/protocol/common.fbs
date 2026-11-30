@@ -1,0 +1,512 @@
+// common.fbs — shared primitives for the xlqy3 network protocol.
+// Reference: docs/combat.md, docs/character.md
+//
+// Rule: every enum must declare <EnumName>Unspecified = 0 as its FIRST value.
+// This ensures safe protocol evolution — old clients see "unspecified" rather
+// than a semantically wrong value when encountering unknown tags.
+
+namespace xlqy3.proto;
+
+// ── 2D coordinates ────────────────────────────────────────────────────────────
+
+struct Vec2 {
+  x: int32;
+  y: int32;
+}
+
+struct Vec2u {
+  x: uint16;
+  y: uint16;
+}
+
+// ── Shared world entity semantics ────────────────────────────────────────────
+
+enum EntityKind : uint8 {
+  EntityKindUnspecified = 0,
+  Player                = 1,
+  FriendlyNpc           = 2,
+  TaskObject            = 3,
+  Enemy                 = 4,
+  Pet                   = 5,
+  Summon                = 6,
+}
+
+// Semantic protocol values. The original source's NPC_STAND=0 is represented
+// as Stand=1 so zero remains a protocol sentinel.
+enum EntityState : uint8 {
+  EntityStateUnspecified = 0,
+  Stand                  = 1,
+  Run                    = 2,
+  Sit                    = 3,
+  MountedStand           = 4,
+  MountedRun             = 5,
+  Jump                   = 6,
+  Attack                 = 7,
+  Dead                   = 8,
+  Dig                    = 9,
+  Gather                 = 10,
+  Trade                  = 11,
+  Channel                = 12,
+  Magic                  = 13,
+}
+
+// Semantic form of KsNpc::m_Action. Raw ACT_* integers are converted once at
+// the source-data boundary and never cross the network.
+enum EntityInteraction : uint8 {
+  EntityInteractionUnspecified = 0,
+  Talk                         = 1,
+  PassiveAttack                = 2,
+  ActiveAttack                 = 3,
+  Item                         = 4,
+  Dig                          = 5,
+  Gather                       = 6,
+}
+
+// Source m_Class as a presentation/combat grade. This is deliberately not a
+// BOSS discriminator: maps contain green/blue/purple/gold ordinary monsters.
+enum MonsterGrade : uint8 {
+  MonsterGradeUnspecified = 0,
+  White                   = 1,
+  Green                   = 2,
+  Blue                    = 3,
+  Purple                  = 4,
+  Gold                    = 5,
+}
+
+// Explicit BOSS identity, independent from MonsterGrade and attack behavior.
+enum BossKind : uint8 {
+  BossKindUnspecified = 0,
+  NotBoss             = 1,
+  Boss                = 2,
+}
+
+// Server-accepted player-visible actions. These describe presentation intent;
+// durable state continues to arrive through the dedicated state messages.
+enum ActionKind : uint8 {
+  ActionKindUnspecified = 0,
+  BasicAttack           = 1,
+  Skill                 = 2,
+  Interact              = 3,
+  Pickup                = 4,
+  Death                 = 5,
+  Teleport              = 6,
+  Revive                = 7,
+  ItemMove              = 8,
+  ItemSplit             = 9,
+  ItemUse               = 10,
+  ItemDiscard           = 11,
+  Equip                 = 12,
+  Unequip               = 13,
+  Identify              = 14,
+  Repair                = 15,
+  ItemBind              = 16,
+  PetRename             = 17,
+  ItemLock              = 18,
+  Vending               = 19,
+  PetRelease            = 20,
+  // A refused 离线托管 request: the client keeps the session and clears its
+  // pending logout (Exit.cpp / GS:16239-16247 keep the link).
+  TrustManage           = 21,
+}
+
+enum ItemContainer : uint8 {
+  ItemContainerUnspecified = 0,
+  Bag                      = 1,
+  Quick                    = 2,
+  Equip                    = 3,
+  Craft                    = 4,
+  Cursor                   = 5,
+  Sale                     = 6,
+  Store                    = 7,
+  Trade                    = 8,
+}
+
+enum ItemService : uint8 {
+  ItemServiceUnspecified = 0,
+  Identify               = 1,
+  Repair                 = 2,
+}
+
+// Source inventory-panel commands which are neither movement nor shop
+// services. The selected client sends these as named commands; the web
+// protocol keeps them typed and slot-addressed.
+enum ItemCommand : uint8 {
+  ItemCommandUnspecified = 0,
+  Bind                   = 1,
+  RenamePet              = 2,
+  Lock                   = 3,
+  Unlock                 = 4,
+  ReleasePet             = 5,
+  // ItemMenu.cpp row 6 销毁 → `销毁物品` (GameMain.cpp:14143-14163): only
+  // the lock, 认主 and an unexpired 藏珍阁 item refuse it.
+  Destroy                = 6,
+}
+
+// Selected-client SaleItem/BuyItem command order used by both requests and
+// authoritative result messages.
+enum VendingCommand : uint8 {
+  VendingCommandUnspecified = 0,
+  SetAdvertisement          = 1,
+  Start                     = 2,
+  Stop                      = 3,
+  View                      = 4,
+  SetPrice                  = 5,
+  Buy                       = 6,
+  ViewWords                 = 7,
+  PostWord                  = 8,
+  DeleteWord                = 9,
+}
+
+// The browser only renders server-issued nodes. It never receives task source,
+// control flow, variables, or host commands.
+enum DialogueNodeKind : uint8 {
+  DialogueNodeKindUnspecified = 0,
+  Line                        = 1,
+  Choice                      = 2,
+  End                         = 3,
+  Error                       = 4,
+  Input                       = 5,
+  ChoiceTable                 = 6,
+}
+
+// Source KmDialog head classification. The raw script operand remains on the
+// node; this enum and DialoguePresentation carry the actor-resolved result
+// used for deterministic layout.
+enum DialoguePortraitKind : uint8 {
+  DialoguePortraitKindUnspecified = 0,
+  Absent                          = 1,
+  Protagonist                     = 2,
+  Explicit                        = 3,
+}
+
+// Responses are capabilities scoped to the interaction/node identifiers in
+// the most recent S2cDialogueNode. A choice additionally carries its stable
+// source-derived choice id.
+enum DialogueResponseKind : uint8 {
+  DialogueResponseKindUnspecified = 0,
+  Continue                        = 1,
+  Choose                          = 2,
+  Close                           = 3,
+  SubmitInput                     = 4,
+  Cancel                          = 5,
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed; kept for
+// the append-only rule. Servers refuse every QuestionCommand.
+// Knowledge-question controls exposed by the source question window. The
+// server chooses every row and owns the round counters, deadline, scoring,
+// daily limits, fee, and reward script.
+enum QuestionCommandKind : uint8 {
+  QuestionCommandKindUnspecified = 0,
+  Start                          = 1,
+  Answer                         = 2,
+  Next                           = 3,
+  Finish                         = 4,
+  AcceptContest                  = 5,
+  DeclineContest                 = 6,
+}
+
+// Player-owned skill progression and the source ten-slot quick-skill bar.
+// Learning and resets remain source-script operations.
+enum SkillCommandKind : uint8 {
+  SkillCommandKindUnspecified = 0,
+  Upgrade                     = 1,
+  AssignQuick                 = 2,
+  ClearQuick                  = 3,
+  // Assistant.dfm ComboBox2. `slot` is the closed 0..3 discipline enum and
+  // `skill_id` must be empty; the server maps it to an allowlisted source script.
+  AssistantLearning          = 4,
+}
+
+// Normalized durable task lifecycle. Exact Windows integer task variables and
+// task logs remain separate values in S2cTaskSnapshot.
+enum TaskLifecycleStatus : uint8 {
+  TaskLifecycleStatusUnspecified = 0,
+  Offered                        = 1,
+  Active                         = 2,
+  Declined                       = 3,
+  Abandoned                      = 4,
+  Completed                      = 5,
+  Failed                         = 6,
+}
+
+// Only player-owned lifecycle decisions cross C2S. Offer, progress,
+// completion, and failure are server/script decisions.
+enum TaskCommandKind : uint8 {
+  TaskCommandKindUnspecified = 0,
+  Accept                     = 1,
+  Decline                    = 2,
+  Abandon                    = 3,
+  Repeat                     = 4,
+  // Execute the server-owned, exact-task reset capability. The request
+  // carries no script path; the authoritative catalogue resolves it.
+  Reset                      = 5,
+  // Open the server-owned source task Hint entry. The request carries an
+  // empty task id/revision; the authoritative catalogue owns all scripts.
+  Hint                       = 6,
+}
+
+enum TaskObjectiveKind : uint8 {
+  TaskObjectiveKindUnspecified = 0,
+  Talk                         = 1,
+  Item                         = 2,
+  Kill                         = 3,
+  Travel                       = 4,
+  Interact                     = 5,
+  Gather                       = 6,
+  Timer                        = 7,
+  Escort                       = 8,
+  Party                        = 9,
+  Scripted                     = 10,
+}
+
+enum CraftPhase : uint8 {
+  CraftPhaseUnspecified = 0,
+  Pending                 = 1,
+  Completed               = 2,
+  // Appended 2026-11-21: KmCombined::EnhanceItem confirm. Opens the 生活技能
+  // window; a non-empty `reason` is the 确定开始强化吗？ sentence whose OK
+  // sends C2sCraft { action: 21 }.
+  Confirm                 = 3,
+}
+
+enum ShopKind : uint8 {
+  ShopKindUnspecified = 0,
+  Normal              = 1,
+  Cash                = 2,
+}
+
+enum ShopCurrency : uint8 {
+  ShopCurrencyUnspecified = 0,
+  Gold                    = 1,
+  ItemGold                = 2,
+}
+
+// Result of the authoritative action decision. Hit/miss/killed are all
+// accepted actions; Rejected is private to the requesting player.
+enum ActionResult : uint8 {
+  ActionResultUnspecified = 0,
+  Accepted                = 1,
+  Rejected                = 2,
+  Hit                     = 3,
+  Miss                    = 4,
+  Killed                  = 5,
+}
+
+// ── Five Elements (五行) ──────────────────────────────────────────────────────
+// Conquest cycle (相克): Metal→Wood→Earth→Water→Fire→Metal.
+// Original combat applies directional damage relations:
+// conquest ×2 / reverse ×0.5; generation ×0.75 / reverse ×1.5.
+// Generation also gives the current healing bonus where applicable.
+
+enum WuXing : uint8 {
+  WuXingUnspecified = 0,  // field not set (protocol sentinel — do not use as game state)
+  None              = 1,  // no elemental affinity (e.g. physical attack, neutral entity)
+  Metal             = 2,  // 金
+  Wood              = 3,  // 木
+  Water             = 4,  // 水
+  Fire              = 5,  // 火
+  Earth             = 6,  // 土
+}
+
+// ── Item kind (物品大类) ──────────────────────────────────────────────────────
+// Faithful to the original ITEM_* constants (blade2/src/KmItem.h). Values ARE the
+// original numbers (no unspecified sentinel), so the enum simply names what the
+// legacy `kind: uint8` field already carried. Kinds 0..8 double as the equip-slot
+// kinds (SOURCE_SLOT_KINDS = [0,1,2,2,3,4,5,6,7,8]).
+enum ItemKind : uint8 {
+  ItemHat      = 0,   // 头戴
+  ItemAdorn    = 1,   // 佩戴
+  ItemRing     = 2,   // 戒指
+  ItemGlove    = 3,   // 腕戴
+  ItemCloth    = 4,   // 衣服
+  ItemShoes    = 5,   // 脚穿
+  ItemWeapon   = 6,   // 武器
+  ItemMount    = 7,   // 坐骑
+  ItemPet      = 8,   // 宠物
+  ItemGem      = 9,   // 宝石
+  ItemMaterial = 10,  // 材料
+  ItemFood     = 11,  // 食物
+  ItemPetFood  = 12,  // 宠物食物
+  ItemCharm    = 13,  // 符纸
+  ItemTask     = 14,  // 任务
+  ItemObj      = 15,  // 普通物品
+}
+
+// ── Equip slot (装备槽 10) ────────────────────────────────────────────────────
+// The paper-doll slots. The wire `equip[]` array is POSITIONAL (index 0..9); this
+// enum names those positions (index = value - 1). SOURCE_SLOT_KINDS =
+// [0,1,2,2,3,4,5,6,7,8] maps each slot to its accepted ItemKind.
+enum EquipSlot : uint8 {
+  EquipSlotUnspecified = 0,  // not equippable / sentinel
+  EquipHead   = 1,   // 头戴  (ItemHat)   idx 0
+  EquipAdorn  = 2,   // 佩戴  (ItemAdorn) idx 1
+  EquipRing1  = 3,   // 戒指  (ItemRing)  idx 2
+  EquipRing2  = 4,   // 戒指  (ItemRing)  idx 3
+  EquipWrist  = 5,   // 腕戴  (ItemGlove) idx 4
+  EquipCloth  = 6,   // 衣服  (ItemCloth) idx 5
+  EquipShoes  = 7,   // 脚穿  (ItemShoes) idx 6
+  EquipWeapon = 8,   // 武器  (ItemWeapon)idx 7
+  EquipMount  = 9,   // 坐骑  (ItemMount) idx 8
+  EquipPet    = 10,  // 宠物  (ItemPet)   idx 9
+}
+
+// ── Item use kind (使用行为) ──────────────────────────────────────────────────
+// How UseItem resolves (server ItemBehavior.use_kind).
+enum ItemUseKind : uint8 {
+  ItemUseUnspecified = 0,  // not usable via UseItem (e.g. equipment → use Equip)
+  UseEquip         = 1,    // "equip"        — 装备类, 走 Equip 指令而非 UseItem
+  UseServerScript  = 2,    // "server_script"— 任务/普通物品跑服务器脚本 (符=延迟4tick)
+  UseTimedRestore  = 3,    // "timed_restore"— 食物/宠物食物: 按 duration 分摊回复
+}
+
+// ── Profession (职业) ─────────────────────────────────────────────────────────
+
+enum Profession : uint8 {
+  ProfessionUnspecified = 0,  // unknown / 散人 (unaffiliated)
+  Buddhist              = 1,  // 释家 (schools: 武道·密宗·禅宗)
+  Taoist                = 2,  // 道家 (schools: 剑术·咒术·符术)
+  Scholar               = 3,  // 儒家 (schools: 冰系·火系·电系)
+}
+
+// ── Gender ───────────────────────────────────────────────────────────────────────
+
+enum Gender : uint8 {
+  GenderUnspecified = 0,  // unknown / not set
+  Male           = 1,  // 男
+  Female         = 2,  // 女
+}
+
+// ── Ascension (飞升) level / name colour ─────────────────────────────────────
+// 0=凡人(white) 1=绿 2=青 3=紫 4-5=金.  Unlocked at character level 60.
+
+enum AscensionClass : uint8 {
+  AscensionUnspecified = 0,  // unknown / not set
+  Mortal               = 1,  // 凡人 (white)
+  First                = 2,  // 绿
+  Second               = 3,  // 青
+  Third                = 4,  // 紫
+  Fourth               = 5,  // 金 (tier 1)
+  Fifth                = 6,  // 金 (tier 2)
+}
+
+// ── Chat channels ─────────────────────────────────────────────────────────────
+
+// Source wire ids from GameClient/Src/Channel.h (CH_WORLD..CH_GM). The
+// server tags every NM_CHAT with one of these; ChatLog.cpp::ChatText routes
+// System to the separate 系统 log, Gm to the top banner line and 0..5 to the
+// chat window. Values are the original numbers, never renumber them.
+enum Channel : uint8 {
+  World   = 0,  // 公 / CH_WORLD 世界频道
+  Map     = 1,  // 区 / CH_MAP 区域频道
+  Near    = 2,  // 近 / CH_NEAR 附近频道
+  Team    = 3,  // 队 / CH_TEAM 队伍频道 (also SendTeamMsg "组队消息")
+  Guild   = 4,  // 派 / CH_GROUP 帮派频道 (also SendGroupMsg "帮派消息")
+  Private = 5,  // 私 / CH_PRIVATE 私聊频道 (player-to-player only)
+  System  = 6,  // 系 / CH_SYSTEM SendMsgToSpc/Map/Near/World/Friend
+  Gm      = 7,  // GM / CH_GM SendGmMessage top banner
+}
+
+// ── Client kind (web text client vs. graphical client) ───────────────────────
+
+// Which client a session logged in with. Unspecified is what every client
+// built before the web client sends (the field is absent); the server shows
+// it as Desktop but never lets it take over a live session of the same
+// account, so an old client's automatic reconnect cannot bounce a newer
+// login. Presence projections use Unspecified for "not connected / unknown".
+// Values are wire ABI: append only, never renumber.
+enum ClientKind : uint8 {
+  Unspecified = 0,
+  Desktop     = 1,  // 客户端在线 (Bevy desktop / Electron / graphical WASM)
+  Web         = 2,  // 网页端在线 (text-only web companion client)
+}
+
+// Presentation language of one session (docs/design/i18n-english.md §3.1).
+// Absent (every client built before i18n Phase 0) = Unspecified, which the
+// server treats exactly like ZhCn. A value the server does not know is
+// refused at login with `unsupported_locale`; it never falls back silently.
+// Locale is display-only: game logic, saves and keys stay Chinese.
+// Values are wire ABI: append only, never renumber.
+enum Locale : uint8 {
+  Unspecified = 0,
+  ZhCn        = 1,  // 简体中文 (the original game text)
+  En          = 2,  // English (translations from data/i18n/en)
+}
+
+// One display-name pair: the Chinese identity key and its text in the
+// session's locale (i18n Phase 0 name table).
+table TextPair {
+  source:  string;
+  display: string;
+}
+
+// ── Equipment progression v2 (2026-11-19 / 2026-11-21) ───────────────────────
+
+// Single-attribute inlay stat (uncapped additive stacking on equipment & mounts).
+// Values are wire ABI: append only.
+enum InlayStat : uint8 {
+  InlayStatUnspecified = 0,
+  Life = 1,             // 增加生命
+  Thew = 2,             // 增加体力
+  Mana = 3,             // 增加法力
+  Strength = 4,         // 提高力量
+  Agility = 5,          // 提高敏捷
+  Constitution = 6,     // 提高体质
+  Spirit = 7,           // 提高精神
+  FireDefense = 8,      // 火系防御
+  LightningDefense = 9, // 电系防御
+  IceDefense = 10,      // 冰系防御
+  RestoreLife = 11,     // 回复生命
+  RestoreThew = 12,     // 回复体力
+  RestoreMana = 13,     // 回复法力
+  FetchLife = 14,       // 摄取生命
+  FetchThew = 15,       // 摄取体力
+  FetchMana = 16,       // 摄取法力
+  FireAttack = 17,      // 火系攻击
+  LightningAttack = 18, // 电系攻击
+  IceAttack = 19,       // 冰系攻击
+}
+
+// One permanently stacked gem inlay attribute on an equipment piece or mount.
+table InlayStack {
+  stat:InlayStat;
+  count:uint16;
+  bonus:int32; // total additive bonus (count * value_per_stack) for display
+}
+
+// 洗练 attribute of a refine line. Values are wire ABI: append only.
+enum RefineStat : uint8 {
+  RefineStatUnspecified = 0,
+  PhysicalAttackPercent = 1,  // 物攻 +%
+  MagicAttackPercent = 2,     // 法攻 +%
+  PhysicalDefensePercent = 3, // 物防 +%
+  MagicDefensePercent = 4,    // 法防 +%
+  LifePercent = 5,            // 生命上限 +%
+  ManaPercent = 6,            // 法力上限 +%
+  ThewPercent = 7,            // 体力上限 +%
+  AccuracyPercent = 8,        // 命中 +%
+  DodgePercent = 9,           // 躲避 +%
+  FireAttack = 10,            // 火系攻击 +点
+  LightningAttack = 11,       // 电系攻击 +点
+  IceAttack = 12,             // 冰系攻击 +点
+  PoisonAttack = 13,          // 毒系攻击 +点
+  FireDefense = 14,           // 火系防御 +点
+  LightningDefense = 15,      // 电系防御 +点
+  IceDefense = 16,            // 冰系防御 +点
+  PoisonDefense = 17,         // 毒系防御 +点
+}
+
+// 洗练 quality: 普通（白）/优秀（蓝）/稀有（紫）/传说（金）.
+enum RefineTier : uint8 {
+  RefineTierUnspecified = 0,
+  White = 1,
+  Blue = 2,
+  Purple = 3,
+  Gold = 4,
+}
+
+table RefineLine {
+  stat:RefineStat;
+  tier:RefineTier;
+  value:int32;
+}

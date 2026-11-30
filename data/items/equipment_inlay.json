@@ -1,0 +1,30 @@
+{
+  "format": "xlqy-equipment-inlay",
+  "schema_version": 1,
+  "provenance": "Stackable single-attribute gem inlay rules (2026-11-21): replaces timed scroll effects and finite gem slots with uncapped additive stacking and exponential gem cost (base_cost * 2^stacks).",
+  "stats": [
+    { "stat": "life", "gem": "生命宝石", "legacy_scroll": "附加生命卷轴", "tier": 1, "base_cost": 1, "value_per_stack": 100, "weight": 120 },
+    { "stat": "thew", "gem": "体力宝石", "legacy_scroll": "附加体力卷轴", "tier": 1, "base_cost": 1, "value_per_stack": 50, "weight": 115 },
+    { "stat": "mana", "gem": "法力宝石", "legacy_scroll": "附加法力卷轴", "tier": 1, "base_cost": 1, "value_per_stack": 50, "weight": 115 },
+
+    { "stat": "strength", "gem": "力量宝石", "legacy_scroll": "提高力量卷轴", "tier": 2, "base_cost": 2, "value_per_stack": 3, "weight": 75 },
+    { "stat": "agility", "gem": "敏捷宝石", "legacy_scroll": "提高敏捷卷轴", "tier": 2, "base_cost": 2, "value_per_stack": 3, "weight": 75 },
+    { "stat": "constitution", "gem": "体质宝石", "legacy_scroll": "提高体质卷轴", "tier": 2, "base_cost": 2, "value_per_stack": 3, "weight": 75 },
+    { "stat": "spirit", "gem": "精神宝石", "legacy_scroll": "提高精神卷轴", "tier": 2, "base_cost": 2, "value_per_stack": 3, "weight": 75 },
+
+    { "stat": "fire_defense", "gem": "火防宝石", "legacy_scroll": "增强火防卷轴", "tier": 3, "base_cost": 3, "value_per_stack": 8, "weight": 50 },
+    { "stat": "lightning_defense", "gem": "电防宝石", "legacy_scroll": "增强电防卷轴", "tier": 3, "base_cost": 3, "value_per_stack": 8, "weight": 50 },
+    { "stat": "ice_defense", "gem": "冰防宝石", "legacy_scroll": "增强冰防卷轴", "tier": 3, "base_cost": 3, "value_per_stack": 8, "weight": 50 },
+
+    { "stat": "restore_life", "gem": "回血宝石", "legacy_scroll": "回复生命卷轴", "tier": 4, "base_cost": 4, "value_per_stack": 3, "weight": 40 },
+    { "stat": "restore_thew", "gem": "回体宝石", "legacy_scroll": "回复体力卷轴", "tier": 4, "base_cost": 4, "value_per_stack": 3, "weight": 40 },
+    { "stat": "restore_mana", "gem": "回蓝宝石", "legacy_scroll": "回复法力卷轴", "tier": 4, "base_cost": 4, "value_per_stack": 3, "weight": 40 },
+
+    { "stat": "fetch_life", "gem": "吸血宝石", "legacy_scroll": "摄取生命卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 1, "weight": 13 },
+    { "stat": "fetch_thew", "gem": "吸体宝石", "legacy_scroll": "摄取体力卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 1, "weight": 13 },
+    { "stat": "fetch_mana", "gem": "吸蓝宝石", "legacy_scroll": "摄取法力卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 1, "weight": 13 },
+    { "stat": "fire_attack", "gem": "火攻宝石", "legacy_scroll": "增强火攻卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 8, "weight": 14 },
+    { "stat": "lightning_attack", "gem": "电攻宝石", "legacy_scroll": "增强电攻卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 8, "weight": 14 },
+    { "stat": "ice_attack", "gem": "冰攻宝石", "legacy_scroll": "增强冰攻卷轴", "tier": 5, "base_cost": 5, "value_per_stack": 8, "weight": 13 }
+  ]
+}

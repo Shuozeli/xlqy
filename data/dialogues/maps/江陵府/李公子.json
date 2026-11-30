@@ -1,0 +1,35 @@
+{
+  "npc_name": "李公子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "林小姐",
+      "text": "江陵府风景秀丽，还真是个出游的好地方啊！",
+      "img": "\\head\\城镇\\小姐\\029.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "李公子",
+      "text": "只要有你在，哪里都会变得美丽万分。",
+      "img": "\\head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "林小姐",
+      "text": "讨厌，油嘴滑舌，不理你了！",
+      "img": "\\head\\城镇\\小姐\\029.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

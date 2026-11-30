@@ -1,0 +1,66 @@
+{
+  "id": "消灭野蜂",
+  "name": "消灭野蜂",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【夕阳无限】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "马贩"
+      ],
+      "task_text": "帮助马贩寻找药材治疗妻子的病。",
+      "description": "马贩答应如能找为妻子寻到药就会将马匹赠与，总算能说动马贩，什么条件也都得答应了。",
+      "required_items": [
+        {
+          "item_name": "蜂蜜",
+          "count": 10
+        },
+        {
+          "item_name": "丹参",
+          "count": 5
+        },
+        {
+          "item_name": "桂花",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "马贩"
+      ],
+      "task_text": "帮助马贩寻找药材治疗妻子的病。",
+      "description": "马贩答应如能找为妻子寻到药就会将马匹赠与，总算能说动马贩，什么条件也都得答应了。",
+      "required_items": [
+        {
+          "item_name": "蜂蜜",
+          "count": 10
+        },
+        {
+          "item_name": "丹参",
+          "count": 5
+        },
+        {
+          "item_name": "桂花",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

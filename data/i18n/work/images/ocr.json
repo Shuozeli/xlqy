@@ -1,0 +1,4677 @@
+{
+ "format": "xlqy-ui-image-ocr",
+ "version": 1,
+ "engine": "macos-vision-accurate-zh-Hans-v1",
+ "root": "assets/ui",
+ "scanned": 242,
+ "images": [
+  {
+   "path": "character-creation/images/archetype-mage-female_f000.png",
+   "sha256": "5f68b99600c8419c71d231f25ccc2dfc2e037c3caa5737142626263b83871041",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "儒家 支",
+     "confidence": 0.3,
+     "box": [
+      75,
+      44,
+      46,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/archetype-mage-male_f000.png",
+   "sha256": "c6575ce66d3e6a9f94edab8e1731555fd216903cd3f779e00e5223dec9c9adbb",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "儒家 男",
+     "confidence": 0.5,
+     "box": [
+      77,
+      45,
+      41,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/archetype-taoist-female_f000.png",
+   "sha256": "108096566d2762941d54c96b63082b10c62970cca9bb4fe915c06919283f19f6",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "道家 女",
+     "confidence": 0.3,
+     "box": [
+      76,
+      44,
+      44,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/archetype-taoist-male_f000.png",
+   "sha256": "48ed0ae4aed8a4a1723d67a6764a1a404075cff6499537305b5b420d0b91c3f9",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "道家 男",
+     "confidence": 0.5,
+     "box": [
+      75,
+      42,
+      46,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "道家",
+     "confidence": 1.0,
+     "box": [
+      77,
+      43,
+      25,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/archetype-warrior-female_f000.png",
+   "sha256": "d13ec5d627b05b3c0ba4cb4566ba82a06b8e63ed3b4dcc538d44e79ff88932b2",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "释家 这",
+     "confidence": 0.3,
+     "box": [
+      75,
+      42,
+      46,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/archetype-warrior-male_f000.png",
+   "sha256": "099c3a9006f86ae52746050eb2555f2fe54e9cf10d6a8bf4d2c1f2f0fc270d51",
+   "w": 123,
+   "h": 62,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "释家",
+     "confidence": 1.0,
+     "box": [
+      76,
+      44,
+      27,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "留",
+     "confidence": 0.5,
+     "box": [
+      106,
+      44,
+      13,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-creation/images/creation-panel_f000.png",
+   "sha256": "a403bec769febea481e875d0dad120e42eb3bc9c58b4a96a06b788ae7609fd18",
+   "w": 275,
+   "h": 275,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "角色选择",
+     "confidence": 1.0,
+     "box": [
+      112,
+      9,
+      50,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/add-button_f000.png",
+   "sha256": "47246b8ae4c50d93df83b70ec96119d5e8b4cf859c91f11a23ed9307297fdf4a",
+   "w": 18,
+   "h": 17,
+   "scales": [
+    1,
+    3,
+    5
+   ],
+   "texts": [
+    {
+     "text": "十",
+     "confidence": 0.3,
+     "box": [
+      6,
+      4,
+      6,
+      6
+     ],
+     "pass": "darkx5",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/add-button_f001.png",
+   "sha256": "4109e946edff9ed5506db882d1dcfec7a38681eb5e1ebf6754bafa6677fef5d5",
+   "w": 18,
+   "h": 17,
+   "scales": [
+    1,
+    3,
+    5
+   ],
+   "texts": [
+    {
+     "text": "十",
+     "confidence": 0.3,
+     "box": [
+      5,
+      6,
+      7,
+      6
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/character-panel_f000.png",
+   "sha256": "e95e2fff9bc6cd9b3d3862cb6ca0c029d918a934fff6ef36a257f7b88345a52c",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "角色属性",
+     "confidence": 0.5,
+     "box": [
+      113,
+      9,
+      67,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "角（",
+     "confidence": 0.3,
+     "box": [
+      114,
+      10,
+      20,
+      12
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "姓名",
+     "confidence": 1.0,
+     "box": [
+      134,
+      36,
+      24,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "职业",
+     "confidence": 1.0,
+     "box": [
+      133,
+      54,
+      29,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "等级",
+     "confidence": 1.0,
+     "box": [
+      134,
+      73,
+      27,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "经验",
+     "confidence": 1.0,
+     "box": [
+      134,
+      90,
+      28,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "元神",
+     "confidence": 1.0,
+     "box": [
+      130,
+      108,
+      30,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "声望",
+     "confidence": 1.0,
+     "box": [
+      134,
+      126,
+      24,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "排名",
+     "confidence": 1.0,
+     "box": [
+      132,
+      144,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "花名",
+     "confidence": 1.0,
+     "box": [
+      134,
+      162,
+      25,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "敏捷",
+     "confidence": 1.0,
+     "box": [
+      24,
+      184,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "好感",
+     "confidence": 1.0,
+     "box": [
+      132,
+      198,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "体质",
+     "confidence": 1.0,
+     "box": [
+      28,
+      202,
+      22,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "精神",
+     "confidence": 1.0,
+     "box": [
+      24,
+      220,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "攻防五行",
+     "confidence": 1.0,
+     "box": [
+      134,
+      238,
+      49,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "潜能",
+     "confidence": 0.5,
+     "box": [
+      27,
+      256,
+      25,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "物理攻防",
+     "confidence": 1.0,
+     "box": [
+      132,
+      256,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "命中",
+     "confidence": 1.0,
+     "box": [
+      26,
+      274,
+      24,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "法术攻防",
+     "confidence": 1.0,
+     "box": [
+      133,
+      274,
+      49,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "闪避",
+     "confidence": 1.0,
+     "box": [
+      24,
+      292,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "火系攻防",
+     "confidence": 0.5,
+     "box": [
+      134,
+      292,
+      48,
+      13
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "生命",
+     "confidence": 1.0,
+     "box": [
+      26,
+      310,
+      24,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "电系攻防",
+     "confidence": 1.0,
+     "box": [
+      134,
+      310,
+      48,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "体力",
+     "confidence": 0.3,
+     "box": [
+      24,
+      326,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "冰系攻防",
+     "confidence": 1.0,
+     "box": [
+      134,
+      328,
+      49,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "法力",
+     "confidence": 0.3,
+     "box": [
+      26,
+      346,
+      25,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "毒系攻防",
+     "confidence": 1.0,
+     "box": [
+      133,
+      346,
+      48,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/check-button_f001.png",
+   "sha256": "7838444f7c10d4f2e076dfc99d26c5c83af4583644144176624b95828f745e0d",
+   "w": 12,
+   "h": 12,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "20000%",
+     "confidence": 0.3,
+     "box": [
+      1,
+      3,
+      11,
+      8
+     ],
+     "pass": "lightx6",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/close-button_f000.png",
+   "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+   "w": 15,
+   "h": 15,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "X",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      13,
+      13
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/message-tip-panel_f000.png",
+   "sha256": "4f03a0cd7bb8ac959e40445577ca4c3d55baa1ce8e0bb3f10bc0399e137408cf",
+   "w": 296,
+   "h": 73,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "（52",
+     "confidence": 0.3,
+     "box": [
+      204,
+      -1,
+      79,
+      26
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/nearby-panel_f000.png",
+   "sha256": "e82928683cde25350f619d10c98bd501dbdf106c73aea47dff210eca241ac143",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "玩家交互",
+     "confidence": 0.5,
+     "box": [
+      117,
+      10,
+      50,
+      14
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "附近玩家",
+     "confidence": 1.0,
+     "box": [
+      62,
+      46,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/portrait-right_f000.png",
+   "sha256": "1dd6c1219e115d9236936cbea5c43eccb10627badcdb82067cbc379348ca9c9c",
+   "w": 12,
+   "h": 11,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "p",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      10,
+      9
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/team-panel_f000.png",
+   "sha256": "465920e8784ba44fcbf03b22db6f85c3aff13b392f022a5590760c6d609dd09f",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "组队界面",
+     "confidence": 0.5,
+     "box": [
+      117,
+      9,
+      51,
+      17
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "玩家名单",
+     "confidence": 1.0,
+     "box": [
+      62,
+      44,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "队员名单",
+     "confidence": 1.0,
+     "box": [
+      195,
+      44,
+      52,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "物品拾取方式",
+     "confidence": 1.0,
+     "box": [
+      53,
+      267,
+      73,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "口个人拾取",
+     "confidence": 0.5,
+     "box": [
+      56,
+      286,
+      68,
+      19
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "经验分配方式",
+     "confidence": 1.0,
+     "box": [
+      183,
+      288,
+      76,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "自由拾取",
+     "confidence": 1.0,
+     "box": [
+      76,
+      307,
+      47,
+      14
+     ],
+     "pass": "lightx3",
+     "has_cjk": true
+    },
+    {
+     "text": "独享分配",
+     "confidence": 1.0,
+     "box": [
+      206,
+      308,
+      48,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "轮流拾取",
+     "confidence": 1.0,
+     "box": [
+      76,
+      327,
+      49,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "平均分配",
+     "confidence": 1.0,
+     "box": [
+      204,
+      328,
+      51,
+      13
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "character-team/images/user-data-panel_f000.png",
+   "sha256": "74d054890c5088e7bcdf6d97c94aca2daf6a565fec093db01c219790b1437f16",
+   "w": 446,
+   "h": 163,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "2z",
+     "confidence": 0.3,
+     "box": [
+      1,
+      133,
+      15,
+      25
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "dialogue/images/panel-choice_f000.png",
+   "sha256": "e93ec95c30c8a634e605cc7e3ab89febb50cdc6aeba679273a331c87574d4809",
+   "w": 317,
+   "h": 226,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "SCoo",
+     "confidence": 0.3,
+     "box": [
+      255,
+      0,
+      60,
+      32
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "game-hud/button-guild_f000.png",
+   "sha256": "b228fc346b64564d93dafaa4798db1cfb2de427255d7fd289dcf1b93aff30d4f",
+   "w": 25,
+   "h": 26,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "帮",
+     "confidence": 1.0,
+     "box": [
+      7,
+      5,
+      11,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "game-hud/button-guild_f001.png",
+   "sha256": "524399050eceba93f2b8c77b00162b4b58ef569f35c44c560df6241b3aa9ebc1",
+   "w": 25,
+   "h": 26,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "帮",
+     "confidence": 0.5,
+     "box": [
+      7,
+      6,
+      11,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "game-hud/chat-message-box-panel_f000.png",
+   "sha256": "dd4e223c6041e6f25d1037bc3a5a98044c525f20e1d77da90e81ac972f9ae8d4",
+   "w": 317,
+   "h": 157,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "系统信息提示",
+     "confidence": 1.0,
+     "box": [
+      120,
+      10,
+      74,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "game-hud/chat-scroll-down_f000.png",
+   "sha256": "f2f3cef242fbb2dd7a1c61192a5592430cd4ccc321d9536c132cce1c8feba0da",
+   "w": 11,
+   "h": 11,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "中",
+     "confidence": 0.3,
+     "box": [
+      1,
+      1,
+      8,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "game-hud/chat-scroll-up_f000.png",
+   "sha256": "9c0488b578ba51dbd681dca915d2746772ac14405066f470e3592be5ee7efe72",
+   "w": 11,
+   "h": 11,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "‡",
+     "confidence": 0.5,
+     "box": [
+      2,
+      2,
+      7,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "guild/close_f000.png",
+   "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+   "w": 15,
+   "h": 15,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "X",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      13,
+      13
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "guild/panel_f000.png",
+   "sha256": "f491a134067a5304147e64b251bb43e2f8f0e6e9048e03c7ccff808ebd45f855",
+   "w": 480,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "帮派信息",
+     "confidence": 1.0,
+     "box": [
+      200,
+      10,
+      64,
+      15
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派公告",
+     "confidence": 1.0,
+     "box": [
+      132,
+      38,
+      52,
+      16
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派名称",
+     "confidence": 1.0,
+     "box": [
+      312,
+      38,
+      48,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮主名称",
+     "confidence": 1.0,
+     "box": [
+      308,
+      56,
+      52,
+      17
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派等级",
+     "confidence": 1.0,
+     "box": [
+      312,
+      74,
+      48,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派经验",
+     "confidence": 1.0,
+     "box": [
+      310,
+      92,
+      50,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派声望",
+     "confidence": 1.0,
+     "box": [
+      310,
+      110,
+      49,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派资金",
+     "confidence": 1.0,
+     "box": [
+      308,
+      128,
+      52,
+      16
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派人数",
+     "confidence": 1.0,
+     "box": [
+      312,
+      146,
+      48,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮内成员",
+     "confidence": 1.0,
+     "box": [
+      58,
+      164,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮内职位",
+     "confidence": 0.5,
+     "box": [
+      199,
+      164,
+      49,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "帮内称号",
+     "confidence": 1.0,
+     "box": [
+      354,
+      165,
+      48,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/button-close_f000.png",
+   "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+   "w": 15,
+   "h": 15,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "X",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      13,
+      13
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/effect-medicine_f000.png",
+   "sha256": "b5c3f5af980cb34744d009113418e85b68bfc9ee4c0e241f4f9198fe84082ae3",
+   "w": 320,
+   "h": 240,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "Wik",
+     "confidence": 0.3,
+     "box": [
+      214,
+      62,
+      74,
+      92
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/help-interface_f000.png",
+   "sha256": "07da05e53a60a934dec17f8f34b01e1bce10d9d192add8bb6a87206059adbfef",
+   "w": 800,
+   "h": 600,
+   "scales": [
+    1,
+    3
+   ],
+   "texts": [
+    {
+     "text": "所在服务器",
+     "confidence": 1.0,
+     "box": [
+      8,
+      116,
+      64,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "状态",
+     "confidence": 1.0,
+     "box": [
+      130,
+      126,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "法动值",
+     "confidence": 0.5,
+     "box": [
+      442,
+      128,
+      41,
+      17
+     ],
+     "pass": "lightx3",
+     "has_cjk": true
+    },
+    {
+     "text": "系统时间",
+     "confidence": 1.0,
+     "box": [
+      10,
+      130,
+      50,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "生命值",
+     "confidence": 1.0,
+     "box": [
+      216,
+      130,
+      38,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "体力值",
+     "confidence": 0.5,
+     "box": [
+      330,
+      130,
+      40,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "怒气值",
+     "confidence": 1.0,
+     "box": [
+      550,
+      130,
+      40,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "网络速度",
+     "confidence": 1.0,
+     "box": [
+      12,
+      143,
+      50,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "放大縮小",
+     "confidence": 1.0,
+     "box": [
+      718,
+      144,
+      52,
+      18
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "等级",
+     "confidence": 1.0,
+     "box": [
+      92,
+      150,
+      26,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "地图坐标",
+     "confidence": 1.0,
+     "box": [
+      646,
+      177,
+      52,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "世界地图",
+     "confidence": 1.0,
+     "box": [
+      728,
+      184,
+      50,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "查询 班C坐标",
+     "confidence": 0.5,
+     "box": [
+      721,
+      229,
+      74,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "物品块捷拦",
+     "confidence": 0.5,
+     "box": [
+      58,
+      440,
+      66,
+      18
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "频道",
+     "confidence": 1.0,
+     "box": [
+      0,
+      442,
+      26,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "删除对话记录",
+     "confidence": 1.0,
+     "box": [
+      508,
+      443,
+      76,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "技能快捷拦",
+     "confidence": 0.5,
+     "box": [
+      330,
+      454,
+      64,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "聊天对象",
+     "confidence": 1.0,
+     "box": [
+      169,
+      455,
+      50,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "颐色 表糖",
+     "confidence": 0.3,
+     "box": [
+      514,
+      472,
+      62,
+      22
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "颜色",
+     "confidence": 0.5,
+     "box": [
+      516,
+      477,
+      26,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "表恄",
+     "confidence": 0.3,
+     "box": [
+      548,
+      477,
+      26,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "坝色表",
+     "confidence": 0.3,
+     "box": [
+      520,
+      480,
+      48,
+      11
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "回车",
+     "confidence": 1.0,
+     "box": [
+      500,
+      500,
+      26,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "隐藏状态拦",
+     "confidence": 0.5,
+     "box": [
+      738,
+      500,
+      60,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "状态装备 任务帮派 FK坐骑动作 宠物设置",
+     "confidence": 0.5,
+     "box": [
+      570,
+      542,
+      228,
+      22
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "技能生活 組队好友 交易交互帮助召唤退出",
+     "confidence": 0.5,
+     "box": [
+      570,
+      566,
+      228,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "经验",
+     "confidence": 1.0,
+     "box": [
+      760,
+      584,
+      28,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/help-keyboard_f000.png",
+   "sha256": "d332496f89aa56ca760934620b4939f752f344de9aa95a1a4ad12841fcdf3600",
+   "w": 800,
+   "h": 600,
+   "scales": [
+    1,
+    3
+   ],
+   "texts": [
+    {
+     "text": "系统设置",
+     "confidence": 0.5,
+     "box": [
+      410,
+      72,
+      48,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "任务记录",
+     "confidence": 1.0,
+     "box": [
+      300,
+      74,
+      48,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "使用块捷技能",
+     "confidence": 0.5,
+     "box": [
+      162,
+      106,
+      74,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "交易界面",
+     "confidence": 1.0,
+     "box": [
+      268,
+      106,
+      52,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "帮派界面",
+     "confidence": 1.0,
+     "box": [
+      436,
+      110,
+      50,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "物品装备",
+     "confidence": 0.5,
+     "box": [
+      242,
+      139,
+      49,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "截图",
+     "confidence": 1.0,
+     "box": [
+      616,
+      140,
+      26,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "玩家交互",
+     "confidence": 0.5,
+     "box": [
+      215,
+      167,
+      50,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "关闭所有窗口",
+     "confidence": 1.0,
+     "box": [
+      40,
+      174,
+      72,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "wcke",
+     "confidence": 0.3,
+     "box": [
+      594,
+      208,
+      20,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Fi",
+     "confidence": 0.3,
+     "box": [
+      219,
+      210,
+      9,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "F2",
+     "confidence": 1.0,
+     "box": [
+      246,
+      210,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F3",
+     "confidence": 1.0,
+     "box": [
+      274,
+      210,
+      12,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Fi",
+     "confidence": 0.3,
+     "box": [
+      302,
+      210,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F5",
+     "confidence": 1.0,
+     "box": [
+      345,
+      210,
+      10,
+      9
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    },
+    {
+     "text": "F6",
+     "confidence": 0.5,
+     "box": [
+      372,
+      210,
+      14,
+      10
+     ],
+     "pass": "lightx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F7",
+     "confidence": 0.3,
+     "box": [
+      402,
+      210,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F9",
+     "confidence": 0.5,
+     "box": [
+      470,
+      210,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F10",
+     "confidence": 1.0,
+     "box": [
+      497,
+      210,
+      16,
+      9
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "F11",
+     "confidence": 0.3,
+     "box": [
+      526,
+      210,
+      16,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "F12",
+     "confidence": 0.5,
+     "box": [
+      554,
+      210,
+      16,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Peng/",
+     "confidence": 0.3,
+     "box": [
+      648,
+      214,
+      21,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "使用快捷物品",
+     "confidence": 0.5,
+     "box": [
+      42,
+      224,
+      72,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "%65",
+     "confidence": 0.3,
+     "box": [
+      306,
+      238,
+      12,
+      20
+     ],
+     "pass": "lightx1",
+     "has_cjk": false
+    },
+    {
+     "text": "sQ",
+     "confidence": 0.3,
+     "box": [
+      220,
+      240,
+      14,
+      20
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "§",
+     "confidence": 0.3,
+     "box": [
+      418,
+      240,
+      10,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "十",
+     "confidence": 0.3,
+     "box": [
+      502,
+      242,
+      7,
+      6
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "Deck",
+     "confidence": 0.3,
+     "box": [
+      550,
+      242,
+      17,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Prin！",
+     "confidence": 0.5,
+     "box": [
+      591,
+      242,
+      16,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "改变小地图大小",
+     "confidence": 1.0,
+     "box": [
+      28,
+      244,
+      87,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "sad",
+     "confidence": 0.3,
+     "box": [
+      620,
+      244,
+      20,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Poino",
+     "confidence": 0.3,
+     "box": [
+      648,
+      244,
+      21,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Saeen",
+     "confidence": 0.3,
+     "box": [
+      590,
+      248,
+      24,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "d",
+     "confidence": 0.3,
+     "box": [
+      392,
+      250,
+      6,
+      8
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    },
+    {
+     "text": "9",
+     "confidence": 0.3,
+     "box": [
+      420,
+      250,
+      6,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "0",
+     "confidence": 0.3,
+     "box": [
+      445,
+      250,
+      8,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "508ce",
+     "confidence": 0.3,
+     "box": [
+      551,
+      250,
+      21,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "loct",
+     "confidence": 0.3,
+     "box": [
+      620,
+      252,
+      20,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Nedk",
+     "confidence": 0.3,
+     "box": [
+      648,
+      252,
+      21,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "SpsRo",
+     "confidence": 0.3,
+     "box": [
+      591,
+      255,
+      20,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "U",
+     "confidence": 0.3,
+     "box": [
+      372,
+      268,
+      12,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "W",
+     "confidence": 0.5,
+     "box": [
+      231,
+      269,
+      14,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Y",
+     "confidence": 1.0,
+     "box": [
+      344,
+      269,
+      9,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "开、关小地图",
+     "confidence": 0.5,
+     "box": [
+      40,
+      270,
+      73,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "Q",
+     "confidence": 1.0,
+     "box": [
+      207,
+      270,
+      9,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "E",
+     "confidence": 0.5,
+     "box": [
+      258,
+      270,
+      13,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "R",
+     "confidence": 1.0,
+     "box": [
+      290,
+      270,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "0",
+     "confidence": 0.3,
+     "box": [
+      428,
+      270,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "P",
+     "confidence": 1.0,
+     "box": [
+      456,
+      270,
+      9,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Pope",
+     "confidence": 0.3,
+     "box": [
+      648,
+      270,
+      22,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Isor",
+     "confidence": 0.3,
+     "box": [
+      593,
+      276,
+      20,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Hore",
+     "confidence": 0.3,
+     "box": [
+      620,
+      276,
+      22,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Lp",
+     "confidence": 0.3,
+     "box": [
+      648,
+      279,
+      13,
+      9
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "上、下坐骑",
+     "confidence": 1.0,
+     "box": [
+      52,
+      291,
+      62,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "K",
+     "confidence": 1.0,
+     "box": [
+      410,
+      294,
+      12,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "S",
+     "confidence": 0.3,
+     "box": [
+      243,
+      295,
+      9,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "F",
+     "confidence": 0.5,
+     "box": [
+      301,
+      295,
+      7,
+      9
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "G",
+     "confidence": 1.0,
+     "box": [
+      327,
+      295,
+      9,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "D",
+     "confidence": 1.0,
+     "box": [
+      270,
+      296,
+      12,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "H",
+     "confidence": 0.5,
+     "box": [
+      354,
+      296,
+      12,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Enter",
+     "confidence": 0.3,
+     "box": [
+      516,
+      296,
+      34,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "A",
+     "confidence": 1.0,
+     "box": [
+      217,
+      297,
+      7,
+      9
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "］",
+     "confidence": 0.3,
+     "box": [
+      383,
+      297,
+      6,
+      8
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "L",
+     "confidence": 1.0,
+     "box": [
+      438,
+      297,
+      8,
+      9
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Pogd",
+     "confidence": 0.3,
+     "box": [
+      648,
+      297,
+      21,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Entr",
+     "confidence": 0.3,
+     "box": [
+      531,
+      298,
+      18,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "Daioto",
+     "confidence": 0.3,
+     "box": [
+      592,
+      300,
+      24,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Erd",
+     "confidence": 0.3,
+     "box": [
+      622,
+      302,
+      18,
+      8
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Doreg",
+     "confidence": 0.3,
+     "box": [
+      649,
+      306,
+      21,
+      6
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    },
+    {
+     "text": "人物状态",
+     "confidence": 1.0,
+     "box": [
+      62,
+      316,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "©",
+     "confidence": 0.3,
+     "box": [
+      288,
+      320,
+      10,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "N",
+     "confidence": 1.0,
+     "box": [
+      368,
+      320,
+      14,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "X",
+     "confidence": 0.5,
+     "box": [
+      258,
+      322,
+      12,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "V",
+     "confidence": 0.3,
+     "box": [
+      314,
+      322,
+      10,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "B",
+     "confidence": 0.5,
+     "box": [
+      343,
+      322,
+      8,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "M",
+     "confidence": 1.0,
+     "box": [
+      398,
+      322,
+      14,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "Ashht",
+     "confidence": 0.3,
+     "box": [
+      506,
+      322,
+      26,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "打坐",
+     "confidence": 1.0,
+     "box": [
+      86,
+      342,
+      26,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "Nt",
+     "confidence": 0.3,
+     "box": [
+      448,
+      348,
+      14,
+      10
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    },
+    {
+     "text": "N",
+     "confidence": 0.3,
+     "box": [
+      240,
+      349,
+      6,
+      7
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "頂",
+     "confidence": 0.3,
+     "box": [
+      479,
+      349,
+      10,
+      9
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "Ctr",
+     "confidence": 0.3,
+     "box": [
+      544,
+      350,
+      14,
+      6
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "法术技能",
+     "confidence": 1.0,
+     "box": [
+      138,
+      389,
+      50,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "例换到聊天栏",
+     "confidence": 0.5,
+     "box": [
+      543,
+      389,
+      75,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "自动奔跑",
+     "confidence": 1.0,
+     "box": [
+      138,
+      420,
+      48,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "生活技能",
+     "confidence": 1.0,
+     "box": [
+      422,
+      438,
+      50,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "组队界面",
+     "confidence": 1.0,
+     "box": [
+      136,
+      451,
+      52,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "游戏帮助",
+     "confidence": 1.0,
+     "box": [
+      334,
+      460,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "好友界面",
+     "confidence": 1.0,
+     "box": [
+      260,
+      484,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "世界地图",
+     "confidence": 1.0,
+     "box": [
+      382,
+      486,
+      48,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "自动拾取附近物品",
+     "confidence": 1.0,
+     "box": [
+      300,
+      516,
+      96,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/help-wuxing_f000.png",
+   "sha256": "1eba2b9356234681e3c46f9c9f01f24b8a8f0a3e034697bf3e3b6424d19ccb42",
+   "w": 800,
+   "h": 600,
+   "scales": [
+    1,
+    3
+   ],
+   "texts": [
+    {
+     "text": "金",
+     "confidence": 1.0,
+     "box": [
+      534,
+      87,
+      13,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "五行生克关系：",
+     "confidence": 1.0,
+     "box": [
+      66,
+      112,
+      84,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "五行相生的次序是：木生火，火生土，土生金，金生水，水生木。",
+     "confidence": 0.5,
+     "box": [
+      68,
+      132,
+      344,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "土",
+     "confidence": 1.0,
+     "box": [
+      460,
+      133,
+      14,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "水",
+     "confidence": 1.0,
+     "box": [
+      600,
+      135,
+      13,
+      10
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "（如图，绿线所构成的关系，为相生.）",
+     "confidence": 0.5,
+     "box": [
+      68,
+      154,
+      214,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "五行的相克次序为：木克土，土克水，水克火，火克金，金克末。",
+     "confidence": 0.5,
+     "box": [
+      68,
+      174,
+      344,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "相克",
+     "confidence": 1.0,
+     "box": [
+      708,
+      192,
+      24,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "（如图，红线所构成的关系，为相克.）",
+     "confidence": 0.5,
+     "box": [
+      68,
+      196,
+      214,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "相生",
+     "confidence": 1.0,
+     "box": [
+      706,
+      212,
+      26,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "火",
+     "confidence": 0.3,
+     "box": [
+      486,
+      213,
+      14,
+      14
+     ],
+     "pass": "lightx3",
+     "has_cjk": true
+    },
+    {
+     "text": "木",
+     "confidence": 0.3,
+     "box": [
+      576,
+      215,
+      15,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "仙侣工I装备分为攻击五行和防御五行两种，决定这两种五行属性的",
+     "confidence": 0.5,
+     "box": [
+      68,
+      302,
+      348,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "头戴",
+     "confidence": 1.0,
+     "box": [
+      522,
+      308,
+      30,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "是武器和衣服，与其它装备无关。五行攻防力的大小，是由其它装",
+     "confidence": 1.0,
+     "box": [
+      68,
+      322,
+      348,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "护腕",
+     "confidence": 1.0,
+     "box": [
+      584,
+      334,
+      30,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "佩戴",
+     "confidence": 1.0,
+     "box": [
+      462,
+      340,
+      30,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "备对武器或衣服的五行属性进行加成或减弱来决定的。（如图所示）。",
+     "confidence": 0.5,
+     "box": [
+      66,
+      342,
+      370,
+      16
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "例：武器的五行是木，如果希望五行攻击增强，其它装备可配水属",
+     "confidence": 1.0,
+     "box": [
+      66,
+      364,
+      350,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "装备",
+     "confidence": 1.0,
+     "box": [
+      526,
+      378,
+      28,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "性，因为水生术。于是攻击五行会增加：相反的，如果装备配的是",
+     "confidence": 0.5,
+     "box": [
+      68,
+      384,
+      348,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "戒指",
+     "confidence": 1.0,
+     "box": [
+      444,
+      390,
+      28,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "戒指",
+     "confidence": 1.0,
+     "box": [
+      608,
+      392,
+      30,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "金属性，因为金克木，这时武器的五行攻击就会被滅弱。衣服所决",
+     "confidence": 0.5,
+     "box": [
+      66,
+      406,
+      350,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "武器",
+     "confidence": 1.0,
+     "box": [
+      524,
+      406,
+      27,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "定的防御五行同上。",
+     "confidence": 1.0,
+     "box": [
+      68,
+      426,
+      104,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "脚踩",
+     "confidence": 1.0,
+     "box": [
+      460,
+      446,
+      30,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "宠物",
+     "confidence": 1.0,
+     "box": [
+      584,
+      450,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "坐骑",
+     "confidence": 1.0,
+     "box": [
+      524,
+      472,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-crafting_f000.png",
+   "sha256": "8c324ff5fddf9546f6827067daaddac44836afdf7043213fafdad84811de8285",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "生活技能",
+     "confidence": 1.0,
+     "box": [
+      121,
+      9,
+      50,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "F550",
+     "confidence": 0.3,
+     "box": [
+      246,
+      9,
+      36,
+      13
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    },
+    {
+     "text": "×",
+     "confidence": 0.3,
+     "box": [
+      291,
+      10,
+      12,
+      14
+     ],
+     "pass": "lightx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/panel-exit_f000.png",
+   "sha256": "dfaa8cddf10f0383e58881b6d78fb943ec52205a0d32a317e81f9e7b8f43804c",
+   "w": 164,
+   "h": 190,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "系統菜单",
+     "confidence": 0.3,
+     "box": [
+      58,
+      10,
+      48,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "占",
+     "confidence": 0.5,
+     "box": [
+      148,
+      11,
+      7,
+      9
+     ],
+     "pass": "lightx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-game-help_f000.png",
+   "sha256": "358dcd43f94c09751676ad9c4debb2cec8cd900539275e3ac9e4ae1265f82e71",
+   "w": 480,
+   "h": 224,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "帮助",
+     "confidence": 0.5,
+     "box": [
+      216,
+      10,
+      30,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-gold_f000.png",
+   "sha256": "928707b931dc8a94543274df8eef92051ee04c4ec17c88c6f4d3743a3b64eb47",
+   "w": 96,
+   "h": 19,
+   "scales": [
+    1,
+    3,
+    5
+   ],
+   "texts": [
+    {
+     "text": "丁吃",
+     "confidence": 0.3,
+     "box": [
+      86,
+      2,
+      9,
+      16
+     ],
+     "pass": "lightx5",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-inventory_f000.png",
+   "sha256": "f52d6fa228b2694fa24ac220b2441c25d70d5529b8f669159ab042f31a27ad8c",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "道具装备",
+     "confidence": 1.0,
+     "box": [
+      119,
+      9,
+      56,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "物",
+     "confidence": 1.0,
+     "box": [
+      211,
+      46,
+      14,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "物攻",
+     "confidence": 1.0,
+     "box": [
+      213,
+      46,
+      28,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "头盔",
+     "confidence": 1.0,
+     "box": [
+      109,
+      53,
+      28,
+      14
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "武是 头盔",
+     "confidence": 0.3,
+     "box": [
+      68,
+      54,
+      72,
+      16
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "武器",
+     "confidence": 1.0,
+     "box": [
+      70,
+      55,
+      29,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "物",
+     "confidence": 1.0,
+     "box": [
+      209,
+      62,
+      16,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "物防",
+     "confidence": 1.0,
+     "box": [
+      213,
+      63,
+      27,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "法",
+     "confidence": 1.0,
+     "box": [
+      213,
+      74,
+      12,
+      24
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "宠物",
+     "confidence": 1.0,
+     "box": [
+      30,
+      76,
+      28,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "戒指",
+     "confidence": 1.0,
+     "box": [
+      147,
+      79,
+      32,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "法攻",
+     "confidence": 1.0,
+     "box": [
+      213,
+      81,
+      28,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "衣服 项链",
+     "confidence": 0.3,
+     "box": [
+      68,
+      96,
+      72,
+      16
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "防",
+     "confidence": 1.0,
+     "box": [
+      227,
+      96,
+      14,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "衣服",
+     "confidence": 1.0,
+     "box": [
+      71,
+      97,
+      28,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "项链",
+     "confidence": 1.0,
+     "box": [
+      111,
+      97,
+      27,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "法",
+     "confidence": 1.0,
+     "box": [
+      211,
+      98,
+      14,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "法防",
+     "confidence": 1.0,
+     "box": [
+      213,
+      99,
+      27,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "命",
+     "confidence": 1.0,
+     "box": [
+      211,
+      114,
+      14,
+      16
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "命中",
+     "confidence": 1.0,
+     "box": [
+      213,
+      116,
+      27,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "戒指",
+     "confidence": 1.0,
+     "box": [
+      147,
+      121,
+      32,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "坐骑",
+     "confidence": 1.0,
+     "box": [
+      28,
+      122,
+      30,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "闪避",
+     "confidence": 1.0,
+     "box": [
+      211,
+      132,
+      30,
+      16
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "滋圣 护腕",
+     "confidence": 0.3,
+     "box": [
+      68,
+      137,
+      74,
+      19
+     ],
+     "pass": "lightx1",
+     "has_cjk": true
+    },
+    {
+     "text": "护腕",
+     "confidence": 1.0,
+     "box": [
+      109,
+      139,
+      31,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "靴子",
+     "confidence": 0.5,
+     "box": [
+      71,
+      140,
+      28,
+      12
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "丁场",
+     "confidence": 0.3,
+     "box": [
+      192,
+      350,
+      9,
+      16
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-shop_f000.png",
+   "sha256": "ca19987a59634c9a491acf65b4238d6b60e9d02f60ec1506f20e3990dc4d03e7",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "物品买卖",
+     "confidence": 1.0,
+     "box": [
+      118,
+      8,
+      52,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "×",
+     "confidence": 0.3,
+     "box": [
+      291,
+      10,
+      12,
+      14
+     ],
+     "pass": "lightx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/panel-store_f000.png",
+   "sha256": "4aeb52c69a669747d9c1fdd74ff5f1c544c409c3851ab3e0a16b3dcc55b3458d",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "我的仓库",
+     "confidence": 1.0,
+     "box": [
+      120,
+      10,
+      50,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-system_f000.png",
+   "sha256": "6e7e3d4b1f277f218bec7b187704dc520de6db9a36bb89d3a1392d8e35861b79",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "游戏选项",
+     "confidence": 1.0,
+     "box": [
+      122,
+      8,
+      50,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-top-ten_f000.png",
+   "sha256": "a0d99fad00f9a6eb07d6f43c2e22fbcedccc68da4bc4dd9000e8775f9327665c",
+   "w": 480,
+   "h": 224,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "风云榜",
+     "confidence": 1.0,
+     "box": [
+      212,
+      9,
+      48,
+      14
+     ],
+     "pass": "lightx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "items/panel-vending_f000.png",
+   "sha256": "5dbace9e28617728020b403e8362314f944be6a9863486402d1294bd05fe1895",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "我的商店",
+     "confidence": 1.0,
+     "box": [
+      120,
+      10,
+      50,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "×",
+     "confidence": 0.3,
+     "box": [
+      291,
+      10,
+      12,
+      14
+     ],
+     "pass": "lightx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "items/panel-world-map_f000.png",
+   "sha256": "c7be703aa54bf19c8f10bc034fd17bf702f958601d469ab46e4ec8c28ad6eae2",
+   "w": 800,
+   "h": 600,
+   "scales": [
+    1,
+    3
+   ],
+   "texts": [
+    {
+     "text": "西",
+     "confidence": 1.0,
+     "box": [
+      632,
+      78,
+      28,
+      26
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "新疆",
+     "confidence": 1.0,
+     "box": [
+      58,
+      106,
+      48,
+      26
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "南",
+     "confidence": 0.5,
+     "box": [
+      681,
+      119,
+      22,
+      36
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "万邪岭",
+     "confidence": 0.3,
+     "box": [
+      516,
+      126,
+      42,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "西北",
+     "confidence": 0.5,
+     "box": [
+      248,
+      202,
+      52,
+      24
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "泰山",
+     "confidence": 0.5,
+     "box": [
+      554,
+      218,
+      28,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "務巡",
+     "confidence": 0.3,
+     "box": [
+      552,
+      234,
+      50,
+      22
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "武当山",
+     "confidence": 1.0,
+     "box": [
+      420,
+      272,
+      40,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "西藏",
+     "confidence": 1.0,
+     "box": [
+      116,
+      286,
+      52,
+      26
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "桐柏山",
+     "confidence": 0.5,
+     "box": [
+      498,
+      288,
+      40,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "大湖",
+     "confidence": 0.3,
+     "box": [
+      608,
+      288,
+      30,
+      18
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "天目山",
+     "confidence": 0.5,
+     "box": [
+      574,
+      307,
+      37,
+      16
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "巫凹",
+     "confidence": 0.3,
+     "box": [
+      442,
+      308,
+      26,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "江陵府",
+     "confidence": 1.0,
+     "box": [
+      480,
+      322,
+      45,
+      20
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "杭州城",
+     "confidence": 1.0,
+     "box": [
+      592,
+      334,
+      53,
+      19
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "仙霞岭",
+     "confidence": 0.3,
+     "box": [
+      558,
+      343,
+      39,
+      16
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "華西",
+     "confidence": 0.3,
+     "box": [
+      288,
+      348,
+      50,
+      24
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "武陵源",
+     "confidence": 1.0,
+     "box": [
+      426,
+      350,
+      40,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "天合山",
+     "confidence": 0.3,
+     "box": [
+      632,
+      352,
+      42,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "茶鸟 洞庭湖",
+     "confidence": 0.3,
+     "box": [
+      445,
+      365,
+      100,
+      36
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "華東雁菇山",
+     "confidence": 0.3,
+     "box": [
+      569,
+      377,
+      86,
+      23
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "衡山",
+     "confidence": 1.0,
+     "box": [
+      486,
+      396,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "武夷山",
+     "confidence": 1.0,
+     "box": [
+      570,
+      413,
+      38,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "苗疆竹林",
+     "confidence": 0.5,
+     "box": [
+      383,
+      420,
+      51,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "西南",
+     "confidence": 1.0,
+     "box": [
+      234,
+      450,
+      50,
+      26
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "美南",
+     "confidence": 0.3,
+     "box": [
+      414,
+      467,
+      54,
+      33
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "滇池",
+     "confidence": 0.3,
+     "box": [
+      354,
+      470,
+      30,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "message-box/panel_f000.png",
+   "sha256": "dd4e223c6041e6f25d1037bc3a5a98044c525f20e1d77da90e81ac972f9ae8d4",
+   "w": 317,
+   "h": 157,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "系统信息提示",
+     "confidence": 1.0,
+     "box": [
+      120,
+      10,
+      74,
+      17
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "session/images/character-panel_f000.png",
+   "sha256": "ebe087b57c5898393960a8f9bc60b366803986377358908b9c0c26e83f786242",
+   "w": 148,
+   "h": 357,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "角色选择ZSS）",
+     "confidence": 0.3,
+     "box": [
+      48,
+      8,
+      83,
+      15
+     ],
+     "pass": "darkx4",
+     "has_cjk": true
+    },
+    {
+     "text": "丁第色选择",
+     "confidence": 0.3,
+     "box": [
+      39,
+      11,
+      57,
+      10
+     ],
+     "pass": "lightx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "session/images/login-panel_f000.png",
+   "sha256": "d1bc6207e802435f7ff7dc00d5aab5f83ddb1ee020c263d1102ea446485326f2",
+   "w": 317,
+   "h": 226,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "请输入游戏帐号和密码",
+     "confidence": 1.0,
+     "box": [
+      97,
+      18,
+      121,
+      13
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "帐号",
+     "confidence": 1.0,
+     "box": [
+      66,
+      60,
+      28,
+      16
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    },
+    {
+     "text": "密码",
+     "confidence": 1.0,
+     "box": [
+      68,
+      97,
+      26,
+      13
+     ],
+     "pass": "lightx4",
+     "has_cjk": true
+    },
+    {
+     "text": "记住帐号",
+     "confidence": 0.5,
+     "box": [
+      198,
+      114,
+      49,
+      14
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "tasks/close_button_f000.png",
+   "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+   "w": 15,
+   "h": 15,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "X",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      13,
+      13
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/question_marker_f000.png",
+   "sha256": "015499974c59cc0ecb34d412e2f3943295972f31f8a5f5f4fb76d5a701b1e0a4",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "-d",
+     "confidence": 0.3,
+     "box": [
+      34,
+      31,
+      12,
+      26
+     ],
+     "pass": "lightx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/question_marker_f001.png",
+   "sha256": "015499974c59cc0ecb34d412e2f3943295972f31f8a5f5f4fb76d5a701b1e0a4",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "-d",
+     "confidence": 0.3,
+     "box": [
+      34,
+      31,
+      12,
+      26
+     ],
+     "pass": "lightx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/question_marker_f005.png",
+   "sha256": "af8acddda75f2d4f8eb6d9555c0223ac1c1881007170958c7149a51839cae943",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      33,
+      30,
+      14,
+      27
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/question_marker_f006.png",
+   "sha256": "af8acddda75f2d4f8eb6d9555c0223ac1c1881007170958c7149a51839cae943",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      33,
+      30,
+      14,
+      27
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/task_log_panel_f000.png",
+   "sha256": "6ee92d268403c772cecb127d9073fab5e885336a2904814b6d51d602453cfc39",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "任务记录",
+     "confidence": 1.0,
+     "box": [
+      122,
+      8,
+      50,
+      15
+     ],
+     "pass": "darkx3",
+     "has_cjk": true
+    },
+    {
+     "text": "凸",
+     "confidence": 0.3,
+     "box": [
+      0,
+      360,
+      16,
+      14
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "tasks/task_query_panel_f000.png",
+   "sha256": "958d51d78c6a9b11a5c116f7b8575f7febcccbd0fce9968a6d5453e437b24580",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "任务亚C查询",
+     "confidence": 0.3,
+     "box": [
+      118,
+      10,
+      66,
+      12
+     ],
+     "pass": "darkx1",
+     "has_cjk": true
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f000.png",
+   "sha256": "652825daadc1e32395942b7c3b46b82370077e71abd0c8d2f2730beccd4c896a",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "+4",
+     "confidence": 0.3,
+     "box": [
+      33,
+      31,
+      13,
+      28
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f001.png",
+   "sha256": "652825daadc1e32395942b7c3b46b82370077e71abd0c8d2f2730beccd4c896a",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "+4",
+     "confidence": 0.3,
+     "box": [
+      33,
+      31,
+      13,
+      28
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f002.png",
+   "sha256": "28588f87468cbe0f77aace45a748956a67c71da3794f783cb525a5a87a01591e",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "=d",
+     "confidence": 0.3,
+     "box": [
+      34,
+      31,
+      12,
+      27
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f003.png",
+   "sha256": "2ffaf20f1e929b777be6cc8c4dc3c5bdac35a80b88c59bbedce72500c76272ca",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "-6",
+     "confidence": 0.3,
+     "box": [
+      32,
+      31,
+      15,
+      28
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f004.png",
+   "sha256": "f59e4cd2215255b5ea807efbb7512cb301499f702a260239c498898fc827e55c",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      33,
+      31,
+      14,
+      25
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f005.png",
+   "sha256": "6ba9e0d3699cdc6201e4de40259a4ae39990568abcdfe3b6c39d0a6bc4e27176",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      31,
+      29,
+      18,
+      30
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f006.png",
+   "sha256": "6ba9e0d3699cdc6201e4de40259a4ae39990568abcdfe3b6c39d0a6bc4e27176",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      31,
+      29,
+      18,
+      30
+     ],
+     "pass": "darkx4",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f007.png",
+   "sha256": "f59e4cd2215255b5ea807efbb7512cb301499f702a260239c498898fc827e55c",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "？",
+     "confidence": 0.3,
+     "box": [
+      33,
+      31,
+      14,
+      25
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f008.png",
+   "sha256": "2ffaf20f1e929b777be6cc8c4dc3c5bdac35a80b88c59bbedce72500c76272ca",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "-6",
+     "confidence": 0.3,
+     "box": [
+      32,
+      31,
+      15,
+      28
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "tasks/vip_question_marker_f009.png",
+   "sha256": "28588f87468cbe0f77aace45a748956a67c71da3794f783cb525a5a87a01591e",
+   "w": 80,
+   "h": 80,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "=d",
+     "confidence": 0.3,
+     "box": [
+      34,
+      31,
+      12,
+      27
+     ],
+     "pass": "lightx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "trade/close_f000.png",
+   "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+   "w": 15,
+   "h": 15,
+   "scales": [
+    1,
+    3,
+    6
+   ],
+   "texts": [
+    {
+     "text": "X",
+     "confidence": 0.3,
+     "box": [
+      0,
+      0,
+      13,
+      13
+     ],
+     "pass": "darkx1",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "trade/invitation_f000.png",
+   "sha256": "4f03a0cd7bb8ac959e40445577ca4c3d55baa1ce8e0bb3f10bc0399e137408cf",
+   "w": 296,
+   "h": 73,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "（52",
+     "confidence": 0.3,
+     "box": [
+      204,
+      -1,
+      79,
+      26
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    }
+   ]
+  },
+  {
+   "path": "trade/panel_f000.png",
+   "sha256": "e94f0bf1daf640e9e31b0b16dedcf24c39d4ce0d54089f8f681eccca3d0a5217",
+   "w": 309,
+   "h": 376,
+   "scales": [
+    1,
+    3,
+    4
+   ],
+   "texts": [
+    {
+     "text": "$50",
+     "confidence": 0.3,
+     "box": [
+      244,
+      8,
+      39,
+      16
+     ],
+     "pass": "darkx3",
+     "has_cjk": false
+    },
+    {
+     "text": "物品交易",
+     "confidence": 1.0,
+     "box": [
+      120,
+      10,
+      51,
+      14
+     ],
+     "pass": "lightx4",
+     "has_cjk": true
+    }
+   ]
+  }
+ ]
+}

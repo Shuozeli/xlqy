@@ -1,0 +1,33 @@
+{
+  "npc_name": "家丁",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "家丁",
+      "text": "少侠，我们老爷正在寻求武功高强的侠士相助，少侠如若愿意帮助，我家老爷必有重谢。",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($家丁==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "家丁",
+      "text": "前一段时间来了伙强盗，把老爷最喜欢的马给强走了！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

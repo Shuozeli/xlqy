@@ -1,0 +1,53 @@
+//! Login spawn presentation.
+//!
+//! After `SendSpcEnterMap`, the source server's login sends
+//! `SendSpcEffect(Spc, "\\Skill\\效果\\出生\\%03d.txt", GmRandom(1, 4))`
+//! (GameServer/Src/GameMain.cpp 6957-6960): one NM_SPC_EFFECT naming the
+//! player, sent with `SendMapMsg` to everyone near the player's position,
+//! the player included (GameMain.cpp 8620-8628). The web server selects the
+//! variant once and publishes the same typed `S2cSkillPresentation`
+//! (ActorEffect) to nearby map subscribers and privately to the admitted
+//! connection, because the map filter drops a viewer's own presentations.
+
+use rand::Rng;
+use xlqy3_shared::models::{PlayerState, S2cMsg};
+
+use crate::task_ir::TaskActorEffectPresentation;
+use crate::world::SharedWorld;
+
+/// Source `GmRandom(1, 4)` range of `效果/出生/%03d`.
+pub(crate) const SPAWN_EFFECT_VARIANTS: std::ops::RangeInclusive<u8> = 1..=4;
+
+/// One deterministic login spawn effect for `player` at its admitted point.
+pub(crate) fn player_spawn_effect(
+    player: &PlayerState,
+    variant: u8,
+) -> TaskActorEffectPresentation {
+    TaskActorEffectPresentation {
+        cast_id: format!("login-spawn/{}/{variant}", player.name),
+        actor_name: player.name.clone(),
+        skill_id: xlqy3_shared::tr!(fmt "效果/出生/{variant:03}"),
+        map_id: player.map.clone(),
+        x: player.x,
+        y: player.y,
+        direction: player.move_direction,
+    }
+}
+
+/// Fan the login spawn effect out to the player's map and return the
+/// admitted connection's private copy. Call while the world lock is free.
+pub(crate) async fn publish_login_spawn_effect(
+    player: &PlayerState,
+    world: &SharedWorld,
+) -> S2cMsg {
+    let variant = rand::thread_rng().gen_range(SPAWN_EFFECT_VARIANTS);
+    let message = player_spawn_effect(player, variant).message();
+    let world = world.lock().await;
+    if let Some(map) = world.maps.get(&player.map) {
+        map.broadcast(message.clone());
+    }
+    message
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,34 @@
+{
+  "id": "衡山虫怪",
+  "name": "衡山虫怪",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "公子禹"
+      ],
+      "task_text": "在江陵府找到十只幼豹.",
+      "description": "公子禹要在宅院中养豹子,要我找来十只幼豹.城外的猎豹和金钱豹或许带着幼崽.我可不光是为了钱,这个公子哥应该能从养豹中得到一些教训.",
+      "required_items": [
+        {
+          "item_name": "幼豹",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 45000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

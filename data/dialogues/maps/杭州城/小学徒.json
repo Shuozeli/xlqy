@@ -1,0 +1,287 @@
+{
+  "npc_name": "小学徒",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小学徒",
+      "text": "要是能打造出天下少有的铠甲，我就能出师了。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天下好甲 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "小学徒",
+      "text": "听说用金甲魔蛛的皮可以炼制天下少有的铠甲，我愿意用我这两年的学徒工钱和你换<color=255,128,0>十张金甲魔蛛</color>的皮。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "小学徒",
+      "text": "我就在这里静候少侠佳音了。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($天下好甲,1)",
+          "AddTaskLog(\"天下好甲\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($天下好甲 == 1)",
+          "GetItem(\"金甲魔蛛的皮\",10,$jjmzdp)",
+          "If($jjmzdp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "小学徒",
+      "text": "静候少侠佳音！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "小学徒",
+      "text": "你集齐了,多谢少侠帮我完成愿望。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\小学徒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($天下好甲 == 2)",
+          "If($再遇学徒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "小学徒",
+      "text": "哎，又是你啊！你来的正好！我有事找你呢！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "什么事啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "小学徒",
+      "text": "上次多亏了你帮我找金甲魔蛛的皮，让我打造出了平生第一件法器装备。所以师傅同意让我提前一年出师！真是太谢谢你了！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "没什么，举手之劳而矣！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "小学徒",
+      "text": "不过这次有一事相求！还请你无论如何再帮我一次！我一定会记得你的！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [
+        {
+          "text": "好啊，告诉我发生什么事了？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在很忙呢，下次有机会再帮你吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "小学徒",
+      "text": "我家小玉病了，需要一些草药治病，而我最近又在忙着打造一件装备，需要一些材料，希望你可以帮到我！事成后，我送你一件你想不到的东西！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "放心吧，这件事就包在我身上了！不知道你需要我帮你找些什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "小学徒",
+      "text": "小玉的病需要五倍子和灵芝，而我打造的装备则需要金龙石和秋风碧露！五倍子和灵芝各需要5分，金龙石要2个，秋风碧露需要2个！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "好，记下了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"再遇学徒\")",
+          "SetTaskVar($再遇学徒,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "小学徒",
+      "text": "哎呀！那没办法了，看来我得赶紧到别人帮我才可以了！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($再遇学徒 == 1)",
+          "GetItem(\"五倍子\",5,$wbz)",
+          "GetItem(\"灵芝\",5,$lz)",
+          "GetItem(\"金龙石\",2,$jls)",
+          "GetItem(\"秋风碧露\",2,$qfl)",
+          "If($wbz << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "小学徒",
+      "text": "还差几味五倍子没有收集到呀！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lz << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "小学徒",
+      "text": "还差几味灵芝没有收集到呀！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($jls << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "小学徒",
+      "text": "还差金龙石没有收集到呀！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($qfl << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "小学徒",
+      "text": "还差秋风碧露没有收集到呀！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "小学徒",
+      "text": "太好了！已经收集齐，这次你可真是帮了我的大忙，前几天我无意中得到一颗宝石，听说嵌到装备里，可以让装备变得更厉害，送给你吧！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\再遇学徒奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "小学徒",
+      "text": "谢谢你！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

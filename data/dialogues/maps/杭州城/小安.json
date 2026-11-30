@@ -1,0 +1,166 @@
+{
+  "npc_name": "小安",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这位小哥,翠兰让我送一点东西给你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小安",
+      "text": "翠兰是一个好姑娘,可是我的全部心思都在柳如烟小姐身上了,实在无颜面对翠兰妹妹.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "原来竟然这么复杂,我想你还是找个机会跟翠兰当面说清楚为好,不要误人误己.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小安",
+      "text": "多谢提醒,小安无以回报,还望你能帮我转告<color=255,128,0>翠兰</color>,这几天我会去找她.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "那好吧,把毛衣收好,我告辞了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"毛衣\",1,$毛衣)",
+          "If ($毛衣 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "小安",
+      "text": "<color=255,128,0>毛衣</color>在哪里呢?不是被你弄丢了吧?",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($毛衣 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "小安",
+      "text": "多谢你特意送来,不要忘记帮我转告<color=255,128,0>翠兰</color>,这几天我会去找她.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\毛衣传情.txt\")",
+          "SetTaskVar($搜集羊毛,4)",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "小安",
+      "text": "你看我做什么,我有什么不对吗?",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "当然,你很可疑,赶快坦白,不然我把你送去官府.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "小安",
+      "text": "其实我是没有恶意的,只要能远远的看上小姐一眼,我就知足了.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "你在说什么?我怎么听不懂.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "小安",
+      "text": "简单来说,我本是江西才子唐伯虎,因仰慕小姐的芳容,乔装改扮投入朱府当一个家丁,化名小安.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "仁兄果然是个痴情种子,不过为什么你的故事我听起来很耳熟呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小安",
+      "text": "唉!别提了,上次遇到我堂兄,把我的事情告诉了他,谁知道他那么没创意,居然抄袭我的做法,还弄得妇孺皆知.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "其实我什么破绽都没看出来,吓唬你玩的,以后有什么新故事的时候告诉我,别告诉你堂兄.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "小安",
+      "text": "不小心被你骗了,你一定要帮我保密.",
+      "img": "\\head\\城镇\\家丁\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "一定一定.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

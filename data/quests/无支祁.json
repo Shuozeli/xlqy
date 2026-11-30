@@ -1,0 +1,62 @@
+{
+  "id": "无支祁",
+  "name": "无支祁",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "卖柴人",
+        "李捕头"
+      ],
+      "task_text": "找江陵府的李捕头问清楚尸体的事.",
+      "description": "卖柴人说冯寡妇丈夫的尸体已经送到衙门的李捕头那里了,现在必须找李捕头问清楚尸体的事.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 44500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "参灵兽王酒",
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李捕头",
+        "赵虎"
+      ],
+      "task_text": "杀死江陵府西门外的赵虎,取回赵虎的首级给李捕头.",
+      "description": "冯寡妇和赵虎合谋害死了她的丈夫,赵虎还砍倒捕快逃走了,受李捕头之托,要去江陵西边将赵虎正法,取回首级为证.",
+      "required_items": [
+        {
+          "item_name": "赵虎的首级",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 44500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "参灵兽王酒",
+            "count": 5
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

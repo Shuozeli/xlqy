@@ -1,0 +1,526 @@
+{
+  "id": "儒家/火系/004",
+  "name": "心火之怒",
+  "description": "自身形成一个保护罩",
+  "profession": "儒家",
+  "school": "火系",
+  "func": "1",
+  "func_name": "ENHANCE",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 12,
+  "unlock": {
+    "req_level": 2,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 10,
+      "fight_point_cost": 6,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 33,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 78,
+        "magic": 78,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 18,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 73,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 120,
+        "magic": 120,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 113,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 168,
+        "magic": 168,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 153,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 216,
+        "magic": 216,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 193,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 264,
+        "magic": 264,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 233,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 312,
+        "magic": 312,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 273,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 360,
+        "magic": 360,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 313,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 408,
+        "magic": 408,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 353,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 456,
+        "magic": 456,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 393,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 504,
+        "magic": 504,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1800
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\火系\\心火之怒.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\火系\\心火之怒.img",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\儒家\\火系\\心火之怒.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\火系\\心火之怒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/心火之怒.Img",
+          "sha256": "791fce6519595a3b951fe6d630a197ca9271e45c6f5007f5447b4aace14db805"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\火系\\心火之怒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/火系/心火之怒.Img",
+          "sha256": "5f707c5b9bc990ffbcc878a9c0a159c4a5b48ae914dd582e408e8e727a12c97f"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\心火之怒.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/心火之怒.wav",
+          "sha256": "84fe0f6f9a1912749efd636175dbe2c133ac7cb709e96f1227ad421a4ee1fa16"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [
+    {
+      "section": "1",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "10",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "2",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "3",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "4",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "5",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "6",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "7",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "8",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    },
+    {
+      "section": "9",
+      "key": "施法时间",
+      "values": [
+        "0",
+        "0"
+      ],
+      "effective_value": "0"
+    }
+  ],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/004.txt",
+  "_source_sha256": "db29920f3b312f872ab922da6650f77b8242320a0ef333cea1b908681993dc2d"
+}

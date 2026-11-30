@@ -1,0 +1,37 @@
+{
+  "format": "xlqy-test-world",
+  "id": "inventory/quickbar-consumable",
+  "random_seed": 260922,
+  "clock": { "kind": "controlled", "unix_ms": 1790064000000 },
+  "accounts": [
+    {
+      "id": "quickbar-consumable-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "quickbar-consumable-player",
+          "name": "快捷物品甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "pools": { "thew": 0 },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "bag": [
+            { "slot": 0, "item": "馒头", "quantity": 3 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

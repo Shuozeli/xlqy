@@ -1,0 +1,52 @@
+{
+  "npc_name": "武曲星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "武曲星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。你的级别已经超过领取奖励的等级了。",
+      "img": "\\Head\\天宫\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "武曲星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。看你我有缘，既然如此，那就送你件法器极品武器。",
+      "img": "\\Head\\天宫\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "啊，还有这样的好事？先谢谢武曲星。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "武曲星",
+      "text": "不用客气。祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\天宫\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\武曲星的奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

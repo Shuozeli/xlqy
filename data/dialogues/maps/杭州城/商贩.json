@@ -1,0 +1,110 @@
+{
+  "npc_name": "商贩",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Step1_1",
+      "speaker": "主角",
+      "text": "我要买云南白药。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_2",
+      "speaker": "商贩",
+      "text": "云南白药吗？你可以用两份<color=255,128,64>蝴蝶粉末</color>和两份<color=255,128,64>螳螂卵</color>来换。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_3",
+      "speaker": "主角",
+      "text": "哦，现在怎么流行换东西了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_4",
+      "speaker": "商贩",
+      "text": "唉，你不知道啊，我有个兄弟因为和别人打赌输了，答应帮别人收集一些蝴蝶粉末和螳螂卵。所以呢，我们现在是只要买低价物品都可以用这两样东西来换。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_5",
+      "speaker": "主角",
+      "text": "好吧，我这就去找你要的东西!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"治伤白药\")",
+          "SetTaskVar($治伤白药,2)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_3",
+      "speaker": "商贩",
+      "text": "缺少蝴蝶粉末。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"螳螂卵\",2,$tmp)",
+          "If($tmp << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_8",
+      "speaker": "商贩",
+      "text": "缺少螳螂卵。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_11",
+      "speaker": "主角",
+      "text": "给你，东西我找齐了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_12",
+      "speaker": "商贩",
+      "text": "这是云南白药，你拿走吧!",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\治伤白药.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Step1",
+    "Step2"
+  ],
+  "_source": "kmscript"
+}

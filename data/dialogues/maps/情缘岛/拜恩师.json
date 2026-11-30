@@ -1,0 +1,10 @@
+{
+  "npc_name": "拜恩师",
+  "map_name": "情缘岛",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

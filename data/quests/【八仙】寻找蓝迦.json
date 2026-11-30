@@ -1,0 +1,62 @@
+{
+  "id": "【八仙】寻找蓝迦",
+  "name": "【八仙】寻找蓝迦",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到洞庭湖消灭鳄鱼.",
+      "description": "洞庭湖的鳄鱼泛滥了，多则祸。前往帮助消灭鳄鱼",
+      "required_items": [
+        {
+          "item_name": "猛鳄",
+          "count": 4
+        },
+        {
+          "item_name": "食人鳄",
+          "count": 4
+        },
+        {
+          "item_name": "绿皮鳄",
+          "count": 4
+        },
+        {
+          "item_name": "独角妖鳄",
+          "count": 4
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "猛鳄",
+          "count": 4
+        },
+        {
+          "npc_name": "食人鳄",
+          "count": 4
+        },
+        {
+          "npc_name": "绿皮鳄",
+          "count": 4
+        },
+        {
+          "npc_name": "独角妖鳄",
+          "count": 4
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：840\n经验：一定经验",
+        "gold": 840,
+        "exp_scaled": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,79 @@
+{
+  "npc_name": "程义",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "你就是程义吧?你哥哥托我把你的<color=255,128,0>佩刀</color>带过来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "程义",
+      "text": "我正发愁忘记带刀呢,被守卫长看到肯定又要挨骂了.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"佩刀\",1,$佩刀)",
+          "If ($佩刀 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "程义",
+      "text": "<color=255,128,0>佩刀</color>呢?你不是把<color=255,128,0>佩刀</color>忘记在我哥哥那里了吧?",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($佩刀 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "那以后千万不要再忘记了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "程义",
+      "text": "我会记得的,多谢.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\手足情深.txt\")",
+          "SetTaskVar($兄弟情深,2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "程义",
+      "text": "城里很多居民都需要帮忙,多走走会帮助很多人.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

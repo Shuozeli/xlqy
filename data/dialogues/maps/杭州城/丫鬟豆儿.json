@@ -1,0 +1,27 @@
+{
+  "npc_name": "丫鬟豆儿",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "豆儿",
+      "text": "我们家公子文采好,整天诗不离口,我虽然听不懂,不过书馆的先生都说我们公子的诗是七窍通了六窍.",
+      "img": "head\\主角\\女主角\\000.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "哈哈,七窍通了六窍?那就是说一窍不通了!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

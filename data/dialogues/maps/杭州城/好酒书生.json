@@ -1,0 +1,180 @@
+{
+  "npc_name": "好酒书生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "好酒书生",
+      "text": "真是太感谢少侠了!",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 33)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "你干嘛呢？四处乱窜的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "好酒书生",
+      "text": "可怜我的天仙壶啊！",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"好酒如狂\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "好酒书生",
+      "text": "多谢少侠成全。",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($好酒如狂 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "你干嘛呢？四处乱窜的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "好酒书生",
+      "text": "暴殄天物啊！天仙壶乃是仙酒壶。灌入清水便成美酒。可如今却被那怪盗<color=255,128,0>踏风而来</color>用来当了茶壶.",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "好酒书生",
+      "text": "这位一看就是博学多才，亦好杯中物的我辈中人。可否拯救天仙壶与那粗人之手？",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [
+        {
+          "text": "我定要将那天仙壶救出苦海.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起。我不好这口.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "<color=255,128,0>踏风而来</color>在哪里出没？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "好酒书生",
+      "text": "此贼就在那<color=255,128,0>奇石洞</color>内出没",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "好，等着我夺回<color=255,128,0>天仙壶</color>吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($好酒如狂,1)",
+          "AddTaskLog(\"好酒如狂\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "好酒书生",
+      "text": "唉！那壶再多泡几次茶叶就失去神效了。",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($好酒如狂 == 1)",
+          "GetItem(\"天仙壶\",1,$txh)",
+          "If($txh << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "好酒书生",
+      "text": "可千万别弄坏啊!",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "天仙壶让我夺回来了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "好酒书生",
+      "text": "真是太感谢少侠了!",
+      "img": "\\head\\城镇\\公子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\好酒书生的奖励.txt\")",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

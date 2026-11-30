@@ -1,0 +1,44 @@
+{
+  "npc_name": "守阵一族--宝星",
+  "map_name": "七星洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "守阵一族--宝星",
+      "text": "少侠是否要进入七星洞二层?",
+      "img": "head\\天宫\\023.Img",
+      "options": [
+        {
+          "text": "是的",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不,我还不打算进去",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "守阵一族--宝星",
+      "text": "少侠准备好!",
+      "img": "head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\trap\\华东\\七星洞\\七星洞二层.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

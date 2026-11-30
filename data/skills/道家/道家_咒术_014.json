@@ -1,0 +1,415 @@
+{
+  "id": "道家/咒术/014",
+  "name": "定身咒",
+  "description": "定身",
+  "profession": "道家",
+  "school": "咒术",
+  "func": "6",
+  "func_name": "LOWER",
+  "kind": 1,
+  "target": "ENTITY",
+  "target_code": "1",
+  "move_code": 12,
+  "move_type": "SINGLE_LOCK",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 1,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 10,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 18,
+      "fight_point_cost": 14,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 74,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 20,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 126,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 2,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 2
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 26,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 178,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 3
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 32,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 232,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 4,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 4
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 38,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 282,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 5
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 44,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 338,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 6
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 50,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 390,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 7,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 56,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 442,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 8,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 8
+      }
+    },
+    {
+      "req_level": 82,
+      "fight_point_cost": 62,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 496,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 9,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 9
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 548,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 10
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\咒术\\定身咒.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\道家\\咒术\\定身咒上.img",
+    "sound_cast": "\\Sound\\法术\\道家\\咒术\\定身咒上.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\咒术\\定身咒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/定身咒.Img",
+          "sha256": "8d4c776b1ae64c751b78e681f9ea59eefcc48866a2000d3d254fdd324e55d8c0"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\道家\\咒术\\定身咒上.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/咒术/定身咒上.Img",
+          "sha256": "293698d20dc31d1a589f150c1528116c6caad61a77220fa4caa5da6f6c7eac9d"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\咒术\\定身咒上.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/咒术/定身咒上.wav",
+          "sha256": "350e4aadddc2138cd2050dbcf56e24668d427e16781ed638048b5f6a667ad3fe"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/014.txt",
+  "_source_sha256": "7bdd31717d196081da2dd30ca16ff87da38bf40e317e6390f5c937c1fd70b2ba"
+}

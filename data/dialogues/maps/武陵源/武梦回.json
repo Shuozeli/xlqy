@@ -1,0 +1,609 @@
+{
+  "npc_name": "武梦回",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "武梦回",
+      "text": "现在这里不安生，小心马贼！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "武梦回",
+      "text": "最近武陵源不安生，出门在外多加小心！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 == 2)",
+          "GetItem(\"疑案书信\",1,$疑案书信)",
+          "If($疑案书信 < 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "武梦回",
+      "text": "现在这里不安生，小心马贼！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($武梦回 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "请问...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "武梦回",
+      "text": "问什么问！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "请问姑娘可姓武，是否见过这份书信？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "武梦回",
+      "text": "你是从哪得来此信的？看你相貌奸诈，定不是好人，看打！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"武梦回\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "武梦回",
+      "text": "看少侠招式光明磊落，不像坏人。小女子正是武梦回，不知少侠从何得此信？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "我是从江陵府捕头冷铁鸣处偶得此信，他告诉我此信关系到多年前的一桩疑案而且此信可能与武小姐有关，特将此信送与小姐。我也有一不情之请，只是想知道个中原委。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "武梦回",
+      "text": "唉，实不相瞒，此信出自我五年前失踪的未婚夫之手。他在五年前偶得一本秘笈《离魂仙法》，遂开始修炼。后不知何故离家出走，从此不知所踪。小女子尽全力寻找也未曾寻得他的半点音信，直至少侠今日持此信上门。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "五年前失踪……莫非小姐的未婚夫就是五年前江湖中如日中天的皇一门少主皇宇飞。原来他修炼了《离魂仙法》，难怪后来在江湖中得了个索魂帝君的名号。这么说，他现在是凶多吉少了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "武梦回",
+      "text": "不幸被少侠言中了，信中说到宇飞他修炼仙法已到七重，已可以武入道，遂离家去寻找一样修炼至宝缚魂塔。后在江湖神算鬼卜子那里打听到此塔的下落，前去寻找，没想到这一去就没有再回头。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "索魂帝君已有如此的功力也会出事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "武梦回",
+      "text": "唉，人算不如天算。宇飞在信中写道他身体虽然被毁，可情急之时以离魂仙法魂魄出窍，附于他的骨灰之上，如果找到他的骨灰，运用离魂仙法的要诀则可让他再转为人。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "竟有这种神奇的武功...！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "武梦回",
+      "text": "既然少侠持此信前来，不知可否与小女子一起帮宇飞重回人间？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "既然如此，那我就好人做到底吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "武梦回",
+      "text": "小女子前些日子打听到一个人,据说此人善于占卜也许能知道宇飞的下落。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "哦，难道是...鬼卜子？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "武梦回",
+      "text": "原来少侠也知道此人，但是我现在需要做一些准备，请少侠先行一步去找<color=255,128,0>江陵府东南</color>的<color=255,128,0>鬼卜子</color>打听缚魂塔和皇宇飞的骨灰的下落。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "那好，我先行一步。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\江陵府悬赏奖励.txt\")",
+          "SetTaskVar($江陵府悬赏,3)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($寻访鬼卜子 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "武梦回",
+      "text": "请少侠先行一步去找<color=255,128,0>江陵府东南</color>的<color=255,128,0>鬼卜子</color>打听缚魂塔和宇飞的骨灰的下落。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 0)",
+          "If($寻访鬼卜子 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "武梦回",
+      "text": "不知少侠是否打听到缚魂塔和宇飞的骨灰的下落？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "武梦回",
+      "text": "少侠可打听到宇飞和缚魂塔的下落？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "恩，从鬼卜子那里得到了一些消息。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "武梦回",
+      "text": "那太好了，烦劳少侠说来听听！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "经过鬼卜子占算得知索魂帝君的骨灰和缚魂塔目前都在巫山密道内。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "武梦回",
+      "text": "啊？听说巫山密道内怪物横行实属凶险之地啊，宇飞啊你怎么去那里了...呜呜...！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "主角",
+      "text": "不知少侠可曾去过巫山密道？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "武梦回",
+      "text": "本来我是要前往巫山密道，但鬼卜子说就算我找到了索魂帝君的骨灰也无法带索魂帝君的魂魄回来！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "武梦回",
+      "text": "这是为何？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "鬼卜子说，由于索魂帝君魂魄在世上游荡太久对陌生人必有戒心，他定不会随我归来！需至亲之人一同前往巫山密道，索魂帝君魂魄才会回来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "武梦回",
+      "text": "哦，原来是这样，不知小女子可算是宇飞至亲之人...？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "我回来找武小姐正是想请小姐与我一同前往巫山密道寻回索魂帝君的魂魄！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "武梦回",
+      "text": "我本应该和少侠一同去寻找宇飞的骨灰和缚魂塔，可近日来马贼频繁骚扰武陵源的村落，我分身乏术...！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "主角",
+      "text": "又出现马贼？我上次已经将那10个马贼都消灭了啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "武梦回",
+      "text": "啊？原来少侠就是，上次剿灭马贼的英雄！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "主角",
+      "text": "武姑娘过奖，不过十举手之劳。但马贼不是都被我消灭了么，怎么又出现了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "武梦回",
+      "text": "上次的马贼是被少侠消灭了，可这次又来了几个马贼口口声声要为上次被剿灭的马贼报仇！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "主角",
+      "text": "啊，好大胆的毛贼，我这就去收拾他们。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "武梦回",
+      "text": "这次就不必劳烦少侠动手了，我们要用自己的力量对付他们，让他们知道我们不是好欺负的！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "主角",
+      "text": "这个...！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_70",
+      "speaker": "武梦回",
+      "text": "少侠请放心，这次我们做了严密的准备就等着他们自投罗网了！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_71",
+      "speaker": "主角",
+      "text": "那就好。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "武梦回",
+      "text": "但是如此一来就不能随少侠一起去寻找宇飞了...。啊对了，我这里有块玉佩是宇飞送给我的定情之物，少侠带着这块玉佩前去寻找宇飞相信宇飞的魂魄定会与少侠一同归来！不知少侠是否愿意带着这块玉佩一同前往？ ",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [
+        {
+          "text": "好吧，我就带着武小姐的玉佩去寻找索魂帝君",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "又让我一个人去...，还是算了吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_76",
+      "speaker": "武梦回",
+      "text": "那真是太感谢少侠了，这就是那块玉佩请少侠收好。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "武小姐请放心，我一定将索魂帝君的魂魄带回来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "武梦回",
+      "text": "少侠一路上多加小心。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog($\"寻找皇宇飞\")",
+          "RunTask(\"\\Task\\江陵府\\寻找皇宇飞奖励.txt\")",
+          "SetTaskVar($寻找皇宇飞,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "武梦回",
+      "text": "少侠就不能帮人帮到底么...！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_92",
+      "speaker": "武梦回",
+      "text": "不知少侠可找到到宇飞的下落？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_93",
+      "speaker": "主角",
+      "text": "武小姐请稍等些时日，我一定将索魂帝君的魂魄带回来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 3)",
+          "GetItem(\"皇宇飞魂玉\",1,$皇宇飞魂玉)",
+          "If($皇宇飞魂玉 < 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "武梦回",
+      "text": "我什么时候才能见到宇飞阿...",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_102",
+      "speaker": "武梦回",
+      "text": "不知少侠可找到到宇飞的下落？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_103",
+      "speaker": "主角",
+      "text": "让武小姐久等了，我将索魂帝君的魂魄带回来了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_104",
+      "speaker": "武梦回",
+      "text": "啊，太感谢少侠了。",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_105",
+      "speaker": "主角",
+      "text": "现在索魂帝君的魂魄和骨灰已经注入到这块<color=255,128,0>皇宇飞魂玉</color>内了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_106",
+      "speaker": "武梦回",
+      "text": "那如何让宇飞重现人间呢？",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_107",
+      "speaker": "主角",
+      "text": "武小姐只需将这块<color=255,128,0>皇宇飞魂玉</color>置于武小姐家北房最粗的那根柱子上7尺处，5天之后皇宇飞就可以重现人间了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_108",
+      "speaker": "武梦回",
+      "text": "少侠大恩...小女子就算是一辈子给少侠当牛做马也报答不了啊！！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_109",
+      "speaker": "主角",
+      "text": "武小姐快别这么说...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_110",
+      "speaker": "武梦回",
+      "text": "小女子这里有些东西要送给少侠，少侠不嫌弃的话就收下吧!",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻找皇宇飞奖励.txt\")",
+          "SetTaskVar($寻找皇宇飞,4)",
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "武梦回",
+      "text": "真是太感谢少侠了！！！",
+      "img": "\\head\\城镇\\小姐\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

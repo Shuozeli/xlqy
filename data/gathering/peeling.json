@@ -1,0 +1,1364 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "format": "xlqy3-source-peeling",
+    "authority": "server",
+    "interaction": "a dead source monster inside the original 128x64 rectangle",
+    "reward_order": "ordered GmRandom(1,10000) walk; rotate the successful key to the tail",
+    "completion": "successful peeling immediately resets the source monster position"
+  },
+  "summary": {
+    "table_count": 45,
+    "entry_count": 176
+  },
+  "category": {
+    "id": "peel",
+    "interaction": "Item",
+    "source_action": 3,
+    "entity_state": "Gather",
+    "skill_id": "生活/剥取",
+    "skill_display_name": "剥取",
+    "server_command": "剥取",
+    "ready_seconds": 5,
+    "source": {
+      "path": "Usr/GameServer/Data/PeelItem.txt",
+      "sha256": "31768cffdc6bc21c6abfd6e876e1c12f3bcf811a7ceb888cc8b2be8f9693fc03",
+      "bytes": 2666,
+      "decoded_as": "utf-8-sig"
+    },
+    "skill_source": {
+      "path": "Usr/GameServer/Skill/生活/剥取.txt",
+      "sha256": "3720b2b37458ad45dd9f31894cba024204f6d0081deee4401bdb9d4c5f7cf453",
+      "bytes": 488,
+      "decoded_as": "utf-8-sig"
+    },
+    "tables": [
+      {
+        "name": "野兔",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 2
+          },
+          {
+            "name": "等级",
+            "value": 0,
+            "is_level": true,
+            "source_line": 3
+          },
+          {
+            "name": "兔毛",
+            "value": 9000,
+            "is_level": false,
+            "source_line": 4
+          }
+        ],
+        "required_level": 0
+      },
+      {
+        "name": "山鸡",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 7
+          },
+          {
+            "name": "等级",
+            "value": 0,
+            "is_level": true,
+            "source_line": 8
+          },
+          {
+            "name": "野鸡羽",
+            "value": 9000,
+            "is_level": false,
+            "source_line": 9
+          },
+          {
+            "name": "鸡肉",
+            "value": 9000,
+            "is_level": false,
+            "source_line": 10
+          }
+        ],
+        "required_level": 0
+      },
+      {
+        "name": "锦鸡",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 13
+          },
+          {
+            "name": "等级",
+            "value": 0,
+            "is_level": true,
+            "source_line": 14
+          },
+          {
+            "name": "野鸡羽",
+            "value": 9000,
+            "is_level": false,
+            "source_line": 15
+          },
+          {
+            "name": "鸡肉",
+            "value": 9000,
+            "is_level": false,
+            "source_line": 16
+          }
+        ],
+        "required_level": 0
+      },
+      {
+        "name": "野狗",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 19
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 20
+          },
+          {
+            "name": "狗皮",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 21
+          },
+          {
+            "name": "狗肉",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 22
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "蜜蜂",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 25
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 26
+          },
+          {
+            "name": "蜂蜜",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 27
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "毒蜂",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 30
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 31
+          },
+          {
+            "name": "蜂蜜",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 32
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "剧毒蜂",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 35
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 36
+          },
+          {
+            "name": "蜂蜜",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 37
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "杀人蜂",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 40
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 41
+          },
+          {
+            "name": "蜂蜜",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 42
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "毒蜂王",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 45
+          },
+          {
+            "name": "等级",
+            "value": 1,
+            "is_level": true,
+            "source_line": 46
+          },
+          {
+            "name": "蜂蜜",
+            "value": 8738,
+            "is_level": false,
+            "source_line": 47
+          }
+        ],
+        "required_level": 1
+      },
+      {
+        "name": "疯羊",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 50
+          },
+          {
+            "name": "等级",
+            "value": 2,
+            "is_level": true,
+            "source_line": 51
+          },
+          {
+            "name": "羊皮",
+            "value": 8483,
+            "is_level": false,
+            "source_line": 52
+          },
+          {
+            "name": "羊肉",
+            "value": 8483,
+            "is_level": false,
+            "source_line": 53
+          },
+          {
+            "name": "羊毛",
+            "value": 8483,
+            "is_level": false,
+            "source_line": 54
+          }
+        ],
+        "required_level": 2
+      },
+      {
+        "name": "狂牛",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 57
+          },
+          {
+            "name": "等级",
+            "value": 2,
+            "is_level": true,
+            "source_line": 58
+          },
+          {
+            "name": "牛皮",
+            "value": 8483,
+            "is_level": false,
+            "source_line": 59
+          },
+          {
+            "name": "牛筋",
+            "value": 8483,
+            "is_level": false,
+            "source_line": 60
+          }
+        ],
+        "required_level": 2
+      },
+      {
+        "name": "狐狸",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 63
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 64
+          },
+          {
+            "name": "狐皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 65
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "土狼",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 68
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 69
+          },
+          {
+            "name": "狼皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 70
+          },
+          {
+            "name": "狼肉",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 71
+          },
+          {
+            "name": "狼牙",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 72
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "白狼",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 75
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 76
+          },
+          {
+            "name": "狼皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 77
+          },
+          {
+            "name": "狼肉",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 78
+          },
+          {
+            "name": "狼牙",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 79
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "影狼",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 82
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 83
+          },
+          {
+            "name": "狼皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 84
+          },
+          {
+            "name": "狼肉",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 85
+          },
+          {
+            "name": "狼牙",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 86
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "火狼",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 89
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 90
+          },
+          {
+            "name": "狼皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 91
+          },
+          {
+            "name": "狼肉",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 92
+          },
+          {
+            "name": "狼牙",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 93
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "雪貂",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 96
+          },
+          {
+            "name": "等级",
+            "value": 3,
+            "is_level": true,
+            "source_line": 97
+          },
+          {
+            "name": "天香囊",
+            "value": 3000,
+            "is_level": false,
+            "source_line": 98
+          },
+          {
+            "name": "貂皮",
+            "value": 8236,
+            "is_level": false,
+            "source_line": 99
+          }
+        ],
+        "required_level": 3
+      },
+      {
+        "name": "黑寡妇",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 102
+          },
+          {
+            "name": "等级",
+            "value": 4,
+            "is_level": true,
+            "source_line": 103
+          },
+          {
+            "name": "食用蛛卵",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 104
+          },
+          {
+            "name": "蛛丝",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 105
+          }
+        ],
+        "required_level": 4
+      },
+      {
+        "name": "多目狼蛛",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 108
+          },
+          {
+            "name": "等级",
+            "value": 4,
+            "is_level": true,
+            "source_line": 109
+          },
+          {
+            "name": "食用蛛卵",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 110
+          },
+          {
+            "name": "蛛丝",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 111
+          }
+        ],
+        "required_level": 4
+      },
+      {
+        "name": "水蓝妖蛛",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 114
+          },
+          {
+            "name": "等级",
+            "value": 4,
+            "is_level": true,
+            "source_line": 115
+          },
+          {
+            "name": "食用蛛卵",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 116
+          },
+          {
+            "name": "蛛丝",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 117
+          }
+        ],
+        "required_level": 4
+      },
+      {
+        "name": "金甲魔蛛",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 120
+          },
+          {
+            "name": "等级",
+            "value": 4,
+            "is_level": true,
+            "source_line": 121
+          },
+          {
+            "name": "食用蛛卵",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 122
+          },
+          {
+            "name": "蛛丝",
+            "value": 7996,
+            "is_level": false,
+            "source_line": 123
+          }
+        ],
+        "required_level": 4
+      },
+      {
+        "name": "癞蛤蟆",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 126
+          },
+          {
+            "name": "等级",
+            "value": 5,
+            "is_level": true,
+            "source_line": 127
+          },
+          {
+            "name": "田鸡腿",
+            "value": 7763,
+            "is_level": false,
+            "source_line": 128
+          }
+        ],
+        "required_level": 5
+      },
+      {
+        "name": "毒蟾蜍",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 131
+          },
+          {
+            "name": "等级",
+            "value": 5,
+            "is_level": true,
+            "source_line": 132
+          },
+          {
+            "name": "田鸡腿",
+            "value": 7763,
+            "is_level": false,
+            "source_line": 133
+          }
+        ],
+        "required_level": 5
+      },
+      {
+        "name": "绿毒蛙",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 136
+          },
+          {
+            "name": "等级",
+            "value": 5,
+            "is_level": true,
+            "source_line": 137
+          },
+          {
+            "name": "田鸡腿",
+            "value": 7763,
+            "is_level": false,
+            "source_line": 138
+          }
+        ],
+        "required_level": 5
+      },
+      {
+        "name": "蓝毒蛙",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 141
+          },
+          {
+            "name": "等级",
+            "value": 5,
+            "is_level": true,
+            "source_line": 142
+          },
+          {
+            "name": "田鸡腿",
+            "value": 7763,
+            "is_level": false,
+            "source_line": 143
+          }
+        ],
+        "required_level": 5
+      },
+      {
+        "name": "螃蟹",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 146
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 147
+          },
+          {
+            "name": "蟹肉",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 148
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "龙虾",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 151
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 152
+          },
+          {
+            "name": "龙虾肉",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 153
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "眼镜蛇",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 156
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 157
+          },
+          {
+            "name": "蛇皮",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 158
+          },
+          {
+            "name": "蛇胆",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 159
+          },
+          {
+            "name": "蛟筋",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 160
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "蝮蛇",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 163
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 164
+          },
+          {
+            "name": "蛇皮",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 165
+          },
+          {
+            "name": "蛇胆",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 166
+          },
+          {
+            "name": "蛟筋",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 167
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "竹叶青",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 170
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 171
+          },
+          {
+            "name": "蛇皮",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 172
+          },
+          {
+            "name": "蛇胆",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 173
+          },
+          {
+            "name": "蛟筋",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 174
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "蟒蛇王",
+        "entries": [
+          {
+            "name": "谪仙露",
+            "value": 250,
+            "is_level": false,
+            "source_line": 177
+          },
+          {
+            "name": "等级",
+            "value": 6,
+            "is_level": true,
+            "source_line": 178
+          },
+          {
+            "name": "蛇皮",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 179
+          },
+          {
+            "name": "蛇胆",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 180
+          },
+          {
+            "name": "龙筋",
+            "value": 7537,
+            "is_level": false,
+            "source_line": 181
+          }
+        ],
+        "required_level": 6
+      },
+      {
+        "name": "猎豹",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 184
+          },
+          {
+            "name": "野豹皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 185
+          },
+          {
+            "name": "豹筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 186
+          },
+          {
+            "name": "豹肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 187
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "金钱豹",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 190
+          },
+          {
+            "name": "野豹皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 191
+          },
+          {
+            "name": "豹筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 192
+          },
+          {
+            "name": "豹肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 193
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "影豹",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 196
+          },
+          {
+            "name": "野豹皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 197
+          },
+          {
+            "name": "豹筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 198
+          },
+          {
+            "name": "豹肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 199
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "白豹",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 202
+          },
+          {
+            "name": "野豹皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 203
+          },
+          {
+            "name": "豹筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 204
+          },
+          {
+            "name": "豹肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 205
+          },
+          {
+            "name": "仙豹皮",
+            "value": 5000,
+            "is_level": false,
+            "source_line": 206
+          },
+          {
+            "name": "仙豹筋",
+            "value": 5000,
+            "is_level": false,
+            "source_line": 207
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "黑豹",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 210
+          },
+          {
+            "name": "野豹皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 211
+          },
+          {
+            "name": "豹筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 212
+          },
+          {
+            "name": "豹肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 213
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "雪熊",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 216
+          },
+          {
+            "name": "熊皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 217
+          },
+          {
+            "name": "熊筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 218
+          },
+          {
+            "name": "熊胆",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 219
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "黑熊",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 222
+          },
+          {
+            "name": "熊皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 223
+          },
+          {
+            "name": "熊筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 224
+          },
+          {
+            "name": "熊胆",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 225
+          },
+          {
+            "name": "魔熊皮",
+            "value": 5000,
+            "is_level": false,
+            "source_line": 226
+          },
+          {
+            "name": "魔熊筋",
+            "value": 5000,
+            "is_level": false,
+            "source_line": 227
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "白熊",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 230
+          },
+          {
+            "name": "熊皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 231
+          },
+          {
+            "name": "熊筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 232
+          },
+          {
+            "name": "熊胆",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 233
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "灰熊",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 236
+          },
+          {
+            "name": "熊皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 237
+          },
+          {
+            "name": "熊筋",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 238
+          },
+          {
+            "name": "熊胆",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 239
+          },
+          {
+            "name": "死之凝魄",
+            "value": 10000,
+            "is_level": false,
+            "source_line": 240
+          },
+          {
+            "name": "天之丹",
+            "value": 10000,
+            "is_level": false,
+            "source_line": 241
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "猛鳄",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 244
+          },
+          {
+            "name": "鳄鱼皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 245
+          },
+          {
+            "name": "鳄鱼肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 246
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "绿皮鳄",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 249
+          },
+          {
+            "name": "鳄鱼皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 250
+          },
+          {
+            "name": "鳄鱼肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 251
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "食人鳄",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 254
+          },
+          {
+            "name": "鳄鱼皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 255
+          },
+          {
+            "name": "鳄鱼肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 256
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "独角妖鳄",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 7,
+            "is_level": true,
+            "source_line": 259
+          },
+          {
+            "name": "鳄鱼皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 260
+          },
+          {
+            "name": "鳄鱼肉",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 261
+          }
+        ],
+        "required_level": 7
+      },
+      {
+        "name": "烈金",
+        "entries": [
+          {
+            "name": "等级",
+            "value": 0,
+            "is_level": true,
+            "source_line": 264
+          },
+          {
+            "name": "火狐皮",
+            "value": 7318,
+            "is_level": false,
+            "source_line": 265
+          }
+        ],
+        "required_level": 0
+      }
+    ]
+  }
+}

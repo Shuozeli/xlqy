@@ -1,0 +1,268 @@
+{
+  "npc_name": "蓝迦",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "蓝迦",
+      "text": "月为何明......",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "蓝迦",
+      "text": "繁星障目......",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为蓝迦报仇 == 0)",
+          "If($手足情深 == 8)",
+          "GetItem(\"莫再提的信物\",1,$信物)",
+          "If($信物 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "蓝迦",
+      "text": "繁星障目......",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "蓝迦",
+      "text": "今夜明月人尽望，不知道秋思落谁家？",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "你是蓝迦？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "蓝迦",
+      "text": "......",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "还不理人？莫再提，你听说过吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "蓝迦",
+      "text": "莫大先生？……你是谁？",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "我是莫再提介绍来找你的！这是他的信物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\寻找蓝迦.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "蓝迦",
+      "text": "果真是莫大先生当年所持信物。不知道恩人让你来找我有什么事？",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 >= 9)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "听说你有<color=255,128,64>铁拐李的元神</color>，能不能给我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "蓝迦",
+      "text": "唉！其实我已经被这东西害得家破人亡，妻离子散了，给你又有何难！只是你可知道，我妻子本姓李，是拐李先生李玄的后代。现在我妻子已经过世，我也没有其它的要求，当年我与妻子为了保护元神，遭<color=255,128,64>木魈</color>追杀，我妻子也因此死在了它手里，你现在如果可以将它的头颅取来，为我妻子报仇，我就将元神交给你！",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "好，没问题!留它在世上也是为祸人间，我现在就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "蓝迦",
+      "text": "那妖怪就在这<color=255,128,64>武夷山</color>上，多加小心！！",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【八仙】罪魁木魈\")",
+          "RunTask(\"\\Task\\杭州城\\蓝迦的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "//SetTaskVar($为蓝迦报仇,1)",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($为蓝迦报仇 == 1)",
+          "GetItem(\"木魈头颅\",1,$头颅)",
+          "If($头颅 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "蓝迦",
+      "text": "它是个很厉害的怪物!!",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\杭州城\\蓝迦的奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "蓝迦",
+      "text": "真是苍天有眼啊,多谢少侠了！",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "蓝迦",
+      "text": "少侠可知道，八仙的元神只有凑齐八个，才能让一个人瞬间飞升。我花了这么多年也没找到其它的几个，少侠你难道还要打算下去？",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "是的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "蓝迦",
+      "text": "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之即，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在那里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲源关系。",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "蓝迦",
+      "text": "我听说八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!还有就是韩湘子的元神，落在一个妖物手里，此妖物叫做<color=255,128,64>猪精</color>在<color=255,128,64>太湖</color>附近.因为我没有能力得到，所以一直以来也没去找过。至于其它的元神，有一个叫做<color=255,128,64>无师通</color>的人他住在<color=255,128,64>天目山</color>，好像知道的很多，不过这个人太怪了，我求见几次都不愿意理我!",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "是这样啊，那太好了!谢谢你了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【八仙】寻找钟兴\")",
+          "AddTaskLog(\"【八仙】杀死猪精\")",
+          "AddTaskLog(\"【八仙】拜访无师通\")",
+          "//SetTaskVar($为蓝迦报仇,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($为蓝迦报仇 >= 2)",
+          "GetItem(\"铁拐李元神\",1,$tmp)",
+          "If($tmp << 1)",
+          "RunTask(\"\\Task\\杭州城\\补铁拐李元神.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "蓝迦",
+      "text": "请收好这颗元神！",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "蓝迦",
+      "text": "多谢少侠为我妻子报仇！",
+      "img": "\\Head\\城镇\\路人\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

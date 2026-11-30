@@ -1,0 +1,63 @@
+{
+  "id": "失镜案",
+  "name": "失镜案",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到武夷山密道清除恶鬼.",
+      "description": "武夷山密道出没着很多恶鬼孤魂,武夷山这等名胜古迹怎能被恶鬼所污.帮忙清除恶鬼.",
+      "required_items": [
+        {
+          "item_name": "拾骨骷髅",
+          "count": 25
+        },
+        {
+          "item_name": "流星骷髅",
+          "count": 25
+        },
+        {
+          "item_name": "鬼火骷髅",
+          "count": 25
+        },
+        {
+          "item_name": "暗灵恶骨",
+          "count": 25
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "拾骨骷髅",
+          "count": 25
+        },
+        {
+          "npc_name": "流星骷髅",
+          "count": 25
+        },
+        {
+          "npc_name": "鬼火骷髅",
+          "count": 25
+        },
+        {
+          "npc_name": "暗灵恶骨",
+          "count": 25
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：100\n经验：一定经验\n随机材料奖励",
+        "gold": 100,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

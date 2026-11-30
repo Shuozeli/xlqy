@@ -1,0 +1,50 @@
+{
+  "description": "Mining enabled, one real 初级矿藏 in view: the assistant runs to it and starts the ordinary 采矿 action until a dig resolves.",
+  "source": [
+    "Assistant.cpp:513 OnNormal calls AutoDig after AutoGet",
+    "Assistant.cpp:667-686 GetNearestDigNpc; Assistant.cpp:1212-1227 IsNpcCanBeDig (ACT_DIG, 采矿 learned and levelled)",
+    "Assistant.cpp:1654-1669 AutoDig: GetDistance <= 100 -> dig + emDigItem, else DoRun"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "mine": {}
+  },
+  "state": {
+    "npcs": [
+      {
+        "label": "ore",
+        "name": "初级矿藏",
+        "x": 8400,
+        "y": 7777
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 12000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "ore"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "ore"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "resource_finished",
+        "npc": "ore"
+      }
+    }
+  ]
+}

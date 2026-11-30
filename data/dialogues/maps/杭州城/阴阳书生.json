@@ -1,0 +1,68 @@
+{
+  "npc_name": "阴阳书生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_10",
+      "speaker": "阴阳书生",
+      "text": "我这里有紫罗兰蕊、幻梦晨露，你要吗？100块!",
+      "img": "\\head\\邪派\\护法\\005.Img",
+      "options": [
+        {
+          "text": "当然要了!给你钱!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我身钱不够，再说吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "阴阳书生",
+      "text": "好，东西给你，请收好!!!",
+      "img": "\\head\\邪派\\护法\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\阴阳书生奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "阴阳书生",
+      "text": "没钱就不要挡我做生意!",
+      "img": "\\head\\邪派\\护法\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "阴阳书生",
+      "text": "不要挡我做生意!",
+      "img": "\\head\\邪派\\护法\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

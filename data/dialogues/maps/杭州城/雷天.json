@@ -1,0 +1,195 @@
+{
+  "npc_name": "雷天",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "雷天",
+      "text": "啊！我看到了什么？父亲的法杖终于修好了，太高兴了……",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($l)",
+          "If($l << 16)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "雷天",
+      "text": "今天天气真不错！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "雷天",
+      "text": "我的祖父曾经是一位大将军，他曾有一把很神奇的法杖，当这把杖打到敌人身上的时候会同时落下一道闪电。不过后来这把法杖被弄毁了！不过我最近听说这些碎片在<color=255,128,0>雁荡山</color>出现过，碎片可能就在山上其中一个怪物身上！找到这些碎片后能找到一位非常好的铸杖师，我想应该可以将它还原出来！少侠可否帮我去找这些碎片呢？",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "放心吧，此事就交给我去办吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"雷盟法杖\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($雷盟法杖,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "哎呀，我现在还有些其它的事，以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 1)",
+          "GetItem(\"法杖的碎片\",5,$fzsp)",
+          "If($fzsp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "雷天",
+      "text": "法杖的碎片还不够！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "雷天",
+      "text": "拿着这些碎片去找铸杖师，看看能不能恢复原来的样子！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\雷盟的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "雷天",
+      "text": "找到铸杖师了吗?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "雷天",
+      "text": "法杖还没有修好吗?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 4)",
+          "GetItem(\"雷盟的法杖\",1,$fz)",
+          "If($fz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "雷天",
+      "text": "法杖还没有修好吗？",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "雷天",
+      "text": "啊！我看到了什么？父亲的法杖终于修好了，太高兴了……",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "雷天",
+      "text": "恩，我怎么感谢你才好呢？不如把这个送给你吧！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\雷盟的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "雷天",
+      "text": "多谢少侠!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

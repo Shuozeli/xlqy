@@ -1,0 +1,53 @@
+{
+  "description": "A brand-new 儒家 character, started with its untouched first-open assistant settings, attacks the nearby 野兔 with the F1 skill of its default bar (烽火无尽).",
+  "source": [
+    "Assistant.cpp:139-148 GetFromIniFile: 攻击技能1..6 default to ItemIndex 0..5 (F1..F6), 辅助技能1..4 to 6..9 (F7..F10)",
+    "Assistant.cpp:1285-1308 AutoUseSkill walks the attack rows in order and casts the first usable quick skill",
+    "Assistant.cpp:579-603 within 400 GetDownMount + AutoUseSkill, else DoRun"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "儒家",
+      "trained_to_level": 80
+    },
+    "character": "快捷栏新人"
+  },
+  "assistant": {
+    "character_defaults": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 20000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "野兔",
+        "detail": "儒家/火系/011"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    }
+  ]
+}

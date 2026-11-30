@@ -1,0 +1,162 @@
+{
+  "npc_name": "月老",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "月老",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "CompDateTime(\"2006-02-20 09:00\",$temp);",
+          "If ($temp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "月老",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "月老",
+      "text": "千里姻缘我来牵，情侣一起把心连，月老乱点鸳鸯谱，今年活动好新鲜。终于该我登场了，不容易啊，不容易，那真是相当不容易。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我发觉您是相当不顾及我们的感受。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "月老",
+      "text": "你是来做活动的吗？那我可要先说好了，千里姻缘一线牵，是要收取一定20个仙币的。情侣相对喜团圆呢，是免费的。那你来做哪个活动的？？",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [
+        {
+          "text": "1、恩，我是来做千里姻缘一线牵这个活动的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我和情侣是来抽取情人节奖励的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、其实我就是来看看您老。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "月老",
+      "text": "你身上银两不够。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "月老",
+      "text": "祝你好运。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\一线牵.txt\")",
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "月老",
+      "text": "你没有和你的情侣组队来。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"仙侣结\",1,$仙侣结)",
+          "If(\"$仙侣结 << 1\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "月老",
+      "text": "你身上并没有仙侣结。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\杭州城\\情人奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "月老",
+      "text": "多谢你来看我，祝你姻缘美满，合家幸福，情人节快乐。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "多谢月老！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,10 @@
+{
+  "npc_name": "传送",
+  "map_name": "七星洞",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

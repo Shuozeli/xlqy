@@ -1,0 +1,943 @@
+{
+  "npc_name": "工作二",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "钟步修",
+      "text": "你还有任务在身呢,想怎么处理以前的任务?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "提交.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "保留.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "钟步修",
+      "text": "那你赶快去完成任务吧",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "stask_1",
+      "speaker": "钟步修",
+      "text": "修行之路莫非修身健魄，武当山洞出没着很多强大的妖魔鬼怪，你愿意去修炼么？",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_18",
+      "speaker": "钟步修",
+      "text": "衡山山洞游走着众多冤魂孤鬼，需要清心之人前去超度，你愿意么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_35",
+      "speaker": "钟步修",
+      "text": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，你愿意帮忙清理一下么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_52",
+      "speaker": "钟步修",
+      "text": "巫山秘道里栖居着一些邪恶象怪，他们常常危害附近百姓，大侠愿意前去消灭他们么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_67",
+      "speaker": "钟步修",
+      "text": "桐柏山秘道是一个修行者常去的修行之所，那里有很厉害的怪物。你想前去修行么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_84",
+      "speaker": "钟步修",
+      "text": "衡山白虎，性情本善。但污秽之物蛊惑于它。导致人们越来越惧怕白虎，你愿意前往消灭蛊惑一族么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_99",
+      "speaker": "钟步修",
+      "text": "武当山最近很不太平，很多植物修炼成精，对踏访仙山的游客很是不利。你愿意前往清绞它们么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_116",
+      "speaker": "钟步修",
+      "text": "洞庭湖的鳄鱼泛滥了，多则祸。你愿意前往帮助消灭鳄鱼么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_133",
+      "speaker": "钟步修",
+      "text": "巫山上的熊最近可能受到妖魔的魔化，到处伤人。你愿意前往清理熊患么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_148",
+      "speaker": "钟步修",
+      "text": "桐柏山的豹子经常袭击来往商贾，商人们很怕路过桐柏山。你愿意帮忙除掉一些豹子么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_163",
+      "speaker": "钟步修",
+      "text": "桃树都成精了，他们吸收了日月之华，但是却并不安分。到处破坏农田的水利设施。你愿意帮忙消灭树精么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_177",
+      "speaker": "钟步修",
+      "text": "江陵城外的犬妖常常袭击外出远足的小朋友，你愿意帮忙杀掉犬妖么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "愿意.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ftask_2",
+      "speaker": "钟步修",
+      "text": "你杀的狼犬妖的数量还不够呢.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_5",
+      "speaker": "钟步修",
+      "text": "狼犬妖果然不是你的对手.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\犬妖为祸奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($树精祸人==1)",
+          "If($桃树精<<52)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_11",
+      "speaker": "钟步修",
+      "text": "树精祸人的任务就那么难?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_14",
+      "speaker": "钟步修",
+      "text": "你是一个值得信任的人.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\树精祸人奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($豹众为寇==1)",
+          "If($白豹<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_20",
+      "speaker": "钟步修",
+      "text": "豹众为寇的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($黑豹<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_24",
+      "speaker": "钟步修",
+      "text": "豹众为寇的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_27",
+      "speaker": "钟步修",
+      "text": "谢谢你的帮助,豹带来的祸害已经很小了。.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\豹众为寇奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($熊患之忧==1)",
+          "If($黑熊<<38)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_33",
+      "speaker": "钟步修",
+      "text": "熊患之忧的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白熊<<38)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_37",
+      "speaker": "钟步修",
+      "text": "熊患之忧的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_40",
+      "speaker": "钟步修",
+      "text": "谢谢你，你不愧是我弟弟推荐的人。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\熊患之忧奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($万鳄之覆==1)",
+          "If($猛鳄<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_46",
+      "speaker": "钟步修",
+      "text": "万鳄之覆的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($食人鳄<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_50",
+      "speaker": "钟步修",
+      "text": "万鳄之覆的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($绿皮鳄<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_54",
+      "speaker": "钟步修",
+      "text": "万鳄之覆的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($半妖鳄<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_58",
+      "speaker": "钟步修",
+      "text": "万鳄之覆的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_61",
+      "speaker": "钟步修",
+      "text": "鳄鱼终于得到了一些控制,谢谢你.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\万鳄之覆奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($武当除草==1)",
+          "If($古木精<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_67",
+      "speaker": "钟步修",
+      "text": "武当除草的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($走路草<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_71",
+      "speaker": "钟步修",
+      "text": "武当除草的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($兰芷仙<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_75",
+      "speaker": "钟步修",
+      "text": "武当除草的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($麦草精<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_79",
+      "speaker": "钟步修",
+      "text": "武当除草的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_82",
+      "speaker": "钟步修",
+      "text": "少侠侠义之气果然非同一般.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\武当除草奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($惑虎一族==1)",
+          "If($石傀儡<<40)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_88",
+      "speaker": "钟步修",
+      "text": "惑虎一族的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($土匪<<40)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_92",
+      "speaker": "钟步修",
+      "text": "惑虎一族的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_95",
+      "speaker": "钟步修",
+      "text": "你是一个值得信任的人.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\惑虎一族奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($行者之路==1)",
+          "If($狼牙猪妖<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_101",
+      "speaker": "钟步修",
+      "text": "行者之路的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($血刀猪妖<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_105",
+      "speaker": "钟步修",
+      "text": "行者之路的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($双斧猪妖<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_109",
+      "speaker": "钟步修",
+      "text": "行者之路的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($食人妖女<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_113",
+      "speaker": "钟步修",
+      "text": "行者之路的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_116",
+      "speaker": "钟步修",
+      "text": "修行之路漫漫，希望少侠继续努力。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\行者之路奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($巫山灭象==1)",
+          "If($石锤象魔<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_122",
+      "speaker": "钟步修",
+      "text": "巫山灭象的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($弯刀象魔<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_126",
+      "speaker": "钟步修",
+      "text": "巫山灭象的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_129",
+      "speaker": "钟步修",
+      "text": "干的漂亮。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\巫山灭象奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($洞庭湖水怪==1)",
+          "If($金鱼妖<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_135",
+      "speaker": "钟步修",
+      "text": "洞庭湖水怪的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($青鱼妖<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_139",
+      "speaker": "钟步修",
+      "text": "洞庭湖水怪的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($巡湖虾兵<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_143",
+      "speaker": "钟步修",
+      "text": "洞庭湖水怪的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($绿毛水龟<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_147",
+      "speaker": "钟步修",
+      "text": "洞庭湖水怪的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_150",
+      "speaker": "钟步修",
+      "text": "水怪的事情原来如此啊。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\洞庭湖水怪奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($超度亡灵==1)",
+          "If($无头鬼煞<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_156",
+      "speaker": "钟步修",
+      "text": "超度亡灵的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($赤发鬼<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_160",
+      "speaker": "钟步修",
+      "text": "超度亡灵的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($血幽魂<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_164",
+      "speaker": "钟步修",
+      "text": "超度亡灵的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($冤魂<<22)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_168",
+      "speaker": "钟步修",
+      "text": "超度亡灵的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_171",
+      "speaker": "钟步修",
+      "text": "超度也是善事。少侠不必介怀。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\超度亡灵奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($历精练骨==1)",
+          "If($牛头妖人<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_177",
+      "speaker": "钟步修",
+      "text": "历精练骨的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($双锤牛头怪<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_181",
+      "speaker": "钟步修",
+      "text": "历精练骨的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($巨斧牛头怪<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_185",
+      "speaker": "钟步修",
+      "text": "历精练骨的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($银甲牛神<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_189",
+      "speaker": "钟步修",
+      "text": "历精练骨的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($冤魂<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_193",
+      "speaker": "钟步修",
+      "text": "历精练骨的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_196",
+      "speaker": "钟步修",
+      "text": "身体是革命的本钱。少侠身体强健，必定能成大事。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\历精练骨奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "viewc",
+    "stask",
+    "ftask"
+  ],
+  "_source": "kmscript"
+}

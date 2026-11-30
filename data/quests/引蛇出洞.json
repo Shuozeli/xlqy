@@ -1,0 +1,82 @@
+{
+  "id": "引蛇出洞",
+  "name": "引蛇出洞",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小五子"
+      ],
+      "task_text": "前往武夷山里集齐十个眼镜蛇肉，交给小五子。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "眼镜蛇肉",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 100000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "薛神医"
+      ],
+      "task_text": "将集齐十个眼镜蛇肉，并将小五的信笺交给薛神医。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "眼镜蛇肉",
+          "count": 10
+        },
+        {
+          "item_name": "小五的信笺",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 100000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "小五子"
+      ],
+      "task_text": "将做好的蛇汤，交给小五子。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "蛇汤",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 100000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,329 @@
+{
+  "npc_name": "五毒虫痴",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "五毒虫痴",
+      "text": "这些古木精真是傻瓜,哈哈哈,看我用金蚕蛊戏弄它们!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($治标之方 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "五毒虫痴",
+      "text": "这些古木精真是傻瓜,哈哈哈,看我用金蚕蛊戏弄它们!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五毒虫痴 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "五毒虫痴",
+      "text": "可恶!真是可恶!我的金蚕蛊!这下全完了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "哦?小弟弟在生谁的气?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "五毒虫痴",
+      "text": "年轻人真是没礼貌!我的年纪足够做你的爷爷,只不过因为炼蛊返老还童了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "炼蛊?这么邪门的法术!老伯是魔界的人吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "五毒虫痴",
+      "text": "胡说!炼蛊是一门传了千年的秘术,术无正邪,人有善恶罢了!年轻人一点礼貌也没有,但我作为前辈高人,不和小辈们一般见识!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "失敬,失敬!那么请老前辈指点迷津,衡山的虫怪应该怎样才能根治?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "五毒虫痴",
+      "text": "老前辈?哈哈哈,这一句真是中听.好吧,虽然我归隐多年,这一次破例帮你.但你必须找回我的一十三只金蚕蛊.我的蛊咬坏了古木精的枝叶,古木精就把它们抓走了.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "好吧,在哪里能找到古木精?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "古木精?打打杀杀太危险了,我不去.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "好吧,在哪里能找到古木精?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "五毒虫痴",
+      "text": "古木精的老窝在武当山,你快点去,别弄伤了我的宝贝金蚕蛊.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($五毒虫痴,1)",
+          "AddTaskLog(\"五毒虫痴\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "古木精?打打杀杀太危险了,我不去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "五毒虫痴",
+      "text": "哼!机会难得,你好好考虑清楚.我的心情随时会不好,到时候你怎么求我都没用.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($五毒虫痴 == 1)",
+          "GetItem(\"金蚕蛊\",13,$jcg)",
+          "If($jcg << 13)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "五毒虫痴",
+      "text": "快去救回我的<color=255,128,0>十三只金蚕蛊</color>!千万别弄伤了它们!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "五毒虫痴",
+      "text": "我的宝贝回来啦!哈哈,宝贝们伤到了没有?快给我看看.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\五毒虫痴的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($五毒虫痴 >> 1)",
+          "If($魔虫末日 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "五毒虫痴",
+      "text": "看来现在的后辈也是人才尽出,我们这些老前辈可以退出江湖,安心隐居了.你可知为何衡山会有虫怪出现?",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "请老前辈赐教,晚辈确实不知.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "五毒虫痴",
+      "text": "这衡山地处华中要冲,物华天宝,人杰地灵,是个修灵修仙的好地方.这样的宝地自然是妖魔精怪修行的首选,因此三界生灵咸依附之.太平时节当然平安无事,但是一旦仙魔的平衡被打破,种种怪异之相便会首先出现在衡山.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "主角",
+      "text": "那些虫怪是从魔界来的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "五毒虫痴",
+      "text": "至少是受魔界之气的躁动而生的.眼下时局将乱,仙魔之战似乎无法避免,你们后辈如何选择自己的路我不会干涉.就说这衡山虫怪吧,我已经查出了根源所在,你若愿意可以一试.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "我当然愿意,成侠成仙是我的夙愿.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这,容我想想,我似乎对魔界更有好感.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "我当然愿意,成侠成仙是我的夙愿.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "五毒虫痴",
+      "text": "虫怪的母体是一只巨蛾,产卵后肉身分解,化作了二十七只虫精潜伏在衡山里吸取灵气,数月后再次合为巨蛾,在山中滋生虫怪.虫精死而复生,一般的兵刃大不了使它们假死.我现在给你施虫解之法,你的武器上附有虫解之术,势必能永绝后患.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($虫精)",
+          "AddTaskLog(\"魔虫末日\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($魔虫末日,1)",
+          "RunTask(\"\\Task\\江陵府\\五毒虫痴的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "主角",
+      "text": "这,容我想想,我似乎对魔界更有好感.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "五毒虫痴",
+      "text": "年轻人一身的邪气,和我当年一模一样.唉,往事休提……人各有志,你走吧!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($魔虫末日 == 1)",
+          "If ($虫精 << 27)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "五毒虫痴",
+      "text": "你必须尽快杀死这<color=255,128,0>27只虫精</color>,否则衡山又将有大患了.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "五毒虫痴",
+      "text": "很好,衡山虫怪的事告一段落了,我将继续与虫为伴,归隐清修.年轻人颇有慧根,将来势必会在仙魔大战中有所作为.前途无量,好自为之!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\五毒虫痴的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If ($魔虫末日 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "五毒虫痴",
+      "text": "暗暗淡淡蛊,融融冶冶虫.相看两不厌,金蚕与蜈蚣!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

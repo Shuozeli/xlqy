@@ -1,0 +1,343 @@
+{
+  "npc_name": "华大猛",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "主角",
+      "text": "哇！你不要突然说话好不好？吓死我了！你不是被杀了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "华大猛",
+      "text": "被砍伤了，还没有死，这得多些这位女侠相助。",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "主角",
+      "text": "这……这到底是怎么回事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "华大猛",
+      "text": "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_5",
+      "speaker": "主角",
+      "text": "这么说，我错怪她了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\绿野仙踪.txt\")",
+          "Return",
+          "EndIf",
+          "If($绿野仙踪 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_10",
+      "speaker": "华大猛",
+      "text": "唉，赶紧给侠女道歉去吧～",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($绿野仙踪 << 5)",
+          "Return",
+          "EndIf",
+          "If($荒原护法 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_17",
+      "speaker": "华大猛",
+      "text": "那些魔物很厉害，刚才这位女侠为了救我和二牛，替我俩挡了一下，被一个蝎子精刺中了腿，还中了几个魔物的一些毒烟，再加上你刚才那一顿劈头盖脸不知所谓不分青红皂白的招呼……",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "主角",
+      "text": "好了，不要说了，我知道错了。你身上这么长一个刀口子，居然还能喋喋不休，真是服了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_19",
+      "speaker": "华大猛",
+      "text": "女侠已经给我们止血了，一时三刻死不了的。倒是壮士你，难道就这么不负责任想要一走了之？",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_20",
+      "speaker": "主角",
+      "text": "你这是什么意思？我怎么不负责任？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_21",
+      "speaker": "华大猛",
+      "text": "这里荒郊野外，万一来了马贼或是魔物，女侠和我们岂不是性命不保？",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_22",
+      "speaker": "主角",
+      "text": "你这是什么意思？我怎么不负责任？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_23",
+      "speaker": "华大猛",
+      "text": "这里荒郊野外，万一来了马贼或是魔物，女侠和我们岂不是性命不保？",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [
+        {
+          "text": "好吧，我来给你们当护法。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这就不关我的事了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_32",
+      "speaker": "华大猛",
+      "text": "在这附近帮我消灭15个魔物和15个马贼,不过你可小心点,别挂了!",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_33",
+      "speaker": "主角",
+      "text": "你还真是个乌鸦嘴！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_37",
+      "speaker": "华大猛",
+      "text": "这样的话你也说得出口？你还是不是大侠啊！小人！卑鄙！哎哟，不行了，我的伤口！谁来救救我们啊！",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_38",
+      "speaker": "主角",
+      "text": "行了！吵死我了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($荒原护法 == 1)",
+          "If($魔物 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "A_45",
+      "speaker": "华大猛",
+      "text": "你怎么护法的,魔物就要走到我们身边了!",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($马贼 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "A_49",
+      "speaker": "华大猛",
+      "text": "你怎么护法的,马贼就要走到我们身边了!",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_52",
+      "speaker": "华大猛",
+      "text": "壮士好厉害啊！真不愧是我看好的大侠！",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_53",
+      "speaker": "主角",
+      "text": "刚才你可不是这么说的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\荒原护法.txt\")",
+          "Return",
+          "EndIf",
+          "If($荒原护法 << 2)",
+          "Return",
+          "EndIf",
+          "If($尽释前嫌 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_61",
+      "speaker": "华大猛",
+      "text": "我现在基本上缓过劲来了，二牛他们好像问题也不大。壮士你刚刚教训了那些魔物和马贼，一时半会他们也还不会杀来，女侠这边似乎也没什么大碍……",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_62",
+      "speaker": "主角",
+      "text": "你到底想说什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_63",
+      "speaker": "华大猛",
+      "text": "进入正题吧！壮士你帮我们去江陵府搬救兵，把这张标示着我们位置的图交给华大官人，让他派人来救我们。",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [
+        {
+          "text": "好吧，你们伤得这么重，不治疗可不行",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我可没有闲功夫管你们。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_70",
+      "speaker": "华大猛",
+      "text": "你可千万快一点，我们撑不了几个时辰。该坐马车走驿站的就别省着钱自己溜达，我们几个人的命可比钱重要……",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_71",
+      "speaker": "主角",
+      "text": "好了，好了！我这就去。（真是啰嗦，没见过这样当伙计的！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_75",
+      "speaker": "华大猛",
+      "text": "所以说我从一开始就不看好你！你这个伪君子！",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($尽释前嫌 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_81",
+      "speaker": "华大猛",
+      "text": "赶快带着图回江陵府找华大官人帮我搬救兵吧!",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($尽释前嫌 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_85",
+      "speaker": "华大猛",
+      "text": "疼死我了,郎中怎么还不到啊!",
+      "img": "\\Head\\城镇\\伙计\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A"
+  ],
+  "_source": "kmscript"
+}

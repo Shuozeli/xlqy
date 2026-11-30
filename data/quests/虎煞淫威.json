@@ -1,0 +1,58 @@
+{
+  "id": "虎煞淫威",
+  "name": "虎煞淫威",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "白牡丹",
+        "李长生"
+      ],
+      "task_text": "到杭州城找李长生道长为白牡丹求得升天成仙之法.",
+      "description": "幽怨的白牡丹一心要追随洞宾而去，到杭州李道长处求问仙法。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "白牡丹",
+        "李长生"
+      ],
+      "task_text": "找龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红每样各5个，给白牡丹带回去。",
+      "description": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾原神相赠。到天目山和雁荡山能寻到部分宝物。",
+      "required_items": [
+        {
+          "item_name": "龙蜒草",
+          "count": 5
+        },
+        {
+          "item_name": "鹿肉精华",
+          "count": 5
+        },
+        {
+          "item_name": "灵芝",
+          "count": 5
+        },
+        {
+          "item_name": "鸡蛋",
+          "count": 5
+        },
+        {
+          "item_name": "女儿红",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 5
+    }
+  ],
+  "_source": "merged"
+}

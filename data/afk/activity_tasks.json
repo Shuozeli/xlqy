@@ -1,0 +1,49 @@
+{
+  "format": "xlqy-activity-tasks",
+  "version": 1,
+  "tasks": [
+    {
+      "id": "daily/tower",
+      "period": "daily",
+      "event": "tower_floor_clear",
+      "count": 1,
+      "rewards": [
+        { "kind": "numen", "amount": 30 },
+        { "kind": "gold", "amount": 10000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ]
+    },
+    {
+      "id": "daily/beast_valley",
+      "period": "daily",
+      "event": "beast_valley_run",
+      "count": 1,
+      "rewards": [
+        { "kind": "numen", "amount": 30 },
+        { "kind": "gold", "amount": 10000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ]
+    },
+    {
+      "id": "daily/wind_terrace",
+      "period": "daily",
+      "event": "wind_terrace_run",
+      "count": 1,
+      "rewards": [
+        { "kind": "numen", "amount": 30 },
+        { "kind": "gold", "amount": 10000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ]
+    },
+    {
+      "id": "weekly/active",
+      "period": "weekly",
+      "event": "week_activity",
+      "count": 300,
+      "rewards": [
+        { "kind": "numen", "amount": 100 },
+        { "kind": "gold", "amount": 30000 }
+      ]
+    }
+  ]
+}

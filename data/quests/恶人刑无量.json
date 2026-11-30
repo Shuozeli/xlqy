@@ -1,0 +1,34 @@
+{
+  "id": "恶人刑无量",
+  "name": "恶人刑无量",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "于季"
+      ],
+      "task_text": "从雁荡山的斑纹虎那里夺回损失的15包鲜草鱼交给于季.",
+      "description": "斑纹虎抢走了于季的鲜草鱼,害于季的生意损失惨重.帮助于季教训它们,把丢失的15包鲜草鱼全部夺回来.",
+      "required_items": [
+        {
+          "item_name": "鲜草鱼",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

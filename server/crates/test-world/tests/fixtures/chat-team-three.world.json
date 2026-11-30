@@ -1,0 +1,87 @@
+{
+  "format": "xlqy-test-world",
+  "id": "social/chat-team-three",
+  "random_seed": 241118,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787443200000
+  },
+  "accounts": [
+    {
+      "id": "chat-team-account-a",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "chat-team-a",
+          "name": "世聊甲",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 60,
+          "ascension": 0,
+          "currencies": {
+            "gold": 10000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8142,
+            "y": 7777
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat-team-account-b",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "chat-team-b",
+          "name": "世聊乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 60,
+          "ascension": 0,
+          "currencies": {
+            "gold": 10000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8206,
+            "y": 7777
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat-team-account-c",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "chat-team-c",
+          "name": "世聊丙",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 60,
+          "ascension": 0,
+          "currencies": {
+            "gold": 10000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8270,
+            "y": 7777
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

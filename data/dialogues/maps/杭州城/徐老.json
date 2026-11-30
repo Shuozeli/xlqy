@@ -1,0 +1,151 @@
+{
+  "npc_name": "徐老",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "徐老",
+      "text": "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找,我怎么办啊？",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"徐二的婚礼\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "徐老",
+      "text": "到时候来我家吃喜糖。",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($徐二的婚礼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "徐老",
+      "text": "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找,我怎么办啊？",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "1、老伯莫要担忧,我帮你找好了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、又不是我结婚,才不管这事呢。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "徐老",
+      "text": "啊,这真是太好了，聘礼上还差一些<color=255,128,0>白狼皮</color>、<color=255,128,0>红狐皮</color>各5块还要<color=255,128,0>火狼眼</color>1个.",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "你大可放心,我这就去找,绝对耽误不了你儿子的婚事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "徐老",
+      "text": "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找啊,我怎么办啊？",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($徐二的婚礼 == 1)",
+          "GetItem(\"白狼皮\",5,$白狼皮)",
+          "If ($白狼皮 >= 5)",
+          "GetItem (\"红狐皮\",5,$红狐皮)",
+          "If($红狐皮 >= 5)",
+          "GetItem(\"红狼眼\",1,$红狼眼)",
+          "If($红狼眼 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "徐老",
+      "text": "太感谢你了,终于找齐了所有的东西了,这下婚礼就好多了。",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\徐老的奖励.txt\");",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "徐老",
+      "text": "赶紧帮我找吧,婚事不等人啊！唉,我小儿子的婚期越来越近了，可是还差一些东西不好找啊,我怎么办啊？",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($徐二的婚礼 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "徐老",
+      "text": "一起来参加婚礼吧,真的很热闹！",
+      "img": "\\Head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "对不起,徐老伯,我还有其他事。（心想：还得搭礼钱,还是走为上策。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

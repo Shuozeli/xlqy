@@ -1,0 +1,31 @@
+{
+  "id": "酒瘾又犯",
+  "name": "酒瘾又犯",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "胡老头"
+      ],
+      "task_text": "前往五夷山里杀掉蟒蛇王得到10个蟒蛇鳞。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "蟒蛇鳞",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "需完成《消灭毒蛇》任务后才可获得奖励。"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

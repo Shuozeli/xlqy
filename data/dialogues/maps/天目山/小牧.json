@@ -1,0 +1,351 @@
+{
+  "npc_name": "小牧",
+  "map_name": "天目山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小牧",
+      "text": "我忠于主人...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If ($人数 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小牧",
+      "text": "我忠于主人...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "小牧",
+      "text": "我忠于主人...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "小牧",
+      "text": "我忠于主人...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($聚魂灵丹 << 3)",
+          "Return",
+          "EndIf",
+          "If($转危为安 == 0)",
+          "GetItem(\"驱魔珠\",\"1\",$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "小牧",
+      "text": "我忠于主人...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "小牧",
+      "text": "",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "你是萧木吗？还记得我吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "小牧",
+      "text": "根本不晓得你是谁...啊啊啊~~我是怎么怎么了，头疼的厉害…你们，你们...帮帮我啊！",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [
+        {
+          "text": "1、赶紧用驱魔珠",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、他好可怕哦，快闪",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "小牧",
+      "text": "你们都不是我的对手。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($转危为安 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "萧木，萧木...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "小牧",
+      "text": "怎么是你们二位，我怎么会在这儿？",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "你中了妖怪的咒术，分不清自己是谁，幸亏从普贤大师那找到良方才让你重新恢复意识。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "小牧",
+      "text": "原来是这样呀~真是多谢二位了，屡次得你们相助，我真是无以为报啊。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "不必客气，赶快回去吧，晚娘不知道有多挂心呢",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\转危为安的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($转危为安 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "小牧",
+      "text": "我马上赶回去，多谢二位。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\转危为安的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($转危为安 << 3)",
+          "Return",
+          "EndIf",
+          "If($斩除蝎妖 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "对了，还有件事情要问你，这个妖怪到底是什么来历？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "小牧",
+      "text": "你不提我就快忘了这事了，我亲自看过这个妖怪的幻化过程，原来他的原形居然是只蝎子，据说老窝就在天目山，它法力无边，此次幻化成强盗的模样害人，留下此祸患，还不知道有多少人要深受其害呢！",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "哦？难道是据传说中的蝎子王？居然是妖怪的化身？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "小牧",
+      "text": "看少侠二人行侠仗义，是不是要为人民除去这一大害呢？",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [
+        {
+          "text": "1、义不容辞",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还不想去找死。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_74",
+      "speaker": "小牧",
+      "text": "二位只需打碎蝎子王的元神取得它体内的重玄晶，自然可使它灰飞烟灭。妖怪魔气尽散，也就不能危害人类了。二位珍重。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "主角",
+      "text": "你等我们的好消息吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "小牧",
+      "text": "唉，始终不能斩草除根...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($斩除蝎妖 == 1)",
+          "GetItem(\"重玄晶\",\"1\",\"$tmp\")",
+          "If($$tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "小牧",
+      "text": "蝎子王还会继续做恶的！",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_90",
+      "speaker": "小牧",
+      "text": "二位的大恩无以为报，只能再次表达我的感谢之情。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\斩除蝎妖的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($斩除蝎妖 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "小牧",
+      "text": "二位的大恩无以为报，只能再次表达我的感谢之情。",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\斩除蝎妖的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($斩除蝎妖 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "小牧",
+      "text": "得到二位的帮助太多了，真是多谢了~",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "小牧",
+      "text": "年年岁岁，岁岁年年...",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

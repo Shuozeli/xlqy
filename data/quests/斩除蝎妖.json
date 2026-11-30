@@ -1,0 +1,84 @@
+{
+  "id": "斩除蝎妖",
+  "name": "斩除蝎妖",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "萧木"
+      ],
+      "task_text": "帮萧木收集各色玫瑰共99朵，向心爱的姑娘表达爱意。",
+      "description": "萧木钟情于美丽的姑娘，苦于无法表达爱意，听说带刺的玫瑰可以表达爱情，寻好心人以助之。",
+      "required_items": [
+        {
+          "item_name": "红玫瑰",
+          "count": 25
+        },
+        {
+          "item_name": "白玫瑰",
+          "count": 15
+        },
+        {
+          "item_name": "蓝玫瑰",
+          "count": 25
+        },
+        {
+          "item_name": "黑玫瑰",
+          "count": 9
+        },
+        {
+          "item_name": "紫玫瑰",
+          "count": 25
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 5
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "萧木"
+      ],
+      "task_text": "帮萧木收集各色玫瑰共99朵，向心爱的姑娘表达爱意。",
+      "description": "萧木钟情于美丽的姑娘，苦于无法表达爱意，听说带刺的玫瑰可以表达爱情，寻好心人以助之。",
+      "required_items": [
+        {
+          "item_name": "红玫瑰",
+          "count": 25
+        },
+        {
+          "item_name": "白玫瑰",
+          "count": 15
+        },
+        {
+          "item_name": "蓝玫瑰",
+          "count": 25
+        },
+        {
+          "item_name": "黑玫瑰",
+          "count": 9
+        },
+        {
+          "item_name": "紫玫瑰",
+          "count": 25
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 5
+    }
+  ],
+  "_source": "merged"
+}

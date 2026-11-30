@@ -1,0 +1,83 @@
+{
+  "url": "http://localhost:8894/",
+  "setup": [
+    {
+      "wait_ready": true
+    },
+    {
+      "wait": {
+        "get": "state.char",
+        "op": "exists",
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.map.tiles_drawn",
+        "op": "gte",
+        "value": 100,
+        "timeout_ms": 25000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.player.sprite_drawn",
+        "op": "eq",
+        "value": true,
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.objects.drawn",
+        "op": "gte",
+        "value": 30,
+        "timeout_ms": 30000
+      }
+    }
+  ],
+  "assert": [
+    {
+      "desc": "initial map is 杭州城",
+      "get": "state.char.map",
+      "op": "eq",
+      "value": "杭州城"
+    },
+    {
+      "desc": "player paper-doll sprite is drawn (not a circle)",
+      "get": "render.player.sprite_drawn",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "杭州城 real tiles rendered",
+      "get": "render.map.tiles_drawn",
+      "op": "gte",
+      "value": 100
+    },
+    {
+      "desc": "first tile is a 杭州城 tile",
+      "get": "render.map.first_cell.tile_url",
+      "op": "includes",
+      "value": "/tiles/杭州城/"
+    },
+    {
+      "desc": "minimap uses the real map image",
+      "get": "render.minimap.has_map_image",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "textured HUD present",
+      "get": "render.hud.have",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "scene objects/buildings rendered",
+      "get": "render.objects.drawn",
+      "op": "gte",
+      "value": 30
+    }
+  ]
+}

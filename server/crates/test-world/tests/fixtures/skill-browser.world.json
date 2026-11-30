@@ -1,0 +1,89 @@
+{
+  "format": "xlqy-test-world",
+  "id": "skills/browser-lifecycle",
+  "random_seed": 240825,
+  "clock": { "kind": "controlled", "unix_ms": 1787529600000 },
+  "accounts": [
+    {
+      "id": "skill-browser-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "skill-browser-player",
+          "name": "技能甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 10
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [
+            { "skill": "道家/咒术/001", "level": 2 },
+            { "skill": "道家/符术/001", "level": 3 },
+            { "skill": "道家/剑术/001", "level": 1 },
+            { "skill": "道家/剑术/003", "level": 1 },
+            { "skill": "道家/剑术/005", "level": 10 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/剑术/001" },
+            { "slot": 1, "skill": "道家/剑术/003" }
+          ]
+        },
+        {
+          "id": "skill-browser-buddhist",
+          "name": "技能释",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 60,
+          "attributes": {
+            "strength": 260,
+            "celerity": 180,
+            "body": 360,
+            "soul": 220,
+            "fight_points": 8
+          },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [
+            { "skill": "释家/武道/001", "level": 3 },
+            { "skill": "释家/武道/003", "level": 1 }
+          ]
+        },
+        {
+          "id": "skill-browser-scholar",
+          "name": "技能儒",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 70,
+          "attributes": {
+            "strength": 160,
+            "celerity": 220,
+            "body": 300,
+            "soul": 420,
+            "fight_points": 3
+          },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [
+            { "skill": "儒家/火系/001", "level": 10 },
+            { "skill": "儒家/火系/002", "level": 10 },
+            { "skill": "儒家/火系/003", "level": 10 },
+            { "skill": "儒家/火系/004", "level": 10 },
+            { "skill": "儒家/火系/005", "level": 10 },
+            { "skill": "儒家/火系/006", "level": 10 },
+            { "skill": "儒家/火系/015", "level": 0 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

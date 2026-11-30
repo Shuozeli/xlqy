@@ -1,0 +1,19 @@
+{
+  "npc_name": "阿强",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "阿强",
+      "text": "哎，现在日子难过啊。这个月的工钱啥时候给发下来啊。",
+      "img": "\\head\\城镇\\路人\\016.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

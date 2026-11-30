@@ -1,0 +1,44 @@
+{
+  "id": "魂归故里",
+  "name": "魂归故里",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "赵大妈"
+      ],
+      "task_text": "杭州城里的赵大妈身子一直不好，想办法帮助她!",
+      "description": "赵大妈的病久治不愈，饱受病痛的折磨，好心的你看看能否寻得治病的良方。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "赵大妈"
+      ],
+      "task_text": "到奇石洞寻找要1棵千年人参和1棵千年雪莲!",
+      "description": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是及其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
+      "required_items": [
+        {
+          "item_name": "千年人参",
+          "count": 1
+        },
+        {
+          "item_name": "千年雪莲",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

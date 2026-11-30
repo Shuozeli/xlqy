@@ -1,0 +1,67 @@
+{
+  "id": "帮助元宵商",
+  "name": "帮助元宵商",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "莫再提"
+      ],
+      "task_text": "帮启缘使者寻找散落在世间的八仙元神。\n目前根据启缘使者已知的一点线索，去杭州城找一个叫做莫再提的人。",
+      "description": "八仙成仙的时候，每个人都分出了一份元神，落在世间以帮助有缘人修练，可是现在妖物横行，上界怕妖物得到元神，练成无上魔功为祸人间。启缘使者寻找散落在世间的八仙元神。\n目前根据启缘使者奉命来寻找这八个在世元神。可是现在一个都没有找到！无法回去复命啊！",
+      "required_items": [
+        {
+          "item_name": "铁拐李元神",
+          "count": 1
+        },
+        {
+          "item_name": "汉钟离元神",
+          "count": 1
+        },
+        {
+          "item_name": "张果老元神",
+          "count": 1
+        },
+        {
+          "item_name": "吕洞宾元神",
+          "count": 1
+        },
+        {
+          "item_name": "何仙姑元神",
+          "count": 1
+        },
+        {
+          "item_name": "蓝采和元神",
+          "count": 1
+        },
+        {
+          "item_name": "韩湘子元神",
+          "count": 1
+        },
+        {
+          "item_name": "曹国舅元神",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 233400,
+        "reputation": 10,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "38级戒指",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 8
+    }
+  ],
+  "_source": "merged"
+}

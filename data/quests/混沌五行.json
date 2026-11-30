@@ -1,0 +1,114 @@
+{
+  "id": "混沌五行",
+  "name": "混沌五行",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "垂钓翁"
+      ],
+      "task_text": "帮助垂钓翁清理太湖湖底,包括:10棵水草,6只田螺,4只螃蟹,2只龙虾.",
+      "description": "垂钓翁被困湖底了,帮他清理掉10棵水草,6只田螺,4只螃蟹,2只龙虾他才能回去.虽然很奇怪,还是帮助老人家吧.",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 10
+        },
+        {
+          "item_name": "田螺",
+          "count": 6
+        },
+        {
+          "item_name": "螃蟹",
+          "count": 4
+        },
+        {
+          "item_name": "龙虾",
+          "count": 2
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "水草",
+          "count": 10
+        },
+        {
+          "npc_name": "田螺",
+          "count": 6
+        },
+        {
+          "npc_name": "螃蟹",
+          "count": 4
+        },
+        {
+          "npc_name": "龙虾",
+          "count": 2
+        }
+      ],
+      "reward": {
+        "exp": 17100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "垂钓翁"
+      ],
+      "task_text": "帮助垂钓翁清理太湖湖底,包括:10棵水草,6只田螺,4只螃蟹,2只龙虾.",
+      "description": "垂钓翁被困湖底了,帮他清理掉10棵水草,6只田螺,4只螃蟹,2只龙虾他才能回去.虽然很奇怪,还是帮助老人家吧.",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 10
+        },
+        {
+          "item_name": "田螺",
+          "count": 6
+        },
+        {
+          "item_name": "螃蟹",
+          "count": 4
+        },
+        {
+          "item_name": "龙虾",
+          "count": 2
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "水草",
+          "count": 10
+        },
+        {
+          "npc_name": "田螺",
+          "count": 6
+        },
+        {
+          "npc_name": "螃蟹",
+          "count": 4
+        },
+        {
+          "npc_name": "龙虾",
+          "count": 2
+        }
+      ],
+      "reward": {
+        "exp": 17100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

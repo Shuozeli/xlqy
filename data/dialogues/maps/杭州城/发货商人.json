@@ -1,0 +1,303 @@
+{
+  "npc_name": "发货商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "发货商人",
+      "text": "货还没到呢，你还得再等等...",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "唉...没办法只好再等等了...",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商旅任务\\商旅之路额外奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Count == 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "发货商人",
+      "text": "这批货物真是太抢手了 ,现在我这里的货物也卖完了，你过一段时间再来进货吧...",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "啊...！我还想多进些货去卖呢...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "发货商人",
+      "text": "呵呵，看你从我这里进了不少货物了，这点红包算是小礼品，你就收下吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "哦，哈哈，好啊好啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商旅任务\\商旅之路额外奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($商旅 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "发货商人",
+      "text": "真是忙死我了...！",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "哦，看来老板生意不错啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "发货商人",
+      "text": "看你好像很清闲，愿不愿意也拿些货物去卖呢？",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [
+        {
+          "text": "正好这几天无事可做，就赚点小钱吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没功夫当二道贩子...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "发货商人",
+      "text": "你看想要那种货物，顺便给你提个醒，进货价越高的货物卖出价也越高哦！",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "好的，我先看看你都有什么货物吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"可选货物\")",
+          "AddChoice(\"景德瓷瓶\",\"进货价：\",\"200仙币\")",
+          "AddChoice(\"白山虎皮\",\"进货价：\",\"300仙币\")",
+          "AddChoice(\"雪芙蓉\",\"进货价：\",\"400仙币\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "GetGold($Gold)",
+          "If($Gold << 200)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "发货商人",
+      "text": "你身上带的钱不够啊...等你下次带够钱再来吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "发货商人",
+      "text": "好吧，由于<color=255,128,0>景德瓷瓶</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>景德瓷瓶</color>卖出后再来进货吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "好，我也不想一次进太多货物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "发货商人",
+      "text": "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"商旅瓷瓶\")",
+          "RunTask(\"\\Task\\商旅任务\\商旅瓷瓶奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "GetGold($Gold)",
+          "If($Gold << 300)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "发货商人",
+      "text": "你身上带的钱不够啊...等你下次带够钱再来吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "发货商人",
+      "text": "好吧，由于<color=255,128,0>白山虎皮</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>白山虎皮</color>卖出后再来进货吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "好，我也不想一次进太多货物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "发货商人",
+      "text": "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"商旅虎皮\")",
+          "RunTask(\"\\Task\\商旅任务\\商旅虎皮奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 3)",
+          "GetGold($Gold)",
+          "If($Gold << 400)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "发货商人",
+      "text": "你身上带的钱不够啊...等你下次带够钱再来吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "发货商人",
+      "text": "好吧，由于<color=255,128,0>雪芙蓉</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>雪芙蓉</color>卖出后再来进货吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "好，我也不想一次进太多货物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "发货商人",
+      "text": "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"商旅芙蓉\")",
+          "RunTask(\"\\Task\\商旅任务\\商旅芙蓉奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "发货商人",
+      "text": "哼，还看不起生意人，我还不卖给你呢，离我远点别妨碍我做生意！",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "发货商人",
+      "text": "你还是先将上次进的货物出手再来吧...",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

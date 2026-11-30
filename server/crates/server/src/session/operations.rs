@@ -1,0 +1,386 @@
+//! GM operations commands (design §3.8, batch 4). GM accounts only
+//! (`account_kind != 0`, or a debug-simulation server), following the
+//! `/通天塔` chat command pattern:
+//!
+//! * `/运营 账本 <角色> [条数]` — newest reward ledger rows of a character.
+//! * `/运营 撤销 <角色> <账本号>` — take back one ledger row from an online
+//!   character (as far as it is still held) and record `revoke:<号>`.
+//! * `/运营 全服奖励 元神|铜钱|元宝 <数量>` / `物品 <名字> <数量>` — grant to
+//!   every online character through `grant_reward` (ledger `gm.grant_all`).
+//! * `/运营 活动 列表|开始 <活动>|结束 <活动>` — the event calendar and a
+//!   timed event started or stopped now.
+//!
+//! Effects on another character run inside that character's own session
+//! (`OperationsSessionEvent` on the remote event channel), like every other
+//! cross-session mutation.
+
+use anyhow::Result;
+use xlqy3_shared::models::{PlayerState, S2cMsg};
+
+use super::state_update;
+use crate::operations::calendar::{MinuteEvent, EVENTS};
+use crate::operations::{self, OperationsSessionEvent};
+use crate::reward_grant::{grant_reward, RewardSource};
+use crate::rewards::ledger::RewardLedgerEntry;
+use crate::world::{RemoteRecallSessionEvent, SharedWorld, World};
+
+const USAGE: &str = "用法：/运营 账本 <角色> [条数]｜撤销 <角色> <账本号>｜全服奖励 元神|铜钱|元宝 <数量>｜全服奖励 物品 <名字> <数量>｜活动 列表|开始 <活动>|结束 <活动>";
+const MAX_ROWS: usize = 50;
+/// Rows searched for a revocation id and its earlier reversal.
+const REVOKE_SEARCH: usize = 5_000;
+
+fn system_text(text: impl Into<String>) -> S2cMsg {
+    S2cMsg::Chat {
+        channel: 5,
+        from: String::new(),
+        to: String::new(),
+        text: text.into(),
+    }
+}
+
+fn today(world: &World) -> i32 {
+    crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms())
+}
+
+/// Ledger rows of `character`, newest first: the durable ledger when the
+/// world has storage, otherwise (tests, storage-less dev) this process's
+/// recent rows numbered by position.
+async fn ledger_rows(
+    world: &SharedWorld,
+    character: &str,
+    limit: usize,
+) -> Result<Vec<RewardLedgerEntry>, String> {
+    let (storage, recent) = {
+        let w = world.lock().await;
+        (
+            w.dungeons.storage_url.clone(),
+            w.reward_ledger_recent.clone(),
+        )
+    };
+    if let Some(storage) = storage {
+        let character = character.to_owned();
+        return tokio::task::spawn_blocking(move || {
+            crate::db::reward_ledger(&storage, &character, limit)
+        })
+        .await
+        .map_err(|error| xlqy3_shared::tr!(fmt "账本查询失败：{error}"))?
+        .map_err(|error| xlqy3_shared::tr!(fmt "账本查询失败：{error}"));
+    }
+    Ok(recent
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, entry)| entry.character == character)
+        .take(limit)
+        .map(|(index, entry)| RewardLedgerEntry {
+            id: if entry.id == 0 {
+                index as i64 + 1
+            } else {
+                entry.id
+            },
+            ..entry.clone()
+        })
+        .collect())
+}
+
+fn row_text(entry: &RewardLedgerEntry) -> String {
+    let date = crate::inventory::date_from_day_number(entry.day)
+        .map_or_else(String::new, |date| date.format("%m-%d").to_string());
+    let mut parts = Vec::new();
+    if entry.gold != 0 {
+        parts.push(xlqy3_shared::tr!("铜钱{:+}", entry.gold));
+    }
+    if entry.numen != 0 {
+        parts.push(xlqy3_shared::tr!("元神{:+}", entry.numen));
+    }
+    if entry.item_gold != 0 {
+        parts.push(xlqy3_shared::tr!("元宝{:+}", entry.item_gold));
+    }
+    for (name, quantity) in &entry.items {
+        parts.push(format!("{name}×{quantity}"));
+    }
+    format!(
+        "#{} {date} {} {}",
+        entry.id,
+        entry.source,
+        if parts.is_empty() {
+            "-".to_owned()
+        } else {
+            parts.join(" ")
+        }
+    )
+}
+
+/// `/运营 …`. Returns false when `text` is not an operations command.
+pub(super) async fn handle_chat_command(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    text: &str,
+) -> Result<bool> {
+    let trimmed = text.trim();
+    let Some(rest) = trimmed
+        .strip_prefix("/运营")
+        .or_else(|| trimmed.strip_prefix("/gm"))
+    else {
+        return Ok(false);
+    };
+    if !rest.is_empty() && !rest.starts_with(char::is_whitespace) {
+        return Ok(false);
+    }
+    let messages = command(player, world, rest).await;
+    super::write_s2c_messages(writer, &messages).await?;
+    Ok(true)
+}
+
+/// Run one operations command for `player` and return its chat lines.
+pub(crate) async fn command(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    rest: &str,
+) -> Vec<S2cMsg> {
+    let allowed = {
+        let w = world.lock().await;
+        w.debug_simulation || player.account_kind != 0
+    };
+    if !allowed {
+        return vec![system_text(xlqy3_shared::tr!("只有GM账号可以使用运营命令"))];
+    }
+    let args: Vec<&str> = rest.split_whitespace().collect();
+    match args.as_slice() {
+        ["账本" | "ledger", character] => ledger(world, character, 10).await,
+        ["账本" | "ledger", character, limit] => {
+            let limit = limit.parse().unwrap_or(10).clamp(1, MAX_ROWS);
+            ledger(world, character, limit).await
+        }
+        ["撤销" | "revoke", character, id] => match id.trim_start_matches('#').parse::<i64>() {
+            Ok(id) => vec![system_text(revoke(player, world, character, id).await)],
+            Err(_) => vec![system_text(xlqy3_shared::tr!(fmt "账本号「{id}」无效"))],
+        },
+        ["全服奖励" | "grant", reward @ ..] => {
+            vec![system_text(grant_all(player, world, reward).await)]
+        }
+        ["活动" | "event"] | ["活动" | "event", "列表" | "list"] => event_list(world).await,
+        ["活动" | "event", action @ ("开始" | "start" | "结束" | "stop"), name] => {
+            let Some(event) = MinuteEvent::from_id(name) else {
+                return vec![system_text(xlqy3_shared::tr!(
+                    fmt "没有活动「{name}」，用 /运营 活动 列表 查看"
+                ))];
+            };
+            let start = matches!(*action, "开始" | "start");
+            let mut w = world.lock().await;
+            if start {
+                w.start_minute_event(event);
+            } else {
+                w.stop_minute_event(event);
+            }
+            tracing::info!(gm = %player.name, event = event.info().id, start, "GM timed event override");
+            vec![system_text(xlqy3_shared::tr!(
+                "已{}活动「{}」",
+                if start { "开始" } else { "结束" },
+                event.info().name
+            ))]
+        }
+        _ => vec![system_text(USAGE)],
+    }
+}
+
+async fn ledger(world: &SharedWorld, character: &str, limit: usize) -> Vec<S2cMsg> {
+    match ledger_rows(world, character, limit).await {
+        Ok(rows) if rows.is_empty() => vec![system_text(xlqy3_shared::tr!(fmt "{character}没有账本记录"))],
+        Ok(rows) => {
+            let mut messages = vec![system_text(xlqy3_shared::tr!(
+                "{character}最近{}条账本记录（新的在前）：",
+                rows.len()
+            ))];
+            messages.extend(rows.iter().map(|row| system_text(row_text(row))));
+            messages
+        }
+        Err(reason) => vec![system_text(reason)],
+    }
+}
+
+async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, id: i64) -> String {
+    let rows = match ledger_rows(world, character, REVOKE_SEARCH).await {
+        Ok(rows) => rows,
+        Err(reason) => return reason,
+    };
+    let Some(entry) = rows.iter().find(|row| row.id == id).cloned() else {
+        return xlqy3_shared::tr!(fmt "{character}没有账本号#{id}");
+    };
+    if let Err(reason) = operations::revocable(&entry) {
+        return format!("#{id}：{reason}");
+    }
+    let reversal = format!("{}{id}", operations::REVOKE_PREFIX);
+    let already = rows.iter().any(|row| row.source == reversal) || {
+        let w = world.lock().await;
+        w.reward_ledger_recent
+            .iter()
+            .any(|row| row.character == character && row.source == reversal)
+    };
+    if already {
+        return xlqy3_shared::tr!(fmt "#{id}已经撤销过了");
+    }
+    tracing::info!(gm = %player.name, %character, id, source = %entry.source, "GM ledger revoke");
+    if character == player.name {
+        let day = today(&*world.lock().await);
+        let revoked = operations::revoke(player, &entry, day);
+        return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
+    }
+    let w = world.lock().await;
+    let sent = w
+        .remote_recall_senders
+        .get(character)
+        .is_some_and(|sender| {
+            sender
+                .send(RemoteRecallSessionEvent::Operations(
+                    OperationsSessionEvent::Revoke {
+                        entry,
+                        by: player.name.clone(),
+                    },
+                ))
+                .is_ok()
+        });
+    if sent {
+        xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
+    } else {
+        xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
+    }
+}
+
+async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> String {
+    let reward = match operations::parse_grant(args) {
+        Ok(reward) => reward,
+        Err(reason) => return reason,
+    };
+    let mut w = world.lock().await;
+    if let Err(error) = reward.validate(&w.items) {
+        return xlqy3_shared::tr!(fmt "奖励无效：{error}");
+    }
+    w.next_gm_grant = w.next_gm_grant.wrapping_add(1);
+    let detail = format!(
+        "id={}-{} by={}",
+        w.simulation_clock.unix_time_ms(),
+        w.next_gm_grant,
+        player.name
+    );
+    let mut sent = 0;
+    for sender in w.remote_recall_senders.values() {
+        let event = OperationsSessionEvent::Grant {
+            detail: detail.clone(),
+            rewards: vec![reward.clone()],
+            by: player.name.clone(),
+        };
+        if sender
+            .send(RemoteRecallSessionEvent::Operations(event))
+            .is_ok()
+        {
+            sent += 1;
+        }
+    }
+    tracing::info!(gm = %player.name, ?reward, sent, "GM grant to all online");
+    xlqy3_shared::tr!(fmt "全服奖励已发给{sent}个在线角色（账本来源 gm.grant_all:{detail}）")
+}
+
+async fn event_list(world: &SharedWorld) -> Vec<S2cMsg> {
+    let w = world.lock().await;
+    let now = crate::inventory::source_local_datetime_at(w.simulation_clock.unix_time_ms());
+    let date = now.date_naive();
+    let mut messages = vec![system_text(xlqy3_shared::tr!(
+        "活动日历（{}）：活动名/编号 状态",
+        date.format(xlqy3_shared::tr!("%m月%d日"))
+    ))];
+    for info in &EVENTS {
+        let state = match w.event_overrides.get(&info.event) {
+            Some(operations::EventOverride::Started { .. }) => xlqy3_shared::tr!("GM开启中"),
+            Some(operations::EventOverride::Stopped { .. }) => xlqy3_shared::tr!("GM已结束"),
+            None if w.event_calendar.event_enabled(info.event, date) => xlqy3_shared::tr!("开启"),
+            None => xlqy3_shared::tr!("关闭"),
+        };
+        messages.push(system_text(format!(
+            "{}（{}）：{state}",
+            info.name, info.id
+        )));
+    }
+    for multiplier in &w.event_calendar.multipliers {
+        messages.push(system_text(xlqy3_shared::tr!(
+            "倍率「{}」{} {}%：{}",
+            multiplier.name,
+            multiplier.kind.label(),
+            multiplier.percent,
+            if multiplier.active_on(date) {
+                xlqy3_shared::tr!("生效中")
+            } else {
+                xlqy3_shared::tr!("未生效")
+            }
+        )));
+    }
+    messages
+}
+
+/// An operations event in this character's own session: apply, persist and
+/// tell the player.
+pub(crate) async fn deliver_event(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    event: OperationsSessionEvent,
+) -> Result<()> {
+    let w = world.lock().await;
+    let day = today(&w);
+    let mut messages = match event {
+        OperationsSessionEvent::Revoke { entry, by } => {
+            if entry.character != player.name {
+                return Ok(());
+            }
+            let revoked = operations::revoke(player, &entry, day);
+            tracing::info!(character = %player.name, %by, id = entry.id, "ledger row revoked");
+            vec![system_text(xlqy3_shared::tr!(
+                "GM撤销了一笔奖励（{}）：{}",
+                entry.source,
+                revoked.describe()
+            ))]
+        }
+        OperationsSessionEvent::Grant {
+            detail,
+            rewards,
+            by,
+        } => {
+            let source = RewardSource {
+                kind: operations::SOURCE_GRANT_ALL,
+                detail,
+                day,
+            };
+            match grant_reward(player, &w.items, &source, &rewards) {
+                Ok(outcome) => vec![system_text(xlqy3_shared::tr!("全服奖励：{}", outcome.describe()))],
+                Err(error) => {
+                    tracing::warn!(character = %player.name, %by, %error, "GM grant refused");
+                    return Ok(());
+                }
+            }
+        }
+    };
+    w.snapshot_player_nonblocking(account, revision, player);
+    drop(w);
+    {
+        let mut w = world.lock().await;
+        if w.online.contains_key(&player.name) {
+            w.online.insert(player.name.clone(), player.clone());
+        }
+    }
+    messages.push(S2cMsg::Inventory {
+        inv: player.inventory.clone(),
+        gold: player.gold,
+        store_gold: player.store_gold,
+        item_gold: player.item_gold,
+        cloth_appearance: player.cloth_appearance,
+        weapon_appearance: player.weapon_appearance,
+    });
+    messages.push(state_update(player, world).await);
+    super::write_s2c_messages(writer, &messages).await
+}
+
+#[cfg(test)]
+mod tests;

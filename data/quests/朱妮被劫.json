@@ -1,0 +1,64 @@
+{
+  "id": "朱妮被劫",
+  "name": "朱妮被劫",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "东来"
+      ],
+      "task_text": "帮助东来杀死雁荡山的15只白狼和10只影狼.",
+      "description": "东来的表妹在雁荡山出事了,据说是被狼害死的.愤怒的东来要我为他杀死15只白狼和10只影狼来报仇.",
+      "required_items": [
+        {
+          "item_name": "白狼",
+          "count": 15
+        },
+        {
+          "item_name": "影狼",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4800,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "东来"
+      ],
+      "task_text": "帮助东来杀死雁荡山的15只白狼和10只影狼.",
+      "description": "东来的表妹在雁荡山出事了,据说是被狼害死的.愤怒的东来要我为他杀死15只白狼和10只影狼来报仇.",
+      "required_items": [
+        {
+          "item_name": "白狼",
+          "count": 15
+        },
+        {
+          "item_name": "影狼",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4800,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

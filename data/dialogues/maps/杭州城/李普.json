@@ -1,0 +1,222 @@
+{
+  "npc_name": "李普",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李普",
+      "text": "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($情定终生 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李普",
+      "text": "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "这位公子似乎心情不佳,不知道我能不能帮上什么忙?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "李普",
+      "text": "我寒窗苦读十数年,终于成了举人,可是自从去年庙会时候看到了柳府的姑娘,我才发现我这十多年的书是白读了!",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "柳如烟小姐文采绝佳,聪慧过人，我也早有耳闻.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "李普",
+      "text": "我说的不是柳小姐,是柳府的<color=255,128,0>翠玉</color>姑娘!我用尽平生所学,也无法描述翠玉的绝代风华,想尽办法也不能说出我对翠玉的爱慕之情.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我还以为公子喜欢的是柳如烟小姐呢.既然说不出口,公子为什么不写信给<color=255,128,0>翠玉</color>姑娘呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "李普",
+      "text": "写信？对了,写信这么好的办法,书上为什么不说呢!我马上修书一封,你能帮我送去给<color=255,128,0>翠玉</color>姑娘吗?",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "正好,我也打算看看公子口中的<color=255,128,0>翠玉</color>姑娘到底有多美.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身,你另请高明吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "李普",
+      "text": "多谢成全,信送到了后,我必有重谢.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【启缘篇】情定终生\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\杭州城\\情定终生.txt\")",
+          "SetTaskVar($情定终生,1)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($情定终生 == 1)",
+          "GetItem(\"李普书信\",1,$数量)",
+          "If ($数量 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "李普",
+      "text": "多谢成全,信送到了后,我必有重谢.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "李普",
+      "text": "啊?少侠把信丢了吧，我再写一封，千万别丢了，你再帮我带过去吧.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "好的，好的，这次不会再出现这样的问题了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补李普书信.txt\")",
+          "Return",
+          "EndIf",
+          "If ($情定终生 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "信已经送到翠玉姑娘手中,这是翠玉让我转交给你的手帕.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"翠玉的手帕\",1,$手帕)",
+          "If ($手帕 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "李普",
+      "text": "<color=255,128,0>翠玉的手帕</color>呢?是不是都被你偷藏起来了?还给我!!",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($手帕 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "李普",
+      "text": "翠玉她收下信了?实在太感谢你了,小小礼物,不成敬意,希望你能收下.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "那我就不客气了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\情定终生.txt\")",
+          "SetTaskVar($情定终生,3)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($情定终生 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "李普",
+      "text": "实在太感谢你了.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "李普",
+      "text": "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.",
+      "img": "\\head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

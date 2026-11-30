@@ -1,0 +1,144 @@
+{
+  "npc_name": "云上仙人",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "云上仙人",
+      "text": "本仙潇洒快活,无拘无束.",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($云上仙人 == 1)",
+          "GetItem(\"拾骨魂魄\",10,$sg)",
+          "GetItem(\"流星魂魄\",10,$lx)",
+          "GetItem(\"鬼火魂魄\",10,$gh)",
+          "If($sg << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "云上仙人",
+      "text": "你来找我有什么事?",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lx << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "云上仙人",
+      "text": "你来找我有什么事?",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($gh << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "云上仙人",
+      "text": "你来找我有什么事?",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "云上仙人",
+      "text": "什么?镇妖石又坏了?本仙前段时间才施的法,看你连魂魄都带来了,也罢也罢~~看你也空来无事,就帮我收集20颗神奇种子来,听说武夷山秘道的骷髅怪有这种神奇的种子",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "好吧,我这就去",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\云上仙人.txt\")",
+          "Return",
+          "EndIf",
+          "If($云上仙人 == 2)",
+          "GetItem(\"神奇种子\",20,$zz)",
+          "If($zz << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "云上仙人",
+      "text": "先把种子给我,我就给你镇妖灵石.",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "云上仙人",
+      "text": "果然是我要的神奇种子,镇妖石我早就做好了,你带回村里吧",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "多谢仙人.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\云上仙人.txt\")",
+          "Return",
+          "EndIf",
+          "If($云上仙人 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "云上仙人",
+      "text": "哈哈,我要在这云层上散播神奇种子.",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

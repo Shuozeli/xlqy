@@ -1,0 +1,395 @@
+{
+  "id": "怪物/惊天龙鸣",
+  "name": "惊天龙鸣",
+  "description": "使敌人定身无法移动",
+  "profession": "怪物",
+  "school": "",
+  "func": "6",
+  "func_name": "LOWER",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 17,
+  "move_type": "OWNER_REGION_EIGHT_DIRECTION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "释家",
+  "max_level": 10,
+  "damage_cap": 9,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 0,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 8,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 16,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 26,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 200,
+        "duration": 4,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 4
+      }
+    },
+    {
+      "req_level": 24,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 42,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 185,
+        "duration": 5,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 5
+      }
+    },
+    {
+      "req_level": 32,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 58,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 170,
+        "duration": 6,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 6
+      }
+    },
+    {
+      "req_level": 40,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 74,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 155,
+        "duration": 7,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 7
+      }
+    },
+    {
+      "req_level": 48,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 90,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 140,
+        "duration": 8,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 8
+      }
+    },
+    {
+      "req_level": 56,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 106,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 125,
+        "duration": 9,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 9
+      }
+    },
+    {
+      "req_level": 64,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 122,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 110,
+        "duration": 10,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 10
+      }
+    },
+    {
+      "req_level": 72,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 138,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 95,
+        "duration": 11,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 11
+      }
+    },
+    {
+      "req_level": 80,
+      "fight_point_cost": 60,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 154,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 80,
+        "duration": 12,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 12
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 170,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 65,
+        "duration": 13,
+        "aoe_range": 200
+      },
+      "effects": {
+        "fixup": 13
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\释家\\密宗\\惊天龙鸣.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\释家\\密宗\\惊天龙鸣.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\释家\\密宗\\惊天龙鸣.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\释家\\密宗\\惊天龙鸣.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/释家/密宗/惊天龙鸣.Img",
+          "sha256": "0b5275ce29806c65f00a40c39ad22180140761ef1709a24303bd8c68cbac6767"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\释家\\密宗\\惊天龙鸣.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic3/magic/释家/密宗/惊天龙鸣.Img",
+          "sha256": "db21427d89b2024ade7d40e34a423717f01370fad5d1157a2c17f88acb0ee7fa"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\释家\\密宗\\惊天龙鸣.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/释家/密宗/惊天龙鸣.wav",
+          "sha256": "06d1a753833b4a7f1ece75c651b0bf5f9045ae7da7b0bf69af4061b1feb6b8c6"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/惊天龙鸣.txt",
+  "_source_sha256": "70279908e474be7f2527945ae98119a4ccd482835dc6ff2ee701652b900e1830"
+}

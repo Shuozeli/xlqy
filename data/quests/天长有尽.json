@@ -1,0 +1,72 @@
+{
+  "id": "天长有尽",
+  "name": "天长有尽",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "江大叔"
+      ],
+      "task_text": "到仙霞岭密道的独眼盗贼和金锤盗贼那帮江大叔搜集围困毒蜘蛛用的铁丝和木材各10份。",
+      "description": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买的到。",
+      "required_items": [
+        {
+          "item_name": "铁丝",
+          "count": 10
+        },
+        {
+          "item_name": "木材",
+          "count": 10
+        },
+        {
+          "item_name": "毛毡",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 6200,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "江大叔"
+      ],
+      "task_text": "到仙霞岭密道的独眼盗贼和金锤盗贼那帮江大叔搜集围困毒蜘蛛用的铁丝和木材各10份。",
+      "description": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买的到。",
+      "required_items": [
+        {
+          "item_name": "铁丝",
+          "count": 10
+        },
+        {
+          "item_name": "木材",
+          "count": 10
+        },
+        {
+          "item_name": "毛毡",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 6200,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

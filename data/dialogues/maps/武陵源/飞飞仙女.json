@@ -1,0 +1,555 @@
+{
+  "npc_name": "飞飞仙女",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "飞飞仙女",
+      "text": "终于成功了！现在我的法力完全恢复了，终于可以回到仙界啦！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "主角",
+      "text": "恭喜你啊！我们也算不打不相识，一路顺风！有空了常来凡间玩啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "飞飞仙女",
+      "text": "我又没有说现在就要走！你这么想赶我回去啊？我就这么不招人待见？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "主角",
+      "text": "这……我不是这个意思啊！你不是急着要回去上交《魔物宝鉴》吗？我是怕你回去晚了耽误拯救苍生……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_5",
+      "speaker": "飞飞仙女",
+      "text": "你少贫嘴！我还有一件事要办，你再帮我跑跑腿！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [
+        {
+          "text": "姐姐尽管吩咐，在下敢不从命？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "跑腿？说的轻松，简直就是跑断腿！我才不去！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "飞飞仙女",
+      "text": "我下界之后无意中得到了五色仙石的消息……！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "什么！弦真君一直让我留意五色仙石的事！在哪里？在哪里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "飞飞仙女",
+      "text": "你先别急，听我把话说完。五色仙石之一的“仙”字石四个月前在华中出现过，当时有一位虬髯道人凭一张仙魔古战场的旧图追寻了十年，终于在衡山找到仙石埋藏的地点。他雇佣了四个伙计连夜进行挖掘，但是没有想到这四个伙计中有一个是魔界的奸细。“仙”字石虽然被找到，但魔界的奸细却突然下手将其余人杀害，虬髯道人猝不及防也重伤而死，之后“仙”字石便再次失去下落。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "主角",
+      "text": "说了这么多，和没说一样！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "飞飞仙女",
+      "text": "你别打岔！再打岔我不说了！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "主角",
+      "text": "姐姐对不起，你继续讲便是。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_15",
+      "speaker": "飞飞仙女",
+      "text": "我从仙界取来了一块“流光石”，可以让时间倒流。你拿着它去衡山找到一块梦影石，便能回到四个月前了。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "主角",
+      "text": "将“仙”字石从四个月前取回来？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "飞飞仙女",
+      "text": "正是！虬髯道人临死时将当时发生的一切通过念相封存到梦影石中，至今在衡山都能看到他们五个当时挖掘仙石的影象，只是不能和他们对话罢了。回到四个月前，并不能阻止惨剧的发生，但是至少能找回仙石，以后好为死者报仇。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "主角",
+      "text": "好吧，拿着这块石头放在梦影石上，就能回到四个月前了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_19",
+      "speaker": "飞飞仙女",
+      "text": "不错，我已经把时间调好了。你放心吧，有什么状况我可以随时把你召唤回来。现在还弄不清那四个伙计里哪个是奸细，你自己小心些。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"往日重现\")",
+          "RunTask(\"\\Task\\主线任务\\往日重现.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "A_25",
+      "speaker": "飞飞仙女",
+      "text": "哼！那你就无缘得到一个宝贝了！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_26",
+      "speaker": "主角",
+      "text": "有宝贝拿？容我想想……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($往日重现==1)"
+        ]
+      }
+    },
+    {
+      "id": "A_32",
+      "speaker": "飞飞仙女",
+      "text": "快到衡山寻找梦影石搜寻线索",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_3",
+      "speaker": "飞飞仙女",
+      "text": "还没找到宝贝呢.",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_6",
+      "speaker": "飞飞仙女",
+      "text": "这块就是五色仙石中的“仙”字石了，五块仙石自从上次仙魔大战后便无影无踪，不知何时才能重新凑齐。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "主角",
+      "text": "弦真君曾经说过拯救苍生必须集齐五块五色仙石，但是这似乎非常困难呢。姐姐在仙界没有听过五色仙石下落的传闻吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "飞飞仙女",
+      "text": "仙界也在探寻五色仙石的下落，自从上次仙魔大战后，仙界派出了好几批高手在凡间各处寻找，但是只得到了这块“仙”字石和“侣”字石的一些线索而已。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "主角",
+      "text": "“侣”字石也有线索了？在哪里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "飞飞仙女",
+      "text": "据探查在华北的开封府有一些蛛丝马迹，但是线索非常少，在我下凡之前，仙界已经增派了一队人马去开封府调查了。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "主角",
+      "text": "真是任重而道远啊。对了，我不久前在黄鹤楼见到一个老朋友韩大侠，他说到了“华中之眼”什么的，现在的状况真是越来越乱！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "飞飞仙女",
+      "text": "还说呢，都是因为魔界争夺“华中之眼”，现在突然多了好几种怪物，我的《魔物宝鉴》还得重新整理。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "主角",
+      "text": "那姐姐岂不是要延迟回仙界了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "飞飞仙女",
+      "text": "你这么高兴做什么！幸灾乐祸！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_15",
+      "speaker": "主角",
+      "text": "没有啊？我是希望姐姐能多在凡间留几天……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_16",
+      "speaker": "飞飞仙女",
+      "text": "别贫嘴！你帮我一起收集魔物的资料！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [
+        {
+          "text": "好吧！（唉，我真是多嘴……）",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不行，我的手从刚才开始就失去知觉了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_20",
+      "speaker": "飞飞仙女",
+      "text": "衡山密道里多出来的巨狰魔和血爪妖两种怪物我这全无头绪，你必须杀死每种至少八个才能收集到完整数据。白骨女妖和无头战甲魔的数据也不完整，你得杀死每种各五只，完成之后再来这里找我吧！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "ResetKillNum($巨狰魔)",
+          "ResetKillNum($血爪妖)",
+          "ResetKillNum($白骨女妖)",
+          "ResetKillNum($无头战甲魔)",
+          "AddTaskLog(\"神归仙界\")",
+          "RunTask(\"\\Task\\主线任务\\神归仙界.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "B_31",
+      "speaker": "飞飞仙女",
+      "text": "哼！小滑头！不要理你！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($神归仙界==1)",
+          "If($巨狰魔<<8)"
+        ]
+      }
+    },
+    {
+      "id": "B_38",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($血爪妖<<8)"
+        ]
+      }
+    },
+    {
+      "id": "B_42",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白骨女妖<<5)"
+        ]
+      }
+    },
+    {
+      "id": "B_46",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无头战甲魔<<5)"
+        ]
+      }
+    },
+    {
+      "id": "B_50",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_53",
+      "speaker": "飞飞仙女",
+      "text": "嗯，衡山密道部分就算完成了，下面是武当山密道……",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_54",
+      "speaker": "主角",
+      "text": "什么！还要跑啊！姐姐你饶了我吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_55",
+      "speaker": "飞飞仙女",
+      "text": "又没有说让你去那里收集！武当山密道的魔物种类没有变，可能攻击力强化了，你现在拿着这颗通灵珠，把魔物传唤过来就可以了。",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_56",
+      "speaker": "主角",
+      "text": "真是的！唉，让我准备准备先！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($食人妖女)",
+          "ResetKillNum($血幽魂)",
+          "ResetKillNum($无头行尸)",
+          "ResetKillNum($石化僵尸)",
+          "RunTask(\"\\Task\\主线任务\\神归仙界.txt\")",
+          "Return",
+          "EndIf",
+          "If($神归仙界==2)",
+          "If($食人妖女<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_66",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($血幽魂<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_70",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无头行尸<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_74",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($石化僵尸<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_78",
+      "speaker": "飞飞仙女",
+      "text": "你还想骗我？",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_81",
+      "speaker": "飞飞仙女",
+      "text": "好了，这样一来《魔物宝鉴》就算补充全了，我这就回仙界去了，后会有期！",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_82",
+      "speaker": "主角",
+      "text": "姐姐保重！………………啊！对了，这块“仙”字石才在我这里呢！喂！姐姐！唉，已经走远了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_83",
+      "speaker": "飞飞仙女",
+      "text": "（遥远的声音）先寄存到你那里，以后再给我——",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_84",
+      "speaker": "主角",
+      "text": "这块石头怎么用啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_85",
+      "speaker": "飞飞仙女",
+      "text": "把它——————",
+      "img": "\\Head\\天宫\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_86",
+      "speaker": "主角",
+      "text": "完全听不见了，元神已经回到天上了吗？只能走一步看一步了。对了！弦真君或许知道五色仙石的用法，不如听听他的意见。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\神归仙界.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

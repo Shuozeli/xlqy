@@ -1,0 +1,591 @@
+{
+  "npc_name": "赤魔侯",
+  "map_name": "巫山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "赤魔侯",
+      "text": "是你！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "这巫山秘道还舒服吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "赤魔侯",
+      "text": "不见天日，何舒服之有？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "蜈炎蛊的毒可曾领教？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "赤魔侯",
+      "text": "日日煎熬，我生不如死。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "给你一个翻身的机会。现在马上集结之前的党羽亲信，等我的号令，一起对付五损魔君。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "赤魔侯",
+      "text": "求之不得！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "你去部署吧！等我来联络。（现在去找兰溪子，他还欠我一件事情，这次帮上大忙了。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "部署的怎么样了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "赤魔侯",
+      "text": "亲信集结了不少，但有一个厉害的朋友没有请动。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "哦？是什么样的朋友？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "赤魔侯",
+      "text": "我的发小青须寒鬼，他要我弄来二十份熊胆才肯加入，但我没这个能耐。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "既然如此，我来准备吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==4)",
+          "GetItem(\"熊胆\",1,$xd)",
+          "If($xd<<20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "赤魔侯",
+      "text": "熊胆不够呢.",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "赤魔侯",
+      "text": "有了这些就能说动青须寒鬼了。还有一件棘手的事，我试着拉拢这巫山秘道的魔物加盟，但巨爪熊怪与石锤象魔有宿怨，拉一方便要得罪另一方，我们要拉拢哪边？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [
+        {
+          "text": "拉拢巨爪熊怪。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "拉拢石锤象魔",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "赤魔侯",
+      "text": "既然如此，就去杀死石锤象魔，取回十五颗象魔獠牙以表明我们的诚意吧！我来与巨爪熊怪的首领交涉！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "赤魔侯",
+      "text": "既然如此，就去杀死巨爪熊怪，取回十五张熊怪之皮以表明我们的诚意吧！我来与石锤象魔的首领交涉！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散一.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($一拍两散==5)",
+          "GetItem(\"象魔獠牙\",15,$ly)",
+          "If($ly<<15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "赤魔侯",
+      "text": "象魔獠牙的数量还不够。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "赤魔侯",
+      "text": "现在万事俱备，只欠东风了！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "这次多亏了你，事成之后我便给你蜈炎蛊的解药？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "赤魔侯",
+      "text": "快看他手上拿的什么？这些信物正是屠杀你们族人的证据！上！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($锤象魔)",
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==6)",
+          "GetItem(\"熊怪之皮\",15,$jj)",
+          "If($jj<<15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "赤魔侯",
+      "text": "熊怪之皮的数量还不够。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "赤魔侯",
+      "text": "现在万事俱备，只欠东风了！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "主角",
+      "text": "这次多亏了你，事成之后我便给你蜈炎蛊的解药？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "赤魔侯",
+      "text": "快看他手上拿的什么？这些信物正是屠杀你们族人的证据！上！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($斧牛魔)",
+          "RunTask(\"\\Task\\主线任务\\一拍两散一.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==7)",
+          "If($锤象魔<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "赤魔侯",
+      "text": "这些信物正是屠杀你们族人的证据！上",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "主角",
+      "text": "你这是什么意思？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "赤魔侯",
+      "text": "我告诉他们的头领你在滥杀他们的族人，这些头脑简单的魔物当然不会放过你！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_76",
+      "speaker": "主角",
+      "text": "出卖我？你不想要解药了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "赤魔侯",
+      "text": "哈哈哈，这点小把戏能难倒我？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "主角",
+      "text": "不对，你不是赤魔侯，在这秘道遇见你的时候，我就觉得有些奇怪，赤魔侯没有这么冷静，也没有这么好的头脑。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_79",
+      "speaker": "赤魔侯",
+      "text": "你马上就是死人，无需知道太多！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_80",
+      "speaker": "主角",
+      "text": "你为何要杀我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_81",
+      "speaker": "赤魔侯",
+      "text": "到那边你再慢慢想吧！青须寒鬼，动手！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($青须寒鬼)",
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==8)",
+          "If($斧牛魔<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "赤魔侯",
+      "text": "这些信物正是屠杀你们族人的证据！上",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_92",
+      "speaker": "主角",
+      "text": "你这是什么意思？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_93",
+      "speaker": "赤魔侯",
+      "text": "我告诉他们的头领你在滥杀他们的族人，这些头脑简单的魔物当然不会放过你！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_94",
+      "speaker": "主角",
+      "text": "出卖我？你不想要解药了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_95",
+      "speaker": "赤魔侯",
+      "text": "哈哈哈，这点小把戏能难倒我？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_96",
+      "speaker": "主角",
+      "text": "不对，你不是赤魔侯，在这秘道遇见你的时候，我就觉得有些奇怪，赤魔侯没有这么冷静，也没有这么好的头脑。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_97",
+      "speaker": "赤魔侯",
+      "text": "你马上就是死人，无需知道太多！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_98",
+      "speaker": "主角",
+      "text": "你为何要杀我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_99",
+      "speaker": "赤魔侯",
+      "text": "到那边你再慢慢想吧！青须寒鬼，动手！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($青须寒鬼)",
+          "RunTask(\"\\Task\\主线任务\\一拍两散一.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==9)",
+          "If($青须寒鬼<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_106",
+      "speaker": "赤魔侯",
+      "text": "青须寒鬼，动手！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_109",
+      "speaker": "主角",
+      "text": "这是魔界的冰尸之术！你们是玄武尸妖的人？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_110",
+      "speaker": "赤魔侯",
+      "text": "好眼力，其实我们就是……",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\010.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "Main_112",
+      "speaker": "主角",
+      "text": "偷袭我？真是卑鄙！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_113",
+      "speaker": "赤魔侯",
+      "text": "中了寒冰白骨手，送你黄泉路上走！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"赤魔侯\")",
+          "ResetKillNum($赤魔侯)",
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf",
+          "If($一拍两散==10)",
+          "If($赤魔侯<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_121",
+      "speaker": "赤魔侯",
+      "text": "拿命来！！！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"赤魔侯\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_125",
+      "speaker": "主角",
+      "text": "这是什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_126",
+      "speaker": "赤魔侯",
+      "text": "还给我！哇——",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_127",
+      "speaker": "主角",
+      "text": "五色仙石！你才是真正的寒冰尸魔？何时附体在赤魔侯身上的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_128",
+      "speaker": "赤魔侯",
+      "text": "混账！今天老子放过你，下次见面要你魂飞魄散！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_129",
+      "speaker": "主角",
+      "text": "又是元神脱壳，赤魔侯的躯体算是废了。这颗就是真正的五色仙石？看看五损魔君怎么说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_133",
+      "speaker": "赤魔侯",
+      "text": "……",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,192 @@
+// player.fbs — character state tables for xlqy3 network protocol.
+// Reference: docs/character.md
+
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+// ── Item slot ─────────────────────────────────────────────────────────────────
+
+table ItemSlot {
+  name:     string;    // item template key
+  quantity: uint16;
+  enchant:  uint8;     // enchantment level (0 = none)
+  bound:    bool;      // 认主 (bound to character)
+  kind:     ItemKind = ItemHat;  // 物品大类 (enum; faithful to original ITEM_*)
+  wear:     int32;     // current durability
+  wear_max: int32;     // maximum durability
+  identified: bool = true; // m_CheckUp; required for wear loss
+  expires_at_day: int32; // 0=never; local calendar day since 1970-01-01
+  item_class: int32;     // m_Class merge key
+  quality: int32;        // m_Quality merge key
+  cash_shop: bool;       // m_IbFlag
+  wu_xing: WuXing = None; // per-instance m_WuXing
+  appearance_flags: uint32; // m_AppeFlag
+  gem_count: uint8;      // m_Gem
+  pet_name: string;
+  pet_level: uint8;
+  pet_exp: int64;
+  pet_life: int32;
+  pet_faith: int32;
+  sale_price: uint64; // source m_UserCost; zero outside a priced stall listing
+  // Appended 2026-11-19 / 2026-11-21 (equipment progression v2).
+  inlay_stacks: [InlayStack];       // permanent stackable gem inlays
+  refine_lines: [RefineLine];       // 洗练 lines, permanent
+  // Appended 2026-11-19 (pet/mount progression, docs/pet-mount-progression.md).
+  pet_spring: uint16;   // retired 灵泉值 point pool; always 0 (kept for ABI)
+  pet_aptitude: uint8;  // 宠物资质 0–10 (pet items)
+  mount_tier: uint8;    // 坐骑升阶 0–10 (mount items)
+  // Appended 2026-11-19 (灵泉 becomes a timed buff): server-local calendar
+  // day the buff lasts through (0 = none; same semantics as expires_at_day),
+  // and the declared heal while it lasts (0 when there is no buff).
+  pet_spring_expires_day: int32;
+  pet_spring_heal: int32;          // flat life per heal
+  pet_spring_interval_secs: uint16; // seconds between heals
+}
+
+// ── Inventory ─────────────────────────────────────────────────────────────────
+// Equipment: 10 slots (see character.md §Equipment Panel)
+//   0=头戴 1=佩饰 2=戒指1 3=戒指2 4=腕戴 5=身穿 6=脚穿 7=武器 8=坐骑 9=宠物
+// Bag: 40 slots (5 col × 8 row), source merge keys and limit apply
+// Quick: 5 hotkey slots for source kinds ITEM_FOOD and above
+
+table Inventory {
+  equip: [ItemSlot];   // len = 10; empty-name entry = empty slot
+  bag:   [ItemSlot];   // len = 40; empty-name entry = empty slot
+  quick: [ItemSlot];   // len = 5;  empty-name entry = empty slot
+  craft: [ItemSlot];   // len = 32; empty-name entry = empty source m_CombItem slot
+  cursor: ItemSlot;    // empty-name entry = empty source m_PickItem
+  sale: [ItemSlot];    // len = 64; empty-name entry = empty source m_SaleItem slot
+  store: [ItemSlot];   // len = 64; empty-name entry = empty source m_StoreItem slot
+  trade: [ItemSlot];   // len = 24; empty-name entry = empty source m_TradeItem slot
+}
+
+// ── Primary stats (基础属性) ──────────────────────────────────────────────────
+// strength: physical attack = STR × 2, carry weight
+// celerity: accuracy, dodge = CEL / 2, move speed
+// body:     physical defence, life_max, thew_max
+// soul:     magic attack = SOUL × 2, mana_max
+
+table PrimaryStats {
+  strength: int32;
+  celerity: int32;
+  body:     int32;
+  soul:     int32;
+  base_pts: int32;     // unspent 潜能点 (5 per level-up)
+}
+
+// ── Derived combat stats ──────────────────────────────────────────────────────
+// Computed from PrimaryStats + equipment + passive skills.
+// Sent to client on stat-update; NOT stored in DB (recalculated on load).
+
+table CombatStats {
+  phys_atk:    int32;   // STR×2 + weapon_atk + passive
+  magic_atk:   int32;   // SOUL×2 + offhand + passive
+  phys_def:    int32;   // BODY + armor_def + passive
+  accuracy:    int32;   // CEL + bonus (% hit chance)
+  dodge:       int32;   // CEL/2 + bonus (% evasion)
+  speed:       uint8;   // movement speed (tiles/tick)
+}
+
+// ── Resource pools (资源值) ───────────────────────────────────────────────────
+// Formulas from character.md:
+//   life_max  = body×10 + level×5  + equip_bonus
+//   thew_max  = body×5  + str×2
+//   mana_max  = soul×8  + level×3
+//   dander resets to 0 on death
+
+table ResourcePools {
+  life:      int32;
+  life_max:  int32;
+  thew:      int32;
+  thew_max:  int32;
+  mana:      int32;
+  mana_max:  int32;
+  dander:    int32;
+  dander_max:int32;
+}
+
+// ── Skill entry ───────────────────────────────────────────────────────────────
+
+table SkillEntry {
+  name:            string;
+  level:           uint8;
+  cooldown_ticks:  uint16;   // remaining cooldown (0 = ready)
+  exp:             int32;    // source life-skill proficiency (KsSkill::m_Exp)
+  skill_id:        string;   // stable selected-source catalogue path
+}
+
+// ── Quest state ───────────────────────────────────────────────────────────────
+
+table TaskVar {
+  key:   string;
+  value: int32;
+}
+
+// ── Full character state ──────────────────────────────────────────────────────
+// One PlayerState is sent on EnterMap and kept live by smaller update messages.
+
+table PlayerState {
+  // ── Identity
+  name:        string;
+  profession:  Profession;
+  gender:         Gender;
+  menpai:      string;   // sect / school name
+  asc_class:   AscensionClass;
+
+  // ── Levels
+  level:       uint8;
+  exp:         int64;
+  numen:       int32;    // 元神 — secondary spirit level
+
+  // ── Skill points
+  fight_pts:   int32;    // 战斗技能点
+  live_pts:    int32;    // 生活技能点
+
+  // ── Statistics
+  stats:       PrimaryStats;
+  combat:      CombatStats;
+  pools:       ResourcePools;
+
+  // ── Economy
+  gold:        uint64;   // 铜钱
+  store_gold:  uint64;   // 客栈存款
+  item_gold:   uint64;   // 仙侣元宝
+
+  // ── Social
+  pk:          int32;    // PK value (0=white, <0=blue, 1-30=grey, 31-99=yellow, >=100=red)
+  fame:        int32;    // 声望
+  honor:       int32;    // 荣誉 (sect merit)
+  luck:        int32;    // 运气
+  rank:        int32;    // 排名
+
+  // ── Relationships
+  married:     bool;
+  partner:     string;   // spouse name
+  master:      string;   // 师傅
+  prentice:    string;   // 徒弟 (first; up to 5 total)
+
+  // ── Wu Xing affinities
+  wu_xing_atk: WuXing;
+  wu_xing_def: WuXing;
+
+  // ── Collections
+  inventory:   Inventory;
+  skills:      [SkillEntry];
+  task_vars:   [TaskVar];
+  task_log:    [string];    // completed quest names
+  friends:     [string];    // friend name list (max 100)
+}
+
+// ── Brief character entry (used in char-select list) ─────────────────────────
+
+table CharBrief {
+  name:       string;
+  level:      uint8;
+  profession: Profession;
+  gender:        Gender;
+  map:        string;
+  portrait:   uint8;
+}
+
+root_type PlayerState;

@@ -1,0 +1,19 @@
+{
+  "npc_name": "三生石",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "三生石",
+      "text": "愿天下有情人，终成眷属！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "三娘教子",
+  "name": "三娘教子",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "带上幻魔珠去解救被幻化了的萧木。",
+      "description": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+      "required_items": [
+        {
+          "item_name": "驱魔珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "带上幻魔珠去解救被幻化了的萧木。",
+      "description": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+      "required_items": [
+        {
+          "item_name": "驱魔珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "故事老人",
+  "name": "故事老人",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到仙霞岭密道杀死一定数量的盗贼.",
+      "description": "仙霞岭密道都成了盗贼的老巢了,在不整治会民怨四起的.",
+      "required_items": [
+        {
+          "item_name": "金匙盗贼",
+          "count": 15
+        },
+        {
+          "item_name": "独眼盗贼",
+          "count": 15
+        },
+        {
+          "item_name": "石锤盗贼",
+          "count": 15
+        },
+        {
+          "item_name": "金锤盗贼",
+          "count": 15
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "金匙盗贼",
+          "count": 15
+        },
+        {
+          "npc_name": "独眼盗贼",
+          "count": 15
+        },
+        {
+          "npc_name": "石锤盗贼",
+          "count": 15
+        },
+        {
+          "npc_name": "金锤盗贼",
+          "count": 15
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：60\n经验：一定经验\n随机材料奖励",
+        "gold": 60,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

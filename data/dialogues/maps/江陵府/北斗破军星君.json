@@ -1,0 +1,92 @@
+{
+  "npc_name": "北斗破军星君",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "北斗破军星君",
+      "text": "朝辞白帝彩云间,千里江陵一日还。 两岸猿声啼不住,轻舟已过万重山。此江陵府有诗中的气派。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "你就是北斗破军星君？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "北斗破军星君",
+      "text": "正是在下。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "什么在下？明明在上啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "北斗破军星君",
+      "text": "也是承蒙大家抬爱。言归正传，你是为了60级的仙器而来吧？",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "看来我的想法是逃不过你们这些神仙，我就是为了仙器而来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "北斗破军星君",
+      "text": "首先需要你的等级超过60级，还有就是你有足够的金钱和元神。你真的打算要兑换60级的仙器武器吗？",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "1、是的，我就是来兑换的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我就是随便看看。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "北斗破军星君",
+      "text": "祝你在仙侣II的世界里玩的开心。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\兑换仙器.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

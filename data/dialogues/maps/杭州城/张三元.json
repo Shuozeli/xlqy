@@ -1,0 +1,27 @@
+{
+  "npc_name": "张三元",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "张三元",
+      "text": "新出锅的肉包子,吃一个想两个,吃两个想三个,客官,来尝尝吧.",
+      "img": "\\head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "还是算了,要是真那么好吃,岂不是要吃破产了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

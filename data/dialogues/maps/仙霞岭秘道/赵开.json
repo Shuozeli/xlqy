@@ -1,0 +1,81 @@
+{
+  "npc_name": "赵开",
+  "map_name": "仙霞岭秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "你是赵开，我正到处找你呢？怎么？你受伤了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "赵开",
+      "text": "是啊，刚才受一群强盗围攻，虽杀退了强盗，可我的兄弟赵鸣却被强盗所杀。",
+      "img": "\\Head\\主角\\男主角\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "(哎~想不到，我还是来晚一步。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "赵开",
+      "text": "这是我兄弟临死之留下的信，其他事情我也不知道。信你先带走吧，想我也别无可恋，伤好之后就转回大漠。",
+      "img": "\\Head\\主角\\男主角\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "",
+      "text": "赵开之书内容：致远弟亲启，愚兄久居塞外，于日，不幸陷于流沙，自认吾命休矣，然偶遇古城于沙丘之下。巧得南冥之戒，兄知汝好金石。特不远带来增予汝。谁料行至仙霞岭密道，遇强盗将愚兄击伤。与兄同行之人全部被杀掉。南冥之戒也已落放贼人之手。兄伤重，也将不久于人世，还望卿能找回此物。不能再与弟一同共饮，实为平身憾事!呜呼~! ",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "(看来这件事，只能先回去问问<color=255,128,0>慧明方丈</color>了!)",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\南湘之戒奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "赵开",
+      "text": "没想到出门一趟让我损失这么大...",
+      "img": "\\Head\\主角\\男主角\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

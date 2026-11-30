@@ -1,0 +1,11 @@
+{
+  "id": "鸿蒙老人",
+  "name": "鸿蒙老人",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [],
+  "_source": "merged"
+}

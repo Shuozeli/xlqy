@@ -1,0 +1,480 @@
+{
+  "npc_name": "缚魂塔",
+  "map_name": "巫山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "缚魂塔",
+      "text": "魂...魂...魂...！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "缚魂塔",
+      "text": "魄...魄...魄...！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 1)",
+          "GetItem(\"武梦回玉佩\",1,$武梦回玉佩)",
+          "If($武梦回玉佩 < 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "缚魂塔",
+      "text": "魄...魄...魄...！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "咦？！这是什么，难道是缚魂塔？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "缚魂塔",
+      "text": "你竟然能认出我？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "啊...！！缚魂塔竟然会说话！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "缚魂塔",
+      "text": "无知的凡人...",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "我来问你，你可知道索魂帝君皇宇飞。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "缚魂塔",
+      "text": "知道，不光知道，我还知道他在那里。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "那里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "缚魂塔",
+      "text": "就在我肚子里！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "你这妖物，看打！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "缚魂塔",
+      "text": "慢着，什么啊就打？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "你这妖物，吃了人还在此妖话连篇！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "缚魂塔",
+      "text": "谁是妖物？谁吃人了？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "索魂帝君都被你吃了，你还不是妖物？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "缚魂塔",
+      "text": "愚头笨脑，无知的凡人！皇宇飞肉身没了后他的其中一魂偶然飘到秘道内，我看他无处栖身才收留他。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "哦，这样啊，看来是错怪你了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "缚魂塔",
+      "text": "凡人就是凡人，本塔不与你计较。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "刚才你收留索魂帝君的一魂，那索魂帝君的其他魂魄呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "缚魂塔",
+      "text": "据我所知皇宇飞的其他魂魄也在这秘道内，但却被这秘道内的<color=255,128,0>9个摄魂魔</color>夺去了。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "是不是消灭了这9个摄魂魔就可以让索魂帝君重现人间。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "缚魂塔",
+      "text": "是否能让皇宇飞重现人间我不能肯定，但最起码可以让他的所有魂魄聚齐，能不能还阳就看他的造化了。",
+      "img": "",
+      "options": [
+        {
+          "text": "好我就去消灭这9个摄魂魔",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不过9个摄魂魔...还是算了吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "缚魂塔",
+      "text": "且慢，皇宇飞可认识你？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "应该认识，但我对他是仰慕已久。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "缚魂塔",
+      "text": "这样的话不太好办，由于皇宇飞的魂魄在这里游离的时间太长了，就算你消灭了9个摄魂魔他的魂魄也不会跟你走。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "这个情况我也略知一二，所以事先从索魂帝君的未婚妻那里拿了他们的定情玉佩。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "缚魂塔",
+      "text": "这样就好，你先将玉佩交给我吧，你每消灭一个摄魂魔我就帮你收回皇宇飞的一个魂魄。等你消灭9个摄魂魔我也就帮你把皇宇飞的魂魄都收到玉佩里。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "这样最好，就将玉佩交给你吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "缚魂塔",
+      "text": "好，就等你消灭这9个摄魂魔了。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($摄魂魔)",
+          "ResetKillNum($缚魂塔)",
+          "AddTaskLog(\"寻找皇宇飞\")",
+          "RunTask(\"\\Task\\江陵府\\寻找皇宇飞奖励.txt\")",
+          "SetTaskVar($寻找皇宇飞,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "缚魂塔",
+      "text": "看错你了，你这个没有胆量的人！！！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 == 2)",
+          "If($缚魂塔 << 1)",
+          "If($摄魂魔 << 9)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "缚魂塔",
+      "text": "你还没有把那9个摄魂魔消灭啊!",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "缚魂塔",
+      "text": "不错不错,看来你还是有些本事的。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "呵呵 ，现在可以将索魂帝君全部魂魄交给我带走了吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "缚魂塔",
+      "text": "带走？开什么玩笑，我好不容易得到的魂魄怎么能给你你？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "啊！！！你这妖物竟然敢骗我！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "缚魂塔",
+      "text": "骗你，不只骗你我还要你的魂魄呢，哈哈哈...！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻找皇宇飞奖励.txt\")",
+          "NpcAttack(\"缚魂塔\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "缚魂塔",
+      "text": "大侠饶命大侠饶命...",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "主角",
+      "text": "你这妖物竟然敢骗我，骗走了索魂帝君魂魄不说，还要暗算我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_76",
+      "speaker": "缚魂塔",
+      "text": "想我在此密道中修炼千年，一时鬼迷心窍，妄想借皇宇飞和大侠的魂魄飞升才出此下策...",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "看你也有千年道行，快将索魂帝君的魂魄交给我我就放你条生路！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "缚魂塔",
+      "text": "是是，我这就将皇宇飞的魂魄交给大侠。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_79",
+      "speaker": "主角",
+      "text": "你要在耍花样，小心我一拳砸烂你这破塔。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_80",
+      "speaker": "缚魂塔",
+      "text": "小塔不敢，小塔不敢，这是方才大侠给我的玉佩我已将皇宇飞的三魂七魄连同皇宇飞的骨灰都注入这块玉佩中，你将这<color=255,128,0>皇宇飞魂玉</color>带给皇宇飞的未婚妻皇宇飞便可重现人间。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_81",
+      "speaker": "主角",
+      "text": "这样就可以了么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "缚魂塔",
+      "text": "大侠你告诉皇宇飞的未婚妻，将这块<color=255,128,0>皇宇飞魂玉</color>放在她家北房最粗的那根柱子上7尺处，5天之后皇宇飞就可以重现人间了。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_83",
+      "speaker": "主角",
+      "text": "好，我再信你一次，胆敢在耍花招，后果你是清楚的！！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_84",
+      "speaker": "缚魂塔",
+      "text": "小塔万万不敢再欺骗大侠...",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻找皇宇飞奖励.txt\")",
+          "SetTaskVar($寻找皇宇飞,3)",
+          "Return",
+          "EndIf",
+          "If($寻找皇宇飞 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_90",
+      "speaker": "缚魂塔",
+      "text": "小塔万万不敢再欺骗大侠...大侠饶命...大侠饶命...",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

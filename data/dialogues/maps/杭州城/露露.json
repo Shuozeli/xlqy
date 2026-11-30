@@ -1,0 +1,150 @@
+{
+  "npc_name": "露露",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "王巍",
+      "text": "牛牛加油……",
+      "img": "\\head\\城镇\\小孩\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "陈树",
+      "text": "大将军加油……",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "陈成",
+      "text": "侠客加油……",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "你是在和我说话么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "王巍",
+      "text": "没有,我在和我的牛说话.",
+      "img": "\\head\\城镇\\小孩\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "陈树",
+      "text": "我们在斗牛呢!",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "陈成",
+      "text": "谁的牛先爬到河边,谁就娶露露当老婆!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "是这样啊,可是你们的牛在哪呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "露露",
+      "text": "在这!是蜗牛…………!嘻嘻!",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($小孩 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "小妹妹,刚刚我听说这三个小弟弟都想娶你呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "露露",
+      "text": "我知道啊,这个很难选呢.",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "为什么呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "露露",
+      "text": "小树哥哥长得比较帅气,小巍哥哥家里饭菜比较好吃,小成哥哥最会照顾人.",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "那你到底要选哪个呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "露露",
+      "text": "我决定在每天小巍哥哥家吃饭,然后住在小树哥哥家里,平时让小成哥哥照顾我起居.",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "…………,小小年纪,居然这么花心.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,235 @@
+{
+  "npc_name": "蔡乐师",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "蔡乐师",
+      "text": "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "老人家好有兴致啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "蔡乐师",
+      "text": "唱唱山歌！打发时间，没什么，没什么！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "蔡乐师",
+      "text": "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "老人家好有兴致啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "蔡乐师",
+      "text": "唱唱山歌！打发时间，没什么，没什么！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "蔡乐师",
+      "text": "想要广陵散，在下可以奉上，但有个条件，我家传的古琴'焦尾'最近损坏了，不知少侠是否愿意帮我搜集修复古琴的材料呢。",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "没问题，我去帮你找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "蔡乐师",
+      "text": "如此真是多谢少侠了！好，少侠，我需要10个<color=255,128,0>桐木</color>，10个<color=255,128,0>杉木</color>！找齐后交给我就成了！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\广陵散1.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "我办不到！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "蔡乐师",
+      "text": "哼，这点事儿都办不到，还想要我的广陵散，你还是回去吧！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 == 2)",
+          "GetItem(\"桐木\",10,$桐木)",
+          "GetItem(\"杉木\",10,$杉木)",
+          "If($桐木 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "蔡乐师",
+      "text": "你还没凑够桐木!快去找吧!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($杉木 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "蔡乐师",
+      "text": "你还没凑够杉木!快去找吧!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "蔡乐师",
+      "text": "多谢少侠,我也履行我的诺言，给你广陵散。",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\广陵散2.txt\")",
+          "Return",
+          "EndIf",
+          "If($寻找乐谱 == 3)",
+          "GetItem(\"广陵散曲谱\",0,$tmp)",
+          "If($tmp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "蔡乐师",
+      "text": "多谢少侠，我家古琴已经修复了！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "蔡乐师",
+      "text": "请收好它！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补广陵散.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "蔡乐师",
+      "text": "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "老人家好有兴致啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "蔡乐师",
+      "text": "唱唱山歌！打发时间，没什么，没什么！",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

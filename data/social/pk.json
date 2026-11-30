@@ -1,0 +1,8 @@
+{
+  "format": "xlqy-pk-rules",
+  "version": 1,
+  "provenance": "Selected GameServer.ini PK switches (GameServer GameMain.cpp:238-246; Usr/GameServer/GameServer.inc line 20). allow_feud = 允许仇杀模式 (INC sets 1), red_name_value = 最低红名数值 (compiled default 3), prison_pk_value = 自动流放数值 (compiled default 100; auto-exile only when above 20). See docs/design/pvp-duel-vendetta.md. Server-only; never served.",
+  "allow_feud": true,
+  "red_name_value": 3,
+  "prison_pk_value": 100
+}

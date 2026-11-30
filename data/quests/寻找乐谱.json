@@ -1,0 +1,11 @@
+{
+  "id": "寻找乐谱",
+  "name": "寻找乐谱",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

@@ -1,0 +1,61 @@
+{
+  "npc_name": "慧海禅师",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Step1_2",
+      "speaker": "慧海禅师",
+      "text": "阿弥陀佛!施主有何贵干?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step1_5",
+      "speaker": "慧海禅师",
+      "text": "这是医仙世家的信物,怎么会在你这里呢?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_6",
+      "speaker": "主角",
+      "text": "我也不知道,我只是帮城里韩大侠将这件东西带给你!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_7",
+      "speaker": "慧海禅师",
+      "text": "原来如此.那请代我向韩施主道一声谢吧!老纳这里还有<color=255,128,64>一封书信</color>,请你带给<color=255,128,64>韩大侠</color>,让他将这书信交给原来交给他玉佩的人.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_8",
+      "speaker": "主角",
+      "text": "那晚辈告辞了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\仙侣起程.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Step1"
+  ],
+  "_source": "kmscript"
+}

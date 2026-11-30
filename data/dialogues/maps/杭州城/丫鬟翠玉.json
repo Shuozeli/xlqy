@@ -1,0 +1,136 @@
+{
+  "npc_name": "丫鬟翠玉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "翠玉",
+      "text": "我们家小姐真是漂亮,如果我的容貌有小姐一成,也就不用愁嫁了,唉!!",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($情定终生 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "翠玉姑娘,李普让我给你带来一封信.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "翠玉",
+      "text": "李公子?他有说什么吗?",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "他只说爱慕翠玉姑娘一年有余,其他要说的应该都在信里面了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"李普书信\",1,$数量)",
+          "If ($数量 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "翠玉",
+      "text": "<color=255,128,0>李普书信</color>在哪里呢?不是被你弄丢了吧?",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($数量 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "翠玉",
+      "text": "多谢你特意跑来送信,请你把这条手帕交给<color=255,128,0>李普</color>公子,证明我已经收到信了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "姑娘还是抓紧时间看信吧,我这就回去告诉李普.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\情定终生.txt\")",
+          "SetTaskVar($情定终生,2)",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($情定终生 == 2)",
+          "GetItem(\"翠玉的手帕\",1,$手帕)",
+          "If($手帕 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "翠玉",
+      "text": "请你一定要把这条手帕交给李普公子.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补丫鬟手帕.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "翠玉",
+      "text": "我的心跳得好快,真是羞死人了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($情定终生 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "翠玉",
+      "text": "我的心跳得好快,真是羞死人了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,221 @@
+{
+  "npc_name": "孙永福",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "孙永福",
+      "text": "紫玉,我们来生再相见了.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 41)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "孙永福",
+      "text": "别时容易见时难,流水落花春去也,天上人间.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生别死恋 == 0)",
+          "GetSex($Sex)",
+          "If ($Sex ==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "孙永福",
+      "text": "这位姑娘可曾去过杭州?",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "孙永福",
+      "text": "这位兄弟可曾去过杭州?",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [
+        {
+          "text": "当然去过.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "杭州?听都没有听过.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "孙永福",
+      "text": "我下水摸珍珠时被田螺咬伤,五个珍珠袋全被抢走了.请你帮我收拾掉这些田螺,找回这五个珍珠袋.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "大哥放心吧,我一定给你找回来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "孙永福",
+      "text": "有劳了.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($生别死恋,1)",
+          "AddTaskLog(\"生别死恋\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "杭州?听都没有听过.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "孙永福",
+      "text": "唉,算了!",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($生别死恋 == 1)",
+          "GetItem(\"珍珠袋\",5,$zzd)",
+          "If($zzd << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "孙永福",
+      "text": "珍珠袋还没有找全,田螺很厉害,你要多加小心!",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "孙永福",
+      "text": "谢谢你了,请帮我把这些珍珠袋交给杭州城的紫玉,她是我未过门的妻子.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\孙永福的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($生别死恋 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "孙永福",
+      "text": "珍珠袋交给紫玉了吗?她就住在杭州城.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生别死恋 == 3)",
+          "GetItem(\"蝴蝶锦帕\",1,$jp)",
+          "If($jp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "孙永福",
+      "text": "珍珠袋交给紫玉了吗?她就住在杭州城.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "孙永福",
+      "text": "这是紫玉的蝴蝶锦帕!紫玉,我们来生再相见了.谢谢你帮我捎信,这些丹药和钱是我生前随身携带的,现在用不着了,你拿去吧.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\孙永福的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($生别死恋 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "孙永福",
+      "text": "紫玉,我们来生再相见了.",
+      "img": "\\Head\\城镇\\公子\\021.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

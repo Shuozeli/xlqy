@@ -1,0 +1,239 @@
+{
+  "url": "http://localhost:8894/",
+  "setup": [
+    {
+      "wait_ready": true
+    },
+    {
+      "wait": {
+        "get": "state.char",
+        "op": "exists",
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.map.ready",
+        "op": "eq",
+        "value": true,
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.map.cells_drawn",
+        "op": "gte",
+        "value": 100,
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.sprites_ready",
+        "op": "gte",
+        "value": 3,
+        "timeout_ms": 20000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.hud.textures_drawn",
+        "op": "gte",
+        "value": 5,
+        "timeout_ms": 15000
+      }
+    },
+    {
+      "wait": {
+        "get": "render.map.tiles_drawn",
+        "op": "gte",
+        "value": 300,
+        "timeout_ms": 25000
+      }
+    }
+  ],
+  "assert": [
+    {
+      "desc": "renderer produced a frame",
+      "get": "render.frame_rendered",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "HUD 等级 text cell renders the state level",
+      "get": "render.hud.level_text",
+      "op": "eq",
+      "value": "8"
+    },
+    {
+      "desc": "HUD 地图 text cell includes the state map name",
+      "get": "render.hud.map_text",
+      "op": "includes",
+      "value": {
+        "$get": "state.char.map"
+      }
+    },
+    {
+      "desc": "HUD 气血 meter bound to state (full = 1)",
+      "get": "render.hud.life_meter_frac",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "desc": "HUD 法力 meter bound to state",
+      "get": "render.hud.mana_meter_frac",
+      "op": "lte",
+      "value": 1
+    },
+    {
+      "desc": "map cell draws a /maps/ background image",
+      "get": "render.map.url",
+      "op": "includes",
+      "value": "/maps/"
+    },
+    {
+      "desc": "map world width from manifest",
+      "get": "render.map.world_w",
+      "op": "eq",
+      "value": 28160
+    },
+    {
+      "desc": "map grid is 220 tile-columns",
+      "get": "render.map.tile_cols",
+      "op": "eq",
+      "value": 220
+    },
+    {
+      "desc": "map grid is 300 tile-rows",
+      "get": "render.map.tile_rows",
+      "op": "eq",
+      "value": 300
+    },
+    {
+      "desc": "many map cells on-screen",
+      "get": "render.map.cells_visible",
+      "op": "gte",
+      "value": 100
+    },
+    {
+      "desc": "most visible cells drew a REAL terrain tile",
+      "get": "render.map.tiles_drawn",
+      "op": "gte",
+      "value": 300
+    },
+    {
+      "desc": "first cell drew a real /assets/tiles/ PNG",
+      "get": "render.map.first_cell.tile_url",
+      "op": "includes",
+      "value": "/assets/tiles/"
+    },
+    {
+      "desc": "first cell tile is 128 world-px wide",
+      "get": "render.map.first_cell.cell_w",
+      "op": "eq",
+      "value": 128
+    },
+    {
+      "desc": "first cell tile is 64 world-px tall",
+      "get": "render.map.first_cell.cell_h",
+      "op": "eq",
+      "value": 64
+    },
+    {
+      "desc": "first cell was actually drawn",
+      "get": "render.map.first_cell.drawn",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "at least 3 monster cells rendered as real sprites",
+      "get": "render.sprites_ready",
+      "op": "gte",
+      "value": 3
+    },
+    {
+      "desc": "first sprite cell rendered_as = sprite",
+      "get": "render.first_sprite.rendered_as",
+      "op": "eq",
+      "value": "sprite"
+    },
+    {
+      "desc": "first sprite cell drew a real /sprite/ frame",
+      "get": "render.first_sprite.frame_url",
+      "op": "includes",
+      "value": "/sprite/"
+    },
+    {
+      "desc": "first sprite frame url carries the frame query",
+      "get": "render.first_sprite.frame_url",
+      "op": "includes",
+      "value": "&f="
+    },
+    {
+      "desc": "first sprite cell hp fraction ≤ 1",
+      "get": "render.first_sprite.hp_frac",
+      "op": "lte",
+      "value": 1
+    },
+    {
+      "desc": "first sprite cell is on-screen (x ≥ 0)",
+      "get": "render.first_sprite.screen_x",
+      "op": "gte",
+      "value": 0
+    },
+    {
+      "desc": "textured HUD manifest is loaded",
+      "get": "render.hud.have",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "HUD top panel uses the status-panel texture",
+      "get": "render.hud.top_panel_asset",
+      "op": "eq",
+      "value": "status-panel"
+    },
+    {
+      "desc": "HUD bottom bar uses the main-panel texture",
+      "get": "render.hud.bottom_panel_asset",
+      "op": "eq",
+      "value": "main-panel"
+    },
+    {
+      "desc": "all 18 action buttons drawn",
+      "get": "render.hud.buttons_drawn",
+      "op": "eq",
+      "value": 18
+    },
+    {
+      "desc": "many HUD textures drawn (panels+meters+buttons+exp)",
+      "get": "render.hud.textures_drawn",
+      "op": "gte",
+      "value": 20
+    },
+    {
+      "desc": "life meter bound to state (full = 1)",
+      "get": "render.hud.life_meter_frac",
+      "op": "eq",
+      "value": 1
+    },
+    {
+      "desc": "HUD scaled from 800px design width",
+      "get": "render.hud.scale_x",
+      "op": "gt",
+      "value": 0
+    },
+    {
+      "desc": "minimap draws the real map image",
+      "get": "render.minimap.has_map_image",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "desc": "player marker is inside the minimap box",
+      "get": "render.minimap.player_inside",
+      "op": "eq",
+      "value": true
+    }
+  ]
+}

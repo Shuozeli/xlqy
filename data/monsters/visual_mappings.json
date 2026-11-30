@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "description": "Declarative corrections for enemy CHR records whose archive filename mapping is damaged. Only content-backed mappings belong here.",
+  "mappings": {
+    "/char/活动/水魔.chr": {
+      "evidence": "char2.big:51:637441ea",
+      "character_name": "水魔",
+      "directions": 8,
+      "actions": {
+        "站立": "\\Npc\\活动\\008站立.Img",
+        "跑步": "\\Npc\\活动\\008行走.Img",
+        "攻击": "\\Npc\\活动\\008攻击.Img",
+        "死亡": "\\Npc\\活动\\008死亡.Img"
+      }
+    },
+    "/char/活动/天兵千夫长.chr": {
+      "evidence": "char2.big:84:a2cba875",
+      "character_name": "天兵千夫长",
+      "directions": 8,
+      "actions": {
+        "站立": "\\Npc\\召唤\\004站立.Img",
+        "跑步": "\\Npc\\召唤\\004行走.Img",
+        "攻击": "\\Npc\\召唤\\004攻击.Img",
+        "死亡": "\\Npc\\召唤\\004死亡.Img"
+      }
+    },
+    "/char/怪物/021.chr": {
+      "evidence": "char2.big:75:96bbae99",
+      "character_name": "铁牛精",
+      "directions": 8,
+      "actions": {
+        "站立": "\\Npc\\怪物\\021站立.Img",
+        "跑步": "\\Npc\\怪物\\021行走.Img",
+        "攻击": "\\Npc\\怪物\\021攻击.Img",
+        "死亡": "\\Npc\\怪物\\021死亡.Img"
+      }
+    },
+    "/char/动物/118.chr": {
+      "evidence": "char.big:807:ac173452",
+      "character_name": "无聊怪",
+      "directions": 8,
+      "actions": {
+        "站立": "\\Npc\\动物\\118站立.Img",
+        "跑步": "\\Npc\\动物\\118行走.Img",
+        "攻击": "\\Npc\\动物\\118攻击.Img",
+        "死亡": "\\Npc\\动物\\118死亡.Img"
+      }
+    }
+  },
+  "unresolved": {
+    "/char/活动/幽冥鬼狐.chr": "No content-backed CHR mapping; do not guess from a similar fox sprite.",
+    "/char/活动/怒斩金将.chr": "No content-backed CHR mapping; do not guess from a similar gold demon sprite."
+  }
+}

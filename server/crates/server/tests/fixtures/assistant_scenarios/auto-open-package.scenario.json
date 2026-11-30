@@ -1,0 +1,43 @@
+{
+  "description": "自动开包 with a 小破包 in the bag: the first decision opens it and its contents arrive.",
+  "source": [
+    "Assistant.cpp:501-502 OnNormal calls AutoOpenItem before AutoPickItem",
+    "Assistant.cpp:994-1025 AutoOpenItem tries 小破包 first (1001)"
+  ],
+  "world": {
+    "fixture": "assistant-auto-open.world.json",
+    "character": "auto-open-browser-player"
+  },
+  "assistant": {
+    "auto_open_package": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    }
+  },
+  "run": {
+    "duration_ms": 5000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "open_package"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "小破包"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_gained"
+      }
+    }
+  ]
+}

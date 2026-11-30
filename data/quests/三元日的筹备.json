@@ -1,0 +1,62 @@
+{
+  "id": "三元日的筹备",
+  "name": "三元日的筹备",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到桐柏山除掉一些豹子.",
+      "description": "桐柏山的豹子经常袭击来往商贾，商人们很怕路过桐柏山。帮忙除掉一些豹子。",
+      "required_items": [
+        {
+          "item_name": "白豹",
+          "count": 4
+        },
+        {
+          "item_name": "黑豹",
+          "count": 4
+        },
+        {
+          "item_name": "影豹",
+          "count": 4
+        },
+        {
+          "item_name": "花斑豹",
+          "count": 4
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "白豹",
+          "count": 4
+        },
+        {
+          "npc_name": "黑豹",
+          "count": 4
+        },
+        {
+          "npc_name": "影豹",
+          "count": 4
+        },
+        {
+          "npc_name": "花斑豹",
+          "count": 4
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：700\n经验：一定经验",
+        "gold": 700,
+        "exp_scaled": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

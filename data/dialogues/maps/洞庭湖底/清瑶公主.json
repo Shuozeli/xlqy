@@ -1,0 +1,102 @@
+{
+  "npc_name": "清瑶公主",
+  "map_name": "洞庭湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "清瑶公主",
+      "text": "我是这洞庭湖龙王的女儿，你是谁?",
+      "img": "\\Head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 == 0)",
+          "If($清瑶公主 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "请问你是清瑶公主吗？我想请您答应一件事……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "清瑶公主",
+      "text": "大胆狂徒，居然敢擅闯洞庭湖龙宫，受死吧!",
+      "img": "\\Head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"清瑶公主\")",
+          "AddTaskLog(\"瑕璧重圆\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "清瑶公主",
+      "text": "呜……，我技不如你，你想怎么样说吧！",
+      "img": "\\Head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "冒犯了，公主。我是想请你解除连城璧身上的禁咒，让他能返回江陵府与他的未婚妻完婚。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "清瑶公主",
+      "text": "你怎么连这些都知道？莫非你已经解开了他记忆的封印？罢了，看来我和他缘分到此了。他的前世名叫柳三变，是我的夫君。他本来有着和我一样的长生不死，但五百年前因为被妖魔所害，肉身被毁，他元神逃遁，重入轮回。他转了六世，我到这一世才找到他，但没想到才团聚一个月就又要分开了。也罢，我就让他回江陵府去完婚，我们下世再续情缘吧。",
+      "img": "\\Head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "多谢公主深明大义，我这就去告诉连城璧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($瑕璧重圆,1)",
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "清瑶公主",
+      "text": "今生不能与他做夫妻只能等来世了...",
+      "img": "\\Head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

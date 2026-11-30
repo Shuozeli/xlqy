@@ -1,0 +1,23 @@
+{
+  "npc_name": "布料商人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "布料商人",
+      "text": "质优价廉的衣服料子，快来看看吧.",
+      "img": "head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\江陵府\\布料.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

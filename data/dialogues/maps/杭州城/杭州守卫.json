@@ -1,0 +1,183 @@
+{
+  "npc_name": "杭州守卫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杭州守卫",
+      "text": "当班时不得与他人讲话！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"蛛患无穷\",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "杭州守卫",
+      "text": "你是个不错的年轻人啊。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛛患无穷 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "杭州守卫",
+      "text": "最近，有村民路过<color=255,128,0>花雨洞</color>被那里的蜘蛛袭击。上面特悬赏有力的江湖人士前往花雨洞铲除这些巨蜘蛛。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "杭州守卫",
+      "text": "怎么，你自己觉得你的能力够吗？",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "铲除蛛患人人有责任，当然义不容辞了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在还行，等我再修练一段时间吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "杭州守卫",
+      "text": "好，现在很多义士都加入到除害的行动当中了，你现在赶快前往<color=255,128,0>花雨洞</color>吧！你的任务是洞里的蜘蛛各除掉20只！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"蛛患无穷\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "ResetKillNum($黑寡妇)",
+          "ResetKillNum($多目狼蛛)",
+          "ResetKillNum($水蓝妖蛛)",
+          "ResetKillNum($金甲魔蛛)",
+          "SetTaskVar($蛛患无穷,1)",
+          "RunTask(\"\\Task\\杭州城\\蛛患无穷奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "杭州守卫",
+      "text": "花雨洞的确相当凶险，没有能力的人去了怕会很危险。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($蛛患无穷 == 1)",
+          "If($黑寡妇 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "杭州守卫",
+      "text": "你还没杀够黑寡妇！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($多目狼蛛 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "杭州守卫",
+      "text": "你还没杀够多目狼蛛！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($水蓝妖蛛 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "杭州守卫",
+      "text": "你还没杀够水蓝妖蛛！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金甲魔蛛 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "杭州守卫",
+      "text": "你还没杀够金甲魔蛛！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "杭州守卫",
+      "text": "真是不错，想不到你的本领还真是不小！这次为了表彰你的德行，这些东西是奖励给你了！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\蛛患无穷奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "杭州守卫",
+      "text": "当班时不得与他人讲话！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

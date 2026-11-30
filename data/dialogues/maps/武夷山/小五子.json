@@ -1,0 +1,250 @@
+{
+  "npc_name": "小五子",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小五子",
+      "text": "非常感谢少侠相助。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($l)",
+          "If($l << 45)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小五子",
+      "text": "父亲偶感伤寒，至今未见好转。郎中说，要蛇肉。这蛇可如何去抓，武夷山的毒蛇也太毒了些。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手到病除 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "小五子",
+      "text": "父亲前几天，父亲偶然伤寒，至今未见好转。郎中说，要蛇肉。这蛇可如何去抓，武夷山的毒蛇也太毒了些。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你一个人在嘀咕什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "小五子",
+      "text": "啊，大侠帮帮我吧，我从小怕蛇，我老父亲生病在床，这可让我如何是好啊~!!!",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [
+        {
+          "text": "1、看你如此孝敬老人的份上，我就帮你的忙好了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、你还另请他人吧。我无暇顾及此事。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "小五子",
+      "text": "谢谢大侠你啊，我这需要<color=255,128,0>10个眼镜蛇的肉</color>。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "那你就在此等我好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($手到病除,1)",
+          "AddTaskLog(\"手到病除\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小五子",
+      "text": "这可让我如何是好啊。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手到病除 == 1)",
+          "GetItem(\"眼镜蛇肉\",10,$眼镜蛇肉)",
+          "If($眼镜蛇肉 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "小五子",
+      "text": "大侠，你的<color=255,128,0>眼镜蛇肉</color>的数量不够啊。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "小五子",
+      "text": "啊，10个眼镜蛇肉终于有了啊。谢谢少侠，谢谢少侠啊。少侠，我看你可以腾云驾雾，驭剑飞行，应可以很快的去杭州城。是否能将这些蛇肉交给杭州城内的薛神医。他会帮我的。你将此药方带上便可。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [
+        {
+          "text": "1、好的，我就再帮你一次。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、对不起，我还有其它事情，你找别人吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "小五子",
+      "text": "谢谢，谢谢少侠，这封信笺你带上。一定要找到杭州城的薛神医。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "好的，有我在你就放心吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\手到病除.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "小五子",
+      "text": "那我就再请别人好了。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手到病除 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "小五子",
+      "text": "大侠赶紧去杭州城找薛神医吧。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手到病除 == 3)",
+          "GetItem(\"蛇汤\",1,$蛇汤)",
+          "If($蛇汤 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "小五子",
+      "text": "大侠蛇汤到底带来了没有啊？",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "小五子",
+      "text": "大侠蛇汤到底带来了没有啊？",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "主角",
+      "text": "你来看这是什么。我还有带不回来的时候。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "小五子",
+      "text": "谢谢大侠，这些就做为我送你的谢礼吧。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\手到病除.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "小五子",
+      "text": "谢谢少侠啊。",
+      "img": "\\head\\城镇\\路人\\013.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

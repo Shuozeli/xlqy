@@ -1,0 +1,296 @@
+{
+  "npc_name": "冷铁鸣",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "冷铁鸣",
+      "text": "事情真是多啊，都快忙死了！",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 60)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "冷铁鸣",
+      "text": "近来的案件怎么这么多...",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "冷铁鸣",
+      "text": "近来有一群马贼频繁骚扰武陵源的村落，江陵知府大人发下榜文，招募勇士帮助官府清剿马贼。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "哦，那现在马贼被清缴了么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "冷铁鸣",
+      "text": "去了好几拨人都不是这些马贼的对手，哎...。看少侠眼中精光闪现，定是深怀绝艺之人，不知是否愿意帮助官府？",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [
+        {
+          "text": "好，我到要看看这些马贼有多厉害。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不巧我现在比较忙...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "冷铁鸣",
+      "text": "非常感谢少侠仗义相助！在<color=255,128,0>武陵源东南方向</color>有<color=255,128,0>10个马贼</color>就烦劳少侠将他们一并消灭了吧。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "我这就去教训他们。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "冷铁鸣",
+      "text": "好那我现在就禀报知府大人，就等少侠消灭马贼了，到时知府大人必有重赏。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($马贼)",
+          "AddTaskLog(\"江陵府悬赏\")",
+          "RunTask(\"\\Task\\江陵府\\江陵府悬赏奖励.txt\")",
+          "SetTaskVar($江陵府悬赏,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "冷铁鸣",
+      "text": "看来你也是个没有胆识的人...！",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 == 1)",
+          "If ($马贼 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "冷铁鸣",
+      "text": "马贼还没有全部消灭啊，还得劳烦少侠将10个马贼都消灭了。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "冷铁鸣",
+      "text": "我果然没有看错，少侠在清剿马贼的战斗中功勋显赫。这是你的赏银，希望今后少侠能继续为国家出力，除暴安良。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "为百姓除害义不容辞。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "冷铁鸣",
+      "text": "我还有一件事知当讲不当讲...。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "冷捕头旦说无妨！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "冷铁鸣",
+      "text": "哎...，说起来算是一桩陈年疑案一直没有线索，前几日我偶然得到一封书信好像和这桩疑案有关，但我这里又因马贼的事拖不开身。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "现在马贼都被我消灭了...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "冷铁鸣",
+      "text": "是啊，马贼虽被少侠消灭了但是曾遭马贼迫害的百姓还需要我去安顿...实在是分身乏术啊！",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "既然这样那我就帮你查查这桩疑案吧，你不是说有封书信么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "冷铁鸣",
+      "text": "真是太感谢少侠了，这就是那封书信。经我初步调查这封信与<color=255,128,0>武陵源西北</color>一个叫<color=255,128,0>武梦回</color>的女人有关。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "好，我这就赶往武陵源去找那个武梦回。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "冷铁鸣",
+      "text": "少侠保重！",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($武梦回)",
+          "RunTask(\"\\Task\\江陵府\\江陵府悬赏奖励.txt\")",
+          "SetTaskVar($江陵府悬赏,2)",
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 == 2)",
+          "GetItem(\"疑案书信\",1,$疑案书信)",
+          "If($疑案书信 < 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "主角",
+      "text": "我不小心将疑案书信遗失了，这可如何是好？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "冷铁鸣",
+      "text": "少侠莫急好在我这里事先抄了一份留作备案，少侠就将我这份再拿去吧。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "好，这次我一定小心保管。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\补江陵府悬赏奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "冷铁鸣",
+      "text": "经我初步调查这封信与<color=255,128,0>武陵源西北</color>一个叫<color=255,128,0>武梦回</color>的女人有关。",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($江陵府悬赏 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "冷铁鸣",
+      "text": "事情真是多啊，都快忙死了！",
+      "img": "\\head\\城镇\\特色\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,182 @@
+{
+  "npc_name": "王子奇",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "王子奇",
+      "text": "少侠真乃义士,以后有用得着我的地方尽管吩咐!",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 41)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "王子奇",
+      "text": "唉,世道不好,鱼也能为盗了!",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($侠之大者 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "王子奇",
+      "text": "这位少侠,你的潜水功夫怎么样?",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "潜水功夫不怎么样,但对付水里的妖怪还算说得过去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "王子奇",
+      "text": "这么说我找对人啦.少侠下水一趟,帮我讨回百宝箱如何?",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [
+        {
+          "text": "当然可以,什么百宝箱?你说清楚些.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在天太冷,暖和了我再考虑下水帮你.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "王子奇",
+      "text": "太感谢了.我是作宝石生意的,全部家当都在那个箱子里.刚才一条大鱼从水里跳出来,变成人的样子,把我的百宝箱抢走了.",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "竟然有这种奇事?大鱼上岸打劫我还是头一回听说.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "王子奇",
+      "text": "少侠不要取笑了,我都快急死了.只要从大鳄鱼那里找回百宝箱,我愿重谢你.",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($侠之大者,1)",
+          "AddTaskLog(\"侠之大者\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "王子奇",
+      "text": "唉,等到天暖和,黄花菜都凉了!",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($侠之大者 == 1)",
+          "GetItem(\"百宝箱\",1,$bbx)",
+          "If($bbx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "王子奇",
+      "text": "少侠请快些,箱子里是我的全部家当!",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "王子奇",
+      "text": "少侠真是我的再生父母,我愿以半箱珠宝相赠.",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "那倒不必了,你以后行路可要小心些,避开危险的地方.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "王子奇",
+      "text": "真是大侠风范!无论如何,这些薄礼你得收下.",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\王子奇的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($侠之大者 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "王子奇",
+      "text": "少侠真乃义士,以后有用得着我的地方尽管吩咐!",
+      "img": "\\Head\\城镇\\公子\\025.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

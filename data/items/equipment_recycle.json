@@ -1,0 +1,59 @@
+{
+  "format": "xlqy-equipment-recycle",
+  "schema_version": 1,
+  "provenance": "Batch equipment recycle for above-mortal gear (法器/宝器/仙器/神器, 2026-11-21). Calibrated against Central China blue/purple monster drop volumes (denominator=1, 1-4 drops/kill) with per-character daily caps on progression materials.",
+  "daily_caps": {
+    "enhance_gem": 2,
+    "refine_stone": 1,
+    "inlay_gem": 1
+  },
+  "items": {
+    "enhance_gem": "强化宝石",
+    "refine_stone": "洗练石",
+    "artifact_fragment": "神器碎片",
+    "high_artifact_fragment": "70级神器碎片",
+    "high_fragment_level": 70
+  },
+  "classes": [
+    {
+      "item_class": 1,
+      "gold": 1000,
+      "numen": 1,
+      "guaranteed_artifact_fragment": 0,
+      "enhance_gem_ppm": 1000,
+      "refine_stone_ppm": 0,
+      "inlay_gem_ppm": 0,
+      "artifact_fragment_ppm": 0
+    },
+    {
+      "item_class": 2,
+      "gold": 3000,
+      "numen": 5,
+      "guaranteed_artifact_fragment": 0,
+      "enhance_gem_ppm": 5000,
+      "refine_stone_ppm": 2000,
+      "inlay_gem_ppm": 0,
+      "artifact_fragment_ppm": 0
+    },
+    {
+      "item_class": 3,
+      "gold": 10000,
+      "numen": 30,
+      "guaranteed_artifact_fragment": 0,
+      "enhance_gem_ppm": 50000,
+      "refine_stone_ppm": 30000,
+      "inlay_gem_ppm": 10000,
+      "artifact_fragment_ppm": 10000
+    },
+    {
+      "item_class": 4,
+      "gold": 50000,
+      "numen": 150,
+      "guaranteed_artifact_fragment": 1,
+      "enhance_gem_ppm": 0,
+      "refine_stone_ppm": 300000,
+      "inlay_gem_ppm": 150000,
+      "artifact_fragment_ppm": 0
+    }
+  ]
+}

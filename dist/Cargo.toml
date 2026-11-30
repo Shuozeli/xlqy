@@ -1,0 +1,29 @@
+# XLQY desktop distribution: content model, signing and release tooling.
+# Design: ../docs/installer-launcher-design.md. The Tauri launcher (Phase 2)
+# depends on `xlqy-dist-core` so release tool and client agree byte-for-byte.
+[workspace]
+resolver = "2"
+members = ["crates/xlqy-dist-core", "crates/xlqy-dist"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+ed25519-dalek = "2"
+fastcdc = "3"
+flatbuffers = "25.12.19"
+getrandom = "0.2"
+hex = "0.4"
+rayon = "1"
+sha2 = "0.10"
+tempfile = "3"
+unicode-normalization = "0.1"
+walkdir = "2"
+zstd = { version = "0.13", default-features = false }
+
+[profile.release]
+debug = false

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/xlqy-launcher", "crates/xlqy-launcher-core"]
+
+[workspace.package]
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+# Size-oriented release profile (Tauri's recommended settings). The Phase 0
+# measurements in docs/installer-launcher-design.md §4.1 were taken with it.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

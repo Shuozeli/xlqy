@@ -1,0 +1,68 @@
+{
+  "npc_name": "禄星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "禄星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。我也特地为各位新手玩家准备了礼物，只需将等级达到10级就可以获得奖励,并且过5级，还可以再来我这里领取奖励，过了级别段可就领不了奖励了，切记，切记。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "谢谢你的提醒。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "禄星",
+      "text": "你是准备来领取奖励的吗？",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [
+        {
+          "text": "1、恩，我是来领取奖励的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我暂时还不领取奖励。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "禄星",
+      "text": "恩，祝你在《仙侣II》中玩的开心快乐～！！",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\禄星的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "禄星",
+      "text": "<color=255,128,0>记得从10级开始，每5个级别段再来领取奖励</color>啊！！",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

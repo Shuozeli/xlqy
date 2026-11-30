@@ -1,0 +1,77 @@
+{
+  "id": "寻找翻天印",
+  "name": "寻找翻天印",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极"
+      ],
+      "task_text": "到巫山秘道搜集巨爪熊怪之发十根,石锤象魔的拂尘四条和巨斧牛魔的斧头六把.",
+      "description": "制作能够遁地的地行符就必须搜集一些材料,分别是巨爪熊怪之发十根,石锤象魔的拂尘四条和巨斧牛魔的斧头六把.看来只有我能帮上忙了.",
+      "required_items": [
+        {
+          "item_name": "巨爪熊怪之发",
+          "count": 10
+        },
+        {
+          "item_name": "石锤象魔的拂尘",
+          "count": 4
+        },
+        {
+          "item_name": "巨斧牛魔的斧头",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李龙极"
+      ],
+      "task_text": "买来一张灵符交给李龙极.",
+      "description": "去杂货店买一张灵符来,制作地行符的材料就算收集全了.",
+      "required_items": [
+        {
+          "item_name": "灵符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "把地行符送到杨玉欢手中.",
+      "description": "把地行符送到杨玉欢手中.",
+      "required_items": [
+        {
+          "item_name": "地行符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 68000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

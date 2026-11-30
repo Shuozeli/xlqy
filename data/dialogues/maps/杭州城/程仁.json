@@ -1,0 +1,107 @@
+{
+  "npc_name": "程仁",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "佩刀已经交给令弟,你放心好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($兄弟情深 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "程仁",
+      "text": "这位少侠,如果你有空,能不能帮我一个忙?",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "只要能帮得上,我会尽力的.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身,帮不了你了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "程仁",
+      "text": "我和弟弟程义都是杭州守卫,弟弟今天把<color=255,128,0>佩刀</color>忘在家里了,我正在当值,没办法给他送过去,所以要辛苦你了.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "小事一桩,我这就送过去,令弟在何处当值?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "程仁",
+      "text": "我弟弟<color=255,128,0>程义</color>在<color=255,128,0>杭州东门</color>的桥头做守卫,这里是杭州南门。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【启缘篇】手足情深\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\杭州城\\手足情深.txt\")",
+          "SetTaskVar($兄弟情深,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($兄弟情深 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "程仁",
+      "text": "我弟弟<color=255,128,0>程义</color>在<color=255,128,0>杭州东门</color>的桥头做守卫,这里是杭州南门。",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($兄弟情深 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "佩刀已经交给令弟,你放心好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

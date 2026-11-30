@@ -1,0 +1,219 @@
+{
+  "npc_name": "东来",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "东来",
+      "text": "我在等我远方的表妹哦,听说今天她就要到了!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"仇恨东来\",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "东来",
+      "text": "少侠之恩，永生难忘。",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($仇恨东来 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "东来",
+      "text": "表妹啊!表哥无能,保护不了你!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你先别哭,到底怎么了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "东来",
+      "text": "我好不容易等来了表妹,谁知……谁知……",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "你别急,慢慢说,有什么事我可以帮你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "东来",
+      "text": "我表妹要送花环给我,就去雁荡山采花,到了晚上还没有回来.我们就去雁荡山找了一夜,天亮时才找到表妹的尸体,她……她被狼吃了.哇哇哇……",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [
+        {
+          "text": "别哭了,我帮你报仇!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我再考虑一下",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "东来",
+      "text": "好,你去帮我到<color=255,128,0>雁荡山</color>杀<color=255,128,0>十五只白狼</color>,<color=255,128,0>十只影狼</color>来出气.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "可是,你又不知道到底是哪只狼害的你表妹.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "东来",
+      "text": "你快去啊!哇!哇!哇!哇!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "好好好,我这就去替你报仇.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($白狼)",
+          "ResetKillNum($影狼)",
+          "AddTaskLog(\"仇恨东来\")",
+          "RunTask(\"\\Task\\杭州城\\东来的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "这个故事的教训就是别让女孩子一个人晚上出去,吸取教训吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "东来",
+      "text": "你!你还说风凉话!再不走开我就和你拼了!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($仇恨东来 == 1)",
+          "If ($白狼 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "东来",
+      "text": "<color=255,128,0>十五只白狼</color>还没有杀够,你怎么这么没用!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($影狼 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "东来",
+      "text": "<color=255,128,0>十只影狼</color>还没有杀够,你怎么这么没用!",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "东来",
+      "text": "呜呜呜,表妹的仇终于报了,我可怜的表妹.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "人死不能复生,节哀吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\东来的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($仇恨东来 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "东来",
+      "text": "我已经投笔从戎了,以后专杀恶狼保护乡亲.",
+      "img": "\\head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

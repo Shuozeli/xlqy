@@ -1,0 +1,363 @@
+{
+  "npc_name": "黄石老人",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鬼谷",
+      "text": "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "黄石老人",
+      "text": "仙友数载未见，今风采依然！",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "鬼谷",
+      "text": "嗯，是啊，有缘之人还没出现，我等看来还不能走!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "黄石老人",
+      "text": "仙友有所不知，如今乱世，心有所系，如何去得！",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "鬼谷",
+      "text": "......",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($天地之书 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "鬼谷",
+      "text": "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "黄石老人",
+      "text": "仙友数载未见，今风采依然！",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "鬼谷",
+      "text": "嗯，是啊，有缘之人还没出现，我等看来还不能走!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "黄石老人",
+      "text": "仙友有所不知，如今乱世，心有所系，如何去得！",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "鬼谷",
+      "text": "......",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($天地之书 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "黄石老人",
+      "text": "天有道，地有常。世间能人奇士多如牛毛!曾经有人以已之术窥其天道，后传世著书十二部，多为奇功异术!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "黄石老人",
+      "text": "如今却散落于<color=255,128,0>七星洞</color>周围，是否属实却不得而知!不知道你是否愿意去帮我查看一番？",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "黄石老人",
+      "text": "还有几句嘱咐，首先地书是根据十二地支来命名的.",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "黄石老人",
+      "text": "它们分别为<color=255,128,0>子</color>、<color=255,128,0>丑</color>、<color=255,128,0>寅</color>、<color=255,128,0>卯</color>、辰</color>、<color=255,128,0>巳</color>、<color=255,128,0>午</color>、<color=255,128,0>未</color>、<color=255,128,0>申</color>、<color=255,128,0>酉</color>、<color=255,128,0>戌</color>、<color=255,128,0>亥</color>。其次，据说那<color=255,128,0>七星洞穴</color>内妖魔鬼怪很多，你一定要多注意安全。",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\黄石老人的奖励.txt\")",
+          "//SetTaskVar($天地之书,3)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($天地之书 == 3)",
+          "GetItem(\"地书卷子\",1,$ds1)",
+          "GetItem(\"地书卷丑\",1,$ds2)",
+          "GetItem(\"地书卷寅\",1,$ds3)",
+          "GetItem(\"地书卷卯\",1,$ds4)",
+          "GetItem(\"地书卷辰\",1,$ds5)",
+          "GetItem(\"地书卷巳\",1,$ds6)",
+          "GetItem(\"地书卷午\",1,$ds7)",
+          "GetItem(\"地书卷未\",1,$ds8)",
+          "GetItem(\"地书卷申\",1,$ds9)",
+          "GetItem(\"地书卷酉\",1,$ds10)",
+          "GetItem(\"地书卷戌\",1,$ds11)",
+          "GetItem(\"地书卷亥\",1,$ds12)",
+          "If ($ds1 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷子!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds2 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷丑!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds3 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷寅!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds4 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷卯!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds5 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷辰!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds6 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷巳!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds7 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷午!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds8 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷未!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds9 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷申!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds10 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷酉!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds11 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_85",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷戌!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds12 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "黄石老人",
+      "text": "缺少地书卷亥!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_92",
+      "speaker": "黄石老人",
+      "text": "真乃神人也!十二部地书居然全部找齐，真是太好了!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\黄石老人的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($天地之书 >= 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_97",
+      "speaker": "黄石老人",
+      "text": "终于找到地书了，真不容易。",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

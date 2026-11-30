@@ -1,0 +1,56 @@
+{
+  "format": "xlqy-default-quick-bar",
+  "schema_version": 1,
+  "provenance": {
+    "design": "docs/default-quick-bar.md",
+    "decision": "2026-11-16: new characters only, no backfill; F1 is the default right-click skill",
+    "source": "selected Windows client starts with an empty m_QuickSkill bar; this layout is a remake divergence"
+  },
+  "professions": [
+    {
+      "profession": "释家",
+      "slots": [
+        { "key": "F1", "skill_id": "释家/密宗/006", "name": "鸠摩罗什刃" },
+        { "key": "F2", "skill_id": "释家/禅宗/006", "name": "变易法空刃" },
+        { "key": "F3", "skill_id": "释家/武道/005", "name": "须弥显圣刃" },
+        { "key": "F4", "skill_id": "释家/武道/008", "name": "极乐通天斩" },
+        { "key": "F5", "skill_id": "释家/武道/010", "name": "大日如来刃" },
+        { "key": "F6", "skill_id": "释家/禅宗/008", "name": "光明正气刃" },
+        { "key": "F7", "skill_id": "释家/武道/013", "name": "斗神附体" },
+        { "key": "F8", "skill_id": "释家/武道/011", "name": "五合升华" },
+        { "key": "F9", "skill_id": "释家/武道/009", "name": "佛陀引路" },
+        { "key": "F10", "skill_id": "生活/捕捉", "name": "捕捉宠物" }
+      ]
+    },
+    {
+      "profession": "道家",
+      "slots": [
+        { "key": "F1", "skill_id": "道家/剑术/015", "name": "万仞穿心" },
+        { "key": "F2", "skill_id": "道家/咒术/013", "name": "灭魔神雷" },
+        { "key": "F3", "skill_id": "道家/咒术/005", "name": "天降怒雷" },
+        { "key": "F4", "skill_id": "道家/剑术/006", "name": "飞剑追魂" },
+        { "key": "F5", "skill_id": "道家/剑术/001", "name": "索命一剑" },
+        { "key": "F6", "skill_id": "道家/符术/001", "name": "乾坤符" },
+        { "key": "F7", "skill_id": "道家/符术/004", "name": "天罡符" },
+        { "key": "F8", "skill_id": "道家/符术/003", "name": "地煞符" },
+        { "key": "F9", "skill_id": "道家/剑术/003", "name": "青龙气" },
+        { "key": "F10", "skill_id": "生活/捕捉", "name": "捕捉宠物" }
+      ]
+    },
+    {
+      "profession": "儒家",
+      "slots": [
+        { "key": "F1", "skill_id": "儒家/火系/011", "name": "烽火无尽" },
+        { "key": "F2", "skill_id": "儒家/火系/010", "name": "火欲轮华" },
+        { "key": "F3", "skill_id": "儒家/火系/002", "name": "牧野流星" },
+        { "key": "F4", "skill_id": "儒家/火系/013", "name": "燎原十方" },
+        { "key": "F5", "skill_id": "儒家/冰系/006", "name": "光芒冰晶" },
+        { "key": "F6", "skill_id": "儒家/冰系/013", "name": "雪漫苍穹" },
+        { "key": "F7", "skill_id": "儒家/火系/007", "name": "心斋百念" },
+        { "key": "F8", "skill_id": "儒家/火系/004", "name": "心火之怒" },
+        { "key": "F9", "skill_id": "儒家/火系/009", "name": "光影流行" },
+        { "key": "F10", "skill_id": "生活/捕捉", "name": "捕捉宠物" }
+      ]
+    }
+  ]
+}

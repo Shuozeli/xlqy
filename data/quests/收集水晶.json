@@ -1,0 +1,39 @@
+{
+  "id": "收集水晶",
+  "name": "收集水晶",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "谢四"
+      ],
+      "task_text": "从雁荡山火狼那里夺得火狼髓并交给谢四。",
+      "description": "谢四母亲的久病难愈，听说火狼髓可以根治，但雁荡山的火狼厉害非凡，自己无力去取，想请法力高强的人帮忙完成这个心愿。",
+      "required_items": [
+        {
+          "item_name": "火狼髓",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 7800,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "玉华丹8个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

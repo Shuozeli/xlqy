@@ -1,0 +1,68 @@
+{
+  "id": "妖祸人间",
+  "name": "妖祸人间",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李氏"
+      ],
+      "task_text": "帮助杭州城东南民居的李氏寻找药材.",
+      "description": "李氏的相公被毒蛇所伤，急需特殊的药材制成的灵药救治.看着心急如焚的李氏，您忍心不施以援手吗?螳螂卵和蝴蝶粉末可以从螳螂和赤血蝶身上获得。止血散和清酒可以到药铺郎中和酒楼伙计处购买。当然如果您拜访过这两位知名人士，他们肯定会送给你的。",
+      "required_items": [
+        {
+          "item_name": "清酒",
+          "count": 2
+        },
+        {
+          "item_name": "止血散",
+          "count": 3
+        },
+        {
+          "item_name": "螳螂卵",
+          "count": 4
+        },
+        {
+          "item_name": "蝴蝶粉末",
+          "count": 5
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "清酒",
+          "count": 2
+        },
+        {
+          "npc_name": "止血散",
+          "count": 3
+        },
+        {
+          "npc_name": "螳螂卵",
+          "count": 4
+        },
+        {
+          "npc_name": "蝴蝶粉末",
+          "count": 5
+        }
+      ],
+      "reward": {
+        "exp": 0,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "初级戒指",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

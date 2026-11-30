@@ -1,0 +1,43 @@
+{
+  "npc_name": "周大哥",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "周大哥",
+      "text": "我家娘子去邻居赵家借米做饭,去了这么久怎么还不回来?",
+      "img": "\\head\\城镇\\路人\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "我刚刚看到她了,好像没借到米.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "周大哥",
+      "text": "哼,那个该死不死的小气老赵头,连点儿米都舍不得,看来今天只能用自己家的米做饭了.",
+      "img": "\\head\\城镇\\路人\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "…………,到底是谁更小气?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

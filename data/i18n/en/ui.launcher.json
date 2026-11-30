@@ -1,0 +1,1370 @@
+{
+ "schema_version": 1,
+ "locale": "en",
+ "domain": "ui.launcher",
+ "glossary_version": 1,
+ "entries": [
+  {
+   "key": " · 游戏运行中",
+   "source": " · 游戏运行中",
+   "source_sha256": "c09f4947958787fcd0d8bc89fa91b188bdc5ef836e09f993814e3aa8fb6b486d",
+   "target": " - Game running",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": " · 离线",
+   "source": " · 离线",
+   "source_sha256": "8e1c1edf4a21200c5467c5742b7cf9317e68a65bdb9115838b18f6bebe973aeb",
+   "target": " - Offline",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${Math.floor(secs / 3600)} 小时 ${Math.floor((secs % 3600) / 60)} 分",
+   "source": "${Math.floor(secs / 3600)} 小时 ${Math.floor((secs % 3600) / 60)} 分",
+   "source_sha256": "b5794e0806cf6e0714a7bcc3e6b0fae97b22df2d611a2e632e94cf00a867bd7c",
+   "target": "${Math.floor(secs / 3600)} hr ${Math.floor((secs % 3600) / 60)} min",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${Math.floor(secs / 60)} 分 ${secs % 60} 秒",
+   "source": "${Math.floor(secs / 60)} 分 ${secs % 60} 秒",
+   "source_sha256": "c32ad2747f345a7ef615e7f7fce366c8c560dc90d8701b56f1af33d3a4b6cb7c",
+   "target": "${Math.floor(secs / 60)} min ${secs % 60} sec",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${s.phase_zh}：${mb(s.done_bytes)} MB / ${mb(s.total_bytes)} MB · ${mb(s.speed_bps)} MB/秒 · 剩余 ${eta(s.eta_secs)}",
+   "source": "${s.phase_zh}：${mb(s.done_bytes)} MB / ${mb(s.total_bytes)} MB · ${mb(s.speed_bps)} MB/秒 · 剩余 ${eta(s.eta_secs)}",
+   "source_sha256": "c7d0cef6d7377988b972a13fd5237df94c5c228bf52b2bbdc6fc5866ccf887b1",
+   "target": "${s.phase_zh}: ${mb(s.done_bytes)} MB / ${mb(s.total_bytes)} MB - ${mb(s.speed_bps)} MB/s - ${eta(s.eta_secs)} remaining",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${secs} 秒",
+   "source": "${secs} 秒",
+   "source_sha256": "7c336559cecbdc2538ed456d6ecd66cb2e0969b6b81fd83b0a583ad2e6e09f4a",
+   "target": "${secs} sec",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${shown} 类型不对（应为文件）",
+   "source": "${shown} 类型不对（应为文件）",
+   "source_sha256": "5ab52aaac45d3657537d6bc9ba2ec337115cfe980f00a7a2ec3f28efd79296a1",
+   "target": "Incorrect type for ${shown} (expected file)",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "${shown} 类型不对（应为目录）",
+   "source": "${shown} 类型不对（应为目录）",
+   "source_sha256": "867887a7e938a2da0da93626c8393ff2afecb17b0d07f6dfb8a1c89996319095",
+   "target": "Incorrect type for ${shown} (expected directory)",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "WebView2 运行时安装失败。请稍后重试，或手动访问 https://go.microsoft.com/fwlink/p/?LinkId=2124703 下载安装后再打开启动器。",
+   "source": "WebView2 运行时安装失败。请稍后重试，或手动访问 https://go.microsoft.com/fwlink/p/?LinkId=2124703 下载安装后再打开启动器。",
+   "source_sha256": "220965c1f094c519e4a693d3ff76382b3ad19ae14c2b2d3deaa9e906261fda79",
+   "target": "Failed to install the WebView2 Runtime. Please try again later, or download and install it manually from https://go.microsoft.com/fwlink/p/?LinkId=2124703 and then open the launcher again.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-edited (Claude): removed a Markdown link (native dialogs show plain text)"
+  },
+  {
+   "key": "{MISSING_ZH}\n（详情：{reason}）",
+   "source": "{MISSING_ZH}\n（详情：{reason}）",
+   "source_sha256": "68f266782c588353bc8da5134599c8e9587ac2f9f5de22bce42dd542e146ccc4",
+   "target": "{MISSING_ZH}\n(Details: {reason})",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{}\n（详情：{err:#}）",
+   "source": "{}\n（详情：{err:#}）",
+   "source_sha256": "4723400c414aebd856a358f501869b2bfaff4657df9eb80528696e6bd7f0d7a3",
+   "target": "{}\n(Details: {err:#})",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{}: {} (run 验证并修复)",
+   "source": "{}: {} (run 验证并修复)",
+   "source_sha256": "0172e50b179176a6eb0640e7b8d6914a82efb13eb5aacc0d0dbc9a658a13ff5f",
+   "target": "{}: {} (run Verify and Repair)",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "不支持的界面语言。",
+   "source": "不支持的界面语言。",
+   "source_sha256": "44a20ef8cca6e205a0f243564f93035ee9874b3e878917c19eeacaa2da4a7ba4",
+   "target": "Unsupported UI language.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "中文",
+   "source": "中文",
+   "source_sha256": "72726d8818f693066ceb69afa364218b692e62ea92b385782363780f47529c21",
+   "target": "Chinese",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "仙",
+   "source": "仙",
+   "source_sha256": "c244cee31c26414f69e9a4e19426946daae206d0f6a8291274ae70d306a34d69",
+   "target": "Immortal",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array; translated per glossary"
+  },
+  {
+   "key": "仙侣奇缘 (${number})",
+   "source": "仙侣奇缘 (${number})",
+   "source_sha256": "c08f01de98f60861a084c384d9f91e76bc71aa81cba76bb93698b52b3347cb16",
+   "target": "Xian Lv Qi Yuan (${number})",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): desktop multi-window (多开) title and refusals"
+  },
+  {
+   "key": "仙侣奇缘2",
+   "source": "仙侣奇缘2",
+   "source_sha256": "989752129a3c389ae2d117b7c7286a7fa375e845ffdeeeecb2bef1ca01620626",
+   "target": "Xian Lv Qi Yuan 2",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣奇缘2 启动器",
+   "source": "仙侣奇缘2 启动器",
+   "source_sha256": "53e96b4e4aa835eac089346aca7b32fbafd97cd34b48b372b1720e95f6fd507b",
+   "target": "Xian Lv Qi Yuan 2 Launcher",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣奇缘2 启动器.lnk",
+   "source": "仙侣奇缘2 启动器.lnk",
+   "source_sha256": "3a48d28d193ed69194f8a42be9e55bd98e4794276803e7765cef61889b3dbd48",
+   "target": "Xian Lv Qi Yuan 2 Launcher.lnk",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣奇缘2 安装程序",
+   "source": "仙侣奇缘2 安装程序",
+   "source_sha256": "6582ea9bdac0ae6f772e983daa9b37fe3338f364043a3f06bb181ec3d06df8cc",
+   "target": "Xian Lv Qi Yuan 2 Setup",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣奇缘2 已卸载。存档仍保留在本机。",
+   "source": "仙侣奇缘2 已卸载。存档仍保留在本机。",
+   "source_sha256": "99466717448677a25b727387a32718572739c448f18adefbbf7e0599c9d8b237",
+   "target": "Xian Lv Qi Yuan 2 has been uninstalled. Save data remains on this computer.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "侣",
+   "source": "侣",
+   "source_sha256": "c4e14126f38b91391bf37e732c9d39eaa7bd3d12cb68b11bb92ec1bde3ad4195",
+   "target": "Companion",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "保存",
+   "source": "保存",
+   "source_sha256": "a3030bf8f16dc63c6b277564c68f78a3be5abe5f2907c51826dee7184ff793fd",
+   "target": "Save",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "关闭",
+   "source": "关闭",
+   "source_sha256": "3fd47edce45b3603d4192f61dbf3e51162589b0951042a18d244132ac92e7bb7",
+   "target": "Close",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "准备就绪。",
+   "source": "准备就绪。",
+   "source_sha256": "f51d3457ce64201cf3092d8ae7261a871903c4af6a9d7016f7a919019eb6d156",
+   "target": "Ready.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "动",
+   "source": "动",
+   "source_sha256": "c9defc59a5f35c341eb196daf491b5150361cccfb8dec398e7b4d4f6fb8fb677",
+   "target": "Move",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "卸载失败：{}",
+   "source": "卸载失败：{}",
+   "source_sha256": "b17664250bdf66c5a4b84c0f159751e42f0d89bc9bc314402a7ce653b59088cd",
+   "target": "Uninstall failed: {}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "发现新版本 {}，点击“开始游戏”前可先更新。{expired}",
+   "source": "发现新版本 {}，点击“开始游戏”前可先更新。{expired}",
+   "source_sha256": "99f7eba9c0523d9360b64f5fc107e230e67fa764f52164d0b95304faf17830f3",
+   "target": "New version {} found. You can update before clicking \"Start Game\". {expired}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "取消",
+   "source": "取消",
+   "source_sha256": "2cd0f3be8738a86cede1a1452f874f31d569864bbb00cacd4130990f4610cb5c",
+   "target": "Cancel",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "另一个启动器正在使用此安装目录，请稍后再试。",
+   "source": "另一个启动器正在使用此安装目录，请稍后再试。",
+   "source_sha256": "3fabefde8df9d8c47561ecf2f1b2d3f7e4dd5f2b5dc794567a3db6e8cc0c0efe",
+   "target": "Another launcher is using this install directory. Try again later.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "可以安装 {}。{expired}",
+   "source": "可以安装 {}。{expired}",
+   "source_sha256": "8d7b62c809784943502414839effd15c783dc121f573cd11a52520a3f0112c34",
+   "target": "{} is ready to install. {expired}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启",
+   "source": "启",
+   "source_sha256": "989ca7dbec297b10617967a3c39df14bc64c0e52754b2212037d0de0c3069bf3",
+   "target": "Launch",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "启动参数 ${CONTENT_FLAG} 缺少内容目录。",
+   "source": "启动参数 ${CONTENT_FLAG} 缺少内容目录。",
+   "source_sha256": "c1a5dcd5fa7761e2e00f067c2b50489b4483f240d91b5112d59783d731da1976",
+   "target": "Launch argument ${CONTENT_FLAG} is missing a content directory.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器 {} 已安装，正在打开……",
+   "source": "启动器 {} 已安装，正在打开……",
+   "source_sha256": "c5f01c412d9c2dc8510efb9bd17b8623ddf4d0f5a1e9ff0fb0913bc9fd13ba4d",
+   "target": "Launcher {} installed. Opening...",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器发生内部错误。",
+   "source": "启动器发生内部错误。",
+   "source_sha256": "40a730ed9362befa1e9d18a13d4517c115b92e986aad47e4f507dd429737a636",
+   "target": "An internal launcher error occurred.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器版本",
+   "source": "启动器版本",
+   "source_sha256": "cbedd90b08082c9c0bde6588ba5400c11c02b58ce4bc16ee985ae33b1a43b35e",
+   "target": "Launcher version",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器版本过旧，无法安装这个游戏版本。请先更新启动器。",
+   "source": "启动器版本过旧，无法安装这个游戏版本。请先更新启动器。",
+   "source_sha256": "12d2100875414fca2d88c0c053aa9f8c5f4867ef34d02449b5613ae5f7cad249",
+   "target": "The launcher is too old to install this game version. Update the launcher first.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器配置有误。",
+   "source": "启动器配置有误。",
+   "source_sha256": "6be0cad4dfde1102625c666cdb14ff9cebf115f96dec3dcfee2a8afa84c1058f",
+   "target": "Launcher configuration is invalid.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动器需要 Microsoft Edge WebView2 运行时才能显示界面，但这台电脑上没有找到它。\n\n点击“是”从微软官方网站下载并安装（约 2 MB，需要联网），安装完成后启动器会自动继续。\n点击“否”退出。",
+   "source": "启动器需要 Microsoft Edge WebView2 运行时才能显示界面，但这台电脑上没有找到它。\n\n点击“是”从微软官方网站下载并安装（约 2 MB，需要联网），安装完成后启动器会自动继续。\n点击“否”退出。",
+   "source_sha256": "92d02e268ee40bbd16ca191372dad19ecdf23dcb7ee9e2a1a4e06de8c858f3da",
+   "target": "The launcher requires the Microsoft Edge WebView2 Runtime to display the UI, but it was not found on this PC.\n\nClick \"Yes\" to download and install it from the official Microsoft website (about 2 MB, internet connection required). The launcher will continue automatically once installation finishes.\nClick \"No\" to exit.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "启动失败：${error.message}",
+   "source": "启动失败：${error.message}",
+   "source_sha256": "95dc6242c7c204e07f046ff14dc3d17653d8f46bca8ffa974d487b5c68185e95",
+   "target": "Failed to launch: ${error.message}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "器",
+   "source": "器",
+   "source_sha256": "65993cd607c85103427368ce09719c5520d923b06e338c517152dc8134c4e4da",
+   "target": "Device",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "复制失败，请在上面选中文字后手动复制（Ctrl+C / ⌘C）。",
+   "source": "复制失败，请在上面选中文字后手动复制（Ctrl+C / ⌘C）。",
+   "source_sha256": "61994d34a89b13361ec74306c15a51768128800a3ce283b8d1abc5fc6977d24c",
+   "target": "Copying failed. Select the text above and copy it manually (Ctrl+C / Cmd+C).",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "复制日志",
+   "source": "复制日志",
+   "source_sha256": "01eeb5549c2bf3a1149a32cad530d2630848f523955d97f7e6c06da4233148d2",
+   "target": "Copy logs",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "失败",
+   "source": "失败",
+   "source_sha256": "28384d7afd2e4fa66084f6803b9d3cb3b1c1ebb0a4ecc4cc97706745405e5df4",
+   "target": "Failed",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "奇",
+   "source": "奇",
+   "source_sha256": "5dc2c8c66ec3c92d3b5cf52af71416725e81ed014c55f5b8e5ea9a61391f9ade",
+   "target": "Wonder",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "安装位置",
+   "source": "安装位置",
+   "source_sha256": "3eb9bc4af774aa61184d8b4cf7d96126ee51ed568c2e0802c80e4a07be7c9c43",
+   "target": "Install location",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "安装位置已保存。",
+   "source": "安装位置已保存。",
+   "source_sha256": "0e4506de31bc26e3d2c2565202cccbe754317ccf96cdb1f685daf4a20c06c3d4",
+   "target": "Installation location saved.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "安装完成：{}（下载 {:.1} MB）。",
+   "source": "安装完成：{}（下载 {:.1} MB）。",
+   "source_sha256": "26c79ad3234d84cd8d0a7fc02d195201ccdb1e04a460034f5a3945a9c84e541a",
+   "target": "Installation complete: {} (downloaded {:.1} MB).",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "安装游戏",
+   "source": "安装游戏",
+   "source_sha256": "5ed0ae446521bd0e51d27d92af34b7dddc1d556e6e54983eb25682a8da91dbed",
+   "target": "Install game",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "完成",
+   "source": "完成",
+   "source_sha256": "c0b3fbff51ccc40b8bf1a81666e7ecced016187cbe2ac6f1d627e0d7a287e04d",
+   "target": "Done",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "对照（未分配码位）：[${UNASSIGNED}]",
+   "source": "对照（未分配码位）：[${UNASSIGNED}]",
+   "source_sha256": "9b0a7234e240678ceb2cfde799d295b2df964b87b9be93f8ca81e08541ba85ac",
+   "target": "Reference (unassigned code point): [${UNASSIGNED}]",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font diagnostic string in main.js"
+  },
+  {
+   "key": "尚未安装",
+   "source": "尚未安装",
+   "source_sha256": "20f8c104225cc4eb3791083e469800de8f1470460d180653a796e4dd2bc86657",
+   "target": "Not installed",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "就绪",
+   "source": "就绪",
+   "source_sha256": "b073db9c0bd6f2edb13632e70fd7709039504a4eafca09b18aaa576c97b89a37",
+   "target": "Ready",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "就绪。",
+   "source": "就绪。",
+   "source_sha256": "cb1ae7eb9e023d26000d248de6dd0a09398cd667d646da57186387bca664dd92",
+   "target": "Ready.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已修复 {} 个损坏或缺失的文件。",
+   "source": "已修复 {} 个损坏或缺失的文件。",
+   "source_sha256": "a8a840e101c5b140111a53a728758bba10f897d77e9695ab6009703561e7d11c",
+   "target": "Repaired {} corrupted or missing files.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已安装 ${s.installed_version}",
+   "source": "已安装 ${s.installed_version}",
+   "source_sha256": "91478f15414e2c1574a5f09cf04b099c1a58a7eabe04520dad726876b5394595",
+   "target": "Installed ${s.installed_version}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已是最新版本 {}。",
+   "source": "已是最新版本 {}。",
+   "source_sha256": "84956f4bf7744daa3f62c3d36337a435d77180d2e497677d720fe9ffa9e3ca15",
+   "target": "Already on the latest version {}.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已是最新版本 {}。{expired}",
+   "source": "已是最新版本 {}。{expired}",
+   "source_sha256": "a5b2a5db1344f41b518d67e536b342e0cfc8ed127d9c8153fc13cbabaa101429",
+   "target": "Already on the latest version {}. {expired}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "开始游戏",
+   "source": "开始游戏",
+   "source_sha256": "76fdc50a9a0f9f557c71937262b0a1b2c50b792492dfc2699807d5038cf2d887",
+   "target": "Play",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "打开日志文件夹",
+   "source": "打开日志文件夹",
+   "source_sha256": "2e765b0e767e75b67114e22b519d7c81117f44d5882dfada67ad704f3c2a1ccd",
+   "target": "Open log folder",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "找不到游戏内容目录：${dir}\\n${hint}",
+   "source": "找不到游戏内容目录：${dir}\\n${hint}",
+   "source_sha256": "733d6dc34547407950a2f80911a1e087868d4306688756567d0dab492b6462bb",
+   "target": "Game content directory not found: ${dir}\n${hint}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "操作已取消。已下载完成的部分会保留，下次继续。",
+   "source": "操作已取消。已下载完成的部分会保留，下次继续。",
+   "source_sha256": "8aa03581ee1a30f4686c90ddd910a03fb0419c3a3c125a2e792344b4710b495a",
+   "target": "Operation cancelled. Already downloaded parts will be kept and resumed next time.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "文件校验失败：数据已损坏或被篡改，已拒绝使用。当前已安装的版本没有被改动。",
+   "source": "文件校验失败：数据已损坏或被篡改，已拒绝使用。当前已安装的版本没有被改动。",
+   "source_sha256": "bdcb1e8653fe462ae57fc20a4980d303fd177c1b77ca561b7ee7ee2d06a63be2",
+   "target": "File verification failed: data is corrupted or tampered with and was rejected. Your currently installed version was not modified.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "新版本 {} 已准备好，退出游戏后下次启动生效。",
+   "source": "新版本 {} 已准备好，退出游戏后下次启动生效。",
+   "source_sha256": "465f457c46404668f4fb52f9096e658fd56cc3512926034139861fc6a451e2a4",
+   "target": "New version {} is ready and will take effect the next time you launch after exiting the game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "无法保存设置：{e:#}",
+   "source": "无法保存设置：{e:#}",
+   "source_sha256": "e54cb6b434cd966b90c75ea4588affe16efac124bf46b3213989cf866de3dfc2",
+   "target": "Could not save settings: {e:#}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "无法安装",
+   "source": "无法安装",
+   "source_sha256": "bb41f3eb352e4cad4bc21576798aff50860c2c75afd560fe277ae640da98cb50",
+   "target": "Cannot install",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "无法打开日志文件夹：{e:#}",
+   "source": "无法打开日志文件夹：{e:#}",
+   "source_sha256": "a3e254911b801a7ff29e57869c68004082d078ff9f37da095d99c739b3535281",
+   "target": "Could not open the log folder: {e:#}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "无法读取 ${rel.split(path.sep).join(\"/\")}",
+   "source": "无法读取 ${rel.split(path.sep).join(\"/\")}",
+   "source_sha256": "0cd7856c7f5c1ba871a44994774f0aab523005855ec6c939edc7b8d6ab599bcf",
+   "target": "Unable to read ${rel.split(path.sep).join(\"/\")}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "日志与诊断信息",
+   "source": "日志与诊断信息",
+   "source_sha256": "6bf4588131fde5429e805f98373e9804a6447046df1b758a3049e8c6bc21c4d9",
+   "target": "Logs and diagnostics",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "日志已复制到剪贴板，可以直接粘贴到 QQ 群或发给客服。",
+   "source": "日志已复制到剪贴板，可以直接粘贴到 QQ 群或发给客服。",
+   "source_sha256": "dd29cfc6134ff8742980203b8e1412c13215ebdd2bef0db6b557deea0716f8f4",
+   "target": "Logs copied to the clipboard. You can paste them into the QQ group or send them to support.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "日志文件：${s.log_file}",
+   "source": "日志文件：${s.log_file}",
+   "source_sha256": "2f665da47ba3b485e9c5e86487bf10b09fec52576c99a8021c4b0796cd1010fa",
+   "target": "Log file: ${s.log_file}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "日志文件：{}",
+   "source": "日志文件：{}",
+   "source_sha256": "277fd714844b08471b26d851ae926e6bb0bdfd82bd735f751db03ff55f6aa33f",
+   "target": "Log file: {}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "更新并开始",
+   "source": "更新并开始",
+   "source_sha256": "b4896373fc18031589e2ccce38b0e84cd0547374eb8c682ea9fef9c1acc6fb6b",
+   "target": "Update and play",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "最多同时运行 8 个游戏窗口",
+   "source": "最多同时运行 8 个游戏窗口",
+   "source_sha256": "250ed6cc0c2ddf602a098808bb7bf2e397ecd7d3d3e067b6db0cb889cdc345a8",
+   "target": "At most 8 game windows can run at the same time",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): desktop multi-window (多开) title and refusals"
+  },
+  {
+   "key": "服务器地址必须是 ws(s)://<host>/ws：${wsUrl}",
+   "source": "服务器地址必须是 ws(s)://<host>/ws：${wsUrl}",
+   "source_sha256": "b2855d22badc7b2c066e0db55209b423748863ea98725b6fd6edc0214f6d7532",
+   "target": "Server address must be ws(s)://<host>/ws: ${wsUrl}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "服务器地址无效：${wsUrl}",
+   "source": "服务器地址无效：${wsUrl}",
+   "source_sha256": "d63150a92ce94cf525c80d579258a8831d5d852b5dff77bf1b8261a501659251",
+   "target": "Invalid server address: ${wsUrl}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "服务器提供的版本比已安装的版本更旧，已拒绝降级。",
+   "source": "服务器提供的版本比已安装的版本更旧，已拒绝降级。",
+   "source_sha256": "181e2d12c40a4af44890ab08f7fe39205f237aa8813cb91804914eeb46575877",
+   "target": "The version provided by the server is older than the installed version, so downgrade was rejected.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "未找到游戏内容（${fallbackRoot}）。\\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
+   "source": "未找到游戏内容（${fallbackRoot}）。\\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
+   "source_sha256": "0b3933a3ce7e5ce3be92cc43952ae474dba1f0f8008b4fc18dbb116fae3ff378",
+   "target": "Game content not found (${fallbackRoot}).\nPlease launch the game through the launcher, or specify a game content directory with --xlqy-content <dir> / environment variable ${CONTENT_ENV}.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "未知的 XLQY_MODE：${env.XLQY_MODE}",
+   "source": "未知的 XLQY_MODE：${env.XLQY_MODE}",
+   "source_sha256": "001a621784e340ab117c4defd6f65ebb813542aa3a836505618784397b2f2a3e",
+   "target": "Unknown XLQY_MODE: ${env.XLQY_MODE}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "未知的界面语言：${value}",
+   "source": "未知的界面语言：${value}",
+   "source_sha256": "494590c0ef5c2976cd1c633471aa28c16750b3f0fdcf1ae2392c5bb831d121b1",
+   "target": "Unknown UI language: ${value}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "查看日志",
+   "source": "查看日志",
+   "source_sha256": "6598755879490792b1c1497294adbdb9f94a44a4fa1346e4addb786b58a284c2",
+   "target": "View logs",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "校验完成：{} 个文件全部完好。",
+   "source": "校验完成：{} 个文件全部完好。",
+   "source_sha256": "f4ac384415bc6c7c9b9d01cab622498449b71f04661b4b7dc4d689b66f09d245",
+   "target": "Verification complete: all {} files are intact.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "检查更新",
+   "source": "检查更新",
+   "source_sha256": "7f68ebad19ba6bcd2a09ae0cc3c71d9bc2688358f5cc3dc553b08292b64536b1",
+   "target": "Check for updates",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在下载",
+   "source": "正在下载",
+   "source_sha256": "06b2117d58cc6295b16658a1f6d26a395a9e517a7b403280a6f044261b9674f0",
+   "target": "Downloading",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在从完整版安装包安装游戏（无需下载）……",
+   "source": "正在从完整版安装包安装游戏（无需下载）……",
+   "source_sha256": "d8f639fa397ff34dfcca9f215e22ce93a110081b1a0b3f9ef82ead2967b326b8",
+   "target": "Installing the game from the full package (no download needed)...",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在从完整版安装包读取",
+   "source": "正在从完整版安装包读取",
+   "source_sha256": "a2ac98f71b8daf33407ca57792504908ae51539294399e594333f24610153cc9",
+   "target": "Reading the full package",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在写入文件",
+   "source": "正在写入文件",
+   "source_sha256": "5c5df7e34f003a5b4e3477f4349a7bf3f6175d578e553afeba610daa319e3006",
+   "target": "Writing files",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在安装启动器……",
+   "source": "正在安装启动器……",
+   "source_sha256": "be951a9233059f7dad87a08f1d2ffeca32805e8a0980fbabf2bae6bda2e9554d",
+   "target": "Installing launcher...",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在完成安装",
+   "source": "正在完成安装",
+   "source_sha256": "1f8af86738523234c46e978fdae86c9f14b24ddc77a7db3c4e8cc713753ce63d",
+   "target": "Finishing installation",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在执行其他操作，请稍候。",
+   "source": "正在执行其他操作，请稍候。",
+   "source_sha256": "d14023e0b683b669c7090751d9d890515d8e2b57f46144b1ff6d7419a5a82e4a",
+   "target": "Another operation is in progress. Please wait.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在校验",
+   "source": "正在校验",
+   "source_sha256": "322bbee21e17c06f698aecd351b23e6d5de7481e9c93b076d9d7c26eb3566b2f",
+   "target": "Verifying",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  },
+  {
+   "key": "正在检查更新",
+   "source": "正在检查更新",
+   "source_sha256": "0d47abe618ebfdc078df3d4ab4cfd3cd2d8c5f94b6288119d2185f39b8cde0b7",
+   "target": "Checking for updates",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "正在读取日志……",
+   "source": "正在读取日志……",
+   "source_sha256": "1e1585207d477cdb3ad337ab30b4b2551106cf67655b51cfcbf248a1634522af",
+   "target": "Reading logs...",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "没有写入安装目录的权限。请换一个安装位置，或检查杀毒软件是否拦截了启动器。",
+   "source": "没有写入安装目录的权限。请换一个安装位置，或检查杀毒软件是否拦截了启动器。",
+   "source_sha256": "806a27c05941a48f570936dede68090464dc4d0f58796d513b9995f48968ac42",
+   "target": "No permission to write to the install directory. Choose another install location, or check if antivirus software is blocking the launcher.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "渠道",
+   "source": "渠道",
+   "source_sha256": "c35ffb529d5d4bac4d074312abfdd793aa2d84770c4554d5fd3758dbc21841ed",
+   "target": "Channel",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏内容目录不完整：${root}\\n${problems.join(\"\\n\")}\\n${hint}",
+   "source": "游戏内容目录不完整：${root}\\n${problems.join(\"\\n\")}\\n${hint}",
+   "source_sha256": "7334bb11eb546d6e587556862a00c2cef2b7c90558575838539ccfe9d8be27b8",
+   "target": "Incomplete game content directory: ${root}\n${problems.join(\"\\n\")}\n${hint}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏内容路径不是目录：${root}\\n${hint}",
+   "source": "游戏内容路径不是目录：${root}\\n${hint}",
+   "source_sha256": "a4d095ab42598b636c1dde6d61e81bffa3e02d2ac7787d2e92aed0e2b73a6696",
+   "target": "Game content path is not a directory: ${root}\n${hint}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏尚未安装，请先安装。",
+   "source": "游戏尚未安装，请先安装。",
+   "source_sha256": "8dd6cc20d0347cfd5b3d7b2b7d42f4cb99ade426d27d67cc29a853bfd44e68a2",
+   "target": "The game is not installed yet. Install it first.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏已启动（版本 {}）。",
+   "source": "游戏已启动（版本 {}）。",
+   "source_sha256": "68ee705cb52bc3373a667b12acf28c78572df666d2a9302b1e92e76cb957756f",
+   "target": "Game launched (version {}).",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏服务已退出（${code}）。",
+   "source": "游戏服务已退出（${code}）。",
+   "source_sha256": "3281be04e03be109a50af405466a9985d3a76666e4611387d57833ffe2d5f67a",
+   "target": "Game service exited (${code}).",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏正在运行。请先退出游戏再执行此操作。",
+   "source": "游戏正在运行。请先退出游戏再执行此操作。",
+   "source_sha256": "bf1beb3ab6f07f628503d6332ba0058ba0911db3d09bb7fc52ed111e3bee04f5",
+   "target": "The game is running. Exit the game before performing this action.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "界面语言 / Language",
+   "source": "界面语言 / Language",
+   "source_sha256": "6545af163bb5a05dd363051a809b048c74cfe4a9b822ba412126cfcc5d75f233",
+   "target": "UI language / Language",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "界面错误：${e}",
+   "source": "界面错误：${e}",
+   "source_sha256": "61de091422ac59c09f873ac2eef8d53f58c3114c80573f1b383768522497356f",
+   "target": "UI error: ${e}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
+   "source": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
+   "source_sha256": "56ca692747d3481a4928ed19ff435ec2d21e212852261a5c4d4593bc90f2e76f",
+   "target": "Are you sure you want to uninstall Xian Lv Qi Yuan 2?\nThe game and launcher will be removed, while save data will be kept.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "磁盘空间不足。请释放空间或更换安装位置后重试。",
+   "source": "磁盘空间不足。请释放空间或更换安装位置后重试。",
+   "source_sha256": "d6c589c520ea53343db846e5617fffec0323bba780fdf421d47acb525cc6548f",
+   "target": "Not enough disk space. Free up space or choose another install location and try again.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "离线模式只能运行一个游戏窗口",
+   "source": "离线模式只能运行一个游戏窗口",
+   "source_sha256": "3e2dfb7dac2fb4d362ad2c0b37f469be8e80dd7e5824fefb16bcb4c182debd14",
+   "target": "Offline mode can run only one game window",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): desktop multi-window (多开) title and refusals"
+  },
+  {
+   "key": "离线，未检查更新。可以直接开始游戏。",
+   "source": "离线，未检查更新。可以直接开始游戏。",
+   "source_sha256": "d5ebf4901fd467000fa1f354aa60b6e91756dcd24cb6e58acbe426806181f6d5",
+   "target": "Offline; update check skipped. You can start the game directly.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "程序文件缺失（${name}）：${p}",
+   "source": "程序文件缺失（${name}）：${p}",
+   "source_sha256": "99ee958b0137b8d44da2179600395650be853816ba5f4d748cc215a5b55a5c18",
+   "target": "Missing program file (${name}): ${p}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "立即重启启动器",
+   "source": "立即重启启动器",
+   "source_sha256": "6009df78aa401a6b4c598ab14a2d02146a11c65c01d9d5918c13d899dc4cb264",
+   "target": "Restart launcher now",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "立即重启（启动器 ${s.launcher_updated}）",
+   "source": "立即重启（启动器 ${s.launcher_updated}）",
+   "source_sha256": "fd924ccc17e1cd0f52f158ce17c615b45e4660f6cae4c95a1aa03699c57738f4",
+   "target": "Restart now (Launcher ${s.launcher_updated})",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "签名校验失败：服务器返回的版本信息不可信，已拒绝安装。请稍后再试；如果持续出现，请联系我们。",
+   "source": "签名校验失败：服务器返回的版本信息不可信，已拒绝安装。请稍后再试；如果持续出现，请联系我们。",
+   "source_sha256": "5f0225e3a690489ccfd908adbf72c419e9222dc3855d53c5b7812c6006601b26",
+   "target": "Signature verification failed: version info returned by the server is untrusted, so installation was rejected. Try again later; if the issue persists, contact us.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "缘",
+   "source": "缘",
+   "source_sha256": "f544a9c35839898b9cac54a542eb2879c47c41e4422134bb03956c250662ccf3",
+   "target": "Fate",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "缺少 ${rel.split(path.sep).join(\"/\")}",
+   "source": "缺少 ${rel.split(path.sep).join(\"/\")}",
+   "source_sha256": "e8bdfa646f4c6629da23430757f7aedb9bb5b2a12ee56e0ffcf1d1d272d2726a",
+   "target": "Missing ${rel.split(path.sep).join(\"/\")}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "网络较慢或无法连接下载服务器，这次没能检查更新。可以直接开始游戏，或点击“重试”。",
+   "source": "网络较慢或无法连接下载服务器，这次没能检查更新。可以直接开始游戏，或点击“重试”。",
+   "source_sha256": "748673406d625d129769aa348e2eebff6f0faa00456d1f4ce7952feb6a47de22",
+   "target": "The network is slow or the download server cannot be reached, so updates were not checked this time. You can start the game now, or click \"Retry\".",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "网络较慢，正在重试（第 ${s.retries} 次）",
+   "source": "网络较慢，正在重试（第 ${s.retries} 次）",
+   "source_sha256": "66c677828728a6c14b55324c6520945aa87a13d51555157298ae5de1bdb7ea23",
+   "target": "Slow network, retrying (attempt ${s.retries})",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "网络连接失败，无法从下载服务器获取数据。请检查网络后重试，已下载完成的部分会保留。",
+   "source": "网络连接失败，无法从下载服务器获取数据。请检查网络后重试，已下载完成的部分会保留。",
+   "source_sha256": "76964d762b01b8a8fc9533010c3b3f67d473bf1f718a572051d140f161e44286",
+   "target": "Network connection failed and could not fetch data from the download server. Check your connection and try again; already downloaded parts will be kept.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "请在启动器中选择“验证并修复”，或用 --xlqy-content <目录> 指定完整的游戏内容目录。",
+   "source": "请在启动器中选择“验证并修复”，或用 --xlqy-content <目录> 指定完整的游戏内容目录。",
+   "source_sha256": "aa1fd879b707ff189e41f931e979259d2ea21975463c31f2d6e5e520ce811372",
+   "target": "Select \"Verify and Repair\" in the launcher, or specify a complete game content directory with --xlqy-content <dir>.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "请填写完整的安装路径（绝对路径）。",
+   "source": "请填写完整的安装路径（绝对路径）。",
+   "source_sha256": "f9477f8a6cd8e67526bb142789b2dd87ff6cb98fd095abdce29938b253fc1baf",
+   "target": "Please enter a full installation path (absolute path).",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "资源地址必须是 http(s)://<host>[/路径]：${value}",
+   "source": "资源地址必须是 http(s)://<host>[/路径]：${value}",
+   "source_sha256": "5ce5cf954b0ff1bf3f7e2bd26f23937b4452e3a7831f432df14b744329e39bd8",
+   "target": "Asset URL must be http(s)://<host>[/path]: ${value}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "资源地址无效：${value}",
+   "source": "资源地址无效：${value}",
+   "source_sha256": "f01f788b1588d7db3b6e5d12c0c10a6f36fd0dc814cf390dff28e899f94a9956",
+   "target": "Invalid asset URL: ${value}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "这个启动器版本与下载服务器不匹配，请到官网下载最新的启动器。",
+   "source": "这个启动器版本与下载服务器不匹配，请到官网下载最新的启动器。",
+   "source_sha256": "bd554ed08768f71f456055a46dbfd9cf73118db0ed2a62b666c9bf8b6c41e7ea",
+   "target": "This launcher version does not match the download server. Download the latest launcher from the official website.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "遇到问题时，点“复制日志”，把内容粘贴到 QQ 群或发给客服。内容不含密码，用户目录已隐藏。",
+   "source": "遇到问题时，点“复制日志”，把内容粘贴到 QQ 群或发给客服。内容不含密码，用户目录已隐藏。",
+   "source_sha256": "6b49dd934169d3043a5c9b55df51b5fc7c2f5082e048f0270ae6eaa58aaf7b75",
+   "target": "If something goes wrong, click \"Copy logs\" and paste the text into the QQ group or send it to support. It contains no passwords, and your user folder is hidden.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "重试",
+   "source": "重试",
+   "source_sha256": "b8784c8dd5636ff231b121892144e4a3977d5b874f21934c53f850cde7bac0ea",
+   "target": "Retry",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "错误",
+   "source": "错误",
+   "source_sha256": "0bc1fb72ae1be5c5f95031df7a72d2dd795c5405548e9098e81f90c64190f52d",
+   "target": "Error",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "agent-v1",
+   "checks": [
+    "agent-edited"
+   ],
+   "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "验证并修复",
+   "source": "验证并修复",
+   "source_sha256": "ace6b1e45d4450ea3bc97810c7768bc3753062a35159ace309afe338025a5e38",
+   "target": "Verify and repair",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "鳳",
+   "source": "鳳",
+   "source_sha256": "fb862803fc4fc6019ec8e1bf6b87030fcc1174e6d129414c2a262a82932214ab",
+   "target": "Phoenix",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review",
+    "flagged"
+   ],
+   "note": "Single traditional character in font/glyph SAMPLE array; check whether 'Phoenix' is intended or if character/glyph sample should remain as-is; Font sample character in SAMPLE array"
+  },
+  {
+   "key": "默认位置",
+   "source": "默认位置",
+   "source_sha256": "8dd28f4f109b9986414295f4f5ea3e05480d260f8665ad87310957b478110765",
+   "target": "Default location",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "龍",
+   "source": "龍",
+   "source_sha256": "4834c87e2efaf72685b3c4a4c734985a3cb2629776028dcd390512d49897be06",
+   "target": "Dragon",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [],
+   "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "（无法确认是否为最新版本）",
+   "source": "（无法确认是否为最新版本）",
+   "source_sha256": "6fd8e864ae7cda2e8a88655af12b14dbcdfd782ef9d8bf4c07a36328ad886655",
+   "target": "(Unable to verify if this is the latest version)",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review"
+   ]
+  }
+ ]
+}

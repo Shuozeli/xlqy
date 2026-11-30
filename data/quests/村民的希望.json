@@ -1,0 +1,68 @@
+{
+  "id": "村民的希望",
+  "name": "村民的希望",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【纵横天下】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "前往奇石洞寻找玲珑宝盒。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "前往奇石洞寻找玲珑宝盒。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "从护宝小妖身上得到的黄金钥匙来打开玲珑宝盒。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "黄金钥匙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "消灭掉魔种慧清,获得玲珑盾并交给慧明方丈。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "玲珑盾",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

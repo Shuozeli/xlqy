@@ -1,0 +1,274 @@
+{
+  "npc_name": "许季山",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "许季山",
+      "text": "欲把西湖比西瓜,横切竖切总好吃.",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($吃在西湖 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "许季山",
+      "text": "欲把西湖比西瓜,横切竖切总好吃.",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老兄真是诙谐,游西湖就惦记着吃.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "许季山",
+      "text": "哈哈哈,游尽人间名胜,吃遍天下美食是我的夙愿.可惜啊,季节不对,现在不能尝到西湖的螃蟹了.",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "西湖虽然没有,太湖却有很多.不知老兄想吃活蟹还是蟹肉?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "许季山",
+      "text": "这么说来,你可以帮我实现宿愿,一饱口福?",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [
+        {
+          "text": "那当然,去太湖抓蟹对我来说只是举手之劳.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我只是随便问问,没有别的意思.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "许季山",
+      "text": "倒吃甘蔗,渐入佳境,先来<color=255,128,0>十份蟹肉</color>尝尝看?",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "哈哈哈,老兄果然深得饮食真昧.我这就帮你达成夙愿.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($吃在西湖,1)",
+          "AddTaskLog(\"吃在西湖\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "许季山",
+      "text": "你是存心勾我的馋虫啊!",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($吃在西湖 == 1)",
+          "GetItem(\"蟹肉\",10,$xr)",
+          "If($xr << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "许季山",
+      "text": "不知这<color=255,128,0>十份蟹肉</color>几时才能尝到?",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "许季山",
+      "text": "太湖蟹,十分鲜!妙!妙啊!",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\许季山的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($吃在西湖 >> 1)",
+          "If($千金换蟹 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "许季山",
+      "text": "尝过太湖蟹肉,勾起了我的馋虫.如果能找来蟹黄吃吃看,真是不枉此生!",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "蟹黄虽然味道鲜美,但是实在不容易得到.一来潜入太湖湖底非常危险,二来这个季节太湖有蟹黄的螃蟹真是凤毛麟角……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "许季山",
+      "text": "哈哈哈,不用多说了,重赏之下必有勇夫,只要你取<color=255,128,0>十份蟹黄</color>来,我以千金相换.如何?",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [
+        {
+          "text": "好吧,看在钱的份上……",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不行,还是我的命更重要.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "也罢,舍命陪君子,我就再去一趟太湖湖底吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($千金换蟹,1)",
+          "AddTaskLog(\"千金换蟹\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "许季山",
+      "text": "我以千金换蟹黄,你想通了再来找我吧!",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($千金换蟹 == 1)",
+          "GetItem(\"蟹黄\",10,$xh)",
+          "If($xh << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "许季山",
+      "text": "这<color=255,128,0>十份蟹黄</color>真的这么难找吗?",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "许季山",
+      "text": "五花马,千金裘,呼儿将出换美酒.古人之风,豪爽啊,豪爽.今日我就一效古人,千金换鲜蟹.",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "主角",
+      "text": "这也太贵了,老兄真是以食为天啊!我收你半价五百金好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "许季山",
+      "text": "哈哈哈,我的一诺也值千金.你收我半价我就再赠你这枚传家宝戒指吧,不要推辞.",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\许季山的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($千金换蟹 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "许季山",
+      "text": "古来圣贤皆寂寞,惟有食客留其名!哈哈哈,妙啊!",
+      "img": "\\head\\城镇\\特色\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

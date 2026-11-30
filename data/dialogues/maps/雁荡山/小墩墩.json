@@ -1,0 +1,63 @@
+{
+  "npc_name": "小墩墩",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "小墩墩",
+      "text": "嘘！不要让我妈妈发现了。",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($铁匠的烦恼 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "小墩墩",
+      "text": "哇，哥哥好厉害哦，我藏在这里你都找得到，妈妈最笨了，每次都找不到！",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "小墩墩，妈妈现在到处在找你哦，她很着急呢！听话，赶快回家哦！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小墩墩",
+      "text": "哦，好，我这就回去！谢谢你告诉我！",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\小兰奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "小墩墩",
+      "text": "恩,我马上就回去!",
+      "img": "\\Head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

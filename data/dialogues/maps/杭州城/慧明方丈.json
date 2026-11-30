@@ -1,0 +1,723 @@
+{
+  "npc_name": "慧明方丈",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "主角",
+      "text": "事情就是这样了？还请方丈大师主持公道。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_1",
+      "speaker": "慧明方丈",
+      "text": "想不到慧清居然做出这种事。贫僧真是看走了眼了。小施主放心，贫僧一定会按照寺规处理这件事的。也请向释武尊师叔转告，这件事师侄当全力查清。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "慧明方丈",
+      "text": "贫僧觉得现在当务之急应该是将柳家大院里出现的鬼魂。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "主角",
+      "text": "方丈说的是，可是小子愚钝，实在想不出好的办法处理这件事，还请大师指点。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "慧明方丈",
+      "text": "贫僧猜想慧清练死人魂魄一定有一些日子了，要不然依你所提，柳家的那只鬼定不会强到众多道友都拿它不了，依贫僧所见，要不施主想办法找到佛门三大法器，贫僧界时再去柳府做一场大型的法式，将那只鬼给超渡了。险些之外，贫僧一时间也想不出太好的办法。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "好的，我马上去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不想冒这个险.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "主角",
+      "text": "晚辈就尽力而为就是，只是不知道大师所指的三大法器是什么东西。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "慧明方丈",
+      "text": "三大法器，分别是<color=255,128,0>降魔杵、伏魔铃、灭魔塔</color>。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "这三件东西现在在什么地方呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "慧明方丈",
+      "text": "原本这三件法器都在本寺，后来被一群贼人得去。后来贫僧得知其中一件因一个山贼不小心，掉落在了<color=255,128,0>天目山</color>。相信还在天目山某个山贼的身上。另外两件，应该还在山贼的手里。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "主角",
+      "text": "既然这样，晚辈知道了!我这就去天目山将三件法器寻回来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_14",
+      "speaker": "护院弟子",
+      "text": "秉方丈，慧清私逃了!",
+      "img": "\\head\\城镇\\特色\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_16",
+      "speaker": "慧明方丈",
+      "text": "啊，想不到这个逆徒居然逃走了。小施主，慧清心性狭小，定会记恨于你。将来你要小心为上。今后若是遇上，当为本寺清理门户!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "主角",
+      "text": "我会小心的，多谢方丈提醒。我先去找法器了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "慧明方丈",
+      "text": "施主路上小心!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"风波无定\")",
+          "SetTaskVar($风波无定,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_25",
+      "speaker": "慧明方丈",
+      "text": "......",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_4",
+      "speaker": "慧明方丈",
+      "text": "降魔杵还没找回来.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($fml << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_8",
+      "speaker": "慧明方丈",
+      "text": "伏魔铃还没找回来.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($xmc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_12",
+      "speaker": "慧明方丈",
+      "text": "灭魔塔还没找回来.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_15",
+      "speaker": "慧明方丈",
+      "text": "小施主可找到三件法器了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_16",
+      "speaker": "主角",
+      "text": "已经找齐了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_17",
+      "speaker": "慧明方丈",
+      "text": "那真是太好了!柳府的事就交给贫僧吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\风波无定奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "C_0",
+      "speaker": "慧明方丈",
+      "text": "有件事，我要转告小施主，释武尊师叔托人捎来口信，说让你在<color=255,128,0>仙霞岭密道</color>去救个人!接到消息的时候，正得知，他在密道里被一群强盗所困。正处于危机之中，他叫<color=255,128,0>赵开</color>。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_1",
+      "speaker": "主角",
+      "text": "尽然有这样的事，我这就前往密道看个究竟。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"南湘之戒\")",
+          "SetTaskVar($南湘之戒,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "E_2",
+      "speaker": "慧明方丈",
+      "text": "怎么样了？找到人没有？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "E_5",
+      "speaker": "慧明方丈",
+      "text": "怎么样？有找到人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "E_6",
+      "speaker": "主角",
+      "text": "我去晚了!那人已经死掉了!只有他的同伴赵开转交给我的一封信，是死者留下的，赵开不肯多说一句。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "E_7",
+      "speaker": "慧明方丈",
+      "text": "阿弥陀佛!~~~想不到还是去晚了。这信中所提到的致远，按释武尊师叔所说，应该是住在<color=255,128,0>城北码头</color>的<color=255,128,0>马致远</color>。你拿着这封信去通知他吧!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "E_8",
+      "speaker": "主角",
+      "text": "大师放心，我这就去一趟。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\南湘之戒奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "F_2",
+      "speaker": "慧明方丈",
+      "text": "<color=255,128,0>玲珑盾</color>找的如何了?",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "F_3",
+      "speaker": "主角",
+      "text": "我正在努力找.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "F_6",
+      "speaker": "慧明方丈",
+      "text": "想不到，想不到慧清还是这么执迷不悟，一意沦为魔道。唉~~~~~可惜啊，可惜!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "F_7",
+      "speaker": "主角",
+      "text": "方丈不用太过于担心了，慧清已经被我打死了。方丈还有什么难言之隐吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "F_8",
+      "speaker": "慧明方丈",
+      "text": "其实你打死的并不是慧清的真身，你想想，当时打死他之后，是不是直接就消失了，那是他利用元神幻化出来的。不过这次他的战败也让他受了不小的伤。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "F_9",
+      "speaker": "主角",
+      "text": "啊？不可能.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\黄金玲珑.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "G_0",
+      "speaker": "慧明方丈",
+      "text": "不用找了。一定是他在你大意的时候掉了你的包。这下他手里有了两件东西，要对付起他来就难多了。以后你要小心为上。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "G_1",
+      "speaker": "主角",
+      "text": "放心吧，大师，我会小心的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "G_3",
+      "speaker": "",
+      "text": "(一名弟子跑来道)",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "G_4",
+      "speaker": "僧人",
+      "text": "师傅，太湖出现很多妖怪，有一群游客被困住了，其中一个人逃了出来请我们去救救他们。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "G_6",
+      "speaker": "慧明方丈",
+      "text": "来的这么快？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "1.让我去帮他们吧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.大师我还有事先去了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "G_10",
+      "speaker": "慧明方丈",
+      "text": "如此甚好!你去的时候要多加小心!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($虾将)",
+          "ResetKillNum($蛙魔)",
+          "ResetKillNum($蟾蜍妖)",
+          "ResetKillNum($蟹魔将)",
+          "AddTaskLog(\"太湖妖怪\")",
+          "SetTaskVar($太湖妖怪,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "G_20",
+      "speaker": "慧明方丈",
+      "text": "没关系我再找别人.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "H_1",
+      "speaker": "慧明方丈",
+      "text": "救出那些人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛙魔 << 4)"
+        ]
+      }
+    },
+    {
+      "id": "H_5",
+      "speaker": "慧明方丈",
+      "text": "救出那些人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蟾蜍妖 << 4)"
+        ]
+      }
+    },
+    {
+      "id": "H_9",
+      "speaker": "慧明方丈",
+      "text": "救出那些人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蟹魔将 << 4)"
+        ]
+      }
+    },
+    {
+      "id": "H_13",
+      "speaker": "慧明方丈",
+      "text": "救出那些人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "H_16",
+      "speaker": "慧明方丈",
+      "text": "已经救出那些人了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "H_17",
+      "speaker": "主角",
+      "text": "救出来了，但是好像现在野外怪物越来越多了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太湖怪物.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "I_0",
+      "speaker": "慧明方丈",
+      "text": "是啊，现在已经有很多江湖人士感觉到这个情况了。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "I_1",
+      "speaker": "主角",
+      "text": "那这要如何是好呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "I_2",
+      "speaker": "慧明方丈",
+      "text": "贫僧认为，应该防范于未然才好。贫僧有几位方外之交。都是有为之士。不如让贫僧修书几封，通知他们，到时候万一出现什么异状，也好有个接应，只是这送信任务，还希望你可以代贫僧走一趟。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "1.大师放心，我尽力就是了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.居然还有这么多事，我现在可没空，先等等吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "I_6",
+      "speaker": "慧明方丈",
+      "text": "如此那就麻烦你了!我那几位方外之交，分别在杭州城外的十二处地方，从<color=255,128,0>仙霞岭<color=255,128,0>到</color>武夷山密道</color>。每一个地方都有一位，他们分别是，<color=255,128,0>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>。你要切记这12封信要依次送给这十二个人.",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"秋风鸿雁\")",
+          "RunTask(\"\\Task\\主线任务\\秋风鸿雁.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "J_0",
+      "speaker": "慧明方丈",
+      "text": "信送到了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "J_1",
+      "speaker": "主角",
+      "text": "我已经将信都送到了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\秋风鸿雁.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "K_0",
+      "speaker": "慧明方丈",
+      "text": "信送完了吗？",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "K_1",
+      "speaker": "主角",
+      "text": "还没有，这就去送。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "L_0",
+      "speaker": "慧明方丈",
+      "text": "再过几个月，佛门圣日就要召开了贫僧想请施主帮我到<color=255,128,0>太湖</color>找<color=255,128,0>20卷天月血图的残图</color>，不知道可不可以。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "L_1",
+      "speaker": "主角",
+      "text": "天月血图？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "L_2",
+      "speaker": "慧明方丈",
+      "text": "这天月血图是燃灯祖师成佛前卜天象而成的20张残图，这20张残图上记录着天地初开之后万物的过去现在和将来，只是一时间也没有人能读懂这些残图的内容。20年前，这些残图被上一界的方丈遗失在了太湖。这一次佛门圣日，贫僧希望可以重新将这些佛门至宝找到。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "L_3",
+      "speaker": "主角",
+      "text": "二十年了，怕很难找到这些残图吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "L_4",
+      "speaker": "慧明方丈",
+      "text": "是啊，是很不容易，不过还希望施主可以帮我跑一趟，无论能不能找到。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "1、好吧，我就帮大师跑一趟太湖就是了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还有事要做，怕是心有余而力不足啊，还望大师见谅!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "L_8",
+      "speaker": "慧明方丈",
+      "text": "如此多谢施主了。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"血图天月\")",
+          "SetTaskVar($血图天月,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "M_2",
+      "speaker": "慧明方丈",
+      "text": "<color=255,128,0>天月血图残片</color>数目不够。",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\血图天月1.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "M_6",
+      "speaker": "慧明方丈",
+      "text": "太好了，天月血图终于从回灵隐寺了。对了，有件事关点忘了告诉施主，释武尊前辈让我告诉你，你回来后就去找他。他有事要找你!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "M_7",
+      "speaker": "主角",
+      "text": "哦？这样啊？好，我这就去找他!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\血图天月.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B",
+    "C",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M"
+  ],
+  "_source": "kmscript"
+}

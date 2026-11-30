@@ -1,0 +1,35 @@
+{
+  "npc_name": "武大炊",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "武大炊",
+      "text": "卖烧饼了啊！又圆又大又好吃的烧饼了。包管你吃了一个想两个，吃了两个想三个啊！",
+      "img": "\\head\\城镇\\伙计\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "为了口袋里面的钱，我还是不吃了的好。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "武大炊",
+      "text": "。。。。。。",
+      "img": "\\head\\城镇\\伙计\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

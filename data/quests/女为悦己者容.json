@@ -1,0 +1,63 @@
+{
+  "id": "女为悦己者容",
+  "name": "女为悦己者容",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到七星洞杀死一定数量的蝙蝠.",
+      "description": "七星洞的蝙蝠最近总是伤害百姓养的牲畜,大家很头疼.",
+      "required_items": [
+        {
+          "item_name": "蝙蝠",
+          "count": 17
+        },
+        {
+          "item_name": "飞天蝙蝠",
+          "count": 17
+        },
+        {
+          "item_name": "吸血蝙蝠",
+          "count": 17
+        },
+        {
+          "item_name": "幻影蝙蝠",
+          "count": 17
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "蝙蝠",
+          "count": 17
+        },
+        {
+          "npc_name": "飞天蝙蝠",
+          "count": 17
+        },
+        {
+          "npc_name": "吸血蝙蝠",
+          "count": 17
+        },
+        {
+          "npc_name": "幻影蝙蝠",
+          "count": 17
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：70\n经验：一定经验\n随机材料奖励",
+        "gold": 70,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

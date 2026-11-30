@@ -1,0 +1,206 @@
+{
+  "npc_name": "无为道长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "无为道长",
+      "text": "有妖气...",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "无为道长",
+      "text": "这里很危险，快离开这里！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "无为道长",
+      "text": "啊!村里发生了瘟疫？嗯，这样吧，我这里到是有一个药方，不过还差<color=255,128,64>10份黄芪、15份丹参、10份雪水</color>，你先去找来再说。",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "桂花，丹参倒是可以找到，可这雪水我上哪儿去找呀，现在又不是下雪的天？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "无为道长",
+      "text": "雪水，你可以<color=255,128,64>七星洞</color>，蝙蝠收藏着雪水.",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [
+        {
+          "text": "好吧，我这就去!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我没空",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "\\Head\\正派\\掌门\\002.img",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "无为道长",
+      "text": "只好等下去了，唉！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 == 2)",
+          "GetItem(\"桂花\",10,$hq)",
+          "GetItem(\"丹参\",15,$ds)",
+          "GetItem(\"雪水\",10,$xs)",
+          "If ($hq << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "无为道长",
+      "text": "桂花还不够，再多找些！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ds << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "无为道长",
+      "text": "丹参还不够，再多找些！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($xs << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "无为道长",
+      "text": "雪水还不够，再多找些！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "无为道长",
+      "text": "好，东西都找齐了，我给他们配好了药，让他们把这个药包里的药煎了，喝下就会好了!再就是将死掉的鸡都埋了，千万不能再吃那些有病的鸡了。",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "好吧，我记住了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\瘟疫2.txt\")",
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 == 3)",
+          "GetItem(\"无为道长的药包\",\"0\",$tmp)",
+          "If($tmp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "无为道长",
+      "text": "把药包带给婉秀吧！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "无为道长",
+      "text": "这是我配好的药，你带给婉秀吧！",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补无为道长的药包.txt\")",
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "无为道长",
+      "text": "公德无量...",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

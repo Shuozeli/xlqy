@@ -1,0 +1,46 @@
+{
+  "id": "酒楼供货",
+  "name": "酒楼供货",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【错落江湖－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "华陀"
+      ],
+      "task_text": "将内昭千金方送到江陵府，转交给华大官人手中。",
+      "description": "华大官人在江陵经营药铺生意。天数将变，魔物频出，江陵也少不了劫难。将治愈魔怪咬伤的药方送到华大官人手上，以备不时之需.",
+      "required_items": [
+        {
+          "item_name": "内昭千金方",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "华陀"
+      ],
+      "task_text": "将内昭千金方送到江陵府，转交给华大官人手中。",
+      "description": "华大官人在江陵经营药铺生意。天数将变，魔物频出，江陵也少不了劫难。将治愈魔怪咬伤的药方送到华大官人手上，以备不时之需.",
+      "required_items": [
+        {
+          "item_name": "内昭千金方",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

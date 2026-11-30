@@ -1,0 +1,303 @@
+{
+  "npc_name": "庞龙",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "庞龙",
+      "text": "缠缠绵绵翩翩飞，飞跃红尘永相随，追逐一生，爱恋千回，寻找一生永远爱着的玫瑰。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "哇哇～！你就是庞龙大哥啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "庞龙",
+      "text": "是的啊，嘿嘿我可是穿越时空来到仙侣奇缘II中的。哪知这里的景色真的很迷人。我都不想回去了，周围还有神仙在。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那你给我们带来什么礼物了啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "庞龙",
+      "text": "礼物，我来的匆忙没有带啊。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "哇哇～！这怎么可以啊～！各路神仙都有大礼送我们，你是少不了的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "庞龙",
+      "text": "那我和你们做个小游戏好了，不过是有些条件的，条件当然是...",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "玫瑰花呗。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "庞龙",
+      "text": "对，还真的猜对了。活动分2种，一种是为单身贵族准备的，一种是情侣玩家准备的。首先，单身贵族的玩家只需要有<color=255,128,0>11朵白玫瑰</color>就可以随机传送到与你有缘的异性玩家身边，也可以用<color=255,128,0>99朵红玫瑰</color>把异性玩家拉到你的身边。因为11朵是一生一世，希望你能找到属于你的玫瑰，而99朵则代表天长地久。那情侣玩家必须组队，送我<color=255,128,0>99朵白玫瑰增加双方好感50点</color>。用<color=255,128,0>99朵红玫瑰不但可以增加双方好感80</color>，还可以将你和你的情侣变成蝴蝶和玫瑰。你是来兑换玫瑰的吗？",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [
+        {
+          "text": "1、我是单身玩家，我要做这个游戏。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我们是情侣玩家，我们是来做这个游戏的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、不，我是专程来看你的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12_select",
+      "speaker": "庞龙",
+      "text": "",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [
+        {
+          "text": "1、你是来做白玫瑰活动的？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、你是来做<color=255,128,0>红玫瑰</color>活动的？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、你是专程来看我的？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "庞龙",
+      "text": "你带的玫瑰数目不够。不能做这个游戏。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "庞龙",
+      "text": "祝你找到你心中的玫瑰花。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\庞龙活动1.txt\")",
+          "Return",
+          "EndIf",
+          "If($X == 2)",
+          "GetItem(\"红玫瑰\",99,$红玫瑰)",
+          "If($红玫瑰 << 99)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "庞龙",
+      "text": "你身上的红玫瑰数量不够啊。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "庞龙",
+      "text": "祝你好运，找到你心中的玫瑰花。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\庞龙活动2.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "庞龙",
+      "text": "谢谢你专程来看我，祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "庞龙",
+      "text": "必须是情侣组队才能做这个活动。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [
+        {
+          "text": "1、你是来做<color=255,128,0>白玫瑰</color>活动的？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、你是来做<color=255,128,0>红玫瑰</color>活动的？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、你是专程来看看我？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "庞龙",
+      "text": "你身上玫瑰花数量不够。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\task\\活动\\庞龙活动3.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "庞龙",
+      "text": "祝你们在仙侣II中玩的开心。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Z == 2)",
+          "GetItem(\"红玫瑰\",99,$红玫瑰)",
+          "If($红玫瑰 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "庞龙",
+      "text": "你身上的红玫瑰数量不够。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\task\\活动\\庞龙活动4.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "庞龙",
+      "text": "祝你们在仙侣II中玩的开心。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "庞龙",
+      "text": "谢谢你专程来看我，祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "庞龙",
+      "text": "谢谢你专程来看我，祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\活动\\庞龙.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

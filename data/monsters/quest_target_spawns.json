@@ -1,0 +1,524 @@
+{
+  "format": "xlqy-quest-target-spawns",
+  "schema_version": 1,
+  "provenance": {
+    "decision": "用户决定：脚本刷出的任务怪改为固定刷怪 (2026-11-18)",
+    "doc": "docs/parity-audit-2026-11-18.md",
+    "source": "Usr/GameServer/Task AddNpc/AddPosNpc quest steps; inventory of 1116 quest target rows (68 script-created)"
+  },
+  "respawn_secs": 60,
+  "groups": [
+    {
+      "quest": "妖祸人间",
+      "name": "恶灵",
+      "map": "天台山",
+      "source_script": "Task/活动/恶灵出怪.txt",
+      "source_anchor": [
+        12772,
+        10529
+      ],
+      "positions": [
+        [
+          13092,
+          10689
+        ],
+        [
+          13232,
+          10429
+        ],
+        [
+          12432,
+          10729
+        ],
+        [
+          12472,
+          10369
+        ]
+      ]
+    },
+    {
+      "quest": "妖祸人间",
+      "name": "恶灵",
+      "map": "天目山",
+      "source_script": "Task/活动/恶灵出怪.txt",
+      "source_anchor": [
+        13791,
+        6798
+      ],
+      "positions": [
+        [
+          14111,
+          6958
+        ],
+        [
+          14251,
+          6698
+        ],
+        [
+          13451,
+          6998
+        ],
+        [
+          13491,
+          6638
+        ]
+      ]
+    },
+    {
+      "quest": "妖祸人间",
+      "name": "恶灵",
+      "map": "雁荡山",
+      "source_script": "Task/活动/恶灵出怪.txt",
+      "source_anchor": [
+        16542,
+        15486
+      ],
+      "positions": [
+        [
+          16862,
+          15646
+        ],
+        [
+          17002,
+          15386
+        ],
+        [
+          16202,
+          15686
+        ],
+        [
+          16242,
+          15326
+        ]
+      ]
+    },
+    {
+      "quest": "一拍两散",
+      "name": "锤象魔",
+      "map": "巫山秘道",
+      "source_script": "Task/主线任务/一拍一.txt",
+      "source_anchor": [
+        8631,
+        4598
+      ],
+      "positions": [
+        [
+          9030,
+          4800
+        ],
+        [
+          9170,
+          4730
+        ],
+        [
+          8890,
+          4870
+        ],
+        [
+          9170,
+          4870
+        ]
+      ]
+    },
+    {
+      "quest": "一拍两散",
+      "name": "巨熊怪",
+      "map": "巫山秘道",
+      "source_script": "Task/主线任务/一拍一.txt",
+      "source_anchor": [
+        8631,
+        4598
+      ],
+      "positions": [
+        [
+          8230,
+          4800
+        ],
+        [
+          8370,
+          4730
+        ],
+        [
+          8090,
+          4870
+        ],
+        [
+          8370,
+          4870
+        ]
+      ]
+    },
+    {
+      "quest": "一拍两散",
+      "name": "青须寒鬼",
+      "map": "巫山秘道",
+      "source_script": "Task/主线任务/一拍一.txt",
+      "source_anchor": [
+        8631,
+        4598
+      ],
+      "positions": [
+        [
+          8631,
+          5000
+        ],
+        [
+          8771,
+          4930
+        ]
+      ]
+    },
+    {
+      "quest": "他乡故知",
+      "name": "刀隼",
+      "map": "江陵府",
+      "source_script": "Task/主线任务/他乡一.txt",
+      "source_anchor": [
+        11669,
+        12790
+      ],
+      "positions": [
+        [
+          11616,
+          12880
+        ],
+        [
+          11520,
+          12930
+        ],
+        [
+          11456,
+          12880
+        ]
+      ]
+    },
+    {
+      "quest": "他乡故知",
+      "name": "九尾狐",
+      "map": "江陵府",
+      "source_script": "Task/主线任务/他乡一.txt",
+      "source_anchor": [
+        11946,
+        12687
+      ],
+      "positions": [
+        [
+          12250,
+          12850
+        ],
+        [
+          12390,
+          12780
+        ]
+      ]
+    },
+    {
+      "quest": "魔海螳螂",
+      "name": "无头魔",
+      "map": "江陵府",
+      "source_script": "Task/主线任务/魔海一.txt",
+      "source_anchor": [
+        11908,
+        12706
+      ],
+      "positions": [
+        [
+          12100,
+          13150
+        ],
+        [
+          12240,
+          13080
+        ],
+        [
+          11960,
+          13220
+        ],
+        [
+          12240,
+          13220
+        ]
+      ]
+    },
+    {
+      "quest": "同室操戈",
+      "name": "雷兽",
+      "map": "衡山",
+      "source_script": "Task/主线任务/同室一.txt",
+      "source_anchor": [
+        6907,
+        2356
+      ],
+      "positions": [
+        [
+          7150,
+          2620
+        ],
+        [
+          7290,
+          2550
+        ],
+        [
+          7010,
+          2690
+        ]
+      ]
+    },
+    {
+      "quest": "同室操戈",
+      "name": "九尾狐",
+      "map": "衡山",
+      "source_script": "Task/主线任务/同室一.txt",
+      "source_anchor": [
+        7421,
+        2031
+      ],
+      "positions": [
+        [
+          7720,
+          2220
+        ],
+        [
+          7860,
+          2150
+        ],
+        [
+          7580,
+          2290
+        ]
+      ]
+    },
+    {
+      "quest": "同室操戈",
+      "name": "寒冰尸魔",
+      "map": "衡山",
+      "source_script": "Task/主线任务/同室一.txt",
+      "source_anchor": [
+        7301,
+        2062
+      ],
+      "positions": [
+        [
+          7520,
+          2064
+        ],
+        [
+          7740,
+          1780
+        ]
+      ]
+    },
+    {
+      "quest": "往日重现",
+      "name": "无头战魔",
+      "map": "衡山",
+      "source_script": "Task/主线任务/往日一.txt",
+      "source_anchor": [
+        11685,
+        6237
+      ],
+      "positions": [
+        [
+          11480,
+          6000
+        ],
+        [
+          11620,
+          5930
+        ],
+        [
+          11340,
+          6070
+        ],
+        [
+          11620,
+          6070
+        ]
+      ]
+    },
+    {
+      "quest": "快意恩仇",
+      "name": "白虎煞神",
+      "map": "桐柏山",
+      "source_script": "Task/主线任务/快意一.txt",
+      "source_anchor": [
+        21245,
+        14478
+      ],
+      "positions": [
+        [
+          20900,
+          14280
+        ],
+        [
+          21040,
+          14210
+        ]
+      ]
+    },
+    {
+      "quest": "凡尘仙女",
+      "name": "凶鬼",
+      "map": "武陵源",
+      "source_script": "Task/主线任务/凡尘一.txt",
+      "source_anchor": [
+        1693,
+        633
+      ],
+      "positions": [
+        [
+          1900,
+          900
+        ],
+        [
+          2040,
+          830
+        ],
+        [
+          1760,
+          970
+        ]
+      ]
+    },
+    {
+      "quest": "魔种初踪",
+      "name": "魔界守门犬",
+      "map": "七星洞",
+      "source_script": "Task/主线任务/魔种初踪奖励.txt",
+      "source_anchor": [
+        1219,
+        7521
+      ],
+      "positions": [
+        [
+          1219,
+          7521
+        ],
+        [
+          1375,
+          7410
+        ]
+      ]
+    },
+    {
+      "quest": "魔途献艺",
+      "name": "华仁",
+      "map": "武当山",
+      "source_script": "Task/主线任务/魔途献艺一.txt",
+      "source_anchor": [
+        11681,
+        12502
+      ],
+      "positions": [
+        [
+          11680,
+          12820
+        ]
+      ]
+    },
+    {
+      "quest": "魔途献艺",
+      "name": "华府家丁",
+      "map": "武当山",
+      "source_script": "Task/主线任务/魔途献艺一.txt",
+      "source_anchor": [
+        11590,
+        12497
+      ],
+      "positions": [
+        [
+          11540,
+          12760
+        ],
+        [
+          11820,
+          12760
+        ],
+        [
+          11680,
+          12960
+        ]
+      ]
+    },
+    {
+      "quest": "太湖妖怪",
+      "name": "虾将",
+      "map": "太湖",
+      "source_script": "Task/主线任务/太湖妖怪.txt",
+      "source_anchor": [
+        10656,
+        12240
+      ],
+      "positions": [
+        [
+          10656,
+          12240
+        ],
+        [
+          19936,
+          9872
+        ]
+      ]
+    },
+    {
+      "quest": "太湖妖怪",
+      "name": "蛙魔",
+      "map": "太湖",
+      "source_script": "Task/主线任务/太湖妖怪.txt",
+      "source_anchor": [
+        10656,
+        12240
+      ],
+      "positions": [
+        [
+          10816,
+          12160
+        ],
+        [
+          20096,
+          9792
+        ]
+      ]
+    },
+    {
+      "quest": "太湖妖怪",
+      "name": "蟾蜍妖",
+      "map": "太湖",
+      "source_script": "Task/主线任务/太湖妖怪.txt",
+      "source_anchor": [
+        10656,
+        12240
+      ],
+      "positions": [
+        [
+          10528,
+          12272
+        ],
+        [
+          19776,
+          9952
+        ]
+      ]
+    },
+    {
+      "quest": "太湖妖怪",
+      "name": "蟹魔将",
+      "map": "太湖",
+      "source_script": "Task/主线任务/太湖妖怪.txt",
+      "source_anchor": [
+        10656,
+        12240
+      ],
+      "positions": [
+        [
+          10784,
+          12208
+        ],
+        [
+          20096,
+          9952
+        ]
+      ]
+    }
+  ]
+}

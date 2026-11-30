@@ -1,0 +1,73 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "ui.launcher",
+ "date": "2026-11-19T19:35:08Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 107,
+  "distinct_sources": 107,
+  "translated_sources": 104,
+  "catalog_entries": 104,
+  "skipped_local": 0,
+  "skipped_model": 1,
+  "failed": 2,
+  "qa_warnings": 0,
+  "reviewed": 7,
+  "review_changes": 0,
+  "review_flags": 1,
+  "proxy_calls": 9,
+  "proxy_call_seconds": 35,
+  "wall_seconds": 16
+ },
+ "failed": [
+  {
+   "source": "${rel.split(path.sep).join(\"/\")} 类型不对（应为${wantDir ? \"目录\" : \"文件\"}）",
+   "error": "- id 4 (⟦0⟧ 类型不对（应为⟦1⟧）): contains Chinese characters"
+  },
+  {
+   "source": "界面：${labels.join(\" · \")}",
+   "error": "- id 91 (界面：⟦0⟧): non-ASCII characters ['·']"
+  }
+ ],
+ "skipped": [
+  {
+   "source": "[shell] test: choosing 退出游戏",
+   "reason": "model: not player text"
+  }
+ ],
+ "qa_warnings": [],
+ "review_changes": [],
+ "review_flags": [
+  {
+   "source": "鳳",
+   "target": "Phoenix",
+   "reason": "Single traditional character in font/glyph SAMPLE array; check whether 'Phoenix' is intended or if character/glyph sample should remain as-is"
+  }
+ ],
+ "only_missing_runs": [
+  {
+   "units": 115,
+   "distinct_sources": 115,
+   "translated_sources": 2,
+   "catalog_entries": 113,
+   "skipped_local": 0,
+   "skipped_model": 1,
+   "failed": 1,
+   "qa_warnings": 0,
+   "reviewed": 1,
+   "review_changes": 0,
+   "review_flags": 0,
+   "main_story_reviewed": 0,
+   "proxy_calls": 4,
+   "proxy_call_seconds": 21,
+   "wall_seconds": 21,
+   "date": "2026-11-20T12:05:33Z"
+  }
+ ]
+}

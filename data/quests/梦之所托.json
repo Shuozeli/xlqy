@@ -1,0 +1,35 @@
+{
+  "id": "梦之所托",
+  "name": "梦之所托",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "清风",
+        "王二麻子"
+      ],
+      "task_text": "替杭州城北的清风从强盗王二麻子处夺回家传之宝.",
+      "description": "在杭州西北郊，清风被强盗王二麻子将玉石和珍宝镶嵌而成的家传宝夺走。将强盗王二麻子杀死并夺回家传宝物吉祥顶戴给清风。",
+      "required_items": [
+        {
+          "item_name": "吉祥顶戴",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 850,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

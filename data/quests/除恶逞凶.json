@@ -1,0 +1,63 @@
+{
+  "id": "除恶逞凶",
+  "name": "除恶逞凶",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到齐石洞清除怪物.",
+      "description": "奇石洞矿藏丰富,却有石怪横行,矿工们的安全受到了极大的威胁.帮忙除掉石怪.",
+      "required_items": [
+        {
+          "item_name": "石藤怪",
+          "count": 20
+        },
+        {
+          "item_name": "山妖",
+          "count": 20
+        },
+        {
+          "item_name": "岩魔",
+          "count": 20
+        },
+        {
+          "item_name": "火岩精",
+          "count": 20
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "石藤怪",
+          "count": 20
+        },
+        {
+          "npc_name": "山妖",
+          "count": 20
+        },
+        {
+          "npc_name": "岩魔",
+          "count": 20
+        },
+        {
+          "npc_name": "火岩精",
+          "count": 20
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：80\n经验：一定经验\n随机材料奖励",
+        "gold": 80,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

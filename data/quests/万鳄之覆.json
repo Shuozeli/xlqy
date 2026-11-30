@@ -1,0 +1,38 @@
+{
+  "id": "万鳄之覆",
+  "name": "万鳄之覆",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "章大夫"
+      ],
+      "task_text": "到仙霞岭密道金匙盗贼那帮章大夫收集芥草须和莆根叶各10味.",
+      "description": "章大夫认出这只碗是他师傅曾经用过的一只神奇的碗，可以用来盛药治瘟疫。但现在还差几味药，需要打10味芥草须和10味莆根叶",
+      "required_items": [
+        {
+          "item_name": "芥草须",
+          "count": 10
+        },
+        {
+          "item_name": "莆根叶",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 9000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

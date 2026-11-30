@@ -1,0 +1,67 @@
+{
+  "npc_name": "送货伙计",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "瓷器商人",
+      "text": "送货的，给我小心点，别把我的瓷器给摔了。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "瓷器商人",
+      "text": "这位客倌，您想要点什么，我们这里什么样的瓷器都有，绝对是货真价实的。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "送货伙计",
+      "text": "啊！老板。。。我。。。我不小心把那个瓷瓶给摔了。",
+      "img": "\\head\\城镇\\伙计\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "瓷器商人",
+      "text": "这个月扣你的工钱，气死我了，还不快收拾一下。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "送货伙计",
+      "text": "唉，这个月工钱又泡汤了。老板，这个瓶子还能凑货用，能不能给了我？",
+      "img": "\\head\\城镇\\伙计\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "瓷器商人",
+      "text": "不行，去给我放到那边当古董卖掉。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "我还是不买的好。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

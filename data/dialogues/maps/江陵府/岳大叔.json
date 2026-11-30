@@ -1,0 +1,19 @@
+{
+  "npc_name": "岳大叔",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "岳大叔",
+      "text": "到老了，才发现，原来自己什么都明白，也什么都不明白，可惜已经晚了。",
+      "img": "\\head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

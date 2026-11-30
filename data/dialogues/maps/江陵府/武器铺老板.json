@@ -1,0 +1,31 @@
+{
+  "npc_name": "武器铺老板",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "武器铺老板",
+      "text": "江陵府外有大量的凶兽猛禽，还是从我这里买把上好的武器以便防身吧。",
+      "img": "\\head\\城镇\\铁匠\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "那我挑挑看好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\Shop\\江陵府\\武器.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

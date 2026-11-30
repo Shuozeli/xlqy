@@ -1,0 +1,56 @@
+{
+  "id": "无赖肥五",
+  "name": "无赖肥五",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "五毒虫痴"
+      ],
+      "task_text": "去衡山除掉27只虫精.",
+      "description": "这一系列的异相原来是魔界之气躁动所致,目前我所能做的就是按照五毒虫痴所言,去衡山杀死那27条虫精,以防它们再次合体,祸害百姓.",
+      "required_items": [
+        {
+          "item_name": "虫精",
+          "count": 27
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "五毒虫痴"
+      ],
+      "task_text": "去衡山除掉27只虫精.",
+      "description": "这一系列的异相原来是魔界之气躁动所致,目前我所能做的就是按照五毒虫痴所言,去衡山杀死那27条虫精,以防它们再次合体,祸害百姓.",
+      "required_items": [
+        {
+          "item_name": "虫精",
+          "count": 27
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

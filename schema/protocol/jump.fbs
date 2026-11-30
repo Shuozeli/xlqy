@@ -1,0 +1,23 @@
+// Player jump (help.ini `Alt + 左键`; source NM_SPC_JUMP, KmMsgDef.h:73,497-503).
+//
+// The owner sends C2sJump when KmNpc::DoJump accepts the click; mid-flight
+// positions reuse the C2sMove (NM_SPC_POS) checkpoints. The server
+// (RecvSpcJump, GameServer GameMain.cpp:1806-1833) deducts 体力, enters
+// NPC_JUMP without teleporting and rebroadcasts the jump to nearby players
+// as S2cPlayerJump, whose clients play the same arc from `from` to `to`.
+namespace xlqy3.proto;
+
+table C2sJump {
+  x:uint16;
+  y:uint16;
+  dest_x:uint16;
+  dest_y:uint16;
+}
+
+table S2cPlayerJump {
+  entity_id:string;
+  from_x:uint16;
+  from_y:uint16;
+  to_x:uint16;
+  to_y:uint16;
+}

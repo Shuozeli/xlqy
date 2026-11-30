@@ -1,0 +1,1047 @@
+{
+  "npc_name": "工作二",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "钟步庭",
+      "text": "你还有任务在身呢,想怎么处理以前的任务?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "提交.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "保留.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "钟步庭",
+      "text": "那你赶快去完成任务吧",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "stask_1",
+      "speaker": "钟步庭",
+      "text": "武夷山密道出没着很多恶鬼孤魂,武夷山这等名胜古迹怎能被恶鬼所污.你愿意帮忙清除恶鬼么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_18",
+      "speaker": "钟步庭",
+      "text": "武夷山的蛇害严重,毒蛇遍布.你愿意帮忙清理武夷山的毒蛇么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_35",
+      "speaker": "钟步庭",
+      "text": "太湖湖底的水草滋生蔓延,给渔民的生产生活带来了极大的危害.你愿意帮忙么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_49",
+      "speaker": "钟步庭",
+      "text": "蟾蜍青蛙本是有益之物,但是太湖却出现了一些剧毒蛙.这些毒蛙时刻威胁着太湖百姓的生命安全,你愿意帮忙清理太湖么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_64",
+      "speaker": "钟步庭",
+      "text": "奇石洞矿藏丰富,却有石怪横行,矿工们的安全受到了极大的威胁.你愿意帮忙么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_81",
+      "speaker": "钟步庭",
+      "text": "花雨洞药材丰富,但是最近被蜘蛛咬伤的药农骤增,需要人手清理蜘蛛.你愿意帮忙么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_98",
+      "speaker": "钟步庭",
+      "text": "七星洞的蝙蝠最近总是伤害百姓养的牲畜,大家很头疼.你愿意帮忙消灭蝙蝠么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_115",
+      "speaker": "钟步庭",
+      "text": "仙霞岭密道都成了盗贼的老巢了,在不整治会民怨四起的.你愿意帮忙消灭盗贼么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_132",
+      "speaker": "钟步庭",
+      "text": "雁荡山上的肉食动物实在太多了,这样下去雁荡山的生态平衡就要瓦解了.你愿意帮忙清除狼群么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_148",
+      "speaker": "钟步庭",
+      "text": "最近天目山上的蚂蚁数量骤增,啃啮树木,乡亲们人手不够.你愿意帮忙么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_163",
+      "speaker": "钟步庭",
+      "text": "天台山出现了一些恶蜂,大家对此意见很大.你愿意帮忙消灭恶蜂么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_179",
+      "speaker": "钟步庭",
+      "text": "仙霞岭的花妖虽然并很危险,但是驿站车夫害怕影响生意.你愿意帮他清除花妖么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "stask_196",
+      "speaker": "钟步庭",
+      "text": "城外出现一些少有的赤血蝶.赤血蝶是个外来物种,为了避免造成本地的生态平衡被打破,需要清除这些赤血蝶.你愿意帮忙么?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "愿意.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ftask_2",
+      "speaker": "钟步庭",
+      "text": "你杀的赤血蝶的数量还不够呢.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_5",
+      "speaker": "钟步庭",
+      "text": "赤血蝶果然不是你的对手.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\清除赤血蝶奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($清除花妖==1)",
+          "If($食人草<<10)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_11",
+      "speaker": "钟步庭",
+      "text": "清除花妖的任务就那么难?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($毒刺兰<<10)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_15",
+      "speaker": "钟步庭",
+      "text": "清除花妖的任务就那么难?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($食人花<<10)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_19",
+      "speaker": "钟步庭",
+      "text": "清除花妖的任务就那么难?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($血祭葵<<10)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_23",
+      "speaker": "钟步庭",
+      "text": "清除花妖的任务就那么难?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_26",
+      "speaker": "钟步庭",
+      "text": "你是一个值得信任的人.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\清除花妖奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($消灭恶蜂==1)",
+          "If($毒蜂<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_32",
+      "speaker": "钟步庭",
+      "text": "消灭恶蜂的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($剧毒蜂<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_36",
+      "speaker": "钟步庭",
+      "text": "消灭恶蜂的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($杀人蜂<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_40",
+      "speaker": "钟步庭",
+      "text": "消灭恶蜂的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_43",
+      "speaker": "钟步庭",
+      "text": "谢谢你的帮助,天台山的恶蜂少多了.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\消灭恶蜂奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($蚂蚁之祸==1)",
+          "If($白蚂蚁<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_49",
+      "speaker": "钟步庭",
+      "text": "蚂蚁之祸的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($黑蚂蚁<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_53",
+      "speaker": "钟步庭",
+      "text": "蚂蚁之祸的任务还没完成?",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_56",
+      "speaker": "钟步庭",
+      "text": "谢谢你的帮助,保护了大量的植物.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\蚂蚁之祸奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($生态平衡==1)",
+          "If($土狼<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_62",
+      "speaker": "钟步庭",
+      "text": "生态平衡的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($影狼<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_66",
+      "speaker": "钟步庭",
+      "text": "生态平衡的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白狼<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_70",
+      "speaker": "钟步庭",
+      "text": "生态平衡的任务你没有完成阿.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_73",
+      "speaker": "钟步庭",
+      "text": "现在认识到生态问题的越来越多了,谢谢你.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\生态平衡奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($消灭盗贼==1)",
+          "If($金锤盗贼<<15)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_79",
+      "speaker": "钟步庭",
+      "text": "消灭盗贼的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($石锤盗贼<<15)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_83",
+      "speaker": "钟步庭",
+      "text": "消灭盗贼的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($独眼盗贼<<15)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_87",
+      "speaker": "钟步庭",
+      "text": "消灭盗贼的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金锤盗贼<<15)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_91",
+      "speaker": "钟步庭",
+      "text": "消灭盗贼的任务还没完成.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_94",
+      "speaker": "钟步庭",
+      "text": "少侠侠义之气果然非同一般.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\消灭盗贼奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($蝙蝠作祟==1)",
+          "If($幻影蝙蝠<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_100",
+      "speaker": "钟步庭",
+      "text": "蝙蝠作祟的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($吸血蝙蝠<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_104",
+      "speaker": "钟步庭",
+      "text": "蝙蝠作祟的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($飞天蝙蝠<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_108",
+      "speaker": "钟步庭",
+      "text": "蝙蝠作祟的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蝙蝠<<17)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_112",
+      "speaker": "钟步庭",
+      "text": "蝙蝠作祟的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_115",
+      "speaker": "钟步庭",
+      "text": "你是一个值得信任的人.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\蝙蝠作祟奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($药农之请==1)",
+          "If($黑寡妇<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_121",
+      "speaker": "钟步庭",
+      "text": "药农之请的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($多目狼蛛<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_125",
+      "speaker": "钟步庭",
+      "text": "药农之请的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($水蓝妖蛛<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_129",
+      "speaker": "钟步庭",
+      "text": "药农之请的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金甲魔蛛<<18)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_133",
+      "speaker": "钟步庭",
+      "text": "药农之请的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_136",
+      "speaker": "钟步庭",
+      "text": "药农们很感激你的仗义之行.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\药农之请奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($石怪横行==1)",
+          "If($石藤怪<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_142",
+      "speaker": "钟步庭",
+      "text": "石怪横行的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($山妖<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_146",
+      "speaker": "钟步庭",
+      "text": "石怪横行的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($岩魔<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_150",
+      "speaker": "钟步庭",
+      "text": "石怪横行的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($火岩精<<20)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_154",
+      "speaker": "钟步庭",
+      "text": "石怪横行的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_157",
+      "speaker": "钟步庭",
+      "text": "矿工们个个夸你能干呢.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\石怪横行奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($清理毒蛙==1)",
+          "If($绿毒蛙<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_163",
+      "speaker": "钟步庭",
+      "text": "清理毒蛙的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蓝毒蛙<<35)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_167",
+      "speaker": "钟步庭",
+      "text": "清理毒蛙的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_170",
+      "speaker": "钟步庭",
+      "text": "受过毒蛙之苦的人都很感激你.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\清理毒蛙奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($渔民之苦==1)",
+          "If($水草<<50)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_176",
+      "speaker": "钟步庭",
+      "text": "渔民之苦的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_179",
+      "speaker": "钟步庭",
+      "text": "太湖渔民会记住你的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\渔民之苦奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($漫蛇之灾==1)",
+          "If($眼镜蛇<<23)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_185",
+      "speaker": "钟步庭",
+      "text": "漫蛇之灾的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蝮蛇<<23)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_189",
+      "speaker": "钟步庭",
+      "text": "漫蛇之灾的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($竹叶青<<23)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_193",
+      "speaker": "钟步庭",
+      "text": "漫蛇之灾的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蟒蛇王<<23)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_197",
+      "speaker": "钟步庭",
+      "text": "漫蛇之灾的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_200",
+      "speaker": "钟步庭",
+      "text": "任务也不是很难,你是一个值得信任的人.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\漫蛇之灾奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($古迹驱鬼==1)",
+          "If($拾骨骷髅<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_206",
+      "speaker": "钟步庭",
+      "text": "古迹驱鬼的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($流星骷髅<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_210",
+      "speaker": "钟步庭",
+      "text": "古迹驱鬼的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鬼火骷髅<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_214",
+      "speaker": "钟步庭",
+      "text": "古迹驱鬼的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($暗灵恶骨<<25)"
+        ]
+      }
+    },
+    {
+      "id": "ftask_218",
+      "speaker": "钟步庭",
+      "text": "古迹驱鬼的任务你还没有完成.你是骗不了我的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ftask_221",
+      "speaker": "钟步庭",
+      "text": "古迹很有更多人来参观的,感激你的.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\古迹驱鬼奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "viewc",
+    "stask",
+    "ftask"
+  ],
+  "_source": "kmscript"
+}

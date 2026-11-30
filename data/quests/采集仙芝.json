@@ -1,0 +1,35 @@
+{
+  "id": "采集仙芝",
+  "name": "采集仙芝",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "倚哥"
+      ],
+      "task_text": "帮助倚哥集齐物品金蚕丝和大毛料.",
+      "description": "原来倚哥还是个乖孩子，帮助倚哥从狐狸那里抢得金蚕丝和大毛料.",
+      "required_items": [
+        {
+          "item_name": "金蚕丝",
+          "count": 5
+        },
+        {
+          "item_name": "大毛料",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"三娘教子\"后得最终奖励"
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

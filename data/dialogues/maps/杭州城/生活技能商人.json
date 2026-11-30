@@ -1,0 +1,23 @@
+{
+  "npc_name": "生活技能商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "生活技能商人",
+      "text": "临时披挂上阵，奉命传授生活技能.",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\生活技能.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

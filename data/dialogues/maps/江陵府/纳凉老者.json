@@ -1,0 +1,62 @@
+{
+  "npc_name": "纳凉老者",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "这位老先生，您姓什么啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "纳凉老者",
+      "text": "我姓魏",
+      "img": "\\head\\城镇\\老人\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "魏什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "纳凉老者",
+      "text": "为什么？难道姓魏也要讲原因吗？",
+      "img": "\\head\\城镇\\老人\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($纳凉老者==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "纳凉老者",
+      "text": "ZzzzzZzzzz",
+      "img": "\\head\\城镇\\老人\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

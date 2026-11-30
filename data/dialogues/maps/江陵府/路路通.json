@@ -1,0 +1,181 @@
+{
+  "npc_name": "路路通",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "路路通",
+      "text": "愁啊，想去倒附近的一个大斗，可是太危险了，要有人能帮我弄到那几件东西就好了.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($猎人之子 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "路路通",
+      "text": "你有兴趣和我一起倒斗吗?",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($象魔的宝藏 == 0)",
+          "GetItem(\"象魔的藏宝图\",1,$cbt)",
+          "If($cbt << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "路路通",
+      "text": "你有兴趣和我一起倒斗吗?",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "路路通",
+      "text": "哎，这张宝图莫非就是传说中象魔的宝藏？我可以帮你解读这张藏宝图，不过你必须答应我的条件.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "哦?什么条件?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "路路通",
+      "text": "我要得宝藏里的一件叫做隐幻兜的东西，当然我也不会白要,我会用价值相当的钱和你换.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [
+        {
+          "text": "好吧,我答应.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是不去好了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "路路通",
+      "text": "看这张宝图上说的地形象是在巫山秘道，具体方位图上也没标明.还得提醒你一句,那个地方凶险的很,最好小心点,我这有把万能钥匙,你带在身上,用来开启宝箱.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "条件还不错,我这就动身!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\给藏宝图.txt\")",
+          "AddTaskLog(\"象魔的宝藏\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "路路通",
+      "text": "奉劝你还是不要再打这个宝藏的主意了，性命比钱重要多了.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($象魔的宝藏 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "路路通",
+      "text": "路上小心,尽快拿回我要的东西!",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($象魔的宝藏 == 2)",
+          "GetItem(\"隐幻兜\",1,$yhd)",
+          "If($yhd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "路路通",
+      "text": "宝藏开起来很费劲吧!",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "路路通",
+      "text": "你还真厉害，居然把我梦寐以求的东西给弄回来了.既然如此，这件东西就归我了，买卖成交!",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "嘿嘿，各取所需啦，合作愉快!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\象魔的宝藏.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

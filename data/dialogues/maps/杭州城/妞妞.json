@@ -1,0 +1,91 @@
+{
+  "npc_name": "妞妞",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "妞妞",
+      "text": "我问你,花的老公是谁?",
+      "img": "\\head\\城镇\\小孩\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这....?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "妞妞",
+      "text": "花的老公是蝶,因为蝶恋花!花女儿是谁?",
+      "img": "\\head\\城镇\\小孩\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这个我听说过~我想想.....",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "妞妞",
+      "text": "不用想了,我告诉你,花的女儿是米,因为花生米!那花的爸爸是谁?",
+      "img": "\\head\\城镇\\小孩\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "花的爸爸?????",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "妞妞",
+      "text": "花的爸爸是爆米花,因为他抱过米也抱过花.那花的妈妈是谁?",
+      "img": "\\head\\城镇\\小孩\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "天呀,怪我才疏学浅,请赐教.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "妞妞",
+      "text": "是妙笔呀,因为妙笔生花呀!",
+      "img": "\\head\\城镇\\小孩\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "天呐.....-_-! ",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

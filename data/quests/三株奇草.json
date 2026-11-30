@@ -1,0 +1,34 @@
+{
+  "id": "三株奇草",
+  "name": "三株奇草",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "工作中介官"
+      ],
+      "task_text": "到花雨洞蜘蛛那里搜集蛛丝.",
+      "description": "最近有外敌入侵,南部边疆将士浴血奋战,伤亡严重.需要大量的蛛丝作为伤口缝合之用.",
+      "required_items": [
+        {
+          "item_name": "蛛丝",
+          "count": 40
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1900,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

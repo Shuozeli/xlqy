@@ -1,0 +1,538 @@
+//! Tauri commands behind the Chinese UI. Long operations run on a worker
+//! thread; the page polls `get_state` (phase, bytes, speed, ETA, message).
+//! All logic lives in `xlqy-launcher-core` (same code paths as the CLI).
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+use serde::Serialize;
+use tauri::State;
+use tauri_plugin_clipboard_manager::ClipboardExt;
+use xlqy_launcher_core::diagnostics::{self, Redactor};
+use xlqy_launcher_core::error::{kind_of, zh_message, Kind};
+use xlqy_launcher_core::launch::{launch, LaunchOptions};
+use xlqy_launcher_core::layout::Layout;
+use xlqy_launcher_core::ops::{self, Config};
+use xlqy_launcher_core::progress::{Phase, Progress};
+use xlqy_launcher_core::settings::{self, Settings};
+use xlqy_launcher_core::transport::DefaultTransport;
+use xlqy_launcher_core::paths::InstallPaths;
+use xlqy_launcher_core::selfupdate::{self, Applied};
+use xlqy_launcher_core::{current_platform, roots, setup};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Mode {
+    /// Installed launcher.
+    Normal,
+    /// A downloaded Setup: install the launcher, then hand off.
+    Setup,
+    /// Started by Setup: install the game right away.
+    ContinueInstall,
+}
+
+#[derive(Default)]
+struct Inner {
+    busy: bool,
+    message: String,
+    error: bool,
+    /// The last update check could not reach the server (slow network or
+    /// offline): the installed game can still start; 检查更新 becomes 重试.
+    offline: bool,
+    /// The running job is the update check: 开始游戏 stays usable.
+    checking: bool,
+    available: Option<(String, u64)>,
+    /// A newer launcher was put in place; it runs after a restart.
+    launcher_updated: Option<String>,
+    /// The server's key set is not signed by this build's roots: nothing can
+    /// be installed until the player gets a matching launcher.
+    root_mismatch: bool,
+}
+
+pub struct AppState {
+    pub settings_path: PathBuf,
+    pub mode: Mode,
+    pub paths: InstallPaths,
+    settings: Mutex<Settings>,
+    inner: Mutex<Inner>,
+    progress: Arc<Progress>,
+}
+
+impl AppState {
+    pub fn new(settings_path: PathBuf, mode: Mode, paths: InstallPaths) -> Arc<Self> {
+        let settings = settings::load(&settings_path).unwrap_or_default();
+        Arc::new(Self {
+            settings_path,
+            mode,
+            paths,
+            settings: Mutex::new(settings),
+            inner: Mutex::new(Inner {
+                message: "就绪。".into(),
+                ..Default::default()
+            }),
+            progress: Arc::new(Progress::default()),
+        })
+    }
+
+    /// The launcher language: the saved choice, else the system language.
+    pub fn locale(&self) -> String {
+        xlqy_launcher_core::i18n::effective_locale(&self.settings.lock().unwrap()).to_owned()
+    }
+
+    fn config(&self) -> anyhow::Result<Config> {
+        let s = self.settings.lock().unwrap().clone();
+        Ok(Config {
+            root: s.install_dir,
+            backup_urls: xlqy_launcher_core::mirrors::builtin_backups(&s.base_urls),
+            base_urls: s.base_urls,
+            channel: s.channel,
+            product: xlqy_launcher_core::dist::model::Product::Game,
+            platform: current_platform(),
+            download: xlqy_launcher_core::download::DownloadOptions {
+                concurrency: s.concurrency,
+                limit_rate: s.limit_rate,
+                ..Default::default()
+            },
+            fetch: xlqy_launcher_core::remote::RetryPolicy::default(),
+            threads: ops::default_threads(),
+            roots: roots::embedded_roots()?,
+            launcher_build_seq: roots::LAUNCHER_BUILD_SEQ,
+            payload: None,
+        })
+    }
+
+    fn set_message(&self, message: impl Into<String>, error: bool) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.message = message.into();
+        inner.error = error;
+    }
+
+    /// Run `job` on a worker thread unless another job is running.
+    fn spawn(self: &Arc<Self>, job: impl FnOnce(&Arc<AppState>) -> anyhow::Result<String> + Send + 'static) -> Result<(), String> {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.busy {
+                return Err("正在执行其他操作，请稍候。".into());
+            }
+            inner.busy = true;
+            inner.error = false;
+        }
+        self.progress.begin();
+        let me = Arc::clone(self);
+        std::thread::spawn(move || {
+            let result = job(&me);
+            let mut inner = me.inner.lock().unwrap();
+            inner.busy = false;
+            inner.checking = false;
+            match result {
+                Ok(msg) => {
+                    inner.message = msg;
+                    inner.error = false;
+                }
+                Err(e) => {
+                    me.progress.set_phase(Phase::Failed);
+                    xlqy_launcher_core::logfile::write(&format!("ui: operation failed: {e:#}"));
+                    inner.offline = kind_of(&e) == Kind::Network;
+                    inner.root_mismatch |= kind_of(&e) == Kind::RootMismatch;
+                    inner.message = zh_message(&e);
+                    inner.error = true;
+                }
+            }
+        });
+        Ok(())
+    }
+
+    /// Start-up: finish an interrupted install, then a short update check.
+    pub fn startup(self: &Arc<Self>) {
+        if self.mode == Mode::Setup {
+            let _ = self.spawn(setup_job);
+            return;
+        }
+        if let Ok(cfg) = self.config() {
+            let _ = xlqy_launcher_core::recovery::recover(&cfg.layout());
+        }
+        if self.mode == Mode::ContinueInstall {
+            let _ = self.spawn(install_job);
+        } else {
+            let _ = self.spawn(check_job);
+        }
+    }
+}
+
+/// Setup mode: install the launcher for this user, start it, exit.
+///
+/// A full bundle (完整版) carries an offline payload: the launcher and the
+/// game are then installed from it by this window (no download), and the
+/// installed launcher starts normally afterwards (its usual update check
+/// fetches only what changed since the bundle). If the game install from
+/// the payload fails, the installed launcher takes over as without one.
+fn setup_job(me: &Arc<AppState>) -> anyhow::Result<String> {
+    me.set_message("正在安装启动器……", false);
+    let mut cfg = me.config()?;
+    let payload = setup::setup_payload(&me.paths, None, false).unwrap_or(None);
+    if let Some(p) = &payload {
+        setup::use_payload(&mut cfg, p, false);
+    }
+    let r = setup::run_setup(&me.paths, &cfg, &DefaultTransport::new(), &me.progress)?;
+    let mut next = vec!["--continue-install".to_string()];
+    if payload.is_some() {
+        me.set_message("正在从完整版安装包安装游戏（无需下载）……", false);
+        match setup::install_game_from_payload(&me.paths, &cfg, &DefaultTransport::new(), &me.progress) {
+            Ok(_) => next.clear(),
+            Err(e) => xlqy_launcher_core::logfile::write(&format!(
+                "ui: game install from the offline payload failed, handing off: {e:#}"
+            )),
+        }
+    }
+    selfupdate::relaunch(&me.paths, &next)?;
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        std::process::exit(0);
+    });
+    Ok(format!("启动器 {} 已安装，正在打开……", r.launcher.version))
+}
+
+/// Stage and swap in a newer launcher (best effort; never blocks the game).
+fn launcher_update(me: &Arc<AppState>, cfg: &Config) {
+    if me.mode == Mode::Setup || !me.paths.installed_launcher().exists() {
+        return;
+    }
+    let lcfg = selfupdate::launcher_config(&me.paths, cfg);
+    // Own progress: the window keeps showing the game check's state.
+    let result = selfupdate::stage(&lcfg, &DefaultTransport::new(), &Progress::default())
+        .and_then(|st| selfupdate::apply(&me.paths, &st, roots::LAUNCHER_BUILD_SEQ).map(|a| (st, a)));
+    let log = Layout::new(me.paths.launcher_root());
+    match result {
+        Ok((st, Applied::Swapped { .. })) => {
+            me.inner.lock().unwrap().launcher_updated = Some(st.version);
+        }
+        Ok(_) => {}
+        Err(e) => log.log(&format!("launcher update skipped: {e:#}")),
+    }
+}
+
+/// Update check (start-up and 检查更新 / 重试). Only `keys.xsg` and the
+/// channel pointer are fetched (two small files, retried with backoff on a
+/// slow link); the manifest is downloaded by the update itself. While it
+/// runs, 开始游戏 still starts the installed version.
+fn check_job(me: &Arc<AppState>) -> anyhow::Result<String> {
+    me.inner.lock().unwrap().checking = true;
+    let cfg = me.config()?;
+    let result = ops::check_pointer(&cfg, &DefaultTransport::new(), &me.progress);
+    let installed = ops::status(&cfg.layout())?.current;
+    match result {
+        Ok(c) => {
+            let entry = &c.pointer.entry;
+            let expired = if c.pointer.expired { "（无法确认是否为最新版本）" } else { "" };
+            let msg = match (installed, c.update_available) {
+                (None, _) => format!("可以安装 {}。{expired}", entry.version),
+                (Some(_), true) => format!("发现新版本 {}，点击“开始游戏”前可先更新。{expired}", entry.version),
+                (Some(i), false) => format!("已是最新版本 {}。{expired}", i.version),
+            };
+            {
+                let mut inner = me.inner.lock().unwrap();
+                inner.offline = false;
+                inner.available = Some((entry.version.clone(), entry.build_seq));
+                inner.message = msg.clone();
+            }
+            // The game result is on screen; the launcher's own update
+            // (best effort) follows in the same job.
+            launcher_update(me, &cfg);
+            Ok(msg)
+        }
+        Err(e) if kind_of(&e) == Kind::Network && installed.is_some() => {
+            xlqy_launcher_core::logfile::write(&format!("ui: update check failed: {e:#}"));
+            me.inner.lock().unwrap().offline = true;
+            Ok("网络较慢或无法连接下载服务器，这次没能检查更新。可以直接开始游戏，或点击“重试”。".into())
+        }
+        Err(e) => {
+            if kind_of(&e) == Kind::Network {
+                me.inner.lock().unwrap().offline = true;
+            }
+            Err(e)
+        }
+    }
+}
+
+#[derive(Serialize)]
+pub struct UiState {
+    mode: Mode,
+    launcher_updated: Option<String>,
+    root_mismatch: bool,
+    install_dir: String,
+    channel: String,
+    /// The player's choice; `None` follows the system language.
+    locale: Option<String>,
+    installed_version: Option<String>,
+    installed_seq: Option<u64>,
+    available_version: Option<String>,
+    update_available: bool,
+    running: bool,
+    busy: bool,
+    /// The running job is the update check (开始游戏 stays enabled).
+    checking: bool,
+    offline: bool,
+    error: bool,
+    message: String,
+    phase: String,
+    phase_zh: String,
+    done_bytes: u64,
+    total_bytes: u64,
+    speed_bps: f64,
+    eta_secs: Option<u64>,
+    /// Network attempts retried in the running job (网络较慢，正在重试).
+    retries: u64,
+    /// The launcher log (home directory shown as `~` / `%USERPROFILE%`),
+    /// shown with errors so a player can find it (查看日志).
+    log_file: String,
+}
+
+#[tauri::command]
+pub fn get_state(st: State<'_, Arc<AppState>>) -> UiState {
+    let settings = st.settings.lock().unwrap().clone();
+    let local = ops::status(&Layout::new(&settings.install_dir)).unwrap_or_default();
+    let inner = st.inner.lock().unwrap();
+    let snap = st.progress.snapshot();
+    let available_seq = inner.available.as_ref().map(|a| a.1);
+    UiState {
+        mode: st.mode,
+        launcher_updated: inner.launcher_updated.clone(),
+        root_mismatch: inner.root_mismatch,
+        install_dir: settings.install_dir.display().to_string(),
+        channel: settings.channel,
+        locale: settings.locale,
+        installed_version: local.current.as_ref().map(|c| c.version.clone()),
+        installed_seq: local.current.as_ref().map(|c| c.build_seq),
+        available_version: inner.available.as_ref().map(|a| a.0.clone()),
+        update_available: available_seq.is_some()
+            && available_seq != local.current.as_ref().map(|c| c.build_seq),
+        running: !local.running.is_empty(),
+        busy: inner.busy,
+        checking: inner.busy && inner.checking,
+        offline: inner.offline,
+        error: inner.error,
+        message: inner.message.clone(),
+        phase: snap.phase.as_str().into(),
+        phase_zh: snap.phase.zh().into(),
+        done_bytes: snap.done_bytes,
+        total_bytes: snap.total_bytes,
+        speed_bps: snap.speed_bps,
+        eta_secs: snap.eta_secs,
+        retries: snap.retries,
+        log_file: Redactor::for_user().redact(&xlqy_launcher_core::logfile::log_file().display().to_string()),
+    }
+}
+
+// ---- 查看日志 / 复制日志 ----
+
+#[derive(Serialize)]
+pub struct DiagLine {
+    level: &'static str,
+    text: String,
+}
+
+#[derive(Serialize)]
+pub struct DiagSection {
+    title: String,
+    lines: Vec<DiagLine>,
+}
+
+/// The 查看日志 panel: redacted header and log tails, plus the exact text
+/// 复制日志 copies (the page falls back to it if the native clipboard fails).
+#[derive(Serialize)]
+pub struct DiagView {
+    header: String,
+    sections: Vec<DiagSection>,
+    text: String,
+}
+
+impl AppState {
+    /// Diagnostic report for the current settings (works offline, before
+    /// any install, and while a job runs).
+    fn diagnostics(&self, launcher_version: String) -> diagnostics::Report {
+        let s = self.settings.lock().unwrap().clone();
+        let last_error = {
+            let inner = self.inner.lock().unwrap();
+            inner.error.then(|| inner.message.clone())
+        };
+        let info = diagnostics::collect(&s, launcher_version, last_error);
+        diagnostics::build(&info, &Redactor::for_user())
+    }
+}
+
+#[tauri::command]
+pub fn get_diagnostics(app: tauri::AppHandle, st: State<'_, Arc<AppState>>) -> DiagView {
+    let report = st.diagnostics(app.package_info().version.to_string());
+    DiagView {
+        text: report.text(),
+        header: report.header,
+        sections: report
+            .sections
+            .into_iter()
+            .map(|(title, lines)| DiagSection {
+                title,
+                lines: lines.into_iter().map(|l| DiagLine { level: l.level.as_str(), text: l.text }).collect(),
+            })
+            .collect(),
+    }
+}
+
+/// 复制日志: header + log tails to the clipboard as plain text.
+#[tauri::command]
+pub fn copy_logs(app: tauri::AppHandle, st: State<'_, Arc<AppState>>) -> Result<String, String> {
+    let text = st.diagnostics(app.package_info().version.to_string()).text();
+    match app.clipboard().write_text(text.clone()) {
+        Ok(()) => {
+            xlqy_launcher_core::logfile::write(&format!("ui: logs copied ({} bytes)", text.len()));
+            Ok("日志已复制到剪贴板，可以直接粘贴到 QQ 群或发给客服。".into())
+        }
+        Err(e) => {
+            xlqy_launcher_core::logfile::write(&format!("ui: clipboard write failed: {e}"));
+            Err(e.to_string())
+        }
+    }
+}
+
+/// 打开日志文件夹 (Explorer / Finder).
+#[tauri::command]
+pub fn open_log_folder() -> Result<(), String> {
+    diagnostics::open_folder(&xlqy_launcher_core::logfile::log_dir())
+        .map_err(|e| format!("无法打开日志文件夹：{e:#}"))
+}
+
+#[tauri::command]
+pub fn set_install_dir(st: State<'_, Arc<AppState>>, path: String) -> Result<(), String> {
+    let path = PathBuf::from(path.trim());
+    if !path.is_absolute() {
+        return Err("请填写完整的安装路径（绝对路径）。".into());
+    }
+    if st.inner.lock().unwrap().busy {
+        return Err("正在执行其他操作，请稍候。".into());
+    }
+    let mut s = st.settings.lock().unwrap();
+    s.install_dir = path;
+    settings::save(&st.settings_path, &s).map_err(|e| format!("无法保存设置：{e:#}"))?;
+    st.set_message("安装位置已保存。", false);
+    Ok(())
+}
+
+/// 界面语言 / Language: saved and passed to the game as `--locale=<code>`
+/// (until then the game follows its own choice or the system language).
+#[tauri::command]
+pub fn set_locale(
+    window: tauri::WebviewWindow,
+    st: State<'_, Arc<AppState>>,
+    locale: String,
+) -> Result<(), String> {
+    settings::validate_locale(&locale).map_err(|_| "不支持的界面语言。".to_string())?;
+    {
+        let mut s = st.settings.lock().unwrap();
+        s.locale = Some(locale.clone());
+        settings::save(&st.settings_path, &s).map_err(|e| format!("无法保存设置：{e:#}"))?;
+    }
+    // A title that cannot be set is cosmetic, not a failed setting.
+    let _ = window.set_title(window_title(st.mode, &locale));
+    Ok(())
+}
+
+/// The native window title in `locale` (the page's `document.title` does
+/// not reach the window).
+pub fn window_title(mode: Mode, locale: &str) -> &'static str {
+    let source = if mode == Mode::Setup { "仙侣奇缘2 安装程序" } else { "仙侣奇缘2 启动器" };
+    xlqy_launcher_core::i18n::t(locale, source)
+}
+
+#[tauri::command]
+pub fn default_install_dir() -> String {
+    settings::default_install_dir().display().to_string()
+}
+
+#[tauri::command]
+pub fn check_update(st: State<'_, Arc<AppState>>) -> Result<(), String> {
+    st.spawn(check_job)
+}
+
+fn install_job(me: &Arc<AppState>) -> anyhow::Result<String> {
+    let cfg = me.config()?;
+    let (release, r) = ops::update(&cfg, &DefaultTransport::new(), &me.progress)?;
+    {
+        let mut inner = me.inner.lock().unwrap();
+        inner.available = Some((release.manifest.version.clone(), r.to));
+        inner.offline = false;
+    }
+    Ok(if r.up_to_date {
+        format!("已是最新版本 {}。", release.manifest.version)
+    } else {
+        format!("安装完成：{}（下载 {:.1} MB）。", release.manifest.version, r.bytes_fetched as f64 / 1048576.0)
+    })
+}
+
+#[tauri::command]
+pub fn install_or_update(st: State<'_, Arc<AppState>>) -> Result<(), String> {
+    st.spawn(install_job)
+}
+
+/// 立即重启: start the swapped-in launcher and exit this one.
+#[tauri::command]
+pub fn restart_launcher(app: tauri::AppHandle, st: State<'_, Arc<AppState>>) -> Result<(), String> {
+    selfupdate::relaunch(&st.paths, &["--post-update".to_string()]).map_err(|e| zh_message(&e))?;
+    app.exit(0);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn verify_repair(st: State<'_, Arc<AppState>>) -> Result<(), String> {
+    st.spawn(|me| {
+        let cfg = me.config()?;
+        let r = ops::verify(&cfg, Some(&DefaultTransport::new()), &me.progress)?;
+        Ok(if r.bad.is_empty() {
+            format!("校验完成：{} 个文件全部完好。", r.entries)
+        } else {
+            format!("已修复 {} 个损坏或缺失的文件。", r.repaired)
+        })
+    })
+}
+
+#[tauri::command]
+pub fn launch_game(st: State<'_, Arc<AppState>>) -> Result<String, String> {
+    let (dir, locale) = {
+        let settings = st.settings.lock().unwrap();
+        (settings.install_dir.clone(), settings.locale.clone())
+    };
+    let options = LaunchOptions {
+        extra_args: locale.map(|code| format!("--locale={code}")).into_iter().collect(),
+        ..LaunchOptions::default()
+    };
+    match launch(&Layout::new(dir), &options) {
+        Ok(l) => {
+            let msg = format!("游戏已启动（版本 {}）。", l.version);
+            st.set_message(msg.clone(), false);
+            Ok(msg)
+        }
+        Err(e) => Err(zh_message(&e)),
+    }
+}
+
+#[tauri::command]
+pub fn cancel(st: State<'_, Arc<AppState>>) {
+    st.progress.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn window_title_follows_the_launcher_language() {
+        // Arrange
+        let modes = [Mode::Setup, Mode::Normal];
+
+        // Act
+        let english: Vec<&str> = modes.iter().map(|&mode| window_title(mode, "en")).collect();
+        let chinese: Vec<&str> = modes.iter().map(|&mode| window_title(mode, "zh")).collect();
+
+        // Assert
+        assert_eq!(english, ["Xian Lv Qi Yuan 2 Setup", "Xian Lv Qi Yuan 2 Launcher"]);
+        assert_eq!(chinese, ["仙侣奇缘2 安装程序", "仙侣奇缘2 启动器"]);
+    }
+}

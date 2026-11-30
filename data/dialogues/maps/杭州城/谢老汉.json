@@ -1,0 +1,165 @@
+{
+  "npc_name": "谢老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "谢老汉",
+      "text": "杭州有你这样的人守卫着,我就放心了.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($清除隐患 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "谢老汉",
+      "text": "这城外野兽闹得凶,再不清理一下,恐怕要出大乱子.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老伯,有什么需要我帮忙的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "谢老汉",
+      "text": "我想让你把那些野兽除掉,尤其是那个可恶的<color=255,128,0>兽王</color>.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [
+        {
+          "text": "为民除害,我义不容辞.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "另请高明吧,我还想多活几天.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "谢老汉",
+      "text": "注意安全,留得青山在,不怕没柴烧,记得带着<color=255,128,0>兽王的尖牙</color>回来找我.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "好,我去去就来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($清除隐患,1)",
+          "AddTaskLog(\"【启缘篇】清除隐患\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($清除隐患 == 1)",
+          "GetItem(\"兽王的尖牙\",1,$数量)",
+          "If ($数量 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "谢老汉",
+      "text": "注意安全,留得青山在,不怕没柴烧,记得带着<color=255,128,0>兽王的尖牙</color>回来找我.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($数量 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "谢老汉",
+      "text": "太好了,你终于杀死它了!真是太好了.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "举手之劳,老伯何需客气呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "谢老汉",
+      "text": "谢谢你,杭州有你这样的人守卫着,我就放心了.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "老伯过奖了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\清除隐患.txt\")",
+          "SetTaskVar($清除隐患,2)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($清除隐患 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "谢老汉",
+      "text": "杭州有你这样的人守卫着,我就放心了.",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "谢老汉",
+      "text": "坐这儿休息一会儿，人老了，走不动了！",
+      "img": "\\head\\天宫\\054.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

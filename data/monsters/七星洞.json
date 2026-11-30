@@ -1,0 +1,38 @@
+[
+  {
+    "name": "邪灵猪仙",
+    "level": 36,
+    "life_max": 940,
+    "phys_atk": 113,
+    "phys_def": 74,
+    "element": "None",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 720,
+    "drop_table": "灵力珠:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  },
+  {
+    "name": "金铠牛神",
+    "level": 37,
+    "life_max": 965,
+    "phys_atk": 116,
+    "phys_def": 76,
+    "element": "Fire",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 740,
+    "drop_table": "火灵石:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  },
+  {
+    "name": "银铠牛神",
+    "level": 37,
+    "life_max": 965,
+    "phys_atk": 116,
+    "phys_def": 76,
+    "element": "Water",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 740,
+    "drop_table": "寒冰露:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  }
+]

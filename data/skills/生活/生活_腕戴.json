@@ -1,0 +1,116 @@
+{
+  "id": "生活/腕戴",
+  "name": "造护腕",
+  "description": "制造人物佩戴的护腕",
+  "profession": "生活",
+  "school": "",
+  "func": "20",
+  "func_name": "LIVE",
+  "kind": 4,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "4",
+  "req_profession": "ANY",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 12,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    },
+    "timing": {
+      "aoe_range": 16,
+      "projectile_speed": 16
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\生活\\腕戴.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\效果\\捕捉\\001.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\效果\\001.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\生活\\腕戴.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/生活/腕戴.Img",
+          "sha256": "505a00f7b6e4d9b9388f9f16094390be90f8fc27460d991b17376e348e745a42"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\效果\\捕捉\\001.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic4/magic/效果/捕捉/001.Img",
+          "sha256": "fda8053c7af54bb3e884122b6a758301f9a2bbb950ad814679f9972f67e912b8"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\效果\\001.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/效果/001.wav",
+          "sha256": "440bde113d89085bb5d09b8c0975f507cb9529ab8b46fc9e68c3e0e281da22b2"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/生活/腕戴.txt",
+  "_source_sha256": "efe9748cdddba5e5e1c2bef0608286955ea705d356003f1bea6207579dc15329"
+}

@@ -1,0 +1,1598 @@
+{
+  "npc_name": "道家传功长老",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "LearnSkill_0",
+      "speaker": "道家传功长老",
+      "text": "在这里可以学习道家的所有本领，咒系、符系、剑系，请思量选择。",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [
+        {
+          "text": "学习咒系技能",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "学习符系技能",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "学习剑系技能",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree1_0",
+      "speaker": "道家传功长老",
+      "text": "咒系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree1_6",
+      "speaker": "道家传功长老",
+      "text": "物品真武返世经不足。",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\咒.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetFree2_0",
+      "speaker": "道家传功长老",
+      "text": "符系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree2_6",
+      "speaker": "道家传功长老",
+      "text": "物品真武返世经不足。",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\符.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetFree3_0",
+      "speaker": "道家传功长老",
+      "text": "剑系的技能点将重置，是否继续？",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [
+        {
+          "text": "是的，请继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再想一想。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "ResetFree3_6",
+      "speaker": "道家传功长老",
+      "text": "物品真武返世经不足。",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\洗点\\技能\\剑.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_21",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\召唤石俑.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($勾魂咒)",
+          "If($勾魂咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_30",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\勾魂咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($召唤共工)",
+          "If($召唤共工 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_39",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_44",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\召唤共工.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($落魄咒)",
+          "If($落魄咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_53",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_58",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\落魄咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($天降怒雷)",
+          "If($天降怒雷 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_67",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_72",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天降怒雷.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($召唤祝融)",
+          "If($召唤祝融 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_81",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_86",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\召唤祝融.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($追魂咒)",
+          "If($追魂咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_95",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_100",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\追魂咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($召唤电魔)",
+          "If($召唤电魔 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_109",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_114",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\召唤电魔.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($夺魄咒)",
+          "If($夺魄咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_123",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_128",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\夺魄咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($离魂咒)",
+          "If($离魂咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_137",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_142",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\离魂咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($驱神咒)",
+          "If($驱神咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_151",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_156",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\驱神咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($失心咒)",
+          "If($失心咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_165",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_170",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\失心咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($灭魔神雷)",
+          "If($灭魔神雷 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_179",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_184",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\灭魔神雷.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($定身咒)",
+          "If($定身咒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_193",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_198",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\定身咒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($神灵佐佑)",
+          "If($神灵佐佑 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_207",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills1_212",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\神灵佐佑.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_21",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\乾坤符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($炼气符)",
+          "If($炼气符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_30",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\炼气符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($地煞符)",
+          "If($地煞符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_39",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_44",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\地煞符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($天罡符)",
+          "If($天罡符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_53",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_58",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天罡符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($破军符)",
+          "If($破军符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_67",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_72",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\破军符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($破甲符)",
+          "If($破甲符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_81",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_86",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\破甲符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($回魂符)",
+          "If($回魂符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_95",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_100",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\回魂符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($隐身符)",
+          "If($隐身符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_109",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_114",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\隐身符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($凝气符)",
+          "If($凝气符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_123",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_128",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\凝气符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($太极符)",
+          "If($太极符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_137",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_142",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\太极符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($天眼符)",
+          "If($天眼符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_151",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_156",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天眼符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($明镜符)",
+          "If($明镜符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_165",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_170",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\明镜符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($聚气符)",
+          "If($聚气符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_179",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_184",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\聚气符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($换影符)",
+          "If($换影符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_193",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_198",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\换影符.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($化神符)",
+          "If($化神符 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_207",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills2_212",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\化神符.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_21",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\索命一剑.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($圣地诀)",
+          "If($圣地诀 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_30",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\圣地诀.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($青龙气)",
+          "If($青龙气 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_39",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_44",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\青龙气.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($灵水诀)",
+          "If($灵水诀 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_53",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_58",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\灵水诀.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($朱雀炎)",
+          "If($朱雀炎 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_67",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_72",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\朱雀炎.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($飞剑追魂)",
+          "If($飞剑追魂 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_81",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_86",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\飞剑追魂.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($仙风诀)",
+          "If($仙风诀 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_95",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_100",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\仙风诀.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($玄武刺)",
+          "If($玄武刺 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_109",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_114",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\玄武刺.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($千剑万仞)",
+          "If($千剑万仞 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_123",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_128",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\千剑万仞.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($神火诀)",
+          "If($神火诀 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_137",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 40)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_142",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\神火诀.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($白虎爪)",
+          "If($白虎爪 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_151",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_156",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\白虎爪.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($物我两忘)",
+          "If($物我两忘 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_165",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 80)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_170",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\物我两忘.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($麒麟牙)",
+          "If($麒麟牙 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_179",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_184",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\麒麟牙.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 14)",
+          "GetSkill($天地无极)",
+          "If($天地无极 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_193",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 160)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_198",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\天地无极.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 15)",
+          "GetSkill($万仞穿心)",
+          "If($万仞穿心 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_207",
+      "speaker": "道家传功长老",
+      "text": "您已经学习了该技能",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkills3_212",
+      "speaker": "道家传功长老",
+      "text": "金钱不够",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\战斗技能\\万仞穿心.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetSkill_0",
+      "speaker": "道家传功长老",
+      "text": "我先说明一下洗点的规则吧，10级以下的新手可以免费洗技能点，10级以上则需要特定的洗点道具。",
+      "img": "\\Head\\城镇\\老人\\010.img",
+      "options": [
+        {
+          "text": "我已经懂了，我确定要洗点。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再考虑一下吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "LearnSkill",
+    "ResetFree1",
+    "ResetFree2",
+    "ResetFree3",
+    "LearnSkills1",
+    "LearnSkills2",
+    "LearnSkills3",
+    "ResetSkill"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "神秘僧人",
+  "name": "神秘僧人",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "徐老"
+      ],
+      "task_text": "到仙霞岭密道收集五张白狼皮、五张红狐皮、一只红狼眼.",
+      "description": "徐二要结婚了，婚礼上还缺少一些神秘的东西，徐老很着急，希望能有人帮忙收集，别耽误了婚期.去仙霞岭密道石锤盗贼那碰碰运气。",
+      "required_items": [
+        {
+          "item_name": "白狼皮",
+          "count": 5
+        },
+        {
+          "item_name": "红狐皮",
+          "count": 5
+        },
+        {
+          "item_name": "红狼眼",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 9700,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "24级中品凡器护腕",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "死债生讨",
+  "name": "死债生讨",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李保正"
+      ],
+      "task_text": "帮助民兵队长消灭密道里的拾骨骷髅——拾骨骷髅.",
+      "description": "由于密道里骷髅成灾,做为大侠的你义不容辞的要帮助这些被威胁的士兵和那些受苦的百姓.",
+      "required_items": [
+        {
+          "item_name": "拾骨骷髅",
+          "count": 40
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 400,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

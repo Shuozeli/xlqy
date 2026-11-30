@@ -1,0 +1,10 @@
+{
+  "npc_name": "月之魂",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

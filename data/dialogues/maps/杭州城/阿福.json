@@ -1,0 +1,19 @@
+{
+  "npc_name": "阿福",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "阿福",
+      "text": "好累啊！",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

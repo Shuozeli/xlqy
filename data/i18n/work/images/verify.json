@@ -1,0 +1,402 @@
+{
+ "format": "xlqy-ui-image-verify",
+ "version": 1,
+ "engine": "macos-vision-accurate-zh-Hans-v1",
+ "images": [
+  {
+   "source": "ui/character-creation/images/archetype-mage-female_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "0/1",
+   "weak_reads": [
+    {
+     "zh": "儒家 女",
+     "en": "Sch. F",
+     "ocr": "8chR",
+     "match": 0.5
+    }
+   ]
+  },
+  {
+   "source": "ui/character-creation/images/archetype-mage-male_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/character-creation/images/archetype-taoist-female_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/character-creation/images/archetype-taoist-male_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "0/1",
+   "weak_reads": [
+    {
+     "zh": "道家 男",
+     "en": "Tao. M",
+     "ocr": "",
+     "match": 0.0
+    }
+   ]
+  },
+  {
+   "source": "ui/character-creation/images/archetype-warrior-female_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "0/1",
+   "weak_reads": [
+    {
+     "zh": "释家 女",
+     "en": "Bud. F",
+     "ocr": "",
+     "match": 0.0
+    }
+   ]
+  },
+  {
+   "source": "ui/character-creation/images/archetype-warrior-male_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/character-creation/images/creation-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/character-team/images/character-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "23/27",
+   "weak_reads": [
+    {
+     "zh": "职业",
+     "en": "Class",
+     "ocr": "C1a55",
+     "match": 0.4
+    },
+    {
+     "zh": "排名",
+     "en": "Rank",
+     "ocr": "Rarl：",
+     "match": 0.5
+    },
+    {
+     "zh": "生命",
+     "en": "HP",
+     "ocr": "HF",
+     "match": 0.5
+    },
+    {
+     "zh": "毒系攻防",
+     "en": "Psn. A/D",
+     "ocr": "Fsi. A/D Bsn： AD",
+     "match": 0.53
+    }
+   ]
+  },
+  {
+   "source": "ui/character-team/images/nearby-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "2/2",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/character-team/images/team-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "10/10",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/game-hud/chat-message-box-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/guild/panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "11/12",
+   "weak_reads": [
+    {
+     "zh": "帮派声望",
+     "en": "Guild Fame",
+     "ocr": "Grild Rana",
+     "match": 0.56
+    }
+   ]
+  },
+  {
+   "source": "ui/items/help-interface_f000.png",
+   "render": "runtime",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": null,
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/help-keyboard_f000.png",
+   "render": "runtime",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": null,
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/help-wuxing_f000.png",
+   "render": "runtime",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": null,
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-crafting_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-exit_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-game-help_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-inventory_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "13/17",
+   "weak_reads": [
+    {
+     "zh": "道具装备",
+     "en": "Items & Equip",
+     "ocr": "Itans & Barip Ttemg",
+     "match": 0.32
+    },
+    {
+     "zh": "项链",
+     "en": "Neck",
+     "ocr": "Tedk",
+     "match": 0.5
+    },
+    {
+     "zh": "靴子",
+     "en": "Boots",
+     "ocr": "Boots Bracer Boot5",
+     "match": 0.48
+    },
+    {
+     "zh": "护腕",
+     "en": "Bracer",
+     "ocr": "Boots Bracer Bracer",
+     "match": 0.52
+    }
+   ]
+  },
+  {
+   "source": "ui/items/panel-shop_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-store_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-system_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-top-ten_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/items/panel-vending_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "0/1",
+   "weak_reads": [
+    {
+     "zh": "我的商店",
+     "en": "My Stall",
+     "ocr": "T134",
+     "match": 0.18
+    }
+   ]
+  },
+  {
+   "source": "ui/items/panel-world-map_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "25/30",
+   "weak_reads": [
+    {
+     "zh": "华中",
+     "en": "C. China",
+     "ocr": "C.Chine Dongting",
+     "match": 0.5
+    },
+    {
+     "zh": "华东",
+     "en": "E. China",
+     "ocr": "",
+     "match": 0.0
+    },
+    {
+     "zh": "巫山",
+     "en": "Mount Wu",
+     "ocr": "Hourt 肪a",
+     "match": 0.46
+    },
+    {
+     "zh": "仙霞岭",
+     "en": "Xianxia",
+     "ocr": "Miarwia",
+     "match": 0.57
+    },
+    {
+     "zh": "洞庭湖",
+     "en": "Dongting",
+     "ocr": "C. Caae Donstins p Bnirdadan C.Chine Dongting",
+     "match": 0.36
+    }
+   ]
+  },
+  {
+   "source": "ui/message-box/panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/session/images/character-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/session/images/login-panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "4/4",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/tasks/task_log_panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/tasks/task_query_panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  },
+  {
+   "source": "ui/trade/panel_f000.png",
+   "render": "baked",
+   "ok": true,
+   "chinese_residue": [],
+   "changed_outside_labels": 0,
+   "english_read": "1/1",
+   "weak_reads": []
+  }
+ ]
+}

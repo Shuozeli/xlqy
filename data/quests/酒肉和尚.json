@@ -1,0 +1,65 @@
+{
+  "id": "酒肉和尚",
+  "name": "酒肉和尚",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【鬼海魔劫】",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "厉妄魔君"
+      ],
+      "task_text": "厉妄魔君可以帮你提升实力。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "厉妄魔君"
+      ],
+      "task_text": "厉妄魔君告诉你提升实力的方法需要去挑战魔蛟。不过要找到魔蛟需要去先从洞庭湖的巨蛙水妖处找到天癸水、水结晶，土结晶可以在华中地图的怪物身上获得。制造癸水魔符！",
+      "description": "天癸水可以从洞庭湖的巨蛙水妖处找到、水结晶，土结晶可以在华中地图的怪物身上获得。",
+      "required_items": [
+        {
+          "item_name": "天癸水",
+          "count": 1
+        },
+        {
+          "item_name": "水结晶",
+          "count": 100
+        },
+        {
+          "item_name": "土结晶",
+          "count": 100
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "厉妄魔君"
+      ],
+      "task_text": "使用癸水魔符，消灭魔蛟后，让厉妄魔君帮你提升能力！",
+      "description": "右键使用癸水魔符，消灭出来的魔蛟后，就可以提升能力。",
+      "required_items": [
+        {
+          "item_name": "魔蛟",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

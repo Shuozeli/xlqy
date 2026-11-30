@@ -1,0 +1,34 @@
+{
+  "id": "决战蛇群",
+  "name": "决战蛇群",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "王怪医"
+      ],
+      "task_text": "给江陵府的王怪医带回来十八个白熊掌.",
+      "description": "王怪医告诉我巫山上突然出现了一种像雪一样白的白熊，他想研究一下这些白熊到底是什么动物，所以要我给他弄18个白熊掌来.",
+      "required_items": [
+        {
+          "item_name": "白熊掌",
+          "count": 18
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 800,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

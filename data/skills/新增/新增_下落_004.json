@@ -1,0 +1,479 @@
+{
+  "id": "新增/下落/004",
+  "name": "息壤天落",
+  "description": "大量的黑色泥土以泥剑的形式从天垂直而降",
+  "profession": "新增",
+  "school": "下落",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 20,
+  "move_type": "RANDOM_MULTI_VERTICAL_FALL_REGION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 10,
+  "damage_hits": 5,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 1,
+  "cast_action": 12,
+  "unlock": {
+    "req_level": 62,
+    "fight_point_cost": 60,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 208,
+        "thew": 0,
+        "life": 0,
+        "dander": 10,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 74,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 215,
+        "thew": 0,
+        "life": 0,
+        "dander": 20,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 76,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 221,
+        "thew": 0,
+        "life": 0,
+        "dander": 30,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 78,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 228,
+        "thew": 0,
+        "life": 0,
+        "dander": 40,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 80,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 1,
+      "costs": {
+        "mana": 235,
+        "thew": 0,
+        "life": 0,
+        "dander": 50,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 82,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "cast_delay": 1,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\万仞穿心.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\新增\\飞行12.img",
+    "img_explode": "\\Magic\\新增\\爆炸11.img",
+    "sound_cast": "\\Sound\\新增\\五毒教\\003.wav",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\剑术\\万仞穿心爆炸.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\万仞穿心.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/万仞穿心.Img",
+          "sha256": "642267a358df4d93da9825d18186242a206c073a9c2f0d3a99cbacbb96dfff2f"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\新增\\飞行12.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/新增/飞行12.Img",
+          "sha256": "cd0204716a7f629e669ee27c2268cf7cf92b11dda84b9e3ab172ffc9b79c0d10"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\新增\\爆炸11.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/新增/爆炸11.Img",
+          "sha256": "d2915464dc1fa03834a4864192356a389122364cfdebc9c86afb3bfd84386c7c"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\新增\\五毒教\\003.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound2/sound/新增/五毒教/003.wav",
+          "sha256": "923b8bb60da3b273c584fb976a0335256e00163a7a59e80404340031848d7da2"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\万仞穿心爆炸.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/万仞穿心爆炸.wav",
+          "sha256": "a5f2c83baf336182b8a89c48bee8f90340f9710970841ec62377dc3de347d6ef"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/新增/下落/004.txt",
+  "_source_sha256": "00d3398d83222f4280424df4c77058311120582507551bee309665e940ae143c"
+}

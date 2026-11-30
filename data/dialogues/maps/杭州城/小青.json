@@ -1,0 +1,158 @@
+{
+  "npc_name": "小青",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_6",
+      "speaker": "小青",
+      "text": "你有什么事吗？这是私人画舫，闲杂人等一率不得入内。",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "我是来找柳老爷的!释武尊前辈让我来的，还希望你通报一声。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "小青",
+      "text": "老爷已经去了情缘岛，你要找的话就去哪儿找他吧!!不过你的要先带上柳府的牌子，这样才能见到老爷。",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "怎么这么麻烦。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "小青",
+      "text": "这是我们府上的规矩，如果你遵循我们的规矩那我就将我的牌子借给你。",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "那好啊，那把你的牌子借给我吧，我见过柳老爷之后就还给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "小青",
+      "text": "那你帮我找十张年画来吧!我可是很喜欢的，拿年画来换我的腰牌!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [
+        {
+          "text": "年画这东西到处都有，我帮你去找几张!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找去找他!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "小青",
+      "text": "那好，我在这里等你。",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "嗯，好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"杭州画舫\")",
+          "SetTaskVar($杭州画舫,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小青",
+      "text": "那随便你吧，能不能见到，你试试就知道了。",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($杭州画舫 == 1)",
+          "GetItem(\"年画\",10,$tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "小青",
+      "text": "年画找到了吗？",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "小青",
+      "text": "真是太好了，这些年画可真漂亮。这只腰牌你收好吧!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杭州画舫奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "小青",
+      "text": "你可以去找柳管家了!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

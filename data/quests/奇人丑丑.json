@@ -1,0 +1,23 @@
+{
+  "id": "奇人丑丑",
+  "name": "奇人丑丑",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刑部尚书"
+      ],
+      "task_text": "向尚书汇报赵大妈的情况。",
+      "description": "带回四个凶徒的头颅后，应尚书大人要求再去帮助病情久治不愈的赵大妈，帮助她找到了治病所需的药材千年人参和千年雪莲.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

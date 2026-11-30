@@ -1,0 +1,105 @@
+{
+  "npc_name": "鹿妖",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鹿妖",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($file != 006)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "鹿妖",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"葛根\",20,$葛根)",
+          "If($葛根 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "鹿妖",
+      "text": "你有20个葛根吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "啊，我身上的数目不够啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "鹿妖",
+      "text": "20个葛根你有吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "有啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "鹿妖",
+      "text": "给我吧，我最喜爱的就是葛根了。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "好就送你20个葛根吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "鹿妖",
+      "text": "谢谢你，这个就当送你的奖励了。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\鹿妖奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,51 @@
+{
+  "npc_name": "卖货郎",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小货郎",
+      "text": "哎……打起鼓来敲起锣,背着小筐来卖货,筐里的东西实在是好啊!",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "都有什么好东西?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小货郎",
+      "text": "姑娘喜欢的小花布,小伙扎的线围脖,穿的布鞋跑的快,干活种地不怕磨,棉衣棉裤号头多,又可身来又暖和.",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "东西还真不少,不过没有用的着的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小货郎",
+      "text": "我还没唱完呢,别走啊!",
+      "img": "\\head\\城镇\\路人\\021.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

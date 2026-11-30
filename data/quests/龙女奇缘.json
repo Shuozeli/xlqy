@@ -1,0 +1,68 @@
+{
+  "id": "龙女奇缘",
+  "name": "龙女奇缘",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刘郎",
+        "种桃道士"
+      ],
+      "task_text": "在武陵源的桃树精身上找到十颗蟠桃种子交给武陵源的种桃道士.",
+      "description": "为了帮刘郎还当年的一个人情,我要从桃树精身上找到十颗蟠桃种子,再送到武陵源的种桃道士手中.",
+      "required_items": [
+        {
+          "item_name": "蟠桃种子",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 46300,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "龙虎宝酒",
+            "count": 8
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "刘郎",
+        "种桃道士"
+      ],
+      "task_text": "将道士回信交给江陵府的刘郎.",
+      "description": "刘郎要我送的礼物已经送到了,回江陵府把种桃道士的感信信转交给刘郎,请他放心吧.",
+      "required_items": [
+        {
+          "item_name": "道士回信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 46300,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "龙虎宝酒",
+            "count": 8
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

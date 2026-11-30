@@ -1,0 +1,38 @@
+{
+  "id": "千里还魂香",
+  "name": "千里还魂香",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "齐云"
+      ],
+      "task_text": "帮助齐云收集一些他需要的东西.",
+      "description": "偶遇远道而来的齐家兄弟，帮弟弟齐云收集一些他需要的东西。",
+      "required_items": [
+        {
+          "item_name": "天青石",
+          "count": 10
+        },
+        {
+          "item_name": "寒铁矿",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 13700,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

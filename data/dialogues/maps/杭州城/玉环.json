@@ -1,0 +1,211 @@
+{
+  "npc_name": "玉环",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "玉玲魂魄",
+      "text": "大侠救我！",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "你为何藏于古玉环之中？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "玉玲魂魄",
+      "text": "大侠有所不知，我本是太湖边渔户家的姑娘。那年我和杭州城西的李家大少爷李青在逛庙会的时候一见钟情。不料李青的母亲嫌我出身贫寒，不同意我俩的结合。于是便请控灵巫师把我的魂魄强打入古玉环之中。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "那我怎么能够帮你出来？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "玉玲魂魄",
+      "text": "只要您能够杀死控灵巫师，我便能转生为人了。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [
+        {
+          "text": "好的，请姑娘稍后，我这边去杀了那可恨的控灵巫师。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不巧的很，在下正有要事，待我办完手中之事，便帮姑娘逃出禁制。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "玉玲魂魄",
+      "text": "小女子在这里静候大侠佳音。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "AddTaskLog(\"玉环玉魂\")",
+          "ResetKillNum($控灵巫师)",
+          "RunTask(\"\\task\\触发\\玉环玉魂奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "玉玲魂魄",
+      "text": "希望大侠办完事情,能帮助我.",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($玉环玉魂==1)",
+          "If($控灵巫师<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "玉玲魂魄",
+      "text": "大侠还没有杀死控灵巫师呢.",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "玉玲魂魄",
+      "text": "多谢大侠。不知大侠可否再帮小女子一次？",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "有啥事，尽管说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "玉玲魂魄",
+      "text": "小女子就要转生了，临行前希望能见李青最后一面。他当初说会在太湖边等我的。然后麻烦你将我的骨灰罐交给他.大侠走到李青身边用玉环呼唤我便可。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "人间自有真情在.姑娘这个忙我帮定了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "玉玲魂魄",
+      "text": "多谢大侠.",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\玉环玉魂奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($玉环玉魂==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "玉玲魂魄",
+      "text": "相公!!!!你果真还在这里等着我.",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "李青",
+      "text": "玉玲,没想到我们再见面竟然是这个场面.都是我不好,是我害了你阿。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "玉玲魂魄",
+      "text": "虽然我们没有夫妻之名，但是你对我的情，我能体会得到。只不过我不能再服侍你了。我被这位大侠所救，就要转生为人了。我是来见你最后一面的。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "李青",
+      "text": "难道这就是命运？苍天太不公平了。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "玉玲魂魄",
+      "text": "你要好好活着，相信你会遇到比我更好的女子。时间到了，我走了~~~~",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "",
+      "text": "玉玲魂魄化作金光飞天而去",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\玉环玉魂奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,19 @@
+{
+  "npc_name": "守卫军官",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "守卫军官",
+      "text": "最近匪患真是猖獗啊！出入要小心一些！",
+      "img": "\\head\\城镇\\特色\\025.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

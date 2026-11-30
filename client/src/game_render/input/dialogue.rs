@@ -1,0 +1,11 @@
+/// Dialog.cpp `KmDialog::OnKeyDown` runs from `m_UiList.OnKeyDown` before
+/// the global KmGame switch and zeroes Space/Escape. The screen dialogue view
+/// performs the page turn; the world keyboard only has to stand aside.
+pub(super) fn owns_page_keys() -> bool {
+    crate::FBS_WORLD
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|world| world.convo.as_ref())
+        .is_some_and(|convo| crate::screen_ui::dialogue::pages_with_keyboard(convo.kind))
+}

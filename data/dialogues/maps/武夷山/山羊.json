@@ -1,0 +1,41 @@
+{
+  "npc_name": "山羊",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "山羊",
+      "text": "咩咩～咩咩～咩咩～咩咩～咩咩～",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "终于找到一只羊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\山羊.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "山羊",
+      "text": "咩咩～咩咩～咩咩～咩咩～咩咩～",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

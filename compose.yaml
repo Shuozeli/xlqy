@@ -1,0 +1,36 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  server:
+    build:
+      context: .
+      target: server
+    ports:
+      - "7003:7003"
+    environment:
+      RUST_LOG: info
+      XLQY_REDIS_URL: redis://redis:6379/0#xlqy3
+      XLQY_WEB_ORIGINS: http://localhost:8893
+    depends_on:
+      - redis
+
+  # Requires supplying `assets/` in the repository root (not included in git).
+  client:
+    profiles: ["full-client"]
+    build:
+      context: .
+      target: client
+      args:
+        XLQY_WS_URL: ws://localhost:7003/ws
+        XLQY_ASSET_BASE: http://localhost:8893
+    ports:
+      - "8893:80"
+    depends_on:
+      - server
+
+volumes:
+  redis-data:

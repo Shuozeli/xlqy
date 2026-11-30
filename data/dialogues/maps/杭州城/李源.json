@@ -1,0 +1,218 @@
+{
+  "npc_name": "李源",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李源",
+      "text": "唉!!这日子真是不好过.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金石先生 == 0)",
+          "GetItem(\"破碗\",\"1\",$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "李源",
+      "text": "唉!!这日子真是不好过.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李源",
+      "text": "这两天突然患上眼疾，暂时不便帮你鉴别器物，请原谅!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "那先生的病几时能好？我最近就要离开这里去仙霞岭密道。怕等不了先生眼睛好啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "李源",
+      "text": "老医师说缺几味草药，这几味也不太好找。所以我的眼睛也一直没有好。你说你要去仙霞岭密道？正好，老医师说的药也在哪儿，不知道你愿意帮我找找吗？等我眼睛好了，我就帮你看看你拿来的东西!",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [
+        {
+          "text": "好，反正顺道，我帮你留意一下！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有其它的事，帮不了你，你找其它人吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "不知道你需要些什么药",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "李源",
+      "text": "需要<color=255,128,0>5份明目草</color>！出自<color=255,128,0>仙霞岭密道</color>的<color=255,128,0>石锤盗贼</color>身上。",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "嗯，我会留意的，只要有我就帮你找来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "李源",
+      "text": "多谢你了！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"金石先生\")",
+          "SetTaskVar($金石先生,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "李源",
+      "text": "那我还是找别人吧！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金石先生 == 1)",
+          "GetItem(\"明目草\",5,$tmp)",
+          "If($tmp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "李源",
+      "text": "还没找够啊！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "李源",
+      "text": "多谢你帮我找药!我的眼睛已经舒服很多了!你的碗外形上看象一个药具，还有隐隐的药味呢~你不如拿着它去章大夫那看看~这块翠松石给你，他看到就知道是我让你来的！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "李源",
+      "text": "多谢！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\金石先生奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($金石先生 == 2)",
+          "If($意外之喜 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "李源",
+      "text": "唉!!这日子真是不好过.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"翠松石\",\"1\",$tmp)",
+          "If($tmp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "李源",
+      "text": "带着这块<color=255,128,0>翠松石</color>给你，章大夫便知是我让你去的了！",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补翠松石.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "李源",
+      "text": "去问问<color=255,128,0>章大夫</color>看看他可识得此物。",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "李源",
+      "text": "唉!!这日子真是不好过.",
+      "img": "\\head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

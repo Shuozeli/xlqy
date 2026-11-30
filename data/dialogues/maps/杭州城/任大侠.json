@@ -1,0 +1,51 @@
+{
+  "npc_name": "任大侠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "任大侠",
+      "text": "伸张正义是武林中人的本分,你有何冤屈快快诉来,任某为你主持公道.",
+      "img": "\\head\\城镇\\公子\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "呵呵,我只是路过的,并无冤屈.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "任大侠",
+      "text": "不可能,你一定是有什么隐情不好当面道明,没关系我们找个僻静的地方详谈.",
+      "img": "\\head\\城镇\\公子\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这位大侠我还有要事在身,咱们后会有期.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "任大侠",
+      "text": "别走啊,你还没和我说你的冤屈呢!",
+      "img": "\\head\\城镇\\公子\\010.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

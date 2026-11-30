@@ -1,0 +1,34 @@
+{
+  "id": "武师的烦恼",
+  "name": "武师的烦恼",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到太湖湖底清理水草.",
+      "description": "太湖湖底的水草滋生蔓延,给渔民的生产生活带来了极大的危害.帮忙清理水草.",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 50
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：90\n经验：一定经验\n随机材料奖励",
+        "gold": 90,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

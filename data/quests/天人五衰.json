@@ -1,0 +1,68 @@
+{
+  "id": "天人五衰",
+  "name": "天人五衰",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "潘介",
+        "潘俊"
+      ],
+      "task_text": "到太湖湖底找潘俊.",
+      "description": "潘介被不肖之子气坏了身子,帮他找潘俊来,说不定是最后一面了.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "潘俊"
+      ],
+      "task_text": "在太湖湖底帮潘俊收集制药的材料:八棵化痰草,四颗保济丸.",
+      "description": "潘俊要救父亲的命,得帮他找到8棵化痰草和4颗保济丸.水草身上有化痰草,保济丸可以自己做.",
+      "required_items": [
+        {
+          "item_name": "化痰草",
+          "count": 8
+        },
+        {
+          "item_name": "保济丸",
+          "count": 4
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "潘介",
+        "潘俊"
+      ],
+      "task_text": "将活肺止痰膏交给潘介.",
+      "description": "帮潘俊把活肺止痰膏带给太湖的潘介,老爷子终于有救了.",
+      "required_items": [
+        {
+          "item_name": "活肺止痰膏",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 17100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,506 @@
+{
+  "id": "儒家/冰系/017",
+  "name": "霜降寒冰",
+  "description": "范围攻击，附加冰伤害",
+  "profession": "儒家",
+  "school": "冰系",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "0",
+  "move_code": 19,
+  "move_type": "DELAYED_RANDOM_MULTI_REGION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 10,
+  "damage_hits": 3,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 92,
+    "fight_point_cost": 90,
+    "req_numen": 0,
+    "req_skill": "怒雪狂暴",
+    "req_skill_level": 5,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 600,
+        "thew": 0,
+        "life": 0,
+        "dander": 460,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 800,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 500,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 680,
+        "thew": 0,
+        "life": 0,
+        "dander": 520,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1000,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 600,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 730,
+        "thew": 0,
+        "life": 0,
+        "dander": 590,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1500,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 700,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 780,
+        "thew": 0,
+        "life": 0,
+        "dander": 640,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2000,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 800,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 830,
+        "thew": 0,
+        "life": 0,
+        "dander": 730,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2500,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 900,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 860,
+        "thew": 0,
+        "life": 0,
+        "dander": 790,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3000,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 1000,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 920,
+        "thew": 0,
+        "life": 0,
+        "dander": 850,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3500,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 1100,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 980,
+        "thew": 0,
+        "life": 0,
+        "dander": 920,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 4000,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 1200,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1050,
+        "thew": 0,
+        "life": 0,
+        "dander": 990,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 4500,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 1300,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1190,
+        "thew": 0,
+        "life": 0,
+        "dander": 1060,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 5000,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 1400,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 32
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\冰系\\霜降冰寒.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\儒家\\冰系\\霜降冰寒.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\冰系\\极目冰凝.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\冰系\\霜降冰寒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/霜降冰寒.img",
+          "sha256": "67f88e31e4c4bda0ebca10c81759cc46d717e2698062f3efb00ca0d2a7a71c10"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\冰系\\霜降冰寒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/儒家/冰系/霜降冰寒.Img",
+          "sha256": "1aedcad6f295bfa35576fa2b4d4d9f4528a78fc456532af205d2bc321d633e31"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\冰系\\极目冰凝.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/冰系/极目冰凝.wav",
+          "sha256": "6f9f7f7510cd3af53fc2bc5d8f01fe0d850c7c4f97adc79abd1bbd7af67a784c"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [
+    {
+      "section": "1",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "2",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "3",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "4",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "5",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "6",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "7",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "8",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "9",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "10",
+      "key": "缓慢",
+      "value": "3",
+      "reason": "not-read-by-selected-skill-loader"
+    }
+  ],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/017.txt",
+  "_source_sha256": "38b490317f54bce251467d53288103f97f852c6a6457b39d5abdb33b41695149"
+}

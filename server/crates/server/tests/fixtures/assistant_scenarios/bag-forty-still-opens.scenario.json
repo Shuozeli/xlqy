@@ -1,0 +1,39 @@
+{
+  "description": "Exactly 40 occupied entries is not 'more than 40': the 小破包 is opened.",
+  "source": [
+    "Assistant.cpp:998-1002 AutoOpenItem: GetCount() > 40 bails, else AutoUseItem(小破包)"
+  ],
+  "world": {
+    "fixture": "assistant-auto-open-matrix.world.json",
+    "character": "package-forty-occupied"
+  },
+  "assistant": {
+    "auto_open_package": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    }
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "open_package"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "小破包"
+      }
+    }
+  ]
+}

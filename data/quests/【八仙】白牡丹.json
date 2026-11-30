@@ -1,0 +1,56 @@
+{
+  "id": "【八仙】白牡丹",
+  "name": "【八仙】白牡丹",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "胡人"
+      ],
+      "task_text": "帮助胡人除掉太湖湖底的水草.",
+      "description": "太湖湖底的水草滋生,居民不能下水作业了.帮胡人除掉15棵水草.",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 12500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "胡人"
+      ],
+      "task_text": "帮助胡人除掉太湖湖底的水草.",
+      "description": "太湖湖底的水草滋生,居民不能下水作业了.帮胡人除掉15棵水草.",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 12500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

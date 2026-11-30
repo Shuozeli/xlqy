@@ -1,0 +1,19 @@
+{
+  "npc_name": "嫣红",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "嫣红",
+      "text": "苦恨年年压金线,为他人做嫁衣裳.",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

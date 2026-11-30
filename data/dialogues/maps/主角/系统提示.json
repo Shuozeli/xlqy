@@ -1,0 +1,10 @@
+{
+  "npc_name": "系统提示",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

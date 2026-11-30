@@ -1,0 +1,53 @@
+{
+  "id": "消灭毒蛇",
+  "name": "消灭毒蛇",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【七星寻宝】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "苏氏",
+        "白发老人"
+      ],
+      "task_text": "去天台上打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
+      "description": "有仙人托梦给苏氏有关宝藏的端倪,苏氏因丈夫身体不适亦无法出门,委托玩家将梦中所托付之事完成",
+      "required_items": [
+        {
+          "item_name": "幻仙紫叶",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "白发老人"
+      ],
+      "task_text": "去天台上打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
+      "description": "有仙人托梦给苏氏有关宝藏的端倪,苏氏因丈夫身体不适亦无法出门,委托玩家将梦中所托付之事完成",
+      "required_items": [
+        {
+          "item_name": "幻仙紫叶",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

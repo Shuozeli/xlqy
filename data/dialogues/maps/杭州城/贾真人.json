@@ -1,0 +1,120 @@
+{
+  "npc_name": "贾真人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "贾真人",
+      "text": "好， 唉，我要不是拉肚子。我就自己去了。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 35)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "贾真人",
+      "text": "多少年了，我始终忘不了那一个夜晚啊！每当回首往事，我这真是羞愤不堪啊。那时候我真不想活了！我恨啊！那个该死的黑熊精。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($夺回宝经 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "贾真人",
+      "text": "告诉你吧。那是一个风黑月高的晚上，我出门大解，不料即在我刚蹲下时，那黑熊精竟一脚将我踢入茅坑。待我回到房中却发现他竟将我师傅留给我的<color=255,128,0>道德经</color>盗走。唉，谁料那黑熊精竟凭此书练成了高深道术，危害一方啊。年轻人可不可以帮我夺回我祖师的真经并消灭<color=255,128,0>黑熊精</color>?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [
+        {
+          "text": "好的看在乡亲们的份上我帮你了",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没门，你不去让我去送死，没门 ",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "贾真人",
+      "text": "相烦道友了，贫道这厢有礼了.",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($夺回宝经,1)",
+          "AddTaskLog(\"夺回宝经\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($夺回宝经 == 1)",
+          "GetItem(\"道德经\",1,$Num)",
+          "If($Num << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "贾真人",
+      "text": "道友，你开什么玩笑？",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "贾真人",
+      "text": "多谢道友相助.",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\贾真人的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($夺回宝经 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "贾真人",
+      "text": "好， 唉，我要不是拉肚子。我就自己去了。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

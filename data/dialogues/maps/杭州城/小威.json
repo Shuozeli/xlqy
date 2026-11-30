@@ -1,0 +1,35 @@
+{
+  "npc_name": "小威",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小毛",
+      "text": "我爹爹是卖茶水的,手脚最快,茶壶从桌上掉下去,他在跌到地面之前就把茶壶接住了.",
+      "img": "\\head\\城镇\\小孩\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "小豆",
+      "text": "我爹爹才快呢,他是猎人,在五十丈外射中一头鹿,没等鹿摔倒呢,他可以冲上去把鹿抓住.",
+      "img": "\\head\\城镇\\小孩\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小威",
+      "text": "我爹爹在官府当差,他是最快的,晚上才收工,他中午就能到家了.",
+      "img": "\\head\\城镇\\小孩\\008.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

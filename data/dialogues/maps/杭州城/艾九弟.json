@@ -1,0 +1,27 @@
+{
+  "npc_name": "艾九弟",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "艾九弟",
+      "text": "世人多数只识读书,不好饮酒,岂不知酒中也有颜如玉,酒中也有黄金屋啊!",
+      "img": "head\\城镇\\路人\\030.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "有吗?那肯定是喝醉了做梦梦到的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

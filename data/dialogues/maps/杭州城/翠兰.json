@@ -1,0 +1,304 @@
+{
+  "npc_name": "翠兰",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "翠兰",
+      "text": "多谢你的帮忙!.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($搜集羊毛 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "翠兰",
+      "text": "如果能织一件衣服送给他,他肯定会很开心的.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "姑娘在和我说话吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "翠兰",
+      "text": "我有一个不情之请,不知道你是不是能帮我呢 ?",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "姑娘说说看吧,只要能帮得上忙,我会尽力的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "翠兰",
+      "text": "我想给我的……我的哥哥织一件毛衣,可是家里没有<color=255,128,0>山羊毛</color>,集市上也买不到,你能不能帮我弄到一些呢?",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [
+        {
+          "text": "我可以帮你,不过哪里才有山羊毛呢?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这种鸡毛蒜皮的小事,不值得我浪费时间.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "翠兰",
+      "text": "出了城门应该就能看到一些野山羊了,你帮我搜集<color=255,128,0>十捆山羊毛</color>吧!",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "为了姑娘的情郎,这些野山羊要牺牲一下了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($搜集羊毛,1)",
+          "AddTaskLog(\"【启缘篇】搜集羊毛\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($搜集羊毛 == 1)",
+          "GetItem(\"山羊毛\",10,$数量)",
+          "If ($数量 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "翠兰",
+      "text": "<color=255,128,0>山羊毛</color>数量还不够呢,至少需要<color=255,128,0>十捆山羊毛</color>才行,山羊跑得很快,你不是没有追上它们吧?",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($数量 >= 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "翠兰",
+      "text": "太好了,终于有足够的山羊毛了,只要把山羊毛纺上线,我就可以动手织毛衣了.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "只是可怜了那些野山羊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "翠兰",
+      "text": "非常感谢少侠,可能还会有事情麻烦少侠呢！",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "姑娘不用客气，稍候我会再来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\搜集羊毛.txt\")",
+          "SetTaskVar($搜集羊毛,2)",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($搜集羊毛 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "翠兰",
+      "text": "看看,毛衣已经织好了!",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "姑娘的手脚还真不是一般的快呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "翠兰",
+      "text": "那也是多亏了你帮忙才织好的,说起来还要感谢你才是,而且,我还有点小事想请你帮忙呢.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [
+        {
+          "text": "姑娘说说看吧,帮人帮到底,我会尽力的.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "既然是小事就找别人帮忙吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "翠兰",
+      "text": "我想让你帮我把这件毛衣送到<color=255,128,0>小安</color>哥哥那里去,他就在喷泉旁边的一处院落里面做工.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "为了姑娘的情郎,那我就再跑一趟好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【启缘篇】毛衣传情\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\task\\杭州城\\毛衣传情.txt\")",
+          "SetTaskVar($搜集羊毛,3)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($搜集羊毛 == 3)",
+          "GetItem(\"毛衣\",1,$毛衣)",
+          "If ($毛衣 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "主角",
+      "text": "真是对不起啊，姑娘你刚才给我的那件毛衣我找不到了......",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "翠兰",
+      "text": "哎...你这个人怎么这么马虎呢...还好刚才我多织了一件，还是拜托你再跑一趟吧,这次可别再弄丢了！",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\补毛衣传情.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "翠兰",
+      "text": "快帮我把毛衣送过去吧,人家心里很着急呢!",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($搜集羊毛 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "翠兰",
+      "text": "毛衣送过去了吧?我知道他一定会喜欢的,多谢你了.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "主角",
+      "text": "多谢姑娘,小安让我转告你,最近两天他会来找你的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\毛衣传情.txt\")",
+          "SetTaskVar($搜集羊毛,6)",
+          "Return",
+          "EndIf",
+          "If ($搜集羊毛 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "翠兰",
+      "text": "多谢你的帮忙!.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "翠兰",
+      "text": "如果能织一件衣服送给他,他肯定会很开心的.",
+      "img": "\\head\\城镇\\小姐\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

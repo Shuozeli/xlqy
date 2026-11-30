@@ -1,0 +1,27 @@
+{
+  "npc_name": "李四齐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "陆人甲",
+      "text": "就这么几个米粒的一碗粥也要一两银子,你也太黑了吧",
+      "img": "\\head\\城镇\\路人\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "李四齐",
+      "text": "你不知道物以稀为贵么?粥越稀越贵,一两银子这么一大碗还便宜你了呢!",
+      "img": "\\head\\城镇\\路人\\032.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,275 @@
+{
+  "npc_name": "启缘使者",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "启缘使者",
+      "text": "光阴似箭，日明如梭......",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($八仙元神 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "启缘使者",
+      "text": "光阴似箭，日明如梭。这世间又过去这么多年，也不知道八仙现在何处？",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "噫，你说谁，在哪儿？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "启缘使者",
+      "text": "你有没有听过八仙？",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "你不是费话吗?是人就该听过！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "启缘使者",
+      "text": "八仙成仙的时候，每个人都分出了一份元神，落在世间以帮助有缘人修练，可是现在妖物横行，上界怕妖物得到元神，练成无上魔功为祸人间。",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "启缘使者",
+      "text": "所以，我这次就是奉命来寻找这<color=255,128,0>八个在世元神</color>。可是现在一个都没有找到！我怎么回去复命啊？少侠，不如你帮我一下怎么样?放心吧！找到后，我绝对不会亏待你的！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [
+        {
+          "text": "答应帮忙",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不答应",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好，我先去看看",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "启缘使者",
+      "text": "那真是太好了，现在我先告诉你一点我知道的线索！<color=255,128,0>杭州城</color>里有一个叫做<color=255,128,0>莫再提</color>的人，似乎他知道一点关于<color=255,128,0>铁拐李的在世元神</color>的事！你可以去找他问问！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($八仙元神,1)",
+          "AddTaskLog(\"【八仙】八仙元神\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "启缘使者",
+      "text": "唉！那我还是自己找吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($八仙元神 == 1)",
+          "GetItem(\"铁拐李元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>铁拐李元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"汉钟离元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>汉钟离元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"张果老元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>张果老元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"吕洞宾元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>吕洞宾元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"何仙姑元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>何仙姑元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"蓝采和元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>蓝采和元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"韩湘子元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>韩湘子元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\补韩湘子元神.txt\")",
+          "Return",
+          "EndIf",
+          "GetItem(\"曹国舅元神\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "启缘使者",
+      "text": "你还没有找到<color=255,128,0>曹国舅元神</color>啊，再加把劲吧！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "启缘使者",
+      "text": "真不敢相信你居然找全<color=255,128,0>八个在世元神</color>！辛苦你了，这个戒指就送给你了！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\启缘使者的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($八仙元神 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "启缘使者",
+      "text": "真是太谢谢你了！",
+      "img": "\\Head\\天宫\\009.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\更换戒指.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "亡羊补牢",
+  "name": "亡羊补牢",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "第二章",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "",
+      "description": "江陵千里水周遭，云梦兰舟烟雨桥。\n黄鹤楼中觑宇宙，洞庭湖上数波涛。\n仙魔常伴人心在，福祸何须法眼瞧？\n一骑恩仇尘梦远，秋霜和血共拂刀。\n\n        ----<仙侣奇缘-华中风云>",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

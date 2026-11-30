@@ -1,0 +1,79 @@
+{
+  "description": "绿怪逃跑 checked but 自动逃跑 master off: the green (class 1) 锦鸡 is never attacked although it is nearer, no escape happens, and the farther 野兔 is attacked.",
+  "source": [
+    "Assistant.cpp:1161-1165 IsNpcCanBeAttack rejects m_Class==1 when 自动逃跑/绿怪逃跑 is set, without reading the 基本设置 master",
+    "Assistant.cpp:1472-1473 AutoEscape returns false when 基本设置/自动逃跑 is off"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "escape": {
+      "enabled": false,
+      "green": true
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "锦鸡",
+        "x": 27104,
+        "y": 13616
+      },
+      {
+        "name": "野兔",
+        "x": 26528,
+        "y": 13552
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 15000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "野兔"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "锦鸡"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_entity",
+        "target": "锦鸡"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "phase",
+        "phase": "escaping"
+      }
+    }
+  ]
+}

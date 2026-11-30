@@ -1,0 +1,171 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "misc",
+ "date": "2026-11-19T19:37:01Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 1058,
+  "distinct_sources": 1058,
+  "translated_sources": 1046,
+  "catalog_entries": 1046,
+  "skipped_local": 0,
+  "skipped_model": 12,
+  "failed": 0,
+  "qa_warnings": 8,
+  "reviewed": 116,
+  "review_changes": 6,
+  "review_flags": 2,
+  "proxy_calls": 3,
+  "proxy_call_seconds": 10,
+  "wall_seconds": 4
+ },
+ "failed": [],
+ "skipped": [
+  {
+   "source": "0级男女通用饰品，没有10级的后继装备",
+   "reason": "Internal design note in reason field."
+  },
+  {
+   "source": "10级结婚礼服",
+   "reason": "Internal design note in reason field."
+  },
+  {
+   "source": "30级男女通用特殊戒指",
+   "reason": "Internal design note in reason field."
+  },
+  {
+   "source": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）",
+   "reason": "Internal design note in reason field."
+  },
+  {
+   "source": "制药.txt:101-109 材料1-3 empty; 制药 pattern rare + rare + base herb",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "制药.txt:91-99 材料1-3 empty; 制药 pattern rare + rare + base herb",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "炼丹.txt:115-129 output 七彩仙丹 is not in the catalogue; 七彩金丹 (1100, price 350) has no recipe",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "炼丹.txt:99-113 the second 材料3=金牙石 is 材料5 (数量5=1)",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "酿酒.txt:217-233 材料1-7 empty; 种类 7 -> 5",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "酿酒.txt:235-251 材料1-7 empty; 种类 7 -> 5",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "酿酒.txt:253-270 材料1-7 empty; 酿酒 9 pattern with 犀角",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "酿酒.txt:272-288 材料1-7 empty; 酿酒 9 pattern with 冬虫夏草",
+   "reason": "model: not player text"
+  }
+ ],
+ "qa_warnings": [
+  {
+   "source": "出战宠物资质达到10级",
+   "target": "Reach aptitude level 10 with your active pet.",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "从敌人尸体上剥取物品",
+   "target": "Strip items from enemy corpses.",
+   "warning": "glossary term not used: Strip Loot"
+  },
+  {
+   "source": "相传耀仙是太上老君的坐骑,60级道家才可以装备",
+   "target": "Legend says Radiant Immortal is Taishang Laojun's mount; can only be equipped by Level 60 Taoists.",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "凤仙花",
+   "target": "Touch-Me-Not Flower",
+   "warning": "glossary term not used: Immortal Flower"
+  },
+  {
+   "source": "千日红花",
+   "target": "Globe Amaranth Flower",
+   "warning": "glossary term not used: Safflower"
+  },
+  {
+   "source": "水仙花",
+   "target": "Narcissus Flower",
+   "warning": "glossary term not used: Immortal Flower"
+  },
+  {
+   "source": "睡莲花",
+   "target": "Water Lily Flower",
+   "warning": "glossary term not used: Lotus"
+  },
+  {
+   "source": "西番莲花",
+   "target": "Passionflower",
+   "warning": "glossary term not used: Lotus"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "制造人物佩戴的护腕",
+   "before": "Craft bracers worn by characters.",
+   "after": "Craft bracers equipped by characters.",
+   "reason": "Use glossary term Equip instead of worn"
+  },
+  {
+   "source": "炼制丹药",
+   "before": "Refine elixirs.",
+   "after": "Refine elixirs",
+   "reason": "Remove final period from label/fragment"
+  },
+  {
+   "source": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
+   "before": "Spirit stones used by Ou Yezi to temper equipment. Immortal gear has two temper stats, and artifact gear has three; each temper consumes one, and locking a stat consumes one extra. Obtainable only in-game.",
+   "after": "Spirit stones used by Ou Yezi to reroll equipment. Immortal Gear has two reroll stats, and Divine Gear has three; each reroll consumes one, and locking a stat consumes one extra. Obtainable only in-game.",
+   "reason": "Glossary terms for reroll, Immortal Gear, Stats, and Divine Gear."
+  },
+  {
+   "source": "相传耀仙是太上老君的坐骑,60级道家才可以装备",
+   "before": "Legend says Radiant Immortal is Taishang Laojun's mount; can only be equipped by Level 60 Daoists.",
+   "after": "Legend says Radiant Immortal is Taishang Laojun's mount; can only be equipped by Level 60 Taoists.",
+   "reason": "Glossary term for Taoist."
+  },
+  {
+   "source": "逐仙赶月剑",
+   "before": "Immortal-Chasing Moon-Pursuing Sword.",
+   "after": "Immortal Chaser Moon-Pursuing Sword",
+   "reason": "Glossary term Immortal Chaser; remove trailing period on non-sentence name."
+  },
+  {
+   "source": "芍药花",
+   "before": "Peony Root Flower",
+   "after": "Peony Flower",
+   "reason": "芍药花 is peony flower, not peony root flower."
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "凤仙花",
+   "target": "Touch-Me-Not Flower",
+   "reason": "False-positive glossary warning for 仙花 on 凤仙花 (balsam/touch-me-not)."
+  },
+  {
+   "source": "水仙花",
+   "target": "Narcissus Flower",
+   "reason": "False-positive glossary warning for 仙花 on 水仙花 (narcissus)."
+  }
+ ]
+}

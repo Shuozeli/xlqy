@@ -1,0 +1,64 @@
+{
+  "id": "狼来了",
+  "name": "狼来了",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "仵作"
+      ],
+      "task_text": "去巫山秘道打探消息,并杀掉20个巨爪熊怪和20个鹿角怪作为见证.",
+      "description": "根据地图显示宝藏的位置应该就在巫山秘道里.但还不能弄清楚宝物的具体位置.去巫山秘道收集每种怪物的资料给仵作.",
+      "required_items": [
+        {
+          "item_name": "巨爪熊怪",
+          "count": 20
+        },
+        {
+          "item_name": "鹿角怪",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 65000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "仵作"
+      ],
+      "task_text": "去巫山秘道打探消息,并杀掉20个巨爪熊怪和20个鹿角怪作为见证.",
+      "description": "根据地图显示宝藏的位置应该就在巫山秘道里.但还不能弄清楚宝物的具体位置.去巫山秘道收集每种怪物的资料给仵作.",
+      "required_items": [
+        {
+          "item_name": "巨爪熊怪",
+          "count": 20
+        },
+        {
+          "item_name": "鹿角怪",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 65000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

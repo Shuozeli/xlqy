@@ -1,0 +1,50 @@
+{
+  "id": "一拍两散",
+  "name": "一拍两散",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "无名道士",
+        "金仆一"
+      ],
+      "task_text": "找杭州城的无名道士帮忙把金仆一身上的元神取出来!",
+      "description": "得知金仆一有蓝采和元神，但进入了金仆一的身体里无法取出，到杭州城找无名道士求得一个解决之法。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "无名道士",
+        "金仆一"
+      ],
+      "task_text": "找10张灵符，10个鸡蛋，10个雄黄交给金仆一。",
+      "description": "无名道士告知取出元神的办法，需要10张灵符，10个鸡蛋，10个雄黄，将鸡煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方即可取出。",
+      "required_items": [
+        {
+          "item_name": "灵符",
+          "count": 10
+        },
+        {
+          "item_name": "鸡蛋",
+          "count": 10
+        },
+        {
+          "item_name": "雄黄",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

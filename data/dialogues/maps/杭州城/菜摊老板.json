@@ -1,0 +1,19 @@
+{
+  "npc_name": "菜摊老板",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "菜店老板",
+      "text": "不卖了，不卖了...赔光光啊...",
+      "img": "\\head\\城镇\\老板\\022.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

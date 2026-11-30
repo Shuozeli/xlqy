@@ -1,0 +1,207 @@
+//! Versioned repairs of broken source recipes (docs/potion-scaling-design.md §4).
+//!
+//! `data/items/crafting.json` stays a faithful projection of the selected
+//! `Usr/GameServer/Item/*.txt` files. `data/items/recipe_fixes.json` names
+//! each broken recipe, pins the defect it observed in that projection and
+//! declares the replacement. Every fix is validated fail-closed: the target
+//! must exist and still be broken exactly as declared, and every replacement
+//! item must resolve in the item catalogue.
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
+use anyhow::{bail, ensure, Context, Result};
+use serde::Deserialize;
+
+use super::{CraftRecipe, ItemReference, QuantityReference};
+use crate::items::ItemCatalogue;
+
+pub(super) const PATH: &str = "items/recipe_fixes.json";
+const FORMAT: &str = "xlqy-recipe-fixes";
+const SCHEMA_VERSION: u32 = 1;
+/// The selected client crafting window shows at most seven material rows.
+const MAX_INGREDIENTS: usize = 7;
+const MAX_QUANTITY: u16 = 99;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Declaration {
+    format: String,
+    schema_version: u32,
+    #[allow(dead_code)] // provenance for audits; never interpreted
+    provenance: HashMap<String, String>,
+    fixes: Vec<FixDecl>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Defect {
+    /// Every `材料N=` row is empty.
+    EmptyMaterials,
+    /// A repeated `材料N` key left one material row empty.
+    DuplicateMaterialKey,
+    /// The output name is not in the item catalogue.
+    MissingOutput,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FixDecl {
+    action: u8,
+    source_section: String,
+    source_line: usize,
+    defect: Defect,
+    source_output: String,
+    source_ingredients: Vec<String>,
+    output: String,
+    ingredients: Vec<IngredientDecl>,
+    #[allow(dead_code)] // documentation only
+    reason: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IngredientDecl {
+    item: String,
+    quantity: u16,
+}
+
+pub(super) type Recipes = HashMap<(u8, String), CraftRecipe>;
+
+pub(super) fn load(
+    data_root: &Path,
+    recipes: &mut Recipes,
+    items: &ItemCatalogue,
+) -> Result<usize> {
+    let path = data_root.join(PATH);
+    let raw = std::fs::read_to_string(&path)
+        .with_context(|| format!("read recipe fixes {}", path.display()))?;
+    apply(&raw, recipes, items).with_context(|| format!("validate recipe fixes {}", path.display()))
+}
+
+/// Apply every declared fix; returns how many recipes were repaired.
+pub(super) fn apply(raw: &str, recipes: &mut Recipes, items: &ItemCatalogue) -> Result<usize> {
+    let declaration: Declaration = serde_json::from_str(raw)?;
+    ensure!(
+        declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
+        "unsupported recipe fix declaration {} v{}",
+        declaration.format,
+        declaration.schema_version
+    );
+    let mut seen = HashSet::new();
+    for fix in &declaration.fixes {
+        let key = (fix.action, fix.source_section.clone());
+        ensure!(
+            seen.insert(key.clone()),
+            "recipe {} is fixed twice",
+            fix.source_section
+        );
+        let Some(recipe) = recipes.remove(&key) else {
+            bail!(
+                "recipe fix names unknown recipe {} (action {})",
+                fix.source_section,
+                fix.action
+            );
+        };
+        let fixed = fixed_recipe(fix, recipe, items)?;
+        let renamed = (fix.action, fix.output.clone());
+        ensure!(
+            !recipes.contains_key(&renamed),
+            "recipe fix output {} collides with an existing recipe",
+            fix.output
+        );
+        recipes.insert(renamed, fixed);
+    }
+    Ok(declaration.fixes.len())
+}
+
+fn fixed_recipe(
+    fix: &FixDecl,
+    mut recipe: CraftRecipe,
+    items: &ItemCatalogue,
+) -> Result<CraftRecipe> {
+    let name = &fix.source_section;
+    ensure!(
+        recipe.source_line == fix.source_line,
+        "recipe {name} is at source line {}, not {}",
+        recipe.source_line,
+        fix.source_line
+    );
+    ensure!(
+        !recipe.available,
+        "recipe {name} is already available; drop its fix"
+    );
+    let observed: Vec<&str> = recipe
+        .ingredients
+        .iter()
+        .map(|row| row.item.item_name.as_str())
+        .collect();
+    ensure!(
+        recipe.output.item.item_name == fix.source_output && observed == fix.source_ingredients,
+        "recipe {name} no longer matches the declared source defect"
+    );
+    let defect_seen = match fix.defect {
+        Defect::EmptyMaterials => observed.iter().all(|material| material.is_empty()),
+        Defect::DuplicateMaterialKey => {
+            recipe.output.item.available && observed.iter().filter(|m| m.is_empty()).count() == 1
+        }
+        Defect::MissingOutput => {
+            !recipe.output.item.available && recipe.ingredients.iter().all(|row| row.item.available)
+        }
+    };
+    ensure!(
+        defect_seen,
+        "recipe {name} does not show the declared {:?}",
+        fix.defect
+    );
+
+    // Only a missing output may be renamed; every other fix keeps its output.
+    ensure!(
+        (fix.defect == Defect::MissingOutput) == (fix.output != fix.source_output),
+        "recipe {name} may rename its output only for a missing output"
+    );
+    let output = reference(items, &fix.output)?;
+    ensure!(
+        !fix.ingredients.is_empty() && fix.ingredients.len() <= MAX_INGREDIENTS,
+        "recipe {name} needs 1..={MAX_INGREDIENTS} ingredients"
+    );
+    let mut names = HashSet::new();
+    let mut ingredients = Vec::with_capacity(fix.ingredients.len());
+    for row in &fix.ingredients {
+        ensure!(
+            (1..=MAX_QUANTITY).contains(&row.quantity) && names.insert(row.item.as_str()),
+            "recipe {name} ingredient {} has a bad quantity or repeats",
+            row.item
+        );
+        ensure!(
+            row.item != fix.output,
+            "recipe {name} consumes its own output"
+        );
+        ingredients.push(QuantityReference {
+            item: reference(items, &row.item)?,
+            quantity: row.quantity,
+        });
+    }
+    recipe.output.item = output;
+    recipe.ingredients = ingredients;
+    recipe.available = true;
+    Ok(recipe)
+}
+
+fn reference(items: &ItemCatalogue, name: &str) -> Result<ItemReference> {
+    let Some(definition) = items.definition(name) else {
+        bail!("recipe fix item {name:?} is not in the item catalogue");
+    };
+    ensure!(
+        !definition.kind.equipment,
+        "recipe fix item {name} is equipment"
+    );
+    Ok(ItemReference {
+        item_name: definition.name.clone(),
+        item_id: definition.id.clone(),
+        available: true,
+    })
+}
+
+#[cfg(test)]
+#[path = "recipe_fixes_tests.rs"]
+mod tests;

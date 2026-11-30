@@ -1,0 +1,19 @@
+{
+  "npc_name": "守卫长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "守卫长",
+      "text": "此处是雷府！雷府的祖上是开国公臣！最近出了点事，所以我奉命在此留守！",
+      "img": "\\head\\城镇\\特色\\025.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

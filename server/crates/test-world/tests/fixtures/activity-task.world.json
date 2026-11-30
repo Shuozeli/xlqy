@@ -1,0 +1,41 @@
+{
+  "format": "xlqy-test-world",
+  "id": "rewards/activity-task",
+  "random_seed": 261120,
+  "clock": { "kind": "controlled", "unix_ms": 1788364800000 },
+  "accounts": [
+    {
+      "id": "activity-task-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "activity-task-player",
+          "name": "活动任务甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "experience": 0,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "strength": 10000,
+            "celerity": 10000,
+            "body": 100000,
+            "soul": 95,
+            "base_points": 0,
+            "fight_points": 200,
+            "life_skill_points": 200
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 10144, "y": 10576 },
+          "bag": [
+            { "slot": 0, "item": "益元丹", "quantity": 100 },
+            { "slot": 1, "item": "土地卷轴", "quantity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

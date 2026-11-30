@@ -1,0 +1,61 @@
+{
+  "npc_name": "洞庭船夫",
+  "map_name": "洞庭湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "洞庭船夫",
+      "text": "少侠要去衡山吗？给我1200两就可以送你过去。",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [
+        {
+          "text": "好的，我要去衡山。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我只是在附近转转。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "洞庭船夫",
+      "text": "似乎钱不够。",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\trap\\华中\\洞庭湖\\衡山.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "洞庭船夫",
+      "text": "哦，要是你要是前往衡山，就来找我吧。",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

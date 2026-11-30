@@ -1,0 +1,60 @@
+{
+  "description": "Killed by an aggressive 七彩锦鸡 at 1% life: the source MainLoop only returns while NPC_DIE and keeps m_Running, so the run is suspended, not stopped.",
+  "source": [
+    "Assistant.cpp:427-428 MainLoop: `if (GpSpc->m_State == NPC_DIE) return;` without touching m_Running",
+    "Assistant.cpp:55-77 only Run() (RunCheck) toggles m_Running"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "gather": {}
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 1,
+    "npcs": [
+      {
+        "name": "七彩锦鸡",
+        "x": 26976,
+        "y": 13712,
+        "targets_player": true
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 8000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "phase",
+        "phase": "suspended"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "stopped",
+        "reason": "user_requested"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "phase",
+        "phase": "idle"
+      }
+    },
+    {
+      "expect": "final",
+      "phase": "suspended"
+    }
+  ]
+}

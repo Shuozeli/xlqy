@@ -1,0 +1,19 @@
+{
+  "npc_name": "花童",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "花童",
+      "text": "欢迎进入仙侣II的世界！",
+      "img": "\\head\\城镇\\小孩\\001.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

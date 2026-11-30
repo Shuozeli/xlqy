@@ -1,0 +1,27 @@
+{
+  "npc_name": "定禅大师",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "定禅",
+      "text": "心为一身之主,有一无二,若起二心,是谓之念也!此今一萌,便生出许多虚妄之事,而心也不能作主,致使此身陷于沉溺,叹乎! 难以拔度也!",
+      "img": "\\head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "虚业",
+      "text": "师傅所教,弟子谨记在心!",
+      "img": "\\head\\城镇\\特色\\021.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,128 @@
+use super::*;
+use crate::screen_ui::root::SourcePlane;
+
+#[test]
+fn world_map_dismisses_on_any_key_press() {
+    let ctx = egui::Context::default();
+    let plane = SourcePlane::from_viewport(egui::Rect::from_min_size(
+        egui::Pos2::ZERO,
+        egui::vec2(800.0, 600.0),
+    ));
+    let mut model = ui::UiModel::default();
+    model.hud_popup = Some(ui::HudPopup::WorldMap);
+    let world = ui::WorldSnapshot::default();
+    let mut input = egui::RawInput::default();
+    input.events.push(egui::Event::Key {
+        key: egui::Key::Space,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+
+    let mut interactive = Vec::new();
+    let mut events = Vec::new();
+    let mut trace = xlqy_testkit::UiRenderTree::default();
+    let _ = ctx.run_ui(input, |ui| {
+        let mut frame = HudFrame::new(plane, &mut interactive, &mut events, &mut trace);
+        draw(ui, &mut frame, &model, &world);
+    });
+
+    assert!(matches!(events.as_slice(), [ui::UiEvent::CloseHudPopup]));
+}
+
+#[test]
+fn game_help_claims_panel_pointer_capture_and_renders_topic_detail_text() {
+    let ctx = egui::Context::default();
+    let plane = SourcePlane::from_viewport(egui::Rect::from_min_size(
+        egui::Pos2::ZERO,
+        egui::vec2(800.0, 600.0),
+    ));
+    let mut model = ui::UiModel::default();
+    model.hud_popup = Some(ui::HudPopup::Help);
+    model.help_index = 0;
+    let world = ui::WorldSnapshot::default();
+
+    let mut interactive = Vec::new();
+    let mut events = Vec::new();
+    let mut trace = xlqy_testkit::UiRenderTree::default();
+    let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let mut frame = HudFrame::new(plane, &mut interactive, &mut events, &mut trace);
+        draw(ui, &mut frame, &model, &world);
+    });
+
+    assert!(
+        interactive
+            .iter()
+            .any(|rect| rect.width() >= 400.0 && rect.height() >= 300.0),
+        "GameHelp must claim its full panel rect against world click-through"
+    );
+    assert!(
+        !output.shapes.is_empty(),
+        "GameHelp should paint topic entries and right-pane detail text"
+    );
+}
+
+#[test]
+fn an_unlisted_map_marks_the_world_map_origin() {
+    // Arrange
+    let map_name = "未登记地图";
+
+    // Act
+    let position = world_map_position(map_name);
+
+    // Assert: WorldMap.cpp:33-34 default 0.
+    assert_eq!(position, (0.0, 0.0));
+}
+
+#[test]
+fn exit_popup_renders_return_to_login_button_inside_panel_without_overlap() {
+    let ctx = egui::Context::default();
+    let plane = SourcePlane::from_viewport(egui::Rect::from_min_size(
+        egui::Pos2::ZERO,
+        egui::vec2(800.0, 600.0),
+    ));
+    let mut model = ui::UiModel::default();
+    model.hud_popup = Some(ui::HudPopup::Exit);
+    let world = ui::WorldSnapshot::default();
+
+    let mut interactive = Vec::new();
+    let mut events = Vec::new();
+    let mut trace = xlqy_testkit::UiRenderTree::default();
+    let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let mut frame = HudFrame::new(plane, &mut interactive, &mut events, &mut trace);
+        draw(ui, &mut frame, &model, &world);
+    });
+
+    let panel = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "hud.exit")
+        .and_then(|n| n.rect)
+        .expect("hud.exit panel missing");
+    let button_ids = [
+        "hud.exit.system",
+        "hud.exit.trust",
+        "hud.exit.login",
+        "hud.exit.quit",
+        "hud.exit.return",
+    ];
+    let rects: Vec<_> = button_ids
+        .iter()
+        .map(|id| {
+            trace
+                .nodes
+                .iter()
+                .find(|n| n.id == *id)
+                .and_then(|n| n.rect)
+                .unwrap_or_else(|| panic!("{id} missing"))
+        })
+        .collect();
+    for rect in &rects {
+        assert!(rect.x >= panel.x && rect.x + rect.width <= panel.x + panel.width);
+        assert!(rect.y >= panel.y && rect.y + rect.height <= panel.y + panel.height);
+    }
+    for pair in rects.windows(2) {
+        assert!(pair[0].y + pair[0].height < pair[1].y);
+    }
+}

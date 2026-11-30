@@ -1,0 +1,54 @@
+{
+  "id": "楚阁遗宝",
+  "name": "楚阁遗宝",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "伯玉"
+      ],
+      "task_text": "到七星洞收集配制安神药所需要的材料，与紫檀定魂樽一起交给伯玉。",
+      "description": "孝子伯玉的母亲得了怪病，急需要紫檀定魂樽加安神药用来缓解病情，正巧鲁班师傅赠送的紫檀定魂樽派上了用场。其他物品可到七星洞飞天蝙蝠那去收集。",
+      "required_items": [
+        {
+          "item_name": "紫檀定魂樽",
+          "count": 1
+        },
+        {
+          "item_name": "朱砂",
+          "count": 1
+        },
+        {
+          "item_name": "黄连",
+          "count": 1
+        },
+        {
+          "item_name": "炙甘草",
+          "count": 1
+        },
+        {
+          "item_name": "生地黄",
+          "count": 1
+        },
+        {
+          "item_name": "当归",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 12350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 6
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,38 @@
+{
+  "npc_name": "李先生",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李先生",
+      "text": "帮人代写书信、状纸、对联、挽联，价格公道，童叟无欺。",
+      "img": "\\head\\城镇\\公子\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($李先生==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李先生",
+      "text": "想我寒窗苦读十余载，连一个秀才都不是，沦落到为人写字来维持生计，可悲可叹啊！",
+      "img": "\\head\\城镇\\公子\\019.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

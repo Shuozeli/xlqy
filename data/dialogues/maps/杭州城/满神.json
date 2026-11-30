@@ -1,0 +1,52 @@
+{
+  "npc_name": "满神",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "满神",
+      "text": "《仙侣II》的公测，离不开各位的支持，当然也包括终免的玩家，为了感谢终免玩家对我们长久以来的支持，只要是终免玩家便可从我这里获得惊喜大奖。你是来领取奖励的吗？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [
+        {
+          "text": "1、我是终免玩家，我是来领取奖励的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我只是随便来看看的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "满神",
+      "text": "祝你在仙侣II中玩的开心～！！",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\满神奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "满神",
+      "text": "也祝你在仙侣II中玩的开心～！！",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

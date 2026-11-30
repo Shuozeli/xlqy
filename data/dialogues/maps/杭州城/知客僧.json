@@ -1,0 +1,27 @@
+{
+  "npc_name": "知客僧",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "知客僧",
+      "text": "施主里面请,佛门静地,请勿高声喧哗,方丈已在寺内恭候.",
+      "img": "\\head\\城镇\\特色\\021.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "多谢.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

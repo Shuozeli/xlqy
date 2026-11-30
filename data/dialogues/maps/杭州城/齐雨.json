@@ -1,0 +1,163 @@
+{
+  "npc_name": "齐雨",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "齐雨",
+      "text": "你好！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($齐雨拔山 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "齐雨",
+      "text": "我和弟弟是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们哪儿，你身上有我需要的人物品吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "那，也不知道你到底需要什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "齐雨",
+      "text": "嗯，我需要盐石和矾石。怎么样，你能帮我找一些来吗？",
+      "img": "",
+      "options": [
+        {
+          "text": "好，你大老远的来这里一趟，我就帮你找找吧！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在还有事在身，帮不了你啊！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "齐雨",
+      "text": "那真是太好了！谢谢你！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "你需要多少这些东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "齐雨",
+      "text": "各10块就行了！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"齐雨拔山\")",
+          "SetTaskVar($齐雨拔山,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "齐雨",
+      "text": "那下次再见！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($齐雨拔山 == 1)",
+          "GetItem(\"盐石\",10,$tmp)",
+          "GetItem(\"矾石\",10,$amp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "齐雨",
+      "text": "盐石还不够呢！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "齐雨",
+      "text": "矾石还不够呢！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "齐雨",
+      "text": "已经够了哎，谢谢你了！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\齐雨拔山奖励.txt\")",
+          "SetTaskVar($齐雨拔山,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "齐雨",
+      "text": "已经够了哎，谢谢你了！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

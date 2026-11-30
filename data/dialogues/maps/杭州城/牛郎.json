@@ -1,0 +1,233 @@
+{
+  "npc_name": "牛郎",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "织女",
+      "text": "一年一度一迢迢，脉脉银河两相邀。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "牛郎",
+      "text": "七夕望断情深处，早把相思寄鹊桥。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "织女",
+      "text": "一年没见，牛郎哥诗才见长。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "牛郎",
+      "text": "惭愧，惭愧。相思之意化诗情，良辰美景偶为之，转眼又一年了。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "织女",
+      "text": "是啊，又是一年七月七，星河两望终相逢。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "牛郎",
+      "text": "天啊，你又开始了，就不要在对诗了吧。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "织女",
+      "text": "嗯，听我家牛哥的。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "牛郎",
+      "text": "呵呵，还是我的织女妹妹最好了，嗯？你有什么事吗？",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "噢，对不起，对不起，我不是故意来打扰你们的,我是想用并蒂莲来兑换道具的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "牛郎",
+      "text": "哦。知道了，需要99朵并蒂莲才可以兑换，每人只能兑换一次。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "牛郎",
+      "text": "你是来兑换奖励的吗？",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我还没有想好。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "牛郎",
+      "text": "你带的并蒂莲的数目不够99朵。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\task\\活动\\兑换七夕活动.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "牛郎",
+      "text": "祝你们七夕节快乐！！",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "牛郎",
+      "text": "祝你们七夕节快乐～！",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "织女",
+      "text": "一年一度一迢迢，脉脉银河两相邀。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "牛郎",
+      "text": "七夕望断情深处，早把相思寄鹊桥。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "织女",
+      "text": "一年没见，牛郎哥诗才见长。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "牛郎",
+      "text": "惭愧，惭愧。相思之意化诗情，良辰美景偶为之，转眼又一年了。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "织女",
+      "text": "是啊，又是一年七月七，星河两望终相逢。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "牛郎",
+      "text": "天啊，你又开始了，就不要在对诗了吧。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "织女",
+      "text": "嗯，听我家牛哥的。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "牛郎",
+      "text": "呵呵，还是我的织女妹妹最好了，嗯？你有什么事吗？",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "噢，对不起，对不起，我不是故意来打扰你们的,我是想用并蒂莲来兑换道具的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "牛郎",
+      "text": "哦，非常抱歉，你必须和你的情侣组队一起来才能领取奖励。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

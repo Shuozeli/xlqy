@@ -1,0 +1,310 @@
+{
+  "npc_name": "唐四",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "唐四",
+      "text": "看不出来，你还真有两下子！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "唐四",
+      "text": "什么时候才能有真正的高手和我比武呢？孤独啊~~",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "唐四",
+      "text": "听说你是高手？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "哦？你听谁说的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "唐四",
+      "text": "听谁说的不管，我是来找你比武的！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "你有些莫名奇妙，我又不认识你，为什么要同你比武？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "唐四",
+      "text": "唐四说话从来不失言，说要和你比就要和你比。你准备好了吗？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "准备好了！来吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "无聊，莫名奇妙，懒得理你！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "唐四",
+      "text": "真是的，现在的年轻人哪...",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 == 1)",
+          "If($唐四 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "唐四",
+      "text": "再来！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"唐四\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "唐四",
+      "text": "想不到连我唐四你都打得过，你果然是高手！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "汗！这叫什么理论。你不知道刚才我差点杀了你吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "唐四",
+      "text": "不会，我知道不会！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "你...(天底下真是什么样的人都有)",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "唐四",
+      "text": "看你功夫不错，去<color=255,128,0>天目山</color>给我找一些<color=255,128,0>子午虫</color>来，我告诉你一个秘密！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "好啊，不知道是什么秘密！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没空陪你闹，你找别人吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "哦，有秘密可以听吗？好吧，我这就去给你找你要的东西。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "唐四",
+      "text": "嗯，那就快去快回！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\奇怪的唐四奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "唐四",
+      "text": "想不到，功夫不错胆子却这么小！没用的家伙！回家抱孩子去吧！再问你一次接不接受！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "这么看不起人，去就去！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没时间陪你闹，走了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "唐四",
+      "text": "这才像话！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "唐四",
+      "text": "算我高看你了，你走吧！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "唐四",
+      "text": "你确实有两下子!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If($奇怪唐四 == 2)",
+          "GetItem(\"子午虫\",10,$zwc)",
+          "If($zwc << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "唐四",
+      "text": "子午虫不够啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "唐四",
+      "text": "看不出来，有两下子啊！好吧，我也不会失言。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "唐四",
+      "text": "在这个杭州城里，有一个叫做<color=255,128,0>沈九</color>的人，他有一双很好的鞋子，你找到他后，就说是我让你去找他的，他就会给你！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\奇怪的唐四奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "唐四",
+      "text": "看不出来，你还真有两下子！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

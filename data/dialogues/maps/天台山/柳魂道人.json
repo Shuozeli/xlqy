@@ -1,0 +1,249 @@
+{
+  "npc_name": "柳魂道人",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "柳魂道人",
+      "text": "可是我没有固魂之符的材料了。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "那我帮你找吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "柳魂道人",
+      "text": "好吧。你帮我从天目山小妖精那里夺回30个小妖角。还得从花雨洞蜘蛛那里给我剥来20张蛛丝。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\无奈之举奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($无奈之举==2)",
+          "GetItem(\"小妖角\",30,$xyj)",
+          "GetItem(\"蛛丝\",20,$zs)",
+          "If($xyj<<30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "柳魂道人",
+      "text": "小妖角的数量还不够呢.",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($zs<<20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "柳魂道人",
+      "text": "蛛丝的数量还不够呢.",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "你看这回总够了吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "柳魂道人",
+      "text": "够是够了，不过我还需要一只杀人蜂来贮花魂啊。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "好，我现在就去捉。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\无奈之举奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($无奈之举==3)",
+          "GetItem(\"杀人蜂\",1,$srf)",
+          "If($srf<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "柳魂道人",
+      "text": "我要的杀人蜂还不够啊.",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "可算是给你抓到了。道长赶紧做吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "柳魂道人",
+      "text": "好了，给你吧。可要收好了。我看你这年轻人还是挺善良的，我就送一点东西吧。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\无奈之举奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($烟魔的报复==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "柳魂道人",
+      "text": "我正说要找你去那。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "不知道长找我何事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "柳魂道人",
+      "text": "那西山老妖竟然有个结义兄弟叫烟魔。前一段时间你杀那西山老妖时正在闭关，不曾见的。这妖孽以出关就开始报复那些杀死他兄弟的人。你可要小心啊。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "那简单我杀了这老妖便是了。有何可怕？就是不知他躲在何处。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "柳魂道人",
+      "text": "我刚才已占了一挂，那厮得手下炼魂在武夷山。你尽可去他那里查一查。若能夺得烟魔那厮的武器斩天断地棍的话，不知可否交于老朽。老朽拿去炼化一凡。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "好的，我这就前去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\烟魔报复奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($烟魔的报复==4)",
+          "GetItem(\"斩天断地棍\",1,$ztddg)",
+          "If($ztddg<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "柳魂道人",
+      "text": "斩天断地棍你没有找到么?",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "柳魂道人",
+      "text": "年轻人，你这是怎么了？受了如此重的伤？",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "道长，这是那妖孽的斩天断地棍",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "柳魂道人",
+      "text": "年轻人为难你了。这是我的一点心意，你收好了。顺便我这里有些丹药可以祝你早日把伤养好。你收下吧。这是给张大贵的信,他看到信就明白，你是他的救命恩人了.",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\烟魔报复奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "柳魂道人",
+      "text": "修炼终成果。",
+      "img": "\\Head\\城镇\\老板\\024.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

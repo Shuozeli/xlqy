@@ -1,0 +1,334 @@
+{
+  "npc_name": "刘香",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_6",
+      "speaker": "刘香",
+      "text": "呜呜呜呜～～！师兄啊你在哪里。呜呜呜呜～～！师兄啊。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "刘香",
+      "text": "呜呜呜呜～～！师兄啊。呜呜呜呜～～！师兄啊。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "这位女侠为何在此哭泣？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "刘香",
+      "text": "不用你管，我想哭就哭，呜呜呜呜～～！师兄啊。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [
+        {
+          "text": "1、听你哭声都是沙哑的，这样哭下去可不是个事啊。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、她也太不识抬举了，算了，我才不管她呢。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "刘香",
+      "text": "呜呜呜呜～～！水，水。呜呜呜呜～～！",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我这就给你找些泉水，你在这里等等吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"死心彻底\")",
+          "SetTaskVar($死心彻底,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 1)",
+          "If($泉水 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "赶紧找些泉水吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "这是好不容易找到的泉水，你赶紧喝了吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "刘香",
+      "text": "呜呜呜呜～～！谢谢你啊。呜呜呜呜～～！大师兄啊。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "你先喝喝水，有什么难过的事情，能和我说说吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "刘香",
+      "text": "我是与大师兄一起奉师傅之命来此地消除妖怪的，呜呜～～！没想妖怪很多，我和师兄被怪围攻，我和师兄杀出两条血路，就此走散了，呜呜～～！等我再次回来也没找到大师兄。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "哦，那你们杀的是什么妖怪？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "刘香",
+      "text": "就是这里的龙蜕,据师傅说，最近五夷山的蛇的数量增加了很多很多，师傅怀疑是有妖怪作祟，便叫我和师兄二人来此寻妖，没想到好多妖怪，居然还有千年龙蜕。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "莫非你师兄是被千年龙蜕...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "刘香",
+      "text": "不，一定不是，当我们看见千年龙蜕的时候，就知不是其对手，便杀出血路。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "那就是说你师兄一定不会被千年龙蜕所伤，那你就不用这样担心了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "刘香",
+      "text": "可是我们临分别前说如果对方还活着，就在这里相见。我在这里等了三天三夜了，可是大师兄却见踪迹。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "那你就不用担心了，我再找人问问，一定会知道下落的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\死心彻底.txt\")",
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "刘香",
+      "text": "你可问出我师兄下落来了吗？",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 3)",
+          "If($道冠 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "刚那个柴夫给我的道冠哪里去了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "女侠，我已经问过曾亲眼目睹的柴夫了，他说，曾见一个白衣少年曾与百余只龙蜕在此大战过，最后不知那少年使用什么招数，天动地摇他当时也被震晕了，具体发生什么事他也不清楚，最后就是找到这个东西，你看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "刘香",
+      "text": "啊，师兄啊，你怎么可以舍我而去呢，呜呜呜～～～！我绝不能饶了这些龙蜕,我要为你报仇！！",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "女侠你还是不要太冲动了，看你身上还带伤，而且这些天你也劳累过渡了，多注意身体才是。要不这样吧，我帮你杀掉龙蜕好了，你在此等我。",
+      "img": "主角",
+      "options": [
+        {
+          "text": "1、看来也只好这样了，那就感谢你了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不用，还是我自己来。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "刘香",
+      "text": "那就麻烦你了，千万不要勉强,给我带来<color=255,128,0>1个龙蜕皮</color>，外加<color=255,128,0>1个龙蜕筋</color>，以此来祭奠我的大师兄。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "主角",
+      "text": "好的，你在此稍等片刻，我会很快就回来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\死心彻底.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 4)",
+          "If($龙蜕皮 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "刘香",
+      "text": "龙蜕皮还不够。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙蜕筋 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "刘香",
+      "text": "龙蜕筋还不够。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "刘香",
+      "text": "谢谢你帮我这个大忙，帮我师兄报仇。这些东西就做为奖励送你好了。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\死心彻底.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "刘香",
+      "text": "呜呜～～！我的师兄啊，我终于为你报仇了。",
+      "img": "\\head\\城镇\\小姐\\002.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

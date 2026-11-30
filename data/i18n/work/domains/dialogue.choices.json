@@ -1,0 +1,773 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "dialogue.choices",
+ "date": "2026-11-19T21:18:16Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 1560,
+  "distinct_sources": 1560,
+  "translated_sources": 1558,
+  "catalog_entries": 1558,
+  "skipped_local": 2,
+  "skipped_model": 0,
+  "failed": 0,
+  "qa_warnings": 44,
+  "reviewed": 331,
+  "review_changes": 57,
+  "review_flags": 33,
+  "main_story_reviewed": 159,
+  "proxy_calls": 149,
+  "proxy_call_seconds": 827,
+  "wall_seconds": 395
+ },
+ "failed": [],
+ "skipped": [
+  {
+   "source": "\\Head\\城镇\\特色\\004.img",
+   "reason": "asset path"
+  },
+  {
+   "source": "\\Head\\正派\\掌门\\002.img",
+   "reason": "asset path"
+  }
+ ],
+ "qa_warnings": [
+  {
+   "source": "飞升为魔",
+   "target": "Ascend as a Demon",
+   "warning": "glossary term not used: Ascension"
+  },
+  {
+   "source": "飞升成仙",
+   "target": "Ascend into an Immortal",
+   "warning": "glossary term not used: Ascension"
+  },
+  {
+   "source": "我考虑清楚了，为了修炼更高境界，我要飞升。",
+   "target": "I've decided. To reach higher realms, I'll ascend.",
+   "warning": "glossary term not used: Ascension"
+  },
+  {
+   "source": "也好,我倒要看看古铜镜怎么跑到螃蟹身上的.",
+   "target": "Fine, I'll see how the Ancient Bronze Mirror got on a crab.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "我不想再趟这锅浑水了.",
+   "target": "I do not want to get dragged into this mess again.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "我确定要花费20万仙币转职为儒家",
+   "target": "Spend 200k Immortal Coins to become Confucian Scholar",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成释家职业装备",
+   "target": "Spend 50k Immortal Coins to convert life Skill gear",
+   "warning": "glossary term not used: Class, Equipment, Buddhist Monk"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成儒家职业装备",
+   "target": "50k Immortal Coins: life Skill to Confucian gear",
+   "warning": "glossary term not used: Confucian Scholar, Class, Equipment"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成道家职业装备",
+   "target": "50k Immortal Coins: life Skill to Taoist gear",
+   "warning": "glossary term not used: Class, Equipment"
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张天书残卷",
+   "target": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "warning": "glossary term not used: Heavenly Tome Fragment"
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张强化灵符",
+   "target": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "warning": "glossary term not used: Enhance Spirit Talisman"
+  },
+  {
+   "source": "是的我确定用2万仙币兑换1个仙侣结",
+   "target": "Trade 20,000 Immortal Coins for 1 Immortal Bond",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "是的我确定用20万仙币兑换10个仙侣结",
+   "target": "Trade 200,000 Immortal Coins for 10 Immortal",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "是的我确定用40万仙币兑换20个仙侣结",
+   "target": "Trade 400,000 Immortal Coins for 20 Immortal",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "查看仙币消耗规则",
+   "target": "View Immortal Coin spending rules",
+   "warning": "glossary term not used: Immortal Coins"
+  },
+  {
+   "source": "(1)我要用仙币和仙侣结兑换英雄帖",
+   "target": "(1) Trade Immortal Coins & Bond Knot for Hero Inv.",
+   "warning": "glossary term not used: Immortal Bond Knot, Hero Invitation"
+  },
+  {
+   "source": "我想用七宝神仙图兑换七星符",
+   "target": "Trade 7 Treasure Imm. Painting for 7 Star Tal.",
+   "warning": "glossary term not used: Seven Treasure Immortal Painting, Seven Star Talisman"
+  },
+  {
+   "source": "我想用仙侣结和仙币换取七星符",
+   "target": "Trade Bond Knot & Immortal Coins for 7 Star Tal.",
+   "warning": "glossary term not used: Immortal Bond Knot, Seven Star Talisman"
+  },
+  {
+   "source": "是的，我要用1个仙侣结和20000仙币兑换",
+   "target": "Yes, trade 1 Bond Knot & 20000 Immortal Coins",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "是的，我要用1张七宝神仙图兑换1张七星符",
+   "target": "Yes, trade 1 7 Treasure Paint. for 1 7 Star Tal.",
+   "warning": "glossary term not used: Seven Treasure Immortal Painting, Seven Star Talisman"
+  },
+  {
+   "source": "2）我要用70级仙器碎片兑换70级仙器装备",
+   "target": "2) Exchange Lv.70 Immortal Shards for Lv.70 Gear",
+   "warning": "glossary term not used: Immortal Gear, Equipment"
+  },
+  {
+   "source": "1.我同意交纳违约金！",
+   "target": "1.I agree to pay the penalty!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "正好,我也打算看看公子口中的<color=255,128,0>翠玉</color>姑娘到底有多美.",
+   "target": "I want to see how lovely <color=255,128,0>Cuiyu</color> is too.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "我有5个邪灵元魄，请让我看下消耗的声望及仙币数量",
+   "target": "Check Reputation & Immortal Coins for 5 Evil Soul.",
+   "warning": "glossary term not used: Evil Soul Essence"
+  },
+  {
+   "source": "好，<color=255,128,64>仙霞岭密道</color>这东西挺多的!",
+   "target": "OK, <color=255,128,64>Xianxia Ridge pass</color> is common.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "2、我是来将灵兽启娴幻灵变为仙兽的。",
+   "target": "2. Turn Qixian Phantom Spirit into Immortal Beast.",
+   "warning": "glossary term not used: Spirit Beast"
+  },
+  {
+   "source": "这种鸡毛蒜皮的小事,不值得我浪费时间.",
+   "target": "Trivial matters like this aren't worth my time.",
+   "warning": "glossary term not used: Chicken Feather"
+  },
+  {
+   "source": "我是来将60级神器装备提升到70级神器装备的。",
+   "target": "I'm here to upgrade Lv.60 Divine Gear to Lv.70.",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "3、土耳其的巴巴坎",
+   "target": "3. Babacan of Turkey",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "1、巴西的阿德米尔",
+   "target": "1. Ademir of Brazil",
+   "warning": "glossary term not used: A De"
+  },
+  {
+   "source": "1、金球杯和和平杯.",
+   "target": "1. Golden Ball Cup and Peace Cup.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "2、金球杯",
+   "target": "2. Golden Ball Cup",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "购买体力药水",
+   "target": "Buy Stamina potion",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "购买法力药水",
+   "target": "Buy MP potion",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "购买生命药水",
+   "target": "Buy HP potion",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "3、黄沙百战穿金甲，不破楼兰终不还。",
+   "target": "3. Gold armor worn in war; vow till Loulan falls.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "2、桃花潭水深千尺，不及汪伦送我情。",
+   "target": "2. Peach pool deep; less than Wang Lun's love.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "3、又送王孙去，萋萋满别情。",
+   "target": "3. Seeing off noble again, lush grass full of grief.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "1、泥融飞燕子，沙暖睡鸳鸯。",
+   "target": "1. Thawed mud, swallows fly; warm sand, ducks sleep.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "3、却看妻子愁何在，漫卷诗书喜欲狂。",
+   "target": "3. Wife and kids past grief; roll books in wild joy.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "2、正是江南好风景，落花时节又逢君。",
+   "target": "2. Right here Jiangnan fine scenery, falling flowers.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "2、对不起，我还有其它事情，你找别人吧。",
+   "target": "2. Sorry, I have other things to do. Ask someone else.",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "这——属下一时糊涂，请魔君原谅！",
+   "target": "Well--I was muddled for a moment. Forgive me!",
+   "warning": "glossary term not used: Demon"
+  },
+  {
+   "source": "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。",
+   "target": "Fine... 1 Dew, 1 Knot, 20000 silver. Draw it fast!",
+   "warning": "glossary term not used: Immortal Bond Knot, Banished Immortal Dew"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "我现在还打不过三叶花魔，怕心有余而力不足啊！",
+   "before": "I cant beat Trefoil Demon yet; I lack the strength.",
+   "after": "I can't beat Trefoil Demon yet; I lack strength.",
+   "reason": "Fix missing apostrophe in can't and stay within 51 chars"
+  },
+  {
+   "source": "看你伤得不轻啊，好吧，我去帮你找找！",
+   "before": "You look badly hurt. Fine, I will go look for you!",
+   "after": "You look badly hurt. Fine, I'll look for it!",
+   "reason": "Source means look for it/something, not look for you"
+  },
+  {
+   "source": "我考虑清楚了，为了修炼更高境界，我要飞升。",
+   "before": "I have decided. To reach higher realms, I ascend.",
+   "after": "I've decided. To reach higher realms, I'll ascend.",
+   "reason": "Use glossary term Ascension; keep within 51 chars"
+  },
+  {
+   "source": "此时怎可无酒，请上神稍侯，我马上就买来！",
+   "before": "No wine? Wait here, Immortal-I'll buy some right now!",
+   "after": "No wine? Wait, Immortal-I'll buy some now!",
+   "reason": "Over 51 chars (53)"
+  },
+  {
+   "source": "1、宝马香车拾坠钿",
+   "before": "1. Fine horses and fragrant carts pick up fallen hairpins",
+   "after": "1. Fine horses and carts pick up fallen hairpins",
+   "reason": "Over 51 chars (54)"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成儒家职业装备",
+   "before": "Spend 50k Immortal Coins to convert life Skill gear",
+   "after": "50k Immortal Coins: life Skill to Confucian gear",
+   "reason": "Over 51 chars (51) and missed life Skill/gear clarity"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成道家职业装备",
+   "before": "Spend 50k Immortal Coins to convert life Skill gear",
+   "after": "50k Immortal Coins: life Skill to Taoist gear",
+   "reason": "Over 51 chars (51) and missed life Skill/gear clarity"
+  },
+  {
+   "source": "好,我这就去帮你找镜子.",
+   "before": "Okay, I will go find a mirror for you right now.",
+   "after": "Okay, I'll go find a mirror for you right now.",
+   "reason": "Over 51 chars (52)"
+  },
+  {
+   "source": "我还有要事在身,改天再帮姑娘你找镜子.",
+   "before": "I have urgent matters, I will find a mirror later.",
+   "after": "I have urgent matters; I'll find a mirror later.",
+   "reason": "Over 51 chars (50) and comma splice"
+  },
+  {
+   "source": "五行山东   2000两",
+   "before": "Five Elements Mountain East 2000 liang",
+   "after": "Five Elements Mountain East 2000",
+   "reason": "Remove untranslated Chinese unit 'liang' to stay plain printable ASCII and match source."
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张天书残卷",
+   "before": "Yes, trade 10 Seven Treasure Immortal Paintings for 1",
+   "after": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "reason": "Fits 51-char limit and retains glossary term 'Seven Treasure Immortal Painting'; flag as source/UI text appears truncated."
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张强化灵符",
+   "before": "Yes, trade 10 Seven Treasure Immortal Paintings for 1",
+   "after": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "reason": "Fits 51-char limit and retains glossary term 'Seven Treasure Immortal Painting'; flag as source/UI text appears truncated."
+  },
+  {
+   "source": "是的我确定用2万仙币兑换1个仙侣结",
+   "before": "Yes, trade 20,000 Immortal Coins for 1 Immortal Bond",
+   "after": "Trade 20,000 Immortal Coins for 1 Immortal Bond",
+   "reason": "Fits 51-char limit and retains glossary term 'Immortal Coins'; flag as 'Immortal Bond Knot' is cut off at limit."
+  },
+  {
+   "source": "是的我确定用20万仙币兑换10个仙侣结",
+   "before": "Yes, trade 200,000 Immortal Coins for 10 Immortal",
+   "after": "Trade 200,000 Immortal Coins for 10 Immortal",
+   "reason": "Fits 51-char limit; flag as 'Immortal Bond Knot' is cut off by character budget."
+  },
+  {
+   "source": "是的我确定用40万仙币兑换20个仙侣结",
+   "before": "Yes, trade 400,000 Immortal Coins for 20 Immortal",
+   "after": "Trade 400,000 Immortal Coins for 20 Immortal",
+   "reason": "Fits 51-char limit; flag as 'Immortal Bond Knot' is cut off by character budget."
+  },
+  {
+   "source": "我要十袋",
+   "before": "I want ten bags.",
+   "after": "I want ten bags",
+   "reason": "Remove final period on a short fragment/menu option."
+  },
+  {
+   "source": "我想用七宝神仙图兑换七星符",
+   "before": "Trade 7 Treasure Imm. Painting for 7 Star Talisman.",
+   "after": "Trade 7 Treasure Imm. Painting for 7 Star Tal.",
+   "reason": "Fits 51-char limit; flag due to abbreviated glossary terms."
+  },
+  {
+   "source": "是的，我要用1个仙侣结和20000仙币兑换",
+   "before": "Yes, trade 1 Bond Knot & 20000 Immortal Coins.",
+   "after": "Yes, trade 1 Bond Knot & 20000 Immortal Coins",
+   "reason": "Remove final period on non-sentence option; flag due to abbreviated 'Immortal Bond Knot'."
+  },
+  {
+   "source": "2）我要用70级仙器碎片兑换70级仙器装备",
+   "before": "2. Exchange Lv.70 Immortal Shards for Lv.70 Gear",
+   "after": "2) Exchange Lv.70 Immortal Shards for Lv.70 Gear",
+   "reason": "Keep leading numbering in same form (1) / 2)) and fit 51-char limit; flag for abbreviated glossary terms."
+  },
+  {
+   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "before": "Okay, kid. How badly hurt are you? What medicine?",
+   "after": "Okay, kid. How badly hurt? What medicine?",
+   "reason": "Shorten to fit 51-char max_chars limit; flag as '小孩子' in player reply is slightly ambiguous."
+  },
+  {
+   "source": "我还有别的事，一会儿我再帮你好吗？",
+   "before": "I have other things to do. Can I help later?",
+   "after": "I have other things to do. Can I help you later?",
+   "reason": "Missing object 'you' ('帮你好吗')."
+  },
+  {
+   "source": "年画这东西到处都有，我帮你去找几张!",
+   "before": "New Year Prints are everywhere. Ill get some!",
+   "after": "New Year Prints are everywhere. I'll get some!",
+   "reason": "Fix missing apostrophe in 'I'll'."
+  },
+  {
+   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找去找他!",
+   "before": "Forget it then, Ill go find them myself!",
+   "after": "Forget it then, I'll go find him myself!",
+   "reason": "Fix 'Ill' and translate '他' as 'him'."
+  },
+  {
+   "source": "1、我现在要用文采兑换奖励。",
+   "before": "1. I want to redeem rewards with my Elegance now.",
+   "after": "1. I want to redeem rewards with my talent now.",
+   "reason": "Consistent term for '文采' (see id 339)."
+  },
+  {
+   "source": "我想建立帮派",
+   "before": "I want to found a Guild.",
+   "after": "I want to found a Guild",
+   "reason": "Menu option/reply without period; remove trailing period."
+  },
+  {
+   "source": "现在最好的办法就是上香求菩萨保佑了.",
+   "before": "Best burn incense and pray to Bodhisattva.",
+   "after": "Best burn incense and pray to the Bodhisattva.",
+   "reason": "Missing article 'the' before 'Bodhisattva'."
+  },
+  {
+   "source": "嗯，给你东西!",
+   "before": "Well, here you go!",
+   "after": "Well, here are the things!",
+   "reason": "'东西' refers to the items/things being handed over."
+  },
+  {
+   "source": "老先等等，我先处理点别的事。",
+   "before": "Wait, old man, I have other things first.",
+   "after": "Wait, old man, I have other things to do first.",
+   "reason": "Fix missing verb for natural English within 51 chars"
+  },
+  {
+   "source": "为了知道玲珑盾的下落，只能先做做看了!",
+   "before": "To learn where Linglong Shield fell, I must try it!",
+   "after": "To learn Linglong Shield's Fall, I must try it!",
+   "reason": "Use glossary term Fall within 51 chars"
+  },
+  {
+   "source": "老太累了~，还是不要了!",
+   "before": "You are way too tired... let's forget it!",
+   "after": "You're way too tired... let's forget it!",
+   "reason": "Source says old lady is tired, not you"
+  },
+  {
+   "source": "2.拿千里香和我换吧!",
+   "before": "2.Trade me with Thousand-Li Scent instead!",
+   "after": "2. Trade me Thousand-Li Scent instead!",
+   "reason": "Add space after 2. and fix awkward phrasing"
+  },
+  {
+   "source": "我觉得我还不能胜任，您找别人吧.",
+   "before": "I don't think I'm up to it. Please ask someone else.",
+   "after": "I don't think I'm up to it. Ask someone else.",
+   "reason": "Trim to fit 51-char limit"
+  },
+  {
+   "source": "我还有要事在身,帮不了你了.",
+   "before": "I have urgent business, I cant help.",
+   "after": "I have urgent business; I can't help.",
+   "reason": "Fix missing apostrophe in can't and punctuation"
+  },
+  {
+   "source": "我是来将60级神器装备提升到70级神器装备的。",
+   "before": "I am here to upgrade Lv.60 Divine Gear to Lv.70.",
+   "after": "I'm here to upgrade Lv.60 Divine Gear to Lv.70.",
+   "reason": "Fit within 51 chars; 装备 is ordinary here"
+  },
+  {
+   "source": "还是不要了，我还有别的事要做，你找别人吧！",
+   "before": "No thanks, I have other things to do. Ask someone else!",
+   "after": "No thanks, I have other things. Ask someone else!",
+   "reason": "Trim to fit 51-char limit"
+  },
+  {
+   "source": "晚辈身边还有点事需要要先处理，怕暂时分不开身。",
+   "before": "I have things to handle first, I can't slip away now.",
+   "after": "I have things to handle; I can't slip away now.",
+   "reason": "Trim to fit 51-char limit"
+  },
+  {
+   "source": "做太久了,我想休息休息.这事儿先放着吧!",
+   "before": "Too long. Let's rest and leave this for now!",
+   "after": "Too long. I need rest. Leave this for now!",
+   "reason": "Fix wrong pronoun let's to first-person singular"
+  },
+  {
+   "source": "好吧，我帮你",
+   "before": "Alright, I'll help you.",
+   "after": "Alright, I'll help you",
+   "reason": "Source has no final period; drop trailing period"
+  },
+  {
+   "source": "既然如此，那好，我即刻动身",
+   "before": "In that case, fine, I'll set out right away.",
+   "after": "In that case, fine, I'll set out right away",
+   "reason": "Source has no final period; drop trailing period"
+  },
+  {
+   "source": "稍后再接吧",
+   "before": "Let's take it later.",
+   "after": "Let's take it later",
+   "reason": "Source has no final period; drop trailing period"
+  },
+  {
+   "source": "2、夕阳无限好，只是近黄昏。",
+   "before": "2. Endless Sunset is good, only near dusk.",
+   "after": "2. Endless Sunset is fine, only near dusk.",
+   "reason": "Slightly more natural phrasing for poem line"
+  },
+  {
+   "source": "3、昔时人已没，今日水犹寒。",
+   "before": "3. Past folk are gone; Water is still cold.",
+   "after": "3. Past folk are gone; water is still cold.",
+   "reason": "Glossary term Water forced onto ordinary water"
+  },
+  {
+   "source": "3、遥知兄弟登高处，遍插茱萸少一人。",
+   "before": "3. High with Cornel, one brother missed.",
+   "after": "3. High with Cornel, one sibling missed.",
+   "reason": "兄弟 can be brothers or siblings; flag for review"
+  },
+  {
+   "source": "晚辈现在也没有能力取的到",
+   "before": "I do not have the ability to obtain it right now.",
+   "after": "I cannot get it right now.",
+   "reason": "Source lacks final period; over-wordy phrasing"
+  },
+  {
+   "source": "不行，我的手从刚才开始就失去知觉了！",
+   "before": "No good. My hand has been numb since just now!",
+   "after": "No good. My hand has been numb since a moment ago!",
+   "reason": "Literal 'since just now' sounds slightly unnatural"
+  },
+  {
+   "source": "好吧！（唉，我真是多嘴……）",
+   "before": "Fine! (Sigh, I really opened my mouth too soon...)",
+   "after": "Fine! (Sigh, I really spoke out of turn...)",
+   "reason": "多嘴 means speaking out of turn or meddling"
+  },
+  {
+   "source": "不错，那个贼秃三番五次惹我，我当然要杀他！",
+   "before": "Right! That bald thief provoked me repeatedly!",
+   "after": "Right! That bald thief provoked me, I'll kill him!",
+   "reason": "Missed 我当然要杀他 (of course I will kill him)"
+  },
+  {
+   "source": "这——属下一时糊涂，请魔君原谅！",
+   "before": "Well-I was confused for a moment. Forgive me!",
+   "after": "Well--I was muddled for a moment. Forgive me!",
+   "reason": "魔君 is Demon Lord, not a standalone 魔; missed 魔君"
+  },
+  {
+   "source": "属下尚未准备好，请魔君稍候！",
+   "before": "I am not ready yet. Please wait a moment!",
+   "after": "Not ready yet. Wait a moment, Demon Lord!",
+   "reason": "Fits 51 chars, uses Demon, and keeps submissive tone."
+  },
+  {
+   "source": "我当然愿意,成侠成仙是我的夙愿.",
+   "before": "Of course! Becoming an Immortal is my lifelong wish.",
+   "after": "Of course! Becoming an Immortal is my wish.",
+   "reason": "Trimmed to fit 51-char limit while keeping meaning."
+  },
+  {
+   "source": "不能容这等妖孽横行,我管到底了.",
+   "before": "I won't let this fiend run wild. I'll see it through.",
+   "after": "Won't let this fiend run wild. I'll see it through.",
+   "reason": "Trimmed to fit 51-char limit."
+  },
+  {
+   "source": "就算我有钱也不会给你这种无赖",
+   "before": "Even if I had money, I would not pay a thug like you.",
+   "after": "Even with money, I wouldn't pay a thug like you.",
+   "reason": "Trimmed to fit 51-char limit."
+  },
+  {
+   "source": "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。",
+   "before": "Fine... 1 Dew, 1 Knot, 20000 silver. Draw it quick!",
+   "after": "Fine... 1 Dew, 1 Knot, 20000 silver. Draw it fast!",
+   "reason": "Shortened to fit 51-char limit; flag to check glossary item names."
+  },
+  {
+   "source": "我这有一些江湖趣事……",
+   "before": "I have some interesting jianghu tales...",
+   "after": "I have some interesting martial world tales...",
+   "reason": "Replaced untranslated pinyin 'jianghu' with idiomatic English."
+  },
+  {
+   "source": "前辈再想想清楚！",
+   "before": "Think this through carefully, Senior!",
+   "after": "Think this through again, Senior!",
+   "reason": "zh has 再 (again), missing in en"
+  },
+  {
+   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "before": "1. Sure, I want to see what dish tempts you so much.",
+   "after": "1. Sure, I wanna see what tempts you so much.",
+   "reason": "exceeds max_chars (51) and zh has 到 (typo for 倒) rather than 菜"
+  },
+  {
+   "source": "2、我很忙，没空帮你做这无聊的事!",
+   "before": "2. I am busy and have no time for this.",
+   "after": "2. I'm busy, no time for this boring stuff!",
+   "reason": "missed 无聊的事 (boring stuff) and exclamation mark"
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+   "target": "You are a recluse master and I trust you. Speak!",
+   "reason": "Ambiguous source phrasing around '相当是相信你' and speaker register"
+  },
+  {
+   "source": "那晚辈在此等师太。",
+   "target": "Then I will wait right here for you, Shifu.",
+   "reason": "NPC title is 师太 (nun/elder female master), not Shifu"
+  },
+  {
+   "source": "我不想再趟这锅浑水了.",
+   "target": "I do not want to get dragged into this mess again.",
+   "reason": "Idiomatic metaphor for 浑水; glossary term Water not literal here"
+  },
+  {
+   "source": "2、蓦然回首，那人却在，灯火阑珊处。",
+   "target": "2. Turning back, that one stands by dim Fire...",
+   "reason": "Famous verse (灯火阑珊处); glossary term Fire forced onto 灯火"
+  },
+  {
+   "source": "我确定要花费5万仙币将生活技能栏中的装备转成释家职业装备",
+   "target": "Spend 50k Immortal Coins to convert life Skill gear",
+   "reason": "Source says 释家职业装备 while speaker is 转职儒家; over 51 chars"
+  },
+  {
+   "source": "花蝴蝶可是很毒的,您还是找别人帮忙吧。",
+   "target": "Flowery Butterfly is deadly, ask someone else.",
+   "reason": "Glossary term 'Flowery Butterfly' should be a proper name; flag to verify if 'Flowery Butterfly' is a person or monster."
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张天书残卷",
+   "target": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "reason": "Fits 51-char limit and retains glossary term 'Seven Treasure Immortal Painting'; flag as source/UI text appears truncated."
+  },
+  {
+   "source": "是的我确定用10张七宝神仙图换1张强化灵符",
+   "target": "Trade 10 Seven Treasure Immortal Paintings for 1",
+   "reason": "Fits 51-char limit and retains glossary term 'Seven Treasure Immortal Painting'; flag as source/UI text appears truncated."
+  },
+  {
+   "source": "是的我确定用2万仙币兑换1个仙侣结",
+   "target": "Trade 20,000 Immortal Coins for 1 Immortal Bond",
+   "reason": "Fits 51-char limit and retains glossary term 'Immortal Coins'; flag as 'Immortal Bond Knot' is cut off at limit."
+  },
+  {
+   "source": "是的我确定用20万仙币兑换10个仙侣结",
+   "target": "Trade 200,000 Immortal Coins for 10 Immortal",
+   "reason": "Fits 51-char limit; flag as 'Immortal Bond Knot' is cut off by character budget."
+  },
+  {
+   "source": "是的我确定用40万仙币兑换20个仙侣结",
+   "target": "Trade 400,000 Immortal Coins for 20 Immortal",
+   "reason": "Fits 51-char limit; flag as 'Immortal Bond Knot' is cut off by character budget."
+  },
+  {
+   "source": "(1)我要用仙币和仙侣结兑换英雄帖",
+   "target": "(1) Trade Immortal Coins & Bond Knot for Hero Inv.",
+   "reason": "Fits 51-char limit; flag due to abbreviated glossary terms."
+  },
+  {
+   "source": "我想用七宝神仙图兑换七星符",
+   "target": "Trade 7 Treasure Imm. Painting for 7 Star Tal.",
+   "reason": "Fits 51-char limit; flag due to abbreviated glossary terms."
+  },
+  {
+   "source": "我想用仙侣结和仙币换取七星符",
+   "target": "Trade Bond Knot & Immortal Coins for 7 Star Tal.",
+   "reason": "Fits 51-char limit; flag due to abbreviated glossary terms."
+  },
+  {
+   "source": "是的，我要用1个仙侣结和20000仙币兑换",
+   "target": "Yes, trade 1 Bond Knot & 20000 Immortal Coins",
+   "reason": "Remove final period on non-sentence option; flag due to abbreviated 'Immortal Bond Knot'."
+  },
+  {
+   "source": "是的，我要用1张七宝神仙图兑换1张七星符",
+   "target": "Yes, trade 1 7 Treasure Paint. for 1 7 Star Tal.",
+   "reason": "Fits 51-char limit; flag due to abbreviated glossary terms."
+  },
+  {
+   "source": "2）我要用70级仙器碎片兑换70级仙器装备",
+   "target": "2) Exchange Lv.70 Immortal Shards for Lv.70 Gear",
+   "reason": "Keep leading numbering in same form (1) / 2)) and fit 51-char limit; flag for abbreviated glossary terms."
+  },
+  {
+   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "target": "Okay, kid. How badly hurt? What medicine?",
+   "reason": "Shorten to fit 51-char max_chars limit; flag as '小孩子' in player reply is slightly ambiguous."
+  },
+  {
+   "source": "我还有事，下次再讲吧！",
+   "target": "I have other things to do, let's talk next time!",
+   "reason": "Speaker is '名字' rather than '主角'; flag for check."
+  },
+  {
+   "source": "好，<color=255,128,64>仙霞岭密道</color>这东西挺多的!",
+   "target": "OK, <color=255,128,64>Xianxia Ridge pass</color> is common.",
+   "reason": "Within 51 chars and keeps tokens; verify if pass is a proper place"
+  },
+  {
+   "source": "老太累了~，还是不要了!",
+   "target": "You're way too tired... let's forget it!",
+   "reason": "Source says old lady is tired, not you"
+  },
+  {
+   "source": "交桃花运",
+   "target": "Have romantic luck",
+   "reason": "Source is a short menu/choice label without final punctuation; flag for cultural/idiomatic check"
+  },
+  {
+   "source": "山臊",
+   "target": "Shansao",
+   "reason": "Unknown monster/entity name 'Shansao' not in glossary; flag for human verification"
+  },
+  {
+   "source": "3、槲叶落山路，枳花明驿墙。",
+   "target": "3. Oak leaves on hill road; trifoliate blooms.",
+   "reason": "Classical poetry quiz choice; verify fidelity to '3. Oak leaves on hill road; trifoliate blooms.'"
+  },
+  {
+   "source": "3、黄沙百战穿金甲，不破楼兰终不还。",
+   "target": "3. Gold armor worn in war; vow till Loulan falls.",
+   "reason": "Classical poetry quiz choice; '金甲' means gold armor, not Metal glossary term; verify line rendering"
+  },
+  {
+   "source": "3、至今思项羽，不肯过江东。",
+   "target": "3. Still recall Xiang Yu, unwilling to cross back.",
+   "reason": "Classical poetry quiz choice ('不肯过江东'); verify accuracy and conciseness"
+  },
+  {
+   "source": "2、南朝四百八十寺，多少楼台烟雨中。",
+   "target": "2. 480 Southern temples; towers in misty rain.",
+   "reason": "Classical poetry quiz choice; verify accuracy and conciseness"
+  },
+  {
+   "source": "2、夕阳无限好，只是近黄昏。",
+   "target": "2. Endless Sunset is fine, only near dusk.",
+   "reason": "Slightly more natural phrasing for poem line"
+  },
+  {
+   "source": "3、遥知兄弟登高处，遍插茱萸少一人。",
+   "target": "3. High with Cornel, one sibling missed.",
+   "reason": "兄弟 can be brothers or siblings; flag for review"
+  },
+  {
+   "source": "我还不想选择.",
+   "target": "I do not want to choose yet.",
+   "reason": "Source ends with period; flag to check punctuation rule"
+  },
+  {
+   "source": "这——属下一时糊涂，请魔君原谅！",
+   "target": "Well--I was muddled for a moment. Forgive me!",
+   "reason": "魔君 is Demon Lord, not a standalone 魔; missed 魔君"
+  },
+  {
+   "source": "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。",
+   "target": "Fine... 1 Dew, 1 Knot, 20000 silver. Draw it fast!",
+   "reason": "Shortened to fit 51-char limit; flag to check glossary item names."
+  },
+  {
+   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "target": "1. Sure, I wanna see what tempts you so much.",
+   "reason": "exceeds max_chars (51) and zh has 到 (typo for 倒) rather than 菜"
+  }
+ ]
+}

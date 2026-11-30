@@ -1,0 +1,23 @@
+{
+  "id": "屠龙记",
+  "name": "屠龙记",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "白牡丹"
+      ],
+      "task_text": "到杭州城找白牡丹.",
+      "description": "从无师通处得知，吕洞宾的元神在杭州城的白牡丹那里。吕洞宾飞仙之后只留给白牡丹冰冷的元神，杭州西湖桥畔看到了白牡丹万般幽怨和无奈的身影.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

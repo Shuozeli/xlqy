@@ -1,0 +1,94 @@
+{
+  "npc_name": "嫦娥",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "嫦娥",
+      "text": "海上生明月，天涯共此时。情人怨遥夜，竟夕起相思！",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "嫦娥姐姐！这次居然你也下凡了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "嫦娥",
+      "text": "是啊，国庆，中秋双节同庆，我可少不了这份热闹的！",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那嫦娥姐姐给我们带什么好礼物了吗？嗯，我想一定是月饼。我要吃月饼。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "嫦娥",
+      "text": "嗯，要想吃月饼，还需你自己动手来做月饼,但我可以帮你提供月饼馅。但是唯一有条件是必须用仙侣结兑换。",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "嫦娥",
+      "text": "你是来兑换的吗？",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [
+        {
+          "text": "1、嗯。我是来兑换的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我就是来看看嫦娥姐姐。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "嫦娥",
+      "text": "你身上并没有仙侣结。",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\活动\\嫦娥的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "嫦娥",
+      "text": "祝你节日快乐！合家欢乐！",
+      "img": "\\Head\\天宫\\023.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "【八仙】寻找钟兴",
+  "name": "【八仙】寻找钟兴",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "旅行任务",
+  "chapter": "【惜缘篇】",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "从花仙子身上取得重玄晶，使得妖魔身上的妖气尽散",
+      "description": "被幻化的萧木得救，说明妖怪来历，夫妻二人齐心协力铲除妖魔。",
+      "required_items": [
+        {
+          "item_name": "驱魔珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "从花仙子身上取得重玄晶，使得妖魔身上的妖气尽散",
+      "description": "被幻化的萧木得救，说明妖怪来历，夫妻二人齐心协力铲除妖魔。",
+      "required_items": [
+        {
+          "item_name": "驱魔珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

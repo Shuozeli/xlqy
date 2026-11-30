@@ -1,0 +1,178 @@
+{
+  "npc_name": "小二",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小二",
+      "text": "谢谢你,我爷爷已经没事了!",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 41)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小二",
+      "text": "我爷爷咳得越来越严重了.",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($止咳药 == 0)",
+          "GetSex($Sex)",
+          "If ($Sex ==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "小二",
+      "text": "大姐姐,帮我个忙好吗?",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "小二",
+      "text": "大哥哥,帮我个忙好吗?",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [
+        {
+          "text": "当然可以.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起啊,小弟弟,我现在有很重要的事要办，以后再帮你啊!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "什么事啊?小弟弟.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "小二",
+      "text": "我爷爷的哮喘病又犯了,大夫说要水草粉才能配止咳散.现在药店里水草粉缺货,你能不能帮我去太湖湖底打些来啊?",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "太湖湖底?这么远啊?看来大侠不是好当的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小二",
+      "text": "求你啦,去太湖湖底打水草就能得到,有8份就够啦.",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($止咳药,1)",
+          "AddTaskLog(\"止咳药\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "小二",
+      "text": "哼!小气鬼!我才不用你帮呢!",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($止咳药 == 1)",
+          "GetItem(\"水草粉\",8,$scf)",
+          "If($scf << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "小二",
+      "text": "水草粉还不够8份,拜托你快一些!",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "小二",
+      "text": "谢谢你,这块石头是我捡到的,送给你好啦.",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\小二的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($止咳药 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "小二",
+      "text": "谢谢你,我爷爷已经没事了!",
+      "img": "\\Head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

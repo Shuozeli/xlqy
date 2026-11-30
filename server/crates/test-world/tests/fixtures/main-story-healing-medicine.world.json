@@ -1,0 +1,97 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/main-story-healing-medicine",
+  "random_seed": 260825,
+  "clock": { "kind": "controlled", "unix_ms": 1787616000000 },
+  "accounts": [
+    {
+      "id": "main-story-immortal-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-immortal-player",
+          "name": "主线仙甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 10,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "celerity": 16,
+            "body": 20,
+            "soul": 55,
+            "base_points": 5,
+            "fight_points": 8,
+            "life_skill_points": 8
+          },
+          "currencies": { "gold": 90 },
+          "location": { "map": "杭州城", "x": 18528, "y": 7216 },
+          "equipment": [
+            { "slot": "head", "item": "碧玉笄" },
+            { "slot": "accessory", "item": "藤花项链" },
+            { "slot": "ring-left", "item": "花雕戒指" },
+            { "slot": "ring-right", "item": "花雕戒指" },
+            { "slot": "wrist", "item": "曙光镯" },
+            { "slot": "body", "item": "天音之裙" },
+            { "slot": "feet", "item": "紫玉连珠靴" },
+            { "slot": "weapon", "item": "青霜剑" }
+          ],
+          "bag": [{ "slot": 0, "item": "红升散", "quantity": 20 }],
+          "tasks": {
+            "variables": {
+              "仙侣起程": 3,
+              "捕捉山鸡": 3,
+              "河东母狮": 3,
+              "朱妮被劫": 2,
+              "治伤白药": 1
+            },
+            "completed": ["仙侣起程", "捕捉山鸡", "河东母狮", "朱妮被劫"],
+            "active": [{ "id": "治伤白药", "title": "治伤白药", "step": 0 }]
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-story-demon-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "main-story-demon-player",
+          "name": "主线魔甲",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 10,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "body": 45,
+            "base_points": 5,
+            "fight_points": 8,
+            "life_skill_points": 8
+          },
+          "currencies": { "gold": 90 },
+          "location": { "map": "杭州城", "x": 18592, "y": 7216 },
+          "equipment": [
+            { "slot": "body", "item": "夕云法袍" },
+            { "slot": "weapon", "item": "金顶杖" }
+          ],
+          "bag": [{ "slot": 0, "item": "红升散", "quantity": 20 }],
+          "tasks": {
+            "variables": {
+              "仙侣起程": 3,
+              "捕捉山鸡": 3,
+              "河东母狮": 3,
+              "朱妮被劫": 2,
+              "治伤白药": 1
+            },
+            "completed": ["仙侣起程", "捕捉山鸡", "河东母狮", "朱妮被劫"],
+            "active": [{ "id": "治伤白药", "title": "治伤白药", "step": 0 }]
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

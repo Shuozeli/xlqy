@@ -1,0 +1,50 @@
+{
+  "id": "商旅瓷瓶",
+  "name": "商旅瓷瓶",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【两小无猜】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小破孩"
+      ],
+      "task_text": "到天台山帮小破孩和小丫从毒蜂那里夺回召唤符.",
+      "description": "小丫的爱宠被强盗抢走，又遗落在天台山，帮小丫夺回召唤符，就可以重新唤回自己的爱宠了。",
+      "required_items": [
+        {
+          "item_name": "召唤符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "小破孩"
+      ],
+      "task_text": "到天台山帮小破孩和小丫从毒蜂那里夺回召唤符.",
+      "description": "小丫的爱宠被强盗抢走，又遗落在天台山，帮小丫夺回召唤符，就可以重新唤回自己的爱宠了。",
+      "required_items": [
+        {
+          "item_name": "召唤符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

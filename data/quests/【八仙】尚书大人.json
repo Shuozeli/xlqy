@@ -1,0 +1,34 @@
+{
+  "id": "【八仙】尚书大人",
+  "name": "【八仙】尚书大人",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "清瑶公主"
+      ],
+      "task_text": "打败清瑶公主。",
+      "description": "打败清瑶公主，并请她解开连城璧的禁咒，把好消息带给连城璧。",
+      "required_items": [
+        {
+          "item_name": "清瑶公主",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 57000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

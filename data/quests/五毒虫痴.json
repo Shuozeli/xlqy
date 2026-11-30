@@ -1,0 +1,45 @@
+{
+  "id": "五毒虫痴",
+  "name": "五毒虫痴",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "守阵一族--天星"
+      ],
+      "task_text": "去七星洞，找守阵一族--天星",
+      "description": "八卦秘阵门是从远古流传下来的，一个比较神秘的门派。向来以除魔扶正为己任，最擅长八卦秘阵。\n一千年前，至邪至魔的邪魔龙神出世，在人间掀起腥风血雨，此魔物真身不死，大肆残杀名门正派人士，正当世人嗟叹失志之时，八卦秘阵门掌门携其门下弟子千人，结八卦秘阵，经九九八十一天，终将邪魔龙神封印在七星洞底……\n谁想，千年后，封印松动，邪魔龙神又有欲出之势，此时因被困于八卦秘阵，暂时还无法挣脱逃到人间。但经千年的八卦秘阵，法力也渐渐消失，邪魔龙神出世，只不过是时间问题而已……\n受守阵一族--土星之托，前赴七星洞协助他们。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "守阵一族--罗刹"
+      ],
+      "task_text": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "守阵一族--万象"
+      ],
+      "task_text": "到天台山去找守阵一族--万象领取奖励。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

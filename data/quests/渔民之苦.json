@@ -1,0 +1,11 @@
+{
+  "id": "渔民之苦",
+  "name": "渔民之苦",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [],
+  "_source": "merged"
+}

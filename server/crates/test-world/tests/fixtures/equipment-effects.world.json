@@ -1,0 +1,48 @@
+{
+  "format": "xlqy-test-world",
+  "id": "world/equipment-effects-source-parity",
+  "random_seed": 261117,
+  "clock": { "kind": "controlled", "unix_ms": 1790524800000 },
+  "accounts": [
+    {
+      "id": "effects-divine-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "divine",
+          "name": "神兵者",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "equipment": [
+            { "slot": "body", "item": "古铜甲", "item_class": 2 },
+            { "slot": "weapon", "item": "金鳞刀", "item_class": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-observer-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "observer",
+          "name": "旁观者",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 },
+          "equipment": [
+            { "slot": "weapon", "item": "金鳞刀", "item_class": 3 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

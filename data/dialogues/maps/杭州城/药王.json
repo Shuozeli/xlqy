@@ -1,0 +1,104 @@
+{
+  "npc_name": "药王",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "药王",
+      "text": "我隐世已经很久了!不知你找我有何事？",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "1、我想打听如何制作忘情水",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我想请你帮我制作忘情水",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "药王",
+      "text": "制作忘情水不是那么简单的，一碗需要消耗<color=255,128,0>10朵忘情花</color>。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "药王",
+      "text": "据我所知，忘情花在<color=255,128,0>仙霞岭</color>有少量出现。你可以到那里去找找。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "药王",
+      "text": "制作一碗需要<color=255,128,0>10朵忘情花</color>及<color=255,128,0>100</color>仙币，你确定要做吗？。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "是的，我已确定，请帮我做吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是让我再想想吧，谢谢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "药王",
+      "text": "<color=255,128,0>忘情花</color>的数量不够。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 100)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "药王",
+      "text": "金钱数量不够。制作10朵忘情花需要100仙侣币。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\杭州城\\给忘情水.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

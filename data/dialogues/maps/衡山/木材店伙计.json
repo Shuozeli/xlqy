@@ -1,0 +1,213 @@
+{
+  "npc_name": "木材店伙计",
+  "map_name": "衡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "木材店伙计",
+      "text": "哎哟!疼!别碰我,疼啊!",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($朽木之谜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "木材店伙计",
+      "text": "哎哟!疼!别碰我,疼啊!",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($朽木之谜 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "木材店伙计",
+      "text": "哎哟!疼!",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "你这是怎么了??",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "木材店伙计",
+      "text": "虫!到处都是虫!我被咬伤了!这种虫的毒液把木材全腐蚀了!我们店里几次进的货,都是因为沾上了这种虫的粘液而腐烂的.连我也……",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "你别乱动,毒液会发散的,这包盘缠是掌柜的给你的,你先收好,慢慢说.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\木材店伙计的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($朽木之谜 >> 1)",
+          "If($衡山虫怪 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "木材店伙计",
+      "text": "我现在全身已经麻木了,如果不快点医治,恐怕连命都保不住!",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "好生厉害的虫怪!我该怎么救你?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "木材店伙计",
+      "text": "我身上原本带着10瓶消毒止疼膏,但刚才被咬时丢失了,不知道落在哪个虫怪手里.你帮我取回好吗?",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [
+        {
+          "text": "人命关天,我当然义不容辞!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在要先报告你的掌柜再说.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "人命关天,我当然义不容辞!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "木材店伙计",
+      "text": "太感谢了,你要当心那些虫怪.",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($衡山虫怪,1)",
+          "AddTaskLog(\"衡山虫怪\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "木材店伙计",
+      "text": "见死不救!你干脆去帮我订好棺材吧!",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($衡山虫怪 == 1)",
+          "GetItem(\"消毒止疼膏\",10,$xdzt)",
+          "If($xdzt << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "木材店伙计",
+      "text": "这10瓶消毒止疼膏还没有找回来吗?就在虫怪身上,快些.我全身都麻木了.",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "木材店伙计",
+      "text": "对,就是这种药膏,我家乡的偏方,治虫咬很灵的,快帮我敷上.",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "你伤的这么厉害!这些虫是哪来的?想不到衡山竟然出现如此变故.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "木材店伙计",
+      "text": "大概有1个多月了吧,以前只是生在木头里,用粘液腐蚀木材,没想到现在变的这么大.少侠请先回去帮我向掌柜的报个平安,我歇息一下就动身.",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\木材店伙计的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($衡山虫怪 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "木材店伙计",
+      "text": "消毒止疼膏还真灵,将来不做伙计的时候,我倒是可以贩卖这种药膏为生.",
+      "img": "\\Head\\城镇\\伙计\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

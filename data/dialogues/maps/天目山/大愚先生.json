@@ -1,0 +1,309 @@
+{
+  "npc_name": "大愚先生",
+  "map_name": "天目山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "大愚先生",
+      "text": "修为若到瓶颈，怕再难有所精进。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetClassLevel($cl)",
+          "If($cl>=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "大愚先生",
+      "text": "修为若到瓶颈，怕再难有所精进。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($修仙==1)",
+          "If($渡仙之法==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "大愚先生",
+      "text": "你的修为已经达到了瓶颈，怕再难有所精进。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "还让先生指点！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "大愚先生",
+      "text": "既然你已经找到了我，便是缘分所至。我可以教你成仙之法，渡你成仙，只是能不能真的成为与天地齐寿的大罗金仙，就要看你自己了。俗话说师傅领进门，修行在个人。你自己好自为之。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "多谢前辈，还请前辈明示。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "大愚先生",
+      "text": "嗯，好，在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，你去找10颗来，我可以帮你做出渡劫飞升的灭寂丹。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"渡仙之法\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "RunTask(\"\\task\\飞升\\渡仙之法奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($渡仙之法==1)",
+          "GetItem(\"灭寂果\",10,$mjg)",
+          "If($mjg<<10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "大愚先生",
+      "text": "心不诚怎么能成仙呢。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "已经找来了，还请前辈出手相助！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "大愚先生",
+      "text": "嗯，好，你要记住，这灭寂丹，食用之后，会引来天劫。天劫，是每个修练之人必须要经历的，当你能熬过天劫，你的修为就会更精深一层，也才会可以继续修练。所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "这我就知道了，多谢前辈。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "大愚先生",
+      "text": "现在你准备好了吗？如果准备好了我就送你到武夷山密道.",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [
+        {
+          "text": "我已经准备了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我在考虑考虑。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "大愚先生",
+      "text": "赶快去把时间不等人啊.",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($T渡仙之法)",
+          "ResetKillNum($流星骷髅)",
+          "ResetKillNum($鬼火骷髅)",
+          "RunTask(\"\\trap\\华东\\武夷山\\武夷山秘道2.txt\")",
+          "RunTask(\"\\task\\飞升\\渡仙之法奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($渡仙之法==2)",
+          "GetPassTime($T渡仙之法, $P渡仙之法)",
+          "If($P渡仙之法>>900)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "大愚先生",
+      "text": "对不起你超时了,没有通过考验.你愿意再次接受考验么？",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [
+        {
+          "text": "我愿意再次接受考验．",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了，太难了。我放弃了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "大愚先生",
+      "text": "那就赶快去把。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($T渡仙之法)",
+          "ResetKillNum($流星骷髅)",
+          "ResetKillNum($鬼火骷髅)",
+          "RunTask(\"\\trap\\华东\\武夷山\\武夷山秘道2.txt\")",
+          "RunTask(\"\\task\\飞升\\重飞仙.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($流星骷髅<<30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "大愚先生",
+      "text": "别磨蹭了赶快去完成考验吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鬼火骷髅<<30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "大愚先生",
+      "text": "别磨蹭了赶快去完成考验吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"灭寂丹\",1,$mjd)",
+          "If($mjd<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "大愚先生",
+      "text": "灭寂丹你怎么能弄丢了呢。如果想再试试看的话，重置任务后再来找我吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "大愚先生",
+      "text": "你已经通过了考验，服下灭寂丹即可飞升成仙。但是飞升之后，等级会变为1级，战斗技能也会忘记，你可要想清楚了。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [
+        {
+          "text": "我考虑清楚了，为了修炼更高境界，我要飞升。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了，我不飞升了，现在挺好。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_79",
+      "speaker": "大愚先生",
+      "text": "既然你已经考虑清楚了，并且也通过了考验，服下灭寂丹即可飞升。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\飞升\\渡仙之法奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "大愚先生",
+      "text": "那你再好好考虑一下吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "大愚先生",
+      "text": "修为若到瓶颈，怕再难有所精进。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

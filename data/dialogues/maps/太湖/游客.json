@@ -1,0 +1,49 @@
+{
+  "npc_name": "游客",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "游客",
+      "text": "救命啊~!救命啊~!",
+      "img": "\\head\\城镇\\公子\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "乱喊什么,哪有什么怪啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "游客",
+      "text": "他们都会隐身的。",
+      "img": "\\head\\城镇\\公子\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\太湖妖怪.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "游客",
+      "text": "太湖真是个可怕的地方。",
+      "img": "\\head\\城镇\\公子\\013.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

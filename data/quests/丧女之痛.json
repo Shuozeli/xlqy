@@ -1,0 +1,63 @@
+{
+  "id": "丧女之痛",
+  "name": "丧女之痛",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "陶寡妇",
+        "张逞"
+      ],
+      "task_text": "在太湖帮陶寡妇教训张逞.",
+      "description": "陶寡妇家的护网被人割开了,虾蟹全跑了.不用说,肯定是张逞干的.新债旧债让他一起还吧!",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "陶寡妇",
+        "张逞"
+      ],
+      "task_text": "在太湖帮陶寡妇教训张逞.",
+      "description": "陶寡妇家的护网被人割开了,虾蟹全跑了.不用说,肯定是张逞干的.新债旧债让他一起还吧!",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "陶寡妇",
+        "张逞"
+      ],
+      "task_text": "回复太湖的陶寡妇.",
+      "description": "无赖张逞被我狠狠教训了一顿,再也不敢为非作歹了,把这个好消息告诉陶寡妇吧!",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

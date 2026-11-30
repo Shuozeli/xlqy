@@ -1,0 +1,51 @@
+{
+  "npc_name": "上灵仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Summons_0",
+      "speaker": "上灵仙子",
+      "text": "好的，就让我来召唤姐妹协助你进行战斗吧，不过需要收取一些费用来普度天下苍生。",
+      "img": "\\Head\\天宫\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"召唤仙子\");",
+          "AddChoice(\"春灵幽梦\",\"12级\",\"100仙币\")",
+          "AddChoice(\"夏灵花雨\",\"12级\",\"100仙币\")",
+          "AddChoice(\"秋灵依岚\",\"12级\",\"100仙币\")",
+          "AddChoice(\"冬灵霜华\",\"12级\",\"100仙币\")",
+          "AddChoice(\"下灵冥芯\",\"12级\",\"100仙币\")",
+          "AddChoice(\"上灵启娴\",\"12级\",\"100仙币\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If($S == 1)",
+          "RunTask(\"\\Task\\召唤\\春灵幽梦.txt\")",
+          "EndIf",
+          "If($S == 2)",
+          "RunTask(\"\\Task\\召唤\\夏灵花雨.txt\")",
+          "EndIf",
+          "If($S == 3)",
+          "RunTask(\"\\Task\\召唤\\秋灵依岚.txt\")",
+          "EndIf",
+          "If($S == 4)",
+          "RunTask(\"\\Task\\召唤\\冬灵霜华.txt\")",
+          "EndIf",
+          "If($S == 5)",
+          "RunTask(\"\\Task\\召唤\\下灵冥芯.txt\")",
+          "EndIf",
+          "If($S == 6)",
+          "RunTask(\"\\Task\\召唤\\上灵启娴.txt\")",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "ResetPoint",
+    "Summons"
+  ],
+  "_source": "kmscript"
+}

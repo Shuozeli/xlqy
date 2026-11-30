@@ -1,0 +1,78 @@
+{
+  "npc_name": "楚老伯",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "龟蛇酒怎么不见了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "楚老伯",
+      "text": "呼……呼……",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "楚老伯，醒醒。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "楚老伯",
+      "text": "恩？你找我有事吗？",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "这是陈久让我送你的龟蛇酒。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "楚老伯",
+      "text": "太谢谢你了。天天就等它了。呵呵，谢谢，谢谢。",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\楚老伯的酒.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "楚老伯",
+      "text": "呼……呼……",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

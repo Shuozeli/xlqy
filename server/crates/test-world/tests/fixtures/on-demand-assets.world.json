@@ -1,0 +1,41 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assets/on-demand-loading",
+  "random_seed": 261119,
+  "clock": { "kind": "controlled", "unix_ms": 1795564800000 },
+  "accounts": [
+    {
+      "id": "ondemand-city",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "ondemand-city-player",
+          "name": "按需城中",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 9568, "y": 11248 }
+        }
+      ]
+    },
+    {
+      "id": "ondemand-portal",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "ondemand-portal-player",
+          "name": "按需出城",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 544, "y": 327 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

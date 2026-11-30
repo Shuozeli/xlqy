@@ -1,0 +1,58 @@
+{
+  "npc_name": "赵大侠",
+  "map_name": "奇石洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是赵大侠吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "赵大侠",
+      "text": "正是在下。请问有什么事吗？",
+      "img": "\\head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "赵大侠",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\赵大侠的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "赵大侠",
+      "text": "在奇石洞修炼果然有所成效。",
+      "img": "\\head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

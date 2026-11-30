@@ -1,0 +1,95 @@
+{
+  "id": "效果/天气/002",
+  "name": "桃舞飘香",
+  "description": "",
+  "profession": "效果",
+  "school": "天气",
+  "func": "",
+  "func_name": "",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 2,
+  "move_type": "PARALLEL_FLY",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 0,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    },
+    "timing": {
+      "projectile_speed": 1
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图像",
+      "virtual_path": "\\Magic\\效果\\天气\\002.Img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/效果/天气/002.Img",
+          "sha256": "7b35a426af3222c983be6a43e359a4580a522b8c715c9b2afaced9dde3a4ca5a"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {
+    "时间": "30",
+    "数量": "200",
+    "图像": "\\Magic\\效果\\天气\\002.Img"
+  },
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/天气/002.txt",
+  "_source_sha256": "c1d79ee2433ac4ad63c951a75382b7f90ac18acfb7127a4ea4fe1a1cc16caa05"
+}

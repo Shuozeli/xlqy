@@ -1,0 +1,183 @@
+{
+  "npc_name": "裴母",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "裴母",
+      "text": "万金招勇士,下水屠蛟龙.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($屠龙记 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "裴母",
+      "text": "万金招勇士,下水屠蛟龙.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老婆婆出万金高价,想必是万分棘手之事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "裴母",
+      "text": "裴母:有能者可得万金,无能者枉送性命.我不瞒你,前前后后三十一人应征下了太湖湖底,至今没有一个有命回来领赏的.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "老婆婆悬赏的是龙吗?龙确实很可怕.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "裴母",
+      "text": "简直就是可恨,可恶!我儿裴松就是被龙女害死的,你若有本事,就去太湖湖底给我杀了她,带她的龙珠回来见我.没本事就不要在此罗嗦.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [
+        {
+          "text": "为民除害,义不容辞!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "啥?太湖龙女?我可惹不起,你找别人吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "既然是为非作歹,我这就去收拾她,但不是贪你的万金悬赏.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($屠龙记,1)",
+          "AddTaskLog(\"屠龙记\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "裴母",
+      "text": "没胆量总比夸海口强,命是你自己的,你自己掂量吧.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($屠龙记 == 1)",
+          "GetItem(\"龙珠\",1,$lz)",
+          "If($lz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "裴母",
+      "text": "不要磨蹭,去杀死太湖湖底的龙女,取回<color=255,128,0>龙珠</color>为证.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "裴母",
+      "text": "你杀死她了!你杀死她了!我儿终于可以瞑目了!",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "老婆婆请你告诉我,令郎是怎么死的?究竟龙女做了什么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "裴母",
+      "text": "我儿裴松是个秀才,一年前外出游湖时结识了一个女子,从此便害了相思之病,茶饭不思.我给他请了好多大夫都没有效果,眼见的日益消瘦,就要不成了.我儿临终时对我说那个女子是太湖龙女,她的父亲反对这门婚事,于是我儿便只好以死殉情.都是那个妖女,好端端的害了我儿性命.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "唉!自古多情空余恨,此乃孽缘,非龙女之过.我没有问清事由便草率行事误杀了好人,实在有悖侠道.罢了,钱我不要你的,我这就去太湖湖底龙王那登门谢罪,由他发落吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "裴母",
+      "text": "哼!真是不识抬举,钱你不要便罢.替那妖女说话,你自去寻死好了.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\裴母的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($屠龙记 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "裴母",
+      "text": "哼!从没见过你这样不识抬举的.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

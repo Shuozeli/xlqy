@@ -1,0 +1,383 @@
+{
+  "npc_name": "渔翁",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_12",
+      "speaker": "渔翁",
+      "text": "你的男伴呢？",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($性别 != 1)",
+          "If($队友性别 !=1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "渔翁",
+      "text": "你的女伴呢？",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($风花雪月 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "渔翁",
+      "text": "说稀奇耶~！！！道古怪耶~~~直钩那个钓鱼悠悠哉也，直钩那个钓鱼悠悠哉，悠悠哉！~~~~~~~~~",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($太公垂钓 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "渔翁",
+      "text": "说稀奇耶~！！！道古怪耶~~~直钩那个钓鱼悠悠哉也，直钩那个钓鱼悠悠哉，悠悠哉！~~~~~~~~~",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "老人家好性情啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "渔翁",
+      "text": "哪里哪里!也只是随便哼哼几句。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "风月婆婆叫我们来……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "",
+      "text": "(渔翁挥了挥手，打断了你的声音)",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "渔翁",
+      "text": "这个风月，几十年没见还是这个样子。当年我路过大雪山见她重伤，便将她救了下来，谁知道，她还记得，当时我就说了，不用挂在心上。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "渔翁",
+      "text": "你们也别光站在这里，这样好了，我看要是不让你们做点什么，她一定会让更多来的，前面都来了好几次了。我看这样吧，你去帮我找些<color=255,128,64>百花酒</color>来吧，这件事就这么算了!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [
+        {
+          "text": "好，<color=255,128,64>仙霞岭密道</color>这东西挺多的!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "老先等等，我先处理点别的事。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "渔翁",
+      "text": "好，那我就等着了哟，你快去快回吧!!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太公垂钓奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "渔翁",
+      "text": "好，不急，不急!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($太公垂钓 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "渔翁",
+      "text": "打够了吗？",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"百花酒\",10,$tmp)",
+          "If($tmp << 10)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "渔翁",
+      "text": "太好了，这回可真解馋了。多谢了啊。对了，刚才我在孙儿来告诉我，他爸妈又闹矛盾了，唉，真不知道怎么解决才好。你帮我去劝劝他们。都老大不小的人了，还这么闹，好好过日子不好吗，真是的!对了，我姓太公，我孩子叫<color=255,128,64>太公佑</color>，我儿媳叫<color=255,128,64>文清</color>，他们住在城北码头，你一去就能看到他们的渔摊了。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "哦，这样啊，那好，我这就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "渔翁",
+      "text": "麻烦你了!他们俩脾气都很犟，最好让同性别的去与他们说，他们才会稍稍听劝一点。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太公垂钓奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($青炔火玉 != 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "渔翁",
+      "text": "我儿子儿媳的事怎么样了！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($月色五香 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "渔翁",
+      "text": "啊~!!原来是青炔火玉在作怪!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "你老说的青炔火玉是什么东西啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "渔翁",
+      "text": "青炔火玉是一种极其少见的玉种，此类火玉因为质地的关系，往往容易吸收天地间的灵气而形成火精。想不到儿媳尽得到了这种东西。不过现在被你们破去了里边的火精，相信也不太有太大关系了。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "哦，原来是这么回事。那，不知道老人家还有没有别的事呢，如果没有我们就回去见风月婆婆了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "渔翁",
+      "text": "风月年轻的时候素爱漂亮，老了也依然如故，你们如果可以找到<color=255,128,64>五香粉</color>，相信她一定忍不住的。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_70",
+      "speaker": "主角",
+      "text": "十香粉，这是什么东西呢？从来没有听过？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_71",
+      "speaker": "渔翁",
+      "text": "五香粉，故名思意是由五种香料调制而成的香粉，女孩子可以涂在身上，也可以擦在脸上来养颜，是很名贵的化妆品。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "主角",
+      "text": "那要怎么样才可以得到它呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "渔翁",
+      "text": "哦，说来这五香粉要得到它，也是有条件的，必需要一男一女，各找二种香料交给<color=255,128,64>杜十娘</color>，他才会帮忙做出五香粉。我看你的同伴和你挺好，就提了这个建议，你们可以考虑一下。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [
+        {
+          "text": "为了知道玲珑盾的下落，只能先做做看了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "老太累了~，还是不要了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "渔翁",
+      "text": "五香粉，需要要<color=255,128,64>闭香草</color>、<color=255,128,64>月色丁香</color>、<color=255,128,64>紫罗兰蕊</color>、<color=255,128,64>幻梦晨露</color>、动情之力，前四样是你们要去找的，最后一样是杜十娘的独门手法，所以不用找。前两样，男方可以去<color=255,128,64>花雨洞</color>里找。另外两件，女方可以去<color=255,128,64>太湖</color>找<color=255,128,64>阴阳书生</color>，能买的到。",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "主角",
+      "text": "好我们知道了!多谢老翁!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\月色五香奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "渔翁",
+      "text": "好，你们想好了再来找我吧!!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($月色五香 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_90",
+      "speaker": "渔翁",
+      "text": "啊，现在你们可以去找风月了!!我相信她会帮你们的！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "主角",
+      "text": "多谢前辈！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_92",
+      "speaker": "渔翁",
+      "text": "呵呵，我也不是什么前辈，只是个钓鱼的老头！闲暇时就哼哼歌。好了，你们快去吧！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_93",
+      "speaker": "渔翁",
+      "text": "那我们去了，前辈再见！",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\月色五香奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

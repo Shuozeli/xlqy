@@ -1,0 +1,71 @@
+{
+  "format": "xlqy-test-world",
+  "id": "rewards/exchange-fireworks",
+  "random_seed": 261119,
+  "clock": { "kind": "controlled", "unix_ms": 1789963200000 },
+  "accounts": [
+    {
+      "id": "fireworks-soul-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "fireworks-soul-player",
+          "name": "烟花魔魄甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 16768, "y": 9088 },
+          "bag": [
+            { "slot": 0, "item": "魔魄", "quantity": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fireworks-observer-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "fireworks-observer-player",
+          "name": "烟花旁观乙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 16576, "y": 9152 }
+        }
+      ]
+    },
+    {
+      "id": "fireworks-trial-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "fireworks-trial-player",
+          "name": "烟花试炼丙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 11264, "y": 10176 },
+          "bag": [
+            { "slot": 0, "item": "试炼石", "quantity": 8 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

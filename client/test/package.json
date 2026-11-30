@@ -1,0 +1,36 @@
+{
+  "name": "xlqy-bevy-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "renderer-boundary": "python3 ../../tools/check_egui_ratchet.py",
+    "renderer-boundary-unit": "python3 ../../tools/tests/test_check_egui_ratchet.py",
+    "docs-architecture": "python3 ../../tools/check_doc_architecture.py",
+    "visual-review": "node visual-review.mjs",
+    "bevy-native-review": "node bevy-native-review.mjs",
+    "character-review": "node character-review.mjs",
+    "character-source-geometry": "node character-source-geometry.mjs",
+    "character-interaction-gif": "node character-interaction-gif.mjs",
+    "hud-timeline": "node hud-timeline/main.mjs",
+    "player-movement-e2e": "node player-movement-e2e.mjs",
+    "guild-browser-e2e": "node guild-browser-e2e.mjs",
+    "inventory-review": "node inventory-review.mjs",
+    "inventory-structure-diff": "node inventory-structure-diff.mjs",
+    "timeline-review": "node timeline-review.mjs",
+    "scenario-review": "node scenario-review/main.mjs",
+    "main-story-review": "node scenario-review/main-story.mjs",
+    "scenario-review-unit": "node --test scenario-review/*.test.mjs",
+    "actor-asset-gate-unit": "node --test e2e/*.test.mjs",
+    "afk-e2e-unit": "node --test afk-e2e/*.test.mjs",
+    "afk-e2e-browser": "node afk-e2e/browser-e2e.mjs",
+    "skill-behavior-sharding-unit": "node --test skill-behavior-sharding.test.mjs",
+    "semantic-cast-skill": "node semantic-cast-skill.mjs",
+    "skill-matrix": "node --test skill-matrix/classifier.test.mjs && node skill-matrix/generate.mjs",
+    "skill-lifecycle-browser": "node skill-lifecycle/browser-proof.mjs",
+    "skill-lifecycle": "node skill-lifecycle/generate.mjs",
+    "boss-candidate-gallery": "node boss-candidate-gallery.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

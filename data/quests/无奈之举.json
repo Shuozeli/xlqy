@@ -1,0 +1,32 @@
+{
+  "id": "无奈之举",
+  "name": "无奈之举",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "老猎人",
+        "吊睛斑额虎"
+      ],
+      "task_text": "杀死仙霞岭的吊睛斑额虎,交给老猎人取出虎骨。",
+      "description": "在药店伙计的提示下找到了老猎人，老猎人手里没有虎骨，因为最近城郊的虎几乎都被猎光了，不过仙霞岭最近出现了一只吊睛斑额虎，凶猛异常，城里的猎人几乎无人敢靠近他，如果有人把他打死，倒是可以帮忙取出虎骨作为药材。",
+      "required_items": [
+        {
+          "item_name": "吊睛斑额虎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"帮助凤仙\"得到最终奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,23 @@
+{
+  "npc_name": "坐骑商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "坐骑商人",
+      "text": "客官，杭州城上好的坐骑都出自本店，请随便看看有没有看中的！",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\坐骑.txt\");"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

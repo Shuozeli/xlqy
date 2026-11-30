@@ -1,0 +1,8168 @@
+{
+  "total": 680,
+  "maps": 30,
+  "with_dialogue": 653,
+  "with_coords": 0,
+  "npcs": [
+    {
+      "id": "/陈老汉",
+      "name": "陈老汉",
+      "map_name": "",
+      "spawn_points": [],
+      "dialogue_file": "json_source/陈老汉.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "dialogue_cat"
+      ]
+    },
+    {
+      "id": "七星洞/传送",
+      "name": "传送",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/传送.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞/原界之门",
+      "name": "原界之门",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/原界之门.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞/守阵一族--天星",
+      "name": "守阵一族--天星",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/守阵一族--天星.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞/守阵一族--宝星",
+      "name": "守阵一族--宝星",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/守阵一族--宝星.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞/无为道长",
+      "name": "无为道长",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/无为道长.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞/浪翻云",
+      "name": "浪翻云",
+      "map_name": "七星洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞/浪翻云.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "七星洞二层/守阵一族--罗刹",
+      "name": "守阵一族--罗刹",
+      "map_name": "七星洞二层",
+      "spawn_points": [],
+      "dialogue_file": "maps/七星洞二层/守阵一族--罗刹.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/主角死亡",
+      "name": "主角死亡",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/主角死亡.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/土地神符",
+      "name": "土地神符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/土地神符.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/土地符",
+      "name": "土地符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/土地符.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/奇门遁甲符",
+      "name": "奇门遁甲符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/奇门遁甲符.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/提示_10级",
+      "name": "提示_10级",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/提示_10级.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/提示_30级",
+      "name": "提示_30级",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/提示_30级.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/提示_60级",
+      "name": "提示_60级",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/提示_60级.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/新手帮助",
+      "name": "新手帮助",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/新手帮助.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/系统提示",
+      "name": "系统提示",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/系统提示.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/藏珍阁",
+      "name": "藏珍阁",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/藏珍阁.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/通灵传送符",
+      "name": "通灵传送符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/通灵传送符.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/通灵召唤符",
+      "name": "通灵召唤符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/通灵召唤符.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/通灵恢复丹",
+      "name": "通灵恢复丹",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/通灵恢复丹.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "主角/驿站符",
+      "name": "驿站符",
+      "map_name": "主角",
+      "spawn_points": [],
+      "dialogue_file": "maps/主角/驿站符.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/小宝",
+      "name": "小宝",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/小宝.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/张大贵",
+      "name": "张大贵",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/张大贵.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/收货商人",
+      "name": "收货商人",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/收货商人.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/月之魂",
+      "name": "月之魂",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/月之魂.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/猎人江大叔",
+      "name": "猎人江大叔",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/猎人江大叔.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/苦道人",
+      "name": "苦道人",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/苦道人.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/钟仙",
+      "name": "钟仙",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/钟仙.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/鸿蒙老人",
+      "name": "鸿蒙老人",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/鸿蒙老人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/黄老实",
+      "name": "黄老实",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/黄老实.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭/龙文",
+      "name": "龙文",
+      "map_name": "仙霞岭",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭/龙文.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭秘道/巧姑",
+      "name": "巧姑",
+      "map_name": "仙霞岭秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭秘道/巧姑.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "仙霞岭秘道/赵开",
+      "name": "赵开",
+      "map_name": "仙霞岭秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/仙霞岭秘道/赵开.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/乩童",
+      "name": "乩童",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/乩童.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/唐四",
+      "name": "唐四",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/唐四.json",
+      "node_count": 26,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/妙善",
+      "name": "妙善",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/妙善.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/守阵一族--万象",
+      "name": "守阵一族--万象",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/守阵一族--万象.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/小宝",
+      "name": "小宝",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/小宝.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/收货商人",
+      "name": "收货商人",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/收货商人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/无为道长",
+      "name": "无为道长",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/无为道长.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/柳魂道人",
+      "name": "柳魂道人",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/柳魂道人.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/炼魂",
+      "name": "炼魂",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/炼魂.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天台山/白发老人",
+      "name": "白发老人",
+      "map_name": "天台山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天台山/白发老人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/大愚先生",
+      "name": "大愚先生",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/大愚先生.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/天涯",
+      "name": "天涯",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/天涯.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/孙道士",
+      "name": "孙道士",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/孙道士.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/小宝",
+      "name": "小宝",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/小宝.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/小牧",
+      "name": "小牧",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/小牧.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/收货商人",
+      "name": "收货商人",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/收货商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/无师通",
+      "name": "无师通",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/无师通.json",
+      "node_count": 40,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/赵老爵爷",
+      "name": "赵老爵爷",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/赵老爵爷.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "天目山/风月婆婆",
+      "name": "风月婆婆",
+      "map_name": "天目山",
+      "spawn_points": [],
+      "dialogue_file": "maps/天目山/风月婆婆.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/元元师太",
+      "name": "元元师太",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/元元师太.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/张逞",
+      "name": "张逞",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/张逞.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/张遗家人",
+      "name": "张遗家人",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/张遗家人.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/收货商人",
+      "name": "收货商人",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/收货商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/李青",
+      "name": "李青",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/李青.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/游客",
+      "name": "游客",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/游客.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/潘介",
+      "name": "潘介",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/潘介.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/王子奇",
+      "name": "王子奇",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/王子奇.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/翟宣",
+      "name": "翟宣",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/翟宣.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/胡人",
+      "name": "胡人",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/胡人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/船夫",
+      "name": "船夫",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/船夫.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/葛玄",
+      "name": "葛玄",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/葛玄.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/裴母",
+      "name": "裴母",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/裴母.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/阴阳书生",
+      "name": "阴阳书生",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/阴阳书生.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖/陶寡妇",
+      "name": "陶寡妇",
+      "map_name": "太湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖/陶寡妇.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/万年草精",
+      "name": "万年草精",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/万年草精.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/华陀",
+      "name": "华陀",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/华陀.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/垂钓翁",
+      "name": "垂钓翁",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/垂钓翁.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/太湖龙王",
+      "name": "太湖龙王",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/太湖龙王.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/孙永福",
+      "name": "孙永福",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/孙永福.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/崔晓莹",
+      "name": "崔晓莹",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/崔晓莹.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/张遗",
+      "name": "张遗",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/张遗.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/惠延",
+      "name": "惠延",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/惠延.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/杨衡",
+      "name": "杨衡",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/杨衡.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/潘俊",
+      "name": "潘俊",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/潘俊.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/王维",
+      "name": "王维",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/王维.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/真娘",
+      "name": "真娘",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/真娘.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "太湖湖底/裴松",
+      "name": "裴松",
+      "map_name": "太湖湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/太湖湖底/裴松.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/古岩精的宝箱",
+      "name": "古岩精的宝箱",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/古岩精的宝箱.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/玲珑宝盒",
+      "name": "玲珑宝盒",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/玲珑宝盒.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/百草仙",
+      "name": "百草仙",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/百草仙.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/赵大侠",
+      "name": "赵大侠",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/赵大侠.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/齐云",
+      "name": "齐云",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/齐云.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "奇石洞/齐雨",
+      "name": "齐雨",
+      "map_name": "奇石洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/奇石洞/齐雨.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "巫山/小宝",
+      "name": "小宝",
+      "map_name": "巫山",
+      "spawn_points": [],
+      "dialogue_file": "maps/巫山/小宝.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "巫山/雷啸",
+      "name": "雷啸",
+      "map_name": "巫山",
+      "spawn_points": [],
+      "dialogue_file": "maps/巫山/雷啸.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "巫山秘道/缚魂塔",
+      "name": "缚魂塔",
+      "map_name": "巫山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/巫山秘道/缚魂塔.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "巫山秘道/象魔的宝箱",
+      "name": "象魔的宝箱",
+      "map_name": "巫山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/巫山秘道/象魔的宝箱.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "巫山秘道/赤魔侯",
+      "name": "赤魔侯",
+      "map_name": "巫山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/巫山秘道/赤魔侯.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/夫妻对拜",
+      "name": "夫妻对拜",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/夫妻对拜.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/拜天地",
+      "name": "拜天地",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/拜天地.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/拜恩师",
+      "name": "拜恩师",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/拜恩师.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/撒花女",
+      "name": "撒花女",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/撒花女.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/礼成",
+      "name": "礼成",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/礼成.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/船夫",
+      "name": "船夫",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/船夫.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/鸾凤合鸣",
+      "name": "鸾凤合鸣",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/鸾凤合鸣.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛/龙凤两仪",
+      "name": "龙凤两仪",
+      "map_name": "情缘岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛/龙凤两仪.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/吉祥",
+      "name": "吉祥",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/吉祥.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/善财",
+      "name": "善财",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/善财.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/如意",
+      "name": "如意",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/如意.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/情缘仙子",
+      "name": "情缘仙子",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/情缘仙子.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/撒花女",
+      "name": "撒花女",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/撒花女.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/离婚",
+      "name": "离婚",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/离婚.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "情缘岛室内/红娘",
+      "name": "红娘",
+      "map_name": "情缘岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/情缘岛室内/红娘.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/一灯大师",
+      "name": "一灯大师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/一灯大师.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/万事通",
+      "name": "万事通",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/万事通.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/万百问",
+      "name": "万百问",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/万百问.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/三娘",
+      "name": "三娘",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/三娘.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/三生石",
+      "name": "三生石",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/三生石.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/上灵仙子",
+      "name": "上灵仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/上灵仙子.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/东施",
+      "name": "东施",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/东施.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/东来",
+      "name": "东来",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/东来.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丝线商人",
+      "name": "丝线商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丝线商人.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/严老汉",
+      "name": "严老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/严老汉.json",
+      "node_count": 26,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟丹儿",
+      "name": "丫鬟丹儿",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟丹儿.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟小翠",
+      "name": "丫鬟小翠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟小翠.json",
+      "node_count": 109,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟小莲",
+      "name": "丫鬟小莲",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟小莲.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟小薇",
+      "name": "丫鬟小薇",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟小薇.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟月娥",
+      "name": "丫鬟月娥",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟月娥.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟翠玉",
+      "name": "丫鬟翠玉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟翠玉.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟翠霞",
+      "name": "丫鬟翠霞",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟翠霞.json",
+      "node_count": 39,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丫鬟豆儿",
+      "name": "丫鬟豆儿",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丫鬟豆儿.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/丹丹",
+      "name": "丹丹",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/丹丹.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/九世乞丐",
+      "name": "九世乞丐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/九世乞丐.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/乞丐",
+      "name": "乞丐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/乞丐.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/二妮",
+      "name": "二妮",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/二妮.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/于公子",
+      "name": "于公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/于公子.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/于季",
+      "name": "于季",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/于季.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/云游僧人",
+      "name": "云游僧人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/云游僧人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/仓库管理员",
+      "name": "仓库管理员",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/仓库管理员.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/任大侠",
+      "name": "任大侠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/任大侠.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/伯玉",
+      "name": "伯玉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/伯玉.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/何应九",
+      "name": "何应九",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/何应九.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/傻柱子",
+      "name": "傻柱子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/傻柱子.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/儒家传功长老",
+      "name": "儒家传功长老",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/儒家传功长老.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/元道长",
+      "name": "元道长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/元道长.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/冬灵仙子",
+      "name": "冬灵仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/冬灵仙子.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/冯老伯",
+      "name": "冯老伯",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/冯老伯.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/冰熊怪",
+      "name": "冰熊怪",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/冰熊怪.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/凌源",
+      "name": "凌源",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/凌源.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/凤仙",
+      "name": "凤仙",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/凤仙.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刑老六",
+      "name": "刑老六",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刑老六.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刑部尚书",
+      "name": "刑部尚书",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刑部尚书.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刘公子",
+      "name": "刘公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刘公子.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刘十全",
+      "name": "刘十全",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刘十全.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刘岭",
+      "name": "刘岭",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刘岭.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/刘香",
+      "name": "刘香",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/刘香.json",
+      "node_count": 25,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/删除主线序言",
+      "name": "删除主线序言",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/删除主线序言.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/单道长",
+      "name": "单道长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/单道长.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/卖柴人",
+      "name": "卖柴人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/卖柴人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/卖艺老者",
+      "name": "卖艺老者",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/卖艺老者.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/卖花女",
+      "name": "卖花女",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/卖花女.json",
+      "node_count": 49,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/厨师老赵",
+      "name": "厨师老赵",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/厨师老赵.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/发货商人",
+      "name": "发货商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/发货商人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/古岩精的宝箱",
+      "name": "古岩精的宝箱",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/古岩精的宝箱.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/叶老汉",
+      "name": "叶老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/叶老汉.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/吕公子",
+      "name": "吕公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/吕公子.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/启缘使者",
+      "name": "启缘使者",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/启缘使者.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/吴阿三",
+      "name": "吴阿三",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/吴阿三.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/吹箫艺人",
+      "name": "吹箫艺人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/吹箫艺人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/周大哥",
+      "name": "周大哥",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/周大哥.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/商贩",
+      "name": "商贩",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/商贩.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/囡囡",
+      "name": "囡囡",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/囡囡.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/图先",
+      "name": "图先",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/图先.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/坐骑商人",
+      "name": "坐骑商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/坐骑商人.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/城门守卫",
+      "name": "城门守卫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/城门守卫.json",
+      "node_count": 39,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/城门守卫长",
+      "name": "城门守卫长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/城门守卫长.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/墨翟",
+      "name": "墨翟",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/墨翟.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/夏阿牛",
+      "name": "夏阿牛",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/夏阿牛.json",
+      "node_count": 68,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/大盗无影",
+      "name": "大盗无影",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/大盗无影.json",
+      "node_count": 47,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/天一居士",
+      "name": "天一居士",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/天一居士.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/天乐",
+      "name": "天乐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/天乐.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/太公佑",
+      "name": "太公佑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/太公佑.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/太白金星",
+      "name": "太白金星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/太白金星.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/头饰店老板",
+      "name": "头饰店老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/头饰店老板.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/女侠",
+      "name": "女侠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/女侠.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/好酒书生",
+      "name": "好酒书生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/好酒书生.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/妞妞",
+      "name": "妞妞",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/妞妞.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/婉秀",
+      "name": "婉秀",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/婉秀.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/媒婆",
+      "name": "媒婆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/媒婆.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/嫣红",
+      "name": "嫣红",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/嫣红.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/嫦娥",
+      "name": "嫦娥",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/嫦娥.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙八方",
+      "name": "孙八方",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙八方.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙冰剑",
+      "name": "孙冰剑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙冰剑.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙冰雪",
+      "name": "孙冰雪",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙冰雪.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙婆婆",
+      "name": "孙婆婆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙婆婆.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙小姐",
+      "name": "孙小姐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙小姐.json",
+      "node_count": 25,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/孙道士",
+      "name": "孙道士",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/孙道士.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/守卫军官",
+      "name": "守卫军官",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/守卫军官.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/守卫长",
+      "name": "守卫长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/守卫长.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/守桥人",
+      "name": "守桥人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/守桥人.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/守阵一族--地星",
+      "name": "守阵一族--地星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/守阵一族--地星.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/定禅大师",
+      "name": "定禅大师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/定禅大师.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/宠物商人",
+      "name": "宠物商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/宠物商人.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/客栈老板",
+      "name": "客栈老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/客栈老板.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/寿星",
+      "name": "寿星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/寿星.json",
+      "node_count": 26,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小丫",
+      "name": "小丫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小丫.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小二",
+      "name": "小二",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小二.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小兰",
+      "name": "小兰",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小兰.json",
+      "node_count": 52,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小和尚",
+      "name": "小和尚",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小和尚.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小威",
+      "name": "小威",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小威.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小学徒",
+      "name": "小学徒",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小学徒.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小安",
+      "name": "小安",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小安.json",
+      "node_count": 52,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小宝",
+      "name": "小宝",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小宝.json",
+      "node_count": 25,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小旺",
+      "name": "小旺",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小旺.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小梅",
+      "name": "小梅",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小梅.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小毛",
+      "name": "小毛",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小毛.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小燕",
+      "name": "小燕",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小燕.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小破孩",
+      "name": "小破孩",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小破孩.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小菏",
+      "name": "小菏",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小菏.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小虎",
+      "name": "小虎",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小虎.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小豆",
+      "name": "小豆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小豆.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小货郎",
+      "name": "小货郎",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小货郎.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小青",
+      "name": "小青",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小青.json",
+      "node_count": 37,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/小鱼",
+      "name": "小鱼",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/小鱼.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/少林叛僧",
+      "name": "少林叛僧",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/少林叛僧.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/崔六叔",
+      "name": "崔六叔",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/崔六叔.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/嵇筑",
+      "name": "嵇筑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/嵇筑.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/工作一",
+      "name": "工作一",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/工作一.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/工作二",
+      "name": "工作二",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/工作二.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/布店老板娘",
+      "name": "布店老板娘",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/布店老板娘.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/布料商人",
+      "name": "布料商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/布料商人.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/常风",
+      "name": "常风",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/常风.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/庞龙",
+      "name": "庞龙",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/庞龙.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/张三元",
+      "name": "张三元",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/张三元.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/张有教",
+      "name": "张有教",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/张有教.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/张生",
+      "name": "张生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/张生.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/张道陵",
+      "name": "张道陵",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/张道陵.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/张遗家人",
+      "name": "张遗家人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/张遗家人.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/当铺掌柜",
+      "name": "当铺掌柜",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/当铺掌柜.json",
+      "node_count": 79,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/彩凤",
+      "name": "彩凤",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/彩凤.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/彩霞",
+      "name": "彩霞",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/彩霞.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/徐老",
+      "name": "徐老",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/徐老.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/徐老汉",
+      "name": "徐老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/徐老汉.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/徒弟奖励",
+      "name": "徒弟奖励",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/徒弟奖励.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/忘情仙子",
+      "name": "忘情仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/忘情仙子.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/恶煞",
+      "name": "恶煞",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/恶煞.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/慧明方丈",
+      "name": "慧明方丈",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/慧明方丈.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/慧海禅师",
+      "name": "慧海禅师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/慧海禅师.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/慧清",
+      "name": "慧清",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/慧清.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/憔悴老者",
+      "name": "憔悴老者",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/憔悴老者.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/执事",
+      "name": "执事",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/执事.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/护寺武僧",
+      "name": "护寺武僧",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/护寺武僧.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/护腕商人",
+      "name": "护腕商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/护腕商人.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/捕快",
+      "name": "捕快",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/捕快.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/故事老人",
+      "name": "故事老人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/故事老人.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/文曲星",
+      "name": "文曲星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/文曲星.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/文清",
+      "name": "文清",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/文清.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/断水流",
+      "name": "断水流",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/断水流.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/新手指导员",
+      "name": "新手指导员",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/新手指导员.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/施老头",
+      "name": "施老头",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/施老头.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/旅行商人",
+      "name": "旅行商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/旅行商人.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/无为道长",
+      "name": "无为道长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/无为道长.json",
+      "node_count": 100,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/无名道士",
+      "name": "无名道士",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/无名道士.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/无师通",
+      "name": "无师通",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/无师通.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/易秀才",
+      "name": "易秀才",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/易秀才.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/普贤大师",
+      "name": "普贤大师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/普贤大师.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/晴老爹",
+      "name": "晴老爹",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/晴老爹.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/智者",
+      "name": "智者",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/智者.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/月老",
+      "name": "月老",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/月老.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/朱妮",
+      "name": "朱妮",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/朱妮.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/朱小七",
+      "name": "朱小七",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/朱小七.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/朱老汉",
+      "name": "朱老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/朱老汉.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杂耍艺人",
+      "name": "杂耍艺人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杂耍艺人.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杂货铺掌柜",
+      "name": "杂货铺掌柜",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杂货铺掌柜.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李四齐",
+      "name": "李四齐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李四齐.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李昆",
+      "name": "李昆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李昆.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李普",
+      "name": "李普",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李普.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李氏",
+      "name": "李氏",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李氏.json",
+      "node_count": 31,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李源",
+      "name": "李源",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李源.json",
+      "node_count": 64,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李货郎",
+      "name": "李货郎",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李货郎.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李道长",
+      "name": "李道长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李道长.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/李长生",
+      "name": "李长生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/李长生.json",
+      "node_count": 30,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杜十娘",
+      "name": "杜十娘",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杜十娘.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杜员外",
+      "name": "杜员外",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杜员外.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杨大妈",
+      "name": "杨大妈",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杨大妈.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杨大爷",
+      "name": "杨大爷",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杨大爷.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杭州兵卫",
+      "name": "杭州兵卫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杭州兵卫.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杭州城守卫",
+      "name": "杭州城守卫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杭州城守卫.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杭州守卫",
+      "name": "杭州守卫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杭州守卫.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/杭州老妪",
+      "name": "杭州老妪",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/杭州老妪.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/柳叔",
+      "name": "柳叔",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/柳叔.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/柳如烟",
+      "name": "柳如烟",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/柳如烟.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/柳慕年",
+      "name": "柳慕年",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/柳慕年.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/柳管家",
+      "name": "柳管家",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/柳管家.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/校场守卫",
+      "name": "校场守卫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/校场守卫.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/梁老伯",
+      "name": "梁老伯",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/梁老伯.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/楚老伯",
+      "name": "楚老伯",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/楚老伯.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/欧阳苦书",
+      "name": "欧阳苦书",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/欧阳苦书.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/武曲星",
+      "name": "武曲星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/武曲星.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/武雄",
+      "name": "武雄",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/武雄.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/殷翠翠",
+      "name": "殷翠翠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/殷翠翠.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/毒蜂精",
+      "name": "毒蜂精",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/毒蜂精.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/沈三万",
+      "name": "沈三万",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/沈三万.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/沈九",
+      "name": "沈九",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/沈九.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/沈公子",
+      "name": "沈公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/沈公子.json",
+      "node_count": 94,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/流浪汉",
+      "name": "流浪汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/流浪汉.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/清风",
+      "name": "清风",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/清风.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/渔翁",
+      "name": "渔翁",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/渔翁.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/渡者",
+      "name": "渡者",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/渡者.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/活动大使",
+      "name": "活动大使",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/活动大使.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/满神",
+      "name": "满神",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/满神.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/潘大江",
+      "name": "潘大江",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/潘大江.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/牛郎",
+      "name": "牛郎",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/牛郎.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/牧童",
+      "name": "牧童",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/牧童.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/猎人",
+      "name": "猎人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/猎人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/猎人江大叔",
+      "name": "猎人江大叔",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/猎人江大叔.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/猪妖",
+      "name": "猪妖",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/猪妖.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/玉兔",
+      "name": "玉兔",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/玉兔.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/玉环",
+      "name": "玉环",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/玉环.json",
+      "node_count": 24,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王五",
+      "name": "王五",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王五.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王五瓜",
+      "name": "王五瓜",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王五瓜.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王大仙",
+      "name": "王大仙",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王大仙.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王巍",
+      "name": "王巍",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王巍.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王文",
+      "name": "王文",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王文.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王晓丫",
+      "name": "王晓丫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王晓丫.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王迷糊",
+      "name": "王迷糊",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王迷糊.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王道婆",
+      "name": "王道婆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王道婆.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/王难姑",
+      "name": "王难姑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/王难姑.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/珠宝商人",
+      "name": "珠宝商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/珠宝商人.json",
+      "node_count": 30,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/瑞珠",
+      "name": "瑞珠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/瑞珠.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/生活技能商人",
+      "name": "生活技能商人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/生活技能商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/生活技能指导员",
+      "name": "生活技能指导员",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/生活技能指导员.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/白夫子",
+      "name": "白夫子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/白夫子.json",
+      "node_count": 98,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/白姑娘",
+      "name": "白姑娘",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/白姑娘.json",
+      "node_count": 34,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/白牡丹",
+      "name": "白牡丹",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/白牡丹.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/白豆豆",
+      "name": "白豆豆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/白豆豆.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/白铁匠",
+      "name": "白铁匠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/白铁匠.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/百晓生",
+      "name": "百晓生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/百晓生.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/百花仙子",
+      "name": "百花仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/百花仙子.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/知客僧",
+      "name": "知客僧",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/知客僧.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/知百事",
+      "name": "知百事",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/知百事.json",
+      "node_count": 46,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/石夫人",
+      "name": "石夫人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/石夫人.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/石痴张",
+      "name": "石痴张",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/石痴张.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/码头船夫",
+      "name": "码头船夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/码头船夫.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/碧柔",
+      "name": "碧柔",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/碧柔.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/禄星",
+      "name": "禄星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/禄星.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/福星",
+      "name": "福星",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/福星.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/福神",
+      "name": "福神",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/福神.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/秀姑",
+      "name": "秀姑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/秀姑.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/秦公子",
+      "name": "秦公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/秦公子.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/程义",
+      "name": "程义",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/程义.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/程仁",
+      "name": "程仁",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/程仁.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/穷鬼",
+      "name": "穷鬼",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/穷鬼.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/章大夫",
+      "name": "章大夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/章大夫.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/符纸道人",
+      "name": "符纸道人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/符纸道人.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/算命先生",
+      "name": "算命先生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/算命先生.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/粮店老板",
+      "name": "粮店老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/粮店老板.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/紫玉",
+      "name": "紫玉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/紫玉.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/织女",
+      "name": "织女",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/织女.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/结缘仙子",
+      "name": "结缘仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/结缘仙子.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/绝情仙子",
+      "name": "绝情仙子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/绝情仙子.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/绣花婆婆",
+      "name": "绣花婆婆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/绣花婆婆.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/翠兰",
+      "name": "翠兰",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/翠兰.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/老猎人",
+      "name": "老猎人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/老猎人.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/聚义碑",
+      "name": "聚义碑",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/聚义碑.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/肉铺老板",
+      "name": "肉铺老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/肉铺老板.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/胡老头",
+      "name": "胡老头",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/胡老头.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/胡老汉",
+      "name": "胡老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/胡老汉.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/船夫",
+      "name": "船夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/船夫.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/艾九弟",
+      "name": "艾九弟",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/艾九弟.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/芙蓉小姐",
+      "name": "芙蓉小姐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/芙蓉小姐.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/花童",
+      "name": "花童",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/花童.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/苏氏",
+      "name": "苏氏",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/苏氏.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/范宽",
+      "name": "范宽",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/范宽.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/茅山道士",
+      "name": "茅山道士",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/茅山道士.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/茶摊伙计",
+      "name": "茶摊伙计",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/茶摊伙计.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/药店伙计",
+      "name": "药店伙计",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/药店伙计.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/药王",
+      "name": "药王",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/药王.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/药铺郎中",
+      "name": "药铺郎中",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/药铺郎中.json",
+      "node_count": 24,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/莫再提",
+      "name": "莫再提",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/莫再提.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/莫再讲",
+      "name": "莫再讲",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/莫再讲.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/莫言道长",
+      "name": "莫言道长",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/莫言道长.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/莹月",
+      "name": "莹月",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/莹月.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/菜店老板",
+      "name": "菜店老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/菜店老板.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/菜摊老板",
+      "name": "菜摊老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/菜摊老板.json",
+      "node_count": 88,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/萧木",
+      "name": "萧木",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/萧木.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/董瓜",
+      "name": "董瓜",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/董瓜.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/蓝迦",
+      "name": "蓝迦",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/蓝迦.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/蔡乐师",
+      "name": "蔡乐师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/蔡乐师.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/薛公子",
+      "name": "薛公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/薛公子.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/薛大夫",
+      "name": "薛大夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/薛大夫.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/薛神医",
+      "name": "薛神医",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/薛神医.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/藏经阁执事",
+      "name": "藏经阁执事",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/藏经阁执事.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/虎虎",
+      "name": "虎虎",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/虎虎.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/虚业",
+      "name": "虚业",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/虚业.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/蛋蛋",
+      "name": "蛋蛋",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/蛋蛋.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/行脚商",
+      "name": "行脚商",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/行脚商.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/行货商",
+      "name": "行货商",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/行货商.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/裁缝",
+      "name": "裁缝",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/裁缝.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/许季山",
+      "name": "许季山",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/许季山.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/谢四",
+      "name": "谢四",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/谢四.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/谢老汉",
+      "name": "谢老汉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/谢老汉.json",
+      "node_count": 61,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/谭公子",
+      "name": "谭公子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/谭公子.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/财神",
+      "name": "财神",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/财神.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/贩夫",
+      "name": "贩夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/贩夫.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/贾小姐",
+      "name": "贾小姐",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/贾小姐.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/贾真人",
+      "name": "贾真人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/贾真人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/贾秀才",
+      "name": "贾秀才",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/贾秀才.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/赵举人",
+      "name": "赵举人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/赵举人.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/赵大妈",
+      "name": "赵大妈",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/赵大妈.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/赵老大",
+      "name": "赵老大",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/赵老大.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/道家传功长老",
+      "name": "道家传功长老",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/道家传功长老.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/邪魔龙神现世",
+      "name": "邪魔龙神现世",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/邪魔龙神现世.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/郑铁口",
+      "name": "郑铁口",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/郑铁口.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/酒楼伙计",
+      "name": "酒楼伙计",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/酒楼伙计.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/酒楼老板娘",
+      "name": "酒楼老板娘",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/酒楼老板娘.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/采药人",
+      "name": "采药人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/采药人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/释家传功长老",
+      "name": "释家传功长老",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/释家传功长老.json",
+      "node_count": 21,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/释武尊",
+      "name": "释武尊",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/释武尊.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/金仆一",
+      "name": "金仆一",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/金仆一.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/钟兴",
+      "name": "钟兴",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/钟兴.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/钟步庭",
+      "name": "钟步庭",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/钟步庭.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/铁匠徒弟",
+      "name": "铁匠徒弟",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/铁匠徒弟.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/铁铺掌柜",
+      "name": "铁铺掌柜",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/铁铺掌柜.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/铸杖师",
+      "name": "铸杖师",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/铸杖师.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/镇妖之石",
+      "name": "镇妖之石",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/镇妖之石.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阴阳书生",
+      "name": "阴阳书生",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阴阳书生.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿三",
+      "name": "阿三",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿三.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿呆",
+      "name": "阿呆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿呆.json",
+      "node_count": 44,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿呆妻子",
+      "name": "阿呆妻子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿呆妻子.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿强",
+      "name": "阿强",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿强.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿德",
+      "name": "阿德",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿德.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿浩",
+      "name": "阿浩",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿浩.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/阿福",
+      "name": "阿福",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/阿福.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陆人甲",
+      "name": "陆人甲",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陆人甲.json",
+      "node_count": 51,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陈三",
+      "name": "陈三",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陈三.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陈久",
+      "name": "陈久",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陈久.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陈大嫂",
+      "name": "陈大嫂",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陈大嫂.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陈成",
+      "name": "陈成",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陈成.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/陈树",
+      "name": "陈树",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/陈树.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/隐士王方平",
+      "name": "隐士王方平",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/隐士王方平.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/雷天",
+      "name": "雷天",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/雷天.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/露露",
+      "name": "露露",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/露露.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鞋店老板",
+      "name": "鞋店老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鞋店老板.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/韩大侠",
+      "name": "韩大侠",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/韩大侠.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/韩闯",
+      "name": "韩闯",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/韩闯.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/项处",
+      "name": "项处",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/项处.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/颜碧玉",
+      "name": "颜碧玉",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/颜碧玉.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/风月婆婆",
+      "name": "风月婆婆",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/风月婆婆.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/风雷",
+      "name": "风雷",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/风雷.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/饰品店老板",
+      "name": "饰品店老板",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/饰品店老板.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/香客",
+      "name": "香客",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/香客.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/马大个",
+      "name": "马大个",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/马大个.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/马如龙",
+      "name": "马如龙",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/马如龙.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/马致远",
+      "name": "马致远",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/马致远.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/马贩",
+      "name": "马贩",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/马贩.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/驿站车夫",
+      "name": "驿站车夫",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/驿站车夫.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鬼魂1",
+      "name": "鬼魂1",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鬼魂1.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/魏闲",
+      "name": "魏闲",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/魏闲.json",
+      "node_count": 36,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鲁南",
+      "name": "鲁南",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鲁南.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鲁班",
+      "name": "鲁班",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鲁班.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鸿蒙老人",
+      "name": "鸿蒙老人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鸿蒙老人.json",
+      "node_count": 52,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/鹿妖",
+      "name": "鹿妖",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/鹿妖.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/黑白子",
+      "name": "黑白子",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/黑白子.json",
+      "node_count": 30,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/齐云",
+      "name": "齐云",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/齐云.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/齐夫人",
+      "name": "齐夫人",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/齐夫人.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "杭州城/齐雨",
+      "name": "齐雨",
+      "map_name": "杭州城",
+      "spawn_points": [],
+      "dialogue_file": "maps/杭州城/齐雨.json",
+      "node_count": 116,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛/撒花女",
+      "name": "撒花女",
+      "map_name": "桃花岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛/撒花女.json",
+      "node_count": 390,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛/柳慕年",
+      "name": "柳慕年",
+      "map_name": "桃花岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛/柳慕年.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛/柳管家",
+      "name": "柳管家",
+      "map_name": "桃花岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛/柳管家.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛/船夫",
+      "name": "船夫",
+      "map_name": "桃花岛",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛/船夫.json",
+      "node_count": 33,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/吉祥",
+      "name": "吉祥",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/吉祥.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/善财",
+      "name": "善财",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/善财.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/如意",
+      "name": "如意",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/如意.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/情缘仙子",
+      "name": "情缘仙子",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/情缘仙子.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/撒花女",
+      "name": "撒花女",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/撒花女.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/离婚",
+      "name": "离婚",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/离婚.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桃花岛室内/红娘",
+      "name": "红娘",
+      "map_name": "桃花岛室内",
+      "spawn_points": [],
+      "dialogue_file": "maps/桃花岛室内/红娘.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桐柏山/大酒坛",
+      "name": "大酒坛",
+      "map_name": "桐柏山",
+      "spawn_points": [],
+      "dialogue_file": "maps/桐柏山/大酒坛.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桐柏山/小宝",
+      "name": "小宝",
+      "map_name": "桐柏山",
+      "spawn_points": [],
+      "dialogue_file": "maps/桐柏山/小宝.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桐柏山/尸鬼魔人",
+      "name": "尸鬼魔人",
+      "map_name": "桐柏山",
+      "spawn_points": [],
+      "dialogue_file": "maps/桐柏山/尸鬼魔人.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "桐柏山秘道/杨玉欢",
+      "name": "杨玉欢",
+      "map_name": "桐柏山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/桐柏山秘道/杨玉欢.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/云上仙人",
+      "name": "云上仙人",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/云上仙人.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/刘香",
+      "name": "刘香",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/刘香.json",
+      "node_count": 28,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/小五子",
+      "name": "小五子",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/小五子.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/小宝",
+      "name": "小宝",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/小宝.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/山羊",
+      "name": "山羊",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/山羊.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/弦真",
+      "name": "弦真",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/弦真.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/杨柴夫",
+      "name": "杨柴夫",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/杨柴夫.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/民兵",
+      "name": "民兵",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/民兵.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/红叶居士",
+      "name": "红叶居士",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/红叶居士.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/胡猎头",
+      "name": "胡猎头",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/胡猎头.json",
+      "node_count": 30,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/蓝迦",
+      "name": "蓝迦",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/蓝迦.json",
+      "node_count": 54,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/诸葛一世",
+      "name": "诸葛一世",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/诸葛一世.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/陆童",
+      "name": "陆童",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/陆童.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/鬼谷",
+      "name": "鬼谷",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/鬼谷.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山/黄石老人",
+      "name": "黄石老人",
+      "map_name": "武夷山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山/黄石老人.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/文丑丑",
+      "name": "文丑丑",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/文丑丑.json",
+      "node_count": 37,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/李保正",
+      "name": "李保正",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/李保正.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/烟魔",
+      "name": "烟魔",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/烟魔.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/血魔",
+      "name": "血魔",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/血魔.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/西山老妖",
+      "name": "西山老妖",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/西山老妖.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武夷山秘道/飞絮",
+      "name": "飞絮",
+      "map_name": "武夷山秘道",
+      "spawn_points": [],
+      "dialogue_file": "maps/武夷山秘道/飞絮.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武当山/华禄",
+      "name": "华禄",
+      "map_name": "武当山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武当山/华禄.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武当山/华福",
+      "name": "华福",
+      "map_name": "武当山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武当山/华福.json",
+      "node_count": 34,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武当山/小宝",
+      "name": "小宝",
+      "map_name": "武当山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武当山/小宝.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武当山/常娥道姑",
+      "name": "常娥道姑",
+      "map_name": "武当山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武当山/常娥道姑.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武当山/谷神农",
+      "name": "谷神农",
+      "map_name": "武当山",
+      "spawn_points": [],
+      "dialogue_file": "maps/武当山/谷神农.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/二黑子",
+      "name": "二黑子",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/二黑子.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/侯英",
+      "name": "侯英",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/侯英.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/农夫周老汉",
+      "name": "农夫周老汉",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/农夫周老汉.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/华大猛",
+      "name": "华大猛",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/华大猛.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/叶秋寒",
+      "name": "叶秋寒",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/叶秋寒.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/大磊",
+      "name": "大磊",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/大磊.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/小七",
+      "name": "小七",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/小七.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/小宝",
+      "name": "小宝",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/小宝.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/朱海",
+      "name": "朱海",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/朱海.json",
+      "node_count": 47,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/李大嫂",
+      "name": "李大嫂",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/李大嫂.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/李绅",
+      "name": "李绅",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/李绅.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/武梦回",
+      "name": "武梦回",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/武梦回.json",
+      "node_count": 49,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/民兵",
+      "name": "民兵",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/民兵.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/种桃道士",
+      "name": "种桃道士",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/种桃道士.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/赵大婶",
+      "name": "赵大婶",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/赵大婶.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/陈老汉",
+      "name": "陈老汉",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/陈老汉.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/飞飞",
+      "name": "飞飞",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/飞飞.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "武陵源/飞飞仙女",
+      "name": "飞飞仙女",
+      "map_name": "武陵源",
+      "spawn_points": [],
+      "dialogue_file": "maps/武陵源/飞飞仙女.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丑丫",
+      "name": "丑丫",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丑丫.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/东门公告栏",
+      "name": "东门公告栏",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/东门公告栏.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丝线商人",
+      "name": "丝线商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丝线商人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丫鬟",
+      "name": "丫鬟",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丫鬟.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丫鬟小玉",
+      "name": "丫鬟小玉",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丫鬟小玉.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丫鬟小红",
+      "name": "丫鬟小红",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丫鬟小红.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丫鬟小青",
+      "name": "丫鬟小青",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丫鬟小青.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/丫鬟春月",
+      "name": "丫鬟春月",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/丫鬟春月.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/乔俏",
+      "name": "乔俏",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/乔俏.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/乞丐",
+      "name": "乞丐",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/乞丐.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/乞丐乙",
+      "name": "乞丐乙",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/乞丐乙.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/乞丐甲",
+      "name": "乞丐甲",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/乞丐甲.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/五损魔君",
+      "name": "五损魔君",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/五损魔君.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/五毒虫痴",
+      "name": "五毒虫痴",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/五毒虫痴.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/仓库管理员",
+      "name": "仓库管理员",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/仓库管理员.json",
+      "node_count": 28,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/仵作",
+      "name": "仵作",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/仵作.json",
+      "node_count": 92,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/公子禹",
+      "name": "公子禹",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/公子禹.json",
+      "node_count": 62,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/兰溪子",
+      "name": "兰溪子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/兰溪子.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/兰溪子的椅子",
+      "name": "兰溪子的椅子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/兰溪子的椅子.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/农夫胡谷",
+      "name": "农夫胡谷",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/农夫胡谷.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/冯寡妇",
+      "name": "冯寡妇",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/冯寡妇.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/冯小吃",
+      "name": "冯小吃",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/冯小吃.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/冷铁鸣",
+      "name": "冷铁鸣",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/冷铁鸣.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/刘政雪",
+      "name": "刘政雪",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/刘政雪.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/刘郎",
+      "name": "刘郎",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/刘郎.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/北斗破军星君",
+      "name": "北斗破军星君",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/北斗破军星君.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/北门公告栏",
+      "name": "北门公告栏",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/北门公告栏.json",
+      "node_count": 49,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/华大官人",
+      "name": "华大官人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/华大官人.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/华安",
+      "name": "华安",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/华安.json",
+      "node_count": 19,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/卖柴人",
+      "name": "卖柴人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/卖柴人.json",
+      "node_count": 16,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/卖画先生",
+      "name": "卖画先生",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/卖画先生.json",
+      "node_count": 55,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/卖花女",
+      "name": "卖花女",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/卖花女.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/卖货郎",
+      "name": "卖货郎",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/卖货郎.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/南门公告栏",
+      "name": "南门公告栏",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/南门公告栏.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/叶冠英",
+      "name": "叶冠英",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/叶冠英.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/吕公子",
+      "name": "吕公子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/吕公子.json",
+      "node_count": 34,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/吹箫艺人",
+      "name": "吹箫艺人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/吹箫艺人.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/唐公子",
+      "name": "唐公子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/唐公子.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/坐骑商人",
+      "name": "坐骑商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/坐骑商人.json",
+      "node_count": 70,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/垂钓老翁",
+      "name": "垂钓老翁",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/垂钓老翁.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/城门守卫",
+      "name": "城门守卫",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/城门守卫.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/墨",
+      "name": "墨",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/墨.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/墨翟",
+      "name": "墨翟",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/墨翟.json",
+      "node_count": 55,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/大牛",
+      "name": "大牛",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/大牛.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/天命道人",
+      "name": "天命道人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/天命道人.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/姜子牙",
+      "name": "姜子牙",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/姜子牙.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/宋婶",
+      "name": "宋婶",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/宋婶.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/宠物商人",
+      "name": "宠物商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/宠物商人.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/客栈伙计",
+      "name": "客栈伙计",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/客栈伙计.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/客栈老板",
+      "name": "客栈老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/客栈老板.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/家丁",
+      "name": "家丁",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/家丁.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/小丫",
+      "name": "小丫",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/小丫.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/小宝",
+      "name": "小宝",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/小宝.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/小虎",
+      "name": "小虎",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/小虎.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/小诚",
+      "name": "小诚",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/小诚.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/岳大叔",
+      "name": "岳大叔",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/岳大叔.json",
+      "node_count": 390,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/岳无瑕",
+      "name": "岳无瑕",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/岳无瑕.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/崔夫人",
+      "name": "崔夫人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/崔夫人.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/工作二",
+      "name": "工作二",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/工作二.json",
+      "node_count": 120,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/布店老板娘",
+      "name": "布店老板娘",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/布店老板娘.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/布料商人",
+      "name": "布料商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/布料商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/帽子商人",
+      "name": "帽子商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/帽子商人.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/庙祝",
+      "name": "庙祝",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/庙祝.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/庾谨",
+      "name": "庾谨",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/庾谨.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/当铺老板",
+      "name": "当铺老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/当铺老板.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/慧能大师",
+      "name": "慧能大师",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/慧能大师.json",
+      "node_count": 6,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/护腕商人",
+      "name": "护腕商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/护腕商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/无赖张四",
+      "name": "无赖张四",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/无赖张四.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/智善",
+      "name": "智善",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/智善.json",
+      "node_count": 24,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/曹正",
+      "name": "曹正",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/曹正.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/杂耍艺人",
+      "name": "杂耍艺人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/杂耍艺人.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/杂货铺掌柜",
+      "name": "杂货铺掌柜",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/杂货铺掌柜.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李先生",
+      "name": "李先生",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李先生.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李公子",
+      "name": "李公子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李公子.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李包子",
+      "name": "李包子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李包子.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李捕头",
+      "name": "李捕头",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李捕头.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李木",
+      "name": "李木",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李木.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李碧莲",
+      "name": "李碧莲",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李碧莲.json",
+      "node_count": 54,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/李龙极",
+      "name": "李龙极",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/李龙极.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/杨大侠",
+      "name": "杨大侠",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/杨大侠.json",
+      "node_count": 13,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/林小姐",
+      "name": "林小姐",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/林小姐.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/柳承志",
+      "name": "柳承志",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/柳承志.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/棺材铺老板",
+      "name": "棺材铺老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/棺材铺老板.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/武器铺老板",
+      "name": "武器铺老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/武器铺老板.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/武大炊",
+      "name": "武大炊",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/武大炊.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/水果商贩",
+      "name": "水果商贩",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/水果商贩.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/灵卜子",
+      "name": "灵卜子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/灵卜子.json",
+      "node_count": 34,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/牛牛",
+      "name": "牛牛",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/牛牛.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/牛贩子",
+      "name": "牛贩子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/牛贩子.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/猎人",
+      "name": "猎人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/猎人.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/王怪医",
+      "name": "王怪医",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/王怪医.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/瓷器商人",
+      "name": "瓷器商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/瓷器商人.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/疯癫和尚",
+      "name": "疯癫和尚",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/疯癫和尚.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/白坤子",
+      "name": "白坤子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/白坤子.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/白小姐",
+      "name": "白小姐",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/白小姐.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/皮货商人",
+      "name": "皮货商人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/皮货商人.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/相面道士",
+      "name": "相面道士",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/相面道士.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/秋老伯",
+      "name": "秋老伯",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/秋老伯.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/符纸道人",
+      "name": "符纸道人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/符纸道人.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/粮店老板",
+      "name": "粮店老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/粮店老板.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/纳凉老者",
+      "name": "纳凉老者",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/纳凉老者.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/绣花女",
+      "name": "绣花女",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/绣花女.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/羊皮",
+      "name": "羊皮",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/羊皮.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/老妇人",
+      "name": "老妇人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/老妇人.json",
+      "node_count": 158,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/肉铺掌柜",
+      "name": "肉铺掌柜",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/肉铺掌柜.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/胡八卦",
+      "name": "胡八卦",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/胡八卦.json",
+      "node_count": 26,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/臭蛋",
+      "name": "臭蛋",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/臭蛋.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/苏散骑",
+      "name": "苏散骑",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/苏散骑.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/苏石",
+      "name": "苏石",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/苏石.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/药铺郎中",
+      "name": "药铺郎中",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/药铺郎中.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/蔬菜贩子",
+      "name": "蔬菜贩子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/蔬菜贩子.json",
+      "node_count": 23,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/虞定国",
+      "name": "虞定国",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/虞定国.json",
+      "node_count": 5,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/西门公告栏",
+      "name": "西门公告栏",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/西门公告栏.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/赤风子",
+      "name": "赤风子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/赤风子.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/赤魔侯",
+      "name": "赤魔侯",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/赤魔侯.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/路路精",
+      "name": "路路精",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/路路精.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/路路通",
+      "name": "路路通",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/路路通.json",
+      "node_count": 27,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/辛可鉴",
+      "name": "辛可鉴",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/辛可鉴.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/送货伙计",
+      "name": "送货伙计",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/送货伙计.json",
+      "node_count": 29,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/郭督军",
+      "name": "郭督军",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/郭督军.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/酒贩子",
+      "name": "酒贩子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/酒贩子.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/钟步修",
+      "name": "钟步修",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/钟步修.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/铁匠",
+      "name": "铁匠",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/铁匠.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/铁卦真人",
+      "name": "铁卦真人",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/铁卦真人.json",
+      "node_count": 8,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/阿强",
+      "name": "阿强",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/阿强.json",
+      "node_count": 2,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/鞋店老板",
+      "name": "鞋店老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/鞋店老板.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/韩闯",
+      "name": "韩闯",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/韩闯.json",
+      "node_count": 10,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/风大侠",
+      "name": "风大侠",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/风大侠.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/饰品店老板",
+      "name": "饰品店老板",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/饰品店老板.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/驿站车夫",
+      "name": "驿站车夫",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/驿站车夫.json",
+      "node_count": 18,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/鬼卜子",
+      "name": "鬼卜子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/鬼卜子.json",
+      "node_count": 0,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/魏信灵",
+      "name": "魏信灵",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/魏信灵.json",
+      "node_count": 24,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/黄大嫂",
+      "name": "黄大嫂",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/黄大嫂.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/黄雷子",
+      "name": "黄雷子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/黄雷子.json",
+      "node_count": 14,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "江陵府/黑炎子",
+      "name": "黑炎子",
+      "map_name": "江陵府",
+      "spawn_points": [],
+      "dialogue_file": "maps/江陵府/黑炎子.json",
+      "node_count": 15,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖/候易",
+      "name": "候易",
+      "map_name": "洞庭湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖/候易.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖/周生",
+      "name": "周生",
+      "map_name": "洞庭湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖/周生.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖/小宝",
+      "name": "小宝",
+      "map_name": "洞庭湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖/小宝.json",
+      "node_count": 9,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖/洞庭船夫",
+      "name": "洞庭船夫",
+      "map_name": "洞庭湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖/洞庭船夫.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖/渔夫老大",
+      "name": "渔夫老大",
+      "map_name": "洞庭湖",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖/渔夫老大.json",
+      "node_count": 105,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖底/清瑶公主",
+      "name": "清瑶公主",
+      "map_name": "洞庭湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖底/清瑶公主.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "洞庭湖底/连城璧",
+      "name": "连城璧",
+      "map_name": "洞庭湖底",
+      "spawn_points": [],
+      "dialogue_file": "maps/洞庭湖底/连城璧.json",
+      "node_count": 12,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "花雨洞/阿蛮",
+      "name": "阿蛮",
+      "map_name": "花雨洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/花雨洞/阿蛮.json",
+      "node_count": 81,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "花雨洞/魔云上师",
+      "name": "魔云上师",
+      "map_name": "花雨洞",
+      "spawn_points": [],
+      "dialogue_file": "maps/花雨洞/魔云上师.json",
+      "node_count": 7,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/小宝",
+      "name": "小宝",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/小宝.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/木材店伙计",
+      "name": "木材店伙计",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/木材店伙计.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/李旺年",
+      "name": "李旺年",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/李旺年.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/梦影石",
+      "name": "梦影石",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/梦影石.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/樵夫周",
+      "name": "樵夫周",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/樵夫周.json",
+      "node_count": 11,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/洒扫丫鬟",
+      "name": "洒扫丫鬟",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/洒扫丫鬟.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/虬髯道人",
+      "name": "虬髯道人",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/虬髯道人.json",
+      "node_count": 4,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "衡山/衡山船夫",
+      "name": "衡山船夫",
+      "map_name": "衡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/衡山/衡山船夫.json",
+      "node_count": 22,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/人厨子",
+      "name": "人厨子",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/人厨子.json",
+      "node_count": 41,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/倚哥",
+      "name": "倚哥",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/倚哥.json",
+      "node_count": 3,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/寿星",
+      "name": "寿星",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/寿星.json",
+      "node_count": 1,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/小墩墩",
+      "name": "小墩墩",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/小墩墩.json",
+      "node_count": 100,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/小宝",
+      "name": "小宝",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/小宝.json",
+      "node_count": 99,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/方竹",
+      "name": "方竹",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/方竹.json",
+      "node_count": 17,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/欧阳苦书",
+      "name": "欧阳苦书",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/欧阳苦书.json",
+      "node_count": 20,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    },
+    {
+      "id": "雁荡山/阿呆",
+      "name": "阿呆",
+      "map_name": "雁荡山",
+      "spawn_points": [],
+      "dialogue_file": "maps/雁荡山/阿呆.json",
+      "node_count": 32,
+      "has_shop": false,
+      "_sources": [
+        "talk_dir"
+      ]
+    }
+  ]
+}

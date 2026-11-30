@@ -1,0 +1,33 @@
+{
+  "id": "意气素霓生",
+  "name": "意气素霓生",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到武陵源消灭野蝎子.",
+      "description": "蝎子在武陵源到处横行，它们吸收了日月之华，但是却并不安分。帮忙消灭蝎子。",
+      "required_items": [
+        {
+          "item_name": "野蝎子",
+          "count": 14
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：650\n经验：一定经验",
+        "gold": 650,
+        "exp_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

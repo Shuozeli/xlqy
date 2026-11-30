@@ -1,0 +1,135 @@
+{
+  "npc_name": "刘岭",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "刘岭",
+      "text": "我平生最喜欢就是收集天妖图了!",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"刘岭的嗜好\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "刘岭",
+      "text": "找我有什么事情么?",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($刘岭 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "刘岭",
+      "text": "我平生最喜欢就是收集<color=255,128,0>天妖图</color>了!天妖图是一些怪物身上掉落的类似于图片的东西。少侠你可以帮我收集天妖图吗?",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "刘岭",
+      "text": "那好，就请少侠帮我收集<color=255,128,0>50张天妖图</color>吧!",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($刘岭,1)",
+          "AddTaskLog(\"刘岭的嗜好\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "刘岭",
+      "text": "就知道你没这个胆量！",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($刘岭 == 1)",
+          "GetItem(\"天妖图\",50,$tyt)",
+          "If($tyt << 50)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "刘岭",
+      "text": "少侠收集到50张后，直接来找我就行。",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "刘岭",
+      "text": "看来少侠已经都收集齐了!",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\刘岭的嗜好奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($刘岭 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "刘岭",
+      "text": "谢谢少侠了。",
+      "img": "\\head\\城镇\\老板\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

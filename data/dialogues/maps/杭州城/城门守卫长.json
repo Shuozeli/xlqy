@@ -1,0 +1,43 @@
+{
+  "npc_name": "城门守卫长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "城门守卫长",
+      "text": "看什么看,通缉令上面没你名.",
+      "img": "\\head\\城镇\\特色\\025.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "你怎么知道没有我名字呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "城门守卫长",
+      "text": "来人啊!……要犯在此,抓住他!",
+      "img": "\\head\\城镇\\特色\\025.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "别,我说笑的,别误会.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

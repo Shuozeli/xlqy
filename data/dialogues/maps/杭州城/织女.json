@@ -1,0 +1,172 @@
+{
+  "npc_name": "织女",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "织女",
+      "text": "一年一度一迢迢，脉脉银河两相邀。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "牛郎",
+      "text": "七夕望断情深处，早把相思寄鹊桥。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "织女",
+      "text": "一年没见，牛郎哥诗才见长。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "牛郎",
+      "text": "惭愧，惭愧。相思之意化诗情，良辰美景偶为之，转眼又一年了。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "织女",
+      "text": "是啊，又是一年七月七，星河两望终相逢。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "牛郎",
+      "text": "天啊，你又开始了，就不要在对诗了吧。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "织女",
+      "text": "嗯，听我家牛哥的。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "牛郎",
+      "text": "呵呵，还是我的织女妹妹最好了，嗯？你有什么事吗？在这里站半天了。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "我是来做“两心相悦情更浓”活动的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "牛郎",
+      "text": "此次活动只对情侣开放，你必须和你的情侣组队才可以参加此次活动。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "织女",
+      "text": "一年一度一迢迢，脉脉银河两相邀。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "牛郎",
+      "text": "七夕望断情深处，早把相思寄鹊桥。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "织女",
+      "text": "一年没见，牛郎哥诗才见长。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "牛郎",
+      "text": "惭愧，惭愧。相思之意化诗情，良辰美景偶为之，转眼又一年了。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "织女",
+      "text": "是啊，又是一年七月七，星河两望终相逢。",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "牛郎",
+      "text": "天啊，你又开始了，就不要在对诗了吧。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "织女",
+      "text": "嗯，听我家牛哥的。咦？你有什么事吗？",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "我们是来做“两心相悦情更浓”活动的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "织女",
+      "text": "嗯，好的祝你们在七夕节玩的快乐！",
+      "img": "\\Head\\天宫\\036.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\织女奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

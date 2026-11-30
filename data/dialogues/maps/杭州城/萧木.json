@@ -1,0 +1,304 @@
+{
+  "npc_name": "萧木",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "萧木",
+      "text": "只有你一个人怎么帮我呢?",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "萧木",
+      "text": "只有你一个人怎么帮我呢?",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "萧木",
+      "text": "只有你一个人怎么帮我呢?",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一往情深 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "萧木",
+      "text": "问世间情为何物…是不是人真的不该动情呢？",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "在感叹些什么呢？遇到什么事情了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "萧木",
+      "text": "我本一届书生，自在城外与彩霞有过一面之缘便久久不能忘怀，可是我现在穷困潦倒又身无分文，听说有一种带刺的玫瑰可以表达浓浓的爱意，这类玫瑰共有红白蓝黑紫五种颜色，虽随处可采集，可数量却不多，二位能不能帮我这个忙呢？",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [
+        {
+          "text": "1、好，我们尽力帮你",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、哇，跑路得累死，抱歉了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "萧木",
+      "text": "我要凑齐99朵玫瑰。红色，蓝色，紫色的玫瑰各25支吧，白玫瑰15支，剩下的9支就采黑玫瑰吧！麻烦二位了",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"一往情深\")",
+          "RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "萧木",
+      "text": "我的命好苦啊，居然没人帮我。",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($一往情深 == 1)",
+          "GetItem(\"红玫瑰\",\"25\",\"$hmg\")",
+          "GetItem(\"白玫瑰\",\"15\",\"$bmg\")",
+          "GetItem(\"蓝玫瑰\",\"25\",\"$lmg\")",
+          "GetItem(\"黑玫瑰\",\"9\",\"$mg\")",
+          "GetItem(\"紫玫瑰\",\"25\",\"$zmg\")",
+          "If($hmg << 25)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "萧木",
+      "text": "红玫瑰的数量还不够！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hmg << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "萧木",
+      "text": "白玫瑰的数量还不够！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hmg << 25)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "萧木",
+      "text": "蓝玫瑰的数量还不够！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hmg << 9)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "萧木",
+      "text": "黑玫瑰的数量还不够！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hmg << 25)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "萧木",
+      "text": "紫玫瑰的数量还不够！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "萧木",
+      "text": "你们果然帮我采集齐了，这玫瑰还真漂亮。",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($一往情深 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "萧木",
+      "text": "太好了,就是这种玫瑰,谢谢你们.我要把他绑成花束.送给我最心爱的人.",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($一往情深 << 3)",
+          "Return",
+          "EndIf",
+          "If($爱意绵绵 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "主角",
+      "text": "还有什么事吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "萧木",
+      "text": "我还是没有勇气送过去，能否继续麻烦二位帮我送给彩霞呢？如果被拒绝，我也只能叹时不予我，从此发奋读书，不再想其它.",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [
+        {
+          "text": "1、真没办法，好吧~",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、啊？这也要我们送？还是找别人去吧",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_79",
+      "speaker": "萧木",
+      "text": "彩霞就住在这城里面,多谢二位了！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_82",
+      "speaker": "萧木",
+      "text": "唉，居然没人肯帮我！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_85",
+      "speaker": "萧木",
+      "text": "你们快帮我把玫瑰送给彩霞吧！",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "萧木",
+      "text": "小生定能高中...",
+      "img": "\\Head\\城镇\\公子\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

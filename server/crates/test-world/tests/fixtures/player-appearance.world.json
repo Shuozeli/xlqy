@@ -1,0 +1,57 @@
+{
+  "format": "xlqy-test-world",
+  "id": "world/player-appearance-source-parity",
+  "random_seed": 260927,
+  "clock": { "kind": "controlled", "unix_ms": 1790524800000 },
+  "accounts": [
+    {
+      "id": "appearance-actor-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "actor",
+          "name": "ExprActor",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "appearance-peer-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "peer",
+          "name": "ExprPeer",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "appearance-late-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "late",
+          "name": "ExprLate",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8270, "y": 7777 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

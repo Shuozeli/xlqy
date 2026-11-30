@@ -1,0 +1,148 @@
+{
+  "npc_name": "刑老六",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "刑老六",
+      "text": "娘……,娘……孩儿不孝，回来晚了!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($千里还魂香 == 0)",
+          "GetItem(\"千里香\",1,$qlx)",
+          "If($qlx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "刑老六",
+      "text": "娘……,娘……孩儿不孝，回来晚了!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "刑老六",
+      "text": "娘……,娘……孩儿不孝，回来晚了!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这位兄弟，你哭什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "刑老六",
+      "text": "我……我……我刚从外地做生意回来，却发现家中老娘已经奄奄一息，现在我不知道如何是好!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "这还用说，当然是赶紧请医生啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "刑老六",
+      "text": "医生已经来看过了，说是除非有<color=255,128,64>千里还魂香</color>，否则我娘就没救了，这千里还魂香，我听都没有听过，怎么知道上哪儿去找？所以只能眼睁睁的看着娘……",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [
+        {
+          "text": "帮助他!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不帮",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "你这人也真糊涂，千里还魂香，正好，我这里有一包，交给你吧!快拿去救你的娘!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"千里还魂香\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\杭州城\\千里还魂香任务奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "刑老六",
+      "text": "啊!!!你真的有千里还魂香？太好了!太好了，多谢少侠救命之恩，在下没齿难忘！",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "刑老六",
+      "text": "对不起我可帮不上你!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($千里还魂香 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "刑老六",
+      "text": "真的是太感谢你了！",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,142 @@
+{
+  "npc_name": "崔六叔",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "崔六叔",
+      "text": "近日我们村里真是不得安宁哦!说起来镇是吓人...",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "崔六叔",
+      "text": "近日我们村里真是不得安宁哦!说起来镇是吓人...",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老人家，到底出了什么事情呢",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "崔六叔",
+      "text": "近日在武夷山秘道中出现了一个鬼魂，他经常出来危害乡里，说来也奇怪,我武夷山的那些骷髅在那生活了那么多年,也相安无事,偏偏这个鬼魂老跟我们过不去,少侠愿意帮我杀了那个厉鬼吗?",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [
+        {
+          "text": "好吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "挺可怕的,不去了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "崔六叔",
+      "text": "少侠临行之前可以去找一下城里的万事通,看看从他那是否能得到一些有用的信息.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "好的,我知道了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"厉鬼冤怨\")",
+          "SetTaskVar($厉鬼冤怨,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "崔六叔",
+      "text": "唉,世态炎凉,人心不古啊!",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "崔六叔",
+      "text": "近日我们村里真是不得安宁哦!说起来镇是吓人...",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "崔六叔",
+      "text": "近日我们村里真是不得安宁哦!说起来镇是吓人...",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "崔六叔",
+      "text": "村子终于安宁了许多.",
+      "img": "\\head\\城镇\\老人\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

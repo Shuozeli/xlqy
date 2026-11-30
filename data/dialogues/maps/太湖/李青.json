@@ -1,0 +1,85 @@
+{
+  "npc_name": "李青",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "李青",
+      "text": "伤别离，尚可受，怎堪忍受，遥无音，只落下相思泪一行….",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($玉环玉魂==3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "李青",
+      "text": "上天不公平啊。让我们阴阳两隔。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "公子节哀，你还是要听玉玲的话，还好活着。人活着既要对自己负责，也要对亲人负责阿。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李青",
+      "text": "大侠说的对。您放心，我不会自残的。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "公子，这是玉玲的骨灰罐，她让我交给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "李青",
+      "text": "多谢大侠，大侠之恩，永生难忘。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"task\\触发\\玉环玉魂奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($玉环玉魂==4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "李青",
+      "text": "我要好好的活着，死者已矣。",
+      "img": "\\Head\\城镇\\路人\\033.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,16 @@
+[package]
+name = "xlqy-dist"
+description = "XLQY release CLI: build, sign, channel, assemble, verify"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "xlqy-dist"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+hex = { workspace = true }
+xlqy-dist-core = { path = "../xlqy-dist-core" }

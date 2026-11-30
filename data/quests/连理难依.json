@@ -1,0 +1,88 @@
+{
+  "id": "连理难依",
+  "name": "连理难依",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "铁匠徒弟"
+      ],
+      "task_text": "到雁荡山帮助铁匠徒弟收集铜矿结晶十块和玛瑙结晶十块",
+      "description": "铁匠师傅因为没有好材料而愤怒了，逼着自己的徒弟收集到铜矿结晶和玛瑙结晶各十块。帮助铁匠徒弟，没准会有意想不到的收获呢.可以从雁荡山的白狼身上获得。",
+      "required_items": [
+        {
+          "item_name": "铜矿结晶",
+          "count": 10
+        },
+        {
+          "item_name": "玛瑙结晶",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "铁匠徒弟",
+        "小兰"
+      ],
+      "task_text": "到杭州城找铁匠徒弟的妻子小兰拿奖励，顺便看看她是否需要帮助。",
+      "description": "果然是心有灵犀，小兰果然遇到了困难正愁眉不展的.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "小兰",
+        "小墩墩"
+      ],
+      "task_text": "到雁荡山寻找贪玩的小墩墩",
+      "description": "前往雁荡山寻找小墩墩，帮助小兰找回儿子。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "小兰"
+      ],
+      "task_text": "找到小兰领取奖励",
+      "description": "忙也帮了总的要点奖励吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

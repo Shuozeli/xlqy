@@ -1,0 +1,58 @@
+{
+  "npc_name": "丫鬟小薇",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小薇",
+      "text": "我们小姐可是杭州城最有名的才女呢,人又漂亮,提亲的人把门槛都踩平了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "改天我也应该登门拜访一下.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSex($Sex)",
+          "If ($Sex ==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小薇",
+      "text": "姑娘你也要来提亲?我们家小姐可不是你想的那种人.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小薇",
+      "text": "你的人长得还算马马虎虎,不过先称称自己肚子里面的墨水有几斤几两重再说吧!",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

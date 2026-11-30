@@ -1,0 +1,19 @@
+{
+  "npc_name": "工作一",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "钟步庭 ",
+      "text": "少侠,过一段时间再来找我吧.我暂时不可以交给你任务了.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

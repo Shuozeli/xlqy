@@ -1,0 +1,39 @@
+// Automatic reconnect without the password (2026-11-23).
+//
+// After a password login the server sends S2cResumeToken: an opaque random
+// token bound to the account (30 days, sliding; the server stores only its
+// hash). The client forgets the password and keeps the token in memory, and
+// in local storage only while 记住登录状态 is checked. When the link drops,
+// or the game starts with a remembered login, the client sends C2sResume
+// instead of C2sLogin; the server
+// answers exactly like a password login (S2cLoginOk, then the client selects
+// the same character again). A newer password login of the account revokes
+// the token; an expired, revoked or unknown token gets S2cLoginFail and the
+// client returns to the login screen.
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+table C2sResume {
+  token: string;
+  version: uint32;
+  client_kind: ClientKind;
+  locale: Locale;
+  // Appended 2026-11-22 (login payload): FNV-1a 64 content hash of the
+  // static catalogue asset the client loaded for this locale
+  // (assets/catalogue/<locale>.fbs, CatalogueAsset). Equal to the server's
+  // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
+  // in-band S2cCatalogue, exactly as before.
+  catalogue_hash: uint64;
+}
+
+table S2cResumeToken {
+  token: string;
+}
+
+// 记住登录状态 unchecked, 退出登录 or switching account: forget this token
+// on the server too. Accepted before login (the token proves ownership);
+// unknown tokens are ignored. Never answered.
+table C2sRevokeResume {
+  token: string;
+}

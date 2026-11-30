@@ -1,0 +1,301 @@
+{
+  "format": "xlqy-reviewed-source123-overlay",
+  "schema_version": 1,
+  "provenance": {
+    "installation": ".artifacts/game-enemy-animal123-v1-20260908/installation.json",
+    "installation_sha256": "0acc260b14aef352e94e302a8c908f20be64c753c4281bb70c8db9d608025de6",
+    "package": ".artifacts/enemy-animal123-v1-packed-20260908/package.json",
+    "package_sha256": "4cf687f2297666e189a59e786d2f1e7ee0814af394a28549195e55462e6e63c8",
+    "documentation": "docs/animal123-v1-completion-2026-09-08.md"
+  },
+  "records": [
+    {
+      "runtime_path": "enemies/sheets/efd2ec4e4c1ddb804d50.png",
+      "version": "v1",
+      "source_sha256": "bb8f573da8585dc8591356b5a63f28960bc9947f6461a30515e9f0c8d8c24bbd",
+      "layer": {
+        "sheet": "/static/enemies/sheets/efd2ec4e4c1ddb804d50.png",
+        "frame_width": 320,
+        "frame_height": 240,
+        "frame_count": 80,
+        "source_frame_count": 80,
+        "trailing_frames": 0,
+        "directions": 8,
+        "frames_per_direction": 10,
+        "center_x": 159,
+        "center_y": 163,
+        "first_frame_offset_y_by_direction": [
+          74,
+          76,
+          73,
+          72,
+          74,
+          72,
+          72,
+          75
+        ],
+        "quad_offsets": [
+          [
+            0,
+            -5
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "image_ref": "\\Npc\\动物\\123攻击.Img",
+        "image_digest": "bb8f573da8585dc8591356b5a63f28960bc9947f6461a30515e9f0c8d8c24bbd",
+        "frame_ms": 80,
+        "source_digest": "852e16decbe4be76328e1cdd4599a7a9950e8b2a1d7a7b60111a934da3e76eb8"
+      },
+      "consumers": [
+        {
+          "visual": "/char/动物/123.chr",
+          "action": "攻击",
+          "runtime_path": "enemies/sheets/efd2ec4e4c1ddb804d50.png",
+          "manifest_image_ref": "\\Npc\\动物\\123攻击.Img",
+          "manifest_source_sha256": "bb8f573da8585dc8591356b5a63f28960bc9947f6461a30515e9f0c8d8c24bbd",
+          "canonical_identity_proven": true,
+          "canonical_chr_sha256": "573a1f3d63ece185ccc757406443390b5a67422199c6a3fa1b737f7bfd373e27",
+          "canonical_image_ref": "/npc/动物/123攻击.img",
+          "canonical_source_sha256": "bb8f573da8585dc8591356b5a63f28960bc9947f6461a30515e9f0c8d8c24bbd",
+          "canonical_archive": "npc6.big",
+          "canonical_image_bytes": 778165,
+          "reference_matches": true,
+          "source_matches": true,
+          "status": "canonical-source-matches"
+        }
+      ],
+      "package_sha256": "4cf687f2297666e189a59e786d2f1e7ee0814af394a28549195e55462e6e63c8",
+      "sha256": "637d23e4b78250970a02c13817b2441d3799ad333b6136b5dfb108102eceac80",
+      "original_sha256": "778245665df6b5c74815b6f1da35071a8ce03f280e847308d5eeaff01c0ff5fb",
+      "frame_count": 80,
+      "historical_upload_identity_proven": false
+    },
+    {
+      "runtime_path": "enemies/sheets/d513ef91e4e305336939.png",
+      "version": "v1",
+      "source_sha256": "1e1d04c576465e007f00539c3d1b5590d407e5d6075453d01cb92f371eafc173",
+      "layer": {
+        "sheet": "/static/enemies/sheets/d513ef91e4e305336939.png",
+        "frame_width": 320,
+        "frame_height": 240,
+        "frame_count": 80,
+        "source_frame_count": 80,
+        "trailing_frames": 0,
+        "directions": 8,
+        "frames_per_direction": 10,
+        "center_x": 159,
+        "center_y": 163,
+        "first_frame_offset_y_by_direction": [
+          71,
+          77,
+          89,
+          91,
+          89,
+          85,
+          80,
+          78
+        ],
+        "quad_offsets": [
+          [
+            0,
+            -5
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "image_ref": "\\Npc\\动物\\123死亡.Img",
+        "image_digest": "1e1d04c576465e007f00539c3d1b5590d407e5d6075453d01cb92f371eafc173",
+        "frame_ms": 80,
+        "source_digest": "c84d2f271cea1c961fa7746dd50884de09dd61a93991cd61b0479feb8ff093b3"
+      },
+      "consumers": [
+        {
+          "visual": "/char/动物/123.chr",
+          "action": "死亡",
+          "runtime_path": "enemies/sheets/d513ef91e4e305336939.png",
+          "manifest_image_ref": "\\Npc\\动物\\123死亡.Img",
+          "manifest_source_sha256": "1e1d04c576465e007f00539c3d1b5590d407e5d6075453d01cb92f371eafc173",
+          "canonical_identity_proven": true,
+          "canonical_chr_sha256": "573a1f3d63ece185ccc757406443390b5a67422199c6a3fa1b737f7bfd373e27",
+          "canonical_image_ref": "/npc/动物/123死亡.img",
+          "canonical_source_sha256": "1e1d04c576465e007f00539c3d1b5590d407e5d6075453d01cb92f371eafc173",
+          "canonical_archive": "npc6.big",
+          "canonical_image_bytes": 544252,
+          "reference_matches": true,
+          "source_matches": true,
+          "status": "canonical-source-matches"
+        }
+      ],
+      "package_sha256": "4cf687f2297666e189a59e786d2f1e7ee0814af394a28549195e55462e6e63c8",
+      "sha256": "617f043084d537187c9439a06789765504fb8f09dcb46471a15d302871da7bd5",
+      "original_sha256": "6e6cff8cf35b55da9ee835e55cdee97c3bf37bf9b2ee916d2d842e7e09214a6f",
+      "frame_count": 80,
+      "historical_upload_identity_proven": false
+    },
+    {
+      "runtime_path": "enemies/sheets/ab0fa20825a26e149b59.png",
+      "version": "v1",
+      "source_sha256": "dfa693a13aa58f0fb2dc505af912edc0e3500126041247634aa7610999d895f6",
+      "layer": {
+        "sheet": "/static/enemies/sheets/ab0fa20825a26e149b59.png",
+        "frame_width": 320,
+        "frame_height": 240,
+        "frame_count": 80,
+        "source_frame_count": 80,
+        "trailing_frames": 0,
+        "directions": 8,
+        "frames_per_direction": 10,
+        "center_x": 159,
+        "center_y": 163,
+        "first_frame_offset_y_by_direction": [
+          74,
+          76,
+          73,
+          72,
+          73,
+          71,
+          73,
+          76
+        ],
+        "quad_offsets": [
+          [
+            0,
+            -5
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "image_ref": "\\Npc\\动物\\123站立.Img",
+        "image_digest": "dfa693a13aa58f0fb2dc505af912edc0e3500126041247634aa7610999d895f6",
+        "frame_ms": 160,
+        "source_digest": "4b78fc3e6049483e2d33da8f3b8385c8be22ef73b2cc1dfa2e09416c62771c88"
+      },
+      "consumers": [
+        {
+          "visual": "/char/动物/123.chr",
+          "action": "站立",
+          "runtime_path": "enemies/sheets/ab0fa20825a26e149b59.png",
+          "manifest_image_ref": "\\Npc\\动物\\123站立.Img",
+          "manifest_source_sha256": "dfa693a13aa58f0fb2dc505af912edc0e3500126041247634aa7610999d895f6",
+          "canonical_identity_proven": true,
+          "canonical_chr_sha256": "573a1f3d63ece185ccc757406443390b5a67422199c6a3fa1b737f7bfd373e27",
+          "canonical_image_ref": "/npc/动物/123站立.img",
+          "canonical_source_sha256": "dfa693a13aa58f0fb2dc505af912edc0e3500126041247634aa7610999d895f6",
+          "canonical_archive": "npc6.big",
+          "canonical_image_bytes": 671084,
+          "reference_matches": true,
+          "source_matches": true,
+          "status": "canonical-source-matches"
+        }
+      ],
+      "package_sha256": "4cf687f2297666e189a59e786d2f1e7ee0814af394a28549195e55462e6e63c8",
+      "sha256": "739550862f80d3c9985ef540551c17278b8f084715c167e93f73ac9c3fb3bb46",
+      "original_sha256": "66401d8482b6506445bf517efccd947965c98742bae31cd5a2be3e992fe24ae9",
+      "frame_count": 80,
+      "historical_upload_identity_proven": false
+    },
+    {
+      "runtime_path": "enemies/sheets/f5e964d68805f4b6367a.png",
+      "version": "v1",
+      "source_sha256": "d78a0114bfc79ef0273ecd7e4ae49469ea3f014d039ca0434a04c457f9de5946",
+      "layer": {
+        "sheet": "/static/enemies/sheets/f5e964d68805f4b6367a.png",
+        "frame_width": 320,
+        "frame_height": 240,
+        "frame_count": 80,
+        "source_frame_count": 80,
+        "trailing_frames": 0,
+        "directions": 8,
+        "frames_per_direction": 10,
+        "center_x": 159,
+        "center_y": 163,
+        "first_frame_offset_y_by_direction": [
+          69,
+          74,
+          93,
+          86,
+          83,
+          86,
+          92,
+          74
+        ],
+        "quad_offsets": [
+          [
+            0,
+            -5
+          ],
+          [
+            -10,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "image_ref": "\\Npc\\动物\\123行走.Img",
+        "image_digest": "d78a0114bfc79ef0273ecd7e4ae49469ea3f014d039ca0434a04c457f9de5946",
+        "frame_ms": 80,
+        "source_digest": "8670e77d4cc0f95187e91359d09da3fa17defdf8d2259457cda3fe9b6d9933f0"
+      },
+      "consumers": [
+        {
+          "visual": "/char/动物/123.chr",
+          "action": "跑步",
+          "runtime_path": "enemies/sheets/f5e964d68805f4b6367a.png",
+          "manifest_image_ref": "\\Npc\\动物\\123行走.Img",
+          "manifest_source_sha256": "d78a0114bfc79ef0273ecd7e4ae49469ea3f014d039ca0434a04c457f9de5946",
+          "canonical_identity_proven": true,
+          "canonical_chr_sha256": "573a1f3d63ece185ccc757406443390b5a67422199c6a3fa1b737f7bfd373e27",
+          "canonical_image_ref": "/npc/动物/123行走.img",
+          "canonical_source_sha256": "d78a0114bfc79ef0273ecd7e4ae49469ea3f014d039ca0434a04c457f9de5946",
+          "canonical_archive": "npc6.big",
+          "canonical_image_bytes": 658445,
+          "reference_matches": true,
+          "source_matches": true,
+          "status": "canonical-source-matches"
+        }
+      ],
+      "package_sha256": "4cf687f2297666e189a59e786d2f1e7ee0814af394a28549195e55462e6e63c8",
+      "sha256": "7db40d1a5f6bfb6cab21925eff5d2a30a87027137bbc980be7b09f366d5191a6",
+      "original_sha256": "dd371a570e0b98a86bdde5e03e8f6f339585cc84dad65dc31f84432d8d87bc41",
+      "frame_count": 80,
+      "historical_upload_identity_proven": false
+    }
+  ]
+}

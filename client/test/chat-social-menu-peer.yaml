@@ -1,0 +1,148 @@
+name: "XLQY chat social peer user journey"
+version: 1
+type: automation
+
+params:
+  player_url:
+    type: string
+    required: true
+  player_name:
+    type: string
+    required: true
+  peer_name:
+    type: string
+    required: true
+
+config:
+  default_timeout_ms: 120000
+  connection_timeout_ms: 120000
+
+scripts:
+  semantic_position: |
+    function(args) {
+      const id = args[0];
+      const render = JSON.parse(window.xlqy_render());
+      const node = (render.ui_trace?.nodes ?? []).find(value => value.id === id);
+      if (!node?.rect) throw new Error(`missing semantic node ${id}`);
+      const canvas = document.querySelector('#game').getBoundingClientRect();
+      const scale = Math.min(canvas.width / 800, canvas.height / 600);
+      return [
+        Math.round(canvas.left + (canvas.width - 800 * scale) / 2 + ((node.rect.x + node.rect.width / 2) / 100) * scale),
+        Math.round(canvas.top + (canvas.height - 600 * scale) / 2 + ((node.rect.y + node.rect.height / 2) / 100) * scale)
+      ];
+    }
+  chat_sender_position: |
+    function(args) {
+      const sender = args[0];
+      const render = JSON.parse(window.xlqy_render());
+      const lines = render.chat.filter(line => line.channel <= 5).slice(-7);
+      let index = -1;
+      for (let cursor = lines.length - 1; cursor >= 0; cursor -= 1) {
+        if (lines[cursor].from === sender) {
+          index = cursor;
+          break;
+        }
+      }
+      if (index < 0) throw new Error(`missing visible sender ${sender}`);
+      const id = `hud.chat.log.${index}.sender`;
+      const node = (render.ui_trace?.nodes ?? []).find(value => value.id === id);
+      if (!node?.rect) throw new Error(`missing semantic node ${id}`);
+      const canvas = document.querySelector('#game').getBoundingClientRect();
+      const scale = Math.min(canvas.width / 800, canvas.height / 600);
+      return [
+        Math.round(canvas.left + (canvas.width - 800 * scale) / 2 + ((node.rect.x + node.rect.width / 2) / 100) * scale),
+        Math.round(canvas.top + (canvas.height - 600 * scale) / 2 + ((node.rect.y + node.rect.height / 2) / 100) * scale)
+      ];
+    }
+
+steps:
+  # Arrange: enter as the second real player in an isolated Chrome context.
+  - goto: "{{ player_url }}"
+    wait_for: "#game"
+    timeout_ms: 120000
+  - wait_until: "window.xlqy_ready === true && JSON.parse(window.xlqy_render()).hud?.name === '{{ player_name }}'"
+    timeout_ms: 120000
+
+  # Act: send a public message using only the visible channel, input and send controls.
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.channel.world"]
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.input"]
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_focus === 'Draft'"
+  - type_text: "beta-public-e2e"
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === 'beta-public-e2e'"
+  - press: Enter
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === ''"
+  - wait_until: "JSON.parse(window.xlqy_render()).chat.some(line => line.from === '{{ player_name }}' && line.text === 'beta-public-e2e')"
+
+  # Act: receive the private reply, address the sender privately, then reply.
+  - wait_until: "JSON.parse(window.xlqy_render()).chat.some(line => line.from === '{{ peer_name }}' && line.text === 'alpha-private-e2e')"
+    timeout_ms: 120000
+  # A scripted click releases Ctrl in the same game frame, so the peer sets the
+  # private target through the source NameBox; the alpha side covers ChatMenu.
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.channel.private"]
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.target"]
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_focus === 'Target'"
+  - type_text: "{{ peer_name }}"
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_channel === '私聊' && JSON.parse(window.xlqy_ui_state()).chat_target === '{{ peer_name }}'"
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.input"]
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_focus === 'Draft'"
+  - type_text: "beta-private-e2e"
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === 'beta-private-e2e'"
+  - press: Enter
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === ''"
+
+  # Act/Assert: accept a real friend invitation, then open the friend list with its source F shortcut.
+  - wait_until: "JSON.parse(window.xlqy_render()).window?.message_tip?.kind === 'friend-invitation'"
+    timeout_ms: 120000
+  - click_at:
+      ref: semantic_position
+      args: ["message-tip.accept"]
+  - wait_until: "JSON.parse(window.xlqy_render()).window?.message_tip == null"
+  - press: f
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).open.includes('Friend')"
+  - wait_until: "JSON.parse(window.xlqy_render()).window?.friend?.entries?.some(entry => entry.name === '{{ peer_name }}')"
+  - press: f
+
+  # Act/Assert: accept a real team invitation, then inspect both members with the source D shortcut.
+  - wait_until: "JSON.parse(window.xlqy_render()).window?.message_tip?.kind === 'team-invitation'"
+    timeout_ms: 120000
+  - click_at:
+      ref: semantic_position
+      args: ["message-tip.accept"]
+  - wait_until: "JSON.parse(window.xlqy_render()).window?.message_tip == null"
+  - press: d
+  - wait_until: "['{{ player_name }}', '{{ peer_name }}'].every(name => JSON.parse(window.xlqy_render()).window?.team?.members?.some(member => member.name === name))"
+  - press: d
+
+  # Act: after the other player blocks us, send through the visible world-chat controls.
+  - wait_until: "JSON.parse(window.xlqy_render()).chat.some(line => line.from === '{{ peer_name }}' && line.text === 'block-now')"
+    timeout_ms: 120000
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.channel.world"]
+  - click_at:
+      ref: semantic_position
+      args: ["hud.chat.input"]
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_focus === 'Draft'"
+  - type_text: "屏蔽后不应到达"
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === '屏蔽后不应到达'"
+  - press: Enter
+  - wait_until: "JSON.parse(window.xlqy_ui_state()).chat_draft === ''"
+
+  # Assert: the unblocked direction remains live so the controller can finish the journey.
+  - wait_until: "JSON.parse(window.xlqy_render()).chat.some(line => line.from === '{{ peer_name }}' && line.text === 'fin-xyz')"
+    timeout_ms: 120000
+  - eval:
+      expression: "JSON.stringify({ui:JSON.parse(window.xlqy_ui_state()),render:JSON.parse(window.xlqy_render())})"
+      save_as: final_state
+  - output:
+      final_state: "{{ final_state }}"

@@ -1,0 +1,19 @@
+{
+  "npc_name": "瑞珠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "瑞珠",
+      "text": "玩游戏也要爱护眼睛哦!滴眼液我推荐不含防腐剂的瑞珠滴眼液!",
+      "img": "\\Head\\主角\\女主角\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

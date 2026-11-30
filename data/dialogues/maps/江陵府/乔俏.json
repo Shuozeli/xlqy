@@ -1,0 +1,51 @@
+{
+  "npc_name": "乔俏",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "乔俏",
+      "text": "快来看看啊，上好的胭脂水粉，杭州的雨伞，各种女红啊！这位客倌，您要点什么？",
+      "img": "\\head\\城镇\\小姐\\033.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSex($Sex)",
+          "If($Sex==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "不用了不用了，一个男人买这些东西有什么用啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIF",
+          "If($Sex==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "江湖儿女，要这些做什么用？还是不要了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

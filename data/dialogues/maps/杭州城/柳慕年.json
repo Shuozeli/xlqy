@@ -1,0 +1,106 @@
+{
+  "npc_name": "柳慕年",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "",
+      "text": "(柳慕年立于海边，脸色有些暗淡。)",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "柳慕年",
+      "text": "唉~~~~",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "柳老庄主，释武尊前辈让我来向你询问你家的事来了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "柳慕年",
+      "text": "我们家现在真的是人心慌慌，看过我要再择一处家址了。",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "本来好好的为什么会出现这样的事呢？柳庄主能不能具体说说!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "柳慕年",
+      "text": "事情是这样的，几个月前，小女儿如烟，到灵隐寺烧香。在灵隐寺外无意间得到一只非常漂亮的花瓶，当时如烟很喜欢，于是就带回了家。一个丫头打扫清洁的时候不小心给打破了，想不到里边还有一面镜子。后来这个小丫头看镜子上有很多灰尘，就擦了擦，当时那只鬼就一下子飞了出来。",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "原来是这样!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "柳慕年",
+      "text": "",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "好，依现在的情况来看，我看我先去见见如烟小姐吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "柳慕年",
+      "text": "嗯，如烟现在还在西湖，你去找她就是了!",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杭州画舫奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "柳慕年",
+      "text": "唉!!!!",
+      "img": "\\head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

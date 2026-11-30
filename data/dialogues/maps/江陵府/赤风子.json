@@ -1,0 +1,972 @@
+{
+  "npc_name": "赤风子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "赤风子",
+      "text": "哈哈哈，我的《江湖求实录》里又能多收集一件趣事了！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($捕风捉影 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_5",
+      "speaker": "胡八卦",
+      "text": "当时就是这样，整个西门的街坊都笑翻天了。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "赤风子",
+      "text": "这么说老白出丑的事是真的？哈哈哈，我的《江湖求实录》里又能多收集一件趣事了！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "胡八卦",
+      "text": "那个曹知府前几天被一个江湖少侠一顿暴打，结果他到现在还以为是仙霞岭密道的巨斧大王派人干的，往杭州城发海捕文书的捕快去了好几批，笑死我了。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "赤风子",
+      "text": "哈哈哈，真是个狗官，脑子被打傻了！好笑，好笑！赶紧记下来在江湖里传播传播。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "主角",
+      "text": "前辈可是赤风子？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "赤风子",
+      "text": "不错，就是我，有何贵干啊？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "我来找前辈取黑炎子的白鹤台，他答应借我一用的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "赤风子",
+      "text": "什么？他答应？上个月他就已经把白鹤台卖给我了，换走我一副峨嵋雕和四块海东青。白鹤台现在是我的东西，他凭什么说借给你！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "胡八卦",
+      "text": "真是太离谱了！",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "主角",
+      "text": "什么！这个奸商！为了借白鹤台我没少费功夫，居然敢骗我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_15",
+      "speaker": "赤风子",
+      "text": "我也有一笔帐要向他算呢，这个老油子真是丢尽了我们潇湘五丑的脸。按说我现在就该把白鹤台借给你，不过有个规矩还是要讲的。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "主角",
+      "text": "规矩？什么规矩？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "赤风子",
+      "text": "我在写一本书，叫《江湖求实录》……",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_18",
+      "speaker": "胡八卦",
+      "text": "其实就是<color=255,128,64>江湖糗事录</color>！",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_19",
+      "speaker": "赤风子",
+      "text": "你要是能跟我说说随便哪个江湖中人的糗事，我就把白鹤台借给你，如何？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [
+        {
+          "text": "说说白坤子被戏弄的事！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "实在想不起有什么糗事。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_23",
+      "speaker": "赤风子",
+      "text": "这个故事已经不新鲜了",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_24",
+      "speaker": "胡八卦",
+      "text": "我们已经在江湖上传播开了，现在江陵城里无人不知。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_25",
+      "speaker": "赤风子",
+      "text": "你再想点新鲜的！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_26",
+      "speaker": "主角",
+      "text": "我实在想不出更好的了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_27",
+      "speaker": "胡八卦",
+      "text": "我突然想起一件好玩的东西！",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_28",
+      "speaker": "赤风子",
+      "text": "哦？快说，快说！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_29",
+      "speaker": "胡八卦",
+      "text": "上回有个后生写了本《江湖笑料集》，路过洞庭湖时翻了船，人虽然没事，但那本书却落到了湖底。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_30",
+      "speaker": "赤风子",
+      "text": "不错，确实有这么回事，你要是能在洞庭湖底找回那本书，哪怕只是一些<color=255,128,64>《江湖笑料集》残页</color>......",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_31",
+      "speaker": "胡八卦",
+      "text": "多找些来吧。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_32",
+      "speaker": "赤风子",
+      "text": "对，至少要找到<color=255,128,64>20页《江湖笑料集》残页</color>，我就把<color=255,128,64>白鹤台</color>借给你。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_33",
+      "speaker": "主角",
+      "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"捕风捉影\")",
+          "SetTaskVar($捕风捉影 ,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_40",
+      "speaker": "赤风子",
+      "text": "赤风子：那你就在这慢慢想吧。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($捕风捉影 == 1)",
+          "GetItem(\"《江湖笑料集》残页\",20,$《江湖笑料集》残页)",
+          "If($《江湖笑料集》残页 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "A_48",
+      "speaker": "赤风子",
+      "text": "啊....就这么几页，不行不行太少了！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_51",
+      "speaker": "赤风子",
+      "text": "哎呀，破损的很严重啊，不过还好，我得好好演绎一下。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_52",
+      "speaker": "胡八卦",
+      "text": "我看看，这里面有杭州城几个大侠的笑料，我们去好好宣传宣传。比如这条，大侠韩闯某月某日被老婆罚跪搓衣板三个时辰。有看头！",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_53",
+      "speaker": "赤风子",
+      "text": "哈哈哈，正是正是，我们给加点油添点醋……咦？你还在这？对了，白鹤台给你，记得还回来啊！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_54",
+      "speaker": "主角",
+      "text": "是，多谢前辈。（这伙人的脾气还真是够奇怪的！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\捕风捉影奖励.txt\")",
+          "SetTaskVar($捕风捉影 ,2)",
+          "Return",
+          "EndIf",
+          "If($捕风捉影>=2)",
+          "If($凡尘仙女<<3)"
+        ]
+      }
+    },
+    {
+      "id": "A_61",
+      "speaker": "赤风子",
+      "text": "白鹤台给你了，记得还回来啊！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_62",
+      "speaker": "主角",
+      "text": "是，多谢前辈。（这伙人的脾气还真是够奇怪的！我还是快送到飞飞仙女那里去吧！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($虎煞淫威==0)"
+        ]
+      }
+    },
+    {
+      "id": "A_66",
+      "speaker": "主角",
+      "text": "什么大事，急成这样？还要用千里传音来叫我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_67",
+      "speaker": "赤风子",
+      "text": "你从黑炎子那个老油子那借白鹤台的时候，是不是给他弄过一个玄天炉？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_68",
+      "speaker": "主角",
+      "text": "是啊，费了不少周折，想起来我就生气！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_69",
+      "speaker": "赤风子",
+      "text": "唉！闯下大祸了！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_70",
+      "speaker": "主角",
+      "text": "前辈何出此言？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_71",
+      "speaker": "赤风子",
+      "text": "你可听说过白虎煞神、朱雀凶鬼、青龙虬怪、玄武尸妖这几个名字？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_72",
+      "speaker": "主角",
+      "text": "在江湖上似乎有人传过，但是没什么具体的印象。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_73",
+      "speaker": "赤风子",
+      "text": "那么魔界四将呢？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_74",
+      "speaker": "主角",
+      "text": "这倒是听说过，据说是守护魔主的得力大将，一般的仙人根本不是他们的对手。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_75",
+      "speaker": "赤风子",
+      "text": "魔界四将就是指白虎煞神、朱雀凶鬼、青龙虬怪、玄武尸妖这四个人，只是自从上次仙魔大战之后，这四将便没有在凡间出现过，他们的名字也逐渐被人忘记了。但只要提起魔界四将，即便是仙人也会觉得背上发冷。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_76",
+      "speaker": "主角",
+      "text": "说来说去，这和我有什么关系？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_77",
+      "speaker": "赤风子",
+      "text": "不光是你，我们潇湘五丑也惹上了他们。那玄天炉便是被白虎煞神据为己有的宝物，由他的白虎喽罗们看管炼丹。有道是打狗看主人，那些喽罗虽然不强悍，但白虎煞神可不是好惹的。而且据说他的一个白虎爱徒也被你打伤了，唉……",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [
+        {
+          "text": "事到如今，大家共赴难关吧！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这和我无关，要怪就怪黑炎子吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_81",
+      "speaker": "赤风子",
+      "text": "也只能如此了，目前有一个好消息和一个坏消息。好消息是白虎煞神去武当山找鹿角魔人下棋了，这一局棋不知道要下多久。一时半会顾不上找我们的麻烦。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_82",
+      "speaker": "主角",
+      "text": "那坏消息呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_83",
+      "speaker": "赤风子",
+      "text": "那些白虎要给白虎煞神报信，现在书信已经送到武当山了。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_84",
+      "speaker": "主角",
+      "text": "什么！那岂不是很快就要杀过来了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_85",
+      "speaker": "赤风子",
+      "text": "如果他手下的凶僧把信送到，那我们就麻烦大了。少侠你快些去阻止这些凶僧，把书信劫回来，争取一些时间。我们潇湘五丑会尽快通知各路朋友来江陵府助拳。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_86",
+      "speaker": "主角",
+      "text": "好，我这就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "AddTaskLog(\"虎煞淫威\")",
+          "RunTask(\"\\Task\\主线任务\\虎煞淫威.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "A_93",
+      "speaker": "赤风子",
+      "text": "你杀了不少白虎，怕是没那么容易把自己摘出来！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($虎煞淫威==1)",
+          "GetItem(\"告急信\",1,$gjx)",
+          "If($gjx<<1)"
+        ]
+      }
+    },
+    {
+      "id": "A_101",
+      "speaker": "赤风子",
+      "text": "告急信呢，赶快去抢回来啊。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_104",
+      "speaker": "主角",
+      "text": "前辈，书信取回来了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_105",
+      "speaker": "赤风子",
+      "text": "哇——",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_106",
+      "speaker": "主角",
+      "text": "吐血了！前辈！前辈！难道说白虎煞神已经杀过来了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_107",
+      "speaker": "胡八卦",
+      "text": "哎哟！疼！疼！",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_108",
+      "speaker": "主角",
+      "text": "连胡前辈你也受伤了，白虎煞神下了这么重的手！连不会武功的胡前辈也鼻青脸肿的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_109",
+      "speaker": "胡八卦",
+      "text": "咳！别提了！不是白虎煞神，是韩闯",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_110",
+      "speaker": "主角",
+      "text": "韩大侠做的！这……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_111",
+      "speaker": "赤风子",
+      "text": "呜呜！我们就是传了点小道消息。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_112",
+      "speaker": "胡八卦",
+      "text": "把他跪搓衣板的事在江湖上说了说",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_113",
+      "speaker": "赤风子",
+      "text": "他怕老婆的事在江陵传开了，结果就……",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_114",
+      "speaker": "主角",
+      "text": "事情都火烧眉毛了，你们还有闲心传闲话！韩大侠现在在哪里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_115",
+      "speaker": "胡八卦",
+      "text": "",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\虎煞淫威.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_119",
+      "speaker": "胡八卦",
+      "text": "疼啊，韩闯在黄鹤楼那边，你自己去吧。",
+      "img": "\\Head\\正派\\掌门\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_1",
+      "speaker": "赤风子",
+      "text": "哈哈哈！老白的姓真不是白叫的！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_2",
+      "speaker": "胡八卦",
+      "text": "这回出糗出大了！哈哈！",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_6",
+      "speaker": "赤风子",
+      "text": "哈哈哈，然后呢？老白就被打了个鼻青脸肿？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "胡八卦",
+      "text": "正是！笑死我了，老白披了个粘着鸟毛的破斗篷，以为别人看不见他，跑去往兰溪子的椅子上倒五毒盒。兰溪子正没好气，把他的胡子揪住，一顿乱打，哈哈哈……",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "赤风子",
+      "text": "哈哈哈，赶紧记下来，在江陵府好好宣扬宣扬。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "胡八卦",
+      "text": "老白最近总是出糗，已经成江湖的笑料了。",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "主角",
+      "text": "这位便是赤风子前辈？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "赤风子",
+      "text": "正是老夫，你是……",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "主角",
+      "text": "我是来邀请前辈加入魔界的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "赤风子",
+      "text": "魔界有什么好玩的？不去不去！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "胡八卦",
+      "text": "潇湘五丑独来独往，不会加入你们的！",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [
+        {
+          "text": "我这有一些江湖趣事……",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还请前辈慎重考虑！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "主角",
+      "text": "我这有一些江湖趣事，前辈难道不想听听？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_19",
+      "speaker": "赤风子",
+      "text": "快！说来听听！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_20",
+      "speaker": "主角",
+      "text": "白前辈的那个斗篷，其实是我帮忙做的，只因白前辈误信了一本叫做《宝物通典》的书，把上面记载的无稽之谈当真了……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_21",
+      "speaker": "赤风子",
+      "text": "《宝物通典》？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_22",
+      "speaker": "胡八卦",
+      "text": "好像有点意思。说不定我们能从上面找到一些小道传闻。",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_23",
+      "speaker": "赤风子",
+      "text": "正是，正是。好了，我决定了，你要是能把《宝物通典》给我找来，加入魔界的事就有的商量。",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_24",
+      "speaker": "主角",
+      "text": "一言为定！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($长舌八卦,1)",
+          "AddTaskLog(\"长舌八卦\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_31",
+      "speaker": "赤风子",
+      "text": "你这算是威胁我吗？",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_32",
+      "speaker": "主角",
+      "text": "晚辈不敢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($长舌八卦 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_37",
+      "speaker": "赤风子",
+      "text": "拿来《宝物通典》才有得商量！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_41",
+      "speaker": "赤风子",
+      "text": "拿来《宝物通典》才有得商量！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "B_45",
+      "speaker": "赤风子",
+      "text": "拿来《宝物通典》才有得商量！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 4)",
+          "GetItem(\"宝物通典\",1,$bwtd)",
+          "If($bwtd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_51",
+      "speaker": "赤风子",
+      "text": "拿来《宝物通典》才有得商量！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_54",
+      "speaker": "赤风子",
+      "text": "这就是《宝物通典》？快给我看看！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_55",
+      "speaker": "胡八卦",
+      "text": "哈哈，果然有趣，快看这条，用盐腌水蛭十条，吞服，可习得变化之术。可以去骗兰溪子，我们又有热闹看了！",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_56",
+      "speaker": "赤风子",
+      "text": "对极对极，又有笑料可以传播了。好，我遵守诺言，加入你们，但你要多搜集些魔界中人的糗事给我啊！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_57",
+      "speaker": "主角",
+      "text": "我会为前辈多留意的，欢迎前辈加盟！呼--现在只剩下黑炎子了，那个老狐狸可不好对付！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\长舌八卦的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($长舌八卦 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "B_62",
+      "speaker": "赤风子",
+      "text": "《宝物通典》真是一部奇书！",
+      "img": "\\Head\\野外\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_63",
+      "speaker": "胡八卦",
+      "text": "好好研究一下，能弄到不少素材！",
+      "img": "\\Head\\城镇\\特色\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_64",
+      "speaker": "主角",
+      "text": "好了，现在只剩下黑炎子了，那个老狐狸可不好对付！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

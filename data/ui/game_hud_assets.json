@@ -1,0 +1,1656 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "client": "root web/ JavaScript/Canvas",
+    "authority": "selected packaged Windows client HUD sources and native client geometry",
+    "canvas": "fixed 800x600 logical pixels",
+    "overlay_order": [
+      "face2.big",
+      "face.big"
+    ],
+    "selection_rule": "select the exact virtual path from face2.big when present, otherwise the exact face.big base path",
+    "substitution_policy": "fail export when the selected package, source hash, source byte count, IMG/SPR magic, or source geometry differs; never substitute another basename",
+    "rendering": "decode every original IMG/SPR frame to an unscaled RGBA PNG"
+  },
+  "sources": {
+    "status_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Status.cpp",
+      "sha256": "0b24ff85d3eacea7014e32570c217df3b74b524b7584785e2aeb052022a0745d",
+      "bytes": 23738
+    },
+    "menu_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Menu.cpp",
+      "sha256": "273c16132f3ba854baaea4045b2094a702cf2f021378707d3516a4786ced8f1c",
+      "bytes": 14386
+    },
+    "chat_log_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/ChatLog.cpp",
+      "sha256": "e056f5c8248aa47fd8ecd8de575fdec34f83c2680039cb039a47d2420c6efcd1",
+      "bytes": 10073
+    },
+    "channel_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Channel.cpp",
+      "sha256": "58345fd8572c0fc21b21b0a42e93b9dc51cd5aaa3bda841c8a76cc4f5d7cee2a",
+      "bytes": 2121
+    },
+    "system_log_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/SystemLog.cpp",
+      "sha256": "f7d3048d78eac964adf7a2a076ef3057c8778313153a5c1dedbb34943d197616",
+      "bytes": 6536
+    },
+    "message_box_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/MessageBox.cpp",
+      "sha256": "065c2234b8a4463158f061c135768913cf120452e8fd5ebfcacf3c48c910f88a",
+      "bytes": 2298
+    }
+  },
+  "layout": {
+    "canvas": {
+      "width": 800,
+      "height": 600
+    },
+    "top": {
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "coordinate_space": "800x600 canvas pixels",
+      "panel": {
+        "asset_id": "status-panel",
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 18
+      },
+      "server": {
+        "x": 3,
+        "y": 3,
+        "width": 88,
+        "height": 12
+      },
+      "level": {
+        "x": 96,
+        "y": 2,
+        "width": 18,
+        "height": 12
+      },
+      "state": {
+        "x": 119,
+        "y": 3,
+        "width": 55,
+        "height": 12
+      },
+      "meters": [
+        {
+          "id": "life",
+          "asset_id": "life-bar",
+          "x": 181,
+          "y": 2,
+          "width": 111,
+          "height": 12
+        },
+        {
+          "id": "thew",
+          "asset_id": "thew-bar",
+          "x": 295,
+          "y": 2,
+          "width": 111,
+          "height": 12
+        },
+        {
+          "id": "mana",
+          "asset_id": "mana-bar",
+          "x": 409,
+          "y": 2,
+          "width": 111,
+          "height": 12
+        },
+        {
+          "id": "dander",
+          "asset_id": "dander-bar",
+          "x": 523,
+          "y": 2,
+          "width": 111,
+          "height": 12
+        }
+      ],
+      "meter_fill_behavior": "KmUiBlood horizontally clips the source image",
+      "map": {
+        "x": 637,
+        "y": 3,
+        "width": 116,
+        "height": 12
+      },
+      "minimap_controls": [
+        {
+          "id": "resize",
+          "x": 757,
+          "y": 4,
+          "width": 10,
+          "height": 10
+        },
+        {
+          "id": "world-map",
+          "x": 772,
+          "y": 4,
+          "width": 10,
+          "height": 10
+        },
+        {
+          "id": "minimize",
+          "x": 787,
+          "y": 4,
+          "width": 10,
+          "height": 10
+        }
+      ]
+    },
+    "bottom": {
+      "origin": {
+        "x": 0,
+        "y": 535
+      },
+      "coordinate_space": "coordinates below are local to the 800x65 bottom HUD",
+      "panel": {
+        "asset_id": "main-panel",
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 65
+      },
+      "quick_items": {
+        "x": 2,
+        "y": 3,
+        "slot_width": 37,
+        "slot_height": 37,
+        "rows": 1,
+        "columns": 5
+      },
+      "quick_skills": {
+        "x": 197,
+        "y": 3,
+        "slot_width": 37,
+        "slot_height": 37,
+        "rows": 1,
+        "columns": 10
+      },
+      "current_skill": {
+        "asset_id": "current-skill",
+        "x": 197,
+        "y": 3,
+        "width": 37,
+        "height": 37
+      },
+      "chat_name": {
+        "x": 116,
+        "y": 43,
+        "width": 60,
+        "height": 15
+      },
+      "chat_input": {
+        "x": 183,
+        "y": 43,
+        "width": 320,
+        "height": 15
+      },
+      "chat_controls": [
+        {
+          "id": "channel-menu",
+          "asset_id": "chat-channel-icon",
+          "x": 3,
+          "y": 42,
+          "width": 12,
+          "height": 13
+        },
+        {
+          "id": "world",
+          "asset_id": "chat-control",
+          "x": 18,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "map",
+          "asset_id": "chat-control",
+          "x": 33,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "near",
+          "asset_id": "chat-control",
+          "x": 48,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "team",
+          "asset_id": "chat-control",
+          "x": 63,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "guild",
+          "asset_id": "chat-control",
+          "x": 78,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "private",
+          "asset_id": "chat-control",
+          "x": 93,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "enter",
+          "asset_id": "chat-enter",
+          "x": 508,
+          "y": 41,
+          "width": 14,
+          "height": 15
+        },
+        {
+          "id": "color",
+          "asset_id": "chat-control",
+          "x": 524,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        },
+        {
+          "id": "clear",
+          "asset_id": "chat-control",
+          "x": 539,
+          "y": 42,
+          "width": 12,
+          "height": 14
+        }
+      ],
+      "chat_log": {
+        "announcement_y": 436,
+        "up": 448,
+        "down": 479,
+        "line_height": 14,
+        "default_lines": 3,
+        "max_lines": 1000
+      },
+      "system_log": {
+        "up": 491,
+        "down": 522,
+        "line_height": 14,
+        "default_lines": 3,
+        "max_lines": 1000
+      },
+      "exp": {
+        "asset_id": "exp-bar",
+        "x": 2,
+        "y": 56,
+        "width": 750,
+        "height": 3,
+        "fill_behavior": "KmUiBlood horizontally clips the source image"
+      },
+      "exp_value": {
+        "x": 749,
+        "y": 49,
+        "width": 55,
+        "height": 12
+      },
+      "buttons": [
+        {
+          "asset_id": "button-status",
+          "x": 570,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-inventory",
+          "x": 596,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-task",
+          "x": 622,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-guild",
+          "x": 648,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-battle",
+          "x": 674,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-mount",
+          "x": 700,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-action",
+          "x": 726,
+          "y": 1,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-skill",
+          "x": 570,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-crafting",
+          "x": 596,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-team",
+          "x": 622,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-friend",
+          "x": 648,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-trade",
+          "x": 674,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-interact",
+          "x": 700,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-shop",
+          "x": 726,
+          "y": 28,
+          "width": 25,
+          "height": 26
+        },
+        {
+          "asset_id": "button-pet",
+          "x": 754,
+          "y": 13,
+          "width": 20,
+          "height": 16
+        },
+        {
+          "asset_id": "button-help",
+          "x": 754,
+          "y": 30,
+          "width": 20,
+          "height": 16
+        },
+        {
+          "asset_id": "button-system",
+          "x": 778,
+          "y": 13,
+          "width": 20,
+          "height": 16
+        },
+        {
+          "asset_id": "button-exit",
+          "x": 778,
+          "y": 30,
+          "width": 20,
+          "height": 16
+        }
+      ]
+    },
+    "message_box": {
+      "source": "MessageBox.cpp",
+      "x": 240,
+      "y": 180,
+      "width": 317,
+      "height": 157,
+      "panel_asset_id": "chat-message-box-panel",
+      "message": {
+        "x": 40,
+        "y": 50,
+        "width": 240,
+        "line_height": 14,
+        "lines": 3
+      },
+      "ok": {
+        "asset_id": "chat-message-box-button",
+        "x": 60,
+        "y": 122,
+        "width": 74,
+        "height": 20
+      },
+      "cancel": {
+        "asset_id": "chat-message-box-button",
+        "x": 186,
+        "y": 122,
+        "width": 74,
+        "height": 20
+      }
+    }
+  },
+  "counts": {
+    "images": 36,
+    "frames": 69,
+    "button_images": 18,
+    "button_frames": 36
+  },
+  "images": [
+    {
+      "id": "main-panel",
+      "virtual_path": "/face/主界面.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/主界面.Img",
+      "source_sha256": "fec541e9adf65b1ef913893378d2022df448773372701788c59f9c4a366c230d",
+      "source_bytes": 52933,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/主界面.Img",
+          "sha256": "980ef2759258156bc745362f4ac0f9fb15e6d5fb04a45ef7b1d28d1890547757",
+          "bytes": 53379
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 800,
+      "height": 65,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/main-panel_f000.png",
+          "sha256": "7a1b66b62202e60575d3aeab1d91763ea23d0b5157a7b4df013a8f4fc1ad1305",
+          "bytes": 15940
+        }
+      ]
+    },
+    {
+      "id": "status-panel",
+      "virtual_path": "/face/状态面板.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/状态面板.Img",
+      "source_sha256": "d2ce7defd406da66034249c121b83bafd08d0ac9a24ae58b4387f5a2fb867844",
+      "source_bytes": 14553,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 800,
+      "height": 17,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/status-panel_f000.png",
+          "sha256": "9769e8fbeb695b0b64e7c118f50caf89e00256e73bb912718774238a902b8c1d",
+          "bytes": 1451
+        }
+      ]
+    },
+    {
+      "id": "life-bar",
+      "virtual_path": "/face/血条.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/血条.Img",
+      "source_sha256": "939bbacd42bcbf8e3bd3fe6a663138071f49d38de37fd7c51f01a25655dafe20",
+      "source_bytes": 2160,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 110,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/life-bar_f000.png",
+          "sha256": "c5b0ef8fbdb858a7c9aa0161fbd0a141a25bb3fe6be71042a87020a1bd80d5fa",
+          "bytes": 253
+        }
+      ]
+    },
+    {
+      "id": "thew-bar",
+      "virtual_path": "/face/体力条.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/体力条.Img",
+      "source_sha256": "ece5a80d8c211a5bbc410d0cec35f3fea9a77b678eb6fc2cec2719eb1e438965",
+      "source_bytes": 2160,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 110,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/thew-bar_f000.png",
+          "sha256": "aeda78b54ed5ae48845264ecd17afb954d5dc9201b52efcc7e582676158c8860",
+          "bytes": 317
+        }
+      ]
+    },
+    {
+      "id": "mana-bar",
+      "virtual_path": "/face/魔法条.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/魔法条.Img",
+      "source_sha256": "c56107fc75dba54f8f228188050003b6f8662457962fcb37691c58c2a3ed538e",
+      "source_bytes": 2160,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 110,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/mana-bar_f000.png",
+          "sha256": "0ac4ff8851c1e0b06accac7b38a1fcf954920d00225d8d2d86044c0739b12afc",
+          "bytes": 314
+        }
+      ]
+    },
+    {
+      "id": "dander-bar",
+      "virtual_path": "/face/怒气条.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/怒气条.Img",
+      "source_sha256": "0e51bd648178925b3e6d85e9f670ed88772c59c0590df59ac60b1ee245e4a7c2",
+      "source_bytes": 2160,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 110,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/dander-bar_f000.png",
+          "sha256": "f50c0d5872747dd856ecdd87fd14712dd616838b020644cde2a1dcb954b2a383",
+          "bytes": 263
+        }
+      ]
+    },
+    {
+      "id": "exp-bar",
+      "virtual_path": "/face/经验条.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/经验条.Img",
+      "source_sha256": "6263112ef833aef9c9cbb4d19ba7c1b8d643d39c182079826f7ddbc3f5a9cb97",
+      "source_bytes": 6880,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/经验条.Img",
+          "sha256": "6263112ef833aef9c9cbb4d19ba7c1b8d643d39c182079826f7ddbc3f5a9cb97",
+          "bytes": 6880
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 752,
+      "height": 8,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/exp-bar_f000.png",
+          "sha256": "e114199df0ce198f17a564c14fbb3d704e3c2d576c79d50954db14d9283e0a45",
+          "bytes": 1909
+        }
+      ]
+    },
+    {
+      "id": "current-skill",
+      "virtual_path": "/face/当前技能.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/当前技能.Img",
+      "source_sha256": "0ae3f58feb268524967bcf4a2b852d307f7be945eba1f3e38437ba9348a2e293",
+      "source_bytes": 33954,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 36,
+      "height": 36,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 12,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/current-skill_f000.png",
+          "sha256": "69b43287b55b068ad743dbdde0626d56b2bb2d44d53637d6ea198690884167cb",
+          "bytes": 1137
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/current-skill_f001.png",
+          "sha256": "b46488c2f8cfb916900a4607568c7890cf7efc522162fef59abbc1289e342a45",
+          "bytes": 562
+        },
+        {
+          "index": 2,
+          "url": "/static/ui/game-hud/current-skill_f002.png",
+          "sha256": "26f795639e6c99034890172ca57088054758990872fd971ffabdbb1ae143a23d",
+          "bytes": 645
+        },
+        {
+          "index": 3,
+          "url": "/static/ui/game-hud/current-skill_f003.png",
+          "sha256": "1ec6df99f8c3bd2adc1ab82f7143465ee83975a85975172bdb1a502ba24e6d2b",
+          "bytes": 713
+        },
+        {
+          "index": 4,
+          "url": "/static/ui/game-hud/current-skill_f004.png",
+          "sha256": "1632cb5b1c07a7304490f6025504f8feeab6b3a90af9bafd9f869b337026748a",
+          "bytes": 692
+        },
+        {
+          "index": 5,
+          "url": "/static/ui/game-hud/current-skill_f005.png",
+          "sha256": "b200df56b43d8c5f7f468da6f367fb40675ed232448660ace717ee5fa802aeb3",
+          "bytes": 1425
+        },
+        {
+          "index": 6,
+          "url": "/static/ui/game-hud/current-skill_f006.png",
+          "sha256": "4bbef9831e098e3d2a4989d5155e25637f45d3ecae46d09a198fcf1fae6730a6",
+          "bytes": 1492
+        },
+        {
+          "index": 7,
+          "url": "/static/ui/game-hud/current-skill_f007.png",
+          "sha256": "59507b7552890f526e1fe36a3cef5a3953455c834b0986e71db1dbb35f5a5207",
+          "bytes": 1457
+        },
+        {
+          "index": 8,
+          "url": "/static/ui/game-hud/current-skill_f008.png",
+          "sha256": "b9866883dbb269f54e80c5c8fa5ab602c3437c53be3c904696413d54ae588e4c",
+          "bytes": 1451
+        },
+        {
+          "index": 9,
+          "url": "/static/ui/game-hud/current-skill_f009.png",
+          "sha256": "2a6c7b21ac356f6522efcdfdc2b8a19024089d63dac2bea5a08490dd49ea065d",
+          "bytes": 729
+        },
+        {
+          "index": 10,
+          "url": "/static/ui/game-hud/current-skill_f010.png",
+          "sha256": "55fe02c30a509659664cccb267097532848f237bacdf96e347280a6a0f7f7647",
+          "bytes": 628
+        },
+        {
+          "index": 11,
+          "url": "/static/ui/game-hud/current-skill_f011.png",
+          "sha256": "6112cf213bcbb30b618cb25b5d55a314e03cec88aed246350158baf815b41dde",
+          "bytes": 559
+        }
+      ]
+    },
+    {
+      "id": "button-status",
+      "virtual_path": "/face/button/状态.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/状态.Img",
+      "source_sha256": "7dd6bb06b398488f8aa9f50edc14aa50782f1bb32cd777222ccc5501499bdbaf",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/状态.Img",
+          "sha256": "7dd6bb06b398488f8aa9f50edc14aa50782f1bb32cd777222ccc5501499bdbaf",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-status_f000.png",
+          "sha256": "43ab48b6d32b06cee23745d51a9e33d2b58dd67c41ba6deda20d79799a3dd9f2",
+          "bytes": 1173
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-status_f001.png",
+          "sha256": "f17012a639093bdd11aa8228abf512c905fb3c671f056db2ee2a9b101744c93d",
+          "bytes": 1163
+        }
+      ]
+    },
+    {
+      "id": "button-inventory",
+      "virtual_path": "/face/button/道具.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/道具.Img",
+      "source_sha256": "0a48601baf9f609bf2e11aa3d57600b8291dbed20c8022c5d35830c43e41cd1b",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/道具.Img",
+          "sha256": "0a48601baf9f609bf2e11aa3d57600b8291dbed20c8022c5d35830c43e41cd1b",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-inventory_f000.png",
+          "sha256": "75e6f8f3fa10ccd3469cf3cfd69939e180d58e089698c319e4d5b8b7139bf7b3",
+          "bytes": 1172
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-inventory_f001.png",
+          "sha256": "4dd852d6883dfd7b9b36d27aca1282f5a8a703e67264f307253fda0a1cd759e4",
+          "bytes": 1122
+        }
+      ]
+    },
+    {
+      "id": "button-guild",
+      "virtual_path": "/face/button/帮派.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/帮派.Img",
+      "source_sha256": "53b6eff02cf3206ab1fb9cc7f652a2381dfc7b266cf1352fddc7c2a31d69dbd0",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/帮派.Img",
+          "sha256": "53b6eff02cf3206ab1fb9cc7f652a2381dfc7b266cf1352fddc7c2a31d69dbd0",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-guild_f000.png",
+          "sha256": "b228fc346b64564d93dafaa4798db1cfb2de427255d7fd289dcf1b93aff30d4f",
+          "bytes": 1110
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-guild_f001.png",
+          "sha256": "524399050eceba93f2b8c77b00162b4b58ef569f35c44c560df6241b3aa9ebc1",
+          "bytes": 1147
+        }
+      ]
+    },
+    {
+      "id": "button-task",
+      "virtual_path": "/face/button/任务.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/任务.Img",
+      "source_sha256": "fc2f0902302a576fde5a73914809dba2fe7d4e9c09460580d0c344784d1fa671",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/任务.Img",
+          "sha256": "fc2f0902302a576fde5a73914809dba2fe7d4e9c09460580d0c344784d1fa671",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-task_f000.png",
+          "sha256": "8cee08e8fcdd636c0bed30ed66e04fe77a0b146302316a588c99c5c26c394cc8",
+          "bytes": 1274
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-task_f001.png",
+          "sha256": "c81d15166f91662961804f7ca264167a1ac3ca7a8548df5a5cbacc372aefa7fb",
+          "bytes": 1318
+        }
+      ]
+    },
+    {
+      "id": "button-battle",
+      "virtual_path": "/face/button/战斗.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/战斗.Img",
+      "source_sha256": "0e6f213280883c07d42f3e366c90aca703f609956d2b3a4d183d4a3e0e8d8fa9",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/战斗.Img",
+          "sha256": "0e6f213280883c07d42f3e366c90aca703f609956d2b3a4d183d4a3e0e8d8fa9",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-battle_f000.png",
+          "sha256": "f7bbb45295539cd5b3cc3c87b31fa1a6da67df0e6e4847b7f272ef4f5d7914dc",
+          "bytes": 1216
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-battle_f001.png",
+          "sha256": "be57c856e5188ab2b4ae9b8c0716c67a1585bf81800ebace559df45d5754ab0d",
+          "bytes": 1173
+        }
+      ]
+    },
+    {
+      "id": "button-mount",
+      "virtual_path": "/face/button/坐骑.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/坐骑.Img",
+      "source_sha256": "52fae7a9ba426b16e871d66466ab6c30bd792ba9b8344878dfa9ce2cf8463eb4",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/坐骑.Img",
+          "sha256": "52fae7a9ba426b16e871d66466ab6c30bd792ba9b8344878dfa9ce2cf8463eb4",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-mount_f000.png",
+          "sha256": "e932322f8b2ac9275e626685d6a6eef61f683487f83275c2210ccbd7c6f16377",
+          "bytes": 1158
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-mount_f001.png",
+          "sha256": "955f2fe798056993ad9b478b77f039c546579c0652965dd58d1e9bee30d8e1a4",
+          "bytes": 1167
+        }
+      ]
+    },
+    {
+      "id": "button-action",
+      "virtual_path": "/face/button/动作.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/动作.Img",
+      "source_sha256": "72ad588899065f3a310fc6abcf862e6f992ef150557bec9ec31f4771738a295d",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/动作.Img",
+          "sha256": "72ad588899065f3a310fc6abcf862e6f992ef150557bec9ec31f4771738a295d",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-action_f000.png",
+          "sha256": "ee8d1d6de7731506495bb2d332271cf7c0a7a91d9e25a1b3171f733b08822b74",
+          "bytes": 1161
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-action_f001.png",
+          "sha256": "65df6531384a9c545f5842bbf902cffa6d7a8cf429e4734f03b38aaa997068c3",
+          "bytes": 1217
+        }
+      ]
+    },
+    {
+      "id": "button-interact",
+      "virtual_path": "/face/button/交互.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/交互.Img",
+      "source_sha256": "a2ec78390c6de51e8520b804e4cb073ce92c0b1232ba715aceca0bf03bb7c06b",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/交互.Img",
+          "sha256": "a2ec78390c6de51e8520b804e4cb073ce92c0b1232ba715aceca0bf03bb7c06b",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-interact_f000.png",
+          "sha256": "9929db84f8edcf73c35984ac7470195c6365cc9cec385969108ee9ca794d8265",
+          "bytes": 1123
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-interact_f001.png",
+          "sha256": "45e04228528dcb85a0c9d59952cd6e1d8d8951843da54c1ab6fa8c1497cb02a8",
+          "bytes": 1101
+        }
+      ]
+    },
+    {
+      "id": "button-skill",
+      "virtual_path": "/face/button/技能.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/技能.Img",
+      "source_sha256": "230bc42b5b1b7e9eaad00e5a569eb04339e1f4d8af8bed54598603344cee3012",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/技能.Img",
+          "sha256": "230bc42b5b1b7e9eaad00e5a569eb04339e1f4d8af8bed54598603344cee3012",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-skill_f000.png",
+          "sha256": "6b62389e66fe452e402b652e0753ee4e702de51ce48e26e2b29310bb9ea9b4d3",
+          "bytes": 1277
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-skill_f001.png",
+          "sha256": "e7660e8baa9fa117479dda8ace709bdbeb24cb02c5de78c0d12a02c319bb6bfa",
+          "bytes": 1253
+        }
+      ]
+    },
+    {
+      "id": "button-crafting",
+      "virtual_path": "/face/button/生活.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/生活.Img",
+      "source_sha256": "c1253c73ba806de0a0bda694b25d4fa06520d98a08735f23894183b45c447ec1",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/生活.Img",
+          "sha256": "c1253c73ba806de0a0bda694b25d4fa06520d98a08735f23894183b45c447ec1",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-crafting_f000.png",
+          "sha256": "36670c6206dcd25274e8f91ad38b60047eac1ab9d383911dfd4796bfdd44fcf5",
+          "bytes": 1230
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-crafting_f001.png",
+          "sha256": "9fe5e2179295f095ba4c0f044cf4e3eb559ac62de9ae957e248e381350724560",
+          "bytes": 1272
+        }
+      ]
+    },
+    {
+      "id": "button-team",
+      "virtual_path": "/face/button/组队.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/组队.Img",
+      "source_sha256": "acfca4ce678ea335f24df98ac8a9eff5c5137079e95317bcb78f5edc21707638",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/组队.Img",
+          "sha256": "acfca4ce678ea335f24df98ac8a9eff5c5137079e95317bcb78f5edc21707638",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-team_f000.png",
+          "sha256": "e71f960d2f7bd11dfb623dd4caddc5e34178ec28a1ea39f89e358e9c937bd350",
+          "bytes": 1171
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-team_f001.png",
+          "sha256": "c3a7de4584f0a74a01b0717594dd971b195fa1b8fd1fc7c9ce2179fa1fc7fe59",
+          "bytes": 1175
+        }
+      ]
+    },
+    {
+      "id": "button-friend",
+      "virtual_path": "/face/button/好友.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/好友.Img",
+      "source_sha256": "98dc86e8af1477f774b5c407f7471046fb4163cbfb843f7ebd87333522cf14a6",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/好友.Img",
+          "sha256": "98dc86e8af1477f774b5c407f7471046fb4163cbfb843f7ebd87333522cf14a6",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-friend_f000.png",
+          "sha256": "75c629b044b6bf428b3e5c30e9d20ced46f339fe8bee7767da877e06a727c5bf",
+          "bytes": 1125
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-friend_f001.png",
+          "sha256": "0a42e77613dc740bec8da2bd827df5e3a0cc8ecb8e8cfbd77eb9bdcf3f743ed8",
+          "bytes": 1286
+        }
+      ]
+    },
+    {
+      "id": "button-trade",
+      "virtual_path": "/face/button/交易.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/交易.Img",
+      "source_sha256": "7a2c62805d081f7d9ff1988375b6d3def4fccc6fdd718f12b84302c99161053f",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/交易.Img",
+          "sha256": "7a2c62805d081f7d9ff1988375b6d3def4fccc6fdd718f12b84302c99161053f",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-trade_f000.png",
+          "sha256": "84cda0f36bde66e6965a789eb361107ed2430e4b805edb7e794ae33e1187f80f",
+          "bytes": 1141
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-trade_f001.png",
+          "sha256": "e584ec6f8d08e85f58d6ef773cd70f1d289dc13b61cf4d5df76919d5e1d1e90d",
+          "bytes": 1163
+        }
+      ]
+    },
+    {
+      "id": "button-shop",
+      "virtual_path": "/face/button/商店.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/商店.Img",
+      "source_sha256": "b7e4966730981f322a2ff40767820d26784fd8be3ed137924d4db03758e06b0d",
+      "source_bytes": 2236,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-shop_f000.png",
+          "sha256": "7f6ea0cdcbf60f5a2ca7cda7c0fd018eb9105dd71114661a749e84c49f3ed7b4",
+          "bytes": 1125
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-shop_f001.png",
+          "sha256": "39ea3c4c8ef7194b8541d872f838261fca054bc865e4f981a0bd8ba51590eeac",
+          "bytes": 1133
+        }
+      ]
+    },
+    {
+      "id": "button-system",
+      "virtual_path": "/face/button/系统.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/系统.Img",
+      "source_sha256": "ac4f586bb0dbd40a164be42d7eab7d088d04a8c5a1cae6452bd29d57ba985786",
+      "source_bytes": 1536,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/系统.Img",
+          "sha256": "ac4f586bb0dbd40a164be42d7eab7d088d04a8c5a1cae6452bd29d57ba985786",
+          "bytes": 1536
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 20,
+      "height": 16,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-system_f000.png",
+          "sha256": "dee876b1445d795929f84b55ece91fe630518f6322b9ad50888e5371b2edb423",
+          "bytes": 807
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-system_f001.png",
+          "sha256": "f34c8f6d739c4a2eb95b72d93d79292156faef9c6642e2ebf2e3b1135ce82e68",
+          "bytes": 791
+        }
+      ]
+    },
+    {
+      "id": "button-exit",
+      "virtual_path": "/face/button/退出.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/退出.Img",
+      "source_sha256": "a9f3dec34d8e7addf13360902be0691625f7c8f9d2b688f12a6909ae0cb87861",
+      "source_bytes": 1536,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/退出.Img",
+          "sha256": "a9f3dec34d8e7addf13360902be0691625f7c8f9d2b688f12a6909ae0cb87861",
+          "bytes": 1536
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 20,
+      "height": 16,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-exit_f000.png",
+          "sha256": "58674c7702d62c64563348bf47f5654fc6f974e0b8c18b7df4f7fc59518d6e01",
+          "bytes": 816
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-exit_f001.png",
+          "sha256": "ce2a66389648aee7711d202b78ddc8337d47b5b81b5adbd9d61ad34cf7b464cf",
+          "bytes": 805
+        }
+      ]
+    },
+    {
+      "id": "button-pet",
+      "virtual_path": "/face/button/宠物.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/宠物.Img",
+      "source_sha256": "dde130295c0b1cb2a0e65becc6a9ba2b4b4bdcceb7c3c569e72104e62e6c5c7f",
+      "source_bytes": 1536,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/宠物.Img",
+          "sha256": "dde130295c0b1cb2a0e65becc6a9ba2b4b4bdcceb7c3c569e72104e62e6c5c7f",
+          "bytes": 1536
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 20,
+      "height": 16,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-pet_f000.png",
+          "sha256": "505ef46f942ccca92b7447832d851b355c4df0ca8efbed44b93b5690494d9c6d",
+          "bytes": 813
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-pet_f001.png",
+          "sha256": "2df756e7df983cdd711618261c076e18d3479b30e54498216c02caf950216771",
+          "bytes": 737
+        }
+      ]
+    },
+    {
+      "id": "button-help",
+      "virtual_path": "/face/button/帮助.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/帮助.Img",
+      "source_sha256": "65eeddef976f727fbe12b4f435ec2efa8c8c85a2f3b1112b6e8cd7eabc067e58",
+      "source_bytes": 1536,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/帮助.Img",
+          "sha256": "50c0632ea498caa83ae9df014b0d4fb31cc209f99728bfaa303cdd489bd677d9",
+          "bytes": 2236
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 20,
+      "height": 16,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/button-help_f000.png",
+          "sha256": "c7fee368002966b8295837fbc2cb3bd179592c3f8598d1ee03ae1d61e0ecb67a",
+          "bytes": 786
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/button-help_f001.png",
+          "sha256": "b3acc41c6156da665f9b1f82c8ff71d7db2657da58a33e1209ce8b490ade8d58",
+          "bytes": 796
+        }
+      ]
+    },
+    {
+      "id": "chat-control",
+      "virtual_path": "/face/button/属性.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/属性.Img",
+      "source_sha256": "96ce51bddc0ee4c1e2353478b7026d487d37ad70894404ffb0b1e7a61b9b1ee4",
+      "source_bytes": 1196,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 12,
+      "height": 13,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-control_f000.png",
+          "sha256": "5bd84f65eda10148e09b4e425e576b08bddc0681a7a3124e5881e63ab0b4ff03",
+          "bytes": 214
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/chat-control_f001.png",
+          "sha256": "d88dac3e5ec4aa59690b458f1bf92ec57123b9a3b6b1a7b00d56470467524b11",
+          "bytes": 223
+        }
+      ]
+    },
+    {
+      "id": "chat-enter",
+      "virtual_path": "/face/button/回车.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/回车.Img",
+      "source_sha256": "a33df20fe255d3d002a7203aa1f19b545cb6a0f67cdfa0a7ae50d77f7db50716",
+      "source_bytes": 1312,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 14,
+      "height": 15,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-enter_f000.png",
+          "sha256": "eb93f41bcfcd039f3bb98b9f5584b9e300a8124f5fa0c6488732bc4734b390f8",
+          "bytes": 354
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/chat-enter_f001.png",
+          "sha256": "d90eafb4afca151edfdd78c0356a3d0825a86f65058ffa3f964c3c2a4a397ca8",
+          "bytes": 341
+        }
+      ]
+    },
+    {
+      "id": "chat-channel-icon",
+      "virtual_path": "/face/button/频道图标.img",
+      "selected_package": "face2.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/频道图标.Img",
+      "source_sha256": "9f35954df070367a03b99a7a83d799f16ac88108230a050e1f7e2c37d6c5fbd7",
+      "source_bytes": 1030,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/频道图标.Img",
+          "sha256": "9f35954df070367a03b99a7a83d799f16ac88108230a050e1f7e2c37d6c5fbd7",
+          "bytes": 1030
+        }
+      ],
+      "format_magic": "IMG",
+      "width": 12,
+      "height": 13,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-channel-icon_f000.png",
+          "sha256": "296a3d243b3326cda2ecc900c28f1704c2ad75a1f93ab90ab5c1402e3bc2ee0e",
+          "bytes": 272
+        }
+      ]
+    },
+    {
+      "id": "chat-icon",
+      "virtual_path": "/face/button/聊天图标.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/聊天图标.Img",
+      "source_sha256": "b3e1c4fc8909279b9e628d656d13e661406defdc9fbe0ff4637db3379d97d0d3",
+      "source_bytes": 1403,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 42,
+      "height": 13,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-icon_f000.png",
+          "sha256": "3666392d6058a2885e0d524f5dc52b81ba0523af0be6b20508fcaac9c0450d21",
+          "bytes": 591
+        }
+      ]
+    },
+    {
+      "id": "chat-scroll-up",
+      "virtual_path": "/face/button/长度.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/长度.Img",
+      "source_sha256": "a7720426232e1cbc4ba8b07299e872538717e1348728514b5f9a5a4859a3c254",
+      "source_bytes": 910,
+      "shadowed_sources": [],
+      "format_magic": "SPR",
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-scroll-up_f000.png",
+          "sha256": "9c0488b578ba51dbd681dca915d2746772ac14405066f470e3592be5ee7efe72",
+          "bytes": 105
+        }
+      ]
+    },
+    {
+      "id": "chat-scroll-thumb",
+      "virtual_path": "/face/button/Ball.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/Ball.Img",
+      "source_sha256": "ebb03634e2369d0d64c63f4c5c5e7408489710fa7acf928c7be8da1f20b48007",
+      "source_bytes": 993,
+      "shadowed_sources": [],
+      "format_magic": "SPR",
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-scroll-thumb_f000.png",
+          "sha256": "d1512266620ba9ccace19d552c35aab9638406ee12580394135b458c5bab5d1f",
+          "bytes": 353
+        }
+      ]
+    },
+    {
+      "id": "chat-scroll-down",
+      "virtual_path": "/face/button/移动.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/移动.Img",
+      "source_sha256": "5584b1dca381d466ad47ba36cd44f2ec0eeffd39b1269ebb1e1c34a21e875a79",
+      "source_bytes": 947,
+      "shadowed_sources": [],
+      "format_magic": "SPR",
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-scroll-down_f000.png",
+          "sha256": "f2f3cef242fbb2dd7a1c61192a5592430cd4ccc321d9536c132cce1c8feba0da",
+          "bytes": 114
+        }
+      ]
+    },
+    {
+      "id": "chat-channel-switch",
+      "virtual_path": "/face/button/频道开关.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/频道开关.Img",
+      "source_sha256": "f35fe26d7f880ddb8274be580c72f4e3bdc6ee058529886b922f3564e76cc7ec",
+      "source_bytes": 1888,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 22,
+      "height": 22,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-channel-switch_f000.png",
+          "sha256": "29a7ce31d9e1f69936e2e5d62466d8d2a4211028edde70b5d7685ba0c21454df",
+          "bytes": 1067
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/chat-channel-switch_f001.png",
+          "sha256": "b71e2a9633c18065cfff0ff38f537f4e6d0742c58ed82ec6dedaa44ae551cac8",
+          "bytes": 1039
+        }
+      ]
+    },
+    {
+      "id": "chat-message-box-panel",
+      "virtual_path": "/face/消息提示.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/消息提示.Img",
+      "source_sha256": "5ffd06519536c5e6b7dddff9c5995ffbaa0a5116bca54e93b9744f02b8d25403",
+      "source_bytes": 58425,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 317,
+      "height": 157,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-message-box-panel_f000.png",
+          "sha256": "dd4e223c6041e6f25d1037bc3a5a98044c525f20e1d77da90e81ac972f9ae8d4",
+          "bytes": 7883
+        }
+      ]
+    },
+    {
+      "id": "chat-message-box-button",
+      "virtual_path": "/face/button/按钮.img",
+      "selected_package": "face.big",
+      "selection": "face2.big overlay before face.big base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/按钮.Img",
+      "source_sha256": "fd11fbf2b286c057b9377e03e5c3abce05a00cc3f09b883a04ea8c3cf1fda01b",
+      "source_bytes": 3998,
+      "shadowed_sources": [],
+      "format_magic": "IMG",
+      "width": 72,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/game-hud/chat-message-box-button_f000.png",
+          "sha256": "a4fa86941cec00db0d148542fd1f1c99fb3058702690ab6d3e5b66126f66b73c",
+          "bytes": 1706
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/game-hud/chat-message-box-button_f001.png",
+          "sha256": "3a937136132fd21431e05bb7cbe92977dfbfccfeea14a869a58f5cfc3a43e071",
+          "bytes": 1510
+        }
+      ]
+    }
+  ]
+}

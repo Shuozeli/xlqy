@@ -1,0 +1,117 @@
+{
+  "npc_name": "丫鬟月娥",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "月娥",
+      "text": "我们家小姐喜欢去西湖湖心亭赏荷.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($送桂花糕 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "月娥",
+      "text": "我们家小姐去游湖了,可是翠霞忘记带上小姐最爱吃的桂花糕了,如果小姐发现了,肯定会不高兴的,该怎么办呢?",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "把桂花糕送过去就可以了,这点小事不用着急.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "月娥",
+      "text": "可是我要留下布置小姐的闺房,没有时间送桂花糕的,你能帮帮我吗?",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [
+        {
+          "text": "好,我也打算去西湖看看,顺便帮你送过去好了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身,你另请高明吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "月娥",
+      "text": "多谢你了,小姐她们应该在<color=255,128,0>西湖湖心亭</color>赏荷,把桂花糕交给<color=255,128,0>翠霞</color>就行了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "包在我身上,放心好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【启缘篇】送桂花糕\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\杭州城\\送桂花糕.txt\")",
+          "SetTaskVar($送桂花糕,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($送桂花糕 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "月娥",
+      "text": "小姐她们应该在<color=255,128,0>西湖湖心亭</color>赏荷,把桂花糕交给<color=255,128,0>翠霞</color>就行了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "包在我身上,放心好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "月娥",
+      "text": "我们家小姐喜欢去西湖湖心亭赏荷.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

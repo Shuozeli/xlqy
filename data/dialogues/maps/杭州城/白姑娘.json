@@ -1,0 +1,190 @@
+{
+  "npc_name": "白姑娘",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "白姑娘",
+      "text": "好可怕的梦哦，吓死我了~",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"噩梦醒来\",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "白姑娘",
+      "text": "多谢你的帮忙。我已经好了。",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($噩梦醒来 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "白姑娘",
+      "text": "好可怕的梦哦，吓死我了，我说什么也不一个人在家了，呜呜呜...",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "发生什么事了，为何如此害怕呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "白姑娘",
+      "text": "我昨天晚上做了一个梦，梦见我外出被一群野兽围攻，它们聚在我周围，好不停的发出声音，象人在说话一样，紧接着一群野兽聚在一起幻化成一个人不人鬼不鬼的东西，乱乱的头发，青面獠牙，声称要索我的命...",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "哇，真的有这种事呀！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "白姑娘",
+      "text": "我总觉得这个家伙要害我，只有除掉它们我才能安心，少侠能帮助我吗？",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [
+        {
+          "text": "好吧，我帮你除掉它们",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "才不信你说的呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "白姑娘",
+      "text": "你只要到雁荡山帮我除掉20只斑纹虎和15只白狼就可以了！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "好的，我知道了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($斑纹虎)",
+          "ResetKillNum($白狼)",
+          "AddTaskLog(\"噩梦醒来\")",
+          "RunTask(\"\\Task\\杭州城\\白姑娘的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "白姑娘",
+      "text": "呜呜，我说的是真的，你怎么就不信呢！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($噩梦醒来 == 1)",
+          "If($斑纹虎 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "白姑娘",
+      "text": "<color=255,128,0>20只斑纹虎</color>还没有杀够呢！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白狼 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "白姑娘",
+      "text": "<color=255,128,0>15只白狼</color>还没有杀够呢！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "白姑娘",
+      "text": "多谢少侠，总算解除了我的一块心病！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\白姑娘的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($噩梦醒来 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "白姑娘",
+      "text": "从今以后再也不怕这些东西了！",
+      "img": "\\head\\邪派\\新增\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

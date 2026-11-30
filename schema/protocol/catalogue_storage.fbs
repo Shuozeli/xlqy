@@ -1,0 +1,232 @@
+// Offline-compiled, runtime-only item and skill catalogues.
+// This file is the sole FlatBuffers owner of static skill definitions.
+// These are deliberately not members of the network message unions: the
+// server reads the size-prefixed roots directly from data/**/*.fbs.
+
+namespace xlqy3.proto;
+
+table CatalogueStringPair { key:string; value:string; }
+
+table ItemKindStorage {
+  source_id:ubyte;
+  name:string;
+  equipment:bool;
+  has_equip_slot:bool;
+  equip_slot:ubyte;
+}
+
+table ItemRequirementsStorage {
+  gender:int; profession:int; level:int; numen:int;
+  strength:int; celerity:int; body:int; soul:int;
+}
+
+table ItemEconomyStorage {
+  base_price:int;
+  general_shop_can_sell:bool;
+  player_sale_identified_divisor:ubyte;
+  player_sale_unidentified_divisor:ubyte;
+}
+
+table ItemStatsStorage {
+  attack:[int]; defend:[int];
+  accuracy:int; dodge:int; life:int; thew:int; mana:int; luck:int;
+  restore:[int]; fetch:[int]; enhance:[int];
+  durability_max:int; gem_max:int; speed:int; suit:int;
+  hurt_max:int; unit_hurt:int;
+}
+
+table ItemStackRulesStorage { enabled:bool; limit:ushort; merge_keys:[string]; }
+
+table ItemBehaviorStorage {
+  use_kind:string;
+  script_file:string;
+  has_script_file:bool;
+  client_use_mode:int;
+  has_client_use_mode:bool;
+  duration_seconds:int;
+  stack:ItemStackRulesStorage;
+  source_flags:ubyte;
+  can_drop:bool;
+  can_trade:bool;
+  can_player_sell:bool;
+}
+
+table ItemSourceLocationStorage {
+  server_line:ulong;
+  client_line:ulong;
+  occurrence_lines:[ulong];
+}
+
+table ItemInstanceDefaultsStorage { class:int; quality:int; }
+
+table ItemDefinitionStorage {
+  id:string;
+  name:string;
+  source_order:ulong;
+  source:ItemSourceLocationStorage;
+  kind:ItemKindStorage;
+  equip_id:int;
+  requirements:ItemRequirementsStorage;
+  economy:ItemEconomyStorage;
+  stats:ItemStatsStorage;
+  behavior:ItemBehaviorStorage;
+  instance_defaults:ItemInstanceDefaultsStorage;
+  visual_asset_id:string;
+  image_base:string;
+  sound_file:string;
+  sound_source:string;
+  has_sound_source:bool;
+  sound_source_sha256:string;
+  has_sound_source_sha256:bool;
+  description:string;
+  source_fields:[CatalogueStringPair];
+}
+
+table ItemCatalogueStorage {
+  schema_version:ubyte;
+  source_sections:uint;
+  effective_items:uint;
+  duplicate_section_occurrences:uint;
+  resolved_sound_files:uint;
+  server_item_list:string;
+  server_item_list_sha256:string;
+  client_item_list:string;
+  client_item_list_sha256:string;
+  duplicate_policy:string;
+  kind_names:[string];
+  visual_asset_ids:[string];
+  items:[ItemDefinitionStorage];
+}
+
+table SkillUnlockStorage {
+  req_level:ubyte; fight_point_cost:int; req_numen:int;
+  req_skill:string; req_skill_level:ubyte; req_item:string;
+}
+
+table SkillCostsStorage { mana:int; thew:int; life:int; dander:int; numen:int; }
+table SkillAttackStorage { phys:int; magic:int; fire:int; lightning:int; ice:int; poison:int; }
+table SkillStatBonusStorage {
+  bonus_life:int; bonus_thew:int; bonus_mana:int;
+  bonus_accuracy:int; bonus_dodge:int;
+}
+table SkillTimingStorage {
+  cooldown:ushort; duration:ushort; cast_delay:ushort;
+  aoe_range:int; max_distance:int; projectile_speed:int; is_ultimate:int;
+}
+table SkillEffectStorage { key:string; value:int; }
+
+// Typed, composable skill semantics. The selected source still remains the
+// declaration authority; the offline compiler translates its numeric/string
+// fields once, and runtime code consumes only this closed vocabulary.
+enum SkillActivationStorage : ubyte {
+  Unspecified = 0, Active = 1, Passive = 2, LifeOperation = 3
+}
+enum SkillFunctionStorage : ubyte {
+  Unspecified = 0, Basic = 1, Enhance = 2, Recover = 3, Attack = 4,
+  Rebound = 5, Immunity = 6, Lower = 7, Relive = 8, Turn = 9,
+  Append = 10, Summon = 11, Catch = 12, Live = 13
+}
+enum SkillTargetStorage : ubyte {
+  Unspecified = 0, SelfOrCasterArea = 1, Entity = 2, PointOrArea = 3
+}
+enum SkillDeliveryStorage : ubyte {
+  Unspecified = 0, Owner = 1, SingleTrace = 2, MultiTrace = 3,
+  SingleLock = 4, MeleeLockRegion = 5, FixedRegion = 6,
+  OwnerRegionEightDirection = 7, SingleSectorRegionEightDirection = 8,
+  RandomMultiVerticalFallRegion = 9, RandomMultiSlopeFallRegion = 10,
+  DelayedRandomMultiRegion = 11, DelayedMultiLineRegion = 12,
+  DelayedMultiSectorRegion = 13, DelayedPersistentWallRegion = 14,
+  LockVerticalFall = 15, CircleFly = 16
+}
+enum SkillOutcomeKindStorage : ubyte {
+  Unspecified = 0, Damage = 1, AttackStat = 2, DefenceStat = 3,
+  MaximumStat = 4, RestoreResource = 5, Accuracy = 6, Dodge = 7,
+  Critical = 8, MoveSpeed = 9, Slow = 10, Root = 11, Stun = 12,
+  DamageShield = 13, DamageImmunity = 14, CrowdControlImmunity = 15,
+  ReflectDamage = 16, ConvertDamageToResource = 17,
+  TransformElement = 18, EnchantWeapon = 19, Stealth = 20,
+  DetectStealth = 21, Relocate = 22, ResetCooldown = 23,
+  WaiveResourceCost = 24, CleanseControl = 25, SummonCompanion = 26,
+  SacrificeSummonForLife = 27, TransferLife = 28, Revive = 29,
+  CapturePet = 30, LifeOperation = 31, PassiveProjection = 32
+}
+enum SkillOutcomeChannelStorage : ubyte {
+  None = 0, Phys = 1, Magic = 2, Fire = 3, Lightning = 4, Ice = 5,
+  Poison = 6, Life = 7, Thew = 8, Mana = 9, Accuracy = 10,
+  Dodge = 11, Movement = 12, Root = 13, Stun = 14,
+  AttackElement = 15, DefenceElement = 16, AllDamage = 17
+}
+enum SkillOutcomeOperationStorage : ubyte {
+  Apply = 0, Increase = 1, Decrease = 2, Restore = 3, Reflect = 4,
+  Convert = 5, Immunize = 6, Cleanse = 7, Spawn = 8, Revive = 9,
+  Capture = 10, Execute = 11
+}
+enum SkillOutcomeLifecycleStorage : ubyte {
+  Immediate = 0, Impact = 1, Timed = 2, Passive = 3, Operation = 4
+}
+enum SkillValueSourceStorage : ubyte {
+  None = 0,
+  AttackPhys = 1, AttackMagic = 2, AttackFire = 3,
+  AttackLightning = 4, AttackIce = 5, AttackPoison = 6,
+  DefendPhys = 7, DefendMagic = 8, DefendFire = 9,
+  DefendLightning = 10, DefendIce = 11, DefendPoison = 12,
+  BonusLife = 13, BonusThew = 14, BonusMana = 15,
+  BonusAccuracy = 16, BonusDodge = 17,
+  EffectSpeed = 18, EffectFixup = 19, EffectFaint = 20,
+  EffectHide = 21, EffectMove = 22, EffectRandom = 23,
+  EffectCool = 24, EffectNextCool = 25, EffectSuper = 26,
+  EffectFindHide = 27, EffectAttackWu = 28, EffectDefendWu = 29,
+  EffectSuck = 30, EffectNoExpend = 31, EffectManaLife = 32,
+  EffectThewLife = 33, EffectUnchain = 34, EffectSummonLife = 35,
+  EffectTransLife = 36, EffectAccuracy = 37, EffectDodge = 38
+}
+
+table SkillOutcomeStorage {
+  kind:SkillOutcomeKindStorage;
+  channel:SkillOutcomeChannelStorage;
+  operation:SkillOutcomeOperationStorage;
+  lifecycle:SkillOutcomeLifecycleStorage;
+  value_source:SkillValueSourceStorage;
+}
+
+table SkillSemanticStorage {
+  activation:SkillActivationStorage;
+  function:SkillFunctionStorage;
+  target:SkillTargetStorage;
+  delivery:SkillDeliveryStorage;
+  outcomes:[SkillOutcomeStorage];
+}
+
+table SkillLevelStorage {
+  req_level:ubyte; fight_point_cost:int; req_numen:int;
+  req_skill:string; req_skill_level:ubyte; req_item:string;
+  percent:int; wu_xing_code:int; summon:ushort; appendable:int;
+  costs:SkillCostsStorage;
+  attack:SkillAttackStorage;
+  defend:SkillAttackStorage;
+  stat_bonus:SkillStatBonusStorage;
+  timing:SkillTimingStorage;
+  effects:[SkillEffectStorage];
+}
+
+table SkillAnimationTimingStorage { cast_time:string; fly_time:string; explode_time:string; }
+
+table SkillTemplateStorage {
+  id:string; name:string; description:string; profession:string; school:string;
+  func:string; func_name:string; kind:int; target:string; target_code:string;
+  wu_xing:string; req_profession:string; max_level:ubyte;
+  damage_cap:int; damage_hits:int; attack_range:int; move_code:int;
+  move_type:string; direction:int; position:int; follow:int;
+  cast_action:int; appendable:int;
+  unlock:SkillUnlockStorage;
+  runtime_base:SkillLevelStorage;
+  levels:[SkillLevelStorage];
+  anim_timing:SkillAnimationTimingStorage;
+  semantic:SkillSemanticStorage;
+}
+
+table SkillCatalogueStorage {
+  schema_version:uint;
+  source_file_count:uint;
+  skills:[SkillTemplateStorage];
+}

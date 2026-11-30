@@ -1,0 +1,27 @@
+{
+  "npc_name": "李包子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "李包子",
+      "text": "热腾腾的包子和馒头了啊，有豆沙包，肉包，菜包，大馒头啊。您买两个吧？",
+      "img": "\\head\\城镇\\路人\\019.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "谢谢，不用了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,67 @@
+{
+  "description": "生命保护 (every 3 callbacks, life full) ahead of 法力保护 (every callback, mana low): a skipped life interval returns from AutoEatItem, so the mana medicine waits for the third callback. The scaled 二锅头 restore changes the amount only, not the gate: max(60, floor(5660 × 4%)) = 226 at 45/s, three ticks by 6 s (flat would be 12/s).",
+  "source": [
+    "Assistant.cpp:1375-1377 生命保护: `if (Time > 0 && m_Timer % Time != 0) return false;` exits before the later rows",
+    "Assistant.cpp:1397-1407 法力保护 is reached only when the life row falls through",
+    "docs/potion-scaling-design.md section 3.2: selection and interval gating never read heal amounts"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 3,
+        "item_name": "小还丹"
+      },
+      "mana": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 1,
+        "item_name": "二锅头"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 100,
+    "mana_percent": 20
+  },
+  "run": {
+    "duration_ms": 6200,
+    "start": false
+  },
+  "expect": [
+    {
+      "expect": "never",
+      "event": {
+        "kind": "item_consumed",
+        "item": "小还丹"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "二锅头"
+      },
+      "after_ms": 3000,
+      "within_ms": 3200
+    },
+    {
+      "expect": "final",
+      "item": "二锅头",
+      "item_at_most": 0,
+      "mana_gain_at_least": 135,
+      "mana_gain_at_most": 135
+    }
+  ]
+}

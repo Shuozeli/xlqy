@@ -1,0 +1,34 @@
+{
+  "id": "呼之欲出",
+  "name": "呼之欲出",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "白夫子"
+      ],
+      "task_text": "帮白夫子去花雨洞搜集散落在多目狼蛛和水蓝妖蛛身上的小女孩父母尸骨残骸.",
+      "description": "白夫子所救的女孩眼睛虽然治好了,但心中一直挂念散落在天目山花雨洞的父母残骸.帮她在花雨洞找找看,多目狼蛛和水蓝妖蛛有收藏动物尸骨的习性.",
+      "required_items": [
+        {
+          "item_name": "残骸",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 11350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

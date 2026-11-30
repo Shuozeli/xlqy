@@ -1,0 +1,35 @@
+{
+  "id": "灵鼠藏珍",
+  "name": "灵鼠藏珍",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "葛玄",
+        "白特"
+      ],
+      "task_text": "除去太湖湖底的白特,为太湖的葛玄找回道童的尸体.",
+      "description": "葛玄的道童被白特卷到了太湖湖底,已经凶多吉少了.除掉白特,找回道童的尸体,来慰藉内疚的葛玄.",
+      "required_items": [
+        {
+          "item_name": "道童的尸体",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 17050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

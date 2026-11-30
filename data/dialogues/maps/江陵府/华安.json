@@ -1,0 +1,625 @@
+{
+  "npc_name": "华安",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_3",
+      "speaker": "华大官人",
+      "text": "你找我有什么事吗?",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_6",
+      "speaker": "华大官人",
+      "text": "这位少侠找我有事吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "主角",
+      "text": "我是帮华陀前辈来给华大官人送药方的。华陀前辈说目前魔物频出，恐怕江陵府也很难幸免。这张内昭千金方上记录了治愈魔怪咬伤的良方，华大官人可以按照此方救人。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\千里江陵.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "A_9",
+      "speaker": "华大官人",
+      "text": "真是多谢华前辈照顾周全.",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($千里江陵 << 2)",
+          "Return",
+          "EndIf",
+          "If($悬壶济世 == 0)",
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_17",
+      "speaker": "华安",
+      "text": "大官人，西城的药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟见肘。",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_19",
+      "speaker": "华大官人",
+      "text": "真是糟糕，武陵、衡山、武当、洞庭四路运药的车队竟然一个都没有回来，看来我的药铺撑不过这两天了。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_21",
+      "speaker": "华安",
+      "text": "大官人宽心，华能和华仁已经带家人去寻找了，很快就会有消息。",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_23",
+      "speaker": "主角",
+      "text": "从刚才开始华大官人便愁眉不展，究竟发生了什么事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_24",
+      "speaker": "华大官人",
+      "text": "目前江陵城中药材奇缺，我的运药车队也尚未回来。这张内昭千金方所录之药又多是已经断货的，我真是无能为力啊！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_25",
+      "speaker": "主角",
+      "text": "适才听说华大官人的药铺有难，我有不少江湖的朋友或许能帮上忙。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_26",
+      "speaker": "华大官人",
+      "text": "目前有六种断货的药材，乌蔹莓、芍药、薄荷、五倍子、天麻和防风，少侠能否帮我收集一些来？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "这有何难？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我对药材不是很了解",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_30",
+      "speaker": "华大官人",
+      "text": "如果少侠有能力，请找来乌蔹莓、芍药、薄荷各8份，五倍子、天麻、防风各6份，我自当重谢少侠！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_31",
+      "speaker": "主角",
+      "text": "好，我这就动身",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"悬壶济世\")",
+          "SetTaskVar($悬壶济世,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_38",
+      "speaker": "华大官人",
+      "text": "唉，临阵磨枪，我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($悬壶济世 == 1)",
+          "GetItem(\"乌蔹莓\",8,$wm)",
+          "GetItem(\"芍药\",8,$sy)",
+          "GetItem(\"薄荷\",8,$bh)",
+          "GetItem(\"五倍子\",6,$bz)",
+          "GetItem(\"天麻\",6,$tm)",
+          "GetItem(\"防风\",6,$ff)",
+          "If($wm << 8)"
+        ]
+      }
+    },
+    {
+      "id": "A_51",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sy << 8)"
+        ]
+      }
+    },
+    {
+      "id": "A_55",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bh << 8)"
+        ]
+      }
+    },
+    {
+      "id": "A_59",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bz << 6)"
+        ]
+      }
+    },
+    {
+      "id": "A_63",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($tm << 6)"
+        ]
+      }
+    },
+    {
+      "id": "A_67",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ff << 6)"
+        ]
+      }
+    },
+    {
+      "id": "A_71",
+      "speaker": "华大官人",
+      "text": "乌蔹莓不够啊,我的铺子怕是等不到你帮我的那一刻了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_74",
+      "speaker": "华大官人",
+      "text": "这么快就把药材凑齐了？太好了，真是雪中送炭！华安，快！把药材分一下，往西城和南城药铺送去！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_76",
+      "speaker": "华安",
+      "text": "遵命,大官人！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_78",
+      "speaker": "华大官人",
+      "text": "真是有劳少侠了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_79",
+      "speaker": "华大官人",
+      "text": "不用客气",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\悬壶济世.txt\")",
+          "Return",
+          "EndIf",
+          "If($悬壶济世 << 2)",
+          "Return",
+          "EndIf",
+          "If($绿野仙踪 == 0)",
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_88",
+      "speaker": "华能",
+      "text": "大官人，运药材的车队找到了！我们的药材车被魔物洗劫了。衡山、武当、洞庭三处的伙计拼命逃了回来，武陵源的车队到现在没有下落！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_89",
+      "speaker": "华大官人",
+      "text": "你伤得怎么样？药材没了不打紧，伙计们有伤亡吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_90",
+      "speaker": "华能",
+      "text": "有十几个伙计受了轻伤，已经包扎过了。我和华仁在去武陵源的路上被魔物袭击，实在是抵挡不住啊！",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_91",
+      "speaker": "华大官人",
+      "text": "你们没事就好，先下去歇息吧！武陵源的车队我再想办法！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_93",
+      "speaker": "华大官人",
+      "text": "少侠，能否再帮我一个忙呢？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_94",
+      "speaker": "主角",
+      "text": "大官人有何吩咐？？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_95",
+      "speaker": "华大官人",
+      "text": "刚刚去寻找运药车队的家人华能回来了，我的药材车队出了事，被魔物洗劫了。衡山、武当、洞庭三处的伙计侥幸逃了回来，武陵源的伙计至今下落不明。少侠能否请江湖上的朋友帮帮忙，找回失踪的车队呢？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "义不容辞，我这就动身",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我有一些事情要做，稍等片刻。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_99",
+      "speaker": "华大官人",
+      "text": "多谢少侠，运药材的是一辆大车和四个伙计，我在这里等少侠的好消息。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"绿野仙踪\")",
+          "SetTaskVar($绿野仙踪,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_106",
+      "speaker": "华大官人",
+      "text": "这……好吧！人命关天，请少侠务必相帮。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($绿野仙踪 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_112",
+      "speaker": "华大官人",
+      "text": "少下侠可曾打听到车队的行踪？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($尽释前嫌 == 1)",
+          "GetItem(\"武陵图略\",1,$wm)",
+          "If($wm << 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_118",
+      "speaker": "华大官人",
+      "text": "少侠可打探到什么了?",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_121",
+      "speaker": "华大官人",
+      "text": "这么说来大猛他们还活着！太好了！华安，你快些整备人马去武陵源救人！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_123",
+      "speaker": "华安",
+      "text": "遵命，大官人。我这就先派家丁带着郎中过去。",
+      "img": "\\Head\\城镇\\伙计\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_125",
+      "speaker": "华大官人",
+      "text": "少侠一路辛苦了，刚才听少侠提起那位救了大猛他们的女侠现在身受重伤，我这里刚好有一味对症的良药“千金元侯散”，少侠不妨给那位女侠带去，也算聊表在下的一点谢意。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_126",
+      "speaker": "主角",
+      "text": "我刚才误伤了她，也正有歉意，如此正好，多谢华大官人。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_127",
+      "speaker": "华大官人",
+      "text": "无须多礼",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\尽释前嫌.txt\")",
+          "Return",
+          "EndIf",
+          "If($尽释前嫌 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_132",
+      "speaker": "华大官人",
+      "text": "把药带给飞飞仙女吧,以表示华府上下对她的感激之意!",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_1",
+      "speaker": "华大官人",
+      "text": "唉！想不到药材车连续被劫，城里又有人囤积药材牟取暴利，我们铺子越来越冷清了。",
+      "img": "\\Head\\城镇\\老板\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($花露凝心 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "华大官人",
+      "text": "唉！想不到药材车连续被劫，城里又有人囤积药材牟取暴利，我们铺子越来越冷清了。",
+      "img": "\\Head\\城镇\\老板\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "华安",
+      "text": "大官人莫慌，我已经差人去杭州、雁荡一带收集药材了，这一两天便会回来。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "华大官人",
+      "text": "唉！远水不解近渴，祖传的铺子败在我的手里，叫我如何面对列祖列宗？",
+      "img": "\\Head\\城镇\\老板\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "华安",
+      "text": "还请大官人宽心……这位是？",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "主角",
+      "text": "一位朋友中了痒粉之毒，托我来找华大官人问药。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "华大官人",
+      "text": "痒粉不是什么毒药，大多是恶作剧用的，拿一瓶清凉花露冲洗就没事了。",
+      "img": "\\Head\\城镇\\老板\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "华安",
+      "text": "大官人，我们药铺已经没有清凉花露了。",
+      "img": "\\Head\\城镇\\路人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "主角",
+      "text": "那在什么地方能买到清凉花露？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "华大官人",
+      "text": "唉，若不是现在店里药材奇缺，我能立刻给你把清凉花露配好。这样好了，我告诉你清凉花露的配方，你自己想办法配药吧。配方是五份薄荷，三份晨露水和两份乌蔹莓。",
+      "img": "\\Head\\城镇\\老板\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "主角",
+      "text": "我试试看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

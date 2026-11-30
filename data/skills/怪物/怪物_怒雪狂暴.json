@@ -1,0 +1,305 @@
+{
+  "id": "怪物/怒雪狂暴",
+  "name": "怒雪狂暴",
+  "description": "高伤害缓慢法术",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 19,
+  "move_type": "DELAYED_RANDOM_MULTI_REGION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "儒家",
+  "max_level": 5,
+  "damage_cap": 7,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 62,
+    "fight_point_cost": 60,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 497,
+        "thew": 0,
+        "life": 0,
+        "dander": 200,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -58,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 64,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 150,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "speed": -1
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 513,
+        "thew": 0,
+        "life": 0,
+        "dander": 220,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -53,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 71,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 150,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "speed": -1
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 529,
+        "thew": 0,
+        "life": 0,
+        "dander": 240,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -48,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 76,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 4,
+        "cast_delay": 1,
+        "aoe_range": 150,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "speed": -1
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 545,
+        "thew": 0,
+        "life": 0,
+        "dander": 260,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -42,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 80,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 4,
+        "cast_delay": 1,
+        "aoe_range": 150,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "speed": -1
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 561,
+        "thew": 0,
+        "life": 0,
+        "dander": 280,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -36,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 84,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 10,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 150,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "speed": -1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\冰系\\怒雪狂暴.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\儒家\\冰系\\怒雪狂暴.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\冰系\\怒雪狂暴.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\冰系\\怒雪狂暴.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/怒雪狂暴.Img",
+          "sha256": "dd485808da193a3aa087654f3791e87ac4f71bb03076b35ec025d8e8047517d9"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\冰系\\怒雪狂暴.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/冰系/怒雪狂暴.Img",
+          "sha256": "5be679d795042f11676402408605415365e01e87d9ce9f01c28baa2a84169059"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\冰系\\怒雪狂暴.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/冰系/怒雪狂暴.wav",
+          "sha256": "256d76dab4f51386b0e8d3fca8e1ecd4b6c43b0ec381d76bdcf615b40e3c456a"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/怒雪狂暴.txt",
+  "_source_sha256": "f40cd53629c5d38a7dc638c11d2acbc406aa516eeac6c889df6314276eea4001"
+}

@@ -1,0 +1,159 @@
+{
+  "npc_name": "厨师老赵",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "老赵",
+      "text": "多谢少侠帮忙",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 13)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "老赵",
+      "text": "做菜的材料已经快没有了。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厨师佐料 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "老赵",
+      "text": "今天有个大顾客在我这里订了一些菜，包括什么砂锅煨鹿筋,鸡丝银耳,天香鲍鱼,烤鹿脯之类的，可是做这些菜可用的材料已经快没有了。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "老赵",
+      "text": "还差<color=255,128,0>鹿筋</color>，<color=255,128,0>银耳</color>，<color=255,128,0>鹿脯</color>。我着急啊！你能不能帮我去找一些来！感激不尽啊！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "老赵",
+      "text": "啊！真是太好了！先谢谢你了！请你一定尽快帮我收齐这些东西！听说在<color=255,128,0>天目山</color>有，你去看看吧。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($厨师佐料,1)",
+          "AddTaskLog(\"厨师佐料\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($厨师佐料 == 1)",
+          "GetItem(\"鹿筋\",10,$lj)",
+          "GetItem(\"银耳\",10,$ye)",
+          "GetItem(\"鹿脯\",10,$lp)",
+          "If($lj << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "老赵",
+      "text": "少侠，鹿筋好像还不够！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ye << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "老赵",
+      "text": "少侠，银耳好像还不够！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "老赵",
+      "text": "少侠，鹿脯好像还不够！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "老赵",
+      "text": "这么快就找齐了，真是不简单啊！真是太感谢你了。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\厨师的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($厨师佐料 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "老赵",
+      "text": "多谢少侠帮忙",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

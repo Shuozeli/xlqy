@@ -1,0 +1,409 @@
+{
+  "npc_name": "庙祝",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "庙祝",
+      "text": "多谢少侠为江陵百姓除害!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 51)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "庙祝",
+      "text": "唉,已经是第四个了,可惜啊……",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($恶鬼凶祠 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "庙祝",
+      "text": "唉,已经是第四个了,可惜啊……",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "究竟发生了什么事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "庙祝",
+      "text": "江陵城外的一间野寺已经荒废多年,数月前却突然闹鬼,前去驱鬼的法师接连失踪,到现在已经四个人了.这样一来人心惶惶,各个寺庙香火冷清,老衲怕是要回家种田了.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "竟有这种事!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "庙祝",
+      "text": "少侠是武林中人,能否代老衲去一探究竟?",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "好吧,行侠仗义乃我辈之职责.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在不太方便,我改日再来理会.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "既是如此,我去看看是什么鬼怪.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "庙祝",
+      "text": "千万小心!少侠如能取胜,请带回鬼怪的头颅.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($恶鬼凶祠,1)",
+          "AddTaskLog(\"恶鬼凶祠\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "庙祝",
+      "text": "唉,等你方便之时,老衲已经回家种田去了!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($恶鬼凶祠 == 1)",
+          "GetItem(\"鬼头\",1,$gt)",
+          "If($gt << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "庙祝",
+      "text": "鬼怪凶猛,少侠千万留神!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "庙祝",
+      "text": "就是这个妖孽行凶?想不到江陵府向来太平无事,竟然发生这样的惨剧.唉……",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\庙祝的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($恶鬼凶祠 >> 1)",
+          "If($控尸妖法 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "庙祝",
+      "text": "老衲有种不祥的预感,这种野鬼突然出现在江陵城外恐怕不是偶然,请少侠帮人帮到底,把这件事情查清楚.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "帮人帮到底,这件事我管定了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "帮你到何时才是尽头呢?你自己解决吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "这种凶尸非常残暴,但平时只在墓穴深处活动.这次的江陵府闹鬼我也觉得事有蹊跷.请大师差遣,在下愿效犬马之劳.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "庙祝",
+      "text": "老衲法力虽不高深,但对操鬼控尸的邪术略知一二,请少侠帮我收集<color=10,250,200>鸡血和狗血各五份,狼毫笔一杆</color>,再去买来<color=10,250,200>一份符卷</color>.有了这些就能解开野鬼出现的秘密了.这些东西在江陵城外应该不难找到.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($控尸妖法,1)",
+          "AddTaskLog(\"控尸妖法\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "庙祝",
+      "text": "唉,这不是半途而废吗?",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($控尸妖法 == 1)",
+          "GetItem(\"鸡血\",5,$jx)",
+          "GetItem(\"狗血\",5,$gx)",
+          "GetItem(\"狼毫笔\",1,$lhb)",
+          "GetItem(\"符卷\",1,$fj)",
+          "If($jx << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "庙祝",
+      "text": "<color=10,250,200>五份鸡血</color>还没有凑足.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($gx << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "庙祝",
+      "text": "<color=10,250,200>五份狗血</color>还没有凑足.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lhb << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "庙祝",
+      "text": "<color=10,250,200>一杆狼毫笔</color>还没有找到.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($fj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "庙祝",
+      "text": "<color=10,250,200>一份符卷</color>还没有买来.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "庙祝",
+      "text": "东西准备好了?现在看老衲来作法.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\庙祝的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($控尸妖法 >> 1)",
+          "If($水落石出 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "庙祝",
+      "text": "果然不出老衲所料,这个鬼头对控尸术有很强的反应,看来是有妖人控尸作乱,不知是何目的.这股妖气从西而来,有劳少侠前去除掉妖孽.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [
+        {
+          "text": "不能容这等妖孽横行,我管到底了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起,我已经尽力了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "主角",
+      "text": "大师可知道是什么人在控尸作乱吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "庙祝",
+      "text": "依老衲的经验,使用这种控尸术的多是些妖道,但究竟有何阴谋老衲也不清楚.",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_92",
+      "speaker": "主角",
+      "text": "大师稍等,我去西边看看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($水落石出,1)",
+          "AddTaskLog(\"水落石出\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "庙祝",
+      "text": "为山九仞,功亏一篑.唉!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($水落石出 == 1)",
+          "GetItem(\"恐吓信\",1,$khx)",
+          "If($khx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_106",
+      "speaker": "庙祝",
+      "text": "查出事情真相了吗?",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_109",
+      "speaker": "庙祝",
+      "text": "原来如此,这个妖道想利用闹鬼事件勒索江陵府衙,少侠为江陵百姓除了一大害啊!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\庙祝的奖励3.txt\")",
+          "Return",
+          "EndIf",
+          "If($水落石出 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_114",
+      "speaker": "庙祝",
+      "text": "多谢少侠为江陵百姓除害!",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

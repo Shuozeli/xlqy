@@ -1,0 +1,334 @@
+{
+  "npc_name": "孙冰雪",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "孙冰雪",
+      "text": "唔~~!天哥，怎么办，我哥一定不会放过我们的!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "天乐",
+      "text": "雪妹，放心吧，没事的!",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "GetPartner($情侣)",
+          "GetTeamPartner($队友情侣)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "孙冰雪",
+      "text": "谁可以帮帮我们呢!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "孙冰雪",
+      "text": "谁可以帮帮我们呢!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "孙冰雪",
+      "text": "谁可以帮帮我们呢!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($兄妹反目 == 1)",
+          "GetItem(\"冰雪家书\",1,$tmp)",
+          "If($tmp << 1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "孙冰雪",
+      "text": "唔~~!天哥，怎么办，我哥一定不会放过我们的!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "是孙姑娘吗？你哥哥在找你呢？还让我捎封信给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "孙冰雪",
+      "text": "哦？谢谢你们。",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "不必客气!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\兄妹反目奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($兄妹反目 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "孙冰雪",
+      "text": "哦？谢谢你们。",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\兄妹反目奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($兄妹反目 << 3)",
+          "Return",
+          "EndIf",
+          "If($双宿双栖 == 0)",
+          "RunTask(\"\\Task\\情侣任务\\双宿双栖奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "孙冰雪",
+      "text": "天哥，哥哥信上说如果不回去一定不会放过我们的，该怎么办呀？",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "天乐",
+      "text": "雪妹，放心吧，我一定会带你到桃源仙境，只要我们找到需要的东西，就可以用道长教我们的方法离开这里。放心吧，一切都会好起来的!",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "你们都在说什么呢 ？到底发生了什么事情？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "孙冰雪",
+      "text": "我和天哥是真心相爱，可是爹爹和哥哥都极力反对，我实在没有办法…其实我也不想的，可是…，虽然道长已经教我们离开这的方法，可是这东西闻所未闻，去哪找呀，也许我们真的离不开这里了。",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [
+        {
+          "text": "我们帮你找找看吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "别看我，我可不再管这闲事了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "天乐",
+      "text": "其实除了<color=255,128,0>疾风符</color>和<color=255,128,0>五雷护身符</color>各6个外之外，还需要一种叫做<color=255,128,0>二生石</color>的东西。",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "二生石？你说的是二生石吗？我偶得一块，可是不知道是不是你们口中的物品，放在我们这也没什么用，就让你们拿去试试吧，其他物品我也帮你们找一下，一并交给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "天乐",
+      "text": "先谢谢二位了，我们也期盼着能早日离开这里。",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"双宿双栖\")",
+          "RunTask(\"\\Task\\情侣任务\\双宿双栖奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "孙冰雪",
+      "text": "天哥，我们怎么办呢？",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "天乐",
+      "text": "雪妹，放心吧，天无绝人之路，我相信我们能过这一关的!",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($双宿双栖 == 1)",
+          "GetItem(\"二生石\",1,$qmp)",
+          "GetItem(\"疾风符\",6,$tmp)",
+          "GetItem(\"五雷护身符\",6,$amp)",
+          "If($qmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "孙冰雪",
+      "text": "没有二生石啊!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($tmp << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "孙冰雪",
+      "text": "还差疾风符呢!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "孙冰雪",
+      "text": "还差五雷护身符呢!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\情侣任务\\双宿双栖奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($双宿双栖 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "孙冰雪",
+      "text": "真是太谢谢二位了，我和天哥终于可以离开这里，到我们梦想中的仙境中去了。我这有件装饰品送给二位吧，虽然不一定能用的上，就算表达我的一份谢意吧~",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_85",
+      "speaker": "主角",
+      "text": "不用客气，祝二位幸福快乐。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\双宿双栖奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "孙冰雪",
+      "text": "天哥，桃源美吗？",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "天乐",
+      "text": "雪妹，桃源很美!那里再没有人会不让我们在一起了!",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "孙冰雪",
+      "text": "真希望那一天早一点来!",
+      "img": "\\head\\城镇\\小姐\\034.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

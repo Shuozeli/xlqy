@@ -1,0 +1,19 @@
+{
+  "npc_name": "绣花女",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "绣花女",
+      "text": "日夜为人绣嫁裳，只为吃来只为穿；不知何时着红装，觅得郎君伴妾旁。",
+      "img": "\\head\\城镇\\小姐\\002.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

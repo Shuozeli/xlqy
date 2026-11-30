@@ -1,0 +1,414 @@
+{
+  "npc_name": "天一居士",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_7",
+      "speaker": "天一居士",
+      "text": "江湖风雨真情在 一日师徒永世恩，如果你们要结为师徒就来找我吧，我可以给你们做个见证人，要拜师必须20级以下，要收徒必须30级以上。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "1.我们准备结为师徒",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我们准备完成出师",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3.我要解除师徒关系",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "天一居士",
+      "text": "你目前的修为当师傅差了点，当徒弟又高了点，等过一段时间再来吧！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($Num != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "天一居士",
+      "text": "请师徒两人组队后来找我！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L << 30)",
+          "If($mas != 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "天一居士",
+      "text": "你已经有师傅了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($l != 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "天一居士",
+      "text": "你已经飞升过了，不可以再做别人的徒弟！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "天一居士",
+      "text": "你真的愿意拜和你组队的人为师吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "1.是的我愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我还要考虑考虑",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "天一居士",
+      "text": "既然你同意，让你的准师傅来找我谈谈吧！你先在旁边等一下！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTeamVar($同意拜师,1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "天一居士",
+      "text": "那你再考虑考虑吧！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L >= 30)",
+          "If($pre != 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "天一居士",
+      "text": "你已经有徒弟了！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($同意拜师 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "天一居士",
+      "text": "让你的准徒弟来找我谈谈，我问问他是否同意拜师。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "老先生，我们想要结为师徒，请你为我们做一下见证。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "天一居士",
+      "text": "好，没问题。不过做为一个师傅，你要知道应该要做些什么？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "那我要做什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "天一居士",
+      "text": "传道、授业、解惑，在游戏里，要帮助新人解答他们的问题，让他们不要被欺负。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "哦，你这么说我就明白了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "天一居士",
+      "text": "好，他已经同意了，现在我宣布你们正式成为师徒。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\师徒\\拜师.txt\")",
+          "Let $同意拜师 = 0",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($sel == 2)",
+          "If($Num != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "天一居士",
+      "text": "请师徒两人组队后再来找我！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "天一居士",
+      "text": "看你还没有练历成功，还有必要再多多修练！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($mas != 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "天一居士",
+      "text": "你真的愿意出师了吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "1.是的我愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我还要考虑考虑",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "天一居士",
+      "text": "好的既然你同意了，让我和你师傅谈一谈！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTeamVar($同意出师,1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "天一居士",
+      "text": "那你再好好考虑一下吧",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($pre == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "天一居士",
+      "text": "你还没有徒弟",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($同意出师 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "主角",
+      "text": "先生，这个徒弟跟着我已经很长一段时间了，已经可以独一人在江湖上行走。现在他要出师了，还请先生做一下见证。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "天一居士",
+      "text": "好的，让你的徒弟来和我谈一下！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "天一居士",
+      "text": "嗯，看他神光内敛，修为已经非常不错了。你这个师傅当得非常好啊。好吧，就让他现在出师吧，希望他出师后可以为武林造福。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_92",
+      "speaker": "天一居士",
+      "text": "好，现在我宣布他可以正式出师了。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\师徒\\出师.txt\")",
+          "Let $同意出师 = 0",
+          "Return",
+          "EndIf",
+          "If($sel == 3)",
+          "If($mas == 0)",
+          "If($pre == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "天一居士",
+      "text": "你还没有师傅和徒弟，不必解除师徒关系。",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_104",
+      "speaker": "天一居士",
+      "text": "如果解除师徒关系，需要交纳1000元违约金，你同意吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "1.我同意交纳违约金！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.让我再考虑考虑！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3.我只是随便逛逛!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_108",
+      "speaker": "天一居士",
+      "text": "既然这样，那好吧！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\师徒\\解除师徒.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

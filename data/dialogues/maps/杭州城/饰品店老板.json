@@ -1,0 +1,31 @@
+{
+  "npc_name": "饰品店老板",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "饰品店老板",
+      "text": "小店饰品种类繁多，样式新颖，欢迎光顾！",
+      "img": "head\\城镇\\老板娘\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "我挑一挑吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\佩戴.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

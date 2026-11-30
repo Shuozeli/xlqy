@@ -1,0 +1,40 @@
+{
+  "id": "结婚戒指",
+  "name": "结婚戒指",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "翟宣",
+        "盖喜",
+        "青狗妖"
+      ],
+      "task_text": "帮助太湖的翟宣除去太湖的盖喜和太湖湖底的青狗妖,并取回丢失的内衣和饭锅.",
+      "description": "翟宣家又出怪事了,连什么内衣和饭锅都丢了.卦师说太湖盖喜和湖底的青狗妖有嫌疑,我倒要看看这两个家伙想干什么.",
+      "required_items": [
+        {
+          "item_name": "内衣",
+          "count": 1
+        },
+        {
+          "item_name": "饭锅",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 18500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

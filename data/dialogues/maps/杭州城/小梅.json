@@ -1,0 +1,35 @@
+{
+  "npc_name": "小梅",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小梅",
+      "text": "你知道什么是人生吗?",
+      "img": "\\head\\城镇\\小姐\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "不清楚,你说来听听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小梅",
+      "text": "人生如戏,戏如人生,唱戏就是把人生拖拖拉拉的痛苦直截了当地给演出来,不过戏演完了人生还是拖拖拉拉的痛苦.",
+      "img": "\\head\\城镇\\小姐\\015.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

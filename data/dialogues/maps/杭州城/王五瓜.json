@@ -1,0 +1,35 @@
+{
+  "npc_name": "王五瓜",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "王五瓜",
+      "text": "新鲜的大西瓜,又红又甜,不红不甜不要钱.",
+      "img": "\\head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "给我挑几个不红不甜的,我打包带走.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "王五瓜",
+      "text": "…………",
+      "img": "\\head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

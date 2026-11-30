@@ -1,0 +1,445 @@
+{
+  "id": "道家/咒术/017",
+  "name": "玄雷噬血",
+  "description": "释放天雷攻击敌人",
+  "profession": "道家",
+  "school": "咒术",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 19,
+  "move_type": "DELAYED_RANDOM_MULTI_REGION",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 10,
+  "damage_hits": 2,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 92,
+    "fight_point_cost": 90,
+    "req_numen": 0,
+    "req_skill": "神灵佐佑",
+    "req_skill_level": 5,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 557,
+        "thew": 0,
+        "life": 0,
+        "dander": 440,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1165,
+        "fire": 0,
+        "lightning": 100,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 100
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 613,
+        "thew": 0,
+        "life": 0,
+        "dander": 520,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1395,
+        "fire": 0,
+        "lightning": 150,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 100
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 689,
+        "thew": 0,
+        "life": 0,
+        "dander": 640,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1525,
+        "fire": 0,
+        "lightning": 200,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 715,
+        "thew": 0,
+        "life": 0,
+        "dander": 670,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 1855,
+        "fire": 0,
+        "lightning": 250,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 761,
+        "thew": 0,
+        "life": 0,
+        "dander": 720,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2025,
+        "fire": 0,
+        "lightning": 300,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 829,
+        "thew": 0,
+        "life": 0,
+        "dander": 790,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2315,
+        "fire": 0,
+        "lightning": 350,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 877,
+        "thew": 0,
+        "life": 0,
+        "dander": 830,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2545,
+        "fire": 0,
+        "lightning": 400,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 925,
+        "thew": 0,
+        "life": 0,
+        "dander": 880,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 2875,
+        "fire": 0,
+        "lightning": 450,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 993,
+        "thew": 0,
+        "life": 0,
+        "dander": 970,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3050,
+        "fire": 0,
+        "lightning": 500,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1011,
+        "thew": 0,
+        "life": 0,
+        "dander": 1030,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 3360,
+        "fire": 0,
+        "lightning": 550,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 128,
+        "projectile_speed": 150
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\咒术\\玄雷噬血.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\道家\\咒术\\玄雷噬血.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\咒术\\灭魔神雷.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\咒术\\玄雷噬血.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/玄雷噬血.img",
+          "sha256": "a087cedad0ea8a0fa7fb6a5533f3f3f67c200e163c6902f31444617b884161af"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\道家\\咒术\\玄雷噬血.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/道家/咒术/玄雷噬血.Img",
+          "sha256": "964fa8519322f14db2f0e953ed851dc3c6f9d6980d6ae69bed05ee3ee87f236d"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\咒术\\灭魔神雷.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/咒术/灭魔神雷.wav",
+          "sha256": "14db0929c0d7bc5372729af00cf56d520b28219eb9065464fe194f6a5266c59d"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/017.txt",
+  "_source_sha256": "009e36b2bc9c0df689daf37dd568866e251f1cd94610d5abe9b568687492887c"
+}

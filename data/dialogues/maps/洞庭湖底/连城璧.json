@@ -1,0 +1,464 @@
+{
+  "npc_name": "连城璧",
+  "map_name": "洞庭湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "连城璧",
+      "text": "洞庭湖底太美了，真是人间仙境!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找连城璧 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "连城璧",
+      "text": "洞庭湖底太美了，真是人间仙境!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找连城璧 == 1)",
+          "If($连城璧 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "你就是连城璧吗？你的未婚妻在家苦苦等待你回去，你还在这里做什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "连城璧",
+      "text": "你是何人？我又不认识你，看打！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"连城璧\")",
+          "Return",
+          "EndIf",
+          "If($连城璧 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "连城璧",
+      "text": "少侠住手，您的武功卓绝，已经夺下我的佩剑了，就不要再打了。我一直在这洞庭湖底生活，我的妻子是这洞庭湖的龙王的女儿清瑶公主，哪在岸上有什么未婚妻啊？你让我离开这里是万万不能从命，就算杀了我也不行！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "这是怎么回事？那我就拿你的佩剑回去，问问那个女子到底是怎么回事！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻找连城璧奖励.txt\")",
+          "SetTaskVar($寻找连城璧,2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($往生之镜 << 3)",
+          "If($寻找连城璧 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "连城璧",
+      "text": "我的妻子是这洞庭湖的龙王的女儿清瑶公主...",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($往生之镜 == 3)",
+          "GetItem(\"岳无瑕头钗\",1,$岳无瑕头钗)",
+          "If($岳无瑕头钗 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "连城璧",
+      "text": "我的妻子是这洞庭湖的龙王的女儿清瑶公主...",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"往生之镜\",1,$tmp)",
+          "If($tmp<< 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "连城璧",
+      "text": "我的妻子是这洞庭湖的龙王的女儿清瑶公主...",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($守卫虾兵甲 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf",
+          "If($守卫虾兵乙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf",
+          "If($守卫虾兵丙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_70",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf",
+          "If($守卫虾兵丁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_81",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf",
+          "If($守卫虾兵戊 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_92",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_93",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_94",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf",
+          "If($守卫虾兵己 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_104",
+      "speaker": "主角",
+      "text": "连城璧，你说你在人间没有未婚妻，你看这是什么东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_105",
+      "speaker": "连城璧",
+      "text": "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_106",
+      "speaker": "主角",
+      "text": "不过是些小喽罗，我先收拾了他们在说。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"守卫虾兵甲\")",
+          "NpcAttack(\"守卫虾兵乙\")",
+          "NpcAttack(\"守卫虾兵丙\")",
+          "NpcAttack(\"守卫虾兵丁\")",
+          "NpcAttack(\"守卫虾兵戊\")",
+          "NpcAttack(\"守卫虾兵己\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_115",
+      "speaker": "主角",
+      "text": "怪物都被我杀死了，你想起来什么了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_116",
+      "speaker": "连城璧",
+      "text": "我想起来了，这是无瑕的头钗！她还好吗？",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_117",
+      "speaker": "主角",
+      "text": "她一直在盼着你回去呢，你快跟我走吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_118",
+      "speaker": "连城璧",
+      "text": "不行，我一直在被清瑶公主监视着。她在封印我记忆的时候还在我身上下了一道禁咒，她要不打开我的禁咒我离开洞庭湖底就会死的。你能帮我去找她解开这道禁咒吗？",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_119",
+      "speaker": "主角",
+      "text": "这个女人竟然这么歹毒,我去会会她。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_120",
+      "speaker": "连城璧",
+      "text": "清瑶公主现在就在<color=255,128,0>洞庭湖底龙宫之内</color>她身怀绝技，不是那么容易对付的你要多加小心。",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\往生之镜奖励.txt\")",
+          "SetTaskVar($往生之镜,4)",
+          "ResetKillNum($清瑶公主)",
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 == 0)",
+          "If($往生之镜 >= 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_128",
+      "speaker": "连城璧",
+      "text": "清瑶公主现在就在<color=255,128,0>洞庭湖底龙宫之内</color>她身怀绝技，不是那么容易对付的你要多加小心。",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_134",
+      "speaker": "主角",
+      "text": "公主已经答应愿意解开你的禁咒，你在解开禁咒以后就速速回江陵府去找无瑕姑娘吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_135",
+      "speaker": "连城璧",
+      "text": "谢谢少侠的仗义援手。",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\瑕璧重圆奖励.txt\")",
+          "SetTaskVar($瑕璧重圆,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_142",
+      "speaker": "连城璧",
+      "text": "谢谢少侠的仗义援手，我终于可以和无瑕团聚了！",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

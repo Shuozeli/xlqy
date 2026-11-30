@@ -1,0 +1,166 @@
+{
+  "npc_name": "庾谨",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "庾谨",
+      "text": "听说鬼怕恶人,看来我应该恶起来.",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 51)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "庾谨",
+      "text": "有鬼啊!有鬼啊!",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($人头妖 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "庾谨",
+      "text": "少侠是否相信鬼魂妖怪之说?",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这种事信则灵,不信则无,无所谓相不相信.但是若有恶鬼行凶,我必当为民除害.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "庾谨",
+      "text": "上个月我母亲生病,我们兄弟三人都在床前侍护.忽然听见外面一片狗打架声,但谁也看不见狗,却看见地上有个死人的头,头上有血,两眼还在动.我们很害怕,就拿到后园子里埋掉.第二天去看,那人头又钻出土来,两眼还在闪动,就又埋了.几天后,我母亲就死了.",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "如此说来,应该是人头妖作怪,这种妖怪法力不强,专门对生病的人下手.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "庾谨",
+      "text": "我母亲死后,那个人头还在江陵府的周围出现过,它的脖子上还挂着我母亲的头饰.请少侠为我母亲报仇,取回头饰.",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [
+        {
+          "text": "义不容辞.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "杀鸡焉用牛刀?这种小角色不需要我出马!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "义不容辞.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($人头妖,1)",
+          "AddTaskLog(\"人头妖\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "庾谨",
+      "text": "哼!一屋不扫,何以扫天下?",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($人头妖 == 1)",
+          "GetItem(\"头饰\",1,$ts)",
+          "If($ts << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "庾谨",
+      "text": "我母亲的仇报了吗?",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "庾谨",
+      "text": "谢谢少侠大恩,这个头饰是我母亲唯一的遗物了.",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\庾谨的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($人头妖 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "庾谨",
+      "text": "听说鬼怕恶人,看来我应该恶起来.",
+      "img": "\\Head\\城镇\\路人\\037.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

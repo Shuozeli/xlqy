@@ -1,0 +1,45 @@
+{
+  "npc_name": "香客",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "香客",
+      "text": "一求佛祖保佑国家强盛百姓安居乐业；二求佛祖保佑我全家身体安康.",
+      "img": "\\head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "阁下忧国忧民,让人佩服的很呢.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($香客 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "香客",
+      "text": "都说灵隐寺的慧明和尚是杭州城第一高僧,今天特来瞻仰一下高僧的风采.",
+      "img": "\\head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

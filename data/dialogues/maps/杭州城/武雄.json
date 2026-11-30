@@ -1,0 +1,277 @@
+{
+  "npc_name": "武雄",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "武雄",
+      "text": "唉！看来我是真的老了啊。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 47)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "武雄",
+      "text": "唉！这可如何是好啊？",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "大侠为什么事而苦恼？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "武雄",
+      "text": "没什么事，没什么事。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($武师的烦恼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "武雄",
+      "text": "唉！这可如何是好啊？",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "这位大侠为什么事而苦恼？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "武雄",
+      "text": "我闯荡江湖三十余年，没想到路过武夷山，居然被龙蜕打败，我的武器也，也被怪抢走了…唉！那可是把可以变化的武器，既可以变成刀，也可变成剑，还可以变成杖。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [
+        {
+          "text": "1、老侠客不必担心，让我去看看",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、居然有这么可怕的怪物，等我修炼差不多再帮大侠吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "武雄",
+      "text": "啊！少侠居然可以帮我此忙。在下就谢谢少侠了。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"武师的烦恼\")",
+          "SetTaskVar($武师的烦恼,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "武雄",
+      "text": "我可如何是好啊？",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($武师的烦恼 == 1)",
+          "GetItem(\"铁胆\",1,$铁胆)",
+          "If($铁胆 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "武雄",
+      "text": "那龙蜕在<color=255,128,0>武夷山</color>，麻烦少侠了。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "老侠客，我这就过去看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "您看看是不是这个。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "武雄",
+      "text": "可是，我的武器在哪？",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "应该在这个胆里，可是我无论怎么做半天没有打开了，也不知如何打开。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "武雄",
+      "text": "在城北有一名<color=255,128,0>白铁匠</color>。也许他可打开此物，少侠不妨去试下。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "好的我去找找看吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\武雄奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($武师的烦恼 == 3)",
+          "GetItem(\"破碎的铁胆\",1,$破碎的铁胆)",
+          "If($破碎的铁胆 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "武雄",
+      "text": "东西带回来了吗？",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "没有，在白铁匠那，马上就好了。（这么好的武器，干脆就不还给他了。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "大侠，我回来了，总算是撬开了，你看看里面是不是你的武器。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "武雄",
+      "text": "呵呵，不错，不错。终于打开了。我的武器果然还在。其实你打开此物便可获得相应你职业的武器，也不知道是你没发现，还是我没说明白。看来你是不缺武器的吧。送你些其它东西好了。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [
+        {
+          "text": "1、那就把这个武器送我好了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、恩，还是给我别的东西吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "武雄",
+      "text": "好的，那就把这个武器送你好了。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\武雄奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "武雄",
+      "text": "好的，那就多给点钱做为奖励好了。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\武雄奖励1.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "武雄",
+      "text": "唉！看来我是真的老了啊。",
+      "img": "\\head\\城镇\\路人\\035.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

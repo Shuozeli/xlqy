@@ -1,0 +1,36 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/efficiency-browser",
+  "random_seed": 260919,
+  "clock": { "kind": "controlled", "unix_ms": 1789876800000 },
+  "accounts": [
+    {
+      "id": "efficiency-browser-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "efficiency-browser-player",
+          "name": "效率保护甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [
+            { "slot": 0, "item": "随机传送符", "quantity": 2 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

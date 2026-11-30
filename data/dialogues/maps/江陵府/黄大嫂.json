@@ -1,0 +1,59 @@
+{
+  "npc_name": "黄大嫂",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "黄大嫂",
+      "text": "气死我了，气死我了。",
+      "img": "\\head\\城镇\\小姐\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这位大嫂，怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "黄大嫂",
+      "text": "昨天，我让我家那口子拿着我织布换来的钱去买头奶牛回来，好挤些牛奶给孩子喝。结果，他出去了一会就买回来了。",
+      "img": "\\head\\城镇\\小姐\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那不是很好吗？这有什么好生气的啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "黄大嫂",
+      "text": "好什么好，我让他去给我买头奶牛，结果他给我弄了头蜗牛回来，我到哪里去挤牛奶啊。",
+      "img": "\\head\\城镇\\小姐\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

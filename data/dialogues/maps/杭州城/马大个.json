@@ -1,0 +1,143 @@
+{
+  "npc_name": "马大个",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "马大个",
+      "text": "咦...好像少了匹马！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"马场风波\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "马大个",
+      "text": "我的马都好了。",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($马场风波 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "马大个",
+      "text": "唉，我马场里的马最近不知道为什么，得了一种怪病，这一病就是一大片。真让人着急！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "没有找兽医吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "马大个",
+      "text": "找了，不过兽医让我到<color=255,128,64>雁荡山</color>找<color=255,128,64>10棵马钱草、10棵枯草藤</color>做药方，那雁荡山猛兽出没频繁。我不敢去啊！还请你帮我找一找。",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [
+        {
+          "text": "好吧，我顺路帮你找找",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我没这个时间",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "马大个",
+      "text": "唉，我可怜的马啊，谁能帮帮我啊！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($马场风波 == 1)",
+          "GetItem(\"马钱草\",10,$mqc)",
+          "GetItem(\"枯草藤\",10,$kct)",
+          "If ($mqc << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "马大个",
+      "text": "马钱草的数量好像还不够啊，再多找些吧！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($kct << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "马大个",
+      "text": "枯草藤的数量好像还不够啊，再多找些吧！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "马大个",
+      "text": "这下我的马有救了，真是太感谢你了！这点东西就送给少侠了！",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\马场风波的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "马大个",
+      "text": "喂马的草一定要新鲜...",
+      "img": "\\Head\\城镇\\路人\\008.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

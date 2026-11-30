@@ -1,0 +1,132 @@
+{
+  "format": "xlqy-test-world",
+  "id": "resources/complete-showcase",
+  "random_seed": 240831,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1788134400000
+  },
+  "accounts": [
+    {
+      "id": "showcase-warrior-male-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-warrior-male-player",
+          "name": "资源武男",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-warrior-female-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-warrior-female-player",
+          "name": "资源武女",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-taoist-male-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-taoist-male-player",
+          "name": "资源道男",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-taoist-female-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-taoist-female-player",
+          "name": "资源道女",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-scholar-male-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-scholar-male-player",
+          "name": "资源儒男",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-scholar-female-acct",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "resource-showcase-scholar-female-player",
+          "name": "资源儒女",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 90,
+          "location": { "map": "天乾", "x": 1878, "y": 892 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 9 },
+            { "skill": "生活/采集", "level": 9 },
+            { "skill": "生活/剥取", "level": 9 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

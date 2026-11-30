@@ -1,0 +1,53 @@
+{
+  "npc_name": "沈九",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "沈九",
+      "text": "唐四整天都是疯疯癫癫的，哎……",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "沈九",
+      "text": "哦，唐四叫你来的！好吧，他那双破鞋，我就交给你了！真是的……",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\奇怪的唐四奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($奇怪唐四 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "沈九",
+      "text": "唐四整天都是疯疯癫癫的，哎……",
+      "img": "\\Head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

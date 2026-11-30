@@ -1,0 +1,948 @@
+{
+  "npc_name": "李龙极",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李龙极",
+      "text": "天长地久有时尽,此恨绵绵无绝期.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 59)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李龙极",
+      "text": "问君能有几多愁?恰似一江春水向东流!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长生故殿 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李龙极",
+      "text": "问君能有几多愁?恰似一江春水向东流!没想到我现在竟落魄到如此田地!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你这个人怎么了?在这里自言自语什么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "李龙极",
+      "text": "我家道中落,历尽磨难,但我心中有一个天大的秘密,你要愿意帮助我,我就把这个秘密告诉你.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "好吧,我最喜欢听故事,帮你也无妨!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没工夫,以后再说吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "李龙极",
+      "text": "不知大侠是否知道桐柏山秘道,那里本是我李家的陵寝,我世代祖先均长眠其中.那里的风水极好,保我李家世代非富即贵.但到我这一代忽起异变,桐柏山秘道里出现了无数妖魔,破坏了陵寝的风水,我们李家也中落了.我最近冒险去了一次那里,发现那里出现了很多白猪妖和黑猪怪.大侠愿意帮我就去弄7只白猪妖的爪子和7只黑猪怪的獠牙回来吗?我找高人问一下这些妖怪是什么来路.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "哦?这倒是新鲜事,待我去看看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($长生故殿,1)",
+          "AddTaskLog(\"长生故殿\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "我现在没工夫,以后再说吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "李龙极",
+      "text": "怎么这么没有好奇心啊,真没意思……",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($长生故殿 == 1)",
+          "GetItem(\"白猪妖的爪子\",7,$zz)",
+          "GetItem(\"黑猪怪的獠牙\",7,$wb)",
+          "If($zz<<7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>白猪妖的爪子</color>的数量不够呢.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($wb<<7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>黑猪怪的獠牙</color>的数量不够呢.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "李龙极",
+      "text": "大侠果然厉害!这么快就回来了!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($长生故殿 >> 1)",
+          "If($无人私语 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "李龙极",
+      "text": "不知道这些妖物是被何人所指使,昨夜我的妻子被妖物掳走了!大侠能不能替我将她找回来啊?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "帮人帮到底,这件事我管定了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "帮你到何时才是尽头呢?你自己解决吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "李龙极",
+      "text": "我的妻子叫杨玉欢,我怀疑那些妖物把她带回了它们的老巢桐柏山秘道了.大侠去找她即便不能带她回来也要带一件她的饰物回来给我报个平安.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"无人私语\")",
+          "SetTaskVar($无人私语,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "主角",
+      "text": "帮你到何时才是尽头呢?你自己解决吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "李龙极",
+      "text": "我的爱妻啊,这可怎么办?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($无人私语 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "李龙极",
+      "text": "还没找到我的妻子么?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无人私语 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "李龙极",
+      "text": "还没找到我的妻子么?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无人私语 == 3)",
+          "GetItem(\"发钗\",1,$fz)",
+          "If($fz<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "李龙极",
+      "text": "没有信物我不可能相信你.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "李龙极",
+      "text": "大侠你终于回来了,有我妻子的消息么?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "你妻子还健在,不过被妖物关起来了,这是她的一件发钗.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "李龙极",
+      "text": "多谢大侠找到我妻子的下落,我得想想把她救回来的办法!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($无人私语 >> 3)",
+          "If($比翼空愿 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "李龙极",
+      "text": "我想到了一个救出我妻子的办法,但需要一些东西,大侠能帮我去找来吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "好吧,看在你这么痴情的份上.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "要救妻子就得自己努力,别总是指望我!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "李龙极",
+      "text": "烦请大侠去武当山一趟,帮我取山鹰的尾羽六根,黑鹰的翅膀四个,刀魔隼的长羽五根.事关人命,请速去速回.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"比翼空愿\")",
+          "SetTaskVar($比翼空愿,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "主角",
+      "text": "要救妻子就得自己努力,别总是指望我!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_96",
+      "speaker": "李龙极",
+      "text": "唉,好不容易想出的办法,你不肯帮我的话……",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($比翼空愿 == 1)",
+          "GetItem(\"山鹰的尾羽\",6,$wy)",
+          "GetItem(\"黑鹰的翅膀\",4,$cb)",
+          "GetItem(\"刀魔隼的长羽\",5,$cy)",
+          "If($wy<<6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_105",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>山鹰的尾羽</color>数量还不够啊.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($cb<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_109",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>黑鹰的翅膀</color>数量还不够啊.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($cy<<5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_113",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>刀魔隼的长羽</color>数量还不够啊.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "李龙极",
+      "text": "多谢大侠为我找到了这些东西.请大侠再跑一趟布店,去买四匹绸缎和六捆银线,我就能作出比翼斗篷了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励3.txt\")",
+          "Return",
+          "EndIf",
+          "If($比翼空愿 == 2)",
+          "GetItem(\"绸缎\",4,$cd)",
+          "GetItem(\"银线\",6,$yx)",
+          "If($cd<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_124",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>绸缎</color>还没有买来吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($yx<<6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_128",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>银线</color>还没有买来吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_131",
+      "speaker": "李龙极",
+      "text": "材料全了,我这就能做出让人在空中飞行的比翼斗篷,请大侠帮我把这件斗篷给玉欢送去,告诉她披上斗篷便可伺机飞回来.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励3.txt\")",
+          "Return",
+          "EndIf",
+          "If($比翼空愿 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_136",
+      "speaker": "李龙极",
+      "text": "怎么?<color=255,128,0>比翼斗篷</color>还没有送去吗?请大侠快些,我担心玉欢有危险啊!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($比翼空愿 >> 3)",
+          "If($连理难依 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_141",
+      "speaker": "李龙极",
+      "text": "哦?玉欢说密道太矮不容易飞出来?也对啊,是我疏忽了.不过没关系,我又想到了一个救玉欢的办法,大侠愿意再帮帮我吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "好吧,帮人帮到底,你的事我管定了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我实在已经很累了,让我休息片刻!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_145",
+      "speaker": "李龙极",
+      "text": "我在一本古书中看到过地行符的制作方法,只要找到赤发鬼之发十根,血幽魂的拂尘四条和无头鬼煞的斧头六把便能制成.请大侠去帮我把这些东西找来吧.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_146",
+      "speaker": "主角",
+      "text": "我这就去找,你不用自责,天无绝人之路,你的妻子一定能救出.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"连理难依\")",
+          "SetTaskVar($连理难依,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_153",
+      "speaker": "主角",
+      "text": "我实在已经很累了,让我休息片刻!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_154",
+      "speaker": "李龙极",
+      "text": "好吧,都怪我考虑不周.大侠已经帮我不少忙了,我再想想别的办法吧.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($连理难依 == 1)",
+          "GetItem(\"赤发鬼之发\",10,$tf)",
+          "GetItem(\"血幽魂的拂尘\",4,$fc)",
+          "GetItem(\"无头鬼煞的斧头\",6,$ft)",
+          "If($tf<<10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_163",
+      "speaker": "李龙极",
+      "text": "赤发鬼之发数量还不够.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($fc<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_167",
+      "speaker": "李龙极",
+      "text": "血幽魂的拂尘数量还不够.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ft<<6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_171",
+      "speaker": "李龙极",
+      "text": "无头鬼煞的斧头数量还不够.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_174",
+      "speaker": "李龙极",
+      "text": "多谢大侠为我找到了这些东西,只要再去杂货店买来一张灵符就可以合成地行符了,有劳大侠再跑一趟.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励4.txt\")",
+          "Return",
+          "EndIf",
+          "If($连理难依 == 2)",
+          "GetItem(\"灵符\",1,$lf)",
+          "If($lf<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_181",
+      "speaker": "李龙极",
+      "text": "<color=255,128,0>灵符</color>好像杂货店有卖,大侠帮我买来好吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_184",
+      "speaker": "李龙极",
+      "text": "好,既然材料齐全,地行符这就能做出……成了!请大侠再去一趟桐柏山秘道,把这地行符送与玉欢,这次她一定能逃出来了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励4.txt\")",
+          "Return",
+          "EndIf",
+          "If($连理难依 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_189",
+      "speaker": "李龙极",
+      "text": "怎么?<color=255,128,0>地行符</color>还没有送到?这张符关系重大,请大侠小心送到拙荆手中!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($连理难依 >> 3)",
+          "If($天长有尽 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_194",
+      "speaker": "李龙极",
+      "text": "想了这么多办法都不能把玉环救回来,我也不知道该怎么办了.江陵府有一位很出名的摸金校尉,叫做路路精,大侠能不能帮我去找他想想办法?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "没问题,我这就帮你去问.你已经尽力了,不要灰心啊.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "前后几趟折腾,我已经受够了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_198",
+      "speaker": "李龙极",
+      "text": "谢谢大侠成全.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_199",
+      "speaker": "主角",
+      "text": "我这就去找,你不用自责,天无绝人之路,你的妻子一定能救出.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"天长有尽\")",
+          "SetTaskVar($天长有尽,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_206",
+      "speaker": "李龙极",
+      "text": "对不起,大侠已经帮我很多了,我再想别的办法吧.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($天长有尽 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_211",
+      "speaker": "李龙极",
+      "text": "大侠快去快回,我会一直在这里等,直到救出玉欢为止.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_215",
+      "speaker": "李龙极",
+      "text": "大侠快去快回,我会一直在这里等,直到救出玉欢为止.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 >> 2)",
+          "If($此恨无期 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_220",
+      "speaker": "李龙极",
+      "text": "大侠你总算回来了,路路精有没有说救玉欢的办法?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_221",
+      "speaker": "主角",
+      "text": "你这痴人,上大当了.那杨玉欢是个妖女,这一切都是她主谋的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_222",
+      "speaker": "李龙极",
+      "text": "这……这从何说起呢?大侠你不要开玩笑了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_223",
+      "speaker": "主角",
+      "text": "你好好想想,这几次送东西后她的反应.再回忆一下嫁给你之后她有没有对你家陵寝特别感兴趣或者其他异常的举动?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_224",
+      "speaker": "李龙极",
+      "text": "这样说来她确实一过门就闹着要去陵寝看看,而且自打成亲后,我每晚都会昏睡不醒,早上醒来就看到她已经穿戴整齐了.算算陵寝出现妖怪,也是她过门后不久开始的.难道说,玉欢她真的是妖女吗?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_225",
+      "speaker": "主角",
+      "text": "虽然我不想这么打击你,但事实就是这样.和她彻底断绝关系吧!再这样下去,你恐怕会惹大祸上身.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_226",
+      "speaker": "李龙极",
+      "text": "唉!情难忘,空惆怅,断人肠.事情真的不能挽回了吗?好吧,我和她夫妻一场,虽然她负我,我仍不忍伤她.新婚之时我送了一块<color=10,250,200>丹凤锦佩</color>给她,这块玉佩是我李家代代相传的宝物,此情已了,烦请大侠帮我将玉佩要回吧!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [
+        {
+          "text": "好,你能振作我就放心了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在有些累,等我恢复恢复再说!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_230",
+      "speaker": "主角",
+      "text": "你能振作我就放心了.我这就去给你讨来,你稍等片刻!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_231",
+      "speaker": "李龙极",
+      "text": "多谢大侠一再帮我!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"此恨无期\")",
+          "SetTaskVar($此恨无期,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_238",
+      "speaker": "李龙极",
+      "text": "也好,我就利用这段时间静一静,好好清醒清醒.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($此恨无期 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_243",
+      "speaker": "李龙极",
+      "text": "<color=10,250,200>丹凤锦佩</color>虽是我的传家宝,但若玉欢不愿归还,还请大侠不要为难她.我吸取教训就是了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($此恨无期 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_247",
+      "speaker": "李龙极",
+      "text": "<color=10,250,200>丹凤锦佩</color>虽是我的传家宝,但若玉欢不愿归还,还请大侠不要为难她.我吸取教训就是了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($此恨无期 == 3)",
+          "GetItem(\"丹凤锦佩\",1,$dfjp)",
+          "If($dfjp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_253",
+      "speaker": "李龙极",
+      "text": "<color=10,250,200>丹凤锦佩</color>虽是我的传家宝,但若玉欢不愿归还,还请大侠不要为难她.我吸取教训就是了.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_256",
+      "speaker": "李龙极",
+      "text": "不错,正是这块玉佩.唉,玉欢她还好吧?",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_257",
+      "speaker": "主角",
+      "text": "她……很好!你忘了她吧,重新去走自己的路.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_258",
+      "speaker": "李龙极",
+      "text": "谢谢大侠提醒,这段时间发生了太多的事,我要好好静一静.本该重谢大侠的,但我家道中落,只凑得这些银两和家传窖藏,算是一点小小的心意吧!",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_259",
+      "speaker": "主角",
+      "text": "恭敬不如从命,后会有期!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李龙极奖励5.txt\")",
+          "Return",
+          "EndIf",
+          "If($此恨无期 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_264",
+      "speaker": "李龙极",
+      "text": "天长地久有时尽,此恨绵绵无绝期.",
+      "img": "\\Head\\正派\\弟子\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

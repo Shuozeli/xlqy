@@ -1,0 +1,377 @@
+{
+  "npc_name": "钟仙",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "钟仙",
+      "text": "等你等级到达20级再来帮我的忙吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($消灭魔鬼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "钟仙",
+      "text": "糟糕，糟糕。恶魔鬼怪趁着中元节，跑到人间。这下可不好了，千万不要让这些妖魔鬼怪祸害人间。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "哦，居然有这样的事？大仙，那如何是好啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "钟仙",
+      "text": "大仙？这么难听的称呼，你居然称呼我？我叫钟大仙。记住了啊～！",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "记得了，钟大仙都到这个时候，你还在意称呼？赶紧想办法吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "钟仙",
+      "text": "幸亏我及时发现，所以还不晚，只要能将他们直接除掉。你能帮我的忙吗？",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "没问题！这么大的事，我怎么可能袖手旁观。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "以我现在的修为还不行。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "钟仙",
+      "text": "好的，有骨气，切记量力而行，你要按照自己所在的级别段来杀相应的鬼怪。20级至29级的玩家打小恶鬼；30级至39级的玩家打大恶鬼；40级至49级的玩家打小恶魔；50级至59级的玩家打大恶魔；60级以上的玩家打大魔头。只要杀掉三只就回来找我。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "明白了。我这就出发。",
+      "img": "主角",
+      "options": [
+        {
+          "text": "你是来交任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你是来放弃任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\消灭魔鬼.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "ResetKillNum($小恶鬼)",
+          "ResetKillNum($大恶鬼)",
+          "ResetKillNum($小恶魔)",
+          "ResetKillNum($大恶魔)",
+          "ResetKillNum($大魔头)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($消灭魔鬼 == 1)",
+          "If($L << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "钟仙",
+      "text": "你还没杀够3个小恶鬼。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "钟仙",
+      "text": "很不错，谢谢你帮我这里大的忙，这个就做为奖励送给你吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\20级奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Se == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "钟仙",
+      "text": "恩，太难就放弃吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "你是来交任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你是来放弃任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\解除任务.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L << 40)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "钟仙",
+      "text": "你还没杀够3个大恶鬼。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "钟仙",
+      "text": "很不错，谢谢你帮我这里大的忙，这个就做为奖励送给你吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\30级奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "钟仙",
+      "text": "恩，太难就放弃吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "你是来交任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你是来放弃任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\解除任务.txt\")",
+          "Return",
+          "EndIf",
+          "If($L << 50)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "钟仙",
+      "text": "你还没杀够3个小恶魔。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "钟仙",
+      "text": "很不错，谢谢你帮我这里大的忙，这个就做为奖励送给你吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\40级奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "钟仙",
+      "text": "恩，太难就放弃吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "你是来交任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你是来放弃任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\解除任务.txt\")",
+          "Return",
+          "EndIf",
+          "If($L << 60)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "钟仙",
+      "text": "你还没杀够3个大恶魔。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_87",
+      "speaker": "钟仙",
+      "text": "很不错，谢谢你帮我这里大的忙，这个就做为奖励送给你吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\50级奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "钟仙",
+      "text": "恩，太难就放弃吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [
+        {
+          "text": "你是来交任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你是来放弃任务的吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\解除任务.txt\")",
+          "Return",
+          "EndIf",
+          "If($L >= 60)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "钟仙",
+      "text": "你还没杀够3个大魔头。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "钟仙",
+      "text": "很不错，谢谢你帮我这里大的忙，这个就做为奖励送给你吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\60级奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "钟仙",
+      "text": "恩，太难就放弃吧。",
+      "img": "\\Head\\天宫\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\解除任务.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

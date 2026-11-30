@@ -1,0 +1,168 @@
+// movement.fbs — Movement Protocol v2.
+//
+// The Bevy/WASM client uses Unreal CharacterMovement-style ownership:
+// local prediction is immediate, explicit server acks advance the confirmed
+// cursor, and corrections/resyncs are the only ordinary movement messages that
+// may snap the owning player.
+
+namespace xlqy3.proto;
+
+enum MoveCommandKind:ubyte {
+  Start = 0,
+  Checkpoint = 1,
+  Stop = 2,
+  Cancel = 3,
+  TeleportRequest = 4,
+}
+
+enum MoveInputKind:ubyte {
+  Unknown = 0,
+  ClickToMove = 1,
+  Keyboard = 2,
+  AutoPath = 3,
+  Scripted = 4,
+}
+
+enum MoveAckKind:ubyte {
+  Ack = 0,
+  Stale = 1,
+  Correction = 2,
+  Resync = 3,
+  Rejected = 4,
+}
+
+enum MoveRejectReason:ubyte {
+  None = 0,
+  StaleSequence = 1,
+  InvalidMap = 2,
+  Blocked = 3,
+  SpeedLimit = 4,
+  TooFarFromConfirmed = 5,
+  SessionNotReady = 6,
+}
+
+enum EntityMoveKind:ubyte {
+  Start = 0,
+  Checkpoint = 1,
+  Stop = 2,
+  Teleport = 3,
+  Despawn = 4,
+}
+
+enum MotionPlanSource:ubyte {
+  Manual = 0,
+  Assistant = 1,
+  Scripted = 2,
+}
+
+enum MotionStopReason:ubyte {
+  Arrived = 0,
+  ManualOverride = 1,
+  Replanned = 2,
+  Blocked = 3,
+  ActorStateChanged = 4,
+  MapChanged = 5,
+}
+
+table MovePoint {
+  x:uint16;
+  y:uint16;
+}
+
+table C2sMoveCommand {
+  // Monotonic per selected-character session. The server uses this for ack /
+  // stale detection; it must not infer ordering from arrival time alone.
+  client_move_seq:uint32;
+  client_time_ms:uint64;
+  map_id:string;
+  kind:MoveCommandKind = Checkpoint;
+  input:MoveInputKind = ClickToMove;
+  from:MovePoint;
+  to:MovePoint;
+  speed:uint16;
+  direction:uint8;
+  mounted:bool;
+}
+
+table S2cMoveAck {
+  // The newest client command sequence covered by this server response.
+  acked_client_move_seq:uint32;
+  // Monotonic server sequence for this selected-character movement stream.
+  server_move_seq:uint32;
+  server_time_ms:uint64;
+  map_id:string;
+  kind:MoveAckKind = Ack;
+  reason:MoveRejectReason = None;
+  // Server-confirmed/corrected source world position. Ack updates the client's
+  // confirmed cursor only. Correction/Resync replace predicted + confirmed.
+  position:MovePoint;
+  direction:uint8;
+  speed:uint16;
+}
+
+table S2cEntityMovement {
+  // Remote-visible entity id. The owning player must ignore this for its local
+  // movement cursor even if an id collision bug occurs.
+  entity_id:string;
+  map_id:string;
+  server_move_seq:uint32;
+  server_time_ms:uint64;
+  kind:EntityMoveKind = Checkpoint;
+  from:MovePoint;
+  to:MovePoint;
+  speed:uint16;
+  direction:uint8;
+  mounted:bool;
+}
+
+// Server-authored trajectory for smooth rendering of assistant/scripted
+// movement. A new plan with the same actor supersedes the previous movement id.
+// Clients interpolate from server_started_at_ms and do not send checkpoints for
+// this plan.
+table ActorMotionPlan {
+  movement_id:uint64;
+  actor_id:string;
+  map_id:string;
+  server_started_at_ms:uint64;
+  from:MovePoint;
+  waypoints:[MovePoint];
+  speed:uint16;
+  direction:uint8;
+  mounted:bool;
+  source:MotionPlanSource = Manual;
+  run_id:uint64;
+  assistant_runtime_revision:uint64;
+  // Original DoRun request, which can differ from the final path waypoint.
+  // Absent on older plans; clients must not infer it from waypoints.
+  requested_destination:MovePoint;
+}
+
+table S2cActorMotionPlan {
+  plan:ActorMotionPlan;
+}
+
+table S2cActorMotionStopped {
+  movement_id:uint64;
+  actor_id:string;
+  map_id:string;
+  server_time_ms:uint64;
+  position:MovePoint;
+  direction:uint8;
+  reason:MotionStopReason = Arrived;
+}
+
+// Source NPC_RUN calls DoRun again on every assistant callback. This confirms
+// the raw requested destination and current server position without replacing
+// the immutable ActorMotionPlan or restarting its interpolation clock.
+table S2cActorRunReaffirmed {
+  movement_id:uint64;
+  reaffirm_seq:uint64;
+  actor_id:string;
+  map_id:string;
+  server_time_ms:uint64;
+  position:MovePoint;
+  destination:MovePoint;
+  speed:uint16;
+  run_id:uint64;
+  assistant_runtime_revision:uint64;
+}

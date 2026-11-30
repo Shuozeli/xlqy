@@ -1,0 +1,19 @@
+{
+  "npc_name": "船夫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "渡者",
+      "text": "我在西湖载游人上岛已经二十年了,谁知最近突然来了好多大侠,个个都身轻如燕,上窜下跳就跑到岛上了,根本不用坐船,生意难做了.",
+      "img": "\\head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

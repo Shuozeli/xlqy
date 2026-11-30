@@ -1,0 +1,71 @@
+[PostUpdate]
+system publish_render_report
+[PreUpdate]
+system advance_craft_preparation
+system advance_item_preparation
+system advance_render_timeline
+system advance_resource_preparation
+system observe_control_state
+system retire_orphaned_preparation
+order advance_craft_preparation -> advance_item_preparation
+order advance_item_preparation -> retire_orphaned_preparation
+order advance_render_timeline -> observe_control_state
+order advance_resource_preparation -> advance_craft_preparation
+order observe_control_state -> advance_resource_preparation
+[Startup]
+system load
+system setup
+system spawn_world_camera
+system warm_static_images
+[Update]
+system advance_actor_action
+system advance_object_animation
+system advance_ui_clock
+system advance_vfx
+system apply_font
+system camera_system
+system console_drain
+system drain_ui_events
+system draw_weather
+system expire_guild_capabilities
+system floater_age
+system follow_held_pointer
+system keyboard_actions
+system music_system
+system preload_skill_effects
+system retire_click_markers
+system screen_fade_system
+system session_state_system
+system sync_world_visuals
+system ui_state_system
+system vending_sign_hover
+system walk_system
+system warm_player_frames
+system world_pointer
+system ws_drain
+system ws_send
+order advance_actor_action -> advance_vfx
+order advance_object_animation -> sync_world_visuals
+order advance_ui_clock -> drain_ui_events
+order advance_vfx -> advance_object_animation
+order advance_vfx -> draw_weather
+order advance_vfx -> preload_skill_effects
+order apply_font -> keyboard_actions
+order camera_system -> advance_actor_action
+order camera_system -> floater_age
+order console_drain -> ui_state_system
+order drain_ui_events -> apply_font
+order draw_weather -> sync_world_visuals
+order expire_guild_capabilities -> console_drain
+order floater_age -> ws_send
+order follow_held_pointer -> retire_click_markers
+order keyboard_actions -> vending_sign_hover
+order preload_skill_effects -> sync_world_visuals
+order retire_click_markers -> advance_actor_action
+order screen_fade_system -> expire_guild_capabilities
+order session_state_system -> ws_drain
+order ui_state_system -> walk_system
+order vending_sign_hover -> world_pointer
+order walk_system -> camera_system
+order world_pointer -> follow_held_pointer
+order ws_drain -> screen_fade_system

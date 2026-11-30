@@ -1,0 +1,95 @@
+{
+  "id": "效果/天气/009",
+  "name": "下雪",
+  "description": "",
+  "profession": "效果",
+  "school": "天气",
+  "func": "",
+  "func_name": "",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 2,
+  "move_type": "PARALLEL_FLY",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 0,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    },
+    "timing": {
+      "projectile_speed": 1
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图像",
+      "virtual_path": "\\Magic\\效果\\天气\\009.Img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/效果/天气/009.Img",
+          "sha256": "bd90ef6c6e2cb367024516d7969e40cf6adff8e530cb48ec8bba7b74074f4dab"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {
+    "时间": "30",
+    "数量": "80",
+    "图像": "\\Magic\\效果\\天气\\009.Img"
+  },
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/天气/009.txt",
+  "_source_sha256": "444b2e7bfaafa84ebcad242cceed0a45a09d64a8be8310a6ab534bfa7bc26108"
+}

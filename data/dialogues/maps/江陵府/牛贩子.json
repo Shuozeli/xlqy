@@ -1,0 +1,91 @@
+{
+  "npc_name": "牛贩子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "牛贩子",
+      "text": "最近生意不太好做!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "牛贩子",
+      "text": "最近生意不太好做!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "前天是不是有两个二十岁左右的年轻人,一个穿白色长袍,一个穿绿色短衣,来你这买过牛?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "牛贩子",
+      "text": "不错,确实有这样的两个人买了头青色水牛,直接赶着牛出城去了",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "出城?你是说两个人没有回家反而出城去了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "牛贩子",
+      "text": "真的是出城了,我也很奇怪,但是那两个人什么也没有告诉我.你去城外问问吧,城外有个无赖张四整天乱转,他或许知道.",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\一牛两命.txt\")",
+          "Return",
+          "EndIf",
+          "If($一牛两命 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "牛贩子",
+      "text": "最近生意不太好做!",
+      "img": "\\head\\城镇\\家丁\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

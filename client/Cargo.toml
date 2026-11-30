@@ -1,0 +1,100 @@
+[package]
+name = "xlqy-bevy"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+members = ["crates/app", "crates/core", "crates/testkit", "crates/web-facade", "crates/wire"]
+
+[features]
+default = []
+
+[dependencies]
+xlqy-app = { path = "crates/app" }
+xlqy-core = { path = "crates/core" }
+xlqy-wire = { path = "crates/wire" }
+xlqy-testkit = { path = "crates/testkit" }
+# Assistant 保存设置 writes the original ANSI/GBK config file bytes.
+encoding_rs = "0.8.35"
+bevy = { version = "0.19", default-features = false, features = [
+    "bevy_winit",
+    "bevy_window",
+    "bevy_camera",
+    "bevy_image",
+    "bevy_mesh",
+    "bevy_shader",
+    "bevy_material",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_sprite",
+    "bevy_sprite_render",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_ui_render",
+    "bevy_log",
+    "bevy_input_focus",
+    "ui_picking",
+    "bevy_asset",
+    "default_font",
+    "png",
+    "jpeg",
+    "https",
+    "http",
+    "webgl2",
+    "x11",
+] }
+bevy_egui = { version = "0.41", default-features = false, features = ["render"] }
+egui_extras = { version = "0.35", default-features = false, features = ["http", "image"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+# Generated actor frames are cropped/composited from package sheets in the
+# asset reader on every target (native disk, browser/Electron fetch).
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+# Anonymous character tag of error reports (runtime/crash_report); already
+# in the tree through bevy_asset.
+blake3 = "1.8"
+serde_json = "1"
+
+[build-dependencies]
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window", "WebSocket", "MessageEvent", "Event", "ErrorEvent", "BinaryType",
+    "HtmlAudioElement", "HtmlMediaElement", "console", "Location", "Navigator", "Response", "Document", "Element", "Storage",
+    "HtmlElement", "HtmlInputElement", "HtmlAnchorElement", "File", "FileList", "FileReader",
+    "Blob", "BlobPropertyBag", "Url", "TextDecoder", "TextDecoderOptions", "Performance",
+    # Native multi-threaded browser PNG/JPEG decoding (platform/web/package_source/native_decode.rs).
+    "CanvasRenderingContext2d", "HtmlCanvasElement", "ImageBitmap", "ImageData",
+    # Persistent on-demand asset store (platform/web/package_source/store.rs).
+    "EventTarget", "IdbFactory", "IdbDatabase", "IdbOpenDbRequest", "IdbRequest",
+    "IdbTransaction", "IdbTransactionMode", "IdbObjectStore",
+    # Asset fetch deadlines (platform/web/package_source/fetch.rs).
+    "AbortController", "AbortSignal", "RequestInit",
+] }
+
+# HUD 时间 view: the OS local time zone (Menu.cpp GetSystemTime).
+[target.'cfg(all(unix, not(target_arch = "wasm32")))'.dependencies]
+libc = "0.2"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Native readers decode and composite generated actor frames inside the asset
+# reader. Without threaded asset tasks Bevy runs every load inline on the main
+# thread (bevy_asset server/mod.rs: `not(feature = "multi_threaded")`), which
+# stalls the frame loop and leaves animations on one cached pose.
+bevy_asset = { version = "0.19", default-features = false, features = ["multi_threaded"] }
+tungstenite = { version = "0.29", features = ["rustls-tls-native-roots"] }
+ureq = "3.4"
+url = "2.5"
+
+# Speed-optimised release (web + Electron desktop). The renderer is
+# single-thread CPU bound in WASM (~7-8 ms/frame at opt-level "s"), so the
+# build optimises for speed; index.html runs wasm-opt -O3 to match.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

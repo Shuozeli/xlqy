@@ -1,0 +1,205 @@
+{
+  "npc_name": "守桥人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "守桥人",
+      "text": "村外的桥坏了，需要修理，可是村里的壮年人都被征去当兵了，村里就只有一些老弱妇孺，想修也不是那么容易!我这个守桥人，也不知道怎么办才好!修桥需要要一些物品，20个石头块、10个石灰粉末、20个优质的木材、20个崭新的铁钉，少侠可否帮助我呢？",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "好的守桥人，这点小事就交给我办吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"修桥\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($修桥任务,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($修桥任务 == 1)",
+          "GetItem(\"石头块\",20,$zxd)",
+          "GetItem(\"石灰粉末\",10,$shf)",
+          "GetItem(\"优质的木材\",20,$yzm)",
+          "GetItem(\"崭新的铁钉\",20,$zxd)",
+          "If($zxd << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "守桥人",
+      "text": "修桥之事不宜耽搁，少侠材料可要齐全才行啊。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($shf << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "守桥人",
+      "text": "修桥之事不宜耽搁，少侠材料可要齐全才行啊。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($yzm << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "守桥人",
+      "text": "修桥之事不宜耽搁，少侠材料可要齐全才行啊。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($zxd << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "守桥人",
+      "text": "修桥之事不宜耽搁，少侠材料可要齐全才行啊。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "守桥人",
+      "text": "多谢少侠鼎力相助！",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\修桥任务\\修桥奖励.txt\")",
+          "SetTaskVar($修桥任务,2)",
+          "Return",
+          "EndIf",
+          "If($修桥任务 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "守桥人",
+      "text": "真是多谢少侠了!现在还差需要一些力气大的人，这个可能就要到城里去请了。少侠先去找城南叫做何应九的人，他可以帮我们找到劳力。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "主角",
+      "text": "好的，我这就去一趟！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($修桥任务,3)",
+          "AddTaskLog(\"招集人手\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($修桥任务 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "守桥人",
+      "text": "少侠劳力请来了吗？",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($修桥任务 >= 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "守桥人",
+      "text": "多亏少侠帮忙才有可能修好这桥，太感谢少侠了。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($修桥任务 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "守桥人",
+      "text": "多亏少侠帮忙才有可能修好这桥，太感谢少侠了。",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\修桥任务\\修桥奖励.txt\")",
+          "SetTaskVar($任务变量,5)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

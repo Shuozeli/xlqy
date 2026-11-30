@@ -1,0 +1,23 @@
+{
+  "npc_name": "符纸道人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "符纸道人",
+      "text": "来看一下吧.你肯定会用到这些灵符.",
+      "img": "\\Head\\正派\\掌门\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\符纸.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

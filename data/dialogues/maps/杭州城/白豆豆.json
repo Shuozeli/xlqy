@@ -1,0 +1,69 @@
+{
+  "npc_name": "白豆豆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "白豆豆",
+      "text": "一斤猪肉,二两生姜……",
+      "img": "\\head\\城镇\\小孩\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "小朋友,你在说什么哪?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "白豆豆",
+      "text": "妈妈让我去集市买东西,我必须不停的念着,才能记住买什么.",
+      "img": "\\head\\城镇\\小孩\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "哦,原来是这样.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "白豆豆",
+      "text": "哎呀!都怪你啦,我又记不清要买什么了,嗯……好像是一两猪肉,二斤生姜.",
+      "img": "\\head\\城镇\\小孩\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $白豆豆 = 1",
+          "EndIf",
+          "If ($白豆豆 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "白豆豆",
+      "text": "一两猪肉,二斤生姜……",
+      "img": "\\head\\城镇\\小孩\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

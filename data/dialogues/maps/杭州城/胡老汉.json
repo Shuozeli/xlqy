@@ -1,0 +1,189 @@
+{
+  "npc_name": "胡老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "胡老汉",
+      "text": "我听孙子说你帮他打了兔子？",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "是的，有什么不妥吗？老先生。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "胡老汉",
+      "text": "这么多年了，我们家祖祖辈辈都在武夷山杀怪，唯独今年兔子少了很多很多，据各个猎户们说，武夷山的蛇多了很多。少侠，你帮去看看吧。如果见到蟒蛇王就多杀几个吧,找到<color=255,128,0>10个蟒蛇的鳞</color>然后给我带回来。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [
+        {
+          "text": "1、恩，好的，我再过去看看。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还有别事，以后再帮你好了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "恩，好的，我再过去看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "胡老汉",
+      "text": "太谢谢你了。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"鳞片的奥秘\")",
+          "SetTaskVar($鳞片的奥秘,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "胡老汉",
+      "text": "恩，我也不强人所难，我再找他人吧。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鳞片的奥秘 == 1)",
+          "GetItem(\"蟒蛇鳞\",10,$蟒蛇鳞)",
+          "If($蟒蛇鳞 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "胡老汉",
+      "text": "<color=255,128,0>10个蟒蛇鳞</color>还没有打够。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "胡老汉",
+      "text": "果然厉害，这么快就打来了10个蟒蛇鳞，通过鳞片的大小，纹路可知道现在的蟒蛇到多少代了，由此可见武夷山的蟒蛇的多少。这可不好，你居然打出的鳞片全是一代的。说明他们繁殖的太快了，这下得找施老汉想想对策了。事不宜迟，你赶紧帮我去找找施老头，如若再没行动的话，武夷山的其它动物就算遭殃了。",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [
+        {
+          "text": "1、好的，我这就去找他。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、这事和我无关，我可管不了那么多。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "1、好的，我这就去找他。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "胡老汉",
+      "text": "他就住在第二个房子那。把这些鳞片带过去，看看他有什么好的主意。",
+      "img": "\\Head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\鳞片的奥秘.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "胡老汉",
+      "text": "那我再找别的人好了。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鳞片的奥秘 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "胡老汉",
+      "text": "找到<color=255,128,0>施老头</color>了吗？他怎么说？",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "胡老汉",
+      "text": "少侠，这次可就对亏你了。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补蟒蛇鳞.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "胡老汉",
+      "text": "小孙孙出去狩猎如何了。",
+      "img": "\\head\\城镇\\路人\\017.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

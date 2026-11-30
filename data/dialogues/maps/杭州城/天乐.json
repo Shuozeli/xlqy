@@ -1,0 +1,19 @@
+{
+  "npc_name": "天乐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "天乐",
+      "text": "雪妹，放心吧!我一定会带你到桃源仙境。放心吧，一切都会好起来的!",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

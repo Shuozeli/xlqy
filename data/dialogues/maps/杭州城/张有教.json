@@ -1,0 +1,134 @@
+{
+  "npc_name": "张有教",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "张有教",
+      "text": "半路上遇上了山洪,所有东西全都被冲没了。我该如何是好啊？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"有教无脚\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "张有教",
+      "text": "你就是我的再生父母啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($有教无脚 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "张有教",
+      "text": "你就是我的再生父母啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($有教无脚 == 1)",
+          "GetItem(\"风归迷叶\",$风归迷叶)",
+          "If ($风归迷叶 >= 1)",
+          "GetItem(\"野猪毛\",$野猪毛)",
+          "If ($野猪毛 >= 1)",
+          "GetItem(\"猴子皮\",$猴子皮)",
+          "If ($猴子皮 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "张有教",
+      "text": "啊!这些东西都帮我凑齐了啊?太谢谢你了。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\有教无脚的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "张有教",
+      "text": "救命啊大侠,快帮帮我吧。",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($有教无脚 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "张有教",
+      "text": "我奉管家之命出来收集一些东西,可是因为半路上遇上了山洪,所有东西全都被冲没了,我现在也不知道怎么办才好.你愿不愿帮我?",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "1、好的,我就帮你找找这些材料吧.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、对不起,我还有其他事情,暂时帮不了你。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "张有教",
+      "text": "我收集物品有<color=255,128,0>风归迷叶</color>、<color=255,128,0>野猪毛</color>、<color=255,128,0>猴子皮</color>,到<color=255,128,0>仙霞岭密道</color>找到<color=255,128,0>金锤盗贼</color>才能得到这些东西!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "稍等片刻，我去帮你取回来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($有教无脚,1)",
+          "AddTaskLog(\"有教无脚\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

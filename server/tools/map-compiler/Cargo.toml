@@ -1,0 +1,14 @@
+[package]
+name = "xlqy-map-compiler"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+xlqy3-shared = { path = "../../crates/shared" }
+flatbuffers = "25.12.19"
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png"] }

@@ -1,0 +1,385 @@
+{
+  "npc_name": "鬼卜子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鬼卜子",
+      "text": "人算不如天算，不算了，不算了...",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻访鬼卜子 == 0)",
+          "If($江陵府悬赏 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "鬼卜子",
+      "text": "人算不如天算，不算了，不算了...",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "请问先生可是鬼卜子前辈？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "鬼卜子",
+      "text": "正是在下，不知少侠有何事？",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "请问先生可知知道缚魂塔的下落？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "鬼卜子",
+      "text": "你想知道缚魂塔的下落？很抱歉，鬼卜子现在不再为人占算了，你请回吧。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "先生，此事事关重大，关系到索魂帝君的性命，请您无论如何要破次例啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "鬼卜子",
+      "text": "啊？竟与皇一门的少主有关？昔日皇宇飞与我有恩,可我已立誓不再占算...除非你能破我的誓言。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "不知先生曾立下什么誓言?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "鬼卜子",
+      "text": "为人占算之事会泄露天机，有违天和，必将受到天罚。多年来一直平安无事只因为我年少时获得了一本《冥冥定数》，，倚仗此书保我多年来不受各界的侵扰。可一年前《冥冥定数》却被人骗走了，没有次书我不敢再为人占算，立誓金盆洗手。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "这本书被人骗走了？被谁骗走的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "鬼卜子",
+      "text": "...正是我那狡猾的师兄灵卜子花言巧语将《冥冥定数》骗走。虽然我前去所要过多次但我这个师兄狡猾多端每次都被他以种种理由拒绝。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "竟有这样的师兄...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "鬼卜子",
+      "text": "你若想破我的誓言，那就先帮我把<color=255,128,0>《冥冥定数》</color>从我师兄那里要回来。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [
+        {
+          "text": "好，我倒要看看这个灵卜子有多狡猾！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你们是兄弟之间的事还是你们自己解决吧...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "鬼卜子",
+      "text": "如此甚好，我那师兄<color=255,128,0>灵卜子</color>就在<color=255,128,0>江陵府东北</color>，这人十分狡猾少侠多加小心千万别被他愚弄了。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "先生放心，我去去就回，一定将<color=255,128,0>《冥冥定数》</color>带回来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"寻访鬼卜子\")",
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "鬼卜子",
+      "text": "唉...，还得我自己去！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻访鬼卜子 == 1)",
+          "GetItem(\"《冥冥定数》\",1,$《冥冥定数》)",
+          "If($《冥冥定数》 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "鬼卜子",
+      "text": "我那师兄<color=255,128,0>灵卜子</color>就在<color=255,128,0>江陵府东北</color>，这人十分狡猾少侠多加小心千万别被他愚弄了。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻访鬼卜子 == 2)",
+          "GetItem(\"《冥冥定数》\",1,$《冥冥定数》)",
+          "If($《冥冥定数》 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "鬼卜子",
+      "text": "《冥冥定数》没有拿到么？",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "先生你来看看，这可是《冥冥定数》？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "鬼卜子",
+      "text": "正是，正是，少侠果然是才智过人竟然可以从我那狡猾的师兄手中将《冥冥定数》要回来。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "先生这下可以为索魂帝君占卜了吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "鬼卜子",
+      "text": "可以，可以，少侠稍等片刻，我这就为皇一门少主占卜。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "鬼卜子",
+      "text": "·#%……*—（·...",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "鬼卜子",
+      "text": "我已为你占算出<color=255,128,0>缚魂塔</color>的下落，它落在<color=255,128,0>巫山秘道</color>之中，皇一门少主的骨灰和魂魄也落在那里！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "好我这就前往巫山密道。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "鬼卜子",
+      "text": "少侠且慢，就算少侠你现在去了也是无济于事。",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "先生这这是什么意思？难道说索魂帝君不能复活了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "鬼卜子",
+      "text": "不，在下是说，由于皇一门少主的魂魄在世上游荡太久对陌生人必有戒心，他定不会随你归来！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "主角",
+      "text": "那可如何是好？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "鬼卜子",
+      "text": "少侠莫急，他现在虽为游魂但他还记得他至亲之人，只要与他至亲之人一同前往他便会随你归来！少侠可认得皇一门少主至亲之人？",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "主角",
+      "text": "至亲之人...？哦对了，武陵源的武梦回小姐是索魂帝君的未婚妻，她应该算是索魂帝君的至亲之人了吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "鬼卜子",
+      "text": "恩，少侠与<color=255,128,0>武梦回</color>小姐一同前往一定可以将皇一门少主带回！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "主角",
+      "text": "多谢先生指点，那在下就告辞了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "鬼卜子",
+      "text": "祝少侠一路顺利！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,3)",
+          "AddEffect(\"\\Skill\\效果\\任务\\004.txt\")",
+          "Return",
+          "EndIf",
+          "If($寻访鬼卜子 >= 3)",
+          "If($寻找皇宇飞 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "鬼卜子",
+      "text": "少侠与<color=255,128,0>武梦回</color>小姐一同前往一定可以将皇一门少主带回！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "鬼卜子",
+      "text": "人算不如天算，天算人也算！",
+      "img": "\\head\\正派\\护法\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "重阳登高",
+  "name": "重阳登高",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "农夫胡谷",
+        "仵作"
+      ],
+      "task_text": "找到仵作帮忙查验胡谷子侄的尸体是否有异样。",
+      "description": "农夫胡谷子侄遇害，但却发现明显的刀痕，并非怪兽所为，找到仵作查验一下死因。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "仵作",
+        "雷啸"
+      ],
+      "task_text": "到巫山找雷啸为农夫胡谷的子侄报仇",
+      "description": "从仵作口中得知事情真相，事情果然有蹊跷，原来是杀人如麻的雷啸所为。找到雷啸查问并替胡谷子侄讨回公道。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "雷啸"
+      ],
+      "task_text": "和雷啸交谈,了解事情始末.",
+      "description": "从仵作口中得知事情真相，事情果然有蹊跷，原来是杀人如麻的雷啸所为。找到雷啸查问并替胡谷子侄讨回公道。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

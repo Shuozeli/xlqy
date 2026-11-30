@@ -1,0 +1,11 @@
+{
+  "id": "龙神三护卫",
+  "name": "龙神三护卫",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

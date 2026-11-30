@@ -1,0 +1,39 @@
+{
+  "id": "【启缘篇】搜集羊毛",
+  "name": "【启缘篇】搜集羊毛",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【月落西陲】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "男方去花雨洞里找闭香草、月色丁香,女方去太湖找阴阳书生买紫罗兰蕊、幻梦晨露。找杜十娘做五香粉.",
+      "description": "从渔翁处得知五香粉的妙用，带给风月婆婆，得知玲珑盾的下落更多加了几分把握。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "男方去花雨洞里找闭香草、月色丁香,女方去太湖找阴阳书生买紫罗兰蕊、幻梦晨露。找杜十娘做五香粉.",
+      "description": "从渔翁处得知五香粉的妙用，带给风月婆婆，得知玲珑盾的下落更多加了几分把握。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "带着五香粉回去找渔翁。",
+      "description": "将做好的五香粉带给渔翁。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

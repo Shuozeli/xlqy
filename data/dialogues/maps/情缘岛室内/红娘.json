@@ -1,0 +1,179 @@
+{
+  "npc_name": "红娘",
+  "map_name": "情缘岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "红娘",
+      "text": "发请柬之前要订做结婚礼服！",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($同心同锁 << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "红娘",
+      "text": "发请柬之前要拿到同心锁哦！",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "红娘",
+      "text": "发请柬之前要订做结婚戒指！",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "红娘",
+      "text": "请稍等，正在检测你的同伴是否已经符合条件……",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\判断礼服.txt\")",
+          "EndIf",
+          "If($发请柬 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "红娘",
+      "text": "发放请柬有两种方式，一种是我来帮你发给所有在线的人，费用是1万，你也可以买一些自己发，费用是5千，你现在需要发放结婚请柬吗？",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [
+        {
+          "text": "1.那麻烦您帮我发一下请柬吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我自己发放比较真诚一些",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3.我还是再考虑一下",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "红娘",
+      "text": "请和你的爱人一起来",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Num != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "红娘",
+      "text": "你的爱人呢？",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Favor << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "红娘",
+      "text": "你的好感还不够三万，现在就发结婚请柬太早了吧！",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)",
+          "If($tmp << 5000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "红娘",
+      "text": "你的钱不够，去取了钱再来找我吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\结婚\\购买菊请柬.txt\");",
+          "Return",
+          "EndIf",
+          "If ($Sel == 1)",
+          "If($tmp << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "红娘",
+      "text": "你的钱不够，去取了钱再来找我吧。",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "红娘",
+      "text": "好吧，我一定将你们结婚的喜讯传遍四方.",
+      "img": "\\Head\\城镇\\老板娘\\005.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\发放菊请柬.txt\");",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

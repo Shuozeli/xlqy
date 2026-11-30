@@ -1,0 +1,102 @@
+{
+  "id": "效果/聚气/004",
+  "name": "聚气效果",
+  "description": "",
+  "profession": "效果",
+  "school": "聚气",
+  "func": "",
+  "func_name": "",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 1,
+  "move_type": "SINGLE_FLY",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\Skill.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\冰系\\冰河寒冬聚气.Img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\效果\\015.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\Skill.img",
+      "status": "missing",
+      "candidates": []
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\冰系\\冰河寒冬聚气.Img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/冰系/冰河寒冬聚气.Img",
+          "sha256": "10db6e6754b288ec411581b67f70b5af0bc614e0d68377ff17c194bff957806c"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\效果\\015.wav",
+      "status": "missing",
+      "candidates": []
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/聚气/004.txt",
+  "_source_sha256": "8273ef01d0e1763a96ac016f763428b10bb35d7cea43acb043f79e4eed392192"
+}

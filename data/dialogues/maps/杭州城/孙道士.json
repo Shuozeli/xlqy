@@ -1,0 +1,157 @@
+{
+  "npc_name": "孙道士",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "孙道士",
+      "text": "天意难为啊...",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找翻天印 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "孙道士",
+      "text": "天意，莫非这就是天意？",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "道长，你说什么天意不天意呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "孙道士",
+      "text": "当年孙大圣大闹天宫时，天宫有一神器，名为翻天印，本是玉帝所用。当时不甚掉落凡间，被一妖怪所得。从此魔功大进，近日可能就要破除翻天印上的封印，后果真是不堪高想啊!",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "有这么厉害？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "孙道士",
+      "text": "苍生怕是要有劫难了!",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "那要怎么办才好？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "孙道士",
+      "text": "此妖怪叫<color=255,128,64>青翼蝠王</color>就在<color=255,128,64>七星洞</color>中，少侠一身武功，贫道希望你去将翻天印夺回来。",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [
+        {
+          "text": "好吧，给倒要看看什么好东西！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "懒得理你！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "\\Head\\城镇\\特色\\004.img",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "孙道士",
+      "text": "一旦被妖怪破除印封，苍生就要遭殃了，贫道只再寻有志之士拯救了。",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找翻天印 == 1)",
+          "GetItem(\"翻天印\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "孙道士",
+      "text": "那个妖怪很厉害，少侠一路小心啊！",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "孙道士",
+      "text": "少侠真是武功盖世啊，除掉了这些妖怪实乃苍生之幸啊！",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\孙道士的奖励.txt\")",
+          "SetTaskVar($寻找翻天印 ,2)",
+          "Return",
+          "EndIf",
+          "If($孙道士 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "孙道士",
+      "text": "苍生之幸啊！",
+      "img": "\\Head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

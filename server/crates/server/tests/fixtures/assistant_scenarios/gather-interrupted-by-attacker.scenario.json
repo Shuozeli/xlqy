@@ -1,0 +1,85 @@
+{
+  "description": "While a gather is in progress, a 野兔 that targets the player walks in through the real NPC AI; once it is within 100 OnGetItem cancels the gather and counterattacks.",
+  "source": [
+    "Assistant.cpp:885-893 OnGetItem: GetAttackNpc(0,100) -> DoStand, emNormal, AutoUseSkill(attacker)",
+    "Assistant.cpp:1751-1765 GetAttackNpc"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "gather": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "label": "herb",
+        "name": "初级药草",
+        "x": 26976,
+        "y": 13712
+      },
+      {
+        "label": "attacker",
+        "name": "野兔",
+        "x": 26880,
+        "y": 13812,
+        "targets_player": true
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 15000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "herb"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "cancel_resource_action"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "attacker"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "attacker"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "herb"
+      }
+    }
+  ]
+}

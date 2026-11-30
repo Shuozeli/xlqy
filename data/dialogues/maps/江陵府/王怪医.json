@@ -1,0 +1,135 @@
+{
+  "npc_name": "王怪医",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "王怪医",
+      "text": "你还在这里干什么?不要打扰我的研究.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 58)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "王怪医",
+      "text": "江陵府专治各种疑难杂症的王怪医就是我啦.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白熊的研究 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "王怪医",
+      "text": "最近在巫山上突然出现了许多象雪一样白的熊，在村民上山的时候伤人.你能不能带些白熊熊掌回来让我研究一下，这些熊到底是什么动物?",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [
+        {
+          "text": "好,我也很好奇呢!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我害怕熊.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "王怪医",
+      "text": "你给我拿回来18个白熊掌来，我会有一笔可观的酬劳付给你的.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($白熊的研究,1)",
+          "AddTaskLog(\"白熊的研究\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "王怪医",
+      "text": "胆小鬼，居然还害怕熊.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($白熊的研究 == 1)",
+          "GetItem(\"白熊掌\",18,$xz)",
+          "If($xz << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "王怪医",
+      "text": "白熊掌还不够呢.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "王怪医",
+      "text": "这些白熊是怎么会变成这样的？我可要好好研究研究。这是你的钱，快拿走，别打扰我!",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\王怪医的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($白熊的研究 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "王怪医",
+      "text": "你还在这里干什么?不要打扰我的研究.",
+      "img": "\\head\\城镇\\老人\\011.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "归心似箭",
+  "name": "归心似箭",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "隐士王方平"
+      ],
+      "task_text": "收集仙灵芝，龙蜒草，百花蜜各10个。交于杭州镖局附近的隐士王方平。",
+      "description": "炼制丹药以普度众生是每一个炼丹术士的心愿。不过需要的材料比较多,可分别到雁荡山和天目山去采集，特别注意雁荡山的大马蜂和天目山的独角仙。",
+      "required_items": [
+        {
+          "item_name": "仙灵芝",
+          "count": 10
+        },
+        {
+          "item_name": "龙蜒草",
+          "count": 10
+        },
+        {
+          "item_name": "百花蜜",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "回阳正气丹10颗",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

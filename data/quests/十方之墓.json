@@ -1,0 +1,11 @@
+{
+  "id": "十方之墓",
+  "name": "十方之墓",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 5,
+  "steps": [],
+  "_source": "merged"
+}

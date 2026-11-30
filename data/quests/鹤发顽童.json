@@ -1,0 +1,63 @@
+{
+  "id": "鹤发顽童",
+  "name": "鹤发顽童",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到花雨洞杀蜘蛛.",
+      "description": "花雨洞药材丰富,但是最近被蜘蛛咬伤的药农骤增,需要人手清理蜘蛛.帮忙杀掉蜘蛛.",
+      "required_items": [
+        {
+          "item_name": "黑寡妇",
+          "count": 18
+        },
+        {
+          "item_name": "多目狼蛛",
+          "count": 18
+        },
+        {
+          "item_name": "水蓝妖蛛",
+          "count": 18
+        },
+        {
+          "item_name": "金甲魔蛛",
+          "count": 18
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "黑寡妇",
+          "count": 18
+        },
+        {
+          "npc_name": "多目狼蛛",
+          "count": 18
+        },
+        {
+          "npc_name": "水蓝妖蛛",
+          "count": 18
+        },
+        {
+          "npc_name": "金甲魔蛛",
+          "count": 18
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：70\n经验：一定经验\n随机材料奖励",
+        "gold": 70,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

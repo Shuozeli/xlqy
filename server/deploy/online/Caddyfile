@@ -1,0 +1,69 @@
+# /etc/caddy/Caddyfile on the game server host. Caddy gets Let's Encrypt
+# certificates automatically; this reverse proxy terminates TLS and forwards
+# WebSocket upgrades to the local game server.
+# Override for production via XLQY_ONLINE_CADDYFILE in ~/.config/xlqy-ops/deploy.env.
+game.example.com {
+	# Web client fallback origin (tools/web_assets/sync_web_mirror.sh): the
+	# same tree as the CDN site under /web/, used by the page's loader only
+	# after the CDN failed (xlqy-mirror-bases), and as the backup entry page
+	# (xlqy-fallback-entry). Static files only; no JSON exists in the tree.
+	redir /web /web/ 308
+	handle_path /web/* {
+		root * /srv/xlqy-web/current
+		header {
+			Access-Control-Allow-Origin *
+			Access-Control-Allow-Headers Range
+			Access-Control-Expose-Headers "Content-Range, Content-Length, Accept-Ranges"
+			X-Content-Type-Options nosniff
+		}
+		@revalidate path / /index.html /assets/content-index.bin /service-worker.js
+		header @revalidate Cache-Control no-cache
+		@hashed path /snippets/* /assets/packs/* /assets/index/* /assets/content-index-*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@hashedRoot path_regexp ^/[^/]+-[0-9a-f]{16}(_bg)?(\.part\d+-[0-9a-f]{16})?\.(js|wasm)$
+		header @hashedRoot Cache-Control "public, max-age=31536000, immutable"
+		@preflight method OPTIONS
+		respond @preflight 204
+		# A Range request gets the identity file: byte offsets of a gzip
+		# sidecar would not match the decoded bytes a client resumes from.
+		@ranged header Range *
+		file_server @ranged
+		file_server {
+			precompressed gzip
+		}
+	}
+	# Dist mirror (backup download node for launcher build 8+,
+	# dist/deploy/sync-dist-mirror.sh): the same assembled site as the CDN
+	# (pointers, keys.xsg, manifests, blobs, Setup) as static files from
+	# /srv/xlqy-dist/current. Range/206 is file_server's default; the launcher
+	# verifies every signature and digest, so plain static serving is enough.
+	redir /dist /dist/ 308
+	handle_path /dist/* {
+		root * /srv/xlqy-dist/current
+		@json path *.json
+		respond @json 404
+		header X-Content-Type-Options nosniff
+		@immutable path /v1/blobs/* /v1/manifests/*
+		header @immutable {
+			Content-Type application/octet-stream
+			Cache-Control "public, max-age=31536000, immutable"
+		}
+		@mutable path /v1/channels/* /v1/keys.xsg
+		header @mutable {
+			Content-Type application/octet-stream
+			Cache-Control no-cache
+		}
+		@setup path /setup/*
+		header @setup {
+			Content-Type application/octet-stream
+			Content-Disposition attachment
+			Cache-Control "public, max-age=300"
+		}
+		file_server
+	}
+	# A page opened from the fallback origin sends this host as its Origin;
+	# the game server's allowlist (XLQY_WEB_ORIGINS) names the CDN page.
+	@webMirrorPage header Origin https://game.example.com
+	request_header @webMirrorPage Origin https://play.example.com
+	reverse_proxy 127.0.0.1:7003
+}

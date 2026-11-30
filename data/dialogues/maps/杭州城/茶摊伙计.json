@@ -1,0 +1,35 @@
+{
+  "npc_name": "茶摊伙计",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "茶摊伙计",
+      "text": "客官,赶路累的话,就在这儿歇歇脚,喝碗茶吃些小吃,保准您舒服。",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "呵,谢了,我会的,我先赶路去了,有时间一定来尝尝。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "茶摊伙计",
+      "text": "好嘞~客官您慢走,一路小心。",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

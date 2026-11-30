@@ -1,0 +1,56 @@
+{
+  "id": "寻访鬼卜子",
+  "name": "寻访鬼卜子",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "朱老汉"
+      ],
+      "task_text": "帮助朱老汉杀死天台山的20只剧毒蜂.",
+      "description": "我一时好奇,去听朱老汉讲故事.谁知这个老人不是一般的罗嗦.与其在这里受罪,我宁可去天台山杀20只剧毒蜂.",
+      "required_items": [
+        {
+          "item_name": "剧毒蜂",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 900,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "朱老汉"
+      ],
+      "task_text": "帮助朱老汉杀死天台山的20只剧毒蜂.",
+      "description": "我一时好奇,去听朱老汉讲故事.谁知这个老人不是一般的罗嗦.与其在这里受罪,我宁可去天台山杀20只剧毒蜂.",
+      "required_items": [
+        {
+          "item_name": "剧毒蜂",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 900,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

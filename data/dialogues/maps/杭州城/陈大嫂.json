@@ -1,0 +1,71 @@
+{
+  "npc_name": "陈大嫂",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "陈顺是在这里住吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "陈大嫂",
+      "text": "是啊,他现在不在家.你找他有什么事吗?",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "杭州城里的黄老实让我来告诉你,陈顺有些东西放在他那儿,现在他要搬家了,让你们去把东西取回来.去晚了的话他们可就搬走了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "陈大嫂",
+      "text": "谢谢你告诉我,我这就找陈顺去.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\陈大嫂的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($黄老实的请求 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "陈大嫂",
+      "text": "谢谢你帮我这个忙.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "陈大嫂",
+      "text": "顺子也不知道跑哪去了,都一天了还没回来.",
+      "img": "\\Head\\城镇\\夫人\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

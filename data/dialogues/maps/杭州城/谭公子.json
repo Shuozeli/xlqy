@@ -1,0 +1,35 @@
+{
+  "npc_name": "谭公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "谭公子",
+      "text": "小生仰慕杭州才女柳如烟小姐已久,一直无缘相见,今天得知柳小姐游湖,特意赶来一睹芳容.",
+      "img": "\\head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "公子真是痴情的很呢,为何不过去与柳小姐一叙呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "谭公子",
+      "text": "贸然而来,只怕唐突了佳人,我还要考虑考虑.",
+      "img": "\\head\\城镇\\公子\\023.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

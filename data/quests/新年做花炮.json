@@ -1,0 +1,24 @@
+{
+  "id": "新年做花炮",
+  "name": "新年做花炮",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "金仆一",
+        "无名道士"
+      ],
+      "task_text": "找到杭州城的老乞丐金仆一询问有关兰采和元神的情况.并被告知杭州城的无名道士有办法将附在金仆一身上的元神取出.",
+      "description": "从无师通处得知兰采和的元神在金仆一身上，再次到杭州城找到老乞丐金仆一。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

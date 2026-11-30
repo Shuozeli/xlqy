@@ -1,0 +1,74 @@
+<section class="hero">
+  <div class="hero-art" aria-hidden="true"></div>
+  <svg class="hero-hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+    <path class="h1" d="M0 160V96c80-30 140-58 220-40s120 50 210 30 150-70 250-62 140 52 230 44 160-46 290-30V160z"/>
+    <path class="h2" d="M0 160v-30c100-26 190-30 300-12s170 26 280 10 210-34 330-22 200 30 290 22V160z"/>
+  </svg>
+  <div class="wrap hero-in">
+    <p class="eyebrow">{{tagline}}</p>
+    <h1>{{site_name}}</h1>
+    <p class="lede">用 Rust 重写服务端、用 Bevy 引擎重做客户端，<br class="br-wide">按原版资源与规则一点点还原那段 2.5D 仙侠旧梦。</p>
+    <div class="dl-row" id="download">
+      {{dl_mac_button}}
+      {{dl_win_button}}
+      {{play_button}}
+    </div>
+    <p class="hero-note">桌面版只需下载一个很小的安装器，游戏内容由它自动下载与更新，首次运行需手动放行一次（<a href="{{root}}download/#steps">看步骤</a>）。<br class="br-wide">不想安装也可以直接打开 <a href="{{play_url}}">{{play_host}}</a> 在浏览器里玩，同一个账号、同一个世界。</p>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2 class="sec-title"><span>重制进展</span></h2>
+  <div class="grid-2 media-row">
+    <figure class="video card">
+      <video controls preload="none" playsinline poster="{{root}}assets/img/video-poster.webp" width="1280" height="720">
+        <source src="{{root}}{{video_src}}" type="video/mp4">
+        你的浏览器不支持视频播放，可<a href="{{root}}{{video_src}}">直接下载视频</a>。
+      </video>
+      <figcaption>重制进展宣传片（2026-11-15 实机录制，约 73 秒，10 MB）</figcaption>
+    </figure>
+    <div class="card news">
+      <h3>最新更新</h3>
+      {{news}}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2 class="sec-title"><span>新手开局</span></h2>
+  <div class="card notice starter">
+    <p>新角色从 1 级白名开始，右键打开背包里的<b>新手大礼包</b>就能直接出发：</p>
+    <ul>
+      <li>仙币 1,000,000、元宝 100,000；本门派和生活的<b>全部技能</b>。</li>
+      <li>全套 <b>50 档极品仙器</b>装备（衣服、武器也是）和本门派 60 级仙器坐骑，白名 60 级就能穿。</li>
+      <li>宠物<b>雪刃虎</b>（80 级，强化 7 星，24 级起可用）。</li>
+      <li>一到四次飞升丹各 1 颗、经验丹 100 颗（每颗 20 亿经验，升级停在本阶段上限，飞升后继续用）。</li>
+      <li>土地卷轴、试炼卷轴、七宝卷轴、五行卷轴各 1（用了不消耗），以及<b>七星符 ×10,000</b>。</li>
+    </ul>
+    <p class="muted">七星洞二层与花雨洞二层全天开放，拿着七星符、七宝卷轴随时可以去刷魔魄和神器碎片。</p>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2 class="sec-title"><span>可以玩什么</span></h2>
+  <ul class="features">
+    <li class="card"><h3>每日委托与离线挂机</h3><p>活动大使每天发 3 个每日委托，到数自动完成并加活跃度。开启离线挂机后，下线期间按最近在线挂机效率的 70% 结算，每天免费 8 小时，最多延长到 16 小时。</p></li>
+    <li class="card"><h3>活动大使</h3><p>杭州城的活动大使集中了每日委托、签到、活跃宝箱、周常、赛季与成就和活动日历。接下的活动会进任务日志成为「活动任务」，带要求、进度和奖励。</p></li>
+    <li class="card"><h3>通天塔</h3><p>30 层爬塔，单人或 2–5 人组队，每 10 层一个守关首领；每周一重置，首通、周结算宝箱和周排行都有奖励，打过的层数可以扫荡。</p></li>
+    <li class="card"><h3>灵兽谷与御风台</h3><p>宠物副本与坐骑副本，普通、困难、噩梦三档按评分发奖。材料用来给宠物开灵泉回血、提升资质，给坐骑升阶、从 60 级升到 90 级。</p></li>
+    <li class="card"><h3>锻造与洗练</h3><p>欧冶子可以把仙器锻造成神器；洗练给仙器 2 条、神器 3 条额外属性，可锁定条目，有保底；强化失败累积保底点，满了下次必成。</p></li>
+    <li class="card"><h3>周常、赛季与成就</h3><p>周活跃满 300/500/700 各领一个宝箱；4 周一个免费赛季，50 级奖励轨道；17 个成就，达成后领一次奖励。</p></li>
+    <li class="card"><h3>English</h3><p>界面、对话、任务和系统消息都有英文版。在游戏「系统设置」里点「中文 / English」立即切换，中英文玩家在同一个服务器。</p></li>
+    <li class="card"><h3>浏览器与手机</h3><p><a href="{{play_url}}">{{play_host}}</a> 是完整的网页版，资源按需加载；<a href="{{companion_url}}">{{companion_host}}</a> 是手机上用的文字版，可以查看背包、挂机、领福利。都用同一个账号。</p></li>
+    <li class="card"><h3>原版资源与规则</h3><p>地图、人物、怪物、界面按原始资源还原；仙侣助手、宝洞与试炼、宠物、坐骑、生活技能都已重建，并逐条对照原版程序修正行为差异。</p></li>
+  </ul>
+  <p class="center"><a class="btn-ghost" href="{{root}}guide/">新手指南</a> <a class="btn-ghost" href="{{root}}changelog/">更新日志</a> <a class="btn-ghost" href="{{root}}gallery/">游戏截图</a></p>
+</section>
+
+<section class="wrap section">
+  <div class="card notice">
+    <h2>说明</h2>
+    <p>本项目是爱好者制作的免费同人重制版，目前为测试版。游戏默认连接联网服务器，在登录界面注册一个账号即可开始；登录界面右下角可以切换到「单机版」，存档保存在你自己的电脑上。没有充值或任何付费内容，也<b>没有 PvP</b>（玩家之间不能对战）。</p>
+    <p>与原版游戏的权利人、发行商以及 xlqy2.com 等其他同名网站均无关联。玩家交流 QQ 群：<b class="qq">{{qq_group}}</b>。</p>
+  </div>
+</section>

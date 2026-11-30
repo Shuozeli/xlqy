@@ -1,0 +1,194 @@
+{
+  "npc_name": "刘郎",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "刘郎",
+      "text": "百亩庭中半是苔,桃花净尽菜花开.种桃道士今何处?前度刘郎今又来.",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L << 51)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "刘郎",
+      "text": "种桃道士今何处?前度刘郎今又来.唉……",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼尚往来 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "刘郎",
+      "text": "种桃道士今何处?前度刘郎今又来.唉……",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "兄台何故感慨?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "刘郎",
+      "text": "我三年前来江陵游玩,有个种桃道士热情款待.如今物是人非,我迁居江陵,他却搬到武陵源去住了.虽然相隔不甚远,但我公务缠身,难以相见啊!",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "兄台多虑了,书信往来也很方便.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "刘郎",
+      "text": "前番多蒙人家款待,总不能空手白信吧.少侠能否帮我一个忙呢?",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [
+        {
+          "text": "当然可以,需要我做什么你尽管吩咐.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在不太方便,下次吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "刘郎",
+      "text": "请少侠找来<color=255,128,0>十颗蟠桃种子</color>送给种桃道士,回来后我一定好好谢你.蟠桃种子在桃树精身上找到,见了种桃道士帮我问个好.",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($礼尚往来,1)",
+          "AddTaskLog(\"礼尚往来\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "刘郎",
+      "text": "算了,改日我亲自去拜访种桃道士吧.",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($礼尚往来 == 1)",
+          "GetItem(\"蟠桃种子\",10,$ptz)",
+          "If($ptz << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "刘郎",
+      "text": "还没有凑齐这<color=255,128,0>十颗蟠桃种子</color>吗?",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "刘郎",
+      "text": "既然<color=255,128,0>十颗蟠桃种子</color>已经找齐,快送去武陵源的种桃道士那里吧!",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼尚往来 == 2)",
+          "GetItem(\"道士回信\",1,$dshx)",
+          "If($dshx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "刘郎",
+      "text": "少侠可曾代我造访种桃道士?",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "刘郎",
+      "text": "少侠一路辛苦了,这些薄酒是我家多年的窖藏,权当给少侠洗尘.不成敬意,惭愧惭愧.",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\刘郎的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($礼尚往来 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "刘郎",
+      "text": "百亩庭中半是苔,桃花净尽菜花开.种桃道士今何处?前度刘郎今又来.",
+      "img": "\\Head\\城镇\\路人\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

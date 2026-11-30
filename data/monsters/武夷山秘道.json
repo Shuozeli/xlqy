@@ -1,0 +1,20 @@
+[
+  {
+    "template_id": "npc-template/npc-list/西山老妖",
+    "entity_kind": "Enemy",
+    "chr_file": "/Char/任务/西山老妖.chr",
+    "interaction": "Talk",
+    "source_action": 0,
+    "fixed_position": true,
+    "name": "西山老妖",
+    "level": 30,
+    "life_max": 790,
+    "phys_atk": 95,
+    "phys_def": 62,
+    "element": "None",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 600,
+    "drop_table": "灵力珠:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  }
+]

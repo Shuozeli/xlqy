@@ -1,0 +1,19 @@
+{
+  "npc_name": "陈老汉",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "陈老汉",
+      "text": "本来想去江陵府看看儿子，可是最近不知道从哪里来了群马贼，总是抢劫路人，唉，这可怎么办才好啊。",
+      "img": "\\head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

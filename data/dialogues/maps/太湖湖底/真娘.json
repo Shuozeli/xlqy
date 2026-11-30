@@ -1,0 +1,296 @@
+{
+  "npc_name": "真娘",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "真娘",
+      "text": "裴公子,天涯海角我都会跟随你!",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "裴松",
+      "text": "龙儿,让你受苦了,我愿生生世世陪在你的身边照顾你.",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "真娘",
+      "text": "天荒地老,至死不渝.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "裴松",
+      "text": "海枯石烂,永不变心.",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "真娘",
+      "text": "是我的父王让你来追杀我们的?为什么他执意要破坏女儿的终身幸福?现在裴公子已经死了,他还不肯放过我们?",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "裴松",
+      "text": "虽然我只是个穷秀才,现在连人都不算,仅仅是个鬼魂,但我真心的喜欢真娘,我愿意和真娘永生厮守.求你了,放过我们吧.",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "天荒地老,至死不渝,唉……裴公子为爱而死,死后此情不渝,这份真爱势必感动上苍.我虽然能力微薄,也愿意帮助你们.请问龙王的脾气性格如何?怎样才能让他成全你们?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "真娘",
+      "text": "我父王只爱名家字画,一般的珠宝珊瑚龙宫里多的是,他不会稀罕的.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "裴松",
+      "text": "杭州城的范宽先生新近完成了一幅<color=10,250,200>溪山行旅图</color>,是至今山水画的巅峰之作,龙王欲求一见尚不可得.如能求得此画相赠,小生与真娘的婚事有望矣!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "既是如此,我这就去造访范宽先生.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "真娘",
+      "text": "范先生如果索要龙珠,你尽管从我的肉身上取,无须避讳.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\真娘的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "真娘",
+      "text": "裴公子,不用担心,就是死我也会和你死在一起.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "裴松",
+      "text": "龙儿,只要能求来<color=10,250,200>溪山行旅图</color>,我们的婚事便有希望了!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "真娘",
+      "text": "龙珠可以从我的肉身上取来,无须避讳.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "裴松",
+      "text": "多加小心!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 4)",
+          "GetItem(\"溪山行旅图\",1,$xsxl)",
+          "If($xsxl << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "真娘",
+      "text": "龙珠可以从我的肉身上取来,无须避讳.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "裴松",
+      "text": "多加小心!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "裴松",
+      "text": "你真的求来<color=10,250,200>溪山行旅图</color>了!恩公,你真是小生的再生父母!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "真娘",
+      "text": "请恩公把这幅<color=10,250,200>溪山行旅图</color>带给我父王,想必我父王会应允这门婚事.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\真娘的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "真娘",
+      "text": "恩公,我们在这儿静候佳音.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "裴松",
+      "text": "多谢恩公成全!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "真娘",
+      "text": "恩公,我们在这儿静候佳音.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "裴松",
+      "text": "多谢恩公成全!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "真娘",
+      "text": "恩公大德,小女子无以为报,这件衣服是小女子亲手缝制,聊为恩公御寒吧.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "裴松",
+      "text": "小生粉身碎骨也难以报答恩公,这顶帽子和这些珠宝首饰聊作恩公的盘缠吧.",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\真娘的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 >> 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "真娘",
+      "text": "十里平湖霜满天,寸寸青丝愁华年.",
+      "img": "\\Head\\天宫\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "裴松",
+      "text": "对月形单望相护，只羡鸳鸯不羡仙!",
+      "img": "\\Head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

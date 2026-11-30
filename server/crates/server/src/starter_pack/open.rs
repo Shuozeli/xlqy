@@ -1,0 +1,134 @@
+//! Building the pack contents and opening the pack.
+
+use anyhow::{bail, Context, Result};
+use rand::Rng;
+use xlqy3_shared::models::{ItemSlot, PlayerState};
+
+use super::contents::{
+    self, ASCENSION_PILL, EXP_PILL, EXP_PILLS, PET, PET_FAITH, PET_LEVEL, PET_STARS,
+};
+use super::mount::MountRules;
+use crate::{
+    equipment::EffectiveItemStats,
+    equipment_progression::classes::{self, ARTIFACT_CLASS, IMMORTAL_CLASS, TOP_QUALITY},
+    inventory::{self, ItemScriptUse},
+    items::ItemCatalogue,
+};
+
+/// Source pet metadata the original newcomer script gives 雪刃虎
+/// (`GiveTaskItem("雪刃虎",4,4,9999999,1)`): 神兽, 极品.
+const PET_APPEARANCE: u32 = 9_999_999;
+
+/// Why the pack stayed closed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum OpenRejection {
+    /// `强化礼包` wording for the same condition.
+    BagFull,
+}
+
+impl OpenRejection {
+    pub(crate) const fn reason(&self) -> &'static str {
+        match self {
+            Self::BagFull => "inventory-full",
+        }
+    }
+
+    pub(crate) const fn message(&self) -> &'static str {
+        match self {
+            Self::BagFull => xlqy3_shared::tr!("物品栏空间不足"),
+        }
+    }
+}
+
+/// Every item the pack grants to `player`, in bag order. All are bound
+/// (认主) like the source newcomer grants. Equipment gets the source
+/// class-three `SetItemAppe` roll from `rng`; the mount is the maxed 神器
+/// sect mount ([`super::mount`], user decision 2026-11-22).
+pub(crate) fn contents_for<R: Rng + ?Sized>(
+    player: &PlayerState,
+    rules: &MountRules<'_>,
+    rng: &mut R,
+) -> Result<Vec<ItemSlot>> {
+    let items = rules.items;
+    let Some(set) = contents::profession_set(player.profession, player.gender) else {
+        bail!("starter pack requires a playable profession");
+    };
+    let mut granted = Vec::with_capacity(17);
+    for name in set.equipment {
+        // 仙器, 极品, one source class-three roll, 强化 0, no scroll effects
+        // (decision 21, 2026-11-19; scroll effects are timed rewards now).
+        granted.push(items.new_task_reward_slot(
+            name,
+            IMMORTAL_CLASS,
+            TOP_QUALITY,
+            classes::roll_appearance(IMMORTAL_CLASS, rng),
+            true,
+            0,
+        )?);
+    }
+    granted.push(rules.new_maxed(player.profession)?);
+    granted.push(starter_pet(items)?);
+    granted.push(bound(items.new_source_slot(ASCENSION_PILL, 1)?));
+    for (name, quantity) in contents::SCROLLS {
+        granted.push(bound(items.new_source_slot(name, quantity)?));
+    }
+    granted.push(bound(items.new_source_slot(EXP_PILL, EXP_PILLS)?));
+    Ok(granted)
+}
+
+/// 雪刃虎 at level 80, 220 faith (the scripted maximum) and 7 stars (user
+/// decision 2026-11-19), alive at full life.
+pub(crate) fn starter_pet(items: &ItemCatalogue) -> Result<ItemSlot> {
+    let mut pet = items.new_task_reward_slot(
+        PET,
+        ARTIFACT_CLASS,
+        TOP_QUALITY,
+        PET_APPEARANCE,
+        true,
+        PET_STARS,
+    )?;
+    pet.pet_level = PET_LEVEL;
+    // The least accumulated EXP a level-80 pet can hold: source AddPetExp
+    // keeps EXP across levels and levels while EXP >= level³ × (class + 1).
+    pet.pet_exp = pet_level_floor_exp(PET_LEVEL, pet.item_class);
+    pet.pet_faith = PET_FAITH;
+    let definition = items.definition(PET).context("missing 雪刃虎 definition")?;
+    pet.pet_life = EffectiveItemStats::from_source(&pet, definition).life;
+    Ok(pet)
+}
+
+pub(crate) fn pet_level_floor_exp(level: u8, item_class: i32) -> i64 {
+    let previous = i64::from(level.saturating_sub(1));
+    previous * previous * previous * (i64::from(item_class) + 1)
+}
+
+fn bound(mut item: ItemSlot) -> ItemSlot {
+    item.bound = true;
+    item
+}
+
+/// Consume the selected pack and add its contents. Either everything is
+/// granted or nothing changes.
+pub(crate) fn open<R: Rng + ?Sized>(
+    player: &mut PlayerState,
+    rules: &MountRules<'_>,
+    intent: &ItemScriptUse,
+    rng: &mut R,
+) -> Result<std::result::Result<(), OpenRejection>> {
+    let items = rules.items;
+    let granted = contents_for(player, rules, rng)?;
+    let mut next = player.clone();
+    inventory::consume_script_item(&mut next, intent)
+        .map_err(|error| anyhow::anyhow!(error.0))
+        .context("starter pack selection changed")?;
+    for item in granted {
+        // Each item is a source NM_SPC_GET_ITEM receipt (its 你得到了 line).
+        match inventory::receive_source_item_to_bag(&mut next.inventory, items, item) {
+            Ok(_) => {}
+            Err(error) if error.0 == "inventory-full" => return Ok(Err(OpenRejection::BagFull)),
+            Err(error) => bail!("starter pack item rejected: {}", error.0),
+        }
+    }
+    *player = next;
+    Ok(Ok(()))
+}

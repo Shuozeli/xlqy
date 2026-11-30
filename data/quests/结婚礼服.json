@@ -1,0 +1,11 @@
+{
+  "id": "结婚礼服",
+  "name": "结婚礼服",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [],
+  "_source": "merged"
+}

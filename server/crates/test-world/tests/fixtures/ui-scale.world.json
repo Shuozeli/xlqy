@@ -1,0 +1,66 @@
+{
+  "format": "xlqy-test-world",
+  "id": "client/ui-scale",
+  "random_seed": 261125,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "ui-scale-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "ui-scale-player",
+          "name": "界面缩放甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "experience": 0,
+          "ascension": 0,
+          "numen": 100000,
+          "currencies": {
+            "gold": 10000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "虎影刀",
+              "item_class": 1,
+              "identified": true
+            },
+            {
+              "slot": 1,
+              "item": "金鳞刀",
+              "identified": false
+            },
+            {
+              "slot": 2,
+              "item": "生命宝石",
+              "quantity": 20
+            },
+            {
+              "slot": 3,
+              "item": "火攻宝石",
+              "quantity": 2
+            },
+            {
+              "slot": 4,
+              "item": "馒头",
+              "quantity": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

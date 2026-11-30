@@ -1,0 +1,157 @@
+{
+  "npc_name": "冬灵仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "冬灵仙子",
+      "text": "为了您的仙侣旅途更加愉快、轻松,我们将为您提供兑换双倍经验活动。首先从太白金星那领取<color=255,128,0>仙侣结</color>。然后你可以用<color=255,128,0>仙侣结</color>便可兑换<color=255,128,0>凝神丹</color>或<color=255,128,0>凝心丹</color>，也可以用<color=255,128,0>仙侣结</color>来兑换<color=255,128,0>冥神丹</color>或<color=255,128,0>冥心丹</color>。你要兑换哪种？",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"兑换丹药\");",
+          "AddChoice(\"凝神丹\",\" \",\"16个仙侣结\")",
+          "AddChoice(\"凝心丹\",\" \",\"16个仙侣结\")",
+          "AddChoice(\"冥神丹\",\" \",\"8个仙侣结\")",
+          "AddChoice(\"冥心丹\",\" \",\"8个仙侣结\")",
+          "ShowChoice()",
+          "GetChoice($Se)",
+          "If($Se == 1)",
+          "GetItem(\"仙侣结\",16,$仙侣结)",
+          "If($仙侣结 << 16)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "冬灵仙子",
+      "text": "你身上的仙侣结的数目不够!",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "冬灵仙子",
+      "text": "恩，好的这就给你凝神丹。",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\兑换凝神丹.txt\")",
+          "Return",
+          "EndIf",
+          "If($Se == 2)",
+          "GetItem(\"仙侣结\",16,$仙侣结)",
+          "If($仙侣结 << 16)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "冬灵仙子",
+      "text": "你身上的仙侣结的数目不够!",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "冬灵仙子",
+      "text": "恩，好的这就给你凝心丹。",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\兑换凝心丹.txt\")",
+          "Return",
+          "EndIf",
+          "If($Se == 3)",
+          "GetItem(\"仙侣结\",8,$仙侣结)",
+          "If($仙侣结 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "冬灵仙子",
+      "text": "你身上的仙侣结的数目不够!",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "冬灵仙子",
+      "text": "恩，好的这就给你冥神丹。",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\兑换冥神丹.txt\")",
+          "Return",
+          "EndIf",
+          "If($Se == 4)",
+          "GetItem(\"仙侣结\",8,$仙侣结)",
+          "If($仙侣结 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "冬灵仙子",
+      "text": "你身上的仙侣结的数目不够!",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "冬灵仙子",
+      "text": "恩，好的这就给你冥心丹。",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\兑换冥心丹.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "冬灵仙子",
+      "text": "祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\主角\\女主角\\030.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

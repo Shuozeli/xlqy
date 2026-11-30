@@ -1,0 +1,68 @@
+{
+  "id": "云上仙人",
+  "name": "云上仙人",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "触发任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "二妮",
+        "西山老妖"
+      ],
+      "task_text": "打倒藏在天台山赤水，杭州城炼火，仙霞岭吞金，天目山乱木，太湖的厚土，引武夷山秘道的西山老妖出来后杀死他。",
+      "description": "杀死分别藏在天台山赤水，杭州城炼火，仙霞岭吞金，天目山乱木，太湖的厚土。引西山老妖出来后杀死他。",
+      "required_items": [
+        {
+          "item_name": "赤水",
+          "count": 1
+        },
+        {
+          "item_name": "炼火",
+          "count": 1
+        },
+        {
+          "item_name": "吞金",
+          "count": 1
+        },
+        {
+          "item_name": "乱木",
+          "count": 1
+        },
+        {
+          "item_name": "厚土",
+          "count": 1
+        },
+        {
+          "item_name": "西山老妖",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 6
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "二妮",
+        "张大贵"
+      ],
+      "task_text": "到仙霞岭找到张大贵告诉事实。",
+      "description": "找到张大贵告诉事实。",
+      "required_items": [
+        {
+          "item_name": "村长的纸条",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

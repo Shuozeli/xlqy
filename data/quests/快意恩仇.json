@@ -1,0 +1,56 @@
+{
+  "id": "快意恩仇",
+  "name": "快意恩仇",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李昆"
+      ],
+      "task_text": "前往武夷山里集齐2个海棠兔肉。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "海棠兔肉",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 42000,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "秦公子"
+      ],
+      "task_text": "将做好的烤兔肉送给杭州城的秦公子。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "烤兔肉",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 42000,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

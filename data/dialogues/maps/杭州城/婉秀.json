@@ -1,0 +1,194 @@
+{
+  "npc_name": "婉秀",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "婉秀",
+      "text": "咦......",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"瘟疫的恐慌\",$tmp)",
+          "If($tmp >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "婉秀",
+      "text": "少侠果然英勇。",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "婉秀",
+      "text": "我们村里最近死了很多人!我爸爸妈妈也去逝了!",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "为什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "婉秀",
+      "text": "最开始的时候是因为村里的鸡得了鸡瘟，而有人吃了得了病的鸡。现在村里还在继续死人。真不知道该怎么办才好!",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "为什么不请大夫来医治呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "婉秀",
+      "text": "唉，请了，可是要么就是要收很多钱才来我们村很穷没有钱给他，要么就是根本不来。所以我们也没办法。少侠，你能不能帮我们去找一找一个叫<color=255,128,64>无为</color>的道长，听说他有专门治瘟疫的药方？",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [
+        {
+          "text": "好吧，我这就去！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "虽然很不幸，可我确实没时间！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "不知道这个无为道长身居何处呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "婉秀",
+      "text": "在<color=255,128,64>七星洞</color>就可以找到他.",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "婉秀",
+      "text": "不知道这场瘟疫要延续到何时啊！",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "婉秀",
+      "text": "还没找到无为道长么？",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 == 3)",
+          "GetItem(\"无为道长的药包\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "婉秀",
+      "text": "咦...无为道长的药包呢，别是丢了吧？！",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "这是无为道长配制的药方，把它们一起用水煎了，喝了就会好了!再就是将死掉的鸡都埋了，千万不能再吃那些有病的鸡了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "婉秀",
+      "text": "辛苦少侠了！这回村里人有救了！",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\瘟疫3.txt\")",
+          "Return",
+          "EndIf",
+          "If($瘟疫的恐慌 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "婉秀",
+      "text": "村里人都好起来了!",
+      "img": "head\\城镇\\小姐\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

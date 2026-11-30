@@ -1,0 +1,77 @@
+// xlqy3 map format schema (FlatBuffers)
+// Reference: https://github.com/Shuozeli/flatbuffers-rs
+//
+// Generated Rust types are in xmap_builder/src/generated/map_generated.rs
+// via build.rs + flatc.
+
+namespace xlqy3.map;
+
+// ── Tile cell (mirrors .til binary: 4 bytes per cell) ─────────────────────────
+
+table TileCell {
+  tile_id: uint16;  // palette ID — sprite path = "tile/<area>/<id:04d>.png"
+  frame:   uint8;   // animation frame
+  cross:   uint8;   // terrain blend flags
+}
+
+// ── Terrain grid, row-major ───────────────────────────────────────────────────
+
+table TileGrid {
+  cols:  uint32;
+  rows:  uint32;
+  cells: [TileCell];  // length = cols * rows
+}
+
+// ── Decoration/scene object ───────────────────────────────────────────────────
+
+// Layer constants:
+//   0  = ground (drawn before entities)
+//   1  = above-ground (drawn after entities, in front)
+enum Layer : uint8 { Ground = 0, Above = 1 }
+
+table SceneObject {
+  sprite: string;  // placeholder path, e.g. "image/<region>/<map>/<id>.png"
+  x:      int32;   // world anchor X in pixels
+  y:      int32;   // world anchor Y in pixels
+  layer:  Layer;
+}
+
+// ── Portal / zone transition ──────────────────────────────────────────────────
+
+// Quadrilateral trigger zone (four world-coord corners, clockwise).
+struct Quad {
+  x1: int32; y1: int32;
+  x2: int32; y2: int32;
+  x3: int32; y3: int32;
+  x4: int32; y4: int32;
+}
+
+table Portal {
+  region:   Quad;      // trigger quadrilateral
+  dest_map: string;    // target map slug
+  dest_x:   int32;
+  dest_y:   int32;
+  script:   string;    // optional trap script path
+}
+
+// ── Full map definition ───────────────────────────────────────────────────────
+
+table MapDef {
+  id:        string;    // unique slug, e.g. "杭州城"
+  width_px:  uint32;    // total canvas width in pixels
+  height_px: uint32;    // total canvas height in pixels
+  area:      string;    // tile area name (same as the .til area field)
+  tile_w:    uint8 = 128;
+  tile_h:    uint8 = 64;
+
+  grid:      TileGrid;
+  objects:   [SceneObject];
+  portals:   [Portal];
+
+  // Obstacle map: 1 byte per tile cell (row-major), 0=free 1=blocked.
+  obst: [uint8];
+}
+
+root_type MapDef;
+file_identifier "XMAP";
+file_extension  "xmap";

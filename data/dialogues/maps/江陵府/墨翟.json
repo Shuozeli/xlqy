@@ -1,0 +1,87 @@
+{
+  "npc_name": "墨翟",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "墨翟",
+      "text": "......",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($千里神舟==4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "墨翟",
+      "text": "多谢你的帮忙，现在给我200两就可以把你摆渡到杭州城了。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [
+        {
+          "text": "好的，我现在要去杭州城。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事，以后再来吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "墨翟",
+      "text": "少侠似乎带的钱不够啊。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "墨翟",
+      "text": "抓好扶手，开船喽！",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Trap\\华中\\江陵府\\船夫\\江_杭.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "墨翟",
+      "text": "好的，随时来找我，都可以把你摆渡到杭州城。",
+      "img": "\\Head\\城镇\\船夫\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

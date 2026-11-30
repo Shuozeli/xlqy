@@ -1,0 +1,206 @@
+{
+  "npc_name": "陆童",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "陆童",
+      "text": "我以后不会再贪玩了。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 46)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "陆童",
+      "text": "哇哇哇～！我家的羊啊。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($亡羊补牢 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "陆童",
+      "text": "哇哇哇～！我家的羊啊。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "孩子乖乖不要哭，告诉我你家羊怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "陆童",
+      "text": "哇哇哇～～！妈妈叫我来放羊，结果我一时贪玩，没看好羊，羊都跑没了。山上这么多的蛇，要是我家的羊被山里的蛇吃掉怎么办啊！！",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "原来是这样啊，没关系，现在赶紧找找会把羊找回来的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "陆童",
+      "text": "你帮我找吗？",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [
+        {
+          "text": "1、看他这么可怜，我还是帮帮这个孩子吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、山上蛇太多，我还是不帮的好。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "好吧，你不要哭，在这里等我，我帮你把羊找回来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "陆童",
+      "text": "好啊，说话可要算话啊，你帮我找回丢失的<color=255,128,0>5只山羊</color>,来我们拉钩，拉钩上吊，一百年不许赖。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "好拉钩上吊。我会很快帮你找到的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"亡羊补牢\")",
+          "RunTask(\"\\Task\\杭州城\\亡羊补牢.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "我还有别的事，不能帮你找了，你自己好好找找吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($亡羊补牢 == 1)",
+          "GetItem(\"山羊\",5,$山羊)",
+          "If($山羊 << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "陆童",
+      "text": "我们都拉钩了，说好帮我找回5只，数量不够啊。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "陆童",
+      "text": "哇哇哇～！",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "帮你找到了羊，你怎么还哭啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "陆童",
+      "text": "哇哇哇～羊啊，终于都找回来了啊～，哇哇哇～！谢谢你啊。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "以后一定要注意啊。别总贪玩要看好自己的羊啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "陆童",
+      "text": "我记得了，不会再贪玩了。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\亡羊补牢.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "陆童",
+      "text": "我以后不会再贪玩了。",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "【八仙】罪魁木魈",
+  "name": "【八仙】罪魁木魈",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "苏散骑",
+        "假虞定国"
+      ],
+      "task_text": "找武陵源的假虞定国讨回碧血宝玉.",
+      "description": "有妖怪假冒虞定国骗去了苏散骑的碧血宝玉,逃到武陵源了.帮苏散骑把宝玉讨回来.",
+      "required_items": [
+        {
+          "item_name": "碧血宝玉",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 46500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

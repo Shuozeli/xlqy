@@ -1,0 +1,42 @@
+{
+  "id": "【启缘篇】东施借镜",
+  "name": "【启缘篇】东施借镜",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到雁荡山杀死一定数量的食肉动物.",
+      "description": "雁荡山上的肉食动物实在太多了,这样下去雁荡山的生态平衡就要瓦解了.",
+      "required_items": [
+        {
+          "item_name": "土狼",
+          "count": 18
+        },
+        {
+          "item_name": "影狼",
+          "count": 18
+        },
+        {
+          "item_name": "白狼",
+          "count": 18
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：60\n经验：一定经验\n随机材料奖励",
+        "gold": 60,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

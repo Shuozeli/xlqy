@@ -1,0 +1,835 @@
+{
+  "npc_name": "白坤子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "白坤子",
+      "text": "嗯...还差一点，还差一点...",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鹤发顽童 == 1)",
+          "GetItem(\"兰溪子的盒子\",1,$兰溪子的盒子)",
+          "If($兰溪子的盒子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_7",
+      "speaker": "白坤子",
+      "text": "嗯...就差那么一点...",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "老前辈，这个盒子是兰溪子前辈让我交给你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "白坤子",
+      "text": "给我？给我...",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\009.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "A_13",
+      "speaker": "主角",
+      "text": "前辈，你这是...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "白坤子",
+      "text": "哈哈哈，这老小子想来坑我？没那么容易！上次在盒子里放只蛇，上上次是花蜘蛛，上上上次是跳跳豆……",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_15",
+      "speaker": "主角",
+      "text": "这……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "白坤子",
+      "text": "不说了，接着吃我的面条。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_18",
+      "speaker": "兰溪子",
+      "text": "哇！！！！！老白！！！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "A_20",
+      "speaker": "白坤子",
+      "text": "哇！混蛋！面条都吃到鼻子里去了！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_21",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，笑死我了！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_22",
+      "speaker": "白坤子",
+      "text": "你给我出来，你这个老小子又来吓唬我！你躲到哪了？",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "A_24",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，打不着！怎么样啊？我的隐身术不错吧！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_25",
+      "speaker": "主角",
+      "text": "前辈一直隐身跟着我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_26",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，老白的面条吃了一鼻子！笑死我了！过瘾！真过瘾！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_27",
+      "speaker": "白坤子",
+      "text": "老小子，你给我等着！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_28",
+      "speaker": "兰溪子",
+      "text": "对了，你刚才说要找我借什么东西来着？",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_29",
+      "speaker": "主角",
+      "text": "黄雷子前辈的铜雀台，我有个朋友要借用一下。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_30",
+      "speaker": "兰溪子",
+      "text": "拿去，拿去，反正我已经爽够了！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_31",
+      "speaker": "主角",
+      "text": "对了，前辈，还有另外两座飞仙台，前辈知道在哪里吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_32",
+      "speaker": "兰溪子",
+      "text": "<color=255,128,64>白鹤台</color>在<color=255,128,64>黑炎子</color>那里，<color=255,128,64>青雉台</color>你找<color=255,128,64>白坤子</color>要吧！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_33",
+      "speaker": "白坤子",
+      "text": "老小子看打！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_34",
+      "speaker": "兰溪子",
+      "text": "糟糕，被发现了！你自己和老白交涉，我先开溜了！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_35",
+      "speaker": "主角",
+      "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
+          "SetTaskVar($鹤发顽童,2)",
+          "Return",
+          "EndIf",
+          "If($其人之道 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_41",
+      "speaker": "白坤子",
+      "text": "你和兰溪子那老小子串通来害我，还想找我借东西，门都没有！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_42",
+      "speaker": "主角",
+      "text": "（失声恸哭）前辈，我知错了，我只是来送东西，没想到兰溪子前辈来这一手啊！求您老把青雉台借我一用吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_43",
+      "speaker": "白坤子",
+      "text": "你还喊他前辈？气死我了！不借！不借！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_44",
+      "speaker": "主角",
+      "text": "求您老给我个赎罪的机会吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_45",
+      "speaker": "白坤子",
+      "text": "那好，你跟着我喊：老小子兰溪子是混球！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_46",
+      "speaker": "主角",
+      "text": "这……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_47",
+      "speaker": "白坤子",
+      "text": "不喊？好，那由你吧！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [
+        {
+          "text": "老小子兰溪子是混球！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我实在说不出口啊！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_51",
+      "speaker": "白坤子",
+      "text": "哈哈哈，喊的好，没事经常在公聊里喊喊，让这老小子欺负我！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_52",
+      "speaker": "主角",
+      "text": "前辈，那青雉台……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_53",
+      "speaker": "白坤子",
+      "text": "你去给我抓<color=255,128,64>8颗蝎子丹</color>和<color=255,128,64>8颗蜈蚣丹</color>来，我也要吓唬吓唬兰溪子那个老小子。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_54",
+      "speaker": "主角",
+      "text": "好吧，我又要跑一趟<color=255,128,64>武陵源</color>了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_55",
+      "speaker": "白坤子",
+      "text": "少罗嗦！想要青雉台就快去。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_56",
+      "speaker": "主角",
+      "text": "是！是！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"其人之道\")",
+          "SetTaskVar($其人之道,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_63",
+      "speaker": "白坤子",
+      "text": "那你看着办吧！青雉台啊，青雉台……",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($其人之道 == 1)",
+          "GetItem(\"蜈蚣丹\",8,$蜈蚣丹)",
+          "If($蜈蚣丹 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "A_71",
+      "speaker": "白坤子",
+      "text": "蜈蚣丹的数量还不够啊。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"蝎子丹\",8,$蝎子丹)",
+          "If($蝎子丹 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "A_76",
+      "speaker": "白坤子",
+      "text": "蝎子丹的数量还不够啊。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_79",
+      "speaker": "白坤子",
+      "text": "这就是你弄来的毒虫丹？真是恶心！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_80",
+      "speaker": "主角",
+      "text": "是！（原来这个老头害怕虫子。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_81",
+      "speaker": "白坤子",
+      "text": "我这有一袋痒粉，你去放到那老小子的椅子上。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_82",
+      "speaker": "主角",
+      "text": "啊！那我被发现怎么办？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_83",
+      "speaker": "白坤子",
+      "text": "你不会机灵点？快去，快去！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_84",
+      "speaker": "主角",
+      "text": "好...（唉！最近怎么净赶上倒霉的事！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\其人之道奖励.txt\")",
+          "SetTaskVar($其人之道,2)",
+          "Return",
+          "EndIf",
+          "If($其人之道 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "A_90",
+      "speaker": "主角",
+      "text": "事情办妥了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_91",
+      "speaker": "白坤子",
+      "text": "哈哈，兰溪子那个老小子，让你也尝尝被捉弄的滋味。我把五毒盒也做好了，这就去找那老小子的晦气。青雉台拿去，<color=255,128,64>白鹤台</color>去找<color=255,128,64>黑炎子</color>要吧！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_92",
+      "speaker": "主角",
+      "text": "多谢前辈成全！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\其人之道奖励.txt\")",
+          "SetTaskVar($其人之道,4)",
+          "Return",
+          "EndIf",
+          "If($其人之道 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "A_98",
+      "speaker": "白坤子",
+      "text": "想要<color=255,128,64>白鹤台</color>就去找<color=255,128,64>黑炎子</color>！我忙的很，没空跟你罗嗦！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_1",
+      "speaker": "白坤子",
+      "text": "哼！终于让老小子吃了些苦头！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($有怨必报 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "白坤子",
+      "text": "哼！终于让老小子吃了些苦头！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "主角",
+      "text": "这位前辈……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "白坤子",
+      "text": "不过事情还没有完！我在江陵府算是出糗出大了！还要再扳回来一局！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "主角",
+      "text": "前辈！！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "白坤子",
+      "text": "哇--你是谁？什么时候冒出来的？",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "主角",
+      "text": "请前辈加入我们魔界！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "白坤子",
+      "text": "什么！这么直接的要求我！你的胆子倒不小！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "主角",
+      "text": "兰溪子前辈已经加入了，如果白前辈比兰溪子前辈胆量小，那只当我没有说过！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "白坤子",
+      "text": "混账！那老小子算什么！我比他胆子大十倍！不！一百倍！加入就加入，我白坤子怕过谁啊？不过你要先帮我做件事！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [
+        {
+          "text": "请白前辈吩咐！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "白前辈没胆量就算了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_17",
+      "speaker": "白坤子",
+      "text": "我做了个五毒盒，正打算弄到老小子那去。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "主角",
+      "text": "我愿帮白前辈跑腿。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_19",
+      "speaker": "白坤子",
+      "text": "用不着！我自己会去，你去给你找一件隐身斗篷来！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_20",
+      "speaker": "主角",
+      "text": "隐身斗篷？江湖上没听过有这么一号宝物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_21",
+      "speaker": "白坤子",
+      "text": "我看过《宝物通典》，书上记载着隐身斗篷的制造方法，只要把<color=255,128,0>七根黑鹰羽和七根猎鹰羽</color>缝在斗篷上施法就可以了。你现在就去找这些羽毛！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_22",
+      "speaker": "主角",
+      "text": "（什么和什么啊？这样就能隐身？简直无稽之谈！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($有怨必报,1)",
+          "AddTaskLog(\"有怨必报\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_29",
+      "speaker": "白坤子",
+      "text": "你少在这激我！我不欢迎你。送客！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($有怨必报 == 1)",
+          "GetItem(\"黑鹰羽\",7,$hyy)",
+          "GetItem(\"猎鹰羽\",7,$lyy)",
+          "If($hyy << 7)"
+        ]
+      }
+    },
+    {
+      "id": "B_37",
+      "speaker": "白坤子",
+      "text": "年轻人真不让人省心！难道还要我告诉你这些羽毛要去武当山找吗？",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lyy << 7)"
+        ]
+      }
+    },
+    {
+      "id": "B_41",
+      "speaker": "白坤子",
+      "text": "年轻人真不让人省心！难道还要我告诉你这些羽毛要去武当山找吗？",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_44",
+      "speaker": "白坤子",
+      "text": "好了，这里没有你什么事了！我说话算数！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_45",
+      "speaker": "主角",
+      "text": "欢迎前辈加盟！好了，下一个是--黄雷子！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\有怨必报的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($有怨必报 >> 1)",
+          "If($长舌八卦 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_51",
+      "speaker": "白坤子",
+      "text": "老小子，这就让你尝尝五毒盒的厉害！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_52",
+      "speaker": "主角",
+      "text": "好了，下一个是--黄雷子！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_56",
+      "speaker": "白坤子",
+      "text": "哎哟，疼！老小子真能下狠手！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_57",
+      "speaker": "主角",
+      "text": "前辈不要紧吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_58",
+      "speaker": "白坤子",
+      "text": "是你？都是你！我这顿打有一半是你害的！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_59",
+      "speaker": "主角",
+      "text": "这--这从何说起？我这次来是找前辈借《宝物通典》的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_60",
+      "speaker": "白坤子",
+      "text": "你还敢提！那本破书！也不知道是谁写的！我把它烧了！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_61",
+      "speaker": "主角",
+      "text": "啊？烧了！前辈那本书从哪得来的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_62",
+      "speaker": "白坤子",
+      "text": "洞庭湖有个混蛋周生送我的，我伤好了再去找他算账！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\长舌八卦的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($长舌八卦 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_67",
+      "speaker": "白坤子",
+      "text": "哼！什么《宝物通典》？根本就是骗子！我伤好了非去洞庭湖找混蛋周生算账！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,348 @@
+{
+  "npc_name": "旅行商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Less20_0",
+      "speaker": "旅行商人",
+      "text": "听说过顶顶有名的旅行商人吗?他可以让你变废为宝,也可以给你带来异想不到的收获，他出现在任何地方，任何时间，不知疲倦，永不停歇……咳、咳，说多啦，嘿嘿，想必你也猜到了，那就是我啦！",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"幸运红宝石\",1,$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Less20_3",
+      "speaker": "旅行商人",
+      "text": "听说过顶顶有名的旅行商人吗?他可以让你变废为宝,也可以给你带来异想不到的收获，他出现在任何地方，任何时间，不知疲倦，永不停歇……咳、咳，说多啦，嘿嘿，想必你也猜到了，那就是我啦！",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Less20_4",
+      "speaker": "旅行商人",
+      "text": "我没看错吧，你竟然有'幸运红宝石'，少侠真是好运气啊！可惜'幸运红宝石'只能在20级前使用，而且只能使用20次，少侠现在用还来得及，要不要我帮你激活了它？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [
+        {
+          "text": "好呀，谢谢你",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "先不要激活呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Less20_8",
+      "speaker": "旅行商人",
+      "text": "'幸运红宝石'会给你带来很多意想不到奖励！",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "RunTask(\"\\Task\\活动\\宝石奖励.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Less20_14",
+      "speaker": "旅行商人",
+      "text": "少侠还没到20级，想必手中也不会有什么好东西，不过为了你今后的旅途，我可以先照顾照顾你，但我们要说好了，20级后就要你来照顾我了，嘿嘿！看看下面的清单吧，如果少侠有的话，可以随时找我兑换些金钱！",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Call List1"
+        ]
+      }
+    },
+    {
+      "id": "List1_20",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的树叶。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_23",
+      "speaker": "旅行商人",
+      "text": "树叶我收走了，这25两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\树叶.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetItem(\"花粉\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_30",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的花粉。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_33",
+      "speaker": "旅行商人",
+      "text": "花粉我收走了，这50两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\花粉.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetItem(\"银耳\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_40",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的银耳。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_43",
+      "speaker": "旅行商人",
+      "text": "银耳我收走了，这50两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\银耳.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetItem(\"腐木\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_50",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的腐木。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_53",
+      "speaker": "旅行商人",
+      "text": "腐木我收走了，这50两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\腐木.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetItem(\"虫卵\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_60",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的虫卵。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_63",
+      "speaker": "旅行商人",
+      "text": "虫卵我收走了，这150两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\虫卵.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetItem(\"蜂巢碎片\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_70",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的蜂巢碎片。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_73",
+      "speaker": "旅行商人",
+      "text": "蜂巢碎片我收走了，这150两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\蜂巢碎片.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetItem(\"黑玫瑰\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_80",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的黑玫瑰。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_83",
+      "speaker": "旅行商人",
+      "text": "黑玫瑰我收走了，这150两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\黑玫瑰.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetItem(\"白玫瑰\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_90",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的白玫瑰。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_93",
+      "speaker": "旅行商人",
+      "text": "白玫瑰我收走了，这150两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\白玫瑰.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetItem(\"蓝玫瑰\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "List1_100",
+      "speaker": "旅行商人",
+      "text": "少侠身上似乎没有足够的蓝玫瑰。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "List1_103",
+      "speaker": "旅行商人",
+      "text": "蓝玫瑰我收走了，这150两给你。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\商人\\蓝玫瑰.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Less20",
+    "List1"
+  ],
+  "_source": "kmscript"
+}

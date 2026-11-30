@@ -1,0 +1,222 @@
+{
+  "npc_name": "杨衡",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杨衡",
+      "text": "行走江湖不要给师傅丢脸!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 43)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "杨衡",
+      "text": "好厉害的妖怪!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无支祁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "杨衡",
+      "text": "好厉害的妖怪!竟能拖走老夫的耕牛.",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "老伯在这里做什么?湖底很危险.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "杨衡",
+      "text": "这太湖湖底有只巨猿叫无支祁,力大无穷,本是淮河水怪,谁知却跑到太湖来兴风作浪.老夫的耕牛被它卷进湖底,特来寻它要牛的.",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "老伯一把年纪了,不要鲁莽.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "杨衡",
+      "text": "怎么?你想管这桩闲事?",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [
+        {
+          "text": "没错!我正想会会那只巨猿.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我不是个爱管闲事的人.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "杨衡",
+      "text": "哼,老夫也有拔山举鼎之力,不用你来多事.也罢,杀鸡焉用牛刀,这个锻炼的机会就让给你吧.",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "丑话说到前头,老伯的耕牛被妖怪抓到湖底已久,未必能救回来,无论如何我会杀掉无支祁,取回牛骨为证.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($无支祁,1)",
+          "AddTaskLog(\"无支祁\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "杨衡",
+      "text": "哼,又是个光说不练的小滑头!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($无支祁 == 1)",
+          "GetItem(\"牛骨\",1,$ng)",
+          "If($ng << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "杨衡",
+      "text": "哼,真是不成器,这么久还找不到!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "杨衡",
+      "text": "哼,不成器的东西,连只牛都救不了,要功夫何用?今天老夫就废了你的武功.",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\杨衡的奖励.txt\")",
+          "ResetKillNum($杨衡)",
+          "NpcAttack(\"杨衡\")",
+          "Return",
+          "EndIf",
+          "If($无支祁 == 2)",
+          "If($杨衡 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "杨衡",
+      "text": "你不要跑,看老夫废了你的武功!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"杨衡\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "杨衡",
+      "text": "呼……呼……人老了,不中用了,这把兵器送给你,以后你在江湖上行走就说是我杨衡的关门弟子,不要给师傅丢脸.去吧!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\杨衡的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($无支祁 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "杨衡",
+      "text": "行走江湖不要给师傅丢脸!",
+      "img": "\\Head\\城镇\\老爷\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "主角",
+      "text": "……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

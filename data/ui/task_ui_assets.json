@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "client": "root web/ JavaScript/Canvas",
+    "authority": "selected Windows task UI sources plus static task-presentation catalogue",
+    "overlay_order": {
+      "face": [
+        "face2",
+        "face"
+      ],
+      "sound": [
+        "sound2",
+        "sound"
+      ]
+    },
+    "renderer_boundary": "presentation only; task state and reset execution remain server-authoritative",
+    "substitution_policy": "fail export instead of selecting another basename or package"
+  },
+  "sources": {
+    "task_presentation": {
+      "path": "xlqy3/data/tasks/task_presentation.json",
+      "sha256": "05dab289afa58703f6a525f1e00f340c46a6a3500d96a6ae0bfef3015fba8688",
+      "bytes": 2026062
+    },
+    "task_log_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/TaskLog.cpp",
+      "sha256": "d48f3d2fdc64c1157adf1d0ecbbd466db5d5a92f5c0737fd07bf4f903c65decf",
+      "bytes": 16808
+    },
+    "task_query_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/SearchTask.cpp",
+      "sha256": "e9a58f75af63250a0f5e9611fefda8e579bf56ff4806efffb7c3fc83b6f9922b",
+      "bytes": 3839
+    },
+    "tree_cpp": {
+      "path": "originalxlqy2/blade2/src/KmUiTreeBox.cpp",
+      "sha256": "3224eecc3022b943f9269fae9cae0cd009cb404ae5153897cb6ea3eb8c91c07f",
+      "bytes": 9996
+    },
+    "rich_text_cpp": {
+      "path": "originalxlqy2/blade2/src/KmUiText.cpp",
+      "sha256": "eb112f49a0a3e6e7948a0bc1d5903cbfcd8d29a6ca196445e4bdbcd5775bb451",
+      "bytes": 8248
+    },
+    "query_list_cpp": {
+      "path": "originalxlqy2/blade2/src/KmUiListButton.cpp",
+      "sha256": "d52cc9a63ee318f90970e7593ad7795c5b5ca3af105dfa05daa8cd07ce395f20",
+      "bytes": 10075
+    },
+    "status_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Status.cpp",
+      "sha256": "0b24ff85d3eacea7014e32570c217df3b74b524b7584785e2aeb052022a0745d",
+      "bytes": 23738
+    }
+  },
+  "counts": {
+    "ui_images": 14,
+    "ui_frames": 55,
+    "marker_images": 4,
+    "marker_frames": 40,
+    "sounds": 1
+  },
+  "images": [
+    {
+      "id": "task_log_panel",
+      "virtual_path": "/face/任务记录.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/任务记录.Img",
+      "source_sha256": "aaf5b554461587361214f1133fbf0cf706db56fe41fbf904a1e2e13da744a1b3",
+      "source_bytes": 132439,
+      "shadowed_sources": [],
+      "width": 309,
+      "height": 376,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/task_log_panel_f000.png",
+          "sha256": "6ee92d268403c772cecb127d9073fab5e885336a2904814b6d51d602453cfc39",
+          "bytes": 17348
+        }
+      ]
+    },
+    {
+      "id": "task_query_panel",
+      "virtual_path": "/face/任务NPC查询.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/任务NPC查询.Img",
+      "source_sha256": "af932975c9651a4b3a8d503e081f2880568fd2a2209c48c2fa8950c5f142d222",
+      "source_bytes": 123416,
+      "shadowed_sources": [
+        {
+          "package": "face.big",
+          "source": {
+            "path": "originalxlqy2/extracted_big/face/face/任务NPC查询.Img",
+            "sha256": "9f2ca07ef551751672b4ea403bfb7be0e2a36d5948cc41076dd97a794fc98939",
+            "bytes": 127334
+          }
+        }
+      ],
+      "width": 309,
+      "height": 376,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/task_query_panel_f000.png",
+          "sha256": "958d51d78c6a9b11a5c116f7b8575f7febcccbd0fce9968a6d5453e437b24580",
+          "bytes": 16833
+        }
+      ]
+    },
+    {
+      "id": "close_button",
+      "virtual_path": "/face/button/关闭.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/关闭.Img",
+      "source_sha256": "34ed357464d1cc96c537c3477f110442bbfa664e3585849739fe59cabc0c4856",
+      "source_bytes": 1342,
+      "shadowed_sources": [],
+      "width": 15,
+      "height": 15,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/close_button_f000.png",
+          "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+          "bytes": 436
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/close_button_f001.png",
+          "sha256": "da0e507faa0256d2b39f9345939a6a0a6fba491911a4e014b76c8fa249b77e97",
+          "bytes": 515
+        }
+      ]
+    },
+    {
+      "id": "task_action_button",
+      "virtual_path": "/face/button/角色按钮.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/角色按钮.Img",
+      "source_sha256": "fd11fbf2b286c057b9377e03e5c3abce05a00cc3f09b883a04ea8c3cf1fda01b",
+      "source_bytes": 3998,
+      "shadowed_sources": [],
+      "width": 72,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/task_action_button_f000.png",
+          "sha256": "a4fa86941cec00db0d148542fd1f1c99fb3058702690ab6d3e5b66126f66b73c",
+          "bytes": 1706
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/task_action_button_f001.png",
+          "sha256": "3a937136132fd21431e05bb7cbe92977dfbfccfeea14a869a58f5cfc3a43e071",
+          "bytes": 1510
+        }
+      ]
+    },
+    {
+      "id": "query_action_button",
+      "virtual_path": "/face/button/帮派按钮.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/帮派按钮.Img",
+      "source_sha256": "77b229b6afc662d2357bc351d4c4b8edd7754088d06a89f5eaf8bcf671b41c4b",
+      "source_bytes": 5090,
+      "shadowed_sources": [],
+      "width": 97,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/query_action_button_f000.png",
+          "sha256": "49c417a6a762a02d961ece0c8344c7db4027ec89992c9c59ac9732876067e00f",
+          "bytes": 1865
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/query_action_button_f001.png",
+          "sha256": "330e966aba50e247fb3c71bd4374b8f1dc3b6e9e54fa4c18e98920231573296a",
+          "bytes": 1588
+        }
+      ]
+    },
+    {
+      "id": "task_toggle_button",
+      "virtual_path": "/face/button/任务.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/任务.Img",
+      "source_sha256": "fc2f0902302a576fde5a73914809dba2fe7d4e9c09460580d0c344784d1fa671",
+      "source_bytes": 2236,
+      "shadowed_sources": [
+        {
+          "package": "face.big",
+          "source": {
+            "path": "originalxlqy2/extracted_big/face/face/Button/任务.Img",
+            "sha256": "fc2f0902302a576fde5a73914809dba2fe7d4e9c09460580d0c344784d1fa671",
+            "bytes": 2236
+          }
+        }
+      ],
+      "width": 25,
+      "height": 26,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/task_toggle_button_f000.png",
+          "sha256": "8cee08e8fcdd636c0bed30ed66e04fe77a0b146302316a588c99c5c26c394cc8",
+          "bytes": 1274
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/task_toggle_button_f001.png",
+          "sha256": "c81d15166f91662961804f7ca264167a1ac3ca7a8548df5a5cbacc372aefa7fb",
+          "bytes": 1318
+        }
+      ]
+    },
+    {
+      "id": "tree_toggle",
+      "virtual_path": "/face/button/Tree.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/Tree.Img",
+      "source_sha256": "9c77a9719a3b910d06857e3d951971288244af8a5bc0b8a997746dc1cad919d2",
+      "source_bytes": 1132,
+      "shadowed_sources": [],
+      "width": 12,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/tree_toggle_f000.png",
+          "sha256": "ddf104b246de4efcb69b7444a9ab558bc483fffabf83bb087c26a702a8d9c8a8",
+          "bytes": 97
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/tree_toggle_f001.png",
+          "sha256": "8290b08311f8e3f25d6bf7ff622e92aada870f3013495e1af48bd086b37c0cbf",
+          "bytes": 92
+        }
+      ]
+    },
+    {
+      "id": "scroll_up",
+      "virtual_path": "/face/button/上箭头.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/上箭头.Img",
+      "source_sha256": "79c5dc6b68ebd87e8651aafa53bef24e5c62e7a7c436df255ba6310adf54c266",
+      "source_bytes": 959,
+      "shadowed_sources": [],
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/scroll_up_f000.png",
+          "sha256": "6d190ae9f3f0501f109848dbdb5b141896962fd0bf6412764bb3fbd172d55f77",
+          "bytes": 349
+        }
+      ]
+    },
+    {
+      "id": "scroll_thumb",
+      "virtual_path": "/face/button/滑块.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/滑块.Img",
+      "source_sha256": "0db30e8b198e9a3c7a2bfc99218d892c28e016f6c132d9ec8684008719e96fb2",
+      "source_bytes": 959,
+      "shadowed_sources": [],
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/scroll_thumb_f000.png",
+          "sha256": "176a475ca28e5c6eea41b8cb5a218d6d80c3113337965f82e049bbb288397d8c",
+          "bytes": 367
+        }
+      ]
+    },
+    {
+      "id": "scroll_down",
+      "virtual_path": "/face/button/下箭头.Img",
+      "selected_package": "face.big",
+      "resolution": "base",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/下箭头.Img",
+      "source_sha256": "6dc8f90e54ca5e05af342c77d050ddd3645d744c2203bf29fae8dacb9d35b4ca",
+      "source_bytes": 959,
+      "shadowed_sources": [],
+      "width": 11,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/scroll_down_f000.png",
+          "sha256": "00ec04e34937482d06c1ba624f8922f4b9811fd53c7bc994b3e5fe40df30f0e5",
+          "bytes": 347
+        }
+      ]
+    },
+    {
+      "id": "offer_marker",
+      "virtual_path": "/face/任务标志.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/任务标志.Img",
+      "source_sha256": "8c02becd6a178ec14f34ca25ae6287fce14051e73e37368ae84d4d4560b28373",
+      "source_bytes": 11162,
+      "shadowed_sources": [
+        {
+          "package": "face.big",
+          "source": {
+            "path": "originalxlqy2/extracted_big/face/face/任务标志.Img",
+            "sha256": "9979349f6045ea1d4805edecd0fbed22b2dd8322c18a34e56856023333cb6fc5",
+            "bytes": 18086
+          }
+        }
+      ],
+      "width": 80,
+      "height": 80,
+      "center_x": 39,
+      "center_y": 62,
+      "frame_count": 10,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/offer_marker_f000.png",
+          "sha256": "4e293352334a4d6c8548e8f78491a2894f7ac5a11ad6b1c0a797996102b0f859",
+          "bytes": 342
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/offer_marker_f001.png",
+          "sha256": "cc3ae09ae31e2ad69c041ff9a8024289f8a84febedef6e2d4a397408fb9ffbce",
+          "bytes": 413
+        },
+        {
+          "index": 2,
+          "url": "/static/ui/tasks/offer_marker_f002.png",
+          "sha256": "3ebc7657ebcd3463d3eeeba405e4504587107bbdb8f5a3d6a5c20df0cfd1a33b",
+          "bytes": 486
+        },
+        {
+          "index": 3,
+          "url": "/static/ui/tasks/offer_marker_f003.png",
+          "sha256": "482cebd163ebbddfccd9cf1c84b7782d3d1e8443bfb40ec78318bdb97691c034",
+          "bytes": 578
+        },
+        {
+          "index": 4,
+          "url": "/static/ui/tasks/offer_marker_f004.png",
+          "sha256": "060c7363844369c7a68a622fa864a7ca39d792dd076b055169a83ee8dd2e2b8f",
+          "bytes": 618
+        },
+        {
+          "index": 5,
+          "url": "/static/ui/tasks/offer_marker_f005.png",
+          "sha256": "f09efb812587b9c5892b908e694b94f0204b171284bb504a864297fbcd4685c6",
+          "bytes": 615
+        },
+        {
+          "index": 6,
+          "url": "/static/ui/tasks/offer_marker_f006.png",
+          "sha256": "9005702c4aa23e6b99b411528eacf94663549df940042cb48a179b246a56e206",
+          "bytes": 576
+        },
+        {
+          "index": 7,
+          "url": "/static/ui/tasks/offer_marker_f007.png",
+          "sha256": "6dd5ade1f5f014e9138f8dbd00645f0b7298d5d55d0dc3ffe0033ee29f23da03",
+          "bytes": 488
+        },
+        {
+          "index": 8,
+          "url": "/static/ui/tasks/offer_marker_f008.png",
+          "sha256": "fa9a5dee490def0c00b62990c92e7915d8b15dddbf457d0352898c896ddd32e5",
+          "bytes": 415
+        },
+        {
+          "index": 9,
+          "url": "/static/ui/tasks/offer_marker_f009.png",
+          "sha256": "310e566dad0290227c6ba18fec069a412d11353408966e7c565f03a5ee8585dc",
+          "bytes": 377
+        }
+      ]
+    },
+    {
+      "id": "near_level_marker",
+      "virtual_path": "/face/任务标志1.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/任务标志1.Img",
+      "source_sha256": "2945c33df15f8152eb0a19d8366722670c182ac515f274ca84a04b6ae26ab8fe",
+      "source_bytes": 10145,
+      "shadowed_sources": [
+        {
+          "package": "face.big",
+          "source": {
+            "path": "originalxlqy2/extracted_big/face/face/任务标志1.Img",
+            "sha256": "ba5467e5624d1c2293ef00d7a5707fe2853fde6890ba567a54167e45403c8e23",
+            "bytes": 16236
+          }
+        }
+      ],
+      "width": 80,
+      "height": 80,
+      "center_x": 38,
+      "center_y": 61,
+      "frame_count": 10,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/near_level_marker_f000.png",
+          "sha256": "fc5246d4fd5c67509532bfea88bce30933a3ea8fd240b451c784332c417db314",
+          "bytes": 487
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/near_level_marker_f001.png",
+          "sha256": "a2803793551845d482fc2e08d706550d9c47e200297a8035ed5474194ca1dfd8",
+          "bytes": 491
+        },
+        {
+          "index": 2,
+          "url": "/static/ui/tasks/near_level_marker_f002.png",
+          "sha256": "dcb77694ed3b94d509398d27d15a46b229188f19da53df9408ec0f5a8ed4a29b",
+          "bytes": 529
+        },
+        {
+          "index": 3,
+          "url": "/static/ui/tasks/near_level_marker_f003.png",
+          "sha256": "eff90a556a1f1ec1ae515cf66f156fe00317f90221f4b18e8a646b3b45767f2f",
+          "bytes": 574
+        },
+        {
+          "index": 4,
+          "url": "/static/ui/tasks/near_level_marker_f004.png",
+          "sha256": "6936d9e116bff6c5c0971af232882af40b1122ad3087651eb174ebe14672a276",
+          "bytes": 634
+        },
+        {
+          "index": 5,
+          "url": "/static/ui/tasks/near_level_marker_f005.png",
+          "sha256": "f7a07156322673c06112d32500bb7c819d4917dd7f1104d9070f42ac59e4749a",
+          "bytes": 640
+        },
+        {
+          "index": 6,
+          "url": "/static/ui/tasks/near_level_marker_f006.png",
+          "sha256": "666d1ae64afd073bc4303d0f55efbd6ca2c300b7b5dadd77f1ad28ce3758b83f",
+          "bytes": 578
+        },
+        {
+          "index": 7,
+          "url": "/static/ui/tasks/near_level_marker_f007.png",
+          "sha256": "13180d4aa80325d4c74880a25a100693c570faac50131e4375e2acb5551d4986",
+          "bytes": 520
+        },
+        {
+          "index": 8,
+          "url": "/static/ui/tasks/near_level_marker_f008.png",
+          "sha256": "9c1bdac2828907242a0d57d01048b27b6d7d2025fee2d5b51193d25065853c3a",
+          "bytes": 518
+        },
+        {
+          "index": 9,
+          "url": "/static/ui/tasks/near_level_marker_f009.png",
+          "sha256": "3eaa13c90c8c19864b10e11ead439a641ff469e1f4a7228d436efee49eeaaacc",
+          "bytes": 490
+        }
+      ]
+    },
+    {
+      "id": "question_marker",
+      "virtual_path": "/face/问号.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/问号.Img",
+      "source_sha256": "17ce176a1041235a5139d8c2429335a084fc03fb9bbe0f73ba8f02d0799f29ca",
+      "source_bytes": 7032,
+      "shadowed_sources": [],
+      "width": 80,
+      "height": 80,
+      "center_x": 39,
+      "center_y": 62,
+      "frame_count": 10,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/question_marker_f000.png",
+          "sha256": "015499974c59cc0ecb34d412e2f3943295972f31f8a5f5f4fb76d5a701b1e0a4",
+          "bytes": 257
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/question_marker_f001.png",
+          "sha256": "015499974c59cc0ecb34d412e2f3943295972f31f8a5f5f4fb76d5a701b1e0a4",
+          "bytes": 257
+        },
+        {
+          "index": 2,
+          "url": "/static/ui/tasks/question_marker_f002.png",
+          "sha256": "07198c990291a349d4ed9fde3a82a3efaf4dc7be09c21d06c612e439d3278527",
+          "bytes": 297
+        },
+        {
+          "index": 3,
+          "url": "/static/ui/tasks/question_marker_f003.png",
+          "sha256": "c61f4aadaab8c2174bc0bf64c9825b553126fd866713521c9d6357893a04e037",
+          "bytes": 295
+        },
+        {
+          "index": 4,
+          "url": "/static/ui/tasks/question_marker_f004.png",
+          "sha256": "defcb0d2281a9777315297561cb43614e26865c5add139d8a2a750ae6ea1f956",
+          "bytes": 334
+        },
+        {
+          "index": 5,
+          "url": "/static/ui/tasks/question_marker_f005.png",
+          "sha256": "af8acddda75f2d4f8eb6d9555c0223ac1c1881007170958c7149a51839cae943",
+          "bytes": 339
+        },
+        {
+          "index": 6,
+          "url": "/static/ui/tasks/question_marker_f006.png",
+          "sha256": "af8acddda75f2d4f8eb6d9555c0223ac1c1881007170958c7149a51839cae943",
+          "bytes": 339
+        },
+        {
+          "index": 7,
+          "url": "/static/ui/tasks/question_marker_f007.png",
+          "sha256": "defcb0d2281a9777315297561cb43614e26865c5add139d8a2a750ae6ea1f956",
+          "bytes": 334
+        },
+        {
+          "index": 8,
+          "url": "/static/ui/tasks/question_marker_f008.png",
+          "sha256": "c61f4aadaab8c2174bc0bf64c9825b553126fd866713521c9d6357893a04e037",
+          "bytes": 295
+        },
+        {
+          "index": 9,
+          "url": "/static/ui/tasks/question_marker_f009.png",
+          "sha256": "07198c990291a349d4ed9fde3a82a3efaf4dc7be09c21d06c612e439d3278527",
+          "bytes": 297
+        }
+      ]
+    },
+    {
+      "id": "vip_question_marker",
+      "virtual_path": "/face/蓝问号.Img",
+      "selected_package": "face2.big",
+      "resolution": "patch",
+      "source_path": "originalxlqy2/extracted_big/face2/face/蓝问号.Img",
+      "source_sha256": "f4eace699c8e8ab73be057e20bf537df8bebf4de3bd10c202ea497c10540ecd6",
+      "source_bytes": 7032,
+      "shadowed_sources": [],
+      "width": 80,
+      "height": 80,
+      "center_x": 39,
+      "center_y": 62,
+      "frame_count": 10,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/tasks/vip_question_marker_f000.png",
+          "sha256": "652825daadc1e32395942b7c3b46b82370077e71abd0c8d2f2730beccd4c896a",
+          "bytes": 260
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/tasks/vip_question_marker_f001.png",
+          "sha256": "652825daadc1e32395942b7c3b46b82370077e71abd0c8d2f2730beccd4c896a",
+          "bytes": 260
+        },
+        {
+          "index": 2,
+          "url": "/static/ui/tasks/vip_question_marker_f002.png",
+          "sha256": "28588f87468cbe0f77aace45a748956a67c71da3794f783cb525a5a87a01591e",
+          "bytes": 271
+        },
+        {
+          "index": 3,
+          "url": "/static/ui/tasks/vip_question_marker_f003.png",
+          "sha256": "2ffaf20f1e929b777be6cc8c4dc3c5bdac35a80b88c59bbedce72500c76272ca",
+          "bytes": 285
+        },
+        {
+          "index": 4,
+          "url": "/static/ui/tasks/vip_question_marker_f004.png",
+          "sha256": "f59e4cd2215255b5ea807efbb7512cb301499f702a260239c498898fc827e55c",
+          "bytes": 317
+        },
+        {
+          "index": 5,
+          "url": "/static/ui/tasks/vip_question_marker_f005.png",
+          "sha256": "6ba9e0d3699cdc6201e4de40259a4ae39990568abcdfe3b6c39d0a6bc4e27176",
+          "bytes": 338
+        },
+        {
+          "index": 6,
+          "url": "/static/ui/tasks/vip_question_marker_f006.png",
+          "sha256": "6ba9e0d3699cdc6201e4de40259a4ae39990568abcdfe3b6c39d0a6bc4e27176",
+          "bytes": 338
+        },
+        {
+          "index": 7,
+          "url": "/static/ui/tasks/vip_question_marker_f007.png",
+          "sha256": "f59e4cd2215255b5ea807efbb7512cb301499f702a260239c498898fc827e55c",
+          "bytes": 317
+        },
+        {
+          "index": 8,
+          "url": "/static/ui/tasks/vip_question_marker_f008.png",
+          "sha256": "2ffaf20f1e929b777be6cc8c4dc3c5bdac35a80b88c59bbedce72500c76272ca",
+          "bytes": 285
+        },
+        {
+          "index": 9,
+          "url": "/static/ui/tasks/vip_question_marker_f009.png",
+          "sha256": "28588f87468cbe0f77aace45a748956a67c71da3794f783cb525a5a87a01591e",
+          "bytes": 271
+        }
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "id": "button",
+      "virtual_path": "/sound/界面/按钮.wav",
+      "archive": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/按钮.wav",
+      "source_sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "source_bytes": 3792,
+      "url": "/static/ui/tasks/button.wav",
+      "sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "bytes": 3792
+    }
+  ]
+}

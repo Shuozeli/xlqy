@@ -1,0 +1,166 @@
+{
+  "npc_name": "冯老伯",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "冯老伯",
+      "text": "多谢你了,年轻人,我的腿已经好多了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($收集红蚂蚁粉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "冯老伯",
+      "text": "唉,这岁数一大了,腿脚就不好,走两步都难.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老伯,有什么需要我帮忙的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "冯老伯",
+      "text": "人老了,这身体就容易出毛病,我的风湿又犯了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "那我去帮您请郎中看看吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "冯老伯",
+      "text": "我有一个祖传药方是专门治风湿的,可是缺少了一味<color=255,128,0>红蚂蚁粉</color>,如果你能帮我找来一些就好了.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [
+        {
+          "text": "好,我这就去帮你找.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "蚂蚁?我最讨厌虫子,还是算了吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "冯老伯",
+      "text": "城外有一些<color=255,128,0>红蚂蚁</color>,杀死它们就有机会得到红蚂蚁粉!帮我搜集<color=255,128,0>五包红蚂蚁粉</color>吧.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好,我去去就来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($收集红蚂蚁粉,1)",
+          "AddTaskLog(\"【启缘篇】红蚂蚁粉\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($收集红蚂蚁粉 == 1)",
+          "GetItem(\"红蚂蚁粉\",1,$tmp)",
+          "If($tmp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "冯老伯",
+      "text": "我的腿真是很疼呢,<color=255,128,0>五包红蚂蚁粉</color>还没找到?城郊就有很多,拜托你了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($tmp >= 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "冯老伯",
+      "text": "太好了,就是这种红蚂蚁粉!谢谢你,好心的年轻人.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "举手之劳,老伯毋须客气。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\红蚂蚁粉.txt\")",
+          "SetTaskVar($收集红蚂蚁粉,2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($收集红蚂蚁粉 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "冯老伯",
+      "text": "多谢你了,年轻人,我的腿已经好多了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "冯老伯",
+      "text": "唉,这岁数一大了,腿脚就不好,走两步都难.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

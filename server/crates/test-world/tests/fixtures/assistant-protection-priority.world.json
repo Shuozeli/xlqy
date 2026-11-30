@@ -1,0 +1,55 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/protection-priority",
+  "random_seed": 260926,
+  "clock": { "kind": "controlled", "unix_ms": 1790438400000 },
+  "accounts": [
+    {
+      "id": "assistant-protection-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "assistant-protection-priority-player",
+          "name": "Art保护优先战甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100,
+            "life_skill_points": 100
+          },
+          "pools": { "life": 1000 },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "试炼幻境", "x": 3552, "y": 4720 },
+          "equipment": [
+            { "slot": "head", "item": "金蝶钗" },
+            { "slot": "accessory", "item": "吉祥项链" },
+            { "slot": "ring-left", "item": "缘启钻戒" },
+            { "slot": "ring-right", "item": "缘启钻戒" },
+            { "slot": "wrist", "item": "含香手镯" },
+            { "slot": "body", "item": "三霄法裙" },
+            { "slot": "feet", "item": "莲花环绕靴" },
+            { "slot": "weapon", "item": "业火剑" },
+            { "slot": "mount", "item": "幻象" },
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "pet_level": 80,
+              "pet_faith": 220
+            }
+          ],
+          "bag": [],
+          "skills": [],
+          "quick_skills": []
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

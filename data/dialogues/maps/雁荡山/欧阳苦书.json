@@ -1,0 +1,136 @@
+{
+  "npc_name": "欧阳苦书",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "欧阳苦书",
+      "text": "今年又落榜了!已经是第六次了!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($万卷书 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "欧阳苦书",
+      "text": "今年又落榜了!已经是第六次了!不瞒少侠，只因我此番科考又落榜，心中十分苦恼。我本出生于仕家，后家道中落，终日寄人篱下。我不愿一直这样，于是发奋读书本想考取功名。怎奈考次全都落榜，现如今已经是心灰意冷。前几日一个老者告诉我，因为我功底太差，还需读万卷书，方能感召天地之神。可是现在我家徒四壁，那里还有钱买纸笔……",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "我想这也要不了多少钱吧？不如我给你些银两，你好继续读书怎么样？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "欧阳苦书",
+      "text": "使不得，使不得，所谓无功不受禄，如果少侠真愿意帮助在下，就帮我到<color=255,128,0>雁荡山</color>找二十<color=255,128,0>细丝卷轴</color>来吧!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": ".......好吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"万卷书\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "SetTaskVar($万卷书,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "我还有事，帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($万卷书 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "欧阳苦书",
+      "text": "谢谢少侠!小生他日高中定当报答你的恩德!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($万卷书 == 1)",
+          "GetItem(\"细丝卷轴\",20,$mdh)",
+          "If($mdh << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "欧阳苦书",
+      "text": "少侠是不是太少了点？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "欧阳苦书",
+      "text": "谢谢少侠!小生他日高中定当报答你的恩德!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\苦书奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

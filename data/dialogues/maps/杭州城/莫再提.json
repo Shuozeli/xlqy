@@ -1,0 +1,407 @@
+{
+  "npc_name": "莫再提",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "莫再提",
+      "text": "莫再提！莫再提！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($八仙元神 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "莫再提",
+      "text": "莫再提！莫再提！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "莫再提",
+      "text": "渡尽劫波兄弟在，江湖一笑泯恩仇！唉……",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "噫！我说，你怎么这么感慨啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "莫再提",
+      "text": "莫再提！莫再提！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "有毛病！懒得和你讲废话，我还是干我的事去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "莫再提",
+      "text": "少侠留步！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "你不是说莫再提了，还叫我留什么步？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "莫再提",
+      "text": "江湖事，江湖了，一入江湖身难保！世间事真是说也说不清……",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "你到底说不说，不说我可走了？莫名奇妙嘛！浪费我时间！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "莫再提",
+      "text": "你不要走，听我说完嘛！以前我家里很穷，穷到没有东西可吃，于是我带着弟弟一起到外面去闯天下。可是这个天下并不是想象里说闯就能闯出名堂的，后来，弟弟受不了外边的苦，又回了家。而现在我已经混出了点小名气，再回来找他，他就不认我了！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "怎么会有这种事，亲兄弟，隔得再久也该认的啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "莫再提",
+      "text": "所以我才愁啊！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "你也别愁了，我帮你去看看，你弟弟那儿是怎么回事儿？你弟弟叫什么名字，住在那里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "莫再提",
+      "text": "他叫<color=255,128,0>莫再讲</color>，也住在<color=255,128,0>杭州城</color>。",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($手足情深,1)",
+          "AddTaskLog(\"【八仙】手足情深\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($手足情深 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "莫再提",
+      "text": "弟弟怎么变成这样了？",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "主角",
+      "text": "你敢骗我，明明你把你弟弟卖掉后自己拿钱跑了，你弟弟不认你我看很正常，想不到你这人看起来人模人样，居然连自己的弟弟都狠心卖掉。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "莫再提",
+      "text": "不是这样的，当年我们在破庙里，第二天清晨我醒来的时候，就已经不见了小弟，只见他留言说受不了苦，先回家了。我哪里想过卖他啊？",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "心里想到：看他的样子也不像是假的，伤脑筋啊，到底是怎么一回事呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "莫再提",
+      "text": "难道当年是谁把小弟抓去了？",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "......我看有可能！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "莫再提",
+      "text": "会是谁呢？难道是当年那个老乞丐？",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "什么老乞丐？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "莫再提",
+      "text": "我记得那个老乞丐叫<color=255,128,0>金仆一</color>，我们两兄弟当年呆在那个破庙里的时候他也呆在那里，第二天弟弟弟不见后，我发现他也不见，本来以为两件事没相干的，现在看来，很可能是他让我们兄弟两分开的！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "金仆一？……噫，不就是<color=255,128,0>杭州城</color>里要饭那个老头！我去帮你探探口风吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,3)",
+          "Return",
+          "EndIf",
+          "If($手足情深 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "莫再提",
+      "text": "那个叫<color=255,128,0>金仆一</color>老乞丐很可疑啊......",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "莫再提",
+      "text": "真的是那个老乞丐？害我兄弟误会这么多看，我要杀了他！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "不要冲动，事情已经发生了，你杀了他也没用！还是与你弟弟和好才是现在应该做的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "莫再提",
+      "text": "我弟弟不会听我的，现在还是麻烦少侠你了！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "好吧！我再帮你跑一趟！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,5)",
+          "Return",
+          "EndIf",
+          "If($手足情深 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "莫再提",
+      "text": "我苦命的弟弟......",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "莫再提",
+      "text": "少侠说的可是真的？弟弟真的肯原谅我！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "主角",
+      "text": "是啊，他肯原谅你了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "莫再提",
+      "text": "真是太好了，真不知道怎么感谢少侠！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,7)",
+          "EndIf",
+          "If($手足情深 == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "主角",
+      "text": "啊！我正有件事要问你，你听说过<color=255,128,0>铁拐李的元神</color>没有。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "莫再提",
+      "text": "这……不瞒少侠，本来这件事我是不能说的。不过现在既然少侠帮了我这么大的忙，我就告诉你吧。其实我在江湖上走动的时候曾经救过一个人，这个人说他是因为身怀奇宝被人追杀，我帮他逃走了！后来他为了要报答我，就打算将铁拐李的元神给我，我当时没有要！少侠现在可去<color=255,128,0>武夷山</color>找他，他叫做<color=255,128,0>蓝迦</color>。你带着我的信物去找到他后，相信看在当年我救他的分上，他会将元神交给你！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "主角",
+      "text": "那好，谢谢你了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【八仙】寻找蓝迦\")",
+          "RunTask (\"\\Task\\杭州城\\寻找蓝迦.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($手足情深 >= 7)",
+          "GetItem(\"莫再提的信物\",1,$tmp)",
+          "If($tmp << 1)",
+          "RunTask(\"\\Task\\杭州城\\补莫再提信物.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "莫再提",
+      "text": "请将信物收好！！！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "莫再提",
+      "text": "真是太感谢你了！！！",
+      "img": "\\Head\\城镇\\路人\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

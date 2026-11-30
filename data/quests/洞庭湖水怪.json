@@ -1,0 +1,662 @@
+{
+  "id": "洞庭湖水怪",
+  "name": "洞庭湖水怪",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 41,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "听说杭州城81，115附近有鬼魂出没，去看看小道士给的牛眼泪是否有用",
+      "description": "小道士说带上牛眼泪不但能看到鬼，还能跟鬼交流呢。",
+      "required_items": [
+        {
+          "item_name": "牛眼泪",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "到杭州城找寿星查问关于牧童转生之事.",
+      "description": "获得牛眼泪，看到角落里的不能投胎的小鬼，帮忙投胎.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "帮寿星找到他最爱喝的人间的陈酿.",
+      "description": "寿星可以提供线索，但一直对人间的佳酿觊觎已久，没有理由不趁这个机会弄些尝尝.",
+      "required_items": [
+        {
+          "item_name": "花雕",
+          "count": 50
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "帮寿星找到他最爱喝的人间的陈酿",
+      "description": "为从寿星那得到消息，先找到他最爱喝的酒孝敬他.",
+      "required_items": [
+        {
+          "item_name": "甘草白果酒",
+          "count": 50
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "帮寿星找到他最爱喝的人间的陈酿",
+      "description": "为从寿星那得到消息，先找到他最爱喝的酒孝敬他.",
+      "required_items": [
+        {
+          "item_name": "灵花酒",
+          "count": 50
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "帮寿星找到他最爱喝的人间的陈酿",
+      "description": "为从寿星那得到消息，先找到他最爱喝的酒孝敬他.",
+      "required_items": [
+        {
+          "item_name": "村酿",
+          "count": 50
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 6,
+      "npc_names": [
+        "寿星"
+      ],
+      "task_text": "帮寿星找到他最爱喝的人间的陈酿后，向他询问牧童转生的事情",
+      "description": "为从寿星那得到消息，先找到他最爱喝的酒孝敬他.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 7,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "到武夷山去找太乙真人[23,20]求助.",
+      "description": "满足了寿星的愿望，寿星告知可以求得太乙真人[23,20]相助.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 8,
+      "npc_names": [],
+      "task_text": "到太湖湖底取得护花的肥料.",
+      "description": "帮太乙真人取得护花的肥料，从龙虾身上可以得到",
+      "required_items": [
+        {
+          "item_name": "龙虾皮",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 9,
+      "npc_names": [],
+      "task_text": "到太湖湖底取得护花的肥料.",
+      "description": "帮太乙真人取得护花的肥料，从水草处可以得到",
+      "required_items": [
+        {
+          "item_name": "水草根茎",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 10,
+      "npc_names": [],
+      "task_text": "到太湖湖底取得护花的肥料.",
+      "description": "帮太乙真人取得护花的肥料，从田螺处可以得到",
+      "required_items": [
+        {
+          "item_name": "田螺壳",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 11,
+      "npc_names": [],
+      "task_text": "到太湖湖底取得护花的肥料.",
+      "description": "帮太乙真人取得护花的肥料，从螃蟹处可以得到",
+      "required_items": [
+        {
+          "item_name": "蟹壳",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 12,
+      "npc_names": [],
+      "task_text": "收集莲花莲藕莲蓬制作莲花身.",
+      "description": "在杭州城采集莲花可以获得",
+      "required_items": [
+        {
+          "item_name": "莲花",
+          "count": 1
+        },
+        {
+          "item_name": "莲藕",
+          "count": 9
+        },
+        {
+          "item_name": "莲蓬",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 13,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "已经找齐了制作莲花身的材料，问问太乙真人还需要什么帮助吗？",
+      "description": "找到了足够的莲花、莲藕、莲蓬，问问太乙真人还需要什么帮助吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 14,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "到武夷山打开恩惠盒子取得金珠.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "金珠",
+          "count": 12
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 15,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "到武夷山打开恩惠盒子取得银珠.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "银珠",
+          "count": 12
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 16,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "到武夷山打开恩惠盒子取得玉珠.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "玉珠",
+          "count": 12
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 17,
+      "npc_names": [
+        "太乙真人"
+      ],
+      "task_text": "到武夷山打开恩惠盒子取得通天珠.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "通天珠",
+          "count": 12
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 18,
+      "npc_names": [
+        "王五"
+      ],
+      "task_text": "到杭州城找王五让王五帮忙把莲藕身去葬到西湖中去.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "莲花身",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 19,
+      "npc_names": [
+        "行货商"
+      ],
+      "task_text": "找行货商制作墓碑.",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 20,
+      "npc_names": [
+        "行货商"
+      ],
+      "task_text": "找行货商制作墓碑.",
+      "description": "武夷山的蟒蛇王、魔盗和竹叶青那里也许可以找到你要的东西；",
+      "required_items": [
+        {
+          "item_name": "石料",
+          "count": 10
+        },
+        {
+          "item_name": "刻刀",
+          "count": 2
+        },
+        {
+          "item_name": "颜料",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 21,
+      "npc_names": [
+        "行货商"
+      ],
+      "task_text": "找行货商制作墓碑.",
+      "description": "武夷山的眼镜蛇、魔盗、蝮蛇那里可以找到需要的东西；",
+      "required_items": [
+        {
+          "item_name": "木料",
+          "count": 10
+        },
+        {
+          "item_name": "刻刀",
+          "count": 2
+        },
+        {
+          "item_name": "油漆",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 22,
+      "npc_names": [
+        "行货商",
+        "王五"
+      ],
+      "task_text": "把墓碑带给王五",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "墓碑",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 23,
+      "npc_names": [
+        "王五"
+      ],
+      "task_text": "告诉大壮这个好消息",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 24,
+      "npc_names": [
+        "大壮",
+        "行货商"
+      ],
+      "task_text": "去行货商那买风筝.",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 25,
+      "npc_names": [
+        "大壮",
+        "行货商"
+      ],
+      "task_text": "把风筝交给大壮",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 26,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "问问大壮风筝玩的开行吗？",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 27,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去太湖湖底清理水草.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "水草",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 28,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去太湖清理毒蟾蜍.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "毒蟾蜍",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 29,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去雁荡山清理斑纹虎.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "斑纹虎",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 30,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去仙霞岭秘道清理金锤盗贼.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "金锤盗贼",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 31,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去武陵源清理野蝎子.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "野蝎子",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 32,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "去江陵府清理狼犬妖.",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "狼犬妖",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 33,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "听大壮讲述事由",
+      "description": "看着大壮快乐的玩着风筝，马上要投胎转世了，抓紧时间教育一下他不要再说谎了；",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 34,
+      "npc_names": [
+        "大壮",
+        "张道人"
+      ],
+      "task_text": "找张道人来帮大壮算一下他的父母现在在哪里？",
+      "description": "大壮很想同他的父母再次相聚，找张道人来帮帮忙吧",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 35,
+      "npc_names": [
+        "张道人"
+      ],
+      "task_text": "找施法用具",
+      "description": "帮张道人寻找施法道具，符卷、桃木符卷、画魂符卷可以从符纸道人处买到，避邪剑在武陵源处的火狼精那里可以找到",
+      "required_items": [
+        {
+          "item_name": "符卷",
+          "count": 10
+        },
+        {
+          "item_name": "桃木符卷",
+          "count": 10
+        },
+        {
+          "item_name": "画魂符卷",
+          "count": 10
+        },
+        {
+          "item_name": "避邪剑",
+          "count": 1
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "符卷",
+          "count": 10
+        },
+        {
+          "npc_name": "桃木符卷",
+          "count": 10
+        },
+        {
+          "npc_name": "画魂符卷",
+          "count": 10
+        },
+        {
+          "npc_name": "避邪剑",
+          "count": 1
+        }
+      ],
+      "reward": {},
+      "req_kind": 4
+    },
+    {
+      "step_num": 36,
+      "npc_names": [
+        "张道人"
+      ],
+      "task_text": "询问做法结果",
+      "description": "找齐道具后张道人开始施法看看结果如何",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 37,
+      "npc_names": [
+        "张道人"
+      ],
+      "task_text": "回去告诉大壮",
+      "description": "将张道人做法的结果告知大壮",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 38,
+      "npc_names": [],
+      "task_text": "再求张道人.",
+      "description": "大壮有心再和父母团聚，去问问张道人是不是可以帮忙",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 39,
+      "npc_names": [],
+      "task_text": "召唤藤树怪杀死",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "藤树怪",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 40,
+      "npc_names": [
+        "大壮"
+      ],
+      "task_text": "找大壮",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

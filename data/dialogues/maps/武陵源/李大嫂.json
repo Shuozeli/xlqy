@@ -1,0 +1,19 @@
+{
+  "npc_name": "李大嫂",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "李大嫂",
+      "text": "我家那口子去江陵府卖牛都好几天了，怎么还没回来呢？唉，眼看这批布就织完了，还得让他给我送去江陵府去卖呢。",
+      "img": "\\head\\城镇\\老板娘\\013.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

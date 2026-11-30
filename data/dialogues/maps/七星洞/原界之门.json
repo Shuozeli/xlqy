@@ -1,0 +1,190 @@
+{
+  "npc_name": "原界之门",
+  "map_name": "七星洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "原界之门",
+      "text": "魔界与人界与不相犯，为何要硬闯魔界？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "我并不是想到魔界去，只是想到这来问一件事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "原界之门",
+      "text": "魔界之门，不容许人类进入，除非你能<color=255,128,0>打败两只守护犬</color>",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "看来我只能用实力让你们回话了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack($魔界守门犬)",
+          "ResetKillNum($魔界守门犬)",
+          "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔种初踪 == 3)",
+          "If($魔界守门犬 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "原界之门",
+      "text": "打不过我的守护犬还想进入原界之门，简直是妄想。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "原界之门",
+      "text": "好了，不要打了，我的守护犬感冒了，功力有所不济，你不是只是问问题吗，只要不进入魔界，你说吧，想知道什么，我可以告诉你。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔种初踪 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "是这样的，古玉剑已经出现了，而且被一个心术不正的人得去了，我想知道玲珑盾在什么地方。我要在那个之前找到玲珑盾。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "原界之门",
+      "text": "啊？~!你是说古玉剑，想不到啊，看来魔主所提的乱世真的就要来了。好吧，你去给我找块<color=255,128,0>香皂</color>来，我的两只守护犬已经五百年没洗过澡了。好不容易这次有人有求于我，非得洗个痛快不可。你去找来我就告诉你。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "香皂~~~~~~~~!>o<!~~",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "原界之门",
+      "text": "去不去？你没发觉我的守护犬这么可爱，五百年没洗澡是非常影响形象的吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "好吧，我去真是真是的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "可是我不知道在哪儿能找到这啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "原界之门",
+      "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔种初踪 == 5)",
+          "GetItem(\"香皂\",1,$nxj)",
+          "If($nxj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "原界之门",
+      "text": "没带来香皂，休想知道玲珑盾的下落.",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "原界之门",
+      "text": "哈，太好了，终于可以让我的守护犬洗个澡了。看你资质不错，我就告诉你吧，离这里不远的天目上住着一位<color=255,128,0>风月婆婆</color>，这个老怪物，性格很怪，当年与魔主交好时，魔主曾经把玲珑盾当作礼物送给她。你想要得到<color=255,128,0>玲珑盾</color>，你就去找她吧!不过我提醒你，找她你得带上一个异性去，否则她是不会见你的!",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "哦，那好，我去找她去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "原界之门",
+      "text": "人类不得进入...",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

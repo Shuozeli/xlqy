@@ -1,0 +1,188 @@
+{
+  "npc_name": "万事通",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "天下万事我皆知.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "万事通",
+      "text": "少侠，可是打探居住在武夷山秘道那个吃人的鬼魂的事?",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "啊?你怎么知道?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "万事通",
+      "text": "这件事是最近村子里的焦点,看少侠绝非平常之人,我便将这事由说予你听.",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "万事通",
+      "text": "那鬼魂本是一被人陷害致死的马秀才，冤魂不散幻化成厉鬼，危害乡里，吃人做恶，少侠去那武夷山秘道先打散他的魂魄,也许还能帮他破解冤屈.",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "多谢道长!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\厉鬼冤怨.txt\")",
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 == 2)",
+          "GetItem(\"血衣\",1,$xy)",
+          "If($xy << 1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "万事通",
+      "text": "居然是一件血衣....",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\厉鬼冤怨.txt\")",
+          "Return",
+          "EndIf",
+          "If($厉鬼冤怨 << 3)",
+          "Return",
+          "EndIf",
+          "If($血衣迷踪 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "万事通",
+      "text": "这血衣来的好蹊跷，上面的文字太模糊，恐怕只有显影草的汁液浸泡血衣才能看到哦.这种草汁只有武夷山秘道的骷髅才有,你帮我收集20瓶吧.",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [
+        {
+          "text": "好的,我马上找来.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "真麻烦!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "虎头蛇尾...",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($血衣迷踪 == 1)",
+          "GetItem(\"显影草汁\",20,$cz)",
+          "If($cz << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "万事通",
+      "text": "这些显影草汁还无法浸透整件血衣.",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "万事通",
+      "text": "果然显现出字来了,写的什么--张杀我....难道,难道会是张秀才做的吗?可据我所知张秀才去年在赴京赶考的途中不幸坠崖身亡.此事也就无法再追究了,看来善恶终有报啊!",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "万事通",
+      "text": "此事能得以揭晓也多亏少侠相助!我且化了这血衣,相信马秀才的冤魂也会安息了!",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "是啊!既如此,也无法再追究下去了!善恶终有报.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\血衣迷踪.txt\")",
+          "Return",
+          "EndIf",
+          "If($血衣迷踪 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "万事通",
+      "text": "天下万事我皆知.",
+      "img": "\\Head\\城镇\\老人\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

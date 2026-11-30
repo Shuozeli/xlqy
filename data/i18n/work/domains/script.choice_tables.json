@@ -1,0 +1,1718 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "script.choice_tables",
+ "date": "2026-11-19T20:42:58Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 1178,
+  "distinct_sources": 1178,
+  "translated_sources": 1178,
+  "catalog_entries": 1178,
+  "skipped_local": 0,
+  "skipped_model": 0,
+  "failed": 0,
+  "qa_warnings": 180,
+  "reviewed": 298,
+  "review_changes": 101,
+  "review_flags": 35,
+  "main_story_reviewed": 19,
+  "proxy_calls": 67,
+  "proxy_call_seconds": 366,
+  "wall_seconds": 417
+ },
+ "failed": [],
+ "skipped": [],
+ "qa_warnings": [
+  {
+   "source": "仙霞岭秘道",
+   "target": "Xianxia Ridge Path",
+   "warning": "glossary term not used: Xianxia Ridge Secret Path"
+  },
+  {
+   "source": "武夷山秘道",
+   "target": "Wuyi Mtn. Sec. Path",
+   "warning": "glossary term not used: Wuyi Mountain Secret Path"
+  },
+  {
+   "source": "桐柏山秘道",
+   "target": "Tongbai Mtn. Path",
+   "warning": "glossary term not used: Tongbai Mountain Secret Path"
+  },
+  {
+   "source": "清风的顶戴",
+   "target": "Clear Breeze's Hat",
+   "warning": "glossary term not used: Clear Breeze's Official Hat Button"
+  },
+  {
+   "source": "恶人刑无量",
+   "target": "Villain XingWuLiang",
+   "warning": "glossary term not used: Villain Xing Wu Liang"
+  },
+  {
+   "source": "赵举人的无奈",
+   "target": "Zhao's Helplessness",
+   "warning": "glossary term not used: Scholar Zhao's Helplessness"
+  },
+  {
+   "source": "凤仙",
+   "target": "Fengxian",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "落难鸳鸯",
+   "target": "Ducks in Distress",
+   "warning": "glossary term not used: Mandarin Ducks in Distress"
+  },
+  {
+   "source": "蛮横行货商",
+   "target": "Overbearing Peddler",
+   "warning": "glossary term not used: Overbearing Traveling Peddler"
+  },
+  {
+   "source": "  铁匠徒弟",
+   "target": "  Blacksmith Apprent.",
+   "warning": "glossary term not used: Blacksmith Apprentice"
+  },
+  {
+   "source": "夺取火狼髓",
+   "target": "Claim FireWolfMarrow",
+   "warning": "glossary term not used: Claim Fire Wolf Marrow"
+  },
+  {
+   "source": "噩梦醒来",
+   "target": "Waking from Nightm.",
+   "warning": "glossary term not used: Waking from Nightmare"
+  },
+  {
+   "source": "偷书窃玉",
+   "target": "Stealing Books&Jade",
+   "warning": "glossary term not used: Stealing Books & Jade"
+  },
+  {
+   "source": "天地之书",
+   "target": "Book of Heaven&Earth",
+   "warning": "glossary term not used: Book of Heaven & Earth"
+  },
+  {
+   "source": "棋鬼黑白子",
+   "target": "Chess Ghost HeiBaizi",
+   "warning": "glossary term not used: Chess Ghost Hei Baizi"
+  },
+  {
+   "source": "归还金河图",
+   "target": "Return Golden RivMap",
+   "warning": "glossary term not used: Return Golden River Map"
+  },
+  {
+   "source": "酒瘾又犯",
+   "target": "Alcohol Craving Ag.",
+   "warning": "glossary term not used: Alcohol Craving Strikes Again"
+  },
+  {
+   "source": "  王道婆",
+   "target": "  Old Taoist Wom Wang",
+   "warning": "glossary term not used: Old Taoist Woman Wang"
+  },
+  {
+   "source": "清风之露任务",
+   "target": "Clear Breeze Dew Qst",
+   "warning": "glossary term not used: Clear Breeze Dew Quest"
+  },
+  {
+   "source": "千里还魂香",
+   "target": "1000-Li Soul Incense",
+   "warning": "glossary term not used: Thousand-Li Soul Incense"
+  },
+  {
+   "source": "蛛患无穷",
+   "target": "Endless Spider Plg",
+   "warning": "glossary term not used: Endless Spider Plague"
+  },
+  {
+   "source": "以毒攻毒",
+   "target": "Fight Poison/Poison",
+   "warning": "glossary term not used: Fight Poison with Poison"
+  },
+  {
+   "source": "八仙元神",
+   "target": "Eight Primal Spirits",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "美味的烤兔肉",
+   "target": "Roast Hare Meat",
+   "warning": "glossary term not used: Delicious Roast Hare Meat"
+  },
+  {
+   "source": "秘道流骷",
+   "target": "Drifting Skulls",
+   "warning": "glossary term not used: Drifting Skulls in Secret Path"
+  },
+  {
+   "source": "荒窟鬼火",
+   "target": "Will-o'-the-Wisp",
+   "warning": "glossary term not used: Will-o'-the-Wisp in Barren Cavern"
+  },
+  {
+   "source": "云上仙人",
+   "target": "Immortal Abv Clouds",
+   "warning": "glossary term not used: Immortal Above Clouds"
+  },
+  {
+   "source": "血衣迷踪",
+   "target": "Missing Bloodstd Rob",
+   "warning": "glossary term not used: Missing Bloodstained Robe"
+  },
+  {
+   "source": "祸不单行",
+   "target": "Troubles Nev. Alone",
+   "warning": "glossary term not used: Troubles Never Come Alone"
+  },
+  {
+   "source": "豹之报",
+   "target": "Revenge of Leopard",
+   "warning": "glossary term not used: Revenge of the Leopard"
+  },
+  {
+   "source": "蹊跷死因",
+   "target": "Suspicious Death",
+   "warning": "glossary term not used: Suspicious Cause of Death"
+  },
+  {
+   "source": "紫檀棺木",
+   "target": "Red Sandlwood Coffin",
+   "warning": "glossary term not used: Red Sandalwood Coffin"
+  },
+  {
+   "source": "衡山虫怪",
+   "target": "Mt. Heng Bug Fiends",
+   "warning": "glossary term not used: Mount Heng Bug Fiends"
+  },
+  {
+   "source": "  五毒虫痴",
+   "target": "  Five-Venom Bug Fan",
+   "warning": "glossary term not used: Five-Venom Bug Fanatic"
+  },
+  {
+   "source": "五毒虫痴",
+   "target": "Five-Venom Bug Fan",
+   "warning": "glossary term not used: Five-Venom Bug Fanatic"
+  },
+  {
+   "source": "银鞍照白马",
+   "target": "Silver Saddle Steed",
+   "warning": "glossary term not used: Silver Saddle White Steed"
+  },
+  {
+   "source": "遗宝端倪",
+   "target": "Clues to Lost Treas.",
+   "warning": "glossary term not used: Clues to Lost Treasure"
+  },
+  {
+   "source": "  王怪医",
+   "target": "  Healer Wang",
+   "warning": "glossary term not used: Eccentric Healer Wang"
+  },
+  {
+   "source": "象魔的宝藏",
+   "target": "Elephant Demon Loot",
+   "warning": "glossary term not used: Elephant Demon's Treasure"
+  },
+  {
+   "source": "连理难依",
+   "target": "Entwined Branches",
+   "warning": "glossary term not used: Entwined Branches Hard to Keep"
+  },
+  {
+   "source": "幽冥界再袭",
+   "target": "Underworld Raids",
+   "warning": "glossary term not used: Underworld Raids Again"
+  },
+  {
+   "source": "孝感动天",
+   "target": "Filial Piety Heaven",
+   "warning": "glossary term not used: Filial Piety Moves Heaven"
+  },
+  {
+   "source": "花雨洞二层神器活动",
+   "target": "Flower Rain 2F Gear",
+   "warning": "glossary term not used: Flower Rain Cave 2F, Divine Gear"
+  },
+  {
+   "source": "黄金结婚戒活动",
+   "target": "Gold Marriage Ring",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "领取仙侣结",
+   "target": "Claim Immortal Knot",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "天兽令兑换宠物",
+   "target": "Celestial Beast Pet",
+   "warning": "glossary term not used: Celestial Beast Token"
+  },
+  {
+   "source": "谪仙露换经验",
+   "target": "Banished Immort. Dew",
+   "warning": "glossary term not used: Banished Immortal Dew, EXP"
+  },
+  {
+   "source": "组队双倍助升级",
+   "target": "Form Party 2x EXP",
+   "warning": "glossary term not used: Level Up"
+  },
+  {
+   "source": "循环任务天天做",
+   "target": "Daily Repeatable Q.",
+   "warning": "glossary term not used: Repeatable Quest"
+  },
+  {
+   "source": "赤影狼魔",
+   "target": "Crimson Shadow Wolf",
+   "warning": "glossary term not used: Crimson Shadow Wolf Demon"
+  },
+  {
+   "source": "巫毒象魔",
+   "target": "Voodoo Elephant Dem.",
+   "warning": "glossary term not used: Voodoo Elephant Demon"
+  },
+  {
+   "source": "三色花妖",
+   "target": "Tricolor Flower Dem.",
+   "warning": "glossary term not used: Tricolor Flower Demon"
+  },
+  {
+   "source": "枯藤妖王",
+   "target": "Withered Vine Demon",
+   "warning": "glossary term not used: Withered Vine Demon King"
+  },
+  {
+   "source": "毒蝎精",
+   "target": "Venom Scorpion Spir.",
+   "warning": "glossary term not used: Venom Scorpion Spirit"
+  },
+  {
+   "source": "血眼豹王",
+   "target": "Blood-Eyed Leopard",
+   "warning": "glossary term not used: Blood-Eyed Leopard King"
+  },
+  {
+   "source": "赤发鬼王",
+   "target": "Red-Haired Ghost K.",
+   "warning": "glossary term not used: Red-Haired Ghost King"
+  },
+  {
+   "source": "洞庭龙女",
+   "target": "Dongting Dragon Maid",
+   "warning": "glossary term not used: Dongting Dragon Maiden"
+  },
+  {
+   "source": "混沌五行任务",
+   "target": "Chaos 5 Elem. Quest",
+   "warning": "glossary term not used: Chaos Five Elements"
+  },
+  {
+   "source": "兑换五行诀",
+   "target": "Exch. 5 Elem. Scroll",
+   "warning": "glossary term not used: Five Elements Scroll"
+  },
+  {
+   "source": "试炼诀兑换五行诀",
+   "target": "Trial Man. -> 5 Elem",
+   "warning": "glossary term not used: Five Elements Scroll, Trial Manual"
+  },
+  {
+   "source": "兑换五行卷轴",
+   "target": "Exch. 5 Elem. Scroll",
+   "warning": "glossary term not used: Five Elements Scroll"
+  },
+  {
+   "source": "转职成儒家",
+   "target": "Become Conf. Scholar",
+   "warning": "glossary term not used: Confucian Scholar"
+  },
+  {
+   "source": "转成释家装备",
+   "target": "To Monk Equip.",
+   "warning": "glossary term not used: Equipment, Buddhist Monk"
+  },
+  {
+   "source": "转成儒家装备",
+   "target": "To Scholar Equip.",
+   "warning": "glossary term not used: Confucian Scholar, Equipment"
+  },
+  {
+   "source": "转装备规则详细描述",
+   "target": "Equip. Swap Rules",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "七宝神仙图",
+   "target": "7-Treas. Imm. Paint.",
+   "warning": "glossary term not used: Seven Treasure Immortal Painting"
+  },
+  {
+   "source": "天书残卷",
+   "target": "Hvn. Tome Frag.",
+   "warning": "glossary term not used: Heavenly Tome Fragment"
+  },
+  {
+   "source": "强化灵符",
+   "target": "Enh. Spirit Tal.",
+   "warning": "glossary term not used: Enhance Spirit Talisman"
+  },
+  {
+   "source": "绑定精致升级宝石",
+   "target": "Bd. Exq. Lv Gem",
+   "warning": "glossary term not used: Exquisite Lv Gem"
+  },
+  {
+   "source": "仙侣币兑换仙侣结",
+   "target": "Bond Coin for Knot",
+   "warning": "glossary term not used: Immortal Bond Knot, Immortal Bond"
+  },
+  {
+   "source": "仙侣结数量",
+   "target": "Bond Knot Qty",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "启世轮回卷轴",
+   "target": "Genesis Rebirth Scrl",
+   "warning": "glossary term not used: Genesis Rebirth Scroll"
+  },
+  {
+   "source": "一念穿云",
+   "target": "Cloud Piercing Thgt.",
+   "warning": "glossary term not used: Cloud Piercing Thought"
+  },
+  {
+   "source": "电系洗点",
+   "target": "Reset Ltn. School",
+   "warning": "glossary term not used: Lightning School"
+  },
+  {
+   "source": "12个仙侣结",
+   "target": "12 Imm. Bond Knots",
+   "warning": "glossary term not used: Immortal Bond Knot"
+  },
+  {
+   "source": "景德瓷瓶",
+   "target": "Jingde Porc. Vase",
+   "warning": "glossary term not used: Jingde Porcelain Vase"
+  },
+  {
+   "source": "启缘/缘启铜戒",
+   "target": "Bond Dawn Copper",
+   "warning": "glossary term not used: Bond Dawn Copper Ring"
+  },
+  {
+   "source": "启缘/缘启银戒",
+   "target": "Bond Dawn Silver",
+   "warning": "glossary term not used: Bond Dawn Silver Ring"
+  },
+  {
+   "source": "启缘/缘启钻戒",
+   "target": "Bond Dawn Ring",
+   "warning": "glossary term not used: Bond Dawn Diamond Ring"
+  },
+  {
+   "source": "1个元神果",
+   "target": "1 Primal Spirit Frt",
+   "warning": "glossary term not used: Primal Spirit Fruit"
+  },
+  {
+   "source": "60级神器碎片",
+   "target": "Lv.60 Divine Shard",
+   "warning": "glossary term not used: Divine Gear Shard"
+  },
+  {
+   "source": "10个70级仙器碎片",
+   "target": "10x Lv.70 Im. Shard",
+   "warning": "glossary term not used: Lv.70 Immortal Shard"
+  },
+  {
+   "source": "70级下仙武器",
+   "target": "Lv.70 Low Im. Wpn",
+   "warning": "glossary term not used: Weapon, Immortal"
+  },
+  {
+   "source": "70级下仙衣服",
+   "target": "Lv.70 Low Im. Armor",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "9个70级仙器碎片",
+   "target": "9x Lv.70 Im. Shard",
+   "warning": "glossary term not used: Lv.70 Immortal Shard"
+  },
+  {
+   "source": "70级下仙头盔",
+   "target": "Lv.70 Low Im. Helm",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "8个70级仙器碎片",
+   "target": "8x Lv.70 Im. Shard",
+   "warning": "glossary term not used: Lv.70 Immortal Shard"
+  },
+  {
+   "source": "70级下仙饰品",
+   "target": "Lv.70 Low Im. Acc.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "7个70级仙器碎片",
+   "target": "7x Lv.70 Im. Shard",
+   "warning": "glossary term not used: Lv.70 Immortal Shard"
+  },
+  {
+   "source": "70级下仙戒指",
+   "target": "Lv.70 Low Im. Ring",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "6个70级仙器碎片",
+   "target": "6x Lv.70 Im. Shard",
+   "warning": "glossary term not used: Lv.70 Immortal Shard"
+  },
+  {
+   "source": "70级下仙护手",
+   "target": "Lv.70 Low Im. Glv",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "70级下仙鞋子",
+   "target": "Lv.70 Low Im. Shoes",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "同心结和同心锁",
+   "target": "Unison Knot & Lock",
+   "warning": "glossary term not used: Unison Lock"
+  },
+  {
+   "source": "清除赤血蝶",
+   "target": "Purge Blood Bfly",
+   "warning": "glossary term not used: Purge Crimson Blood Butterflies"
+  },
+  {
+   "source": "石怪横行",
+   "target": "Stone Mon. Rampant",
+   "warning": "glossary term not used: Stone Monsters Rampant"
+  },
+  {
+   "source": "漫蛇之灾",
+   "target": "Swarm Snake Calam.",
+   "warning": "glossary term not used: Swarming Snakes Calamity"
+  },
+  {
+   "source": "4万元神4万钱",
+   "target": "40k Spirit 40k Cash",
+   "warning": "glossary term not used: Primal Spirit"
+  },
+  {
+   "source": "3万元神3万钱",
+   "target": "30k Spirit 30k Cash",
+   "warning": "glossary term not used: Primal Spirit"
+  },
+  {
+   "source": "黑暗闪灵钻",
+   "target": "Dark Flash Sp. Dia.",
+   "warning": "glossary term not used: Dark Flash Spirit Diamond"
+  },
+  {
+   "source": "净化紫龙晶",
+   "target": "Pure Dragon Crystal",
+   "warning": "glossary term not used: Purified Purple Dragon Crystal"
+  },
+  {
+   "source": "好运发晶",
+   "target": "Fortune Rut. Quartz",
+   "warning": "glossary term not used: Fortune Rutilated Quartz"
+  },
+  {
+   "source": "染血红纹石",
+   "target": "Bloodst. Rhodochr.",
+   "warning": "glossary term not used: Bloodstained Rhodochrosite"
+  },
+  {
+   "source": "催命七星阵",
+   "target": "7-Star Fatal Array",
+   "warning": "glossary term not used: Seven-Star Fatal Array"
+  },
+  {
+   "source": "妖魔蓝王髓",
+   "target": "Demon Blue Marrow",
+   "warning": "glossary term not used: Demon Blue King Marrow"
+  },
+  {
+   "source": "100级神器下品武器",
+   "target": "Lv100 Low Div Weap",
+   "warning": "glossary term not used: Weapon, Divine Gear"
+  },
+  {
+   "source": "100级神器下品衣服",
+   "target": "Lv100 Low Div Armor",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "100级神器下品头盔",
+   "target": "Lv100 Low Div Helm",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "100级神器下品饰品",
+   "target": "Lv100 Low Div Acc",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "100级神器下品戒指",
+   "target": "Lv100 Low Div Ring",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "100级神器下品鞋子",
+   "target": "Lv100 Low Div Shoes",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "100级神器下品护手",
+   "target": "Lv100 Low Div Bracer",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级装备升级至70级装备",
+   "target": "Lv.60 to Lv.70 Equip",
+   "warning": "glossary term not used: Level Up, Equipment"
+  },
+  {
+   "source": "70级装备升级至80级装备",
+   "target": "Lv.70 to Lv.80 Equip",
+   "warning": "glossary term not used: Level Up, Equipment"
+  },
+  {
+   "source": "80级装备升级至90级装备",
+   "target": "Lv.80 to Lv.90 Equip",
+   "warning": "glossary term not used: Level Up, Equipment"
+  },
+  {
+   "source": "60级装备升级",
+   "target": "Lv.60 Equip Level Up",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "60级凡器装备",
+   "target": "Lv.60 Mortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "60级法器装备",
+   "target": "Lv.60 Magic Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "60级宝器装备",
+   "target": "Lv.60 Treasure Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "60级仙器装备",
+   "target": "Lv.60 Immortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "60级神器装备",
+   "target": "Lv.60 Divine Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级装备升级",
+   "target": "Lv.70 Equip Level Up",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级凡器装备",
+   "target": "Lv.70 Mortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级法器装备",
+   "target": "Lv.70 Magic Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级宝器装备",
+   "target": "Lv.70 Treasure Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级仙器装备",
+   "target": "Lv.70 Immortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "70级神器装备",
+   "target": "Lv.70 Divine Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级装备升级",
+   "target": "Lv.80 Equip Level Up",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级凡器装备",
+   "target": "Lv.80 Mortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级法器装备",
+   "target": "Lv.80 Magic Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级宝器装备",
+   "target": "Lv.80 Treasure Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级仙器装备",
+   "target": "Lv.80 Immortal Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "80级神器装备",
+   "target": "Lv.80 Divine Gear",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "烹饪火鸡",
+   "target": "Cook Turkey",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "60级神器武器",
+   "target": "Lv.60 Divine Weapon",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器衣服",
+   "target": "Lv.60 Divine Armor",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器头盔",
+   "target": "Lv.60 Divine Helm",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器饰品",
+   "target": "Lv.60 Divine Acc.",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器戒指",
+   "target": "Lv.60 Divine Ring",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器护手",
+   "target": "Lv.60 Divine Bracer",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "60级神器鞋子",
+   "target": "Lv.60 Divine Shoes",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "20个70级神器碎片",
+   "target": "20x Lv.70 Div. Shard",
+   "warning": "glossary term not used: Lv.70 Divine Shard"
+  },
+  {
+   "source": "70级神器武器",
+   "target": "Lv.70 Divine Weapon",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "18个70级神器碎片",
+   "target": "18x Lv.70 Div. Shard",
+   "warning": "glossary term not used: Lv.70 Divine Shard"
+  },
+  {
+   "source": "70级神器衣服",
+   "target": "Lv.70 Divine Armor",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "16个70级神器碎片",
+   "target": "16x Lv.70 Div. Shard",
+   "warning": "glossary term not used: Lv.70 Divine Shard"
+  },
+  {
+   "source": "70级神器头盔",
+   "target": "Lv.70 Divine Helm",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "14个70级神器碎片",
+   "target": "14x Lv.70 Div. Shard",
+   "warning": "glossary term not used: Lv.70 Divine Shard"
+  },
+  {
+   "source": "70级神器饰品",
+   "target": "Lv.70 Divine Acc.",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "70级神器戒指",
+   "target": "Lv.70 Divine Ring",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "12个70级神器碎片",
+   "target": "12x Lv.70 Div. Shard",
+   "warning": "glossary term not used: Lv.70 Divine Shard"
+  },
+  {
+   "source": "70级神器护手",
+   "target": "Lv.70 Divine Bracer",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "70级神器鞋子",
+   "target": "Lv.70 Divine Shoes",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "所需天书残卷",
+   "target": "Tome Fragments Req.",
+   "warning": "glossary term not used: Heavenly Tome Fragment"
+  },
+  {
+   "source": "声望兑换80级神器",
+   "target": "Lv80 Divine Gear",
+   "warning": "glossary term not used: Reputation"
+  },
+  {
+   "source": "声望兑换宠物",
+   "target": "Rep for Pet",
+   "warning": "glossary term not used: Reputation"
+  },
+  {
+   "source": "提升70级神器",
+   "target": "Upgrade Lv70 Gear",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "元神兑换声望",
+   "target": "Primal Spirit->Rep",
+   "warning": "glossary term not used: Reputation"
+  },
+  {
+   "source": "神仙图兑换试炼诀",
+   "target": "Immortal Map->Trial",
+   "warning": "glossary term not used: Trial Manual"
+  },
+  {
+   "source": "80级神器下品武器",
+   "target": "Lv80 Low Weapon",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品衣服",
+   "target": "Lv80 Low Armor",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品头盔",
+   "target": "Lv80 Low Helm",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品饰品",
+   "target": "Lv80 Low Accessory",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品戒指",
+   "target": "Lv80 Low Ring",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品鞋子",
+   "target": "Lv80 Low Shoes",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "80级神器下品护手",
+   "target": "Lv80 Low Bracers",
+   "warning": "glossary term not used: Divine Gear"
+  },
+  {
+   "source": "冬之幻灵",
+   "target": "Winter Spirit",
+   "warning": "glossary term not used: Winter Phantom Spirit"
+  },
+  {
+   "source": "启娴幻灵",
+   "target": "Qixian Spirit",
+   "warning": "glossary term not used: Qixian Phantom Spirit"
+  },
+  {
+   "source": "木沐",
+   "target": "Mu Mu",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "水灵",
+   "target": "Shui Ling",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "洞庭湖水怪",
+   "target": "Dongting Lake Monst",
+   "warning": "glossary term not used: Dongting Lake Monster"
+  },
+  {
+   "source": "超度亡灵",
+   "target": "Deliverance of Lost",
+   "warning": "glossary term not used: Deliverance of Lost Souls"
+  },
+  {
+   "source": "60级神器中品武器",
+   "target": "Lv60 Mid Divine Gear",
+   "warning": "glossary term not used: Weapon"
+  },
+  {
+   "source": "60级神器中品衣服",
+   "target": "Lv60 Mid Divine Gear",
+   "warning": "glossary term not used: Armor"
+  },
+  {
+   "source": "60级神器中品戒指",
+   "target": "Lv60 Mid Divine Gear",
+   "warning": "glossary term not used: Ring"
+  },
+  {
+   "source": "60级神器中品鞋子",
+   "target": "Lv60 Mid Divine Gear",
+   "warning": "glossary term not used: Shoes"
+  },
+  {
+   "source": "70级神器中品武器",
+   "target": "Lv70 Mid Divine Gear",
+   "warning": "glossary term not used: Weapon"
+  },
+  {
+   "source": "70级神器中品衣服",
+   "target": "Lv70 Mid Divine Gear",
+   "warning": "glossary term not used: Armor"
+  },
+  {
+   "source": "70级神器中品戒指",
+   "target": "Lv70 Mid Divine Gear",
+   "warning": "glossary term not used: Ring"
+  },
+  {
+   "source": "70级神器中品鞋子",
+   "target": "Lv70 Mid Divine Gear",
+   "warning": "glossary term not used: Shoes"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "武夷山秘道",
+   "before": "Wuyi Mtn. Path",
+   "after": "Wuyi Mtn. Sec. Path",
+   "reason": "Glossary term mismatch; fits 20-char limit"
+  },
+  {
+   "source": "恶人刑无量",
+   "before": "Ving Xing Wu Liang",
+   "after": "Villain XingWuLiang",
+   "reason": "Garbled MT; fits 20-char limit"
+  },
+  {
+   "source": "  隐士王方平",
+   "before": "  Hermit WangFangping",
+   "after": "  Hermit Wang Fangping",
+   "reason": "Spacing typo in name vs glossary"
+  },
+  {
+   "source": "蛮横行货商",
+   "before": "Rowdy Peddler",
+   "after": "Overbearing Peddler",
+   "reason": "Glossary term mismatch; fits 20-char limit"
+  },
+  {
+   "source": "  铁匠徒弟",
+   "before": "  Smith Apprentice",
+   "after": "  Blacksmith Apprent.",
+   "reason": "Glossary term mismatch; fits 20-char limit"
+  },
+  {
+   "source": "夺取火狼髓",
+   "before": "Fire Wolf Marrow",
+   "after": "Claim FireWolfMarrow",
+   "reason": "Missing action 'Claim'; fits 20-char limit"
+  },
+  {
+   "source": "噩梦醒来",
+   "before": "Wake from Nightmare",
+   "after": "Waking from Nightm.",
+   "reason": "Glossary term mismatch; fits 20-char limit"
+  },
+  {
+   "source": "偷书窃玉",
+   "before": "Steal Books & Jade",
+   "after": "Stealing Books&Jade",
+   "reason": "Glossary term mismatch; fits 20-char limit"
+  },
+  {
+   "source": "归还金河图",
+   "before": "Ret. Golden Riv. Map",
+   "after": "Return Golden RivMap",
+   "reason": "Glossary term 'Return Golden River Map' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "酒瘾又犯",
+   "before": "Alcohol Craving",
+   "after": "Alcohol Craving Ag.",
+   "reason": "Glossary term 'Alcohol Craving Strikes Again' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "  王道婆",
+   "before": "  Old Taoist Wang",
+   "after": "  Old Taoist Wom Wang",
+   "reason": "Glossary term 'Old Taoist Woman Wang' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "蛛患无穷",
+   "before": "Spider Plague",
+   "after": "Endless Spider Plg",
+   "reason": "Glossary term 'Endless Spider Plague' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "八仙元神",
+   "before": "Eight Immortals",
+   "after": "Eight Primal Spirits",
+   "reason": "Incorporate glossary term 'Primal Spirit' within 20 chars"
+  },
+  {
+   "source": "【仙河饮马】",
+   "before": "[Xianhe Drink Horse]",
+   "after": "[Immortal Riv Horse]",
+   "reason": "Translate '仙' using glossary 'Immortal' within 20 chars"
+  },
+  {
+   "source": "云上仙人",
+   "before": "Immortal Above Cloud",
+   "after": "Immortal Abv Clouds",
+   "reason": "Glossary term 'Immortal Above Clouds' is 21 chars; fit within 20-char limit"
+  },
+  {
+   "source": "血衣迷踪",
+   "before": "Missing Blood Robe",
+   "after": "Missing Bloodstd Rob",
+   "reason": "Glossary term 'Missing Bloodstained Robe' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "祸不单行",
+   "before": "Troubles Come Alone",
+   "after": "Troubles Nev. Alone",
+   "reason": "Glossary term 'Troubles Never Come Alone' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "豹之报",
+   "before": "Leopard Revenge",
+   "after": "Revenge of Leopard",
+   "reason": "Glossary term 'Revenge of the Leopard' is 22 chars; fit within 20-char limit"
+  },
+  {
+   "source": "蹊跷死因",
+   "before": "Odd Cause of Death",
+   "after": "Suspicious Death",
+   "reason": "Glossary term 'Suspicious Cause of Death' exceeds 20 chars; fit within max_chars"
+  },
+  {
+   "source": "紫檀棺木",
+   "before": "Sandalwood Coffin",
+   "after": "Red Sandlwood Coffin",
+   "reason": "Glossary term 'Red Sandalwood Coffin' is 21 chars; fit within 20-char limit"
+  },
+  {
+   "source": "  五毒虫痴",
+   "before": "  Venom Bug Fanatic",
+   "after": "  Five-Venom Bug Fan",
+   "reason": "Use glossary term 'Five-Venom Bug Fanatic' within 20 chars"
+  },
+  {
+   "source": "五毒虫痴",
+   "before": "Venom Bug Fanatic",
+   "after": "Five-Venom Bug Fan",
+   "reason": "Use glossary term 'Five-Venom Bug Fanatic' within 20 chars"
+  },
+  {
+   "source": "银鞍照白马",
+   "before": "White Steed Saddle",
+   "after": "Silver Saddle Steed",
+   "reason": "Match glossary 'Silver Saddle White Steed' within 20 chars"
+  },
+  {
+   "source": "遗宝端倪",
+   "before": "Treasure Clues",
+   "after": "Clues to Lost Treas.",
+   "reason": "Match glossary 'Clues to Lost Treasure' within 20 chars"
+  },
+  {
+   "source": "连理难依",
+   "before": "Parted Branches",
+   "after": "Entwined Branches",
+   "reason": "Match glossary 'Entwined Branches Hard to Keep' within 20 chars"
+  },
+  {
+   "source": "幽冥界再袭",
+   "before": "Underworld Raid",
+   "after": "Underworld Raids",
+   "reason": "Match glossary 'Underworld Raids Again' within 20 chars"
+  },
+  {
+   "source": "孝感动天",
+   "before": "Filial Piety",
+   "after": "Filial Piety Heaven",
+   "reason": "Match glossary 'Filial Piety Moves Heaven' within 20 chars"
+  },
+  {
+   "source": "花雨洞二层神器活动",
+   "before": "Flower Rain Cave 2F",
+   "after": "Flower Rain 2F Gear",
+   "reason": "Include 'Divine Gear' and 'Flower Rain Cave 2F' within 20 chars"
+  },
+  {
+   "source": "领取仙侣结",
+   "before": "Claim Immortal Bond",
+   "after": "Claim Immortal Knot",
+   "reason": "Match glossary 'Immortal Bond Knot' within 20 chars"
+  },
+  {
+   "source": "天兽令兑换宠物",
+   "before": "Beast Token Pet",
+   "after": "Celestial Beast Pet",
+   "reason": "Use glossary term 'Celestial Beast Token' within 20 chars"
+  },
+  {
+   "source": "谪仙露换经验",
+   "before": "Banished Dew EXP",
+   "after": "Banished Immort. Dew",
+   "reason": "Match glossary 'Banished Immortal Dew' within 20 chars"
+  },
+  {
+   "source": "循环任务天天做",
+   "before": "Daily Repeatable",
+   "after": "Daily Repeatable Q.",
+   "reason": "Include 'Repeatable Quest' within 20 chars"
+  },
+  {
+   "source": "组队升级欢乐多",
+   "before": "Party Level-Up Fun",
+   "after": "Form Party Level Up",
+   "reason": "Use glossary terms 'Form Party' and 'Level Up' within 20 chars"
+  },
+  {
+   "source": "赤影狼魔",
+   "before": "Crim. Shadow Wolf",
+   "after": "Crimson Shadow Wolf",
+   "reason": "Match glossary 'Crimson Shadow Wolf Demon' within 20 chars"
+  },
+  {
+   "source": "巫毒象魔",
+   "before": "Voodoo Elephant",
+   "after": "Voodoo Elephant Dem.",
+   "reason": "Match glossary 'Voodoo Elephant Demon' within 20 chars"
+  },
+  {
+   "source": "三色花妖",
+   "before": "Tricolor Flower",
+   "after": "Tricolor Flower Dem.",
+   "reason": "Match glossary 'Tricolor Flower Demon' within 20 chars"
+  },
+  {
+   "source": "枯藤妖王",
+   "before": "Withered Vine King",
+   "after": "Withered Vine Demon",
+   "reason": "Match glossary 'Withered Vine Demon King' within 20 chars"
+  },
+  {
+   "source": "毒蝎精",
+   "before": "Venom Scorpion",
+   "after": "Venom Scorpion Spir.",
+   "reason": "Match glossary 'Venom Scorpion Spirit' within 20 chars"
+  },
+  {
+   "source": "血眼豹王",
+   "before": "Blood-Eye Leopard",
+   "after": "Blood-Eyed Leopard",
+   "reason": "Match glossary 'Blood-Eyed Leopard King' within 20 chars"
+  },
+  {
+   "source": "赤发鬼王",
+   "before": "Red-Hair Ghost King",
+   "after": "Red-Haired Ghost K.",
+   "reason": "Match glossary 'Red-Haired Ghost King' within 20 chars"
+  },
+  {
+   "source": "洞庭龙女",
+   "before": "Dongting Maiden",
+   "after": "Dongting Dragon Maid",
+   "reason": "Match glossary 'Dongting Dragon Maiden' within 20 chars"
+  },
+  {
+   "source": "混沌五行任务",
+   "before": "Chaos 5E Quest",
+   "after": "Chaos 5 Elem. Quest",
+   "reason": "Glossary term 'Chaos Five Elements' (20 chars) exceeds max_chars 20 with 'Quest'"
+  },
+  {
+   "source": "兑换五行诀",
+   "before": "Exch. 5E Scroll",
+   "after": "Exch. 5 Elem. Scroll",
+   "reason": "Use 'Five Elements Scroll' abbreviation consistently within 20 chars"
+  },
+  {
+   "source": "试炼诀兑换五行诀",
+   "before": "Trial Man. -> 5 El.",
+   "after": "Trial Man. -> 5 Elem",
+   "reason": "Use '5 Elem' consistently for 'Five Elements Scroll' within 20 chars"
+  },
+  {
+   "source": "兑换五行卷轴",
+   "before": "Exch. 5E Scroll",
+   "after": "Exch. 5 Elem. Scroll",
+   "reason": "Use 'Five Elements Scroll' abbreviation consistently within 20 chars"
+  },
+  {
+   "source": "转职成儒家",
+   "before": "Become Confucian",
+   "after": "Become Conf. Scholar",
+   "reason": "Match glossary 'Confucian Scholar' within 20 chars"
+  },
+  {
+   "source": "转成释家装备",
+   "before": "To Monk Equipment",
+   "after": "To Monk Equip.",
+   "reason": "Match glossary 'Equipment' within 20 chars"
+  },
+  {
+   "source": "转成儒家装备",
+   "before": "To Scholar Equipment",
+   "after": "To Scholar Equip.",
+   "reason": "Match glossary 'Equipment' within 20 chars"
+  },
+  {
+   "source": "转装备规则详细描述",
+   "before": "Equip Swap Rules",
+   "after": "Equip. Swap Rules",
+   "reason": "Match glossary 'Equipment' within 20 chars"
+  },
+  {
+   "source": "召唤仙子",
+   "before": "Summon Fairy",
+   "after": "Summon Immortal",
+   "reason": "Match glossary 'Immortal' for 仙"
+  },
+  {
+   "source": "七宝神仙图",
+   "before": "7-Treas. Imm. Art",
+   "after": "7-Treas. Imm. Paint.",
+   "reason": "Match glossary 'Seven Treasure Immortal Painting' within 20 chars"
+  },
+  {
+   "source": "强化灵符",
+   "before": "Enh. Spr. Tal.",
+   "after": "Enh. Spirit Tal.",
+   "reason": "Match glossary 'Enhance Spirit Talisman' within 20 chars"
+  },
+  {
+   "source": "仙侣结换经验",
+   "before": "Bond Knot for EXP",
+   "after": "Immortal Bond Knot for EXP",
+   "reason": "ChoiceTitle has max_chars 50; use glossary 'Immortal Bond Knot'"
+  },
+  {
+   "source": "兑换仙侣结",
+   "before": "Exchange Bond Knot",
+   "after": "Exchange Immortal Bond Knot",
+   "reason": "ChoiceTitle has max_chars 50; use glossary 'Immortal Bond Knot'"
+  },
+  {
+   "source": "启世轮回卷轴",
+   "before": "Rebirth Scroll",
+   "after": "Genesis Rebirth Scrl",
+   "reason": "Exact 20 chars; match glossary 'Genesis Rebirth Scroll'"
+  },
+  {
+   "source": "一念穿云",
+   "before": "Cloud Thought",
+   "after": "Cloud Piercing Thgt.",
+   "reason": "Exact 20 chars; match glossary 'Cloud Piercing Thought'"
+  },
+  {
+   "source": "电系洗点",
+   "before": "Reset Lightning",
+   "after": "Reset Ltn. School",
+   "reason": "Match glossary 'Lightning School' within 20 chars"
+  },
+  {
+   "source": "12个仙侣结",
+   "before": "12 Bond Knots",
+   "after": "12 Imm. Bond Knots",
+   "reason": "Match glossary 'Immortal Bond Knot' within 20 chars"
+  },
+  {
+   "source": "景德瓷瓶",
+   "before": "Jingde Vase",
+   "after": "Jingde Porc. Vase",
+   "reason": "Match glossary 'Jingde Porcelain Vase' within 20 chars"
+  },
+  {
+   "source": "启缘/缘启铜戒",
+   "before": "Bond Copper Ring",
+   "after": "Bond Dawn Copper",
+   "reason": "Match glossary 'Bond Dawn Copper Ring' within 20 chars"
+  },
+  {
+   "source": "启缘/缘启银戒",
+   "before": "Bond Silver Ring",
+   "after": "Bond Dawn Silver",
+   "reason": "Match glossary 'Bond Dawn Silver Ring' within 20 chars"
+  },
+  {
+   "source": "启缘/缘启钻戒",
+   "before": "Bond Diamond Ring",
+   "after": "Bond Dawn Ring",
+   "reason": "Missing 'Dawn' from glossary term 'Bond Dawn Diamond Ring' (20 chars fits max_chars)"
+  },
+  {
+   "source": "1个元神果",
+   "before": "1 Spirit Fruit",
+   "after": "1 Primal Spirit Frt",
+   "reason": "Use glossary term 'Primal Spirit Fruit' within 20-char limit"
+  },
+  {
+   "source": "10万元神",
+   "before": "100k Spirit",
+   "after": "100k Primal Spirit",
+   "reason": "Use glossary term 'Primal Spirit' within 20-char limit"
+  },
+  {
+   "source": "20万元神",
+   "before": "200k Spirit",
+   "after": "200k Primal Spirit",
+   "reason": "Use glossary term 'Primal Spirit' within 20-char limit"
+  },
+  {
+   "source": "10个70级仙器碎片",
+   "before": "10x L70 Im. Shard",
+   "after": "10x Lv.70 Im. Shard",
+   "reason": "Align level/shard style with glossary 'Lv.70 Immortal Shard' within 20 chars"
+  },
+  {
+   "source": "70级下仙武器",
+   "before": "L70 Low Im. Wpn",
+   "after": "Lv.70 Low Im. Wpn",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "70级下仙衣服",
+   "before": "L70 Low Im. Armor",
+   "after": "Lv.70 Low Im. Armor",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "9个70级仙器碎片",
+   "before": "9x L70 Im. Shard",
+   "after": "9x Lv.70 Im. Shard",
+   "reason": "Align level/shard style with glossary 'Lv.70 Immortal Shard' within 20 chars"
+  },
+  {
+   "source": "70级下仙头盔",
+   "before": "L70 Low Im. Helm",
+   "after": "Lv.70 Low Im. Helm",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "8个70级仙器碎片",
+   "before": "8x L70 Im. Shard",
+   "after": "8x Lv.70 Im. Shard",
+   "reason": "Align level/shard style with glossary 'Lv.70 Immortal Shard' within 20 chars"
+  },
+  {
+   "source": "70级下仙饰品",
+   "before": "L70 Low Im. Acc.",
+   "after": "Lv.70 Low Im. Acc.",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "7个70级仙器碎片",
+   "before": "7x L70 Im. Shard",
+   "after": "7x Lv.70 Im. Shard",
+   "reason": "Align level/shard style with glossary 'Lv.70 Immortal Shard' within 20 chars"
+  },
+  {
+   "source": "70级下仙戒指",
+   "before": "L70 Low Im. Ring",
+   "after": "Lv.70 Low Im. Ring",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "6个70级仙器碎片",
+   "before": "6x L70 Im. Shard",
+   "after": "6x Lv.70 Im. Shard",
+   "reason": "Align level/shard style with glossary 'Lv.70 Immortal Shard' within 20 chars"
+  },
+  {
+   "source": "70级下仙护手",
+   "before": "L70 Low Im. Glv",
+   "after": "Lv.70 Low Im. Glv",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "70级下仙鞋子",
+   "before": "L70 Low Im. Shoes",
+   "after": "Lv.70 Low Im. Shoes",
+   "reason": "Use glossary 'Low' and align level format within 20 chars"
+  },
+  {
+   "source": "清除赤血蝶",
+   "before": "Clear Blood Bfly",
+   "after": "Purge Blood Bfly",
+   "reason": "Use glossary verb 'Purge' for '清除赤血蝶' within 20 chars"
+  },
+  {
+   "source": "石怪横行",
+   "before": "Stone Fiends",
+   "after": "Stone Mon. Rampant",
+   "reason": "Align with glossary 'Stone Monsters Rampant' within 20-char limit"
+  },
+  {
+   "source": "漫蛇之灾",
+   "before": "Snake Plg.",
+   "after": "Swarm Snake Calam.",
+   "reason": "Align with glossary 'Swarming Snakes Calamity' within 20-char limit"
+  },
+  {
+   "source": "黑暗闪灵钻",
+   "before": "Dark Flash Diamond",
+   "after": "Dark Flash Sp. Dia.",
+   "reason": "Align with glossary 'Dark Flash Spirit Diamond' within 20-char limit"
+  },
+  {
+   "source": "好运发晶",
+   "before": "Fortune Quartz",
+   "after": "Fortune Rut. Quartz",
+   "reason": "Missing 'Rutilated' from glossary 'Fortune Rutilated Quartz' within 20 chars"
+  },
+  {
+   "source": "染血红纹石",
+   "before": "Blood Rhodochrosite",
+   "after": "Bloodst. Rhodochr.",
+   "reason": "Missing 'Bloodstained' from glossary 'Bloodstained Rhodochrosite' within 20 chars"
+  },
+  {
+   "source": "100级神器下品武器",
+   "before": "Lv100 Low Div Weapon",
+   "after": "Lv100 Low Div Weap",
+   "reason": "Missing 'Low' glossary term; 'Lv100 Low Div Gear' exceeds max_chars 20"
+  },
+  {
+   "source": "80级神器装备",
+   "before": "Lv. 80 Divine Gear",
+   "after": "Lv.80 Divine Gear",
+   "reason": "Fix inconsistent spacing after 'Lv.' to match sibling entries"
+  },
+  {
+   "source": "洞庭湖水怪",
+   "before": "Dongting Monster",
+   "after": "Dongting Lake Monst",
+   "reason": "Glossary term Dongting Lake Monster truncated to fit 20 chars"
+  },
+  {
+   "source": "超度亡灵",
+   "before": "Lost Soul Rite",
+   "after": "Deliverance of Lost",
+   "reason": "Glossary term Deliverance of Lost Souls truncated to fit 20 chars"
+  },
+  {
+   "source": "60级神器中品武器",
+   "before": "Lv60 Mid Divine Wpn",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Weapon omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品衣服",
+   "before": "Lv60 Mid Divine Arm",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Armor omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品头盔",
+   "before": "Lv60 Mid Divine Helm",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; helm omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品饰品",
+   "before": "Lv60 Mid Divine Acc",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; accessory omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品戒指",
+   "before": "Lv60 Mid Divine Ring",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Ring omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品护手",
+   "before": "Lv60 Mid Divine Brac",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; bracers omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品鞋子",
+   "before": "Lv60 Mid Divine Shoe",
+   "after": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Shoes omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品武器",
+   "before": "Lv70 Mid Divine Wpn",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Weapon omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品衣服",
+   "before": "Lv70 Mid Divine Arm",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Armor omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品头盔",
+   "before": "Lv70 Mid Divine Helm",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; helm omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品饰品",
+   "before": "Lv70 Mid Divine Acc",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; accessory omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品戒指",
+   "before": "Lv70 Mid Divine Ring",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Ring omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品护手",
+   "before": "Lv70 Mid Divine Brac",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; bracers omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品鞋子",
+   "before": "Lv70 Mid Divine Shoe",
+   "after": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Shoes omitted due to 20-char limit"
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "恶人刑无量",
+   "target": "Villain XingWuLiang",
+   "reason": "Garbled MT; fits 20-char limit"
+  },
+  {
+   "source": "混沌五行任务",
+   "target": "Chaos 5 Elem. Quest",
+   "reason": "Glossary term 'Chaos Five Elements' (20 chars) exceeds max_chars 20 with 'Quest'"
+  },
+  {
+   "source": "天书残卷",
+   "target": "Hvn. Tome Frag.",
+   "reason": "Fits 20 chars; confirm abbreviation of 'Heavenly Tome Fragment'"
+  },
+  {
+   "source": "绑定精致升级宝石",
+   "target": "Bd. Exq. Lv Gem",
+   "reason": "Confirm 'Bd.' for 绑定 (bound) fits UI style"
+  },
+  {
+   "source": "仙侣币兑换仙侣结",
+   "target": "Bond Coin for Knot",
+   "reason": "Match glossary 'Immortal Bond Knot' within 20 chars"
+  },
+  {
+   "source": "60级神器碎片",
+   "target": "Lv.60 Divine Shard",
+   "reason": "Ambiguous source '60级神器碎片' vs glossary '神器碎片 => Divine Gear Shard' (23 chars exceeds 20)"
+  },
+  {
+   "source": "同心结和同心锁",
+   "target": "Unison Knot & Lock",
+   "reason": "Glossary term 'Unison Lock' is already present; verify if exact phrasing is required"
+  },
+  {
+   "source": "4万元神4万钱",
+   "target": "40k Spirit 40k Cash",
+   "reason": "Short label with two currencies cannot fit 'Primal Spirit' within 20 chars"
+  },
+  {
+   "source": "3万元神3万钱",
+   "target": "30k Spirit 30k Cash",
+   "reason": "Short label with two currencies cannot fit 'Primal Spirit' within 20 chars"
+  },
+  {
+   "source": "净化紫龙晶",
+   "target": "Pure Dragon Crystal",
+   "reason": "Missing 'Purple' and 'Purified' from glossary term within 20 chars"
+  },
+  {
+   "source": "催命七星阵",
+   "target": "7-Star Fatal Array",
+   "reason": "Exceeds max_chars (17 vs 20? No, 'Seven-Star Fatal Array' is 22 chars; keep or flag?)"
+  },
+  {
+   "source": "妖魔蓝王髓",
+   "target": "Demon Blue Marrow",
+   "reason": "Glossary term 'Demon Blue King Marrow' is 23 chars; exceeds max_chars 20"
+  },
+  {
+   "source": "20个70级神器碎片",
+   "target": "20x Lv.70 Div. Shard",
+   "reason": "Abbreviated shard due to max_chars; check if Lv.70 Divine Shard fits in UI"
+  },
+  {
+   "source": "18个70级神器碎片",
+   "target": "18x Lv.70 Div. Shard",
+   "reason": "Abbreviated shard due to max_chars; check if Lv.70 Divine Shard fits in UI"
+  },
+  {
+   "source": "16个70级神器碎片",
+   "target": "16x Lv.70 Div. Shard",
+   "reason": "Abbreviated shard due to max_chars; check if Lv.70 Divine Shard fits in UI"
+  },
+  {
+   "source": "14个70级神器碎片",
+   "target": "14x Lv.70 Div. Shard",
+   "reason": "Abbreviated shard due to max_chars; check if Lv.70 Divine Shard fits in UI"
+  },
+  {
+   "source": "12个70级神器碎片",
+   "target": "12x Lv.70 Div. Shard",
+   "reason": "Abbreviated shard due to max_chars; check if Lv.70 Divine Shard fits in UI"
+  },
+  {
+   "source": "所需天书残卷",
+   "target": "Tome Fragments Req.",
+   "reason": "Missing Heavenly and abbreviated due to max_chars; check if Heavenly Tome Frag. fits"
+  },
+  {
+   "source": "神仙图兑换试炼诀",
+   "target": "Immortal Map->Trial",
+   "reason": "Missing Manual from glossary Trial Manual due to max_chars; check if fits"
+  },
+  {
+   "source": "洞庭湖水怪",
+   "target": "Dongting Lake Monst",
+   "reason": "Glossary term Dongting Lake Monster truncated to fit 20 chars"
+  },
+  {
+   "source": "超度亡灵",
+   "target": "Deliverance of Lost",
+   "reason": "Glossary term Deliverance of Lost Souls truncated to fit 20 chars"
+  },
+  {
+   "source": "60级神器中品武器",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Weapon omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品衣服",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Armor omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品头盔",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; helm omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品饰品",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; accessory omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品戒指",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Ring omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品护手",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; bracers omitted due to 20-char limit"
+  },
+  {
+   "source": "60级神器中品鞋子",
+   "target": "Lv60 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Shoes omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品武器",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Weapon omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品衣服",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Armor omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品头盔",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; helm omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品饰品",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; accessory omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品戒指",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Ring omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品护手",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; bracers omitted due to 20-char limit"
+  },
+  {
+   "source": "70级神器中品鞋子",
+   "target": "Lv70 Mid Divine Gear",
+   "reason": "Glossary term Divine Gear used; Shoes omitted due to 20-char limit"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+  "npc_name": "小虎",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小虎",
+      "text": "呜呜呜呜呜呜.",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "小弟弟.为什么哭啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小虎",
+      "text": "呜呜……我家小强不见了……呜呜呜.",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "小强是你弟弟么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小虎",
+      "text": "呜呜……不是.是我养的宠物……",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "小弟弟,不要哭了!告诉我你家小强在哪丢的,我帮你找好不好?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "小虎",
+      "text": "呜呜……我妈做饭的时候它在锅台边上玩来着,后来就不见了……",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "………………",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

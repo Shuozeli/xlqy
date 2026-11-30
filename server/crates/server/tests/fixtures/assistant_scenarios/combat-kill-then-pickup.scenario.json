@@ -1,0 +1,62 @@
+{
+  "description": "Combat + pickup: the 三叶花妖 (whose table always drops 忘情花) is killed, then the assistant picks up the drop.",
+  "source": [
+    "Assistant.cpp:552-558 AutoAttack: dead target -> kill statistic, clear m_AttNpc",
+    "Assistant.cpp:504-505 OnNormal tries AutoPickItem before AutoAttack (519) on the next callback",
+    "Assistant.cpp:1027-1065 AutoPickItem"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "pickup": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "三叶花妖",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 40000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "三叶花妖"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "pickup_item"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_gained",
+        "item": "忘情花"
+      }
+    }
+  ]
+}

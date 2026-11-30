@@ -1,0 +1,52 @@
+{
+  "id": "黄雷入魔",
+  "name": "黄雷入魔",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "朱海",
+        "魏信灵"
+      ],
+      "task_text": "通知魏信灵事情的进展.",
+      "description": "朱海已经准备完毕，算算日期，侯英也应该将剑铸好，通知魏信灵即日出发。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "朱海",
+        "魏信灵"
+      ],
+      "task_text": "帮魏信灵打探衡山土匪的动向，并带回20顶土匪的斗笠做为见证.",
+      "description": "魏信灵准备择日出发去清剿土匪，但不明土匪的动向，请武功高强之人打探动向。",
+      "required_items": [
+        {
+          "item_name": "土匪的斗笠",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

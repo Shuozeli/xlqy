@@ -1,0 +1,90 @@
+{
+  "id": "铁匠的烦恼",
+  "name": "铁匠的烦恼",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 61,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "贾富商"
+      ],
+      "task_text": "去杭州城找贾富商。",
+      "description": "听说杭州城的大善人贾富商这几天有喜事，去看看。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "金得利"
+      ],
+      "task_text": "去杭州城找五行有缘人之一的金得利看看有什么可以帮忙的。",
+      "description": "住在杭州城的金得利是五行有缘人之一，去看看有什么能帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "木沐"
+      ],
+      "task_text": "去仙霞岭找五行有缘人之一的木沐看看有什么可以帮忙的。",
+      "description": "住在仙霞岭的木沐是五行有缘人之一，去看看有什么能帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "水灵"
+      ],
+      "task_text": "去杭州城找五行有缘人之一的水灵看看有什么可以帮忙的。",
+      "description": "住在杭州城的水灵是五行有缘人之一，去看看有什么能帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "火得罡"
+      ],
+      "task_text": "去杭州城找五行有缘人之一的火得罡看看有什么可以帮忙的。",
+      "description": "住在杭州城的火得罡是五行有缘人之一，去看看有什么能帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "土婆婆"
+      ],
+      "task_text": "去武夷山找五行有缘人之一的土婆婆看看有什么可以帮忙的。",
+      "description": "住在武夷山的土婆婆是五行有缘人之一，去看看有什么能帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,137 @@
+{
+  "npc_name": "寿星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "寿星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "哇～！哇～！快来看神仙啊~!,神仙下凡了~!哦，寿神仙，你这下凡给我们这些玩家带什么好东西了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "寿星",
+      "text": "寿神仙？第一次有人这么叫我。听说仙侣中很多人抱怨修炼慢，可修仙这事真是可遇不可求啊。既然大家觉得不够快，我就来帮大家一把，早些功德圆满。",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "怎么个早法啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "寿星",
+      "text": "吃蟠桃啊,只要你能找到<color=255,128,0>谪仙露</color>，有了它方可品尝我的仙桃,仙桃效果会根据每个人的资质增加相应的经验，<color=255,128,0>少则上百经验，多则百万经验</color>。",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "哦,原来是这样的,可那<color=255,128,0>谪仙露</color>应如何获得啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "寿星",
+      "text": "恩,得取方式很简单,只要杀怪,采集,挖矿,剥取都可得到<color=255,128,0>谪仙露</color>。",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "寿星",
+      "text": "你是来换取经验的吗？",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [
+        {
+          "text": "1、恩，好的，好的，我是来换取经验的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我只是来看看神仙的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "寿星",
+      "text": "你身上都没有谪仙露，神仙你也敢骗？",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "啊，不敢，不敢。我这就去找谪仙露去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "寿星",
+      "text": "这么快就得到了谪仙露，在品尝下蟠桃前我还有话要说明。",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "心想：一定是和唐僧关系不错的神仙，真是唠叨。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "寿星",
+      "text": "祝你好运～～！！",
+      "img": "\\Head\\天宫\\079.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\寿星的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

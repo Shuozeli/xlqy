@@ -1,0 +1,108 @@
+use xlqy_app::SessionEvent;
+use xlqy_wire::{session_link, S2cKind};
+
+use super::WebClient;
+
+impl WebClient {
+    /// The socket opened: log in (or register) as the web client.
+    pub fn on_open(&mut self) {
+        self.socket_open = true;
+        // The automatic reconnect logs in with its in-memory resume token.
+        if let Some(token) = &self.session.resume_token {
+            self.outbox.push_back(xlqy_wire::resume_link::encode_resume(
+                &token.0,
+                xlqy_wire::LOGIN_VERSION,
+                xlqy_core::OnlineClient::Web,
+                self.locale,
+            ));
+            return;
+        }
+        // A registration is sent once; a later reconnect logs in normally.
+        let encode = if std::mem::take(&mut self.register_pending) {
+            xlqy_wire::encode_register_localized
+        } else {
+            xlqy_wire::encode_login_localized
+        };
+        self.outbox.push_back(encode(
+            &self.session.account,
+            &self.session.password,
+            xlqy_wire::LOGIN_VERSION,
+            xlqy_core::OnlineClient::Web,
+            self.locale,
+        ));
+    }
+
+    /// The socket closed or failed.
+    pub fn on_close(&mut self) {
+        let was_open = std::mem::replace(&mut self.socket_open, false);
+        let connecting = self.session.screen == xlqy_app::SessionScreen::Connecting;
+        if was_open || connecting {
+            self.apply(SessionEvent::ConnectionInterrupted);
+        }
+    }
+
+    /// One binary WebSocket message (one or more size-prefixed frames).
+    pub fn on_message(&mut self, bytes: &[u8]) {
+        let frames = match self.frames.push(bytes) {
+            Ok(frames) => frames,
+            Err(_) => {
+                // A corrupt stream cannot be resynchronised: drop it.
+                self.rejected_frames += 1;
+                self.apply(SessionEvent::ConnectionInterrupted);
+                return;
+            }
+        };
+        for frame in frames {
+            if let Some(event) = xlqy_wire::resume_link::session_event_of_frame(&frame) {
+                self.apply(event);
+                continue;
+            }
+            match xlqy_wire::decode_s2c(&frame) {
+                S2cKind::Other(kind) if xlqy_wire::is_player_log_kind(kind) => {
+                    self.receive_log_frame(&frame);
+                }
+                S2cKind::Other(kind) if xlqy_wire::is_welfare_kind(kind) => {
+                    self.receive_welfare_frame(&frame);
+                }
+                S2cKind::Other(kind) if xlqy_wire::is_afk_kind(kind) => {
+                    self.receive_afk_frame(&frame);
+                }
+                S2cKind::Other(kind) if xlqy_wire::is_npc_task_marks_kind(kind) => {
+                    self.receive_npc_task_marks_frame(&frame);
+                }
+                kind @ S2cKind::Catalogue(..) => {
+                    let names = xlqy_wire::i18n_link::display_names_of_frame(&frame);
+                    self.display_names = names.unwrap_or_default();
+                    self.receive_frame(kind);
+                }
+                kind => self.receive_frame(kind),
+            }
+        }
+    }
+
+    pub(crate) fn receive_frame(&mut self, kind: S2cKind) {
+        if matches!(kind, S2cKind::Invalid(_)) {
+            self.rejected_frames += 1;
+            return;
+        }
+        if let Some(event) = session_link::session_event(&kind) {
+            self.apply(event);
+            return;
+        }
+        self.revision = self.revision.wrapping_add(1);
+        // Accepted MoveResult checkpoints leave the world placement behind,
+        // so the navigator ignores an unchanged one; an explicit map entry
+        // or teleport must still be adopted when it lands on that point.
+        if matches!(kind, S2cKind::EnterMap { .. }) {
+            self.game.navigator.expect_placement();
+        }
+        let Some(kind) = self.receive_game_frame(kind) else {
+            return;
+        };
+        let baseline = self.store.receive(kind).is_some();
+        if baseline {
+            self.apply(SessionEvent::EnteredGame);
+        }
+        self.observe_world();
+    }
+}

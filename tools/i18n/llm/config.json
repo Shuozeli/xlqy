@@ -1,0 +1,19 @@
+{
+  "format": "xlqy-i18n-llm-config",
+  "version": 1,
+  "note": "Override endpoint/caller via ~/.config/xlqy-ops/llm-config.json (or XLQY_LLM_CONFIG / XLQY_LLM_ENDPOINT / XLQY_LLM_CALLER).",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+  "caller": "",
+  "models": {
+    "bulk": "gemini-3-flash-preview",
+    "review": "gemini-3-pro-preview"
+  },
+  "concurrency": 4,
+  "batch_size": 60,
+  "review_chunk": 450,
+  "request_timeout_seconds": 300,
+  "transport_retries": 6,
+  "validation_attempts": 3,
+  "cache_path": "~/.cache/xlqy-i18n/glossary-cache.sqlite",
+  "domain_cache_path": "~/.cache/xlqy-i18n/domain-cache.sqlite"
+}

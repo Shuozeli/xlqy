@@ -1,0 +1,35 @@
+{
+  "npc_name": "垂钓老翁",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "垂钓老翁",
+      "text": "年轻人也是来钓鱼的？",
+      "img": "\\head\\城镇\\老人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "不是，打扰老伯了，今天钓鱼收获怎么样？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "垂钓老翁",
+      "text": "我不是为鱼而钓，我想收获的只是钓鱼的心情。至于是否能够钓到鱼，就不是我关心的事情了。",
+      "img": "\\head\\城镇\\老人\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

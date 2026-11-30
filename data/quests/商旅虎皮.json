@@ -1,0 +1,11 @@
+{
+  "id": "商旅虎皮",
+  "name": "商旅虎皮",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 12,
+  "steps": [],
+  "_source": "merged"
+}

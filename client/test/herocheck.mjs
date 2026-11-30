@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p = await b.newPage(); await p.setViewportSize({width:1280,height:800});
+const c={player:0,sprite:0,tiles:0}; p.on('response',r=>{const u=r.url(); if(!u.includes(':7003/'))return; if(u.includes('/player/'))c.player++; else if(u.includes('/sprite/'))c.sprite++; else if(u.includes('/assets/tiles/'))c.tiles++;});
+const w=[]; p.on('console',m=>{const t=m.text(); if(t.includes('[fbs] world'))w.push(t.slice(0,120));});
+await p.goto('http://localhost:8894/',{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,2000)); await p.evaluate(()=>window.xlqy_debug&&window.xlqy_debug(true)).catch(()=>{});
+await new Promise(r=>setTimeout(r,8000)); await p.screenshot({path:'/tmp/hero.png'}); await new Promise(r=>setTimeout(r,3000));
+console.log('world:', w[w.length-1]||'(none)');
+console.log('reqs:', JSON.stringify(c));
+await b.close();

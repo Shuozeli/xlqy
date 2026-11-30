@@ -1,0 +1,153 @@
+{
+  "npc_name": "福星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "福星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "福神，福神你这次下凡给我们带什么好福气啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "福星",
+      "text": "幸福是你们的努力才能够得到的。我也就是给你们带来福气而已。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那你带来了什么福气啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "福星",
+      "text": "我带来的是最好的东西。仙人嘛，当然要带来仙器的东西。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "什么好东西啊？装备？武器？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "福星",
+      "text": "当然是有气的东西。仙兽的宠物。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "那有什么样的宠物啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "福星",
+      "text": "斑点狗,白狼啊好多宠物呢，就送给你。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "谢谢福星了，给我一个斑点狗好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "福星",
+      "text": "恩，努力才能够得到，我就是带来福气而已。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "心想：‘神仙也如此真够老奸巨猾。’那我怎么才能得到啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "福星",
+      "text": "通过开宝箱啊，找到物品<color=255,128,0>天兽令</color>。我这里才可以给你们宠物，这都是玉帝的指示。当然也要看你的运气如何了。运气好，才会得到仙器宠物。怎么你是打算换仙器宠物的吗？",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我没有天兽令，有了再来兑换。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "福星",
+      "text": "你身上并没有天兽令。无法换取宠物。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "福星",
+      "text": "好，不错有了天兽令什么都好说，祝你好运～！！。",
+      "img": "\\Head\\天宫\\076.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\福星的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

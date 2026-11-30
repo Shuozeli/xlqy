@@ -1,0 +1,19 @@
+{
+  "npc_name": "农夫周老汉",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "农夫周老汉",
+      "text": "孩子们终于长大了，种了一辈子的田，总算可以休息休息了。",
+      "img": "\\head\\城镇\\老人\\009.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

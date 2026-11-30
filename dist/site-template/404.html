@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+  Not-found page for the download site. Required next to index.html: without a
+  top-level 404.html, Cloudflare Pages treats the site as a single-page app
+  and answers every missing path with index.html and HTTP 200, which would
+  turn an absent channel pointer into a 200 HTML body. With this file a
+  missing path stays HTTP 404. Plain HTML/CSS only.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>未找到 · 仙侣奇缘2 重制版</title>
+<style>
+  body { margin: 0; padding: 64px 16px; text-align: center; line-height: 1.7;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  a { color: #9b3b24; }
+  @media (prefers-color-scheme: dark) { body { background: #15121a; color: #f3ece0; } a { color: #d9774f; } }
+</style>
+</head>
+<body>
+<h1>404</h1>
+<p>没有这个文件。<a href="/">返回下载页</a></p>
+<p lang="en">Not found. <a href="/">Back to the download page</a></p>
+</body>
+</html>

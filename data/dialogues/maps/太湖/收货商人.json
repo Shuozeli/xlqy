@@ -1,0 +1,151 @@
+{
+  "npc_name": "收货商人",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "我这里有点货物想要出售。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "收货商人",
+      "text": "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [
+        {
+          "text": "反正我的货物好一口价也没关系。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了吧还强买强卖...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "收货商人",
+      "text": "爱卖不卖...这么多卖货的我还怕收不到货？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "GetItem(\"白山虎皮\",1,$bshp)",
+          "If($bshp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "我这里有点货物想要出售。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "收货商人",
+      "text": "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [
+        {
+          "text": "反正我的货物好一口价也没关系。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了吧还强买强卖...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "收货商人",
+      "text": "爱卖不卖...这么多卖货的我还怕收不到货？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "GetItem(\"雪芙蓉\",1,$xfr)",
+          "If($xfr >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "我这里有点货物想要出售。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "收货商人",
+      "text": "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [
+        {
+          "text": "反正我的货物好一口价也没关系。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了吧还强买强卖...",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "收货商人",
+      "text": "爱卖不卖...这么多卖货的我还怕收不到货？",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "收货商人",
+      "text": "哎有钱收不到货啊...",
+      "img": "\\head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

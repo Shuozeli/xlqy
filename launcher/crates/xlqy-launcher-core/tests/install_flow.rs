@@ -1,0 +1,251 @@
+//! Install / update / resume / tamper / mirror / replay behaviour against
+//! local `file://` sites built with `xlqy-dist-core`.
+
+mod common;
+
+use std::fs;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+use anyhow::Result;
+use common::*;
+use xlqy_launcher_core::error::{fail, kind_of, Kind};
+use xlqy_launcher_core::layout::Layout;
+use xlqy_launcher_core::ops;
+use xlqy_launcher_core::progress::Progress;
+use xlqy_launcher_core::transport::{DefaultTransport, Transport};
+use xlqy_launcher_core::verify::verify_tree;
+
+/// Counts blob GETs; optionally fails every blob GET after `fail_after`.
+struct Recording {
+    inner: DefaultTransport,
+    blob_gets: Mutex<Vec<String>>,
+    fail_after: Option<usize>,
+    ok: AtomicUsize,
+}
+
+impl Recording {
+    fn new(fail_after: Option<usize>) -> Self {
+        Self {
+            inner: DefaultTransport::new(),
+            blob_gets: Mutex::new(Vec::new()),
+            fail_after,
+            ok: AtomicUsize::new(0),
+        }
+    }
+    fn blob_count(&self) -> usize {
+        self.blob_gets.lock().unwrap().len()
+    }
+}
+
+impl Transport for Recording {
+    fn fetch(&self, url: &str, limit: u64, sink: &mut dyn FnMut(&[u8]) -> Result<()>) -> Result<u64> {
+        if url.contains("/v1/blobs/") {
+            if let Some(n) = self.fail_after {
+                if self.ok.load(Ordering::SeqCst) >= n {
+                    return Err(fail(Kind::Network, "simulated connection loss"));
+                }
+            }
+            let result = self.inner.fetch(url, limit, sink);
+            if result.is_ok() {
+                self.ok.fetch_add(1, Ordering::SeqCst);
+                self.blob_gets.lock().unwrap().push(url.to_string());
+            }
+            return result;
+        }
+        self.inner.fetch(url, limit, sink)
+    }
+}
+
+#[test]
+fn fresh_install_produces_a_verified_current_version() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("tree"), 1);
+    let mut publisher = Publisher::new(dir.path());
+    let manifest = publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    let transport = Recording::new(None);
+
+    // Act
+    let (_, report) = ops::update(&cfg, &transport, &Progress::default()).unwrap();
+
+    // Assert
+    let layout = Layout::new(&cfg.root);
+    let status = ops::status(&layout).unwrap();
+    assert_eq!(status.current.unwrap().build_seq, 1);
+    assert_eq!(report.blobs_fetched, manifest.blobs.len());
+    assert!(verify_tree(&layout.version_dir(1), &manifest, true, 4, None).is_empty());
+    let map = fs::read(layout.version_dir(1).join("content/data/maps/苗疆竹林.xmap")).unwrap();
+    assert_eq!(map, b"map ".repeat(5000));
+    assert!(!layout.journal().exists());
+    assert!(!layout.blob_cache().exists());
+}
+
+#[test]
+fn interrupted_download_resumes_without_refetching_finished_blobs() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("tree"), 1);
+    let mut publisher = Publisher::new(dir.path());
+    let manifest = publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let mut cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    cfg.download.concurrency = 1;
+    let first = Recording::new(Some(2));
+    let failed = ops::update(&cfg, &first, &Progress::default());
+    let second = Recording::new(None);
+
+    // Act
+    let (_, report) = ops::update(&cfg, &second, &Progress::default()).unwrap();
+
+    // Assert
+    assert_eq!(kind_of(&failed.unwrap_err()), Kind::Network);
+    assert_eq!(first.blob_count(), 2);
+    assert_eq!(report.blobs_from_cache, 2);
+    assert_eq!(second.blob_count(), manifest.blobs.len() - 2);
+    let fetched_twice = second
+        .blob_gets
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|u| first.blob_gets.lock().unwrap().contains(u))
+        .count();
+    assert_eq!(fetched_twice, 0);
+}
+
+#[test]
+fn tampered_blob_is_rejected_and_current_is_unchanged() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("v1"), 1);
+    write_tree(&dir.path().join("v2"), 2);
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("v1"), 1, &[]);
+    let site1 = publisher.assemble(&dir.path().join("site1"));
+    let cfg1 = config(&dir.path().join("game"), vec![site1], publisher.roots());
+    ops::update(&cfg1, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let v2 = publisher.publish(&dir.path().join("v2"), 2, &[]);
+    let site2_dir = dir.path().join("site2");
+    let site2 = publisher.assemble(&site2_dir);
+    let new_blob = v2
+        .blobs
+        .iter()
+        .find(|b| !publisher.manifests[0].blobs.contains(b))
+        .unwrap();
+    let path = site2_dir.join(xlqy_dist_core::store::blob_rel_path(&new_blob.sha256));
+    fs::remove_file(&path).unwrap(); // break the hard link into the store
+    let mut bytes = fs::read(publisher.store.blob_path(&new_blob.sha256)).unwrap();
+    bytes[10] ^= 0xff;
+    fs::write(&path, bytes).unwrap();
+    let cfg2 = config(&dir.path().join("game"), vec![site2], publisher.roots());
+
+    // Act
+    let result = ops::update(&cfg2, &DefaultTransport::new(), &Progress::default());
+
+    // Assert
+    assert_eq!(kind_of(&result.unwrap_err()), Kind::Integrity);
+    let layout = Layout::new(&cfg2.root);
+    let status = ops::status(&layout).unwrap();
+    assert_eq!(status.current.unwrap().build_seq, 1);
+    assert_eq!(status.open_transaction, None);
+    assert!(!layout.version_dir(2).exists());
+    assert!(!layout.staging_dir(2).exists());
+}
+
+#[test]
+fn incremental_update_downloads_only_new_blobs_and_reuses_files() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("v1"), 1);
+    write_tree(&dir.path().join("v2"), 2);
+    let mut publisher = Publisher::new(dir.path());
+    let v1 = publisher.publish(&dir.path().join("v1"), 1, &[]);
+    let site1 = publisher.assemble(&dir.path().join("site1"));
+    let game = dir.path().join("game");
+    ops::update(&config(&game, vec![site1], publisher.roots()), &DefaultTransport::new(), &Progress::default()).unwrap();
+    let v2 = publisher.publish(&dir.path().join("v2"), 2, &[]);
+    let site2 = publisher.assemble(&dir.path().join("site2"));
+    let transport = Recording::new(None);
+
+    // Act
+    let (_, report) = ops::update(&config(&game, vec![site2], publisher.roots()), &transport, &Progress::default()).unwrap();
+
+    // Assert
+    let new_blobs: Vec<_> = v2.blobs.iter().filter(|b| !v1.blobs.contains(b)).collect();
+    let new_bytes: u64 = new_blobs.iter().map(|b| b.stored_length).sum();
+    assert_eq!(report.from, Some(1));
+    assert_eq!(transport.blob_count(), new_blobs.len());
+    assert!(report.bytes_fetched <= new_bytes);
+    assert!(report.files_reused > 40, "reused {}", report.files_reused);
+    assert!(report.segments_local > 0, "unchanged chunks of big.bin come from v1");
+    let layout = Layout::new(&game);
+    let status = ops::status(&layout).unwrap();
+    assert_eq!(status.current.unwrap().build_seq, 2);
+    assert_eq!(status.previous.unwrap().build_seq, 1);
+    assert!(layout.version_dir(1).is_dir(), "previous kept for rollback");
+    assert!(verify_tree(&layout.version_dir(2), &v2, true, 4, None).is_empty());
+}
+
+#[test]
+fn dead_first_mirror_falls_back_to_the_next() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("tree"), 1);
+    let mut publisher = Publisher::new(dir.path());
+    let dead = file_url(&dir.path().join("no-such-mirror"));
+    let site_dir = dir.path().join("site");
+    publisher.publish(&dir.path().join("tree"), 1, &[dead, file_url(&site_dir)]);
+    let site = publisher.assemble(&site_dir);
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+
+    // Act
+    let result = ops::update(&cfg, &DefaultTransport::new(), &Progress::default());
+
+    // Assert
+    let (release, _) = result.unwrap();
+    assert_eq!(release.mirrors.len(), 2);
+    assert_eq!(ops::status(&Layout::new(&cfg.root)).unwrap().current.unwrap().build_seq, 1);
+}
+
+#[test]
+fn replayed_older_channel_pointer_is_rejected() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("v1"), 1);
+    write_tree(&dir.path().join("v2"), 2);
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("v1"), 1, &[]);
+    let old_site = publisher.assemble(&dir.path().join("site1"));
+    publisher.publish(&dir.path().join("v2"), 2, &[]);
+    let new_site = publisher.assemble(&dir.path().join("site2"));
+    let game = dir.path().join("game");
+    ops::check(&config(&game, vec![new_site], publisher.roots()), &DefaultTransport::new(), &Progress::default()).unwrap();
+
+    // Act
+    let result = ops::check(&config(&game, vec![old_site], publisher.roots()), &DefaultTransport::new(), &Progress::default());
+
+    // Assert
+    let err = result.unwrap_err();
+    assert_eq!(kind_of(&err), Kind::Signature);
+    assert!(format!("{err:#}").contains("rollback"));
+}
+
+#[test]
+fn site_signed_by_unknown_root_is_rejected() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(&dir.path().join("tree"), 1);
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let stranger = Publisher::new(&dir.path().join("other"));
+
+    // Act
+    let result = ops::update(&config(&dir.path().join("game"), vec![site], stranger.roots()), &DefaultTransport::new(), &Progress::default());
+
+    // Assert
+    assert_eq!(kind_of(&result.unwrap_err()), Kind::RootMismatch);
+    assert!(!dir.path().join("game/versions").exists());
+}

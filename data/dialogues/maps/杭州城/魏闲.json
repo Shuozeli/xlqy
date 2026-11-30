@@ -1,0 +1,237 @@
+{
+  "npc_name": "魏闲",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "魏闲",
+      "text": "这个治疗方法还真有效!",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "魏闲",
+      "text": "告诉你一个秘密,我是上天派来解救人间众生的,有什么需要帮助的就来找我好了.",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "一定会的,等你把脑袋的病治好了,我就来找你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($妄想之症 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "魏闲",
+      "text": "为什么我的脑袋经常昏昏的?总是会出现莫名奇妙的幻觉?",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "我怎么会知道?反正你总自称是上天派来解救人间众生的,整天装神弄鬼.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "魏闲",
+      "text": "我明白了,我一定是被人下了毒,你来救我好不好?",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [
+        {
+          "text": "好吧,既然能救你,我就试试看.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "无聊,我没有时间和你在这胡扯.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "好吧,既然能救你,我就试试看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "魏闲",
+      "text": "那好,你去天台山帮我弄<color=255,128,0>10个蜂蜜</color>,再找<color=255,128,0>10个毒蜂针</color>，我要用毒蜂的针刺穴疗毒.用蜂蜜将养。",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "什么?你不会是疯了吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "魏闲",
+      "text": "你只管照做,要救我只能以毒攻毒了.",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "好吧,剥皮不是难事,虽然有点恶心吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "魏闲",
+      "text": "记住，毒蜂针一定要<color=255,128,0>杀人蜂</color>身上的，别的不管用.",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($妄想之症,1)",
+          "AddTaskLog(\"妄想之症\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "无聊,我没有时间和你在这胡扯.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "魏闲",
+      "text": "唉!天才总是不被世俗所理解!",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($妄想之症 == 1)",
+          "GetItem(\"蜂蜜\",10,$df)",
+          "GetItem(\"毒蜂针\",10,$dfw)",
+          "If($df << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "魏闲",
+      "text": "这<color=255,128,0>蜂蜜</color>你什么时候给我呀？",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($dfw << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "魏闲",
+      "text": "这<color=255,128,0>毒蜂针</color>你要什么时候给我呀?我都快毒发身亡了!",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "这就是你要的东西，被毒蜂针扎到，有你受的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "魏闲",
+      "text": "哈哈哈,我的毒终于可以解了,这些是我的私房钱,全都送给你了.",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\魏闲的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($妄想之症 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "魏闲",
+      "text": "哇哇哇!疼!疼!我被毒蜂蜇了,谁来救我啊!",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "活该,不挨点疼你的妄想症还治不好呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

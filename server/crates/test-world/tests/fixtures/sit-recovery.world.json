@@ -1,0 +1,37 @@
+{
+  "format": "xlqy-test-world",
+  "id": "recovery/sit-recovery",
+  "random_seed": 261122,
+  "clock": { "kind": "system" },
+  "accounts": [
+    {
+      "id": "sit-recovery-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "sit-recovery-player",
+          "name": "打坐回血甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 10,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "strength": 100,
+            "celerity": 100,
+            "body": 100,
+            "soul": 100,
+            "base_points": 0,
+            "fight_points": 0,
+            "life_skill_points": 0
+          },
+          "pools": { "life": 1, "thew": 1, "mana": 1 },
+          "currencies": { "gold": 0 },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

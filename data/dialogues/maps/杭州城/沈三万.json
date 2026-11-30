@@ -1,0 +1,216 @@
+{
+  "npc_name": "沈三万",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "沈三万",
+      "text": "真是伤脑筋，这两个人太顽固了！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "沈三万",
+      "text": "真是伤脑筋，这两个人太顽固了！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "听说沈老爷子你最近遇上烦心的事儿了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "沈三万",
+      "text": "别提了,一提这事我就火大！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "什么事，让你这么火啊?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "沈三万",
+      "text": "唉，你不知道，现在生意不好做，城里的贩夫太多，又散乱，商业秩序太混乱，我想开一个商业行会，把这些散乱的<color=255,128,0>贩夫</color>和<color=255,128,0>行货商</color>召集到一起，统一市场……",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "这主意不错啊！怎么？现在遇上什么难事了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "沈三万",
+      "text": "头两天我去找他们，差点说破了嘴皮子，他们俩就是不答应。",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "沈三万",
+      "text": "少侠，能不能帮我解决这个头疼的问题？我一定不会亏待你的！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "就这事儿！真的有像你说的那么难？我才不信呢！我去帮你瞧瞧，嘿嘿，帮你摆平了之后，好处你可得准备好了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($商人的烦恼,1)",
+          "AddTaskLog(\"商人的烦恼\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "对不起，我还有事帮不了你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "沈三万",
+      "text": "真是伤脑筋啊！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "沈三万",
+      "text": "真是伤脑筋啊！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 == 2)",
+          "If($贩夫的要求 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "沈三万",
+      "text": "贩夫的问题还没解决？",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛮横行货商 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "沈三万",
+      "text": "行货商的问题还没解决？",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "沈三万",
+      "text": "恩，不错，不错，你果然厉害！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "沈三万",
+      "text": "这些东西就算我给你的报答吧！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\沈三万的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($商人的烦恼 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "沈三万",
+      "text": "多谢少侠帮我解决了难题！",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

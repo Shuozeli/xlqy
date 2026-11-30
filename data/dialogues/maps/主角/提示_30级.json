@@ -1,0 +1,1713 @@
+{
+  "npc_name": "提示_30级",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_14",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_27",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_53",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_66",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_92",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_105",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_134",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了帮助凤仙的任务,才可以接到寻找虎骨和行商艰难任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_135",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_147",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了帮助凤仙的任务,才可以接到寻找虎骨和行商艰难任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_151",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了帮助凤仙的任务,才可以接到寻找虎骨和行商艰难任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "If($寻找乐谱 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_156",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_181",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_194",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于天台山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_195",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_221",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_234",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_263",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_275",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了商人的烦恼任务,才可以接到贩夫的要求和蛮横行货商的任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_279",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了商人的烦恼任务,才可以接到贩夫的要求和蛮横行货商的任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "If($三娘教子 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_284",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了三娘教子任务,才可以接到帮助倚哥的任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_285",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_297",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,只有触发了三娘教子任务,才可以接到帮助倚哥的任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($L == 18)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"生意兴隆\",\"等级任务\",\"  酒楼老板娘\")",
+          "AddChoice(\"孙婆婆的蜂蜜\",\"等级任务\",\"  孙婆婆\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($生意兴隆 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_314",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_327",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_353",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_366",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_394",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_407",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_420",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_432",
+      "speaker": "游戏指导员",
+      "text": "开始此篇的前提是完成主线任务第一章第一篇【牛刀小试】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_433",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_457",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于仙霞岭.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_458",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_471",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_484",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_511",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_524",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_537",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_564",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_577",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_590",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_617",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：九世乞丐－金石商人－意外之喜",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_618",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_630",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：九世乞丐－金石商人－意外之喜",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_634",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：九世乞丐－金石商人－意外之喜",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($L == 25)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"怪异的炼丹师\",\"等级任务\",\"  单道长\")",
+          "AddChoice(\"天地之书\",\"等级任务\",\"  鬼谷\")",
+          "AddChoice(\"猎人江大叔\",\"等级任务\",\"  猎人江大叔\")",
+          "AddChoice(\"【月落西陲】\",\"主线任务\",\"  风月婆婆\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($怪异的炼丹师 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_653",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_666",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于武夷山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_667",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_680",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于仙霞岭.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_681",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_693",
+      "speaker": "游戏指导员",
+      "text": "此篇需要男女组队完成,前提是组队两人均完成主线任务第一章第二篇【跃马江湖】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_694",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_719",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_731",
+      "speaker": "游戏指导员",
+      "text": "此为连续任务,完成顺序依次是：棋鬼黑白子－归还金河图－帮助王难姑",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_735",
+      "speaker": "游戏指导员",
+      "text": "此为连续任务,完成顺序依次是：棋鬼黑白子－归还金河图－帮助王难姑",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($L == 27)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"刘岭的嗜好\",\"等级任务\",\"  刘岭\")",
+          "AddChoice(\"帮助图先\",\"等级任务\",\"  图先\")",
+          "AddChoice(\"鸿蒙老人\",\"等级任务\",\"  鸿蒙老人\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($刘岭的嗜好 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_753",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_766",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_779",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于仙霞岭",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_780",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_807",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,前提是完成15级酒鬼王五的任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_808",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_820",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：酒瘾又犯－清风之露－千里还魂香",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_824",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：酒瘾又犯－清风之露－千里还魂香",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($L == 29)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"鲁南制造师\",\"等级任务\",\"  鲁南\")",
+          "AddChoice(\"鲁班的礼物\",\"等级任务\",\"  鲁班\")",
+          "AddChoice(\"伯玉之泣\",\"等级任务\",\"  伯玉\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($鲁南制造师 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_842",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,前提是完成15级酒鬼王五的任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_843",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_855",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：鲁南制造师－鲁班的礼物－伯玉之泣",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "A_859",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：鲁南制造师－鲁班的礼物－伯玉之泣",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($L == 30)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"村民的希望\",\"等级任务\",\"  阿蛮\")",
+          "AddChoice(\"蛛患无穷\",\"等级任务\",\"  杭州守卫\")",
+          "AddChoice(\"翻天印\",\"等级任务\",\"  孙道士\")",
+          "AddChoice(\"【纵横天下】\",\"主线任务\",\"  风月婆婆\")",
+          "AddChoice(\"婚前准备\",\"结婚任务\",\"  媒婆\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($村民的希望 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_879",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于花雨洞.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_880",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_893",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_906",
+      "speaker": "游戏指导员",
+      "text": "该任务NPC位于天目山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_907",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_919",
+      "speaker": "游戏指导员",
+      "text": "该任务前提是完成主线任务第一章第二篇【跃马江湖】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_920",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_930",
+      "speaker": "游戏指导员",
+      "text": "结婚需要男女玩家是情侣关系并组队，情侣好感达到30000",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_931",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_0_select",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [
+        {
+          "text": "查询镜花缘系统",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "查询情侣系统",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "查询师徒系统",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_3",
+      "speaker": "游戏指导员",
+      "text": "世间的每个女子都是带着翅膀的天使，为了真爱，她们来到人间，希望找到相依相恋的伴侣共度此生。<color=255,128,0>结缘仙子</color>将让有情人终成眷属.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_4",
+      "speaker": "结情侣的条件",
+      "text": "男女取得前世的花神和花神使者的称号.<BR>好友好感大于0(双方加为好友并组队在线，可增加好友好感.)",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_5",
+      "speaker": "结情侣的流程",
+      "text": "男女组队，西湖中心找到结缘仙子。<BR>双方各准备11朵并蒂莲并到王大仙处抽得灵签.<BR>与三生石对话，即可结为情侣.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_9",
+      "speaker": "游戏指导员",
+      "text": "相传世间的每个女子都曾经是仙界的一位花神，而每个男子都是一位守护花神的使者，花神与护花使者相依相恋，经过转世轮回后，<color=255,128,0>百花仙子</color>将告诉你你前世花神或花神使者的称号。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "镜花缘的条件",
+      "text": "等级大于10级的所有玩家.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "镜花缘的奖励",
+      "text": "当所属的花神和花神使者相匹配且结为情侣之后，一定范围内情侣好感双倍；一定范围内自动回复生命.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "B_15",
+      "speaker": "师徒系统的条件",
+      "text": "等级小于等于20级可以拜师，大于等于30级可以成为师父.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_16",
+      "speaker": "成为师徒",
+      "text": "凡等级小于等于20级的玩家可以与等级大于等于30级的玩家组队，到杭州城找<color=255,128,0>天一居士</color>。与天一居士对话后，等级大于30级的玩家成为等级小于20级的玩家的师傅。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_17",
+      "speaker": "关于出师",
+      "text": "当徒弟在游戏里的等级大于或等于30级的时候，可以与师傅组队再找天一居士对话，宣布出师。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "解除师徒关系",
+      "text": "玩家可以带上1000游戏币与天一居士对话，即可强行解除师徒关系。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_19",
+      "speaker": "师徒系统的奖励",
+      "text": "师徒组队打怪时，师傅会额外给予徒弟一定的经验加成（师傅经验不会减少）<BR>徒弟出师后，系统会根据师傅帮助徒弟的多少给予不同的经验、元神以及金钱奖励。<BR>徒弟出师后，系统会赠送'出师礼包'，右键点开礼包，会得到大量的经验、元神以及金钱的奖励",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_20",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送到天一居士身边呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_2",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天台山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 12)"
+        ]
+      }
+    },
+    {
+      "id": "C_6",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天台山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 13)"
+        ]
+      }
+    },
+    {
+      "id": "C_10",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天目山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 14)"
+        ]
+      }
+    },
+    {
+      "id": "C_14",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天目山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 15)"
+        ]
+      }
+    },
+    {
+      "id": "C_18",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天目山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 16)"
+        ]
+      }
+    },
+    {
+      "id": "C_22",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天目山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 17)"
+        ]
+      }
+    },
+    {
+      "id": "C_26",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在天目山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 18)"
+        ]
+      }
+    },
+    {
+      "id": "C_30",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在雁荡山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 19)"
+        ]
+      }
+    },
+    {
+      "id": "C_34",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在雁荡山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 20)"
+        ]
+      }
+    },
+    {
+      "id": "C_38",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在雁荡山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 21)"
+        ]
+      }
+    },
+    {
+      "id": "C_42",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在雁荡山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 22)"
+        ]
+      }
+    },
+    {
+      "id": "C_46",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在雁荡山升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 23)"
+        ]
+      }
+    },
+    {
+      "id": "C_50",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭秘道升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 24)"
+        ]
+      }
+    },
+    {
+      "id": "C_54",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭秘道升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 25)"
+        ]
+      }
+    },
+    {
+      "id": "C_58",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭秘道升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 26)"
+        ]
+      }
+    },
+    {
+      "id": "C_62",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭秘道升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 27)"
+        ]
+      }
+    },
+    {
+      "id": "C_66",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在七星洞升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 28)"
+        ]
+      }
+    },
+    {
+      "id": "C_70",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在七星洞升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 29)"
+        ]
+      }
+    },
+    {
+      "id": "C_74",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在七星洞升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 30)"
+        ]
+      }
+    },
+    {
+      "id": "C_78",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在七星洞升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B",
+    "C"
+  ],
+  "_source": "kmscript"
+}

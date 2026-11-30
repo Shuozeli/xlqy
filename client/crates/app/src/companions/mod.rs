@@ -1,0 +1,8 @@
+mod model;
+mod pointer;
+
+pub use model::CompanionCommand;
+pub use pointer::{combat_object_command, pointer_command};
+
+#[cfg(test)]
+mod tests;

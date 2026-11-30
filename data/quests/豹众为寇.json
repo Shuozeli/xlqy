@@ -1,0 +1,70 @@
+{
+  "id": "豹众为寇",
+  "name": "豹众为寇",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "张遗家人",
+        "张遗"
+      ],
+      "task_text": "到太湖湖底寻找被妖怪抓走的张遗.",
+      "description": "太湖边上的张遗家人托我寻找被妖怪抓到太湖湖底的张遗,我有不好的预感,一场战斗在所难免.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "张遗家人",
+        "张遗"
+      ],
+      "task_text": "到太湖湖底寻找被妖怪抓走的张遗.",
+      "description": "太湖边上的张遗家人托我寻找被妖怪抓到太湖湖底的张遗,我有不好的预感,一场战斗在所难免.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "张遗"
+      ],
+      "task_text": "杀死太湖湖底的红眼魅,取回血红眼珠交给张遗.",
+      "description": "张遗的头痛是红眼魅在作怪,杀死它找来血红眼珠才能治好张遗的病.",
+      "required_items": [
+        {
+          "item_name": "血红眼珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "张遗家人",
+        "张遗"
+      ],
+      "task_text": "去太湖传信给张遗家人.",
+      "description": "通知在太湖等候的张遗家人,让他去接疲惫不堪的张遗.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 19500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

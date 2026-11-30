@@ -1,0 +1,63 @@
+{
+  "id": "转危为安",
+  "name": "转危为安",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "庙祝"
+      ],
+      "task_text": "在江陵府收集五份鸡血,五份狗血,一杆狼毫笔,一份符卷.",
+      "description": "庙祝认为这次的闹鬼事件有人在幕后主使,要解开真相必须找来鸡血和狗血各五份,狼毫笔一杆再加一份符卷.符卷可以问问符纸道人,其余物品要在江陵城外的怪物身上得来.",
+      "required_items": [
+        {
+          "item_name": "鸡血",
+          "count": 5
+        },
+        {
+          "item_name": "狗血",
+          "count": 5
+        },
+        {
+          "item_name": "狼毫笔",
+          "count": 1
+        },
+        {
+          "item_name": "符卷",
+          "count": 1
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "鸡血",
+          "count": 5
+        },
+        {
+          "npc_name": "狗血",
+          "count": 5
+        },
+        {
+          "npc_name": "狼毫笔",
+          "count": 1
+        },
+        {
+          "npc_name": "符卷",
+          "count": 1
+        }
+      ],
+      "reward": {
+        "exp": 41000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

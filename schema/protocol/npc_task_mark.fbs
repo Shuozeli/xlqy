@@ -1,0 +1,30 @@
+// npc_task_mark.fbs — per-character task marks drawn over NPC heads.
+//
+// Source: GameClient/Src/TaskLog.cpp KmTaskLog::NpcCanTask (538-579) and
+// KmTaskLog::VIPFlag (581-606) choose one of four `\Face\` images for
+// `KmNpc::m_Image[5]`; blade2/src/KmObj.cpp:97-106 paints it above the head.
+// The remake computes the choice on the server (task log, level, the client's
+// TaskNPC.ini / VIP.ini / Task\*.txt data) and pushes one complete list per
+// map whenever an input changes. Append-only: field slots and enum values are
+// a wire ABI.
+namespace xlqy3.proto;
+
+enum NpcTaskMarkKind : uint8 {
+  None = 0,
+  Offer = 1,        // \Face\任务标志.Img: a TaskNPC.ini task at or below the level
+  NearOffer = 2,    // \Face\任务标志1.Img: the task needs at most 4 more levels
+  Question = 3,     // \Face\问号.Img: an NPC of a logged task's current step
+  VipQuestion = 4,  // \Face\蓝问号.Img: a VIP.ini NPC whose 标识 is set
+}
+
+table NpcTaskMark {
+  name: string;     // exact NPC display name (source m_DispName)
+  kind: NpcTaskMarkKind;
+}
+
+// The complete mark list of the character's current map; NPCs that are not
+// listed show no mark. Applies only to living ACT_TALK NPCs on the client.
+table S2cNpcTaskMarks {
+  map_id: string;
+  marks: [NpcTaskMark];
+}

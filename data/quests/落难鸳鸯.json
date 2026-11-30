@@ -1,0 +1,42 @@
+{
+  "id": "落难鸳鸯",
+  "name": "落难鸳鸯",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到天台山杀一定数量恶蜂.",
+      "description": "天台山出现了一些恶蜂,大家对此意见很大.帮忙消灭恶蜂.",
+      "required_items": [
+        {
+          "item_name": "毒蜂",
+          "count": 17
+        },
+        {
+          "item_name": "剧毒蜂",
+          "count": 17
+        },
+        {
+          "item_name": "杀人蜂",
+          "count": 17
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：50\n经验：一定经验\n随机材料奖励",
+        "gold": 50,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

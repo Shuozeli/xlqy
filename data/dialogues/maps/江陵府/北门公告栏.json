@@ -1,0 +1,94 @@
+{
+  "npc_name": "北门公告栏",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "城门守卫",
+      "text": "什么人！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "（糟糕！快溜！啊？小广告掉了！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "城门守卫",
+      "text": "快来人！有人张贴非法宣传品！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "城门守卫",
+      "text": "抓住他！",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "（好险！幸亏我跑得快！事情弄砸了，先找到黑炎子再说吧。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\003.txt\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱财如命==6)",
+          "If($北门公告栏==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "这里我已经贴过了，换个城门去贴吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($北门公告栏<<1)",
+          "If($zygg<<1)",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "好，这样就贴好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

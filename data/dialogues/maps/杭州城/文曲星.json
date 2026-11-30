@@ -1,0 +1,129 @@
+{
+  "npc_name": "文曲星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "文曲星",
+      "text": "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这不是文曲星吗?听说来了五个神仙,不知你给我们带了些什么好东西啊??",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "文曲星",
+      "text": "嗯,好东西到是有,但是需要你们用智力来赢取。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "怎么说，说的具体些啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "文曲星",
+      "text": "用仙家物品『仙侣结』便可换取『开心券』，你就有资格参加开心智力问答。轻松获得经验，不需要打怪来升级，回答问题也能获得经验。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "呵呵，居然经验也可以回答问题获得。那就开始吧？",
+      "img": "主角",
+      "options": [
+        {
+          "text": "1、用2个仙侣结兑换1个开心券",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、用开心券回答开心智力问答",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、是随便来看看的",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "文曲星",
+      "text": "你身上并没有仙侣结，无法兑换开心券。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\task\\活动\\领取开心券.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetItem(\"开心券\",1,$开心券)",
+          "If($开心券 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "文曲星",
+      "text": "你身上并没有开心券，无法参加开心智力问答。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "文曲星",
+      "text": "答题开始，祝你开心，祝你好运！",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\收取开心券.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "文曲星",
+      "text": "恩，祝你在仙侣II中玩的开心。",
+      "img": "\\Head\\天宫\\048.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "案中之案",
+  "name": "案中之案",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "朱海",
+        "侯英"
+      ],
+      "task_text": "将侯英的信交给武陵源的朱海.",
+      "description": "侯英要花时间铸剑，请人带着他的书信帮忙去武陵源通知另外一位朋友屠夫朱海.",
+      "required_items": [
+        {
+          "item_name": "侯英的信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 61000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "朱海",
+        "侯英"
+      ],
+      "task_text": "将侯英的信交给武陵源的朱海.",
+      "description": "侯英要花时间铸剑，请人带着他的书信帮忙去武陵源通知另外一位朋友屠夫朱海.",
+      "required_items": [
+        {
+          "item_name": "侯英的信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 61000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "朱海"
+      ],
+      "task_text": "帮朱海从桐柏山秘道杀野猪怪，并拿到18只现形的野猪.",
+      "description": "朱海接到侯英的信，准备前往帮忙，只是肉铺的货源不多，请人帮忙拿到一批现行的野猪。",
+      "required_items": [
+        {
+          "item_name": "现形的野猪",
+          "count": 18
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 61000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

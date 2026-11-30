@@ -1,0 +1,44 @@
+{
+  "id": "假作真时",
+  "name": "假作真时",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【夕阳无限】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "杨大爷"
+      ],
+      "task_text": "到马贩那帮杨大爷和杨大妈寻找好马，完成杨大爷婚庆的心愿。",
+      "description": "杨大妈和杨大爷60年来相濡以沫，临近结婚庆典，杨大爷想给杨大妈一个惊喜，请人帮他完成心愿。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杨大爷"
+      ],
+      "task_text": "到马贩那帮杨大爷和杨大妈寻找好马，完成杨大爷婚庆的心愿.",
+      "description": "杨大妈和杨大爷60年来相濡以沫，临近结婚庆典，杨大爷想给杨大妈一个惊喜，请人帮他完成心愿。",
+      "required_items": [
+        {
+          "item_name": "步景",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成该篇后领取奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "template_id": "npc-template/npc-list/凶僧",
+    "entity_kind": "Enemy",
+    "chr_file": "/Char/地图/华中/武当山/凶僧.chr",
+    "interaction": "ActiveAttack",
+    "source_action": 2,
+    "fixed_position": false,
+    "name": "凶僧",
+    "level": 5,
+    "life_max": 165,
+    "phys_atk": 20,
+    "phys_def": 12,
+    "element": "None",
+    "behavior": 1,
+    "respawn_secs": 30,
+    "exp_reward": 100,
+    "drop_table": ""
+  }
+]

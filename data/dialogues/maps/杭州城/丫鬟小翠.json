@@ -1,0 +1,122 @@
+{
+  "npc_name": "丫鬟小翠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "小翠",
+      "text": "我们家少爷平时人还算不错,喝了酒以后就变得好可怕,我真受够了!",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "小翠",
+      "text": "那天晚上好可怕,要不是他及时赶来,我就没脸活下去了.",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "你口中的他是谁?是你们家少爷吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "薛公子",
+      "text": "小翠,多做事少说话,这不是你多嘴的时候!",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "小翠",
+      "text": "是,少爷",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "我刚从无影那里回来,小翠姑娘没有什么想说的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "小翠",
+      "text": "那天晚上意图调戏我的不是无影,是我们家少爷,若不是无影突然出现,我……我就……",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "一切真相大白了,现在我来主持公道.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\行侠仗义.txt\")",
+          "SetTaskVar($行侠仗义,3)",
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "一切真相大白了,现在我来主持公道.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小翠",
+      "text": "我们家少爷现在已经改正好多了,都是托你的福了!",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

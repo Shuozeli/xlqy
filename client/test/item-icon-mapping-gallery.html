@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>仙侣奇缘 · 全量物品图标映射审计</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #090d12; color: #e6edf3; font: 14px/1.45 system-ui, sans-serif; }
+    header { position: sticky; top: 0; z-index: 2; padding: 18px 24px; background: rgba(9,13,18,.96); border-bottom: 1px solid #30363d; }
+    h1 { margin: 0 0 5px; font-size: 22px; }
+    #summary { margin: 0 0 12px; color: #9da7b3; }
+    #summary.pass { color: #3fb950; }
+    #summary.fail { color: #f85149; }
+    input { width: min(620px, 100%); padding: 9px 12px; color: inherit; background: #111820; border: 1px solid #46505c; border-radius: 7px; }
+    main { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 12px; padding: 18px 24px 40px; }
+    article { min-height: 195px; padding: 12px; overflow: hidden; background: #111820; border: 1px solid #30363d; border-radius: 9px; }
+    article.missing { border-color: #d29922; }
+    .icon { display: grid; width: 86px; height: 86px; margin: 0 auto 9px; place-items: center; background: #040608; border: 1px solid #28303a; }
+    .icon img { max-width: 72px; max-height: 72px; image-rendering: pixelated; }
+    h2 { margin: 0 0 4px; font-size: 15px; color: #f0d488; overflow-wrap: anywhere; }
+    p { margin: 2px 0; color: #9da7b3; font-size: 12px; overflow-wrap: anywhere; }
+    code { color: #79c0ff; }
+    @media (max-width: 600px) { header { padding: 14px; } main { padding: 12px 14px 30px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>全量物品图标映射审计</h1>
+    <p id="summary">正在读取 BIG 恢复结果…</p>
+    <input id="search" type="search" placeholder="按路径、asset id、FileId 或 archive 搜索">
+  </header>
+  <main id="items"></main>
+  <script>
+    const escapeHtml = (value) => String(value)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const label = (entry) => entry.virtual_path.split('/').at(-1).replace(/_2\.img$/i, '');
+    Promise.all([
+      fetch('map.json').then((response) => response.ok ? response.json() : Promise.reject(new Error(`map HTTP ${response.status}`))),
+      fetch('audit.json').then((response) => response.ok ? response.json() : Promise.reject(new Error(`audit HTTP ${response.status}`))),
+      fetch('runtime.json').then((response) => response.ok ? response.json() : Promise.reject(new Error(`runtime HTTP ${response.status}`))),
+    ]).then(([mapping, audit, runtime]) => {
+      const summary = document.getElementById('summary');
+      summary.className = audit.passed && runtime.passed ? 'pass' : 'fail';
+      summary.textContent = `${audit.passed && runtime.passed ? '✓' : '✗'} ${mapping.resolved_count} 张已按原始 IMG 逐像素验证 · 服务器 ${runtime.passed_count}/${runtime.checked_count} 返回正确 · ${mapping.missing_count} 张原档缺失（显式失败，不错配兜底） · 四个 BIG 共 ${audit.archive_entry_count} 条`;
+      const container = document.getElementById('items');
+      const render = (query = '') => {
+        const needle = query.trim().toLocaleLowerCase();
+        const entries = mapping.entries.filter((entry) => !needle || [entry.id, entry.virtual_path, entry.file_id, entry.archive].join(' ').toLocaleLowerCase().includes(needle));
+        const missing = mapping.missing.filter((entry) => !needle || [entry.id, entry.virtual_path, 'missing'].join(' ').toLocaleLowerCase().includes(needle));
+        container.innerHTML = entries.map((entry) => `
+          <article>
+            <div class="icon"><img loading="lazy" src="${escapeHtml(mapping.asset_base)}/${escapeHtml(entry.id)}" alt="${escapeHtml(label(entry))}"></div>
+            <h2>${escapeHtml(label(entry))}</h2>
+            <p><code>${escapeHtml(entry.virtual_path)}</code></p>
+            <p>${escapeHtml(entry.id)} · ${escapeHtml(entry.file_id)} · ${escapeHtml(entry.archive)}</p>
+            <p>PNG ${entry.width}×${entry.height} · SHA ${escapeHtml(entry.png_sha256.slice(0, 12))}…</p>
+          </article>`).join('') + missing.map((entry) => `
+          <article class="missing">
+            <div class="icon">原档缺失</div>
+            <h2>${escapeHtml(label(entry))}</h2>
+            <p><code>${escapeHtml(entry.virtual_path)}</code></p>
+            <p>${escapeHtml(entry.id)}</p>
+            <p>未使用其他物品图片兜底</p>
+          </article>`).join('');
+      };
+      document.getElementById('search').addEventListener('input', (event) => render(event.target.value));
+      render();
+    }).catch((error) => {
+      const summary = document.getElementById('summary');
+      summary.className = 'fail';
+      summary.textContent = `审计页加载失败：${error}`;
+    });
+  </script>
+</body>
+</html>

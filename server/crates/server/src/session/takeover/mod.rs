@@ -1,0 +1,171 @@
+//! Newer login takes over a live session of the same account.
+//!
+//! The web text client and the graphical client are two clients of the same
+//! game. A login from either one, with the right password, replaces a live
+//! session of the same account: the old connection receives `S2cKick` with
+//! [`TAKEN_OVER`], saves and closes through its normal exit path, and the
+//! new login proceeds once the account is released. This holds for every
+//! client, including desktop builds from before the web client
+//! (`ClientKind::Unspecified`, 0.3.0 and older).
+//!
+//! A takeover never gives up on a session that does not answer (a dead
+//! link, or a task stuck in an await): after [`TAKEOVER_RELEASE_GRACE`] the
+//! release is forced, which drops whatever the session awaits and runs its
+//! normal save/leave path with its own authoritative state. Only if that
+//! also fails within [`TAKEOVER_FORCE_GRACE`] is the session's task aborted
+//! and its ownership released without a save; the durable row then keeps the
+//! last committed state (every item and gold change is a revision-checked
+//! commit, so nothing is lost twice or duplicated). Before 2026-11-23 the
+//! newer login was refused instead, locking the player out until a restart.
+//!
+//! Those legacy clients do not understand `S2cKick`: a kicked one sees a
+//! plain close and reconnects with its saved credentials (1, 2, 4, 8, 16 s
+//! backoff, then it gives up), which would kick the newer login straight
+//! back. So for [`LEGACY_RECONNECT_GUARD`] after a takeover, a legacy login
+//! may not take the account over again; it gets the original
+//! 「您要登录的帐号已经在线」 refusal and its retry sequence runs out. Clients
+//! that send a `client_kind` stop reconnecting when kicked and are never
+//! held back.
+
+mod signal;
+
+pub(crate) use signal::SessionTakeover;
+
+use std::{collections::HashMap, time::Duration};
+
+use tokio::time::Instant;
+use xlqy3_shared::models::ClientKind;
+
+use crate::world::SharedWorld;
+
+/// Sent to the replaced connection just before it closes.
+pub(crate) const TAKEN_OVER: &str = "您的帐号已在别处登录";
+
+/// How long a takeover waits for the replaced session to save and release
+/// on its own before forcing it.
+pub(crate) const TAKEOVER_RELEASE_GRACE: Duration = Duration::from_millis(1_000);
+
+/// How long a forced release may take before the session task is aborted.
+pub(crate) const TAKEOVER_FORCE_GRACE: Duration = Duration::from_millis(1_000);
+
+/// How long after a takeover a legacy client may not take the account back:
+/// longer than its whole automatic reconnect sequence (about 31 s).
+pub(crate) const LEGACY_RECONNECT_GUARD: Duration = Duration::from_secs(60);
+
+/// When each account was last taken over (only entries younger than
+/// [`LEGACY_RECONNECT_GUARD`] matter; older ones are pruned on insert).
+#[derive(Debug, Default)]
+pub(crate) struct RecentTakeovers(HashMap<String, Instant>);
+
+impl RecentTakeovers {
+    pub(crate) fn record(&mut self, account: &str, now: Instant) {
+        self.0
+            .retain(|_, at| now.duration_since(*at) < LEGACY_RECONNECT_GUARD);
+        self.0.insert(account.to_owned(), now);
+    }
+
+    fn guarded(&self, account: &str, now: Instant) -> bool {
+        self.0
+            .get(account)
+            .is_some_and(|at| now.duration_since(*at) < LEGACY_RECONNECT_GUARD)
+    }
+}
+
+/// A legacy login inside the reconnect guard: refused outright, whether or
+/// not the newer login has entered the world yet (a kicked 0.3.0 client
+/// reconnects within a second, often while the newer one is still on the
+/// character list, and would otherwise win the account back).
+pub(crate) async fn legacy_reconnect_guarded(
+    world: &SharedWorld,
+    account: &str,
+    kind: ClientKind,
+) -> bool {
+    kind == ClientKind::Unspecified
+        && world
+            .lock()
+            .await
+            .recent_takeovers
+            .guarded(account, Instant::now())
+}
+
+/// Signal every live session of `account` to close. Returns how many
+/// sessions were signalled.
+pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str) -> usize {
+    let world = world.lock().await;
+    world
+        .character_sessions
+        .values()
+        .filter(|session| session.account == account)
+        .map(|session| session.takeover.request())
+        .count()
+}
+
+fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, String, SessionTakeover)> {
+    world
+        .character_sessions
+        .iter()
+        .filter(|(_, session)| session.account == account)
+        .map(|(name, session)| (name.clone(), session.token.clone(), session.takeover.clone()))
+        .collect()
+}
+
+/// Signal the live sessions of `account`, wait up to `grace` for them to
+/// save and release, then force them (see the module docs). Returns once
+/// the account is free for the new login; that is always the outcome.
+pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace: Duration) -> bool {
+    if request_account_takeover(world, account).await == 0 {
+        return true;
+    }
+    world
+        .lock()
+        .await
+        .recent_takeovers
+        .record(account, Instant::now());
+    if !super::account_online_after_grace(world, account, grace).await {
+        return true;
+    }
+    let stuck = account_sessions(&*world.lock().await, account);
+    tracing::warn!(
+        account = %account,
+        sessions = stuck.len(),
+        "takeover: previous session did not release; forcing its save and release"
+    );
+    for (_, _, takeover) in &stuck {
+        takeover.force();
+    }
+    if !super::account_online_after_grace(world, account, TAKEOVER_FORCE_GRACE).await {
+        return true;
+    }
+    release_without_save(world, account).await;
+    true
+}
+
+/// Last resort: abort the sessions of `account` that ignored a forced
+/// release and drop their ownership. A stale task that wakes later can no
+/// longer save or unregister: both check the session token.
+async fn release_without_save(world: &SharedWorld, account: &str) {
+    let stuck = account_sessions(&*world.lock().await, account);
+    for (character, token, takeover) in stuck {
+        takeover.abort_task();
+        let player = world
+            .lock()
+            .await
+            .online
+            .get(&character)
+            .cloned()
+            .unwrap_or_else(|| xlqy3_shared::models::PlayerState {
+                name: character.clone(),
+                ..Default::default()
+            });
+        let released = super::unregister_online_player(world, account, &player, &token).await;
+        tracing::error!(
+            account = %account,
+            character = %character,
+            released,
+            "takeover: session ignored a forced release; aborted it and released the character without a save"
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests;

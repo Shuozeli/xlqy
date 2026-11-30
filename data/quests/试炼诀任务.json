@@ -1,0 +1,11 @@
+{
+  "id": "试炼诀任务",
+  "name": "试炼诀任务",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "飞升任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 9,
+  "steps": [],
+  "_source": "merged"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "马贩之忧",
+  "name": "马贩之忧",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【错落江湖－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "将武陵图略交给江陵府的华大官人.",
+      "description": "武陵图略记载了车队所在的位置，通知华大官人前来救人.",
+      "required_items": [
+        {
+          "item_name": "武陵图略",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "将千金元侯散带给飞飞仙女",
+      "description": "飞飞仙女为救车队伙计身受重伤，帮华大官人带有一味对症的良药“千金元侯散”给仙女，聊表谢意。",
+      "required_items": [
+        {
+          "item_name": "千金元侯散",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "消灭尸刀鬼魅.",
+      "description": "正待与仙女说话之时，身边突然出现了尸刀鬼魅，幸亏仙女提醒.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

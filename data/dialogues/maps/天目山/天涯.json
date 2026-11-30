@@ -1,0 +1,58 @@
+{
+  "npc_name": "天涯",
+  "map_name": "天目山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是天涯吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "天涯",
+      "text": "是的。请问有什么事吗？",
+      "img": "\\head\\城镇\\老板娘\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "天涯",
+      "text": "哦，辛苦你了。",
+      "img": "\\head\\城镇\\老板娘\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\天涯的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "天涯",
+      "text": "天目山既是修炼，也是修身的好地方啊。",
+      "img": "\\head\\城镇\\老板娘\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

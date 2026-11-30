@@ -1,0 +1,143 @@
+{
+  "npc_name": "杨柴夫",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杨柴夫",
+      "text": "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死心彻底 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "杨柴夫",
+      "text": "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "请问，你知道三天前在这里发生的事情吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "杨柴夫",
+      "text": "啊，你是说三天前那个白衣道士？那搏斗可算的上是天昏地暗啊。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "莫非你见过那个道士？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "杨柴夫",
+      "text": "是啊，是啊，他的武功很是了得。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "那道士现在何处？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "杨柴夫",
+      "text": "我就见那道士被好多的龙蜕包围，他不知使得什么招数，最后天旋地转，我当时也被震晕了。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "那，后来呢，后来呢？？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "杨柴夫",
+      "text": "后来嘛，当我醒来，看见满地的龙蜕尸体，哦还有个帽子。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "让我看看，果然是个道帽，你能把这个道帽给我吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "杨柴夫",
+      "text": "可以啊。这个东西也没有什么用。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "但是对其它人是有用的。我还得赶紧回去给她报个信，谢谢你了啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "杨柴夫",
+      "text": "不用谢。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\死心彻底.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "杨柴夫",
+      "text": "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。",
+      "img": "\\head\\城镇\\路人\\001.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

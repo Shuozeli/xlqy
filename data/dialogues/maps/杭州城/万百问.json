@@ -1,0 +1,161 @@
+{
+  "npc_name": "万百问",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "万百问",
+      "text": "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "CompDateTime(\"2006-03-24 12:00\",$temp);",
+          "If ($temp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "万百问",
+      "text": "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "万百问",
+      "text": "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "万百问",
+      "text": "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "......这个..那个...不太清楚啊！（心想：不清楚你有多渊博。学高八斗,才富五车,说的都有问题，应该是才高八斗,学富五车）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "万百问",
+      "text": "就是因为我用了百问券。只要在线一个小时，就可获得一券。花费三个仙币,便可在我这里回答问题。获得更大奖励了啊～！！百问券就是好，智慧的宝库，知识的海洋。哎？你是来兑换百问券的吗？？？",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [
+        {
+          "text": "1、我是来领取百问券的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我是来回答智力题的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、我只是随便看看的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "万百问",
+      "text": "祝你好运,学海无涯有券陪。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\领取百问券.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetGold($G)",
+          "If($G << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "万百问",
+      "text": "等你有了三个仙币后再来答题吧。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"百问券\",1,$百问券)",
+          "If($百问券 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "万百问",
+      "text": "你身上并没有百问券。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "万百问",
+      "text": "那就准备答题吧。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\收取百问券.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "万百问",
+      "text": "有钱捧个钱场，没钱捧个人场了啊。",
+      "img": "\\Head\\城镇\\特色\\029.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

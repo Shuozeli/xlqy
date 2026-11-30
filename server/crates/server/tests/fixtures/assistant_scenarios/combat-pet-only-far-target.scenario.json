@@ -1,0 +1,48 @@
+{
+  "description": "Combat with an equipped 雪刃虎 but no attack skill row: the pet attacks the 野兔 700 px away and the player runs to it.",
+  "source": [
+    "Assistant.cpp:566-568 AutoAttack sets GpSpc->m_Pet.m_Object and m_Summon.m_Object to the target",
+    "Assistant.cpp:579-603 within 400 GetDownMount + AutoUseSkill, else DoRun(Npc->m_X, Npc->m_Y)"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "combat": {}
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27616,
+        "y": 13712
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 20000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_entity",
+        "target": "野兔"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    }
+  ]
+}

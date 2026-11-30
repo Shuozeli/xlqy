@@ -1,0 +1,34 @@
+{
+  "id": "情人节活动",
+  "name": "情人节活动",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "薛大夫"
+      ],
+      "task_text": "打得蜘蛛精毒魅儿的毒牙交给薛大夫救治李大善人。",
+      "description": "东庄的李大善人被毒蛇咬伤，必须取得毒魅儿的毒牙来以毒攻毒，薛大夫虽医术高明，却无力对付这样的怪物.前往花雨洞杀死毒魅儿,取得毒牙.",
+      "required_items": [
+        {
+          "item_name": "毒牙",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 12500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

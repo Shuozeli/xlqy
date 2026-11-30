@@ -1,0 +1,214 @@
+{
+  "npc_name": "赵老爵爷",
+  "map_name": "天目山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "赵老爵爷",
+      "text": "有了断龙石,我的机关就可以完成了。",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($断龙之石 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "赵老爵爷",
+      "text": "是妙善让你来找我的吗？",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "是啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "赵老爵爷",
+      "text": "慈航静斋……",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "能不能告诉我慈航静斋是什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "赵老爵爷",
+      "text": "这… 还是说你的事吧!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSkillLevel(\"挖矿\",$等级)",
+          "If($等级 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "赵老爵爷",
+      "text": "你现在需要修练的是挖矿技能，我需要<color=255,128,0>断龙石</color>来做一套天下无双的机关。你帮我去找断龙石来!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "可是我不知道在哪儿可以挖到。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "赵老爵爷",
+      "text": "这个你不用担心，当你修练级别到了的时候，自然就会挖到了。",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [
+        {
+          "text": "1、那好吧，我去给你找来。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还需要考虑考虑!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "赵老爵爷",
+      "text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>就够!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"断龙之石\")",
+          "RunTask(\"\\Task\\主线任务\\断龙之石.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "赵老爵爷",
+      "text": "看你的挖矿技能不错。我需要<color=255,128,0>断龙石</color>来做一套天下无双的机关。你帮我去找断龙石来!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "可是我不知道在哪儿可以挖到。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "赵老爵爷",
+      "text": "这个你不用担心，当你修练级别到了的时候，自然就会挖到了。",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [
+        {
+          "text": "1、那好吧，我去给你找来。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还需要考虑考虑!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "赵老爵爷",
+      "text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"断龙之石\")",
+          "RunTask(\"\\Task\\主线任务\\断龙之石.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($断龙之石 == 1)",
+          "GetItem(\"断龙石\",1,$断龙石)",
+          "If($断龙石 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "赵老爵爷",
+      "text": "<color=255,128,0>断龙石</color>还没找到啊!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "赵老爵爷",
+      "text": "断龙石终于找到了,不错,不错!",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\断龙之石.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "赵老爵爷",
+      "text": "有了断龙石,我的机关就可以完成了。",
+      "img": "\\head\\城镇\\老爷\\012.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

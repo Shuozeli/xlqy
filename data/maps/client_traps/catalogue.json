@@ -1,0 +1,6363 @@
+{
+  "version": 1,
+  "source_semantics": {
+    "client_lookup": "map1 patch precedes map5/map4/map3/map2 base archives",
+    "point_test": "KmQuad::Compare==1",
+    "missing_trap_section": "all four vertices default to [0,0]; script defaults to empty"
+  },
+  "source_ini_sha256": "fe4915a5322f9ff9affa2ffd7e0ea282c663dec5c41e728676357181cddc2c0a",
+  "archive_precedence_low_to_high": [
+    {
+      "file": "map2.big",
+      "sha256": "68ea9e9e66915639143608fc3153c0a15b9ea7ef9d9e5eda7daa175a8998796f"
+    },
+    {
+      "file": "map3.big",
+      "sha256": "f3e6d705659cf2fb5a466b5c05995d3c854b32b8c524e9464208fe5af6b0a986"
+    },
+    {
+      "file": "map4.big",
+      "sha256": "584e8fe73187014b9ca04e84c83a019bcef321d4a28c8559d1ebf98112692b75"
+    },
+    {
+      "file": "map5.big",
+      "sha256": "445074bb2e02805f55eace9457e78af6d3a0bbe41c3c98c6ebd9732042f0eb0e"
+    },
+    {
+      "file": "map1.big",
+      "sha256": "3d8cc570d823f6b7b05132742720c6cc8ab70f626e810061a5674e58c9ddfcf6"
+    }
+  ],
+  "later_mapless_patch": {
+    "file": "2012.big",
+    "sha256": "f31bb68a4f3ba95614ea33da0f976a8f6b85a06b68393f76a3dc84535b68fca3"
+  },
+  "counts": {
+    "maps": 92,
+    "maps_with_traps": 86,
+    "declared_traps": 227,
+    "defined_traps": 210,
+    "missing_sections": 17
+  },
+  "maps": [
+    {
+      "name": "七星洞",
+      "id": "893e5051",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/七星洞.map",
+      "source_sha256": "f68e05b15d239bfb10bf4369f535209d22b9490c9238f271015d2a264f8a00f3",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 4,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              607,
+              1111
+            ],
+            [
+              415,
+              1207
+            ],
+            [
+              646,
+              1323
+            ],
+            [
+              838,
+              1227
+            ]
+          ],
+          "script": "\\trap\\杭州城\\七星洞到天台山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              24691,
+              1313
+            ],
+            [
+              24404,
+              1456
+            ],
+            [
+              24715,
+              1612
+            ],
+            [
+              25002,
+              1469
+            ]
+          ],
+          "script": "\\trap\\杭州城\\七星洞到天台山2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              1547,
+              751
+            ],
+            [
+              1457,
+              796
+            ],
+            [
+              1517,
+              826
+            ],
+            [
+              1607,
+              781
+            ]
+          ],
+          "script": "\\trap\\华东\\七星洞\\天台山.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              24703,
+              12277
+            ],
+            [
+              24650,
+              12303
+            ],
+            [
+              24754,
+              12356
+            ],
+            [
+              24807,
+              12330
+            ]
+          ],
+          "script": "\\trap\\华东\\七星洞\\天台山2.txt"
+        }
+      ]
+    },
+    {
+      "name": "七星洞二层",
+      "id": "ccf67bd6",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/七星洞二层.map",
+      "source_sha256": "4dc09e592dffd75c9abea77278933355377f8a33049e96b3ddc49a499ef28131",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "万邪岭",
+      "id": "0040b32a",
+      "source_archive": "map1.big",
+      "source_path": "/map/西北/万邪岭.map",
+      "source_sha256": "221aaa50cb07312f2edcb807259280b969b25303d2a4f28e6d443f9070ed4229",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              211,
+              18933
+            ],
+            [
+              37,
+              19020
+            ],
+            [
+              198,
+              19100
+            ],
+            [
+              372,
+              19013
+            ]
+          ],
+          "script": "\\trap\\西北\\万邪岭-泰山.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山东",
+      "id": "6057442b",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山东.map",
+      "source_sha256": "0957130c115bfa4319326acbdd0a46e93813209b11ea398c8f5d55f170bf9b61",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              4295,
+              3747
+            ],
+            [
+              4027,
+              3881
+            ],
+            [
+              4319,
+              4027
+            ],
+            [
+              4587,
+              3893
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山东_西.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山山洞一",
+      "id": "e81e66db",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山山洞一.map",
+      "source_sha256": "378dcfd38c48aa66ebed1585d21c10c740c91db68c9d1e17cee0bc47286e4c2f",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              11928,
+              8797
+            ],
+            [
+              11757,
+              8882
+            ],
+            [
+              11916,
+              8962
+            ],
+            [
+              12087,
+              8877
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\山洞_东.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              925,
+              462
+            ],
+            [
+              716,
+              566
+            ],
+            [
+              898,
+              658
+            ],
+            [
+              1107,
+              554
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞一层上.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山山洞三",
+      "id": "5d246579",
+      "source_archive": "map1.big",
+      "source_path": "/map/五行山/五行山山洞三.map",
+      "source_sha256": "654eca813aa7fdf1d2cecadc8da9983e8c2744c413072a8ea349aabf28449523",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 1,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        }
+      ]
+    },
+    {
+      "name": "五行山山洞二",
+      "id": "d0acd06e",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山山洞二.map",
+      "source_sha256": "12bf7b5656e96432b61d3998341ae690dc70d0b382e3af68410c83736e6dd816",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              11928,
+              8797
+            ],
+            [
+              11757,
+              8882
+            ],
+            [
+              11916,
+              8962
+            ],
+            [
+              12087,
+              8877
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞二层下.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              925,
+              462
+            ],
+            [
+              716,
+              566
+            ],
+            [
+              898,
+              658
+            ],
+            [
+              1107,
+              554
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞二层上.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山山洞五",
+      "id": "eb2f4a96",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山山洞五.map",
+      "source_sha256": "0391e57beb350eacdf2815de310306396db8f6de05af36788fbf1eef94b825bb",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              304,
+              9249
+            ],
+            [
+              137,
+              9332
+            ],
+            [
+              337,
+              9433
+            ],
+            [
+              504,
+              9350
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\山洞_西.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              12452,
+              185
+            ],
+            [
+              12255,
+              283
+            ],
+            [
+              12513,
+              413
+            ],
+            [
+              12710,
+              315
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞五层上.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山山洞四",
+      "id": "13837ca4",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山山洞四.map",
+      "source_sha256": "d32d794bc718617dcff70c64299419151442fc48f13845b327a55a4a2c6cc4c0",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              304,
+              9249
+            ],
+            [
+              137,
+              9332
+            ],
+            [
+              337,
+              9433
+            ],
+            [
+              504,
+              9350
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞四层下.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              12452,
+              185
+            ],
+            [
+              12255,
+              283
+            ],
+            [
+              12513,
+              413
+            ],
+            [
+              12710,
+              315
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\五行山洞四层上.txt"
+        }
+      ]
+    },
+    {
+      "name": "五行山西",
+      "id": "6dd73138",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/五行山西.map",
+      "source_sha256": "5a6761ef8cded1916047deabd9b16659ddfd8597a4017e10e06dd27343c54b48",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              9378,
+              2670
+            ],
+            [
+              9193,
+              2762
+            ],
+            [
+              9498,
+              2915
+            ],
+            [
+              9683,
+              2823
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山西_东.txt"
+        }
+      ]
+    },
+    {
+      "name": "仙霞岭",
+      "id": "de7077bd",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/仙霞岭.map",
+      "source_sha256": "485a1950e625ee43ba74219f900284b2fa51ebaaf6e766d96ba1f7624c3e2b73",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              2533,
+              14650
+            ],
+            [
+              2349,
+              14742
+            ],
+            [
+              2582,
+              14859
+            ],
+            [
+              2766,
+              14767
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭\\仙霞岭秘道.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              24352,
+              3424
+            ],
+            [
+              24052,
+              3574
+            ],
+            [
+              24256,
+              3676
+            ],
+            [
+              24556,
+              3526
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭\\仙霞岭秘道2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              25356,
+              11180
+            ],
+            [
+              25201,
+              11257
+            ],
+            [
+              25358,
+              11336
+            ],
+            [
+              25513,
+              11259
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭\\杭州城.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              398,
+              18909
+            ],
+            [
+              243,
+              18986
+            ],
+            [
+              397,
+              19064
+            ],
+            [
+              552,
+              18987
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭\\武夷山.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              25230,
+              18910
+            ],
+            [
+              25072,
+              18989
+            ],
+            [
+              25235,
+              19071
+            ],
+            [
+              25393,
+              18992
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭\\雁荡山.txt"
+        }
+      ]
+    },
+    {
+      "name": "仙霞岭秘道",
+      "id": "4407d894",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/仙霞岭秘道.map",
+      "source_sha256": "8aedda000ed133a9a7d3afaa929eb755becdaf8e56078ba2714bb7e122e9c102",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              464,
+              304
+            ],
+            [
+              339,
+              366
+            ],
+            [
+              418,
+              406
+            ],
+            [
+              543,
+              344
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭秘道\\仙霞岭.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              25215,
+              18485
+            ],
+            [
+              25143,
+              18521
+            ],
+            [
+              25243,
+              18571
+            ],
+            [
+              25315,
+              18535
+            ]
+          ],
+          "script": "\\trap\\华东\\仙霞岭秘道\\仙霞岭2.txt"
+        }
+      ]
+    },
+    {
+      "name": "伏羲殿",
+      "id": "d5fc45aa",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/伏羲殿.map",
+      "source_sha256": "3349aa0c4280dcdba154ca9e01c087302e6fd324aec406c8b2e1b7b6eb53cd06",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1951,
+              269
+            ],
+            [
+              1844,
+              322
+            ],
+            [
+              1944,
+              371
+            ],
+            [
+              2051,
+              318
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\伏羲殿\\伏羲左.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              3174,
+              891
+            ],
+            [
+              3082,
+              937
+            ],
+            [
+              3168,
+              980
+            ],
+            [
+              3260,
+              934
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\伏羲殿\\伏羲右.txt"
+        }
+      ]
+    },
+    {
+      "name": "地乾",
+      "id": "36be031c",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地乾.map",
+      "source_sha256": "f2145180453f278284ab0af193d0dd746f1e23d35f78d71d4c3a6fe079340a74",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地乾\\地乾金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地乾\\地乾木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地乾\\地乾水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地乾\\地乾火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地乾\\地乾土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地兑",
+      "id": "f0aeed60",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地兑.map",
+      "source_sha256": "2fc65023ce3d983372fea5c108da98446ef696c2fe7cc2b1f87f3c17520f05a3",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地兑\\地兑金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地兑\\地兑木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地兑\\地兑水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地兑\\地兑火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地兑\\地兑土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地坎",
+      "id": "c96d796a",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地坎.map",
+      "source_sha256": "4a55fb2cfd890a3145f66b196555bcf2fc6c5a95fe714a6d9f4dafe436dc5951",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坎\\地坎金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坎\\地坎木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坎\\地坎水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坎\\地坎火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坎\\地坎土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地坤",
+      "id": "9c353200",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地坤.map",
+      "source_sha256": "44c00e5e5de151f837e439801154bbc92f02a0188f2076de6a5c3c8ee8ad46e9",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坤\\地坤金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坤\\地坤木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坤\\地坤水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坤\\地坤火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地坤\\地坤土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地巽",
+      "id": "38112d53",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地巽.map",
+      "source_sha256": "ed4d1c5c4467beea2e32fd06c9138ae21faa579760e48641c529edb45edd0921",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地巽\\地巽金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地巽\\地巽木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地巽\\地巽水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地巽\\地巽火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地巽\\地巽土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地离",
+      "id": "4ce8bd35",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地离.map",
+      "source_sha256": "46da808224c5bd762790b4e482532c089cc96299c55a1d2b29ea43f7bd9c4e4c",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地离\\地离金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地离\\地离木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地离\\地离水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地离\\地离火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地离\\地离土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地艮",
+      "id": "5af0584a",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地艮.map",
+      "source_sha256": "88c9deb3693398a3ebeee842d707956c24a4d3c55a89f32a1b9179fa4feab3fd",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地艮\\地艮金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地艮\\地艮木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地艮\\地艮水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地艮\\地艮火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地艮\\地艮土.txt"
+        }
+      ]
+    },
+    {
+      "name": "地震",
+      "id": "31de725f",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/地震.map",
+      "source_sha256": "5cd833cda5d619f975613fcaec48029ae824ab97f275c8ed8e946d8c8cbae8bf",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地震\\地震金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地震\\地震木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地震\\地震水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地震\\地震火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\地震\\地震土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天乾",
+      "id": "e52b0197",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天乾.map",
+      "source_sha256": "37d6190acf26aa34e008168e5dbc16fc879bf78ec043d3dd0c9e72c1a16a780f",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天乾\\天乾金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天乾\\天乾木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天乾\\天乾水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天乾\\天乾火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天乾\\天乾土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天兑",
+      "id": "459a2069",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天兑.map",
+      "source_sha256": "de50449e15f4f7be887e2559475dafb619d0a988b4ffdb0ac969fb860d3fea1c",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天兑\\天兑金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天兑\\天兑木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天兑\\天兑水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天兑\\天兑火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天兑\\天兑土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天台山",
+      "id": "5b5f123e",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/天台山.map",
+      "source_sha256": "2cb40b1941ef3ce227ac276b0ab5e980fd876141429fece940b00e8468be3a44",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 4,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              2938,
+              1070
+            ],
+            [
+              2876,
+              1101
+            ],
+            [
+              2986,
+              1156
+            ],
+            [
+              3048,
+              1125
+            ]
+          ],
+          "script": "\\trap\\华东\\天台山\\七星洞.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              18462,
+              14659
+            ],
+            [
+              18335,
+              14722
+            ],
+            [
+              18393,
+              14752
+            ],
+            [
+              18520,
+              14689
+            ]
+          ],
+          "script": "\\trap\\华东\\天台山\\七星洞2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              18462,
+              14659
+            ],
+            [
+              18335,
+              14722
+            ],
+            [
+              18393,
+              14752
+            ],
+            [
+              18520,
+              14689
+            ]
+          ],
+          "script": "\\trap\\华东\\天台山\\七星洞2.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              267,
+              227
+            ],
+            [
+              113,
+              304
+            ],
+            [
+              269,
+              382
+            ],
+            [
+              423,
+              305
+            ]
+          ],
+          "script": "\\trap\\华东\\天台山\\杭州城.txt"
+        }
+      ]
+    },
+    {
+      "name": "天坎",
+      "id": "8e3d889b",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天坎.map",
+      "source_sha256": "03bcc6dfb3c0ddc2a557a796a74342eb878ddfff6d628ab23e360e09a146f904",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坎\\天坎金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坎\\天坎木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坎\\天坎水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坎\\天坎火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坎\\天坎土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天坤",
+      "id": "c049b8c6",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天坤.map",
+      "source_sha256": "ed55023390c6088e2c6a3fbf08e33b319f531dd3f727bbd03992e669210c1398",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坤\\天坤金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坤\\天坤木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坤\\天坤水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坤\\天坤火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天坤\\天坤土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天巽",
+      "id": "52dfd8ca",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天巽.map",
+      "source_sha256": "47709452237e15b4245dc943bed547fa92372b08e0935cc1efc50d2a712e06b0",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天巽\\天巽金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天巽\\天巽木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天巽\\天巽水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天巽\\天巽火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天巽\\天巽土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天目山",
+      "id": "f5699964",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/天目山.map",
+      "source_sha256": "da656164c7277db225697193c0fcb10eae28116a0643ec9a0e04f7cc09bc0438",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 4,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              6762,
+              10132
+            ],
+            [
+              6691,
+              10167
+            ],
+            [
+              6819,
+              10232
+            ],
+            [
+              6890,
+              10197
+            ]
+          ],
+          "script": "\\trap\\华东\\天目山\\花雨洞.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              22103,
+              15805
+            ],
+            [
+              21979,
+              15867
+            ],
+            [
+              22051,
+              15903
+            ],
+            [
+              22175,
+              15841
+            ]
+          ],
+          "script": "\\trap\\华东\\天目山\\花雨洞2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              25286,
+              19006
+            ],
+            [
+              25124,
+              19087
+            ],
+            [
+              25291,
+              19171
+            ],
+            [
+              25453,
+              19090
+            ]
+          ],
+          "script": "\\trap\\华东\\天目山\\杭州城.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        }
+      ]
+    },
+    {
+      "name": "天离",
+      "id": "353510b6",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天离.map",
+      "source_sha256": "ae8466808b4bfe43b27426e56090a63c9be00e81bfaf8a89b2af954b1b9b055f",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天离\\天离金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天离\\天离木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天离\\天离水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天离\\天离火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天离\\天离土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天艮",
+      "id": "c0f7408d",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天艮.map",
+      "source_sha256": "4bbb4720b8c64fea3affb322cd02203e49894f4961af1fe5daed0709bc5be73e",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天艮\\天艮金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天艮\\天艮木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天艮\\天艮水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天艮\\天艮火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天艮\\天艮土.txt"
+        }
+      ]
+    },
+    {
+      "name": "天震",
+      "id": "64b81d45",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/天震.map",
+      "source_sha256": "4412b2f9a4b24cea0b1d266ca50d2f5649bf3be8c0cce4c2cf4a64a9fc43fe94",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1850,
+              300
+            ],
+            [
+              1759,
+              345
+            ],
+            [
+              1853,
+              391
+            ],
+            [
+              1944,
+              346
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天震\\天震金.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1105,
+              690
+            ],
+            [
+              985,
+              750
+            ],
+            [
+              1092,
+              803
+            ],
+            [
+              1212,
+              743
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天震\\天震木.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              2567,
+              670
+            ],
+            [
+              2479,
+              714
+            ],
+            [
+              2578,
+              763
+            ],
+            [
+              2666,
+              719
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天震\\天震水.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              1344,
+              1323
+            ],
+            [
+              1268,
+              1361
+            ],
+            [
+              1381,
+              1417
+            ],
+            [
+              1457,
+              1379
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天震\\天震火.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              2415,
+              1299
+            ],
+            [
+              2317,
+              1348
+            ],
+            [
+              2428,
+              1403
+            ],
+            [
+              2526,
+              1354
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\天震\\天震土.txt"
+        }
+      ]
+    },
+    {
+      "name": "太湖",
+      "id": "29f92e15",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/太湖.map",
+      "source_sha256": "b0bef80116ca9eff051aa0f8c3af8f21305faaeab6a241bf50515ec3c8ca3bf1",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10063,
+              7949
+            ],
+            [
+              9884,
+              8038
+            ],
+            [
+              10073,
+              8133
+            ],
+            [
+              10252,
+              8044
+            ]
+          ],
+          "script": "\\trap\\华东\\太湖\\太湖湖底.txt"
+        }
+      ]
+    },
+    {
+      "name": "太湖湖底",
+      "id": "ebcdb3a8",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/太湖湖底.map",
+      "source_sha256": "458b93da959bd377a34f9c239e569e1282999ed97724b8164797af42539cb494",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              25095,
+              334
+            ],
+            [
+              24955,
+              404
+            ],
+            [
+              25100,
+              477
+            ],
+            [
+              25240,
+              407
+            ]
+          ],
+          "script": "\\trap\\华东\\太湖湖底\\太湖.txt"
+        }
+      ]
+    },
+    {
+      "name": "奇石洞",
+      "id": "10677a50",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/奇石洞.map",
+      "source_sha256": "28ffed1f11bc758eeeef1236ffd90cef063325969a66fbcb15841fd5943eb330",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              960,
+              17746
+            ],
+            [
+              851,
+              17800
+            ],
+            [
+              924,
+              17837
+            ],
+            [
+              1033,
+              17783
+            ]
+          ],
+          "script": "\\trap\\华东\\奇石洞\\雁荡山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              24327,
+              782
+            ],
+            [
+              24231,
+              830
+            ],
+            [
+              24366,
+              898
+            ],
+            [
+              24462,
+              850
+            ]
+          ],
+          "script": "\\trap\\华东\\奇石洞\\雁荡山2.txt"
+        }
+      ]
+    },
+    {
+      "name": "小比武场",
+      "id": "9bf63fda",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/小比武场.map",
+      "source_sha256": "2eca3ba10c25673bb47511785094c79fad37651ee09bb070dc69d7fb7baef604",
+      "width_px": 2560,
+      "height_px": 1920,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "巫山",
+      "id": "686496a1",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/巫山.map",
+      "source_sha256": "a7c73bddafe32fd8ab344affe7a0bcec3a8ec1a123f6186253bffbe68d2dd697",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              25087,
+              18921
+            ],
+            [
+              24942,
+              18993
+            ],
+            [
+              25102,
+              19074
+            ],
+            [
+              25247,
+              19002
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\江陵府.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              6288,
+              3593
+            ],
+            [
+              6127,
+              3673
+            ],
+            [
+              6315,
+              3768
+            ],
+            [
+              6476,
+              3688
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\巫山秘道.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              18379,
+              17704
+            ],
+            [
+              18225,
+              17781
+            ],
+            [
+              18427,
+              17882
+            ],
+            [
+              18581,
+              17805
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\巫山秘道二.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              401,
+              4612
+            ],
+            [
+              259,
+              4683
+            ],
+            [
+              415,
+              4761
+            ],
+            [
+              557,
+              4690
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\武当山.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              200,
+              14643
+            ],
+            [
+              42,
+              14722
+            ],
+            [
+              202,
+              14802
+            ],
+            [
+              360,
+              14723
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\武陵源.txt"
+        }
+      ]
+    },
+    {
+      "name": "巫山秘道",
+      "id": "2e8302f0",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/巫山秘道.map",
+      "source_sha256": "b68e257920cde5a8b2a37caeb07a481311979f6da73c5df236790cbac14349ec",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24858,
+              17809
+            ],
+            [
+              24793,
+              17841
+            ],
+            [
+              25029,
+              17958
+            ],
+            [
+              25094,
+              17926
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山秘道\\巫山二.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1327,
+              672
+            ],
+            [
+              1106,
+              782
+            ],
+            [
+              1193,
+              825
+            ],
+            [
+              1414,
+              715
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山秘道\\巫山.txt"
+        }
+      ]
+    },
+    {
+      "name": "情缘岛",
+      "id": "378a8f43",
+      "source_archive": "map1.big",
+      "source_path": "/map/海岛/情缘岛.map",
+      "source_sha256": "3fac8b1d5a691d6b6d1fca3c5d642e233e03a40f1aae77e605478f4ef24e3b4e",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              14732,
+              8365
+            ],
+            [
+              14617,
+              8422
+            ],
+            [
+              14795,
+              8512
+            ],
+            [
+              14910,
+              8455
+            ]
+          ],
+          "script": "\\trap\\海岛\\情缘岛\\情缘岛室内.txt"
+        }
+      ]
+    },
+    {
+      "name": "情缘岛室内",
+      "id": "875d39f2",
+      "source_archive": "map1.big",
+      "source_path": "/map/海岛/情缘岛室内.map",
+      "source_sha256": "ed631926e8b17ea4f2e82355cac23e72ac494d475597320076629e96e2d3c2f1",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              4723,
+              5047
+            ],
+            [
+              4593,
+              5112
+            ],
+            [
+              4817,
+              5224
+            ],
+            [
+              4947,
+              5159
+            ]
+          ],
+          "script": "\\trap\\海岛\\情缘岛\\情缘岛.txt"
+        }
+      ]
+    },
+    {
+      "name": "文王殿",
+      "id": "91a9e7ae",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/文王殿.map",
+      "source_sha256": "eeddaa3c6716484575b0f824098553ab2d46e8eb1b8514bb61be410e65e9261a",
+      "width_px": 3840,
+      "height_px": 1920,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1941,
+              264
+            ],
+            [
+              1833,
+              318
+            ],
+            [
+              1956,
+              379
+            ],
+            [
+              2064,
+              325
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\文王殿\\文王左.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              3149,
+              870
+            ],
+            [
+              3045,
+              922
+            ],
+            [
+              3187,
+              993
+            ],
+            [
+              3291,
+              941
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\文王殿\\文王右.txt"
+        }
+      ]
+    },
+    {
+      "name": "朱火一层",
+      "id": "a6725d7f",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/朱火一层.map",
+      "source_sha256": "a27c8f66dbad566fbda565a50706be8dd6439315a15f1e9e9ae322fd491a229c",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              998,
+              456
+            ],
+            [
+              829,
+              540
+            ],
+            [
+              991,
+              620
+            ],
+            [
+              1160,
+              536
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\火1-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "朱火三层",
+      "id": "2f5e7012",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/朱火三层.map",
+      "source_sha256": "2e286763cdf84605bd28e7546008201ab65b0bc3215451aaf62de1a7c1129210",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\火3-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "朱火二层",
+      "id": "b0972060",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/朱火二层.map",
+      "source_sha256": "092733d1f5168c10a6d73594b6d4e1da3b8d2dc3882c19377fd4428dffc678ee",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\火2-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "朱火五层",
+      "id": "11e7f81c",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/朱火五层.map",
+      "source_sha256": "a2cc2ac29a31b326f364e7a32b67092f8f49987ef93a148638d32f1a1fb749ed",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\火5-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "朱火四层",
+      "id": "83541ab7",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/朱火四层.map",
+      "source_sha256": "e8481621efebc6cce2783600c6fc920b280d1483a98ad5ebb80d5852c425370b",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\火4-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "杭州城",
+      "id": "67aa247b",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/杭州城.map",
+      "source_sha256": "11356fd6a929e5415a462a2633b398dec54b97792d40211a1d4b901a4fc49c63",
+      "width_px": 28160,
+      "height_px": 19200,
+      "declared_trap_count": 3,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              386,
+              239
+            ],
+            [
+              235,
+              314
+            ],
+            [
+              384,
+              389
+            ],
+            [
+              535,
+              314
+            ]
+          ],
+          "script": "\\trap\\华东\\杭州城\\天目山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              270,
+              18962
+            ],
+            [
+              117,
+              19038
+            ],
+            [
+              271,
+              19116
+            ],
+            [
+              424,
+              19040
+            ]
+          ],
+          "script": "\\trap\\华东\\杭州城\\仙霞岭.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              27789,
+              18963
+            ],
+            [
+              27639,
+              19038
+            ],
+            [
+              27783,
+              19110
+            ],
+            [
+              27933,
+              19035
+            ]
+          ],
+          "script": "\\trap\\华东\\杭州城\\天台山.txt"
+        }
+      ]
+    },
+    {
+      "name": "桃花岛",
+      "id": "b11a59f0",
+      "source_archive": "map1.big",
+      "source_path": "/map/海岛/桃花岛.map",
+      "source_sha256": "532d5ca58cfd1082bbbc22169dfd1cf74a516eae5c9882d62cbf9d64d6dbd930",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              9757,
+              8164
+            ],
+            [
+              9645,
+              8220
+            ],
+            [
+              9745,
+              8270
+            ],
+            [
+              9857,
+              8214
+            ]
+          ],
+          "script": "\\trap\\海岛\\桃花岛\\桃花岛室内.txt"
+        }
+      ]
+    },
+    {
+      "name": "桃花岛室内",
+      "id": "ab327ef4",
+      "source_archive": "map1.big",
+      "source_path": "/map/海岛/桃花岛室内.map",
+      "source_sha256": "6b31a05f7adc201a3a4fa392d92064d37d5d1d48063b6c508025b5d9b5cf4f8e",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              8147,
+              5301
+            ],
+            [
+              7660,
+              5544
+            ],
+            [
+              7847,
+              5638
+            ],
+            [
+              8334,
+              5395
+            ]
+          ],
+          "script": "\\trap\\海岛\\桃花岛\\桃花岛.txt"
+        }
+      ]
+    },
+    {
+      "name": "桐柏山",
+      "id": "96a2ee4b",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/桐柏山.map",
+      "source_sha256": "30bc16681250ae407598daa683276b8b7ba2477853f3be6694399480440de250",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 6,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              255,
+              18840
+            ],
+            [
+              111,
+              18912
+            ],
+            [
+              263,
+              18988
+            ],
+            [
+              407,
+              18916
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\江陵府.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              6177,
+              5894
+            ],
+            [
+              6074,
+              5945
+            ],
+            [
+              6155,
+              5986
+            ],
+            [
+              6258,
+              5935
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\桐柏山秘道.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              18738,
+              15312
+            ],
+            [
+              18626,
+              15368
+            ],
+            [
+              18689,
+              15400
+            ],
+            [
+              18801,
+              15344
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\桐柏山秘道二.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              2680,
+              15105
+            ],
+            [
+              2582,
+              15154
+            ],
+            [
+              2645,
+              15186
+            ],
+            [
+              2743,
+              15137
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\桐柏山秘道三.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              21774,
+              5961
+            ],
+            [
+              21671,
+              6012
+            ],
+            [
+              21747,
+              6051
+            ],
+            [
+              21850,
+              6000
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\桐柏山秘道四.txt"
+        },
+        {
+          "source_index": 5,
+          "section_present": true,
+          "quad": [
+            [
+              16213,
+              51
+            ],
+            [
+              16032,
+              141
+            ],
+            [
+              16192,
+              220
+            ],
+            [
+              16373,
+              130
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山\\泰山.txt"
+        }
+      ]
+    },
+    {
+      "name": "桐柏山秘道",
+      "id": "cf146c63",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/桐柏山秘道.map",
+      "source_sha256": "724a12e3450d9a805905665b1d816673a494e256c8ffb993e5b8bab985732c13",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 4,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24958,
+              16340
+            ],
+            [
+              24902,
+              16368
+            ],
+            [
+              25167,
+              16501
+            ],
+            [
+              25223,
+              16473
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山二.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              800,
+              527
+            ],
+            [
+              569,
+              642
+            ],
+            [
+              634,
+              674
+            ],
+            [
+              865,
+              559
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              1056,
+              16343
+            ],
+            [
+              838,
+              16452
+            ],
+            [
+              950,
+              16508
+            ],
+            [
+              1168,
+              16399
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山三.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              24073,
+              1789
+            ],
+            [
+              23973,
+              1839
+            ],
+            [
+              24203,
+              1954
+            ],
+            [
+              24303,
+              1904
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山四.txt"
+        }
+      ]
+    },
+    {
+      "name": "桐柏山秘道二层",
+      "id": "c9a46c9d",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/桐柏山秘道二层.map",
+      "source_sha256": "0deba6a554a302f4b52a3ea3d918ab6e2e002b8c1c0007e762898f17f422b47c",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24958,
+              16340
+            ],
+            [
+              24902,
+              16368
+            ],
+            [
+              25167,
+              16501
+            ],
+            [
+              25223,
+              16473
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山二.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              800,
+              527
+            ],
+            [
+              569,
+              642
+            ],
+            [
+              634,
+              674
+            ],
+            [
+              865,
+              559
+            ]
+          ],
+          "script": "\\trap\\华中\\桐柏山秘道\\桐柏山.txt"
+        }
+      ]
+    },
+    {
+      "name": "武夷山",
+      "id": "717327fd",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/武夷山.map",
+      "source_sha256": "ff96baae203b45b6a16fb7fb6366c70621d33a0ab8c14fdf4fa92cc4dc842aae",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 5,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              23055,
+              11433
+            ],
+            [
+              22747,
+              11587
+            ],
+            [
+              23006,
+              11717
+            ],
+            [
+              23314,
+              11563
+            ]
+          ],
+          "script": "\\trap\\华东\\武夷山\\武夷山秘道.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1618,
+              16246
+            ],
+            [
+              1351,
+              16379
+            ],
+            [
+              1689,
+              16549
+            ],
+            [
+              1956,
+              16416
+            ]
+          ],
+          "script": "\\trap\\华东\\武夷山\\武夷山秘道2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              25223,
+              270
+            ],
+            [
+              25070,
+              346
+            ],
+            [
+              25223,
+              423
+            ],
+            [
+              25376,
+              347
+            ]
+          ],
+          "script": "\\trap\\华东\\武夷山\\仙霞岭.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 4,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        }
+      ]
+    },
+    {
+      "name": "武夷山秘道",
+      "id": "0f03cf9f",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/武夷山秘道.map",
+      "source_sha256": "0103c0aa20fafe465564a4ee81b55d541409d515ed749baa6eb124f8ad984a30",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24842,
+              17914
+            ],
+            [
+              24688,
+              17991
+            ],
+            [
+              24915,
+              18105
+            ],
+            [
+              25069,
+              18028
+            ]
+          ],
+          "script": "\\trap\\华东\\武夷山秘道\\武夷山2.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              943,
+              488
+            ],
+            [
+              741,
+              589
+            ],
+            [
+              833,
+              635
+            ],
+            [
+              1035,
+              534
+            ]
+          ],
+          "script": "\\trap\\华东\\武夷山秘道\\武夷山.txt"
+        }
+      ]
+    },
+    {
+      "name": "武当山",
+      "id": "a6886608",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/武当山.map",
+      "source_sha256": "0f9eeaead34b61d19dc97d8510bf50e334a40d54dc2eb4bc4ccc7c8c4dcddfba",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 4,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              2529,
+              18965
+            ],
+            [
+              2384,
+              19037
+            ],
+            [
+              2537,
+              19114
+            ],
+            [
+              2682,
+              19042
+            ]
+          ],
+          "script": "\\trap\\华中\\武当山\\巫山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              6505,
+              6596
+            ],
+            [
+              6368,
+              6664
+            ],
+            [
+              6526,
+              6742
+            ],
+            [
+              6663,
+              6674
+            ]
+          ],
+          "script": "\\trap\\华中\\武当山\\武当山洞.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              20952,
+              16229
+            ],
+            [
+              20794,
+              16308
+            ],
+            [
+              20931,
+              16377
+            ],
+            [
+              21089,
+              16298
+            ]
+          ],
+          "script": "\\trap\\华中\\武当山\\武当山洞二.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        }
+      ]
+    },
+    {
+      "name": "武当山洞",
+      "id": "742f90e5",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/武当山洞.map",
+      "source_sha256": "e118ecda061adcf01a2cf1d1c4203c8597ea3cec0dd8ff4f2a15532571606fe1",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1435,
+              430
+            ],
+            [
+              1218,
+              538
+            ],
+            [
+              1362,
+              611
+            ],
+            [
+              1579,
+              503
+            ]
+          ],
+          "script": "\\trap\\华中\\武当山秘道\\武当山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              24916,
+              15631
+            ],
+            [
+              24828,
+              15675
+            ],
+            [
+              25060,
+              15791
+            ],
+            [
+              25148,
+              15747
+            ]
+          ],
+          "script": "\\trap\\华中\\武当山秘道\\武当山二.txt"
+        }
+      ]
+    },
+    {
+      "name": "武陵源",
+      "id": "387c8697",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/武陵源.map",
+      "source_sha256": "1bd3003308ea3d41026f98618f4fe7a49c436919a509f0ef423962e15851b052",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              25339,
+              4311
+            ],
+            [
+              25187,
+              4387
+            ],
+            [
+              25337,
+              4462
+            ],
+            [
+              25489,
+              4386
+            ]
+          ],
+          "script": "\\trap\\华中\\武陵源\\江陵府.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              10390,
+              63
+            ],
+            [
+              10251,
+              132
+            ],
+            [
+              10401,
+              208
+            ],
+            [
+              10540,
+              139
+            ]
+          ],
+          "script": "\\trap\\华中\\武陵源\\巫山.txt"
+        }
+      ]
+    },
+    {
+      "name": "比武场",
+      "id": "5e6a7ac3",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/比武场.map",
+      "source_sha256": "2eca3ba10c25673bb47511785094c79fad37651ee09bb070dc69d7fb7baef604",
+      "width_px": 2560,
+      "height_px": 1920,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "江陵府",
+      "id": "eb821c3d",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/江陵府.map",
+      "source_sha256": "36ef3ca138492c4778221e950f18c9759d8cdfd2dbefd4700a1c64012d93b40d",
+      "width_px": 38400,
+      "height_px": 28800,
+      "declared_trap_count": 16,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              245,
+              174
+            ],
+            [
+              99,
+              247
+            ],
+            [
+              258,
+              327
+            ],
+            [
+              404,
+              254
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\巫山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              37973,
+              137
+            ],
+            [
+              37827,
+              210
+            ],
+            [
+              37992,
+              293
+            ],
+            [
+              38138,
+              220
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\桐柏山.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              38036,
+              28553
+            ],
+            [
+              37883,
+              28629
+            ],
+            [
+              38048,
+              28712
+            ],
+            [
+              38201,
+              28636
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\洞庭湖.txt"
+        },
+        {
+          "source_index": 3,
+          "section_present": true,
+          "quad": [
+            [
+              245,
+              174
+            ],
+            [
+              99,
+              247
+            ],
+            [
+              258,
+              327
+            ],
+            [
+              404,
+              254
+            ]
+          ],
+          "script": "\\trap\\华中\\巫山\\江陵府.txt"
+        },
+        {
+          "source_index": 4,
+          "section_present": true,
+          "quad": [
+            [
+              305,
+              28552
+            ],
+            [
+              147,
+              28631
+            ],
+            [
+              312,
+              28714
+            ],
+            [
+              470,
+              28635
+            ]
+          ],
+          "script": "\\trap\\华中\\江陵府\\武陵源.txt"
+        },
+        {
+          "source_index": 5,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 6,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 7,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 8,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 9,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 10,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 11,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 12,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 13,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 14,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        },
+        {
+          "source_index": 15,
+          "section_present": false,
+          "quad": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "script": ""
+        }
+      ]
+    },
+    {
+      "name": "泰山",
+      "id": "ba9c1bc0",
+      "source_archive": "map1.big",
+      "source_path": "/map/华北/泰山.map",
+      "source_sha256": "feabb1c9acf0cae26f21d7bd1a7984d239b8c37a85153cf8a2de0c2b2a51599b",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 3,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12770,
+              14952
+            ],
+            [
+              12663,
+              15005
+            ],
+            [
+              12765,
+              15055
+            ],
+            [
+              12872,
+              15002
+            ]
+          ],
+          "script": "\\trap\\华北\\泰山-山洞.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              253,
+              19037
+            ],
+            [
+              108,
+              19109
+            ],
+            [
+              227,
+              19168
+            ],
+            [
+              372,
+              19096
+            ]
+          ],
+          "script": "\\trap\\华北\\泰山-桐柏山.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              25475,
+              18961
+            ],
+            [
+              25314,
+              19041
+            ],
+            [
+              25438,
+              19102
+            ],
+            [
+              25599,
+              19022
+            ]
+          ],
+          "script": "\\trap\\华北\\泰山-万邪岭.txt"
+        }
+      ]
+    },
+    {
+      "name": "泰山山洞",
+      "id": "a18ff803",
+      "source_archive": "map1.big",
+      "source_path": "/map/华北/泰山山洞.map",
+      "source_sha256": "5ca8d66c55a68088e98b28f4374474d47cd9fc54f9f7d1184e34fe6a5b3e34ee",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              884,
+              18595
+            ],
+            [
+              737,
+              18668
+            ],
+            [
+              948,
+              18773
+            ],
+            [
+              1095,
+              18700
+            ]
+          ],
+          "script": "\\trap\\华北\\山洞-泰山.txt"
+        }
+      ]
+    },
+    {
+      "name": "洞庭湖",
+      "id": "fa8270f4",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/洞庭湖.map",
+      "source_sha256": "7505365e75aee4b90b4a2b7d51ee8f518da1b1d3ae1af35025e933de361c1876",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              9741,
+              7681
+            ],
+            [
+              9580,
+              7761
+            ],
+            [
+              9726,
+              7835
+            ],
+            [
+              9887,
+              7755
+            ]
+          ],
+          "script": "\\trap\\华中\\洞庭湖\\洞庭湖底.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              219,
+              18981
+            ],
+            [
+              69,
+              19056
+            ],
+            [
+              222,
+              19133
+            ],
+            [
+              372,
+              19058
+            ]
+          ],
+          "script": "\\trap\\华中\\洞庭湖\\江陵府.txt"
+        }
+      ]
+    },
+    {
+      "name": "洞庭湖底",
+      "id": "97152445",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/洞庭湖底.map",
+      "source_sha256": "28c0d2ffcc39be122a375225ee173a8442c0a24a45acfc169db7b30f52e42855",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24056,
+              18543
+            ],
+            [
+              23913,
+              18614
+            ],
+            [
+              24070,
+              18693
+            ],
+            [
+              24213,
+              18622
+            ]
+          ],
+          "script": "\\trap\\华中\\洞庭湖底\\洞庭湖.txt"
+        }
+      ]
+    },
+    {
+      "name": "滇池",
+      "id": "5538a599",
+      "source_archive": "map1.big",
+      "source_path": "/map/西南/滇池.map",
+      "source_sha256": "758c1e8b722169ece24422eff8ae88fa7d25ce660a551433845e5ac1ec98b495",
+      "width_px": 19200,
+      "height_px": 12800,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              9649,
+              5564
+            ],
+            [
+              9431,
+              5673
+            ],
+            [
+              9639,
+              5777
+            ],
+            [
+              9857,
+              5668
+            ]
+          ],
+          "script": "\\trap\\西南\\滇池-池底.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              323,
+              177
+            ],
+            [
+              221,
+              228
+            ],
+            [
+              364,
+              299
+            ],
+            [
+              466,
+              248
+            ]
+          ],
+          "script": "\\trap\\西南\\滇池-竹林.txt"
+        }
+      ]
+    },
+    {
+      "name": "滇池池底",
+      "id": "fbdf39b3",
+      "source_archive": "map1.big",
+      "source_path": "/map/西南/滇池池底.map",
+      "source_sha256": "4380571bdbc4a6c48a079684d5a6b5cada6014f82b3f3c12b0776142bbdb4c72",
+      "width_px": 19200,
+      "height_px": 12800,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              270,
+              179
+            ],
+            [
+              56,
+              286
+            ],
+            [
+              187,
+              351
+            ],
+            [
+              401,
+              244
+            ]
+          ],
+          "script": "\\trap\\西南\\池底-滇池.txt"
+        }
+      ]
+    },
+    {
+      "name": "玄土一层",
+      "id": "8000ec78",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/玄土一层.map",
+      "source_sha256": "474494584e8ec54a5fd2b9026638b9024bf89833350e02c31b50fdddccd92f38",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\土1-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "玄土三层",
+      "id": "3c32294a",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/玄土三层.map",
+      "source_sha256": "310719b0214c61cd02f99232784f8cd1f1dcf70e1896e88df6d2c587eb924f60",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\土3-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "玄土二层",
+      "id": "a7c159d3",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/玄土二层.map",
+      "source_sha256": "05e99be47b1d41fd3315e468a722c2c66a0ff0d2ed19ce44524c002bb8ae7757",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\土2-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "玄土五层",
+      "id": "5ae0115e",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/玄土五层.map",
+      "source_sha256": "d2de69b3317b975b120cd90f8c17d6a7668c27977cec1372fab3a8530993bcea",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\土5-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "玄土四层",
+      "id": "6e9e90b7",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/玄土四层.map",
+      "source_sha256": "e1c67c7c736e1fd57452b87c836f2e756c00be1fce2e71db47d5f3407f80e8c0",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\土4-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "白木一层",
+      "id": "01f79459",
+      "source_archive": "map1.big",
+      "source_path": "/map/五行山/白木一层.map",
+      "source_sha256": "7d5f341218ec4a8d791e93bd20a8932b58978da069c9388643249d59a6ec5f1d",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12464,
+              179
+            ],
+            [
+              12263,
+              279
+            ],
+            [
+              12522,
+              409
+            ],
+            [
+              12723,
+              309
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木1-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "白木三层",
+      "id": "9967fde8",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/白木三层.map",
+      "source_sha256": "8290716c64974e173b97324b694026de1d55940448747a971511bb6ba205fdae",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              304,
+              9249
+            ],
+            [
+              137,
+              9332
+            ],
+            [
+              337,
+              9433
+            ],
+            [
+              504,
+              9350
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木3-上.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              12452,
+              185
+            ],
+            [
+              12255,
+              283
+            ],
+            [
+              12513,
+              413
+            ],
+            [
+              12710,
+              315
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木3-下.txt"
+        }
+      ]
+    },
+    {
+      "name": "白木二层",
+      "id": "0cce5d97",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/白木二层.map",
+      "source_sha256": "e29fcf55602a37c61eaf85a7a0d73bc6a6690b6a89602ec294e26309e2feac3d",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              304,
+              9249
+            ],
+            [
+              137,
+              9332
+            ],
+            [
+              337,
+              9433
+            ],
+            [
+              504,
+              9350
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木2-上.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              12452,
+              185
+            ],
+            [
+              12255,
+              283
+            ],
+            [
+              12513,
+              413
+            ],
+            [
+              12710,
+              315
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木2-下.txt"
+        }
+      ]
+    },
+    {
+      "name": "白木五层",
+      "id": "c7017582",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/白木五层.map",
+      "source_sha256": "1728b9a002323640bf4bac681046178cf560683ac4531e25e12493b216c1e5fa",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木5-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "白木四层",
+      "id": "307f07bb",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/白木四层.map",
+      "source_sha256": "581d8ceea3cab77db2fe20ac5873909f6d81affcd88dfe23610ad9f0a5ca59a1",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              304,
+              9249
+            ],
+            [
+              137,
+              9332
+            ],
+            [
+              337,
+              9433
+            ],
+            [
+              504,
+              9350
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木4-上.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              12452,
+              185
+            ],
+            [
+              12255,
+              283
+            ],
+            [
+              12513,
+              413
+            ],
+            [
+              12710,
+              315
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\木4-下.txt"
+        }
+      ]
+    },
+    {
+      "name": "竹林沼泽",
+      "id": "bcbc1631",
+      "source_archive": "map1.big",
+      "source_path": "/map/西南/竹林沼泽.map",
+      "source_sha256": "6ab249d9e72a4cecb3d1d099b7844c7bfe46154e74f5e697974054342a29bc77",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              21680,
+              18968
+            ],
+            [
+              21529,
+              19043
+            ],
+            [
+              21650,
+              19103
+            ],
+            [
+              21801,
+              19028
+            ]
+          ],
+          "script": "\\trap\\西南\\沼泽-竹林.txt"
+        }
+      ]
+    },
+    {
+      "name": "耀金一层",
+      "id": "d807de81",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/耀金一层.map",
+      "source_sha256": "7fcc0d30645ee8d504a7c3ae9fe2be1f2e857a1e10419aaebe5686000a193d3b",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\金1-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "耀金三层",
+      "id": "da231227",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/耀金三层.map",
+      "source_sha256": "098febd4f349caa949a6a5658f463b849cb0b004e57b588d457e8686d6494f1e",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\金3-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "耀金二层",
+      "id": "5cf801cf",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/耀金二层.map",
+      "source_sha256": "f5b55145a18ca7bf876d0082c61eaf579f1062c241a19dba9c8bcd50e2450681",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\金2-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "耀金五层",
+      "id": "b4b0a7e9",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/耀金五层.map",
+      "source_sha256": "22e5e57161d03e6a1b5c8e0b9f97091c359c5e3110e1362772ffed88a9d23641",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              10574,
+              892
+            ],
+            [
+              10435,
+              961
+            ],
+            [
+              10611,
+              1050
+            ],
+            [
+              10750,
+              981
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\金5-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "耀金四层",
+      "id": "39d1946b",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/耀金四层.map",
+      "source_sha256": "2c7fe0262083191673d20d99430f36dc4b4b9bfa39ecca8f2fe4efe94fc033ec",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              1022,
+              498
+            ],
+            [
+              852,
+              583
+            ],
+            [
+              1001,
+              658
+            ],
+            [
+              1171,
+              573
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\金4-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "花雨洞",
+      "id": "3b0f951c",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/花雨洞.map",
+      "source_sha256": "2853ebcd359bb4babc02f2c90424e7736fb79261d29b5cc048dbcc177dddd45e",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 3,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              24203,
+              17845
+            ],
+            [
+              24147,
+              17873
+            ],
+            [
+              24244,
+              17922
+            ],
+            [
+              24300,
+              17894
+            ]
+          ],
+          "script": "\\trap\\华东\\花雨洞\\天目山2.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1245,
+              460
+            ],
+            [
+              1111,
+              527
+            ],
+            [
+              1214,
+              579
+            ],
+            [
+              1348,
+              512
+            ]
+          ],
+          "script": "\\trap\\华东\\花雨洞\\天目山.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              1245,
+              460
+            ],
+            [
+              1111,
+              527
+            ],
+            [
+              1214,
+              579
+            ],
+            [
+              1348,
+              512
+            ]
+          ],
+          "script": "\\trap\\华东\\花雨洞\\天目山.txt"
+        }
+      ]
+    },
+    {
+      "name": "花雨洞二层",
+      "id": "44552325",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/花雨洞二层.map",
+      "source_sha256": "f547714570e2a3e89d6f290ef125b05ed0edf30d600b48254e85223e29cefba8",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "苗疆竹林",
+      "id": "766567f0",
+      "source_archive": "map1.big",
+      "source_path": "/map/西南/苗疆竹林.map",
+      "source_sha256": "af3f7a1f1384bf2569a9be8a601b99b13c5c075b023d1075e19fa29bf34a499e",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              25290,
+              19015
+            ],
+            [
+              25165,
+              19077
+            ],
+            [
+              25286,
+              19137
+            ],
+            [
+              25411,
+              19075
+            ]
+          ],
+          "script": "\\trap\\西南\\竹林-滇池.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              1295,
+              98
+            ],
+            [
+              1018,
+              236
+            ],
+            [
+              1189,
+              321
+            ],
+            [
+              1466,
+              183
+            ]
+          ],
+          "script": "\\trap\\西南\\竹林-沼泽.txt"
+        }
+      ]
+    },
+    {
+      "name": "衡山",
+      "id": "d3ad961a",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/衡山.map",
+      "source_sha256": "6eabada265ede92ddbc7faf8d6a6027c3baf178292e59c906717bd77713152f3",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              9396,
+              11344
+            ],
+            [
+              9243,
+              11420
+            ],
+            [
+              9333,
+              11466
+            ],
+            [
+              9486,
+              11390
+            ]
+          ],
+          "script": "\\trap\\华中\\衡山\\衡山山洞.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              22882,
+              4714
+            ],
+            [
+              22788,
+              4761
+            ],
+            [
+              22987,
+              4861
+            ],
+            [
+              23081,
+              4814
+            ]
+          ],
+          "script": "\\trap\\华中\\衡山\\衡山山洞二.txt"
+        }
+      ]
+    },
+    {
+      "name": "衡山山洞",
+      "id": "edae8fe4",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/衡山山洞.map",
+      "source_sha256": "75d41ca54b1760e5aa1451513d9a7fddad43eed5600fe5fed971e0040612fd6b",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 2,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              813,
+              7415
+            ],
+            [
+              695,
+              7474
+            ],
+            [
+              751,
+              7502
+            ],
+            [
+              869,
+              7443
+            ]
+          ],
+          "script": "\\trap\\华中\\衡山山洞\\衡山.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              21584,
+              2123
+            ],
+            [
+              21518,
+              2156
+            ],
+            [
+              21645,
+              2220
+            ],
+            [
+              21711,
+              2187
+            ]
+          ],
+          "script": "\\trap\\华中\\衡山山洞\\衡山二.txt"
+        }
+      ]
+    },
+    {
+      "name": "试炼幻境",
+      "id": "b005ee70",
+      "source_archive": "map1.big",
+      "source_path": "/map/华中/试炼幻境.map",
+      "source_sha256": "e6491fca29673d3242f6acfc4da619a45e1803814109bb324b22c3fc617a47d6",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "雁荡山",
+      "id": "7056873c",
+      "source_archive": "map1.big",
+      "source_path": "/map/华东/雁荡山.map",
+      "source_sha256": "c9e57e2b37c962cc31ad9c713e1fb8daf054d577ad0a338cb3dad69f8d43ad26",
+      "width_px": 25600,
+      "height_px": 19200,
+      "declared_trap_count": 3,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              4446,
+              6311
+            ],
+            [
+              4350,
+              6359
+            ],
+            [
+              4480,
+              6424
+            ],
+            [
+              4576,
+              6376
+            ]
+          ],
+          "script": "\\trap\\华东\\雁荡山\\奇石洞.txt"
+        },
+        {
+          "source_index": 1,
+          "section_present": true,
+          "quad": [
+            [
+              20035,
+              7112
+            ],
+            [
+              19878,
+              7190
+            ],
+            [
+              19991,
+              7247
+            ],
+            [
+              20148,
+              7169
+            ]
+          ],
+          "script": "\\trap\\华东\\雁荡山\\奇石洞2.txt"
+        },
+        {
+          "source_index": 2,
+          "section_present": true,
+          "quad": [
+            [
+              272,
+              17731
+            ],
+            [
+              120,
+              17807
+            ],
+            [
+              267,
+              17881
+            ],
+            [
+              419,
+              17805
+            ]
+          ],
+          "script": "\\trap\\华东\\雁荡山\\仙霞岭.txt"
+        }
+      ]
+    },
+    {
+      "name": "青水一层",
+      "id": "93cb637f",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/青水一层.map",
+      "source_sha256": "1cf4bb686556dc061c4557eebcf96b0901720af75d940c962b1a583078a0259a",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12493,
+              180
+            ],
+            [
+              12285,
+              284
+            ],
+            [
+              12445,
+              364
+            ],
+            [
+              12653,
+              260
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\水1-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "青水三层",
+      "id": "b5cd2ca0",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/青水三层.map",
+      "source_sha256": "5120dead0295761d019d510914571e3a35a8a19b34abf2d78af73ffa95d703e6",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12493,
+              180
+            ],
+            [
+              12285,
+              284
+            ],
+            [
+              12445,
+              364
+            ],
+            [
+              12653,
+              260
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\水3-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "青水二层",
+      "id": "4afce042",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/青水二层.map",
+      "source_sha256": "459405bf76120ea0674527f7059a6ac0b03d7e61d5d1dbd76e8aec336f24b1ad",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12493,
+              180
+            ],
+            [
+              12285,
+              284
+            ],
+            [
+              12445,
+              364
+            ],
+            [
+              12653,
+              260
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\水2-上.txt"
+        }
+      ]
+    },
+    {
+      "name": "青水五层",
+      "id": "95df7e78",
+      "source_archive": "map1.big",
+      "source_path": "/map/五行山/青水五层.map",
+      "source_sha256": "8af7c764892e33f972b6e5a164c85c039ebbc5d0c8d2fced23f41778ac73f2b8",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 0,
+      "traps": []
+    },
+    {
+      "name": "青水四层",
+      "id": "774089ec",
+      "source_archive": "map4.big",
+      "source_path": "/map/五行山/青水四层.map",
+      "source_sha256": "171b27f5d2a5bd735338071a7a867a199a55cb070aa619d5866f1aa3f3ae3efd",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 1,
+      "traps": [
+        {
+          "source_index": 0,
+          "section_present": true,
+          "quad": [
+            [
+              12493,
+              180
+            ],
+            [
+              12285,
+              284
+            ],
+            [
+              12445,
+              364
+            ],
+            [
+              12653,
+              260
+            ]
+          ],
+          "script": "\\trap\\五行山\\五行山关卡\\水4-上.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "npc_name": "鲁南",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "制造师鲁南",
+      "text": "有事吗？",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($制造师鲁南 ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "制造师鲁南",
+      "text": "我的师傅可是鲁班，什么都会做哦！不过前几天钱不花让我给他做一把蝙蝠扇，却把我难住了。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "为什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "制造师鲁南",
+      "text": "做一把扇子并不是难事，可是要做出一把上好的蝙蝠扇就需要一些材料，而这些材料并不太好找，少侠你愿意帮我找这些材料吗？当然，找到后我是不会亏待你的。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "不知道需要找些什么样的材料？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "制造师鲁南",
+      "text": "你可以到<color=255,128,0>七星洞</color>去找<color=255,128,0>10个蝙蝠翼</color>和<color=255,128,0>10个蝙蝠骨</color>。",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "好吧，我尽力去找就是了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "制造师鲁南",
+      "text": "先谢谢你了！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($制造师鲁南,1)",
+          "AddTaskLog(\"制造师鲁南\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我现在有要事在身，还是以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($制造师鲁南 == 1)",
+          "GetItem(\"蝙蝠翼\",10,$win)",
+          "GetItem(\"蝙蝠骨\",10,$bon)",
+          "If($win << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "制造师鲁南",
+      "text": "蝙蝠翼还不够啊，还要再多些！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($win << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "制造师鲁南",
+      "text": "蝙蝠骨还不够啊，还要再多些！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "制造师鲁南",
+      "text": "你真的找到了，太好了，为了感谢你，我将我师傅最喜欢的雪里烧酒送给你吧！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\鲁南的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($鲁班的礼物 << 1)",
+          "If($制造师鲁南 == 2)",
+          "GetItem(\"雪里烧\",\"1\",$tmp)",
+          "If($tmp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "制造师鲁南",
+      "text": "快去找我师傅吧!",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "制造师鲁南",
+      "text": "我将我师傅最喜欢的雪里烧酒送给你吧！",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补雪里烧.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "制造师鲁南",
+      "text": "少侠还有事吗？",
+      "img": "\\Head\\城镇\\路人\\015.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

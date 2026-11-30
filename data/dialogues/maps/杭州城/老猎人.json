@@ -1,0 +1,126 @@
+{
+  "npc_name": "老猎人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "请问您这里可有虎骨?我的一个朋友病了,非常需要这副药!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "老猎人",
+      "text": "哎,好可惜呀,最近老虎是越来越少了,我已经很长时间没有看到了!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "难道就真的没有办法了吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "老猎人",
+      "text": "那倒也不是,听说仙霞岭上出现了一只<color=255,128,0>吊睛斑额虎</color>,这只虎吃了几个人,已经成了一大害,少侠可以考虑降住这只虎,虎骨由我来帮你做!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "老猎人",
+      "text": "好的,那我就去试试了!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"寻找虎骨\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($寻找虎骨,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找虎骨 == 1)",
+          "GetItem(\"吊睛斑额虎\",1,$mh)",
+          "If($mh << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "老猎人",
+      "text": "只要能打死那只老虎,我就可以帮你从它身体里取出虎骨!要知道取虎骨可不是一般人能取的!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "老猎人",
+      "text": "恩,你真的打死了,我这就去把虎骨取出来!你稍等!!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\获得虎骨.txt\")",
+          "Return",
+          "EndIf",
+          "If($寻找虎骨 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "老猎人",
+      "text": "年轻人很有胆识！",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "老猎人",
+      "text": "我以打猎为生50年了啊!",
+      "img": "\\Head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

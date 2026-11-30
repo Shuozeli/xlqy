@@ -1,0 +1,206 @@
+{
+  "npc_name": "朱老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "朱老汉",
+      "text": "话说当年杭州城……",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "朱老汉",
+      "text": "人老了,身体都懒了,整天除了晒太阳,什么都不想做.",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "辛苦一辈子了,多休息也是应该的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($故事老人 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "朱老汉",
+      "text": "每个老人都有很多故事,年轻人想不想听?",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [
+        {
+          "text": "我最爱听故事了,老人家请说说看.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我很忙,有空了再来听你讲故事吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我最爱听故事了,老人家请说说看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "朱老汉",
+      "text": "我今天给你讲个剧毒蜂杀人的故事,话说两年前,不,是三年前,一个风雨交加的夜里,或者是风雪交加.杭州城一间农舍的屋顶突然被风掀开了,此风非彼蜂,是真正的风,但蜂比风厉害百倍,又有风又有蜂,真是可怕!太可怕了!……满天都是剧毒蜂,比毒蜂还厉害,有剧毒的蜂!不是刮风的风!……整个杭州城的人都束手无策,整个杭州城.……突然出现一位大侠……他的剑比闪电还要快,真的,我见过闪电,却看不清他的剑.我从没见过那种速度,比风和蜂更快的速度……",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "好了,老人家,我现在有要紧事做,改天再听你继续讲.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "朱老汉",
+      "text": "什么!我最恨年轻人半途而废,打断我讲故事.你不肯听完也罢,现在就去天台山,杀死<color=255,128,0>二十只剧毒蜂</color>给我看看!我最见不得没有能耐又不虚心的年轻人!",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "好吧!我这就去证明我的能力给你看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "为了不听这个老头继续罗嗦,去拼命吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"故事老人\")",
+          "RunTask(\"\\Task\\杭州城\\朱老汉的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "我很忙,有空了再来听你讲故事吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "朱老汉",
+      "text": "不听老人言,吃亏在眼前.",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($故事老人 == 1)",
+          "If ($剧毒蜂 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "朱老汉",
+      "text": "没有本事就不要说大话.",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "朱老汉",
+      "text": "很好,很好,年轻人很有当年那个大侠的风范,那个大侠当年也是这么年轻,他的剑那么快,比闪电还快.我很多次看到闪电,却看不清他的剑……",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "老人家,我肚子不舒服,先告辞了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\朱老汉的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($故事老人 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "朱老汉",
+      "text": "话说当年杭州城……",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "老人家,我今天胃疼,改日聊.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

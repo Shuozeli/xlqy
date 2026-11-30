@@ -1,0 +1,51 @@
+{
+  "npc_name": "韩大侠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "韩大侠",
+      "text": "唉!想我堂堂一代大侠,居然也会如此郁闷.",
+      "img": "\\head\\城镇\\路人\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "你怎么闷闷不乐,一副愁眉苦脸的样子?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "韩大侠",
+      "text": "唉!我跟我老婆闹别扭,她发誓半个月不和我说话!",
+      "img": "\\head\\城镇\\路人\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那你应该高兴才对呀,至少你的耳根子可以清静清静.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "韩大侠",
+      "text": "你不知道呀,今天是这个半个月的最后一天了!!",
+      "img": "\\head\\城镇\\路人\\028.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

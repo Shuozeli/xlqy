@@ -1,0 +1,82 @@
+{
+  "npc_name": "种桃道士",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "种桃道士",
+      "text": "紫陌红尘拂面来,无人不道看花回.",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼尚往来 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "种桃道士",
+      "text": "紫陌红尘拂面来,无人不道看花回.",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($礼尚往来 == 1)",
+          "GetItem(\"蟠桃种子\",10,$ptz)",
+          "If($ptz << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "种桃道士",
+      "text": "少侠找贫道有事吗?",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "种桃道士",
+      "text": "刘郎真是有心,这么久了还记得贫道.蟠桃种子非常珍贵,我马上手书一封感谢信给他,请少侠帮我捎给刘郎.来日贫道自当登门造访.",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\种桃道士的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($礼尚往来 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "种桃道士",
+      "text": "武陵源上桃千树,尽是刘郎别后栽.",
+      "img": "\\Head\\城镇\\特色\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

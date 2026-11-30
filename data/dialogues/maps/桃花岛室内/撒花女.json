@@ -1,0 +1,75 @@
+{
+  "npc_name": "撒花女",
+  "map_name": "桃花岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "撒花女",
+      "text": "喜庆吉祥相伴，唯愿一世平安",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "撒花女",
+      "text": "在天愿做比翼鸟，在地愿为连理枝",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "撒花女",
+      "text": "良辰美景，愿与心爱之人共赏！",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "撒花女",
+      "text": "白头携老，永结同心！",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "撒花女",
+      "text": "执子之手，与子偕老！",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,565 @@
+{
+  "id": "释家/密宗/016",
+  "name": "天神附体",
+  "description": "短时间给自己补充生命",
+  "profession": "释家",
+  "school": "密宗",
+  "func": "2",
+  "func_name": "RECOVER",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "0",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "释家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 84,
+      "fight_point_cost": 82,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 257,
+        "thew": 0,
+        "life": 0,
+        "dander": 139,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 200
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 86,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 266,
+        "thew": 0,
+        "life": 0,
+        "dander": 149,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 300
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 88,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 275,
+        "thew": 0,
+        "life": 0,
+        "dander": 159,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 400
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 284,
+        "thew": 0,
+        "life": 0,
+        "dander": 169,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 500
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 92,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 293,
+        "thew": 0,
+        "life": 0,
+        "dander": 179,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 600
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 302,
+        "thew": 0,
+        "life": 0,
+        "dander": 189,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 700
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 311,
+        "thew": 0,
+        "life": 0,
+        "dander": 199,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 800
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 320,
+        "thew": 0,
+        "life": 0,
+        "dander": 209,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 900
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 320,
+        "thew": 0,
+        "life": 0,
+        "dander": 209,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1000
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 320,
+        "thew": 0,
+        "life": 0,
+        "dander": 209,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1100
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 320,
+        "thew": 0,
+        "life": 0,
+        "dander": 209,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1200
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 10,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 530,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1240
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 550,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1260
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 560,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1280
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 580,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 1300
+      },
+      "timing": {
+        "cooldown": 1080,
+        "duration": 5,
+        "cast_delay": 1,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\释家\\密宗\\天神附体.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\释家\\密宗\\天神附体.img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\法术\\道家\\符术\\炼气符.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\释家\\密宗\\天神附体.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/释家/密宗/天神附体.img",
+          "sha256": "b0b738b39155851135f58ef950c135156e553f7e0731cfdc11883f4ae693841e"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\释家\\密宗\\天神附体.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/释家/密宗/天神附体.Img",
+          "sha256": "00b49ff12394850dfd3ff0e8ee73f9576d20cdf50231926b9aa3bd48680f72b8"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\法术\\道家\\符术\\炼气符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/炼气符.wav",
+          "sha256": "431835894975a8f2edaeba8da9ec99ff367b22b9230f96d7573eff7a46a90457"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/释家/密宗/016.txt",
+  "_source_sha256": "c603d2a8d1a8444bfa15fc0b3d8b89fe0dab987854633b1b4cc2c181358cf15f"
+}

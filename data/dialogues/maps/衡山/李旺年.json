@@ -1,0 +1,62 @@
+{
+  "npc_name": "李旺年",
+  "map_name": "衡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李旺年",
+      "text": "……",
+      "img": "\\head\\邪派\\弟子\\020.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($往日重现==3)",
+          "If($李旺年<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李旺年",
+      "text": "……",
+      "img": "\\head\\邪派\\弟子\\020.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "李旺年",
+      "text": "可恶，有两下子，我太大意了！附体到凡人身上果然不能发挥全力，你给我走着瞧，我是玄武尸妖的座下弟子寒冰尸魔，下次见面就是你的死期！",
+      "img": "\\head\\邪派\\弟子\\020.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "元神脱壳？休想逃走！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\往日重现.txt\")",
+          "ResetKillNum($无头战魔)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

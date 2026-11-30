@@ -1,0 +1,39 @@
+{
+  "url": "http://100.64.0.43:8895/",
+  "unique_login": true,
+  "debug": true,
+  "ready_timeout_ms": 30000,
+  "console_tail": 80,
+  "steps": [
+    {
+      "label": "idle before first move",
+      "sleep_ms": 8000
+    },
+    {
+      "label": "first move after idle",
+      "walk_by": { "dx": 64, "dy": 0 },
+      "observe_ms": 3000,
+      "expect_accepted": true,
+      "expect_moved_min": 24,
+      "expect_arrived_to": "accepted",
+      "expect_arrived_within": 4,
+      "expect_confirmed_to": "accepted",
+      "expect_confirmed_within": 4
+    },
+    {
+      "label": "idle before second move",
+      "sleep_ms": 5000
+    },
+    {
+      "label": "second move after idle",
+      "walk_by": { "dx": -64, "dy": 0 },
+      "observe_ms": 3000,
+      "expect_accepted": true,
+      "expect_moved_min": 24,
+      "expect_arrived_to": "accepted",
+      "expect_arrived_within": 4,
+      "expect_confirmed_to": "accepted",
+      "expect_confirmed_within": 4
+    }
+  ]
+}

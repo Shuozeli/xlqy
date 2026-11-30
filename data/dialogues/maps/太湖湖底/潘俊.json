@@ -1,0 +1,236 @@
+{
+  "npc_name": "潘俊",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "潘俊",
+      "text": "哈哈,我的摸鱼技术太湖第一!",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($不肖之子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "潘俊",
+      "text": "哈哈,我的摸鱼技术太湖第一!",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($不肖之子 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "你就是潘俊吧?让你父亲这么冷的天在岸上等算是怎么回事?快跟我回去!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "潘俊",
+      "text": "回去?你能抓得住我吗?",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘俊的奖励.txt\")",
+          "ResetKillNum($潘俊)",
+          "NpcAttack(\"潘俊\")",
+          "Return",
+          "EndIf",
+          "If($不肖之子 == 2)",
+          "If($潘俊 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "潘俊",
+      "text": "哈哈哈!如何?你来抓我啊.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"潘俊\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "潘俊",
+      "text": "你的功夫真厉害啊,不如收我作徒弟如何?我可以教你摸鱼的诀窍.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "你父亲在上面很着急,你也年纪不小了,就不能帮他分担些责任吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "潘俊",
+      "text": "我才不喜欢生意的事,我要把摸鱼技术练到最好,从太湖一直游到大海去.对了,我以后不叫潘俊了,我要改名叫潘海平.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "你太让人失望了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘俊的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($不肖之子 >> 2)",
+          "GetLevel($L)",
+          "If($L << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "潘俊",
+      "text": "哈哈哈!我以后就叫潘海平了.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "潘俊",
+      "text": "哈哈哈!我以后就叫潘海平了.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "潘俊",
+      "text": "什么?老爷子犯病了!那是老毛病了,这么冷的天他干吗在太湖和我呕气?我马上去看他,你帮我找来8棵化痰草和4颗保济丸,水草身上有化痰草,保济丸是常用药,你自己想办法吧.找齐了来这和我会合,我要给老爷子配药.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘俊的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($浪子回头 == 2)",
+          "GetItem(\"化痰草\",8,$htc)",
+          "GetItem(\"保济丸\",4,$bjw)",
+          "If($htc << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "潘俊",
+      "text": "化痰草还不够,拜托你快些!",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($bjw << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "潘俊",
+      "text": "保济丸还不够,拜托你快些!",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "潘俊",
+      "text": "太好了,我父亲有救了,麻烦你把药带给他,我要给他抓两条大鱼补身子,抓到了就回去陪他.再也不让老爷子为我操心了.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘俊的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($浪子回头 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "潘俊",
+      "text": "麻烦你把药带给我父亲,我抓到了鱼就去看他.",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "潘俊",
+      "text": "我以前太不懂事了,以后我会好好照顾父亲的!",
+      "img": "\\Head\\城镇\\公子\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

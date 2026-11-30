@@ -1,0 +1,95 @@
+{
+  "npc_name": "城门守卫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "城门守卫",
+      "text": "城外有野兽出没,请注意安全!",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "多谢提醒.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($守卫 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "城门守卫",
+      "text": "杭州的居民可能有些事情需要帮忙,还望加以援手.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "助人乃快乐之根本,我会尽量帮忙的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($守卫 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "城门守卫",
+      "text": "城内有很多店铺,一般的必备物品,都可以买到.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "谢谢,我正打算去看看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($守卫 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "城门守卫",
+      "text": "杭州城中央位置有各个职业的训练师,升级以后可以找职业训练师对话.",
+      "img": "\\head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "谢谢指点.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

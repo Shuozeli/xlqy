@@ -1,0 +1,200 @@
+{
+  "npc_name": "周生",
+  "map_name": "洞庭湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "周生",
+      "text": "金风玉露一相逢，便胜却人间无数……",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "周生",
+      "text": "金风玉露一相逢，便胜却人间无数……",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "周生",
+      "text": "金风玉露一相逢，便胜却人间无数……好词句！",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "这位兄台，请问你知道《宝物通典》吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "周生",
+      "text": "怎么？你也知道那本书？那是我的同窗吕生所著的奇闻集，自吕生亡故之后，这部书便散佚了，我手上只有两部手抄本，其中一本已经送给了恩公白坤子。",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "兄台，我找这本书有急用，兄弟能否将所藏孤本割爱呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "周生",
+      "text": "这……",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "我愿出高价！兄台有何条件尽管提吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "周生",
+      "text": "也好，我正有一件苦恼之事。我青梅竹马的表妹酷爱习武，下月初一便是她的生日，我想送一把贵重的鳄鞘翡翠镶金剑给她。铁匠说打造这样一把剑需要<color=255,128,0>金沙矿石十块、翡翠七块、鳄鱼皮两张</color>，在下一介书生，到哪里去找这许多东西？",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我来想办法吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\长舌八卦的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($长舌八卦 == 3)",
+          "GetItem(\"金沙矿石\",10,$jsks)",
+          "GetItem(\"翡翠\",7,$fc)",
+          "GetItem(\"鳄鱼皮\",2,$eyp)",
+          "If($jsks << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "周生",
+      "text": "还差<color=255,128,0>十块金沙矿石</color>，听说白雪之山的泉水中含有金沙。",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($fc << 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "周生",
+      "text": "还差<color=255,128,0>七块翡翠</color>，听说云雾之山富含翡翠矿石。",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($eyp << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "周生",
+      "text": "还差<color=255,128,0>两张鳄鱼皮</color>，听说鳄鱼生长在湖水边。",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "周生",
+      "text": "恩公！你对我真是恩重如山！这部《宝物通典》在下情愿赠与恩公！",
+      "img": "\\head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "多谢兄台割爱！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "周生",
+      "text": "恩公后会有期！",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\长舌八卦的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($长舌八卦 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "周生",
+      "text": "这把鳄鞘翡翠镶金剑表妹一定会喜欢！",
+      "img": "\\Head\\城镇\\公子\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

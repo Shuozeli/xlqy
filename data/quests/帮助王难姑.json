@@ -1,0 +1,68 @@
+{
+  "id": "帮助王难姑",
+  "name": "帮助王难姑",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小学徒"
+      ],
+      "task_text": "再次遇上小学徒，帮他到花雨洞黑寡妇和金甲魔蛛那收集一些材料.",
+      "description": "在杭州城闲逛，再次遇上小学徒，见他遇上了麻烦，于是主动提出帮他一把。金龙石和秋风碧露在花雨洞可以收集到，五倍子和灵芝就要平时收集喽！",
+      "required_items": [
+        {
+          "item_name": "五倍子",
+          "count": 5
+        },
+        {
+          "item_name": "灵芝",
+          "count": 5
+        },
+        {
+          "item_name": "金龙石",
+          "count": 2
+        },
+        {
+          "item_name": "秋风碧露",
+          "count": 2
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "五倍子",
+          "count": 5
+        },
+        {
+          "npc_name": "灵芝",
+          "count": 5
+        },
+        {
+          "npc_name": "金龙石",
+          "count": 2
+        },
+        {
+          "npc_name": "秋风碧露",
+          "count": 2
+        }
+      ],
+      "reward": {
+        "exp": 12500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "宝石1块",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

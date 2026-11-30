@@ -1,0 +1,11 @@
+{
+  "id": "消灭盗贼",
+  "name": "消灭盗贼",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [],
+  "_source": "ini"
+}

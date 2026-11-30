@@ -1,0 +1,39 @@
+{
+  "format": "xlqy-equipment-refine",
+  "schema_version": 1,
+  "provenance": "Remake-only 洗练 rules (docs/equipment-progression-v2.md; docs/design/afk-quest-reward-design.md section 9.5, decision 25, 2026-11-19). Values are first-release targets and may be tuned from logs.",
+  "stone": "洗练石",
+  "roll_cost": 1,
+  "lock_cost": 1,
+  "line_slots": [
+    { "item_class": 3, "lines": 2 },
+    { "item_class": 4, "lines": 3 }
+  ],
+  "tiers": [
+    { "tier": "white", "weight": 60 },
+    { "tier": "blue", "weight": 28 },
+    { "tier": "purple", "weight": 10 },
+    { "tier": "gold", "weight": 2 }
+  ],
+  "pity": { "purple_after": 20, "gold_after": 100 },
+  "broadcast_tier": "gold",
+  "stats": [
+    { "stat": "physical_attack_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "magic_attack_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "physical_defense_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "magic_defense_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "life_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "mana_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "thew_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "accuracy_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "dodge_percent", "values": { "white": [1, 2], "blue": [3, 4], "purple": [5, 7], "gold": [8, 12] } },
+    { "stat": "fire_attack", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "lightning_attack", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "ice_attack", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "poison_attack", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "fire_defense", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "lightning_defense", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "ice_defense", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } },
+    { "stat": "poison_defense", "values": { "white": [5, 10], "blue": [12, 20], "purple": [25, 35], "gold": [40, 60] } }
+  ]
+}

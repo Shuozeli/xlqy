@@ -1,0 +1,81 @@
+{
+  "id": "酒鬼王五",
+  "name": "酒鬼王五",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "婉秀",
+        "无为道长"
+      ],
+      "task_text": "帮村里人到七星洞找无为道长求药.",
+      "description": "村里人因吃得了瘟疫的鸡肉，急需治疗的药方，去无为道长那求得治病良方。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 11350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "无为道长"
+      ],
+      "task_text": "到七星洞的蝙蝠那收集药方中的雪水交给无为道长。",
+      "description": "无为道长需要三种东西来配制药方，其中雪水被七星洞的蝙蝠收集，另外两种则需要在野外采摘获得了。",
+      "required_items": [
+        {
+          "item_name": "桂花",
+          "count": 10
+        },
+        {
+          "item_name": "丹参",
+          "count": 15
+        },
+        {
+          "item_name": "雪水",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 11350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "婉秀"
+      ],
+      "task_text": "将无为道长的药包带给婉秀解除村庄的危难。",
+      "description": "无为道长为村里人配制了解除瘟疫的药，并带给村民，以解除村庄的为难。",
+      "required_items": [
+        {
+          "item_name": "无为道长的药包",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 11350,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

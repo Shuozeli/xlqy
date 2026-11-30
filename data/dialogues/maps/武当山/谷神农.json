@@ -1,0 +1,341 @@
+{
+  "npc_name": "谷神农",
+  "map_name": "武当山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "谷神农",
+      "text": "用什么方法才可以收齐武当山的所有花草呢?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($见面礼物 == 1)",
+          "GetItem(\"麦苗\",10,$tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "谷神农",
+      "text": "没事别打扰老夫清静...",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "谷神农",
+      "text": "你有备而来,带齐了十颗麦苗找老夫,想必是有事相求.先把麦苗放下,老夫要把它们种在园子里.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\见面礼物.txt\")",
+          "Return",
+          "EndIf",
+          "If($l << 54)",
+          "Return",
+          "EndIf",
+          "If($见面礼物 != 2)",
+          "Return",
+          "EndIf",
+          "If($无赖肥五 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "谷神农",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "谷神农",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "谷神农",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "既是如此,我帮你出这口恶气.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "理由不充分,我不能动手.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "谷神农",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"无赖肥五\")",
+          "SetTaskVar($无赖肥五,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "谷神农",
+      "text": "那就别怪老夫不肯配药了.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($无赖肥五 == 1)",
+          "GetItem(\"百草锄\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "谷神农",
+      "text": "找回来了我的百草锄了吗？",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "谷神农",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\无赖肥五.txt\")",
+          "Return",
+          "EndIf",
+          "If($l << 54)",
+          "Return",
+          "EndIf",
+          "If($无赖肥五 != 2)",
+          "Return",
+          "EndIf",
+          "If($三株奇草 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "谷神农",
+      "text": "既然你找回了老夫的百草锄,老夫也决不食言.幻海梨花不是一般毒药,解这种毒需要草药九种,我园子里的草药缺少三种,你是否愿意再跑一趟?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "没办法,只好再跑一趟了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "什么?你分明是存心消遣我.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "谷神农",
+      "text": "缺少的这三种是忘魂草,忘心菊,忘情兰,你要睁大眼睛好好把武当山搜一遍,每种找来三份.多留意走路草,野菊精和兰芷仙,快去吧.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"三株奇草\")",
+          "SetTaskVar($三株奇草,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "谷神农",
+      "text": "你不愿意去就怪不得老夫了.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "GetItem(\"忘魂草\",3,$tmp)",
+          "GetItem(\"忘心菊\",3,$amp)",
+          "GetItem(\"忘情兰\",3,$wmp)",
+          "If($三株奇草 == 1)",
+          "If($tmp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "谷神农",
+      "text": "还没有找齐忘魂草！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "谷神农",
+      "text": "还没有找齐忘心菊！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($wmp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "谷神农",
+      "text": "还没有找齐忘情兰！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "谷神农",
+      "text": "你找到这三种花了,哈哈,老夫的花圃终于收齐武当山所有的奇花了!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_92",
+      "speaker": "主角",
+      "text": "那个……解药……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_93",
+      "speaker": "谷神农",
+      "text": "解药已经配好了,拿去.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\三株奇草.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "主角",
+      "text": "可是你刚才说缺少三种草药……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_96",
+      "speaker": "谷神农",
+      "text": "好了,细节就不要追究了,老夫要赶紧把这些奇花移到花圃里,不送了.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三株奇草 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "谷神农",
+      "text": "赶紧把这幻清散拿给需要的人吧!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

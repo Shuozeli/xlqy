@@ -1,0 +1,11 @@
+{
+  "id": "坐地取利",
+  "name": "坐地取利",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【飞飞仙女－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

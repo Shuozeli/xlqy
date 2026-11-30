@@ -1,0 +1,136 @@
+{
+  "id": "魔虫末日",
+  "name": "魔虫末日",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 5,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "张生",
+        "杜员外"
+      ],
+      "task_text": "向城北杜员外求情成全张生和杜小姐的爱情。",
+      "description": "古往今来美丽的爱情总是让人向往，有情人都渴望得到周围人的认可和祝福。劝说一下倔强杜员外，让有情人终成眷属。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2450,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒2个",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杜员外"
+      ],
+      "task_text": "到天目山找十颗天香豆给杜员外。",
+      "description": "认钱不认人的杜员外竟要求以十颗天香豆来换取女儿的幸福，可是没办法，姑娘是人家的，又不能强抢。只好答应着无理要求。只好从独角仙那儿去抢天香豆了。",
+      "required_items": [
+        {
+          "item_name": "天香豆",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2450,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒2个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "杜员外"
+      ],
+      "task_text": "再次前往天目山寻找十个河曲柳交给杜员外。",
+      "description": "狠，比传说中的严监生都狠。没办法还得从金龟子处抢到十个河曲柳了。",
+      "required_items": [
+        {
+          "item_name": "河曲柳",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2450,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒2个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "杜员外"
+      ],
+      "task_text": "打倒杜员外",
+      "description": "杜员外不光不同意张生和杜小姐的婚事，还猪八戒倒打一耙的动手打人。只有击到他了再说了。",
+      "required_items": [
+        {
+          "item_name": "杜员外",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2450,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒2个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "张生"
+      ],
+      "task_text": "通知张生可以去娶杜小姐了。",
+      "description": "不曾想一番打斗后，杜员外竟同意了张生和杜小姐的婚事。告知张生这个好消息。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2450,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒2个",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

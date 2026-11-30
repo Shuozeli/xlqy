@@ -1,0 +1,322 @@
+{
+  "npc_name": "风月婆婆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_12",
+      "speaker": "风月婆婆",
+      "text": "你的男伴呢？",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($性别 != 1)",
+          "If($队友性别 !=1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "风月婆婆",
+      "text": "你的男伴呢？",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($魔种初现 == 6)",
+          "If($风花雪月 == 0)",
+          "RunTask(\"\\Task\\主线任务\\风花雪月奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "风月婆婆",
+      "text": "啊，你们很登对啊，看样子你们像是情侣哦？",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "我们是朋友!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "风月婆婆",
+      "text": "哼哼!朋友，呆久了就是情侣了!",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "婆婆，我们想向你打听一件事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "风月婆婆",
+      "text": "哦？问我事？那得看你够不够资格了。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "这话怎么说？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "风月婆婆",
+      "text": "这个世界可没有白吃的早餐、午餐、和晚餐，更没有天上掉零食的好事。所以你负出多少就能得到多少回报。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "我们想知道玲珑盾的下落，还请前辈指点。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "风月婆婆",
+      "text": "哦!这个问题的代价就是你们得帮我去还人情。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "啊？~~~~~",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "风月婆婆",
+      "text": "我曾经欠过一个人的人情，一直没机会还，既然你们想知道玲珑盾的下落，那好啊。帮我还了人情，我就告诉你地盾的下落。你们考虑一下吧。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [
+        {
+          "text": "好啊，我们帮你就是了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我们还点其它的事，过些时候再来找你吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "风月婆婆",
+      "text": "好，你现在去杭州城外找渔翁，就说我让你们去的，他就知道了",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "好吧，我们这就赶去杭州城。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\风花雪月奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "风月婆婆",
+      "text": "随便你们。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "风月婆婆",
+      "text": "快去吧！",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($风花雪月 == 1)",
+          "If($黄金玲珑 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "风月婆婆",
+      "text": "这个太公望，居然告诉你我的短处，下次看我不给他好脸色看。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "婆婆所说之事，我们已经帮你做到了，这是五香粉，也是晚辈送给婆婆的。还请婆婆告诉我们玲珑盾在什么地方。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "风月婆婆",
+      "text": "玲珑盾是当年魔主那个老家伙送给我的。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "心道：'这个婆婆也不知道是什么人，对魔主都是这种口气。'",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_56",
+      "speaker": "风月婆婆",
+      "text": "当年老婆子云游九界的时候，正巧路过魔界与魔主那老家伙喝茶，当时他送我一个一个盒子，说是<color=255,128,0>玲珑盾</color>，听他说再找到古玉剑，可以用魔血召唤出上古魔兽，这些年，我也没理它。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "主角",
+      "text": "魔兽？不是说是魔神吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "风月婆婆",
+      "text": "在一般人眼里，魔兽和魔神也就一个意思了。但是在魔主的眼里也就一只动物罢了。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "(-_-#)!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "风月婆婆",
+      "text": "这样吧，装<color=255,128,0>玲珑盾</color>的盒子我放在了<color=255,128,0>奇石洞</color>，奇石洞是地灵龙脉的源头。有一股天地之气，玲珑盾因为是曾经染有魔种的血，所以带有魔性，放在那里可以让它安分一点。你如果实在要它，拿去便是了!只是我先提醒你，地灵龙脉之眼会有圣兽护卫，可不是好惹的。你不怕的话呢，就去吧!",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "婆婆，这…...就没有别的办法了吗？听起来很厉害!你看晚辈现在的修为，怕是有所不济!还请婆婆相助。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "风月婆婆",
+      "text": "年轻人，经验是日积月累起来的，该闯就闯，知道吗？老太婆言尽于此，去不去，你自己看着办吧。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [
+        {
+          "text": "1.去就去怕什么.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.再考虑考虑我再决定.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "我怕什么啊.这就去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"黄金玲珑\")",
+          "SetTaskVar($黄金玲珑,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "风月婆婆",
+      "text": "这个太公望，居然告诉你我的短处，下次看我不给他好脸色看。",
+      "img": "\\head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

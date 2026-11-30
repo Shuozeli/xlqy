@@ -1,0 +1,271 @@
+{
+  "npc_name": "马贩",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "马贩",
+      "text": "你要看看马吗，我这里有上好的马!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "GetPartner($情侣)",
+          "GetTeamPartner($队友情侣)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "马贩",
+      "text": "你要看看马吗，我这里有上好的马!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "马贩",
+      "text": "你要看看马吗，我这里有上好的马!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "马贩",
+      "text": "你要看看马吗，我这里有上好的马!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($感受平淡 == 1)",
+          "If($马贩之忧 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我打听多时，听说就你这有布景，飞香和玉逍遥是吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "马贩",
+      "text": "你消息还怪灵通的。不过这样没用，这三匹马是我的珍藏，我是不会卖的。",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "我可以出高价，要不你随便提条件，我真的很需要这种马~",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "马贩",
+      "text": "那…看你这么心切，不如帮我做件事情吧！我妻子老毛病有犯了，需要<color=255,128,0>蜂蜜</color>10个，<color=255,128,0>丹参</color>5个，<color=255,128,0>桂花</color>5个入药，我也走不开，不如你们帮我收集一下!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [
+        {
+          "text": "好，我们试试!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "等等，我们先办点其它的事。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "马贩",
+      "text": "请尽快找到这些东西。",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "我们知道了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\马贩之忧奖励.txt\")",
+          "AddTaskLog(\"马贩之忧\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "马贩",
+      "text": "......",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "马贩",
+      "text": "不要碍着我做生意!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($马贩之忧 == 1)",
+          "GetItem(\"蜂蜜\",10,$tmp)",
+          "GetItem(\"丹参\",5,$smp)",
+          "GetItem(\"桂花\",5,$dmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "马贩",
+      "text": "还有蜂蜜没有找到，你再去找找!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($smp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "马贩",
+      "text": "还有丹参没有找到，你再去找找!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($dmp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "马贩",
+      "text": "还有桂花没有找到，你再去找找!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "主角",
+      "text": "已经帮你收集齐了，这回该能卖给我马匹了吧~",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "马贩",
+      "text": "你这个人还挺讲信用的，不过我只能送给你布景，另外两匹我还有大的用途。",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "主角",
+      "text": "当然没问题~如此已经非常感谢你了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\马贩之忧奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($马贩之忧 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "马贩",
+      "text": "看来最近还得去进一批马才可以!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\马贩之忧奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($马贩之忧 == 3)",
+          "If($感受平淡 >> 2)",
+          "Return",
+          "EndIf",
+          "GetItem(\"步景\",1,$fmp)",
+          "If($fmp << 1)",
+          "RunTask(\"\\Task\\情侣任务\\补马.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "马贩",
+      "text": "你要看看马吗，我这里有上好的马!",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

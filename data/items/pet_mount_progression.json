@@ -1,0 +1,59 @@
+{
+  "format": "xlqy-pet-mount-progression",
+  "schema_version": 2,
+  "provenance": "Remake-only pet/mount progression (docs/pet-mount-progression.md; docs/design/afk-quest-reward-design.md section 8, decisions 17-20, 2026-11-19). v2 (2026-11-19 user change): 灵泉 is a timed buff on the pet (flat 500 life every 5 s, 7 days per exchange, at most 14 days left), not a point pool. Suggested values; tune from the reward ledger (decision 6).",
+  "spring": {
+    "heal": 500,
+    "interval_secs": 5,
+    "max_days": 14,
+    "exchanges": [
+      { "id": "dew", "label": "灵泉露", "cost": { "kind": "item", "name": "灵泉露", "count": 1 }, "days": 7 },
+      { "id": "numen", "label": "元神", "cost": { "kind": "numen", "amount": 20000 }, "days": 7 },
+      { "id": "knot", "label": "仙侣结", "cost": { "kind": "item", "name": "仙侣结", "count": 5 }, "days": 7 }
+    ]
+  },
+  "pet_aptitude": {
+    "material": "兽魂石",
+    "levels": [
+      { "level": 1, "count": 1, "bonus_pct": 3 },
+      { "level": 2, "count": 2, "bonus_pct": 6 },
+      { "level": 3, "count": 3, "bonus_pct": 9 },
+      { "level": 4, "count": 4, "bonus_pct": 12 },
+      { "level": 5, "count": 5, "bonus_pct": 15 },
+      { "level": 6, "count": 6, "bonus_pct": 18 },
+      { "level": 7, "count": 8, "bonus_pct": 22 },
+      { "level": 8, "count": 10, "bonus_pct": 26 },
+      { "level": 9, "count": 12, "bonus_pct": 30 },
+      { "level": 10, "count": 15, "bonus_pct": 35 }
+    ]
+  },
+  "mount_tier": {
+    "material": "坐骑灵羽",
+    "visual_effect_tier": 10,
+    "levels": [
+      { "tier": 1, "count": 3, "life": 80, "attack": 8, "defend": 10, "accuracy": 4, "dodge": 4 },
+      { "tier": 2, "count": 5, "life": 160, "attack": 16, "defend": 20, "accuracy": 8, "dodge": 8 },
+      { "tier": 3, "count": 8, "life": 240, "attack": 24, "defend": 30, "accuracy": 12, "dodge": 12 },
+      { "tier": 4, "count": 10, "life": 320, "attack": 32, "defend": 40, "accuracy": 16, "dodge": 16 },
+      { "tier": 5, "count": 12, "life": 400, "attack": 40, "defend": 50, "accuracy": 20, "dodge": 20 },
+      { "tier": 6, "count": 15, "life": 500, "attack": 50, "defend": 62, "accuracy": 25, "dodge": 25 },
+      { "tier": 7, "count": 18, "life": 600, "attack": 60, "defend": 74, "accuracy": 30, "dodge": 30 },
+      { "tier": 8, "count": 21, "life": 720, "attack": 72, "defend": 88, "accuracy": 36, "dodge": 36 },
+      { "tier": 9, "count": 25, "life": 840, "attack": 84, "defend": 102, "accuracy": 42, "dodge": 42 },
+      { "tier": 10, "count": 30, "life": 1000, "attack": 100, "defend": 120, "accuracy": 50, "dodge": 50 }
+    ]
+  },
+  "mount_upgrade": {
+    "material": "坐骑灵羽",
+    "steps": [
+      { "from_tier": 60, "count": 20 },
+      { "from_tier": 70, "count": 40 },
+      { "from_tier": 80, "count": 60 }
+    ],
+    "lines": [
+      { "id": "mount/释/通用/main", "profession": 1, "members": ["灵风", "锦簇", "烨火", "天灵焰"] },
+      { "id": "mount/儒/通用/main", "profession": 2, "members": ["金华", "青黛", "风火", "云晶雀"] },
+      { "id": "mount/道/通用/main", "profession": 3, "members": ["耀仙", "御天", "逐仙", "化神剑"] }
+    ]
+  }
+}

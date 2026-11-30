@@ -1,0 +1,265 @@
+{
+  "npc_name": "翟宣",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "翟宣",
+      "text": "最近家中总出一些怪事.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($失镜案 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "翟宣",
+      "text": "真是奇怪,家中的七面古铜镜昨夜一起丢失了.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "果真是怪事,为何不去卜一卦看看?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "翟宣",
+      "text": "我已经占卜过了,卦师说古铜镜在太湖湖底的螃蟹身上,真是匪夷所思.你是否愿意帮我验证一番?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [
+        {
+          "text": "也好,我倒要看看古铜镜怎么跑到螃蟹身上的.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这种荒诞的事我没兴趣.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "翟宣",
+      "text": "丢失的总共是<color=255,128,0>七面古铜镜</color>.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($失镜案,1)",
+          "AddTaskLog(\"失镜案\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "翟宣",
+      "text": "也罢,连我自己都不相信这种事.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($失镜案 == 1)",
+          "GetItem(\"古铜镜\",7,$tj)",
+          "If($tj << 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "翟宣",
+      "text": "还没有凑齐七面之数,莫非卦象不准?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "翟宣",
+      "text": "真的在螃蟹身上!到底是怎么回事?无论如何得谢谢你.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\翟宣的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($失镜案 >> 1)",
+          "If($怪事接连 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "翟宣",
+      "text": "怪事又接连发生了,我家里有时饭作熟了,饭锅却不见了.衣箱会突然起火,里面的内衣不翼而飞.类似的事情最近出了好几件.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "莫非有什么妖怪缠上了你?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "翟宣",
+      "text": "占卜的卦师说了两句莫名其妙的话:太湖一人名盖喜,湖底一犬青狗妖.我实在参不透.你愿意帮我解决吗?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [
+        {
+          "text": "好吧,我对这件怪事越来越感兴趣了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我不想再趟这锅浑水了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "翟宣",
+      "text": "太湖一人名盖喜,湖底一犬青狗妖.究竟是什么意思呢?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($怪事接连,1)",
+          "AddTaskLog(\"怪事接连\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "翟宣",
+      "text": "唉!这种事为何会发生在我身上?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($怪事接连 == 1)",
+          "GetItem(\"内衣\",1,$ny)",
+          "GetItem(\"饭锅\",1,$fg)",
+          "If($ny << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "翟宣",
+      "text": "太湖的盖喜?太湖湖底的青狗妖?与我有何瓜葛?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($fg << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "翟宣",
+      "text": "太湖的盖喜?太湖湖底的青狗妖?与我有何瓜葛?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "翟宣",
+      "text": "这……这些正是我家丢失的东西.我想起来了,那个盖喜是上个月请来的仆役,那条青狗我家已经养了十年.到底是怎么回事?",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "大概是青狗成精了,和盖喜一起恶作剧吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "翟宣",
+      "text": "这太不像话了,看来我也该学些驱魔制妖的法术.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\翟宣的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($怪事接连 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "翟宣",
+      "text": "看来我也该学些驱魔制妖的法术.",
+      "img": "\\head\\城镇\\老爷\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

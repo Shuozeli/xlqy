@@ -1,0 +1,438 @@
+{
+  "npc_name": "雷啸",
+  "map_name": "巫山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "雷啸",
+      "text": "...",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "你可是雷啸，你杀人如麻，今天我就先教训教训你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\蹊跷死因.txt\")",
+          "NpcAttack(\"雷啸\")",
+          "ResetKillNum($雷啸)",
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 3)",
+          "If($雷啸 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "雷啸",
+      "text": "再来！",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"雷啸\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "雷啸",
+      "text": "你是什么人?居然能破我的啸雷刀.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "你为什么要滥杀无辜?其他的人与你有什么恩怨我不清楚,那两个赶牛的年轻人根本不会武功,你居然连他们也杀!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "雷啸",
+      "text": "你信也罢,不信也罢,自从三年前我中了奇毒幻海梨花,经常神志不清,毒发时便会六亲不认,不知道杀了多少无辜的人,连好友都杀绝了.要不是我有一件非做不可的事,早就自行了断了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "非做不可的事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "雷啸",
+      "text": "这与你无关.我技不如人有死而已,不必多说了!要我的人头你就拿去!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "事情水落石出之前,我不会杀你.我只是觉得奇怪,胡子能和胡子兴两个不会武功的普通人,为何买牛之后不回家,反而要赶牛出城呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "雷啸",
+      "text": "这种事情与我无关,你自己去问他们的老子!不要再来烦我!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\蹊跷死因.txt\")",
+          "Return",
+          "EndIf",
+          "If($L << 54)",
+          "Return",
+          "EndIf",
+          "If($宝图之谜 << 2)",
+          "Return",
+          "EndIf",
+          "If($前尘往事 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "雷啸",
+      "text": "啊!啊!啊!啊……我杀了你!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [
+        {
+          "text": "你冷静些!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "又发疯了?快跑!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "雷啸",
+      "text": "啊!啊!啊!啊……我杀了你!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($前尘往事 == 1)",
+          "If($雷啸 != 1)",
+          "ResetKillNum($雷啸)",
+          "NpcAttack(\"雷啸\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_57",
+      "speaker": "雷啸",
+      "text": "又是你,你干脆杀了我吧.最近我毒发的间隔越来越短,我怕支撑不到那一天了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_58",
+      "speaker": "主角",
+      "text": "哪一天?上回你就说过有一件非做不可的事,究竟是什么事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "雷啸",
+      "text": "我的命不长了,看来只能托付于你.三年前我带着四个兄弟查出了开封府秦药灭门血案的线索,发现与《云梦楚阁图》有关.但是刚刚调查出眉目时却接到了江陵知府曹正曹大人的加急公函,要我们火速前往开封.就在当晚的驿站里,我中了幻海梨花奇毒,醒来时四个兄弟全都死了,是死在我的刀下.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "主角",
+      "text": "看来江湖的传闻是真的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "雷啸",
+      "text": "我知道自己罪孽深重,但无论如何也要把幕后的真凶找出来.我忍着毒痛到处调查,竟发现曹正也在找那张图,而且他的目的似乎是什么宝藏.于是我想方设法到了吏部去揭发曹正,吏部便派出密使来搜集证据.这几年来我杀了不少曹正派出的杀手,把得来的证据交给吏部密使,但现在,我怕是不行了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_62",
+      "speaker": "主角",
+      "text": "或许我可以帮你找到解药.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_63",
+      "speaker": "雷啸",
+      "text": "不必了,如果你要帮我,把这封密函交给武陵源的李绅,这可能是扳倒曹正的重要证据.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\前尘往事.txt\")",
+          "Return",
+          "EndIf",
+          "If($L << 55)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "你的能力不够,恐怕帮不了我.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三株奇草 << 2)",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "主角",
+      "text": "密函我已经送到李绅大人的手上了,顺便帮你找到了解药,你赶快服下去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_76",
+      "speaker": "雷啸",
+      "text": "多谢你的美意.你能否再帮我做最后一件事？",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [
+        {
+          "text": "当然可以,我帮人帮到底.什么事?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你稍等片刻,我现在有别的事要做.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_80",
+      "speaker": "雷啸",
+      "text": "请帮我问问密使李绅,现在的证据是否足够扳倒曹正?我现在的身体状况已经没办法亲自去问了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_81",
+      "speaker": "主角",
+      "text": "好，这事就交给我吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "雷啸",
+      "text": "那就有劳了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"忍死须臾\")",
+          "RunTask(\"\\Task\\江陵府\\收幻清散.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "雷啸",
+      "text": "请少侠快些,我无法支撑太久了.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "雷啸",
+      "text": "希望少侠能帮我完成心愿.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "雷啸",
+      "text": "希望少侠能帮我完成心愿.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "雷啸",
+      "text": "希望少侠能帮我完成心愿.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "雷啸",
+      "text": "希望少侠能帮我完成心愿.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_111",
+      "speaker": "雷啸",
+      "text": "谢谢少侠屡次相帮,这些是跟随我多年的装备,我用不着了,送给少侠吧.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_112",
+      "speaker": "主角",
+      "text": "你的气色怎么这么差?你没有服下解药吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_113",
+      "speaker": "雷啸",
+      "text": "解药被我倒掉了,少侠的好意雷某心领了.我雷啸杀孽太重,身边的朋友兄弟都死绝了.我一个人苟活着无非是为了报仇,现在大仇已报,我就在这里等死吧.",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_114",
+      "speaker": "主角",
+      "text": "你这又何苦,活着才可以赎罪啊.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_115",
+      "speaker": "雷啸",
+      "text": "不必多说了,我要静静的等待生命终结.少侠必将是武林中的新星,雷某不会看走眼的.就此别过,后会无期.保重!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\忍死须臾.txt\")",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 >> 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_120",
+      "speaker": "雷啸",
+      "text": "我死也瞑目了,上天总算待我不薄!",
+      "img": "\\Head\\主角\\男主角\\025.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

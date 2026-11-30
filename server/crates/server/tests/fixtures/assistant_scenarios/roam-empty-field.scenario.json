@@ -1,0 +1,44 @@
+{
+  "description": "自动打怪 on but nothing visible outside the city: OnNormal falls through to RandomMove and the assistant starts roaming.",
+  "source": [
+    "Assistant.cpp:522 OnNormal ends with RandomMove",
+    "Assistant.cpp:608-623 RandomMove: random m_RandomX/Y, DoRun unless IsInCity (619)"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    }
+  },
+  "run": {
+    "duration_ms": 5000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_roam"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_roam"
+      },
+      "within_ms": 1500
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "id": "聚魂灵丹",
+  "name": "聚魂灵丹",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 18,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "答应帮助忙不过来的元宵商人。",
+      "description": "买元宵的人太多了，杭州城的元宵商人已经忙不过来了，可大家都不愿意为了钱而放弃和家人团聚的机会，你就帮他一把吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "既然答应了元宵商人帮他的忙，问问看有啥需要帮忙的吗？",
+      "description": "答应帮元宵商人的忙，问问看现在有什么需要帮助的吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "去粮店买10份糯米给元宵商人。",
+      "description": "做元宵的糯米不多了，去杂货铺买一些回来。",
+      "required_items": [
+        {
+          "item_name": "糯米",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "既然答应了元宵商人帮他的忙，问问看有啥需要帮忙的吗。",
+      "description": "答应帮元宵商人的忙，问问看现在有什么需要帮助的吗。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "去杂货铺买花生和井水合成花生酱给元宵商人。",
+      "description": "做一份花生酱给元宵商人，材料可以在杂货铺买。",
+      "required_items": [
+        {
+          "item_name": "花生酱",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "和元宵商人对话，看看有什么需要帮忙的。",
+      "description": "答应帮元宵商人，做元宵，问问有什么需要帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 6,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "到雁荡山找回小三子失落的红豆泥10份。",
+      "description": "小三子路过雁荡山的时候被土狼吓坏了，把刚买的红豆泥丢了。去土狼那里找10份回来。",
+      "required_items": [
+        {
+          "item_name": "红豆泥",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 7,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "和元宵商人对话，看看有什么需要帮忙的。",
+      "description": "答应帮元宵商人，做元宵，问问有什么需要帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 8,
+      "npc_names": [
+        "唐鸣凰"
+      ],
+      "task_text": "去找杭州城的唐鸣凰买些糖。",
+      "description": "答应帮元宵商人去找唐鸣凰买些糖。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 9,
+      "npc_names": [
+        "唐鸣凰"
+      ],
+      "task_text": "去天台山收集10份蜂蜜给唐鸣凰换取糖。",
+      "description": "唐鸣凰莫名其妙的要用蜂蜜来换糖，去天台山蜜蜂身上剥取10个蜂蜜给他。",
+      "required_items": [
+        {
+          "item_name": "蜂蜜",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 10,
+      "npc_names": [
+        "元宵商人",
+        "唐鸣凰"
+      ],
+      "task_text": "从唐鸣凰那里换来糖，交给元宵商人。",
+      "description": "好不容易从元宵商人那里换来了糖，赶紧交给元宵商人。",
+      "required_items": [
+        {
+          "item_name": "糖",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 11,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "和元宵商人对话，看看有什么需要帮忙的。",
+      "description": "答应帮元宵商人，做元宵，问问有什么需要帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 12,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "去花雨洞收集10桶山泉水给元宵商人。",
+      "description": "山泉水做的元宵会更好吃，去花雨洞收集10桶山泉水回来吧。",
+      "required_items": [
+        {
+          "item_name": "山泉水",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 13,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "和元宵商人对话，看看有什么需要帮忙的。",
+      "description": "答应帮元宵商人，做元宵，问问有什么需要帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 14,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "找一个40级以上声望120以上的人回来帮忙。",
+      "description": "买元宵的人越来越多，需要找个人回来帮忙做元宵。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 15,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "和元宵商人对话，看看有什么需要帮忙的。",
+      "description": "答应帮元宵商人，做元宵，问问有什么需要帮忙的。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 16,
+      "npc_names": [
+        "元宵商人",
+        "陈阳"
+      ],
+      "task_text": "给天台山的陈阳送去他订做的元宵。",
+      "description": "给天台山的陈阳送去他订做的元宵。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 17,
+      "npc_names": [
+        "元宵商人"
+      ],
+      "task_text": "终于忙完了，可以回家团圆了。",
+      "description": "为了答谢你，元宵商人给了你一些元宵，你也回增了一个仙侣结。",
+      "required_items": [
+        {
+          "item_name": "仙侣结",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

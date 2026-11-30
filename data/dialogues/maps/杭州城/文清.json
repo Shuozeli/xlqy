@@ -1,0 +1,158 @@
+{
+  "npc_name": "文清",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_12",
+      "speaker": "文清",
+      "text": "你的异性同伴呢？",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($性别 != 0)",
+          "If($队友性别 != 0 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "文清",
+      "text": "你的异性同伴呢？",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($太公垂钓 == 2)",
+          "If($青炔火玉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "文清",
+      "text": "呜~~~~~~~呜",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "这是怎么了？为什么哭啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "文清",
+      "text": "我又和他吵架了!我不想的啊？呜呜，我还打了孩子!",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "你先不要哭了，告诉我是怎么回事好吗，让我帮助你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "文清",
+      "text": "我也不知道是怎么回事，以前我自己并不是动不动就生气的啊，这几个月不知道为什么只要看见不顺心的事就非发火不可，自己都控制不了，虽然自己知道这是不对的。",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "那你想想最几个月，你发生过什么事没有呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "文清",
+      "text": "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从哪之后我的脾气就非常不好了。不知道是不是和这个有关系？",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "把玉佩给我看看可以吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "文清",
+      "text": "好!",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($火精)",
+          "RunTask(\"\\Task\\主线任务\\文清奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($青炔火玉 == 1)",
+          "If($火精 << 1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "好了，原来这只玉佩里有一只小火精，它会牵动你身上的阳火，所以让你动不动就生气，现在我已经将这只小火精给除掉了，你不用担心了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "文清",
+      "text": "是啊，现在我感觉好很多了 。真是太谢谢你了。你能再帮我一下吗，我现在不敢去见阿佑，你能帮我去道个歉吗？",
+      "img": "\\head\\天宫\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\文清奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

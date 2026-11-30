@@ -1,0 +1,95 @@
+{
+  "npc_name": "辛可鉴",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "辛可鉴",
+      "text": "我是一个能制造一些神奇的东西的能工巧匠.",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($往生之镜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "辛可鉴",
+      "text": "你要制作往生之镜？做那东西的材料巫山云母其实是<color=255,128,0>巫山</color>的一种怪物<color=255,128,0>魔石怪</color>所练的内丹，杀死他们才能获得，但不是每个魔石怪都有<color=255,128,0>巫山云母</color>的。需要20个，你能弄得到吗？你弄到了材料再来找我吧！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "你真小看人，看我收集齐材料回来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"往生之镜\")",
+          "SetTaskVar($往生之镜,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($往生之镜 == 1)",
+          "GetItem(\"巫山云母\",20,$巫山云母)",
+          "If($巫山云母 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "辛可鉴",
+      "text": "你还没弄到足够的巫山云母呢.",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "辛可鉴",
+      "text": "不简单啊，你居然收集到了20个巫山云母？那好吧，这么难弄的材料你都弄到了，我就出出力，给你做一面往生之镜吧！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($往生之镜,2)",
+          "RunTask(\"\\Task\\江陵府\\往生之镜奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($往生之镜 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "辛可鉴",
+      "text": "能工巧匠就是我，哈哈哈...",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

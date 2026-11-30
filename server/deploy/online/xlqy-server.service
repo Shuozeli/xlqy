@@ -1,0 +1,26 @@
+# Dedicated online XLQY server. Installed by
+# deploy-online.sh --setup to /etc/systemd/system/xlqy-server.service.
+# Host-specific values (bind address, allowed web origins) live in
+# /etc/xlqy/server.env, copied from server.env next to this file.
+[Unit]
+Description=XLQY game server
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=xlqy
+Group=xlqy
+StateDirectory=xlqy
+EnvironmentFile=/etc/xlqy/server.env
+Environment=XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3
+# Game clock: activity times, daily/weekly resets and source scripts use
+# local time, and the original game runs on Beijing time. The host stays UTC.
+Environment=TZ=Asia/Shanghai
+WorkingDirectory=/opt/xlqy/current
+ExecStart=/opt/xlqy/current/server --ws-plain-bind ${XLQY_BIND} --data /opt/xlqy/current/data
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

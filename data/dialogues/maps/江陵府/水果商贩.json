@@ -1,0 +1,35 @@
+{
+  "npc_name": "水果商贩",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "水果商贩",
+      "text": "卖了卖了，有桃子、杏子、西瓜，西瓜不红不甜不要钱了啊！",
+      "img": "\\head\\城镇\\伙计\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "给我挑些不红不甜的西瓜打包带走！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "水果商贩",
+      "text": "。。。。。。",
+      "img": "\\head\\城镇\\伙计\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

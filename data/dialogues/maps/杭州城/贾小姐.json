@@ -1,0 +1,35 @@
+{
+  "npc_name": "贾小姐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "贾小姐",
+      "text": "大家都说苏杭出美女,你瞧我算不算是美女啊?",
+      "img": "\\head\\城镇\\小姐\\033.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这个嘛……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "贾小姐",
+      "text": "没品位!!",
+      "img": "\\head\\城镇\\小姐\\033.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

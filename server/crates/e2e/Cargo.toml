@@ -1,0 +1,24 @@
+[package]
+name    = "xlqy3-e2e"
+version = "0.1.0"
+edition = "2021"
+
+[[test]]
+name    = "e2e"
+path    = "src/tests/mod.rs"
+harness = true
+
+[dependencies]
+xlqy3-shared = { path = "../shared" }
+anyhow       = { workspace = true }
+tokio        = { workspace = true }
+tracing      = { workspace = true }
+tracing-subscriber = { workspace = true }
+serde_json   = { workspace = true }
+serde        = { workspace = true }
+redis        = { workspace = true }
+rand         = { workspace = true }
+uuid         = { workspace = true }
+
+[dev-dependencies]
+tokio        = { workspace = true }

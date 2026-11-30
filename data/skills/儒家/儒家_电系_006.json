@@ -1,0 +1,435 @@
+{
+  "id": "儒家/电系/006",
+  "name": "雷盾之华",
+  "description": "反弹物理攻击",
+  "profession": "儒家",
+  "school": "电系",
+  "func": "4",
+  "func_name": "REBOUND",
+  "kind": 2,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 4,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 12,
+      "fight_point_cost": 8,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 38,
+        "thew": 0,
+        "life": 0,
+        "dander": 1,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 5,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 30
+      }
+    },
+    {
+      "req_level": 20,
+      "fight_point_cost": 14,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 73,
+        "thew": 0,
+        "life": 0,
+        "dander": 2,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 10,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 40
+      }
+    },
+    {
+      "req_level": 28,
+      "fight_point_cost": 20,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 108,
+        "thew": 0,
+        "life": 0,
+        "dander": 3,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 15,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 50
+      }
+    },
+    {
+      "req_level": 36,
+      "fight_point_cost": 26,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 143,
+        "thew": 0,
+        "life": 0,
+        "dander": 4,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 20,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 60
+      }
+    },
+    {
+      "req_level": 44,
+      "fight_point_cost": 32,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 178,
+        "thew": 0,
+        "life": 0,
+        "dander": 5,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 25,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 70
+      }
+    },
+    {
+      "req_level": 52,
+      "fight_point_cost": 38,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 213,
+        "thew": 0,
+        "life": 0,
+        "dander": 6,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 30,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 80
+      }
+    },
+    {
+      "req_level": 60,
+      "fight_point_cost": 44,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 248,
+        "thew": 0,
+        "life": 0,
+        "dander": 7,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 35,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 90
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 50,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 283,
+        "thew": 0,
+        "life": 0,
+        "dander": 8,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 40,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 100
+      }
+    },
+    {
+      "req_level": 76,
+      "fight_point_cost": 56,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 318,
+        "thew": 0,
+        "life": 0,
+        "dander": 9,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 45,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 110
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 353,
+        "thew": 0,
+        "life": 0,
+        "dander": 10,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 50,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 120
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\电系\\雷盾之华.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\电系\\雷盾之华.img",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\儒家\\电系\\雷盾之华.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\电系\\雷盾之华.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/雷盾之华.Img",
+          "sha256": "d03d1265fd85f770defe1c58996e072066789a0465b3b733141c296f20758e13"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\电系\\雷盾之华.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/电系/雷盾之华.Img",
+          "sha256": "e07bc8b789f0f80a7882fc6b002538fffca18db47b1d6d49ccb50404226dc0b6"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\电系\\雷盾之华.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/电系/雷盾之华.wav",
+          "sha256": "cafa82aec381e6b3f50d691756d468ab2afab73443eb4152ad1f5729bd0879a0"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/006.txt",
+  "_source_sha256": "fc77624fa2196936c5db1ca9a7d7b11b83d3ca95d47c1055b3b730051ec5df11"
+}

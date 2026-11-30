@@ -1,0 +1,34 @@
+{
+  "id": "仙侣起程",
+  "name": "仙侣起程",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "王晓丫"
+      ],
+      "task_text": "替王晓丫收集十块火焰精魄.",
+      "description": "王晓丫的夫君外出即将返家，晓丫想让夫君看到自己最美的一面，听说奇石洞的火岩精身上有一种叫做火焰精魄的东西可以去皱生肌，让人容光焕发。",
+      "required_items": [
+        {
+          "item_name": "火焰精魄",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16400,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

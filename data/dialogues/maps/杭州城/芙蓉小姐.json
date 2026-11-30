@@ -1,0 +1,51 @@
+{
+  "npc_name": "芙蓉小姐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "这位小姐,我看你站了半天了,是不是生病了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "芙蓉小姐",
+      "text": "你才有病呢!我好得很.",
+      "img": "\\head\\城镇\\小姐\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "既然没生病,那你站在这里发什么呆?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "芙蓉小姐",
+      "text": "我在想问题,你说凭借我妖媚性感的外形和冰清玉洁的气质,为什么买东西还要花钱呢?",
+      "img": "\\head\\城镇\\小姐\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "呃……这个嘛,对不起,我有些反胃,失陪了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

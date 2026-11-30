@@ -1,0 +1,53 @@
+{
+  "description": "A ground item 527 away is outside AutoPickItem's 400 reach: the first callback roams instead of chasing it.",
+  "source": [
+    "Assistant.cpp:1044-1058 AutoPickItem acts only for Dist <= 200 (pick) or Dist <= 400 (DoRun)",
+    "Assistant.cpp:522 OnNormal falls through to RandomMove"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "pickup": {}
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "ground_items": [
+      {
+        "label": "far-drop",
+        "item": "馒头",
+        "x": 27424,
+        "y": 13776
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 1500
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_roam"
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_entity",
+        "target": "far-drop"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "pickup_item"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "format": "xlqy-daily-commissions",
+  "version": 1,
+  "per_day": 3,
+  "tiers": [
+    {
+      "id": "未飞升",
+      "min_ascension": 0,
+      "max_ascension": 0,
+      "min_level": 1,
+      "max_level": 255,
+      "rewards": [
+        { "kind": "numen", "amount": 30 },
+        { "kind": "gold", "amount": 10000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ],
+      "entries": [
+        { "id": "kill/仙霞岭/野狗", "kind": "kill", "target": "野狗", "map": "仙霞岭", "count": 30, "weight": 10 },
+        { "id": "kill/天台山/毒蜂", "kind": "kill", "target": "毒蜂", "map": "天台山", "count": 30, "weight": 10 },
+        { "id": "kill/天目山/白蚂蚁", "kind": "kill", "target": "白蚂蚁", "map": "天目山", "count": 30, "weight": 10 },
+        { "id": "kill/雁荡山/狐狸", "kind": "kill", "target": "狐狸", "map": "雁荡山", "count": 30, "weight": 10 },
+        { "id": "kill/仙霞岭秘道/独眼盗贼", "kind": "kill", "target": "独眼盗贼", "map": "仙霞岭秘道", "count": 30, "weight": 8 },
+        { "id": "kill/七星洞/飞天蝙蝠", "kind": "kill", "target": "飞天蝙蝠", "map": "七星洞", "count": 30, "weight": 8 },
+        { "id": "kill/花雨洞/黑寡妇", "kind": "kill", "target": "黑寡妇", "map": "花雨洞", "count": 30, "weight": 8 },
+        { "id": "kill/奇石洞/石藤怪", "kind": "kill", "target": "石藤怪", "map": "奇石洞", "count": 30, "weight": 8 },
+        { "id": "gather/天目山/一级药草", "kind": "gather", "target": "一级药草", "map": "天目山", "count": 10, "weight": 4 },
+        { "id": "gather/杭州城/初级药草", "kind": "gather", "target": "初级药草", "map": "杭州城", "count": 10, "weight": 4 }
+      ]
+    },
+    {
+      "id": "一飞二飞",
+      "min_ascension": 1,
+      "max_ascension": 2,
+      "min_level": 1,
+      "max_level": 255,
+      "rewards": [
+        { "kind": "numen", "amount": 60 },
+        { "kind": "gold", "amount": 20000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ],
+      "entries": [
+        { "id": "kill/太湖/毒蟾蜍", "kind": "kill", "target": "毒蟾蜍", "map": "太湖", "count": 40, "weight": 10 },
+        { "id": "kill/太湖湖底/螃蟹", "kind": "kill", "target": "螃蟹", "map": "太湖湖底", "count": 40, "weight": 10 },
+        { "id": "kill/武夷山/竹叶青", "kind": "kill", "target": "竹叶青", "map": "武夷山", "count": 40, "weight": 10 },
+        { "id": "kill/武夷山秘道/拾骨骷髅", "kind": "kill", "target": "拾骨骷髅", "map": "武夷山秘道", "count": 40, "weight": 10 },
+        { "id": "kill/江陵府/狼犬妖", "kind": "kill", "target": "狼犬妖", "map": "江陵府", "count": 40, "weight": 8 },
+        { "id": "kill/武陵源/赤蜈蚣", "kind": "kill", "target": "赤蜈蚣", "map": "武陵源", "count": 40, "weight": 8 },
+        { "id": "kill/桐柏山/冰熊", "kind": "kill", "target": "冰熊", "map": "桐柏山", "count": 40, "weight": 8 },
+        { "id": "gather/太湖/三级药草", "kind": "gather", "target": "三级药草", "map": "太湖", "count": 10, "weight": 4 },
+        { "id": "gather/武夷山/四级药草", "kind": "gather", "target": "四级药草", "map": "武夷山", "count": 10, "weight": 4 }
+      ]
+    },
+    {
+      "id": "三飞及以上",
+      "min_ascension": 3,
+      "max_ascension": 5,
+      "min_level": 1,
+      "max_level": 255,
+      "rewards": [
+        { "kind": "numen", "amount": 100 },
+        { "kind": "gold", "amount": 30000 },
+        { "kind": "random_inlay_gem", "count": 1 }
+      ],
+      "entries": [
+        { "id": "kill/巫山/黑熊", "kind": "kill", "target": "黑熊", "map": "巫山", "count": 50, "weight": 10 },
+        { "id": "kill/洞庭湖/食人鳄", "kind": "kill", "target": "食人鳄", "map": "洞庭湖", "count": 50, "weight": 10 },
+        { "id": "kill/武当山/古木精", "kind": "kill", "target": "古木精", "map": "武当山", "count": 50, "weight": 10 },
+        { "id": "kill/衡山/白虎", "kind": "kill", "target": "白虎", "map": "衡山", "count": 50, "weight": 10 },
+        { "id": "kill/桐柏山秘道/野猪怪", "kind": "kill", "target": "野猪怪", "map": "桐柏山秘道", "count": 50, "weight": 8 },
+        { "id": "kill/武当山洞/地府牛头妖", "kind": "kill", "target": "地府牛头妖", "map": "武当山洞", "count": 50, "weight": 8 },
+        { "id": "kill/衡山山洞/冤魂", "kind": "kill", "target": "冤魂", "map": "衡山山洞", "count": 50, "weight": 8 },
+        { "id": "kill/洞庭湖底/龙虾妖", "kind": "kill", "target": "龙虾妖", "map": "洞庭湖底", "count": 50, "weight": 8 },
+        { "id": "gather/武当山/六级药草", "kind": "gather", "target": "六级药草", "map": "武当山", "count": 10, "weight": 4 },
+        { "id": "gather/洞庭湖底/七级药草", "kind": "gather", "target": "七级药草", "map": "洞庭湖底", "count": 10, "weight": 4 }
+      ]
+    }
+  ]
+}

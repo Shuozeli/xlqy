@@ -1,0 +1,35 @@
+{
+  "id": "失魂落魄",
+  "name": "失魂落魄",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "晴老爹",
+        "焦二"
+      ],
+      "task_text": "杀死焦二，夺回清音手镯。",
+      "description": "贫穷的晴文家本有一只家传之宝：清音手镯。全家准备用它来做晴文出嫁的嫁妆。不料却被盘踞在杭州城东南方向的地痞焦二偷走。晴老爹年事已高，明知是焦二偷走却不敢索要。帮助晴文帮助晴老爹夺回清音手镯，并杀死焦二为一方百姓除害.",
+      "required_items": [
+        {
+          "item_name": "清音手镯",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

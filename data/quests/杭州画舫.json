@@ -1,0 +1,40 @@
+{
+  "id": "杭州画舫",
+  "name": "杭州画舫",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟兴"
+      ],
+      "task_text": "到杭州城寻找钟兴。",
+      "description": "八仙里钟离权的元神也是落在了一个叫做钟兴的人手里听说他现在住在杭州城，你可以去找找看!",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "钟兴"
+      ],
+      "task_text": "归还五香扇，并询问有关汉钟离元神的下落。",
+      "description": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之原神被杭州城一个叫断水流的方士高价购得。",
+      "required_items": [
+        {
+          "item_name": "五香扇",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,168 @@
+{
+  "npc_name": "媒婆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "媒婆",
+      "text": "结婚是人生里一件非常重大的事情。两个人能走在一起，除了相互信任、爱互之外还贵在坚持。",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_1",
+      "speaker": "媒婆",
+      "text": "送心爱的人一颗钻石戒指，代表相爱的心如同钻石一般坚固，永远不会变。",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "主角",
+      "text": "那我怎么可以才能得到钻石戒指？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "媒婆",
+      "text": "在杭州城里有个<color=255,128,0>珠宝商人</color>。你去找吧！像结婚戒指这么名贵的东西，他那还可以订做的！",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "媒婆",
+      "text": "是否需要我把你送过去呢？",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_0",
+      "speaker": "媒婆",
+      "text": "结婚礼服，要请专门的师傅缝制才可以！",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_1",
+      "speaker": "主角",
+      "text": "是吗？那不知道这结婚礼服可以在哪儿订做到呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_2",
+      "speaker": "媒婆",
+      "text": "要制作结婚礼服，你可以在杭州城里找<color=255,128,0>裁缝</color>！她的手艺可是远近闻名的！",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_3",
+      "speaker": "媒婆",
+      "text": "是否需要我把你送过去呢？",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_0",
+      "speaker": "媒婆",
+      "text": "同心结和同心锁，是结婚前必须要准备的物品，这也是对你们爱情的考验。结婚之时要带这这些东西去请情缘仙子为你们主持婚礼的。",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_1",
+      "speaker": "主角",
+      "text": "我要到什么地方去找这两件东西呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_2",
+      "speaker": "媒婆",
+      "text": "你们可以到杭州城里找一个叫做<color=255,128,0>秀姑</color>的人，她知道怎么能得到同心结和同心锁。",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_3",
+      "speaker": "媒婆",
+      "text": "是否需要我把你送过去呢？",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "D_0",
+      "speaker": "媒婆",
+      "text": "当你们把以上所有物品准备好以后，可以到你们想结婚的场景找<color=255,128,0>红娘</color>为你们的朋友发放请柬，婚礼期间可以找<color=255,128,0>吉祥</color>为参加你们婚礼的宾客发放喜糖和喜球！找<color=255,128,0>如意</color>为宾客们发放红包！并请求情缘仙子为你们主持婚礼！",
+      "img": "\\Head\\城镇\\老板娘\\012.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "D_1",
+      "speaker": "主角",
+      "text": "多谢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,216 @@
+{
+  "npc_name": "吉祥",
+  "map_name": "桃花岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "吉祥",
+      "text": "发请柬之前要订做结婚礼服！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($同心同锁 << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "吉祥",
+      "text": "发请柬之前要拿到同心锁哦！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "吉祥",
+      "text": "发请柬之前要订做结婚戒指！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "吉祥",
+      "text": "请稍等，正在检测你的同伴是否已经符合条件……",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\判断礼服.txt\")",
+          "Return",
+          "EndIf",
+          "If($发喜糖 == 1)",
+          "If($结婚礼服 << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "吉祥",
+      "text": "发喜糖之前要先订做好结婚礼服！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($同心同锁 << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "吉祥",
+      "text": "发喜糖之前要先拿到同心锁哦",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "吉祥",
+      "text": "发喜糖之前要先订做结婚戒指！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "吉祥",
+      "text": "婚礼的时候，送宾客一些喜糖和喜球是再合适不过的了！喜糖是可以服用的，是行走江湖的必备药品。喜球使用后，会随机掉落一些礼品。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "吉祥",
+      "text": "喜糖,喜球的发放费用是每位宾客30仙侣币，一次发1颗喜糖或1个喜球。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "吉祥",
+      "text": "你现在想发喜糖或喜球吗？",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [
+        {
+          "text": "1）我想给宾客发喜糖。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2）我想给宾客发喜球。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3）我现在还不想发",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "吉祥",
+      "text": "你要和爱人一起来，我才会帮你们发哦。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Valen != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "吉祥",
+      "text": "你怎么能随便找个人就来了呢？",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Favor << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "吉祥",
+      "text": "你的好感还没到三万啊。",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Gold << 3000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "吉祥",
+      "text": "带足了钱再来找我吧！",
+      "img": "\\Head\\天宫\\039.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($Sel == 3)",
+          "Return",
+          "EndIf",
+          "If ($Sel == 1)",
+          "RunTask(\"\\Task\\结婚\\发喜糖.txt\")",
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)",
+          "RunTask(\"\\Task\\结婚\\发喜球.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

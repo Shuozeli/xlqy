@@ -1,0 +1,485 @@
+{
+  "id": "怪物/大日如来刃",
+  "name": "大日如来刃",
+  "description": "攻击身前范围内的敌人",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 29,
+  "move_type": "SINGLE_SECTOR_REGION_EIGHT_DIRECTION",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "释家",
+  "max_level": 10,
+  "damage_cap": 8,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 8,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 8,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 16,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 19,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 56,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 24,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 29,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 82,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 32,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 39,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 107,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 40,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 47,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 134,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 48,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 55,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 160,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 56,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 63,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 186,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 64,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 70,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 211,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 72,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 76,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 237,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 80,
+      "fight_point_cost": 60,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 84,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 262,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 0,
+        "life": 0,
+        "dander": 105,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 290,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 4,
+        "aoe_range": 500,
+        "max_distance": 520,
+        "is_ultimate": 6
+      },
+      "effects": {
+        "faint": 3
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\释家\\武道\\大日如来刃.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\释家\\武道\\大日如来刃.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\释家\\武道\\大日如来刃.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\释家\\武道\\大日如来刃.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/释家/武道/大日如来刃.Img",
+          "sha256": "5f4b76ecfbd37987068a1dbf7681013bf2e9485dd293799096e515f28eaa0fc7"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\释家\\武道\\大日如来刃.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic3/magic/释家/武道/大日如来刃.Img",
+          "sha256": "98c735451f9d15a7739ba794fbddc147252b0b568e46cf51539870bdf7e398cf"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\释家\\武道\\大日如来刃.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/释家/武道/大日如来刃.wav",
+          "sha256": "c8c8fc057210f232bd78578f38034235df3744d7f6c2932c0084521fcc18aba1"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/大日如来刃.txt",
+  "_source_sha256": "1a5793a8a30577e488f5649119b99deee8ed685558e44fc599f53f8e49c5dcfa"
+}

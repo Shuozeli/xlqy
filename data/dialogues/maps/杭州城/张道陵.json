@@ -1,0 +1,123 @@
+{
+  "npc_name": "张道陵",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Show_14",
+      "speaker": "张道陵",
+      "text": "你的金钱不够!",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetFavor($tmp)",
+          "If($tmp << 50)"
+        ]
+      }
+    },
+    {
+      "id": "Show_19",
+      "speaker": "张道陵",
+      "text": "你的情侣好感不够!",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Show_22",
+      "speaker": "张道陵",
+      "text": "凝练紫澜冰晶将会让你失去50的情侣好感,你是否继续?",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我想想",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Show_33",
+      "speaker": "张道陵",
+      "text": "你的金钱不够!",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Show_36",
+      "speaker": "张道陵",
+      "text": "制作济元遁地石会让你失去10的元神,你是否继续?",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "继续",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我想想",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Show_47",
+      "speaker": "张道陵",
+      "text": "你的金钱不够!",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Show_50",
+      "speaker": "张道陵",
+      "text": "制作奉元识神玉会让你失去10的元神,你是否继续?",
+      "img": "\\head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "是的",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我想想",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Show"
+  ],
+  "_source": "kmscript"
+}

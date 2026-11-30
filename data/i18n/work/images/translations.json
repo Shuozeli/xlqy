@@ -1,0 +1,807 @@
+{
+ "format": "xlqy-ui-image-translations",
+ "version": 1,
+ "prompt_version": "ui-image-labels-v1",
+ "entries": {
+  "万邪岭|17|map:items": {
+   "en": "Ten Evils Ridge",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "上、下坐骑|17|help:items": {
+   "en": "Mount / Dismount",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "世界地图|12|help:items": {
+   "en": "World Map",
+   "origin": "catalog:ui.client"
+  },
+  "世界地图|21|help:items": {
+   "en": "World Map",
+   "origin": "catalog:ui.client"
+  },
+  "东|14|map:items": {
+   "en": "East",
+   "origin": "catalog:server.messages"
+  },
+  "个人拾取|12|panel:character-team/images": {
+   "en": "Own Loot",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "五行生克关系：|20|help:items": {
+   "en": "Five Elements:",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "五行的相克次序为：木克土，土克水，水克火，火克金，金克木。（如图，红线所构成的关系，为相克。）|58|help:items": {
+   "en": "Ovr: Wood-Earth-Water-Fire-Metal-Wood (red lines).",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "五行相生的次序是：木生火，火生土，土生金，金生水，水生木。（如图，绿线所构成的关系，为相生。）|58|help:items": {
+   "en": "Gen: Wood-Fire-Earth-Metal-Water-Wood (green lines).",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "交易界面|9|help:items": {
+   "en": "Trade UI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "人物状态|15|help:items": {
+   "en": "Character Stats",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "仙侣奇缘装备分为攻击五行和防御五行两种，决定这两种五行属性的是武器和衣服，与其它装备无关。五行攻防力的大小，是由其它装备对武器或衣服的五行属性进行加成或减弱来决定的。（如图所示）。例：武器的五行是木，如果希望五行攻击增强，其它装备可配水属性，因为水生木。于是攻击五行会增加；相反的，如果装备配的是金属性，因为金克木，这时武器的五行攻击就会被减弱。衣服所决定的防御五行同上。|434|help:items": {
+   "en": "Gear has ATK and DEF elements set by weapon and armor. Other gear boosts or weakens them (see chart). Ex: Wood weapon gets boosted by Water gear (Water feeds Wood) and weakened by Metal gear (Metal beats Wood). Armor works the same.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "仙霞岭|7|map:items": {
+   "en": "Xianxia",
+   "origin": "catalog:glossary (map name)"
+  },
+  "任务NPC查询|14|panel:tasks": {
+   "en": "Quest NPCs",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "任务记录|15|panel:tasks": {
+   "en": "Quest Log",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "任务记录|21|help:items": {
+   "en": "Quest Log",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "体力|4|panel:character-team/images": {
+   "en": "STA",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "体力|5|panel:character-team/images": {
+   "en": "Stam.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "体力值|19|help:items": {
+   "en": "Stamina",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "体质|5|panel:character-team/images": {
+   "en": "CON",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "佩戴|6|help:items": {
+   "en": "Acc.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "使用快捷技能|23|help:items": {
+   "en": "Use Quick Skill",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "使用快捷物品|19|help:items": {
+   "en": "Use Quick Item",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "儒家 女|8|label:character-creation/images": {
+   "en": "Conf. F",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "儒家 男|7|label:character-creation/images": {
+   "en": "Conf. M",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "元神|5|panel:character-team/images": {
+   "en": "Numen",
+   "origin": "catalog:server.messages"
+  },
+  "关闭所有窗口|19|help:items": {
+   "en": "Close All Windows",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "冰系攻防|9|panel:character-team/images": {
+   "en": "Ice A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "切换到聊天栏|25|help:items": {
+   "en": "Focus Chat Bar",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "删除对话记录|25|help:items": {
+   "en": "Clear Chat Log",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "力量|5|panel:character-team/images": {
+   "en": "STR",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "北|14|map:items": {
+   "en": "North",
+   "origin": "catalog:server.messages"
+  },
+  "华东|8|map:items": {
+   "en": "East",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "华中|8|map:items": {
+   "en": "Central",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "华南|17|map:items": {
+   "en": "South China",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "华西|19|map:items": {
+   "en": "West China",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "南|13|map:items": {
+   "en": "South",
+   "origin": "catalog:server.messages"
+  },
+  "命中|4|panel:character-team/images": {
+   "en": "ACC",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "命中|6|panel:items": {
+   "en": "Accur.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "回车|5|help:items": {
+   "en": "Enter",
+   "origin": "catalog:ui.client"
+  },
+  "土|2|help:items": {
+   "en": "Ea",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "地图坐标|18|help:items": {
+   "en": "Map Coords",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "坐骑|5|help:items": {
+   "en": "Mount",
+   "origin": "catalog:ui.client"
+  },
+  "坐骑|6|panel:items": {
+   "en": "Mount",
+   "origin": "catalog:ui.client"
+  },
+  "声望|5|panel:character-team/images": {
+   "en": "Rep",
+   "origin": "catalog:ui.client"
+  },
+  "天台山|7|map:items": {
+   "en": "Tiantai",
+   "origin": "catalog:glossary (map name)"
+  },
+  "天目山|16|map:items": {
+   "en": "Tianmu Mountain",
+   "origin": "catalog:glossary (map name)"
+  },
+  "天目山|6|map:items": {
+   "en": "Tianmu",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "太湖|15|map:items": {
+   "en": "Lake Tai",
+   "origin": "catalog:glossary (map name)"
+  },
+  "太湖|5|map:items": {
+   "en": "Tai",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "头戴|6|help:items": {
+   "en": "Head",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "头盔|6|panel:items": {
+   "en": "Helm",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "好友界面|12|help:items": {
+   "en": "Friends UI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "好感|5|panel:character-team/images": {
+   "en": "Bond",
+   "origin": "catalog:ui.client"
+  },
+  "姓名|5|panel:character-team/images": {
+   "en": "Name",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "宠物|5|help:items": {
+   "en": "Pet",
+   "origin": "catalog:ui.client"
+  },
+  "宠物|5|panel:items": {
+   "en": "Pet",
+   "origin": "catalog:ui.client"
+  },
+  "密码|6|panel:session/images": {
+   "en": "Pass",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "巫山|15|map:items": {
+   "en": "Mount Wu",
+   "origin": "catalog:glossary (map name)"
+  },
+  "巫山|7|map:items": {
+   "en": "Mt. Wu",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帐号|6|panel:session/images": {
+   "en": "Acct",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮主名称|10|panel:guild": {
+   "en": "Guild Ldr",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮主名称|9|panel:guild": {
+   "en": "Leader",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮内成员|19|panel:guild": {
+   "en": "Guild Members",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮内称号|22|panel:guild": {
+   "en": "Guild Title",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮内职位|10|panel:guild": {
+   "en": "Guild Rank",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮助|10|panel:items": {
+   "en": "Help",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派人数|10|panel:guild": {
+   "en": "Members",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派人数|8|panel:guild": {
+   "en": "Members",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派信息|14|panel:guild": {
+   "en": "Guild Info",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派公告|22|panel:guild": {
+   "en": "Guild Notice",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派名称|10|panel:guild": {
+   "en": "Guild Name",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派声望|10|panel:guild": {
+   "en": "Guild Fame",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派界面|22|help:items": {
+   "en": "Guild UI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派等级|10|panel:guild": {
+   "en": "Guild Lv",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派等级|8|panel:guild": {
+   "en": "Guild Lv",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派经验|10|panel:guild": {
+   "en": "Guild EXP",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "帮派资金|9|panel:guild": {
+   "en": "Clan Gold",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "平均分配|12|panel:character-team/images": {
+   "en": "Even Split",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "开、关小地图|19|help:items": {
+   "en": "Toggle Minimap",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "怒气值|19|help:items": {
+   "en": "Rage",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "我的仓库|12|panel:items": {
+   "en": "My Storage",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "我的商店|11|panel:items": {
+   "en": "My Stall",
+   "origin": "catalog:ui.client"
+  },
+  "戒指|5|help:items": {
+   "en": "Ring",
+   "origin": "catalog:ui.client"
+  },
+  "戒指|6|help:items": {
+   "en": "Ring",
+   "origin": "catalog:ui.client"
+  },
+  "戒指|6|panel:items": {
+   "en": "Ring",
+   "origin": "catalog:ui.client"
+  },
+  "截图|17|help:items": {
+   "en": "Screenshot",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "所在服务器|15|help:items": {
+   "en": "Server",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "打坐|11|help:items": {
+   "en": "Meditate",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "技能快捷栏|23|help:items": {
+   "en": "Skill Hotbar",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "护腕|6|help:items": {
+   "en": "Bracer",
+   "origin": "catalog:ui.client"
+  },
+  "护腕|7|panel:items": {
+   "en": "Bracer",
+   "origin": "catalog:ui.client"
+  },
+  "排名|5|panel:character-team/images": {
+   "en": "Rank",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "改变小地图大小|19|help:items": {
+   "en": "Resize Minimap",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "攻防五行|9|panel:character-team/images": {
+   "en": "5-El. ATK",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "放大缩小|10|help:items": {
+   "en": "Zoom",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "敏捷|5|panel:character-team/images": {
+   "en": "AGI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "新疆|18|map:items": {
+   "en": "Xinjiang",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "木|3|help:items": {
+   "en": "Woo",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "杭州城|8|map:items": {
+   "en": "Hangzhou",
+   "origin": "catalog:glossary (map name)"
+  },
+  "查询NPC坐标|13|help:items": {
+   "en": "N",
+   "origin": "catalog:ui.client"
+  },
+  "桐柏山|17|map:items": {
+   "en": "Tongbai Mountain",
+   "origin": "catalog:glossary (map name)"
+  },
+  "武器|5|help:items": {
+   "en": "Weap.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "武器|5|panel:items": {
+   "en": "Weap.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "武夷山|17|map:items": {
+   "en": "Wuyi Mountain",
+   "origin": "catalog:glossary (map name)"
+  },
+  "武当山|17|map:items": {
+   "en": "Wudang Mountain",
+   "origin": "catalog:glossary (map name)"
+  },
+  "武陵源|17|map:items": {
+   "en": "Wulingyuan",
+   "origin": "catalog:glossary (map name)"
+  },
+  "武陵源|7|map:items": {
+   "en": "Wuling",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "毒系攻防|9|panel:character-team/images": {
+   "en": "Psn. A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "水|3|help:items": {
+   "en": "Wat",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "江陵府|10|map:items": {
+   "en": "Jiangling",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "江陵府|18|map:items": {
+   "en": "Jiangling",
+   "origin": "catalog:glossary (map name)"
+  },
+  "法力|5|panel:character-team/images": {
+   "en": "MP",
+   "origin": "catalog:ui.client"
+  },
+  "法力值|19|help:items": {
+   "en": "MP",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "法攻|6|panel:items": {
+   "en": "M. ATK",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "法术技能|9|help:items": {
+   "en": "Skills",
+   "origin": "catalog:ui.client"
+  },
+  "法术攻防|9|panel:character-team/images": {
+   "en": "Mag. A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "法防|6|panel:items": {
+   "en": "M. DEF",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "泰山|14|map:items": {
+   "en": "Mount Tai",
+   "origin": "catalog:glossary (map name)"
+  },
+  "洞庭湖|7|map:items": {
+   "en": "DongtLk",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "游戏帮助|10|help:items": {
+   "en": "Game Help",
+   "origin": "catalog:script.choice_tables"
+  },
+  "游戏选项|17|panel:items": {
+   "en": "Game Options",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "滇池|15|map:items": {
+   "en": "Dianchi Lake",
+   "origin": "catalog:glossary (map name)"
+  },
+  "潜能|5|panel:character-team/images": {
+   "en": "Pot.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "火|3|help:items": {
+   "en": "Fir",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "火系攻防|9|panel:character-team/images": {
+   "en": "Fire A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物品买卖|12|panel:items": {
+   "en": "Trade Items",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物品交易|11|panel:trade": {
+   "en": "Item Trade",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物品快捷栏|22|help:items": {
+   "en": "Item Hotbar",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物品拾取方式|17|panel:character-team/images": {
+   "en": "Loot Mode",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物品装备|8|help:items": {
+   "en": "Equip",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物攻|6|panel:items": {
+   "en": "P. ATK",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物理攻防|9|panel:character-team/images": {
+   "en": "Phys. A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "物防|6|panel:items": {
+   "en": "P. DEF",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "状态|13|help:items": {
+   "en": "Status",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "独享分配|12|panel:character-team/images": {
+   "en": "Solo Loot",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "玩家交互|12|panel:character-team/images": {
+   "en": "Player Act.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "玩家交互|8|help:items": {
+   "en": "Social",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "玩家名单|15|panel:character-team/images": {
+   "en": "Player List",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "生命|4|panel:character-team/images": {
+   "en": "HP",
+   "origin": "catalog:ui.client"
+  },
+  "生命|5|panel:character-team/images": {
+   "en": "HP",
+   "origin": "catalog:ui.client"
+  },
+  "生命值|19|help:items": {
+   "en": "HP",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "生活技能|11|panel:items": {
+   "en": "Life Skills",
+   "origin": "catalog:ui.client"
+  },
+  "生活技能|14|help:items": {
+   "en": "Life Skills",
+   "origin": "catalog:ui.client"
+  },
+  "电系攻防|9|panel:character-team/images": {
+   "en": "Ltn. A/D",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "相克|11|help:items": {
+   "en": "Counters",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "相生|11|help:items": {
+   "en": "Boosts",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "等级|14|help:items": {
+   "en": "Level",
+   "origin": "catalog:ui.client"
+  },
+  "等级|5|panel:character-team/images": {
+   "en": "Level",
+   "origin": "catalog:ui.client"
+  },
+  "精神|5|panel:character-team/images": {
+   "en": "SPI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "系统信息提示|31|panel:game-hud": {
+   "en": "System Info",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "系统信息提示|31|panel:message-box": {
+   "en": "System Message",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "系统时间|7|help:items": {
+   "en": "SysTime",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "系统菜单|10|panel:items": {
+   "en": "Sys. Menu",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "系统设置|21|help:items": {
+   "en": "System Settings",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "组队界面|11|panel:character-team/images": {
+   "en": "Party UI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "组队界面|8|help:items": {
+   "en": "Party UI",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "经验|5|panel:character-team/images": {
+   "en": "EXP",
+   "origin": "catalog:ui.client"
+  },
+  "经验|8|help:items": {
+   "en": "EXP",
+   "origin": "catalog:ui.client"
+  },
+  "经验分配方式|17|panel:character-team/images": {
+   "en": "EXP Split Mode",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "网络速度|7|help:items": {
+   "en": "Net Spd",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "聊天对象|21|help:items": {
+   "en": "Chat Target",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "职业|5|panel:character-team/images": {
+   "en": "Class",
+   "origin": "catalog:ui.client"
+  },
+  "脚踩|6|help:items": {
+   "en": "Foot",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "自动奔跑|8|help:items": {
+   "en": "Auto Run",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "自动拾取附近物品|29|help:items": {
+   "en": "Auto Loot Nearby Items",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "自由拾取|12|panel:character-team/images": {
+   "en": "Free Loot",
+   "origin": "catalog:ui.client"
+  },
+  "花名|4|panel:character-team/images": {
+   "en": "Nick",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "苗疆竹林|19|map:items": {
+   "en": "Miaojiang Bamboo",
+   "origin": "catalog:glossary (map name)"
+  },
+  "衡山|5|map:items": {
+   "en": "Heng",
+   "origin": "catalog:glossary (map name)"
+  },
+  "衣服|5|panel:items": {
+   "en": "Armor",
+   "origin": "catalog:ui.client"
+  },
+  "表情|5|help:items": {
+   "en": "Emote",
+   "origin": "catalog:server.messages"
+  },
+  "装备|5|help:items": {
+   "en": "Gear",
+   "origin": "catalog:ui.client"
+  },
+  "西|15|map:items": {
+   "en": "West",
+   "origin": "catalog:server.messages"
+  },
+  "西北|19|map:items": {
+   "en": "Northwest",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "西南|18|map:items": {
+   "en": "Southwest",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "西藏|18|map:items": {
+   "en": "Tibet",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "角色属性|14|panel:character-team/images": {
+   "en": "Char. Stats",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "角色选择|10|panel:character-creation/images": {
+   "en": "Char. Sel.",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "角色选择|9|panel:session/images": {
+   "en": "Char Sel",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "记住帐号|14|panel:session/images": {
+   "en": "Save Account",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "请输入游戏帐号和密码|39|panel:session/images": {
+   "en": "Enter Account and Password",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "轮流拾取|12|panel:character-team/images": {
+   "en": "Round-Robin",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "道具装备|15|panel:items": {
+   "en": "Items & Equip",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "道家 女|8|label:character-creation/images": {
+   "en": "Tao. F",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "道家 男|7|label:character-creation/images": {
+   "en": "Tao. M",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "释家 女|7|label:character-creation/images": {
+   "en": "Bud. F",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "释家 男|8|label:character-creation/images": {
+   "en": "Bud. M",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "金|3|help:items": {
+   "en": "Met",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "闪避|5|panel:character-team/images": {
+   "en": "Dodge",
+   "origin": "catalog:ui.client"
+  },
+  "闪避|6|panel:items": {
+   "en": "Dodge",
+   "origin": "catalog:ui.client"
+  },
+  "队员名单|15|panel:character-team/images": {
+   "en": "Party List",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "附近玩家|15|panel:character-team/images": {
+   "en": "Nearby Players",
+   "origin": "catalog:ui.web"
+  },
+  "隐藏状态栏|10|help:items": {
+   "en": "Hide Stats",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "雁荡山|7|map:items": {
+   "en": "Yandang",
+   "origin": "catalog:glossary (map name)"
+  },
+  "靴子|5|panel:items": {
+   "en": "Boots",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "项链|5|panel:items": {
+   "en": "Neck",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "频道|10|help:items": {
+   "en": "Channel",
+   "origin": "catalog:ui.web"
+  },
+  "颜色|4|help:items": {
+   "en": "Colo",
+   "origin": "llm:gemini-3-flash-preview:ui-image-labels-v1"
+  },
+  "风云榜|13|panel:items": {
+   "en": "Top Rankings",
+   "origin": "catalog:glossary"
+  }
+ }
+}

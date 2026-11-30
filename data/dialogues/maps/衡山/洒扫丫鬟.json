@@ -1,0 +1,150 @@
+{
+  "npc_name": "洒扫丫鬟",
+  "map_name": "衡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "洒扫丫鬟",
+      "text": "你是什么人，竟敢私闯民宅！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "这后面就是寒冰尸魔的藏身处？倒是雅致！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "洒扫丫鬟",
+      "text": "站住！什么寒冰尸魔？我不认识，后面是我的闺房，你再乱来我就喊人了！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "哈哈哈，那你就大声喊好了，我看这衡山荒岭能有谁来？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "洒扫丫鬟",
+      "text": "非礼啊！来人啊！！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($九尾狐)",
+          "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
+          "Return",
+          "EndIf",
+          "If($同室操戈==5)",
+          "If($九尾狐<<2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "洒扫丫鬟",
+      "text": "——",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "喊！接着喊！魔界的怪物都能给你喊来，倒也不简单！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "洒扫丫鬟",
+      "text": "你要干什么！救命啊！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "寒冰尸魔",
+      "text": "住手！",
+      "img": "\\head\\邪派\\护法\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "你就是寒冰尸魔？终于肯现身了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "寒冰尸魔",
+      "text": "你是什么人？大家井水不犯河水，为何苦苦相逼？",
+      "img": "\\head\\邪派\\护法\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我只是执行五损魔君的命令，只要你交出仙石，大家都好交代。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "寒冰尸魔",
+      "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+      "img": "\\head\\邪派\\护法\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($寒冰尸魔)",
+          "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
+          "FadeIn()",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "洒扫丫鬟",
+      "text": "你是什么人，竟敢私闯民宅！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

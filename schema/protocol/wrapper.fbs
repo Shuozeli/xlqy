@@ -1,0 +1,265 @@
+// wrapper.fbs — Top-level message envelope for xlqy3.
+//
+// All client↔server messages are wrapped in either C2sWrapper or S2cWrapper.
+// The FlatBuffers union provides native type discrimination — no manual msg_type
+// byte needed on the wire.
+//
+// Wire format (over TCP):
+//   [u32 LE size prefix]  — written by finish_size_prefixed()
+//   [FlatBuffer bytes]    — root type is C2sWrapper or S2cWrapper
+//
+// Direction is known from context (client always sends C2sWrapper; server always
+// sends S2cWrapper), so a single-byte direction tag is optional.
+
+include "protocol.fbs";   // pulls in player.fbs, npc.fbs, common.fbs transitively
+include "movement.fbs";   // Movement Protocol v2: prediction/ack/replication
+include "snapshot.fbs";   // S2cWorldSnapshot initial/resync + S2cHeartbeat
+include "map_resource.fbs"; // typed terrain/scene resources + path responses
+include "catalogue_storage.fbs"; // offline-compiled item/skill runtime catalogues
+include "assistant.fbs"; // server-hosted 仙侣助手 control + statistics
+include "companions.fbs"; // original manual pet/summon control
+include "equipment_upgrade.fbs"; // 欧冶子 one-step equipment upgrade
+include "latency.fbs"; // C2sPing/S2cPong network latency probe
+include "jump.fbs"; // C2sJump/S2cPlayerJump Alt+click jump
+include "player_log.fbs"; // per-character 日志 pages + live append
+include "welfare.fbs"; // 福利: 活跃度, chests, 签到, 元宝 week cap
+include "equipment_refine.fbs"; // 欧冶子 洗练 (equipment progression v2)
+include "equipment_inlay.fbs"; // uncapped single-attribute gem inlay panel
+include "equipment_recycle.fbs"; // batch recycle for above-mortal equipment
+include "afk.fbs"; // 每日委托, 离线挂机结算 (任务挂机 slots deprecated)
+include "npc_task_mark.fbs"; // ! / ? marks over task NPC heads
+include "resume.fbs"; // automatic reconnect without the password
+
+namespace xlqy3.proto;
+
+// ── Client → Server union ────────────────────────────────────────────────────
+
+union AnyC2s {
+  C2sLogin,
+  C2sSelectChar,
+  C2sMove,
+  C2sAttack,
+  C2sUseSkill,
+  C2sChat,
+  C2sPickup,
+  C2sTalkToNpc,
+  C2sQuestAction,
+  C2sEquip,
+  C2sUnequip,
+  C2sUseItem,
+  C2sDropItem,
+  C2sBuyItem,
+  C2sSellItem,
+  C2sCraft,
+  C2sAllocStat,
+  C2sUsePortal,
+  C2sTeamInvite,
+  C2sTeamAccept,
+  C2sTeamLeave,
+  C2sTeamKick,
+  C2sFriendAdd,
+  C2sFriendRemove,
+  C2sFriendInspect,
+  C2sDuel,
+  C2sQuit,
+  C2sSetMount,
+  C2sMoveCommand,
+  C2sRun,
+  C2sStand,
+  C2sRevive,
+  C2sSetPkMode,
+  C2sMoveItem,
+  C2sSplitItem,
+  C2sOpenShop,
+  C2sTransferStoreGold,
+  C2sDiscardGold,
+  C2sItemService,
+  C2sItemCommand,
+  C2sVendingCommand,
+  C2sBuyVendingItem,
+  C2sTradeCommand,
+  C2sDialogueResponse,
+  C2sTaskCommand,
+  C2sQuestionCommand,
+  C2sSit,
+  C2sSkillCommand,
+  C2sScreenFadeComplete,
+  C2sTrustManage,
+  C2sGuildInspect,
+  C2sGuildCreate,
+  C2sGuildApply,
+  C2sGuildApplicationDecision,
+  C2sGuildInvite,
+  C2sGuildInvitationDecision,
+  C2sGuildPublishNotice,
+  C2sGuildDeleteNotice,
+  C2sGuildAssignRank,
+  C2sGuildAssignTitle,
+  C2sGuildLeave,
+  C2sGuildKick,
+  C2sGuildTransferMaster,
+  C2sGuildDissolve,
+  C2sGuildDonate,
+  C2sMarry,
+  C2sMarryAccept,
+  C2sDivorce,
+  C2sAscend,
+  C2sRetiredAuctionList, // retired: no auction house in the original
+  C2sRetiredAuctionBid, // retired: no auction house in the original
+  C2sRetiredAuctionBuyout, // retired: no auction house in the original
+  C2sRetiredAuctionCancel, // retired: no auction house in the original
+  C2sRetiredAuctionSearch, // retired: no auction house in the original
+  C2sTopTenRequest,
+  C2sCreateChar,
+  C2sResourceAction,
+  C2sSetPortrait,
+  C2sTeamControl,
+  C2sSortBag,
+  C2sDebugActorBars,
+  C2sDebugSkillFixture,
+  C2sAssistantStart,
+  C2sAssistantStop,
+  C2sAssistantUpdateConfig,
+  C2sFriendDecision,
+  C2sFriendRelationSet,
+  C2sCompanionAttack,
+  C2sCompanionMove,
+  C2sAssistantStatisticsRefresh,
+  C2sAssistantStatisticsClear,
+  C2sAssistantExchange,
+  C2sAssistantStatisticsImport,
+  // Append only: older union discriminator values are a wire ABI.
+  C2sMapRequest,
+  C2sPathRequest,
+  C2sRegister,
+  C2sCombatObject,
+  C2sEquipmentUpgrade,
+  C2sPing,
+  C2sJump,
+  C2sPlayerLogRequest,
+  C2sWelfareRequest,
+  C2sEquipmentRefine,
+  C2sAfkRequest,
+  C2sSetLocale, // i18n: in-game language switch
+  C2sEquipmentInlay,
+  C2sEquipmentRecycle,
+  C2sResume, // automatic reconnect with the in-memory resume token
+  C2sRevokeResume, // forget a remembered login (resume.fbs)
+}
+
+/// Single root table for all client-to-server messages.
+table C2sWrapper {
+  msg: AnyC2s;
+}
+
+// ── Server → Client union ────────────────────────────────────────────────────
+
+union AnyS2c {
+  S2cLoginOk,
+  S2cLoginFail,
+  S2cEnterMap,
+  S2cStateUpdate,
+  S2cAttrUpdate,
+  S2cNpcUpdate,
+  S2cNpcDied,
+  S2cNpcSpawned,
+  S2cPlayerHit,
+  S2cChat,
+  S2cInventory,
+  S2cGoldUpdate,
+  S2cSkillList,
+  S2cQuestResult,
+  S2cShopList,
+  S2cShopResult,
+  S2cCraftResult,
+  S2cLevelUp,
+  S2cFloorItem,
+  S2cTeamUpdate,
+  S2cKick,
+  S2cPkUpdate,
+  S2cFriendList,
+  S2cDuelResult,
+  S2cMoveAck,
+  S2cMoveResult,
+  S2cNpcVisibility,
+  S2cNpcChanged,
+  S2cNpcDespawned,
+  S2cEntityMovement,
+  S2cPlayerRun,
+  S2cPlayerStand,
+  S2cActionResult,
+  S2cVendingView,
+  S2cVendingResult,
+  S2cTradeInvitation,
+  S2cTradeState,
+  S2cDialogueNode,
+  S2cTaskSnapshot,
+  S2cQuestionPrompt,
+  S2cQuestionResult,
+  S2cQuestionClosed,
+  S2cQuestionInvitation,
+  S2cMapPkMode,
+  S2cPlayerSit,
+  S2cSkillPresentation,
+  S2cScreenFade,
+  S2cMapPresentation,
+  S2cVisibleTaskLogDeleted,
+  S2cTaskPanel,
+  S2cPlayerRenamed,
+  S2cGuildInfo,
+  S2cGuildUpdate,
+  S2cMarryResult,
+  S2cAscendResult,
+  S2cRetiredAuctionListResult, // retired: no auction house in the original
+  S2cRetiredAuctionSearchResult, // retired: no auction house in the original
+  S2cTopTen,
+  S2cCreateCharResult,
+  S2cSelectCharFail,
+  S2cWorldSnapshot,   // initial/resync dynamic client baseline (Bevy client)
+  S2cCatalogue,       // static item/skill defs, sent once at login (Bevy client)
+  S2cHeartbeat,       // periodic fbs liveness/time sync; no gameplay domains
+  S2cMapResource,     // complete terrain + road/building painter data
+  S2cPathResponse,    // authoritative source-coordinate waypoints
+  S2cAssistantSnapshot,
+  S2cAssistantStateChanged,
+  S2cAssistantControlResult,
+  S2cAssistantStatisticsDelta,
+  S2cActorMotionPlan,
+  S2cActorMotionStopped,
+  S2cAssistantConfigChanged,
+  // Append new variants: persisted typed map frames store this discriminator.
+  S2cGuildMemberDelta,
+  S2cGuildNoticeDelta,
+  S2cGuildInvitation,
+  S2cGuildApplication,
+  S2cGuildCommandResult,
+  S2cTeamInvitation,
+  S2cFriendProfile,
+  S2cFriendInvitation,
+  S2cFriendRelations,
+  S2cMountAppearance,
+  S2cTeamApplication,
+  S2cVendingWords,
+  S2cActorRunReaffirmed,
+  S2cResourceError,
+  S2cEquipmentUpgradePreview,
+  S2cEquipmentUpgradeResult,
+  S2cPong,
+  S2cPlayerJump,
+  S2cPlayerLogPage,
+  S2cPlayerLogAppend,
+  S2cWelfareStatus,
+  S2cEquipmentRefineState,
+  S2cAfkStatus,
+  S2cNpcTaskMarks,
+  S2cEquipmentInlayState,
+  S2cEquipmentRecycleState,
+  S2cResumeToken, // issued after a password login (resume.fbs)
+}
+
+/// Single root table for all server-to-client messages.
+table S2cWrapper {
+  msg: AnyS2c;
+}
+
+root_type S2cWrapper;

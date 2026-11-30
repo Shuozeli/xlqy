@@ -1,0 +1,159 @@
+{
+  "npc_name": "刘公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "刘公子",
+      "text": "等你到了23在来找我吧!",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"偷书窃玉\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "刘公子",
+      "text": "多谢帮忙。",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($偷书窃玉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "刘公子",
+      "text": "救命啊,救命啊!",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你怎么了?发生什么事了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "刘公子",
+      "text": "我的包裹被偷了,里边有<color=255,128,0>一块宝玉</color>,一份当今文人的<color=255,128,0>书稿</color>,一把<color=255,128,0>金钥匙</color>.这些东西对我都很重要,求你帮我找回来吧.",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [
+        {
+          "text": "1、哦,居然有这样的事发生?你别着急,我这就帮你把东西找回来.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、算了吧,多一事不如少一事.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "刘公子",
+      "text": "真是太感谢你了,当时事发突然,我就看见他往西南边的<color=255,128,0>仙霞岭秘道</color>跑了。",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "恩,知道了.你就在此等我.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "刘公子",
+      "text": "世态冷漠啊,这可叫我如何是好啊.",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($偷书窃玉 == 1)",
+          "GetItem(\"宝玉\",1,$宝玉)",
+          "If $宝玉  >= 1",
+          "GetItem(\"书稿\",1,$书稿)",
+          "If $书稿  >= 1",
+          "GetItem(\"金钥匙\",1,$金钥匙)",
+          "If $金钥匙  >= 1",
+          "RunTask(\"\\task\\杭州城\\刘公子的奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "刘公子",
+      "text": "谢谢,谢谢,太谢谢了.",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "刘公子",
+      "text": "赶快帮帮我啊.",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($偷书窃玉 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "刘公子",
+      "text": "谢谢,谢谢,太谢谢了.",
+      "img": "\\Head\\城镇\\公子\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

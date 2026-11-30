@@ -1,0 +1,38 @@
+{
+  "id": "帮助凤仙",
+  "name": "帮助凤仙",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极"
+      ],
+      "task_text": "到桐柏山秘道搜集7只白猪妖的爪子和7只黑猪妖的獠牙.",
+      "description": "桐柏山秘道里出现了无数妖魔,破坏了陵寝的风水,李家也因此中落.帮李龙极弄来7只白猪妖的爪子和7只黑猪妖的獠牙回来,以便弄清这些妖怪的来路.",
+      "required_items": [
+        {
+          "item_name": "白猪妖的爪子",
+          "count": 7
+        },
+        {
+          "item_name": "黑猪妖的獠牙",
+          "count": 7
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 67000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

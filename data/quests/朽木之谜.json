@@ -1,0 +1,11 @@
+{
+  "id": "朽木之谜",
+  "name": "朽木之谜",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "飞升任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 10,
+  "steps": [],
+  "_source": "merged"
+}

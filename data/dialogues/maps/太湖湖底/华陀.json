@@ -1,0 +1,533 @@
+{
+  "npc_name": "华陀",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "C_6",
+      "speaker": "华陀",
+      "text": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_7",
+      "speaker": "主角",
+      "text": "华陀前辈,晚辈受释武尊之托,向你打听一件事儿?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_8",
+      "speaker": "华陀",
+      "text": "我现在忙着呢,谁的话也没空听.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_9",
+      "speaker": "主角",
+      "text": "可是人命关天……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_10",
+      "speaker": "华陀",
+      "text": "别防碍我!",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "要不我帮你去捉吧?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "那我再等等!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_14",
+      "speaker": "华陀",
+      "text": "你帮我捉?你行不行啊?",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_15",
+      "speaker": "主角",
+      "text": "试试看吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_16",
+      "speaker": "华陀",
+      "text": "好吧,你要记住,万年草精非常狡猾.要想捉住非常困难.我需要十只万年草精,你要是能帮我捉到,我就给你治病!",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_17",
+      "speaker": "主角",
+      "text": "不是我有病,是别人.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_18",
+      "speaker": "华陀",
+      "text": "好了,不管是你还是别人,就这么着吧!你快去,我在这里等你.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($捕捉草精,1)",
+          "AddTaskLog(\"捕捉草精\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "C_25",
+      "speaker": "华陀",
+      "text": "……",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($捕捉草精==1)",
+          "GetItem(\"万年草精\",10,$wwy)",
+          "If($wwy<<10)"
+        ]
+      }
+    },
+    {
+      "id": "C_33",
+      "speaker": "华陀",
+      "text": "我需要10个万年草精.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "C_36",
+      "speaker": "华陀",
+      "text": "哈哈,真想不到,这么难捉的万年草精都被你捉到了.好了,你不是要问我吗,现在问吧.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_37",
+      "speaker": "主角",
+      "text": "柳家夫人莫名奇妙的得了一场怪病,释武尊前辈说他丢了三魂.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_38",
+      "speaker": "华陀",
+      "text": "人身共有三魂,一名胎光,是人身的太清阳和之气；一名爽灵,是人身的阴气之变；一名幽精,是人身阴气之杂,人身又共存七魄,第一魄名尸狗,其第二魄名伏矢,其第三魄名雀阴,其第四魄名吞贼,其第五魄名非毒,其第六魄名除秽,其第七魄名臭肺.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_39",
+      "speaker": "主角",
+      "text": "那不知道三魂丢失要怎么才能医治?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_40",
+      "speaker": "华陀",
+      "text": "三魂存于左眼.七魄存于右眼.在人临死之前三魂七魄聚于眉心.合于中阴身一同等待轮回转世.人死后魂魄是经泥宫,由眉心释出,或经丹田由会阴溢出.如果在死前将一只眼睛剜下来.三魂七魄便不能聚齐.魂或者魄就会留在死体上不能离开??也就是所谓的永世不得超生??可有此种说法?",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_41",
+      "speaker": "主角",
+      "text": "啊?那不是说柳夫人可能会永世不得超生?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_42",
+      "speaker": "华陀",
+      "text": "这倒不至于,像你说的,柳夫人并不是双眼有伤.依我看来,丢三魂很可能是被谁摄走了.一般来讲,如果没有极大的深仇大恨,是不至于摄人魂魄的.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_43",
+      "speaker": "主角",
+      "text": "那柳夫从可有救?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_44",
+      "speaker": "华陀",
+      "text": "当然有救了!只要找到摄取这位柳夫人魂魄的人,从他手里夺回她的三魂,再由一个高僧或是再来找老夫,将三魂归位,就可以了.不过前提是她的三魂还在!",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_45",
+      "speaker": "主角",
+      "text": "这样啊,那我知道了.多谢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($捕捉草精,2)",
+          "RunTask(\"\\task\\主线任务\\捕捉草精奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($十步一杀>=5)",
+          "If($捕捉草精==2)"
+        ]
+      }
+    },
+    {
+      "id": "C_55",
+      "speaker": "华陀",
+      "text": "我知道的都已经告诉你了.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_1",
+      "speaker": "华陀",
+      "text": "你怎么去了这么久？那三魂找到了吗？",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_2",
+      "speaker": "主角",
+      "text": "说来话长。先生，我已经把柳夫人的魂魄找到了。不知道接下来该怎么做，还请先生指点一二。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_3",
+      "speaker": "华陀",
+      "text": "既然魂魄还在，老夫便有办法将三魂归位。现在我就去一趟柳府，这里还有一件事情需要你帮忙。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "先生尽管吩咐",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我有要事在身，请先生稍候",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "华陀",
+      "text": "你要帮我出一趟远门，去江陵府，如何？",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "主角",
+      "text": "江陵府？我还从未去过那么远的地方。先生所托何事？我正想远游磨砺磨砺。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "华陀",
+      "text": "年轻人有此心便好。江陵府的华大官人是我的内侄，在江陵经营药铺生意。如今天数将变，魔物频出，恐怕江陵也少不了劫难。我这里有一张治愈魔怪咬伤的药方，你帮我送到华大官人手上，这样一旦有人受伤也好有个应对.",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "遵命",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"千里江陵\")",
+          "AddTaskLog(\"序言二\")",
+          "RunTask(\"\\Task\\主线任务\\千里江陵.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_18",
+      "speaker": "华陀",
+      "text": "也罢，你速去速回！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($千里江陵 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_24",
+      "speaker": "华陀",
+      "text": "老夫也要前往柳府走一遭了！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_2",
+      "speaker": "华陀",
+      "text": "道不同不相为谋，自己好自为之吧！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "华陀",
+      "text": "你怎么去了这么久？那三魂找到了吗？",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "主角",
+      "text": "说来话长。先生，我已经把柳夫人的魂魄找到了。不知道接下来该怎么做，还请先生指点一二。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "华陀",
+      "text": "既然魂魄还在，老夫便有办法将三魂归位。现在我就去一趟柳府，这里没你什么事了，退下吧。",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [
+        {
+          "text": "先生似乎对我不太放心。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "是，再有吩咐尽管叫我。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "主角",
+      "text": "先生似乎对我不太放心。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "华陀",
+      "text": "你从何时堕入魔道的？",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "主角",
+      "text": "人各有志，是修仙还是修魔只不过出于对修真的不同见解，似乎谈不上一个堕字！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "华陀",
+      "text": "哼哼，好一幅伶牙俐齿！也罢，道不同不相为谋，大家从此井水不犯河水。只望你不要越陷越深，危害苍生。到时候莫怪老夫无情！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_15",
+      "speaker": "主角",
+      "text": "受教了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_16",
+      "speaker": "华陀",
+      "text": "你帮我一场总算有些缘分，如今缘尽于此，我这里有样东西你拿去吧！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_17",
+      "speaker": "主角",
+      "text": "这是何物？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "华陀",
+      "text": "江陵府潇湘五丑之一的黑炎子早年是我的同窗，他把这件金算盘留在了我这。这五人性格古怪，非仙非魔，不正不邪，这些年行事越来越荒唐，我不屑与此人为伍，你愿修魔不妨去找他们！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_19",
+      "speaker": "主角",
+      "text": "如此甚好！先生保重，晚辈告辞了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_20",
+      "speaker": "华陀",
+      "text": "江陵府相隔近千里，好自为之！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"曲径通幽\")",
+          "AddTaskLog(\"序言二\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\曲径通幽.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "B_28",
+      "speaker": "主角",
+      "text": "是，再有吩咐尽管叫我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_29",
+      "speaker": "华陀",
+      "text": "嗯，去吧，去吧！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($曲径通幽 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_35",
+      "speaker": "华陀",
+      "text": "道不同不相为谋，自己好自为之吧！",
+      "img": "\\head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "C",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

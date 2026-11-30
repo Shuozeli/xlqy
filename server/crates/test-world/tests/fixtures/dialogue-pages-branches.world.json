@@ -1,0 +1,44 @@
+{
+  "format": "xlqy-test-world",
+  "id": "dialogue/pages-branches",
+  "random_seed": 240827,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787788800000
+  },
+  "accounts": [
+    {
+      "id": "dialogue-pages-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "dialogue-pages-player",
+          "name": "翻页甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 20780, "y": 8944 }
+        }
+      ]
+    },
+    {
+      "id": "dialogue-branches-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "dialogue-branches-player",
+          "name": "分支乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 20780, "y": 8944 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

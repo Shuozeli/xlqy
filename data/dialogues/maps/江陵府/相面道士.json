@@ -1,0 +1,27 @@
+{
+  "npc_name": "相面道士",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "相面道士",
+      "text": "少侠，请留步！我看少侠印堂发黑，似乎近日将有血光之灾！",
+      "img": "\\head\\城镇\\特色\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "人在江湖，身不由己！谢谢先生提醒，我会多加小心的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

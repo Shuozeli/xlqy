@@ -1,0 +1,57 @@
+[package]
+name    = "xlqy3-server"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+test-world-harness = ["dep:xlqy3-test-world"]
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[[example]]
+name = "map_scene_checkpoint"
+required-features = ["test-world-harness"]
+
+[[example]]
+name = "seed_test_world"
+required-features = ["test-world-harness"]
+
+[dependencies]
+xlqy3-shared = { path = "../shared" }
+flatbuffers  = "25.12.19"
+anyhow       = { workspace = true }
+tokio        = { workspace = true }
+tracing      = { workspace = true }
+tracing-subscriber = { workspace = true }
+redis        = { workspace = true }
+clap         = { workspace = true }
+uuid         = { workspace = true }
+rand         = { workspace = true }
+encoding_rs  = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+rusqlite     = { version = "=0.37.0", features = ["bundled"] }
+argon2       = "=0.6.0"
+chrono       = "0.4"
+image        = { version = "0.25", default-features = false, features = ["png"] }
+png          = "0.18"
+sha2         = { workspace = true }
+xlqy3-test-world = { path = "../test-world", optional = true }
+
+# HTTP resources + binary WebSocket (`/ws`) stack
+axum         = { version = "0.8", features = ["ws"] }
+base64       = "0.22"
+futures-util = "0.3"
+
+[dev-dependencies]
+sha2 = { workspace = true }
+# Test-only declarative worlds for the in-process assistant scenario runner.
+xlqy3-test-world = { path = "../test-world" }
+tokio-tungstenite = "0.29"
+syn = { version = "=2.0.119", features = ["full"] }
+quote = "=1.0.47"
+xlqy-map-compiler = { path = "../../tools/map-compiler" }
+tower = { version = "0.5", features = ["util"] }

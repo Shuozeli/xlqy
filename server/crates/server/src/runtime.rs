@@ -1,0 +1,472 @@
+use anyhow::Result;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::sync::Mutex;
+
+use crate::{
+    crafting, db, death_scripts, dungeon, equipment_lines, flowers, gathering, items, loot,
+    mount_render, mounts, passability, pets, shop, simulation_clock, skills, snapshot,
+    storage_snapshot, task_ir, task_objectives, teleport,
+    world::{self, SharedWorld, World},
+    ws,
+};
+
+mod lock_watchdog;
+mod panic_log;
+
+/// Runs blocking storage work without stalling an async worker: on the
+/// multi-threaded server runtime the worker hands its other tasks off first.
+/// Used where the call must stay inside a held world lock.
+pub(crate) fn blocking_section<T>(work: impl FnOnce() -> T) -> T {
+    match tokio::runtime::Handle::try_current().map(|handle| handle.runtime_flavor()) {
+        Ok(tokio::runtime::RuntimeFlavor::MultiThread) => tokio::task::block_in_place(work),
+        _ => work(),
+    }
+}
+
+pub struct ServerConfig {
+    pub ws_plain_bind: String,
+    #[cfg(unix)]
+    pub ws_unix_socket: Option<PathBuf>,
+    pub data: PathBuf,
+    pub redis_url: String,
+    pub desktop_local: bool,
+    pub debug_simulation: bool,
+    pub debug_clock_unix_ms: Option<u64>,
+    pub debug_start_paused: bool,
+    pub debug_random_seed: Option<u64>,
+}
+
+pub async fn run_server(args: ServerConfig) -> Result<()> {
+    panic_log::install();
+    #[cfg(unix)]
+    anyhow::ensure!(
+        args.desktop_local || args.ws_unix_socket.is_none(),
+        "--ws-unix-socket requires --desktop-local"
+    );
+    let simulation_clock = if args.debug_simulation {
+        if args.debug_start_paused {
+            simulation_clock::controlled_clock_start_paused(args.debug_clock_unix_ms)
+        } else {
+            args.debug_clock_unix_ms.map_or_else(
+                simulation_clock::controlled_clock,
+                simulation_clock::controlled_clock_at,
+            )
+        }
+    } else {
+        if args.debug_start_paused {
+            anyhow::bail!("--debug-start-paused requires --debug-simulation");
+        }
+        if args.debug_clock_unix_ms.is_some() {
+            anyhow::bail!("--debug-clock-unix-ms requires --debug-simulation");
+        }
+        if args.debug_random_seed.is_some() {
+            anyhow::bail!("--debug-random-seed requires --debug-simulation");
+        }
+        simulation_clock::system_clock()
+    };
+
+    let actor_sprites = snapshot::initialize_sprite_catalogue(&args.data)?;
+    tracing::info!(entries = actor_sprites, "Loaded actor sprite catalogue");
+    // The server never reads or serves `assets/`: clients render from their
+    // own package and every runtime declaration lives under `--data`.
+    mount_render::initialize(&args.data)?;
+
+    let storage_url = args.redis_url;
+    let storage_kind = if storage_url.starts_with("sqlite:") {
+        "SQLite"
+    } else {
+        "Redis"
+    };
+    db::init_schema(&storage_url)?;
+    let loaded_guilds = db::load_guild_registry(&storage_url)?;
+    tracing::info!(
+        guilds = loaded_guilds.registry.guilds.len(),
+        revision = loaded_guilds.revision,
+        storage = storage_kind,
+        "Recovered authoritative guild registry"
+    );
+    match db::drain_character_commands(&storage_url) {
+        Ok(restored) if restored.completed > 0 || restored.ambiguous > 0 => {
+            tracing::info!(
+                completed = restored.completed,
+                ambiguous = restored.ambiguous,
+                "Drained durable character restoration commands"
+            );
+        }
+        Ok(_) => {}
+        Err(error) => {
+            tracing::warn!(
+                %error,
+                "Durable character restoration remains pending after startup drain failure"
+            );
+        }
+    }
+    tracing::info!(storage = storage_kind, "Using player state storage");
+
+    let npc_templates = world::load_npc_templates(&args.data)?;
+    tracing::info!("Loaded {} NPC templates", npc_templates.len());
+    // The selected-source task IR below is the only task authority. The
+    // historical normalized `data/quests` export (identity collisions) is not
+    // loaded; NPCs without an exact source dialogue script fail closed to the
+    // ordinary greeting.
+    let task_ir = task_ir::TaskIrCatalogue::load(&args.data)?;
+    let task_objectives =
+        task_objectives::TaskObjectiveCatalogue::load_with_ir(&args.data, &task_ir)?;
+    tracing::info!(
+        client_scripts = task_ir.summary.client_script_count,
+        server_scripts = task_ir.summary.server_script_count,
+        instructions = task_ir.summary.instruction_count,
+        "Loaded authoritative selected-source task IR"
+    );
+    tracing::info!(
+        tasks = task_objectives.len(),
+        steps = task_objectives.step_count(),
+        requirements = task_objectives.requirement_count(),
+        "Loaded authoritative selected-source task objective catalogue"
+    );
+    let skills = skills::SkillCatalogue::load_required(&args.data)?;
+    let source_drops = loot::SourceDropCatalogue::load(&args.data)?;
+    tracing::info!(
+        item_sections = source_drops.drop_section_count(),
+        task_sections = source_drops.task_section_count(),
+        "Loaded source NPC drop tables"
+    );
+    let source_death_scripts = death_scripts::SourceDeathScriptCatalogue::load(&args.data)?;
+    tracing::info!(
+        resolved = source_death_scripts.resolved_count(),
+        missing = source_death_scripts.missing_count(),
+        "Loaded source NPC death scripts"
+    );
+    let items = items::ItemCatalogue::load(&args.data)?;
+    tracing::info!(
+        items = items.len(),
+        scaled_potions = items.potion_scaling().len(),
+        "Loaded source item catalogue and potion scaling"
+    );
+    let pets = pets::PetCatalogue::load(&args.data, &items)?;
+    tracing::info!(
+        entries = pets.len(),
+        pets = pets.true_pet_count(),
+        characters = pets.resolved_character_count(),
+        "Loaded source pet catalogue"
+    );
+    let shops = shop::ShopCatalogue::load(&args.data, &items)?;
+    tracing::info!(shops = shops.len(), "Loaded source shop catalogue");
+    let crafting = crafting::CraftingCatalogue::load(&args.data, &items)?;
+    tracing::info!(rules = crafting.len(), "Loaded source crafting catalogue");
+    let pet_mount_rules = crate::pet_mount::PetMountRules::load(&args.data, &items)?;
+    let mut equipment_lines = equipment_lines::EquipmentLineCatalogue::load(&args.data, &items)?;
+    // 坐骑升级 60→90 (pet/mount progression) rides the same line mechanism.
+    equipment_lines.install_mount_lines(&pet_mount_rules, &items)?;
+    crate::pet_mount::install(pet_mount_rules);
+    // Item frames date timed effects (有效期至) in the server's local calendar.
+    xlqy3_shared::equipment_progression::install_local_day(|unix_secs| {
+        crate::inventory::source_local_day_at(unix_secs.saturating_mul(1_000))
+    });
+    // Batch 4: 周活跃 chests, 赛季 track and 成就 (fail closed).
+    let goal_rules = crate::goals::GoalRules::load(&args.data, &items)?;
+    tracing::info!(
+        seasons = goal_rules.seasons.len(),
+        achievements = goal_rules.achievements.len(),
+        "Loaded weekly/season/achievement declarations"
+    );
+    crate::goals::install(goal_rules);
+    // TaskNPC.ini / VIP.ini / Task\*.txt / .npc tables behind the ! and ?
+    // marks over NPC heads (fail closed).
+    let npc_task_marks = crate::npc_task_marks::MarkCatalogue::load(&args.data)?;
+    tracing::info!(
+        offer_npcs = npc_task_marks.offers.len(),
+        vip_npcs = npc_task_marks.vips.len(),
+        "Loaded NPC task mark tables"
+    );
+    crate::npc_task_marks::install(npc_task_marks);
+    // Operations: the event calendar gating the minute-script events.
+    let event_calendar = crate::operations::calendar::EventCalendar::load(&args.data)?;
+    let pk_rules = crate::social::PkRules::load(&args.data)?;
+    tracing::info!(
+        allow_feud = pk_rules.allow_feud,
+        red_name_value = pk_rules.red_name_value,
+        prison_pk_value = pk_rules.prison_pk_value,
+        "Loaded PK rules declaration"
+    );
+    tracing::info!(
+        multipliers = event_calendar.multipliers.len(),
+        "Loaded event calendar declaration"
+    );
+    tracing::info!(
+        lines = equipment_lines.len(),
+        "Loaded equipment line declaration"
+    );
+    let equipment_refine =
+        crate::equipment_progression::refine::RefineRules::load(&args.data, &items)?;
+    tracing::info!(
+        stats = equipment_refine.stats.len(),
+        "Loaded 洗练 declaration"
+    );
+    let equipment_inlay =
+        crate::equipment_progression::inlay::InlayRules::load(&args.data, &items)?;
+    tracing::info!(
+        stats = equipment_inlay.stats.len(),
+        "Loaded equipment inlay declaration"
+    );
+    let equipment_recycle =
+        crate::equipment_progression::recycle::RecycleRules::load(&args.data, &items)?;
+    tracing::info!(
+        classes = equipment_recycle.classes.len(),
+        "Loaded equipment recycle declaration"
+    );
+    let source_gathering = gathering::SourceGatheringCatalogue::load(&args.data, &items)?;
+    tracing::info!(
+        tables = source_gathering.len(),
+        "Loaded source mining and gathering tables"
+    );
+    let source_flowers = flowers::SourceFlowerCatalogue::load(&args.data)?;
+    tracing::info!(
+        names = source_flowers.len(),
+        "Loaded source flower catalogue"
+    );
+
+    let passability = passability::PassabilityMap::load(&args.data);
+    let source_portals = teleport::SourcePortalCatalogue::load(&args.data)?;
+    tracing::info!(
+        maps = source_portals.map_count(),
+        regions = source_portals.region_count(),
+        portals = source_portals.portal_count(),
+        "Loaded source map regions and portals"
+    );
+    let mounts = mounts::MountCatalogue::load(&args.data)?;
+    mounts.validate_against_items(&items)?;
+
+    // 活跃度 chest account limit (decision 5) survives a restart: today's
+    // claimers come back from the reward ledger.
+    let reward_day = crate::inventory::source_local_day_at(simulation_clock.unix_time_ms());
+    let reward_claimers = crate::db::reward_chest_claimers(&storage_url, reward_day)?;
+    tracing::info!(
+        claimers = reward_claimers.len(),
+        "Loaded today's 活跃度 chest claimers from the reward ledger"
+    );
+    let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone());
+    let world: SharedWorld = Arc::new(Mutex::new({
+        let mut runtime = World::new(npc_templates, skills, passability, mounts);
+        runtime.debug_simulation = args.debug_simulation;
+        // Deterministic E2E worlds keep monsters on their spawn cells.
+        runtime.npc_random_run = !args.debug_simulation;
+        runtime.debug_random_seed = args.debug_random_seed;
+        runtime.set_simulation_clock(simulation_clock.clone());
+        runtime.set_recovered_guild_registry(loaded_guilds);
+        runtime.set_snapshot_sink(snapshot_sink.clone());
+        runtime.reward_claims.seed(reward_day, reward_claimers);
+        runtime.event_calendar = event_calendar;
+        runtime.pk_rules = pk_rules;
+        runtime.snapshot_guilds_nonblocking();
+        runtime.task_ir = Some(task_ir);
+        runtime.task_objectives = task_objectives;
+        runtime.source_portals = source_portals;
+        runtime.source_drops = source_drops;
+        runtime.source_death_scripts = source_death_scripts;
+        runtime.items = items;
+        runtime.pets = pets;
+        runtime.shops = shops;
+        runtime.crafting = crafting;
+        runtime.equipment_lines = equipment_lines;
+        runtime.equipment_refine = equipment_refine;
+        runtime.equipment_inlay = equipment_inlay;
+        runtime.equipment_recycle = equipment_recycle;
+        runtime.source_gathering = source_gathering;
+        runtime.source_flowers = source_flowers;
+        world::load_and_spawn_all_maps(&mut runtime, &args.data)?;
+        let tower =
+            dungeon::TowerCatalogue::load(&args.data, &runtime.npc_templates, &runtime.items)?;
+        anyhow::ensure!(
+            runtime.maps.contains_key(&tower.base_map)
+                && runtime.maps.contains_key(&tower.return_point.map),
+            "tower base or return map is not loaded"
+        );
+        tracing::info!(floors = tower.floors.len(), "Loaded 通天塔 declaration");
+        runtime.dungeons.tower = Some(tower);
+        let trials = crate::pet_mount::TrialCatalogue::load(
+            &args.data,
+            &runtime.npc_templates,
+            &runtime.items,
+        )?;
+        for decl in &trials.trials {
+            anyhow::ensure!(
+                runtime.maps.contains_key(&decl.base_map),
+                "trial base map {} is not loaded",
+                decl.base_map
+            );
+        }
+        tracing::info!(
+            trials = trials.trials.len(),
+            "Loaded 灵兽谷/御风台 declaration"
+        );
+        runtime.dungeons.trials = Some(trials);
+        runtime.dungeons.storage_url = Some(storage_url.clone());
+        crate::afk::load(&mut runtime, &args.data)?;
+        runtime.login_catalogues = crate::login_catalogue::LoginCatalogues::build(
+            &runtime.items,
+            &runtime.skills,
+            &runtime.crafting,
+            &runtime.npc_templates,
+            runtime
+                .task_ir
+                .as_ref()
+                .expect("task IR is loaded above"),
+        );
+        for locale in xlqy3_shared::catalogue_asset::LOCALES {
+            if let Some(catalogue) = runtime.login_catalogues.get(locale) {
+                tracing::info!(
+                    locale = locale.wire_value(),
+                    bytes = catalogue.frame.len(),
+                    hash = format!("{:016x}", catalogue.hash),
+                    "Encoded static login catalogue"
+                );
+            }
+        }
+        runtime
+    }));
+    let lock_watchdog = tokio::spawn(lock_watchdog::run(world.clone()));
+    let tick_task = {
+        let world = Arc::clone(&world);
+        let storage = storage_url.clone();
+        tokio::spawn(world::tick_loop(world, storage))
+    };
+    if args.desktop_local {
+        // The native client uses this same authoritative FlatBuffers session
+        // and typed map/asset router. A private stdin command is the only
+        // successful shutdown path; the parent waits for exit 0 as its save
+        // acknowledgement. EOF or a malformed command still drains, but fails.
+        let request_result = Arc::new(std::sync::Mutex::new(
+            None::<std::result::Result<(), String>>,
+        ));
+        let request_result_for_reader = Arc::clone(&request_result);
+        let shutdown = async move {
+            let result = tokio::task::spawn_blocking(|| {
+                let mut command = String::new();
+                let read = std::io::stdin()
+                    .read_line(&mut command)
+                    .map_err(|error| format!("read desktop shutdown command: {error}"))?;
+                if read == 0 {
+                    return Err("desktop launcher stdin closed without shutdown request".into());
+                }
+                if command.trim_end_matches(&['\r', '\n'][..]) != "shutdown" {
+                    return Err("invalid desktop shutdown command".into());
+                }
+                Ok(())
+            })
+            .await
+            .unwrap_or_else(|error| Err(format!("desktop shutdown reader failed: {error}")));
+            *request_result_for_reader.lock().unwrap() = Some(result);
+        };
+        #[cfg(unix)]
+        let listener_result = if let Some(socket) = args.ws_unix_socket.as_deref() {
+            ws::serve_unix_desktop(
+                socket,
+                world.clone(),
+                storage_url,
+                args.debug_simulation,
+                shutdown,
+            )
+            .await
+        } else {
+            ws::serve_plain_desktop(
+                &args.ws_plain_bind,
+                world.clone(),
+                storage_url,
+                args.debug_simulation,
+                shutdown,
+            )
+            .await
+        };
+        #[cfg(not(unix))]
+        let listener_result = ws::serve_plain_desktop(
+            &args.ws_plain_bind,
+            world.clone(),
+            storage_url,
+            args.debug_simulation,
+            shutdown,
+        )
+        .await;
+        tick_task.abort();
+        lock_watchdog.abort();
+        let _ = tick_task.await;
+        // The worker may still be writing guild/player mirrors after all WS
+        // sessions close. An exit-0 acknowledgement requires its real barrier.
+        let flush_result = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
+            .await
+            .map_err(|_| anyhow::anyhow!("desktop snapshot flush timed out"))?;
+        listener_result?;
+        flush_result?;
+        {
+            let world = world.lock().await;
+            anyhow::ensure!(
+                world.character_sessions.is_empty()
+                    && world.managed_characters.is_empty()
+                    && world.online.is_empty(),
+                "desktop-local world retains a live or trust-managed character; save not confirmed"
+            );
+        }
+        request_result
+            .lock()
+            .unwrap()
+            .take()
+            .ok_or_else(|| anyhow::anyhow!("desktop shutdown request was not observed"))?
+            .map_err(anyhow::Error::msg)?;
+        return Ok(());
+    }
+    // Dedicated (multi-player) server: one plain HTTP + binary WebSocket
+    // listener. It is the only game transport; a listener failure ends the
+    // process instead of leaving a server that accepts no players.
+    let served = ws::serve_plain(
+        &args.ws_plain_bind,
+        world,
+        storage_url,
+        args.debug_simulation,
+    )
+    .await;
+    // A graceful stop saved every session; make the background mirror
+    // durable too before the process exits.
+    tick_task.abort();
+    lock_watchdog.abort();
+    let _ = tick_task.await;
+    let flushed = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
+        .await
+        .map_err(|_| anyhow::anyhow!("snapshot flush timed out on shutdown"));
+    served?;
+    flushed??;
+    tracing::info!("server stopped after saving every session");
+    Ok(())
+}
+
+#[cfg(test)]
+mod debug_clock_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn start_paused_is_rejected_before_production_server_initialization() {
+        // Arrange: empty addresses/data must never be inspected by this gate.
+        let config = ServerConfig {
+            ws_plain_bind: String::new(),
+            #[cfg(unix)]
+            ws_unix_socket: None,
+            data: PathBuf::new(),
+            redis_url: String::new(),
+            desktop_local: false,
+            debug_simulation: false,
+            debug_clock_unix_ms: None,
+            debug_start_paused: true,
+            debug_random_seed: None,
+        };
+
+        // Act
+        let error = run_server(config).await.unwrap_err();
+
+        // Assert
+        assert_eq!(
+            error.to_string(),
+            "--debug-start-paused requires --debug-simulation"
+        );
+    }
+}

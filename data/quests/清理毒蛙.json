@@ -1,0 +1,11 @@
+{
+  "id": "清理毒蛙",
+  "name": "清理毒蛙",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【魔界四将－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 12,
+  "steps": [],
+  "_source": "merged"
+}

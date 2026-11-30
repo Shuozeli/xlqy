@@ -1,0 +1,671 @@
+{
+  "format": "xlqy-weekly-season",
+  "version": 1,
+  "provenance": "Batch 4 (docs/design/afk-quest-reward-design.md §3.3 weekly, §7.4 season track, decision 16; docs/weekly-season-achievements.md). Suggested values (decision 6): ship, then tune from the reward ledger. Server-only declaration; clients see it inside the FlatBuffers S2cWelfareStatus.",
+  "weekly_chests": [
+    {
+      "points": 300,
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 30
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 2
+        },
+        {
+          "kind": "numen",
+          "amount": 100
+        },
+        {
+          "kind": "random_inlay_gem",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "points": 500,
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 50
+        },
+        {
+          "kind": "item",
+          "name": "强化宝石",
+          "count": 3
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 2
+        },
+        {
+          "kind": "random_inlay_gem",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "points": 700,
+      "rewards": [
+        {
+          "kind": "yuanbao",
+          "amount": 80
+        },
+        {
+          "kind": "item",
+          "name": "神器碎片",
+          "count": 1
+        },
+        {
+          "kind": "item",
+          "name": "洗练石",
+          "count": 3
+        },
+        {
+          "kind": "random_inlay_gem",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "season": {
+    "points_per_level": 100,
+    "max_level": 50,
+    "sources": {
+      "activity_point": 1,
+      "tower_first_clear": 20,
+      "trial_clear": 20,
+      "commission": 10
+    },
+    "seasons": [
+      {
+        "id": 1,
+        "name": "第一赛季",
+        "start": "2026-11-16",
+        "days": 28
+      },
+      {
+        "id": 2,
+        "name": "第二赛季",
+        "start": "2026-12-14",
+        "days": 28
+      },
+      {
+        "id": 3,
+        "name": "第三赛季",
+        "start": "2027-01-11",
+        "days": 28
+      },
+      {
+        "id": 4,
+        "name": "第四赛季",
+        "start": "2027-02-08",
+        "days": 28
+      },
+      {
+        "id": 5,
+        "name": "第五赛季",
+        "start": "2027-03-08",
+        "days": 28
+      },
+      {
+        "id": 6,
+        "name": "第六赛季",
+        "start": "2027-04-05",
+        "days": 28
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 120
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 24000
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 190
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "major": true,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "无瑕升级宝石",
+            "count": 5
+          },
+          {
+            "kind": "item",
+            "name": "完美升级宝石",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 31000
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 260
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 38000
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 330
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "major": true,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "70级神器碎片",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 400
+          }
+        ]
+      },
+      {
+        "level": 31,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 32,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 52000
+          }
+        ]
+      },
+      {
+        "level": 33,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 34,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 35,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 36,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 37,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 470
+          }
+        ]
+      },
+      {
+        "level": 38,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 39,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 59000
+          }
+        ]
+      },
+      {
+        "level": 40,
+        "major": true,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化保护",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 41,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 42,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 43,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "强化宝石",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 44,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "numen",
+            "amount": 540
+          }
+        ]
+      },
+      {
+        "level": 45,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "洗练石",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 46,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "gold",
+            "amount": 66000
+          }
+        ]
+      },
+      {
+        "level": 47,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "灵泉露",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 48,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "兽魂石",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 49,
+        "major": false,
+        "rewards": [
+          {
+            "kind": "item",
+            "name": "坐骑灵羽",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "level": 50,
+        "major": true,
+        "rewards": [
+          {
+            "kind": "title",
+            "title": "赛季之星"
+          },
+          {
+            "kind": "item",
+            "name": "70级神器碎片",
+            "count": 10
+          }
+        ]
+      }
+    ]
+  }
+}

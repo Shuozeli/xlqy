@@ -1,0 +1,75 @@
+{
+  "npc_name": "小七",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "大磊",
+      "text": "小七，你的饼，能让我吃一口好吗？",
+      "img": "\\head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "小七",
+      "text": "才不要呢，上次让你咬一口，你一嘴就把我的饼给吞了。",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "大磊",
+      "text": "你就让我吃一口吧，我这次不会一口吞下去的。真的。",
+      "img": "\\head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "小七",
+      "text": "真的？好吧，就给你吃一口好了。",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "大磊",
+      "text": "太好了。",
+      "img": "\\head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "小七",
+      "text": "啊，你不是说不一口吞了我的饼子的吗？",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "大磊",
+      "text": "是啊，所以我手里还剩了一小块。",
+      "img": "\\head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小七",
+      "text": "。。。。。。",
+      "img": "\\head\\城镇\\小孩\\010.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

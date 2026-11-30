@@ -1,0 +1,25 @@
+# Static site configuration (build input only; never served).
+# Build: uv run python site/build.py   ->  site/dist/
+# Operator overrides: copy to ~/.config/xlqy-ops/site.toml (or set XLQY_SITE_CONFIG).
+
+[site]
+name = "仙侣奇缘2 重制版"
+short = "仙侣奇缘2 重制版"
+tagline = "爱好者同人重制 · 免费 · 非官方"
+qq_group = "YOUR_COMMUNITY_GROUP"
+canonical_base = "https://xlqy.example.com"
+
+[download]
+published = true
+base = "https://dl.example.com"
+mac_path = "/setup/XLQY-Setup-macos-arm64.dmg"
+win_path = "/setup/XLQY-Setup-windows-x64.exe"
+mac_size = "约 2.6 MB"
+win_size = "约 5.3 MB"
+mac_app_name = "XLQY-Setup-macos-arm64.dmg"
+version = "0.8.3 测试版"
+
+[web]
+play_url = "https://play.example.com"
+play_note = "免安装 · 资源按需加载"
+companion_url = "https://m.example.com"

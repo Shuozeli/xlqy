@@ -1,0 +1,315 @@
+{
+  "npc_name": "潘介",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "潘介",
+      "text": "真是个不成器的畜牲.",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($不肖之子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "潘介",
+      "text": "真是个不成器的畜牲.",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "究竟什么事?老爷子发这么大的火.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "潘介",
+      "text": "我的独子潘俊不学古玩生意,不管我的家业,却整天喜欢在太湖湖底摸鱼.我怎么叫他都不肯出来,真是气死老夫了!你来帮老夫教训他一顿如何?",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [
+        {
+          "text": "好吧,我正想看看令公子是怎样的人.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这是你的家事,我不方便管.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "我下去看看,到底令公子怎么想的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "潘介",
+      "text": "替老夫好好教训这个畜牲一顿!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($不肖之子,1)",
+          "AddTaskLog(\"不肖之子\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "潘介",
+      "text": "哼!老夫就在这等他上来!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($不肖之子 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "潘介",
+      "text": "快去教训这个畜牲!不必手下留情!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($不肖之子 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "潘介",
+      "text": "快去教训这个畜牲!不必手下留情!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($不肖之子 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "潘介",
+      "text": "什么?潘海平?这个小畜牲,还敢擅自改名,他只要出了水面老夫非打断他的腿.",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘介的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($不肖之子 >> 3)",
+          "GetLevel($L)",
+          "If($L << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "潘介",
+      "text": "老夫就在这等他上来!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "潘介",
+      "text": "气……气死老……老夫了,畜……畜牲!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "老爷子您消消火,别气坏了身子.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "潘介",
+      "text": "我在这等……等了多日,受了风……风寒,年……年纪……大了,怕是不……不行了.你能……能否帮我去……叫那个逆……逆子?我有……有话说.",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [
+        {
+          "text": "我这就去,你老人家别急!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还要去啊?这个,容我想想再说.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "老爷子你挺住,我这就去叫潘俊来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($浪子回头,1)",
+          "AddTaskLog(\"浪子回头\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "潘介",
+      "text": "你……你干脆替,老……老夫收尸吧!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($浪子回头 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "潘介",
+      "text": "快……快去!我……我撑不住了!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "潘介",
+      "text": "快……快去!我……我撑不住了!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($浪子回头 == 3)",
+          "GetItem(\"活肺止痰膏\",1,$ztg)",
+          "If($ztg << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "潘介",
+      "text": "快……快去!我……我撑不住了!",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "潘介",
+      "text": "哼!逆子,还救我做什么?",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "老爷子别说话,先把药吃了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\潘介的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($浪子回头 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_82",
+      "speaker": "潘介",
+      "text": "那个逆子来看过我了,总算还有点孝心,不想把老头子气死.",
+      "img": "\\Head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_83",
+      "speaker": "主角",
+      "text": "浪子回头金不换,老爷子以后多约束他,令郎定能成器.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

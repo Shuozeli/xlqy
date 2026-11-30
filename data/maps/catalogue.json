@@ -1,0 +1,833 @@
+{
+  "total": 92,
+  "maps": [
+    {
+      "name": "小比武场",
+      "area": "",
+      "type": "arena",
+      "type_zh": "比武场",
+      "width": 100,
+      "height": 75,
+      "hash": "9bf63fda"
+    },
+    {
+      "name": "比武场",
+      "area": "武当山洞",
+      "type": "arena",
+      "type_zh": "比武场",
+      "width": 30,
+      "height": 15,
+      "hash": "5e6a7ac3"
+    },
+    {
+      "name": "奇石洞",
+      "area": "奇石洞",
+      "type": "cave",
+      "type_zh": "野外洞府",
+      "width": 100,
+      "height": 75,
+      "hash": "10677a50"
+    },
+    {
+      "name": "洞庭湖",
+      "area": "武当山",
+      "type": "cave",
+      "type_zh": "野外洞府",
+      "width": 200,
+      "height": 150,
+      "hash": "fa8270f4"
+    },
+    {
+      "name": "杭州城",
+      "area": "花雨洞",
+      "type": "city",
+      "type_zh": "城市",
+      "width": 100,
+      "height": 75,
+      "hash": "67aa247b"
+    },
+    {
+      "name": "江陵府",
+      "area": "江陵府",
+      "type": "city",
+      "type_zh": "城市",
+      "width": 300,
+      "height": 100,
+      "hash": "eb821c3d"
+    },
+    {
+      "name": "五行山山洞一",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "e81e66db"
+    },
+    {
+      "name": "五行山山洞三",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "5d246579"
+    },
+    {
+      "name": "五行山山洞二",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "d0acd06e"
+    },
+    {
+      "name": "五行山山洞五",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "eb2f4a96"
+    },
+    {
+      "name": "五行山山洞四",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "13837ca4"
+    },
+    {
+      "name": "地乾",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 30,
+      "height": 15,
+      "hash": "36be031c"
+    },
+    {
+      "name": "地兑",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 30,
+      "height": 15,
+      "hash": "f0aeed60"
+    },
+    {
+      "name": "地坎",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "c96d796a"
+    },
+    {
+      "name": "地坤",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "9c353200"
+    },
+    {
+      "name": "地巽",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "38112d53"
+    },
+    {
+      "name": "地离",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "4ce8bd35"
+    },
+    {
+      "name": "地艮",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "5af0584a"
+    },
+    {
+      "name": "地震",
+      "area": "巫山秘道",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 200,
+      "height": 150,
+      "hash": "31de725f"
+    },
+    {
+      "name": "天乾",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "e52b0197"
+    },
+    {
+      "name": "天兑",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "459a2069"
+    },
+    {
+      "name": "天坎",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "8e3d889b"
+    },
+    {
+      "name": "天坤",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "c049b8c6"
+    },
+    {
+      "name": "天巽",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "52dfd8ca"
+    },
+    {
+      "name": "天离",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 3,
+      "hash": "353510b6"
+    },
+    {
+      "name": "天艮",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "c0f7408d"
+    },
+    {
+      "name": "天震",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 3,
+      "hash": "64b81d45"
+    },
+    {
+      "name": "朱火一层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "a6725d7f"
+    },
+    {
+      "name": "朱火三层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "2f5e7012"
+    },
+    {
+      "name": "朱火二层",
+      "area": "衡山",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "b0972060"
+    },
+    {
+      "name": "朱火五层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "11e7f81c"
+    },
+    {
+      "name": "朱火四层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "83541ab7"
+    },
+    {
+      "name": "桐柏山秘道二层",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 200,
+      "height": 150,
+      "hash": "c9a46c9d"
+    },
+    {
+      "name": "玄土一层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "8000ec78"
+    },
+    {
+      "name": "玄土三层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "3c32294a"
+    },
+    {
+      "name": "玄土二层",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "a7c159d3"
+    },
+    {
+      "name": "玄土五层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "5ae0115e"
+    },
+    {
+      "name": "玄土四层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "6e9e90b7"
+    },
+    {
+      "name": "白木一层",
+      "area": "洞庭湖",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "01f79459"
+    },
+    {
+      "name": "白木三层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "9967fde8"
+    },
+    {
+      "name": "白木二层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "0cce5d97"
+    },
+    {
+      "name": "白木五层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "c7017582"
+    },
+    {
+      "name": "白木四层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "307f07bb"
+    },
+    {
+      "name": "耀金一层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "d807de81"
+    },
+    {
+      "name": "耀金三层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "da231227"
+    },
+    {
+      "name": "耀金二层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "5cf801cf"
+    },
+    {
+      "name": "耀金五层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "b4b0a7e9"
+    },
+    {
+      "name": "耀金四层",
+      "area": "洞庭湖",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "39d1946b"
+    },
+    {
+      "name": "花雨洞二层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "44552325"
+    },
+    {
+      "name": "青水一层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "93cb637f"
+    },
+    {
+      "name": "青水三层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 25,
+      "hash": "b5cd2ca0"
+    },
+    {
+      "name": "青水二层",
+      "area": "",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 300,
+      "height": 50,
+      "hash": "4afce042"
+    },
+    {
+      "name": "青水五层",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "95df7e78"
+    },
+    {
+      "name": "青水四层",
+      "area": "武当山洞",
+      "type": "instance",
+      "type_zh": "刷本副本",
+      "width": 100,
+      "height": 75,
+      "hash": "774089ec"
+    },
+    {
+      "name": "仙霞岭秘道",
+      "area": "",
+      "type": "secret",
+      "type_zh": "秘道/室内",
+      "width": 300,
+      "height": 50,
+      "hash": "4407d894"
+    },
+    {
+      "name": "巫山秘道",
+      "area": "巫山秘道",
+      "type": "secret",
+      "type_zh": "秘道/室内",
+      "width": 300,
+      "height": 100,
+      "hash": "2e8302f0"
+    },
+    {
+      "name": "桐柏山秘道",
+      "area": "仙霞岭",
+      "type": "secret",
+      "type_zh": "秘道/室内",
+      "width": 200,
+      "height": 150,
+      "hash": "cf146c63"
+    },
+    {
+      "name": "武夷山秘道",
+      "area": "",
+      "type": "secret",
+      "type_zh": "秘道/室内",
+      "width": 203,
+      "height": 151,
+      "hash": "0f03cf9f"
+    },
+    {
+      "name": "七星洞",
+      "area": "七星洞",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 300,
+      "height": 100,
+      "hash": "893e5051"
+    },
+    {
+      "name": "七星洞二层",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 100,
+      "height": 75,
+      "hash": "ccf67bd6"
+    },
+    {
+      "name": "伏羲殿",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 300,
+      "height": 3,
+      "hash": "d5fc45aa"
+    },
+    {
+      "name": "情缘岛",
+      "area": "情缘岛",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 203,
+      "height": 149,
+      "hash": "378a8f43"
+    },
+    {
+      "name": "情缘岛室内",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 300,
+      "height": 100,
+      "hash": "875d39f2"
+    },
+    {
+      "name": "文王殿",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 100,
+      "height": 75,
+      "hash": "91a9e7ae"
+    },
+    {
+      "name": "桃花岛",
+      "area": "太行山洞",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 200,
+      "height": 150,
+      "hash": "b11a59f0"
+    },
+    {
+      "name": "桃花岛室内",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 100,
+      "height": 75,
+      "hash": "ab327ef4"
+    },
+    {
+      "name": "竹林沼泽",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 300,
+      "height": 1,
+      "hash": "bcbc1631"
+    },
+    {
+      "name": "花雨洞",
+      "area": "武当山洞",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 30,
+      "height": 15,
+      "hash": "3b0f951c"
+    },
+    {
+      "name": "试炼幻境",
+      "area": "",
+      "type": "special",
+      "type_zh": "特殊",
+      "width": 100,
+      "height": 75,
+      "hash": "b005ee70"
+    },
+    {
+      "name": "太湖湖底",
+      "area": "太湖湖底",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 100,
+      "height": 75,
+      "hash": "ebcdb3a8"
+    },
+    {
+      "name": "武当山洞",
+      "area": "江陵府",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 300,
+      "height": 225,
+      "hash": "742f90e5"
+    },
+    {
+      "name": "泰山山洞",
+      "area": "",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 100,
+      "height": 75,
+      "hash": "a18ff803"
+    },
+    {
+      "name": "洞庭湖底",
+      "area": "",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 100,
+      "height": 75,
+      "hash": "97152445"
+    },
+    {
+      "name": "滇池池底",
+      "area": "",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 100,
+      "height": 75,
+      "hash": "fbdf39b3"
+    },
+    {
+      "name": "衡山山洞",
+      "area": "衡山山洞",
+      "type": "underground",
+      "type_zh": "地下",
+      "width": 100,
+      "height": 75,
+      "hash": "edae8fe4"
+    },
+    {
+      "name": "万邪岭",
+      "area": "",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 300,
+      "height": 100,
+      "hash": "0040b32a"
+    },
+    {
+      "name": "五行山东",
+      "area": "",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 300,
+      "height": 25,
+      "hash": "6057442b"
+    },
+    {
+      "name": "五行山西",
+      "area": "",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "6dd73138"
+    },
+    {
+      "name": "仙霞岭",
+      "area": "武当山洞",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 30,
+      "height": 15,
+      "hash": "de7077bd"
+    },
+    {
+      "name": "天台山",
+      "area": "天台山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 300,
+      "height": 220,
+      "hash": "5b5f123e"
+    },
+    {
+      "name": "天目山",
+      "area": "天目山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "f5699964"
+    },
+    {
+      "name": "太湖",
+      "area": "太湖",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "29f92e15"
+    },
+    {
+      "name": "巫山",
+      "area": "巫山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "686496a1"
+    },
+    {
+      "name": "桐柏山",
+      "area": "洞庭湖",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "96a2ee4b"
+    },
+    {
+      "name": "武夷山",
+      "area": "武夷山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "717327fd"
+    },
+    {
+      "name": "武当山",
+      "area": "泰山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 200,
+      "height": 150,
+      "hash": "a6886608"
+    },
+    {
+      "name": "武陵源",
+      "area": "武陵源",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 200,
+      "height": 150,
+      "hash": "387c8697"
+    },
+    {
+      "name": "泰山",
+      "area": "苗疆竹林",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 200,
+      "height": 150,
+      "hash": "ba9c1bc0"
+    },
+    {
+      "name": "滇池",
+      "area": "",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "5538a599"
+    },
+    {
+      "name": "苗疆竹林",
+      "area": "",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "766567f0"
+    },
+    {
+      "name": "衡山",
+      "area": "武当山洞",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 30,
+      "height": 15,
+      "hash": "d3ad961a"
+    },
+    {
+      "name": "雁荡山",
+      "area": "雁荡山",
+      "type": "wilderness",
+      "type_zh": "野外",
+      "width": 100,
+      "height": 75,
+      "hash": "7056873c"
+    }
+  ]
+}

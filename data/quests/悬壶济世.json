@@ -1,0 +1,82 @@
+{
+  "id": "悬壶济世",
+  "name": "悬壶济世",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "唐四"
+      ],
+      "task_text": "同天台山的唐四进行决斗。",
+      "description": "倔强的唐四莫名其妙的找你比武，奉陪到底吧！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2430,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "16级靴子",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "唐四"
+      ],
+      "task_text": "到天目山打到10个子午虫，回天台山交给唐四。",
+      "description": "击败唐四后，要求你帮他打到10个子午虫,可以在金龟子处寻得。",
+      "required_items": [
+        {
+          "item_name": "子午虫",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2430,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "16级靴子",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "唐四",
+        "沈九"
+      ],
+      "task_text": "去杭州城找沈九",
+      "description": "这人真怪，打输了居然还有礼物送你，到杭州沈九处去领吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2430,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "16级靴子",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

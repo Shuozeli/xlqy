@@ -1,0 +1,11 @@
+{
+  "id": "鸳鸯二箭",
+  "name": "鸳鸯二箭",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 8,
+  "steps": [],
+  "_source": "merged"
+}

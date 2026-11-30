@@ -1,0 +1,67 @@
+{
+  "npc_name": "流浪汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "堂堂七尺男儿,为何在路边哭哭啼啼的呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "流浪汉",
+      "text": "想妻心切!",
+      "img": "\\Head\\城镇\\船夫\\011.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你的妻子呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "流浪汉",
+      "text": "我将她卖了还了赌债.",
+      "img": "\\Head\\城镇\\船夫\\011.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "那你还有颜面想她?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "流浪汉",
+      "text": "因为又没赌本了嘛.",
+      "img": "\\Head\\城镇\\船夫\\011.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "禽兽不如的家伙!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

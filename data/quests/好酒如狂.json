@@ -1,0 +1,474 @@
+{
+  "id": "好酒如狂",
+  "name": "好酒如狂",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 29,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "回答杭州城鞭炮商人提出的问题。",
+      "description": "鞭炮商人给回答问题的人免费做鞭炮，不管真假，先答完题再说。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "答完题，问问鞭炮摊贩做鞭炮有什么要帮忙的吗？",
+      "description": "为了得到鞭炮，问问鞭炮摊贩看看有什么能帮忙的吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "到仙霞岭密道从独眼盗贼身上借点铝粉回来。",
+      "description": "为了得到鞭炮，去找10个铝粉给鞭炮商人带回来。",
+      "required_items": [
+        {
+          "item_name": "铝粉",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "问问鞭炮摊贩还有什么需要你来做的",
+      "description": "为了得到鞭炮，问问鞭炮摊贩看看有什么能帮忙的吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "到仙霞岭挖硫磺和硝石各10个。",
+      "description": "找硫磺，硝石各10个带回来给鞭炮商人。",
+      "required_items": [
+        {
+          "item_name": "硫磺",
+          "count": 10
+        },
+        {
+          "item_name": "硝石",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "似乎火药的部分做的差不多了，看看鞭炮摊贩还有什么需要准备。",
+      "description": "为了更快的获得鞭炮，赶紧帮帮鞭炮摊贩吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 6,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "在杭州城附近挖直原木做成鞭炮用纸。",
+      "description": "找一张鞭炮用纸给鞭炮摊贩。",
+      "required_items": [
+        {
+          "item_name": "鞭炮用纸",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 7,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "做个鞭炮好慢啊，问问鞭炮摊贩还缺什么不。",
+      "description": "鞭炮摊贩不知道在为什么发愁，问问他原因。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 8,
+      "npc_names": [
+        "鞭炮摊贩",
+        "万全"
+      ],
+      "task_text": "去天目山找万全要1个麻茎。",
+      "description": "鞭炮商人听说万全很不好说话，可麻茎又只能跟他要，还是小心点好。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 9,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "从万全要了1个麻茎，赶紧送到鞭炮摊贩那里吧。",
+      "description": "没想到这么轻松就得到了麻茎，新年新气象，人品好挡也挡不住，赶紧送到鞭炮摊贩那里去吧。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 10,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "问问鞭炮摊贩还有什么要帮忙的吗？",
+      "description": "看他忙好久了，问问现在状况如何了。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 11,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "时辰不早了，找10瓶红花酒10串腊肉来垫垫肚子。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "红花酒",
+          "count": 10
+        },
+        {
+          "item_name": "腊肉",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 12,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "该吃的也吃了，该喝的也喝了，问问鞭炮摊贩是不是可以开工了。",
+      "description": "吃喝完了问问鞭炮摊贩是不是应该开始干活了。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 13,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "找一个30级以上声望80以上的人来帮忙。",
+      "description": "鞭炮商人一个人已经忙不过来了，找一个人来帮忙。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 14,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "忙了半天，终于做完了，把答应给鞭炮摊贩的仙侣结准备好给他。",
+      "description": "终于干完了，看看鞭炮摊贩做完了没？",
+      "required_items": [
+        {
+          "item_name": "仙侣结",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 15,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "答完题，问问鞭炮摊贩做礼花有什么要帮忙的吗？",
+      "description": "为了得到鞭炮，问问鞭炮摊贩看看有什么能帮忙的吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 16,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "到仙霞岭密道从独眼盗贼身上借点铝粉回来。",
+      "description": "为了得到鞭炮，去找15个铝粉给鞭炮商人带回来。",
+      "required_items": [
+        {
+          "item_name": "铝粉",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 17,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "问问鞭炮摊贩还有什么需要你来做的",
+      "description": "为了得到鞭炮，问问鞭炮摊贩看看有什么能帮忙的吗？",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 18,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "到仙霞岭挖硫磺和硝石各15个。",
+      "description": "找硫磺，硝石各15个带回来给鞭炮商人。",
+      "required_items": [
+        {
+          "item_name": "硫磺",
+          "count": 15
+        },
+        {
+          "item_name": "硝石",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 19,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "似乎火药的部分做的差不多了，看看鞭炮摊贩还有什么需要准备。",
+      "description": "为了更快的获得鞭炮，赶紧帮帮鞭炮摊贩吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 20,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "在杭州城附近挖直原木做成鞭炮用纸。",
+      "description": "找一张鞭炮用纸给鞭炮商人。",
+      "required_items": [
+        {
+          "item_name": "鞭炮用纸",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 21,
+      "npc_names": [
+        "鞭炮摊贩",
+        "万全"
+      ],
+      "task_text": "做个礼花好慢啊，问问鞭炮摊贩还缺什么不。",
+      "description": "鞭炮摊贩不知道在为什么发愁，问问他原因。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 22,
+      "npc_names": [
+        "鞭炮摊贩",
+        "万全"
+      ],
+      "task_text": "去天目山找万全要1个麻茎。",
+      "description": "鞭炮商人听说万全很不好说话，可麻茎又只能跟他要，还是小心点好。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 23,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "从万全要了1个麻茎，赶紧送到鞭炮摊贩那里吧。",
+      "description": "没想到这么轻松就得到了麻茎，新年新气象，人品好挡也挡不住，赶紧送到鞭炮摊贩那里去吧。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 24,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "问问鞭炮摊贩还有什么要帮忙的吗？",
+      "description": "看他忙好久了，问问现在状况如何了。",
+      "required_items": [
+        {
+          "item_name": "麻茎",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 25,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "时辰不早了，找15瓶桂花酒10盘辣子鸡丁来垫垫肚子。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "桂花酒",
+          "count": 15
+        },
+        {
+          "item_name": "辣子鸡丁",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 26,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "该吃的也吃了，该喝的也喝了，问问鞭炮摊贩是不是可以开工了。",
+      "description": "吃喝完了问问鞭炮摊贩是不是应该开始干活了。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 27,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "找一个40级以上声望120以上的人来帮忙。",
+      "description": "鞭炮商人一个人已经忙不过来了，找一个人来帮忙。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      }
+    },
+    {
+      "step_num": 28,
+      "npc_names": [
+        "鞭炮摊贩"
+      ],
+      "task_text": "忙了半天，终于做完了，把答应给鞭炮摊贩的仙侣结准备好给他。",
+      "description": "终于干完了，看看鞭炮摊贩做完了没？",
+      "required_items": [
+        {
+          "item_name": "仙侣结",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

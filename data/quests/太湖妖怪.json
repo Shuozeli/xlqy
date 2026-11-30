@@ -1,0 +1,35 @@
+{
+  "id": "太湖妖怪",
+  "name": "太湖妖怪",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "崔晓莹",
+        "鳄鱼精"
+      ],
+      "task_text": "帮助崔晓莹除去太湖湖底的鳄鱼精,并取回鳄嘴钥.",
+      "description": "鳄鱼精抓来了崔晓莹逼婚,还把崔晓莹锁在了太湖湖底.只有杀死鳄鱼精拿到鳄嘴钥才能救她.",
+      "required_items": [
+        {
+          "item_name": "鳄嘴钥",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 17050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

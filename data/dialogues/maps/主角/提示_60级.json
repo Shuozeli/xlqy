@@ -1,0 +1,2497 @@
+{
+  "npc_name": "提示_60级",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_15",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成天目山寻药,才能接到魂归故里任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)",
+          "If($瘟疫的恐慌 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_71",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成天下好甲,才能接到再遇学徒任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)",
+          "If($以毒攻毒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_103",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_116",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于奇石洞.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_117",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_130",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于奇石洞.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_131",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_158",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_171",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_184",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_211",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_223",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成女为悦己者容,才能接到雪耻奇石洞任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)",
+          "If($夺回宝经 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_228",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_253",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_267",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 37)"
+        ]
+      }
+    },
+    {
+      "id": "Main_271",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 38)"
+        ]
+      }
+    },
+    {
+      "id": "Main_275",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 39)"
+        ]
+      }
+    },
+    {
+      "id": "Main_279",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 40)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"【十步一杀】\",\"主线任务\",\"  释武尊\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_293",
+      "speaker": "游戏指导员",
+      "text": "接到此篇任务的前提是完成主线任务第一章第四篇【纵横天下】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_294",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_321",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_322",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_335",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_347",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If($侠之大者 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_349",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_362",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_363",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_376",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_405",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.接此任务前提是完成41级不肖之子的任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_406",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_419",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_420",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_433",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_434",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_447",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_448",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_461",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_462",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_491",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_503",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成吃在西湖,才能接到千金换蟹任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)",
+          "If($无支祁 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_508",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_509",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_522",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_523",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_535",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖，此任务为连续任务,完成失镜案,才能接到怪事接连任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 44)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"红眼魅\",\"等级任务\",\"  张遗家人\")",
+          "AddChoice(\"市井无赖\",\"等级任务\",\"  张逞\")",
+          "AddChoice(\"除恶逞凶\",\"等级任务\",\"  张逞\")",
+          "AddChoice(\"屠龙记\",\"等级任务\",\"  裴母\")",
+          "AddChoice(\"龙女奇缘\",\"等级任务\",\"  太湖龙王\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($红眼魅 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_556",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_557",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_570",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_571",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_583",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.此任务为连续任务,完成市井无赖,才能接到除恶逞凶任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "If($屠龙记 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_588",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_589",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_601",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于太湖湖底.此任务为连续任务,完成屠龙记,才能接到龙女奇缘任务。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 45)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"手到病除\",\"等级任务\",\"  小五子\")",
+          "AddChoice(\"楚老伯的酒\",\"等级任务\",\"  陈久\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($手到病除 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_619",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于武夷山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_620",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_633",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_662",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于武夷山.此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_663",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_675",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_679",
+      "speaker": "游戏指导员",
+      "text": "此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "If($蛇之药材 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_684",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_697",
+      "speaker": "游戏指导员",
+      "text": "此NPC位于武夷山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_698",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_724",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_737",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_763",
+      "speaker": "游戏指导员",
+      "text": "该NPC位于武夷山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_764",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_777",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_805",
+      "speaker": "游戏指导员",
+      "text": "该NPC位于武夷山秘道.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_806",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_818",
+      "speaker": "游戏指导员",
+      "text": "该NPC位于武夷山秘道.前提是完成49级白骨之患任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_822",
+      "speaker": "游戏指导员",
+      "text": "该NPC位于武夷山秘道,前提是完成49级秘道流骷任务",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_826",
+      "speaker": "游戏指导员",
+      "text": "该NPC位于杭州城,前提是完成49级荒窟鬼火任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 50)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"【仙河饮马】\",\"主线任务\",\"  妙善\")",
+          "AddChoice(\"镇妖之石\",\"等级任务\",\"  梁老伯\")",
+          "AddChoice(\"云上仙人\",\"等级任务\",\"  梁老伯\")",
+          "AddChoice(\"厉鬼冤怨\",\"等级任务\",\"  崔六叔\")",
+          "AddChoice(\"血衣迷踪\",\"等级任务\",\"  万事通\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_846",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于天台山，接到此篇任务的前提是完成主线任务第一章第五篇【十步一杀】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_847",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_858",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于杭州城",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_859",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_871",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于杭州城,接到此任务需完成50级镇妖之石任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "If ($厉鬼冤怨 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_876",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于杭州城.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_877",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_889",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于杭州城.需完成50级厉鬼冤怨任务方可触发此任务.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 51)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"恶鬼凶祠\",\"等级任务\",\"  庙祝\")",
+          "AddChoice(\"控尸妖法\",\"等级任务\",\"  庙祝\")",
+          "AddChoice(\"水落石出\",\"等级任务\",\"  庙祝\")",
+          "AddChoice(\"酒肉和尚\",\"等级任务\",\"  疯癫和尚\")",
+          "AddChoice(\"礼尚往来\",\"等级任务\",\"  刘郎\")",
+          "AddChoice(\"人头妖\",\"等级任务\",\"  庾谨\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_910",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_914",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成51级控尸妖法任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_918",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成51级恶鬼凶祠任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_922",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_926",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_930",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 52)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"祸不单行\",\"等级任务\",\"  冯寡妇\")",
+          "AddChoice(\"案中之案\",\"等级任务\",\"  卖柴人\")",
+          "AddChoice(\"护院猛兽\",\"等级任务\",\"  公子禹\")",
+          "AddChoice(\"失魂落魄\",\"等级任务\",\"  宋婶\")",
+          "AddChoice(\"八字纯阳\",\"等级任务\",\"  铁卦真人\")",
+          "AddChoice(\"忘恩负义\",\"等级任务\",\"  苏散骑\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_951",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_955",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成52级祸不单行任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_959",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_963",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_967",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成52级失魂落魄任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_971",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 53)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"假作真时\",\"等级任务\",\"  苏散骑\")",
+          "AddChoice(\"将功补过\",\"等级任务\",\"  虞定国\")",
+          "AddChoice(\"豹之报\",\"等级任务\",\"  公子禹\")",
+          "AddChoice(\"一牛两命\",\"等级任务\",\"  农夫胡谷\")",
+          "AddChoice(\"蹊跷死因\",\"等级任务\",\"  农夫胡谷\")",
+          "AddChoice(\"紫檀棺木\",\"等级任务\",\"  农夫胡谷\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_992",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成52级忘恩负义任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_996",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成53级假作真时任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1000",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成52级护院猛兽任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1004",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1008",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成53级一牛两命任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1012",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成53级蹊跷死因任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 54)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"幕后真凶\",\"等级任务\",\"  农夫胡谷\")",
+          "AddChoice(\"宝图之谜\",\"等级任务\",\"  仵作\")",
+          "AddChoice(\"前尘往事\",\"等级任务\",\"  雷啸\")",
+          "AddChoice(\"见面礼物\",\"等级任务\",\"  李绅\")",
+          "AddChoice(\"无赖肥五\",\"等级任务\",\"  谷神农\")",
+          "AddChoice(\"三株奇草\",\"等级任务\",\"  谷神农\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1033",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成53级紫檀棺木任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1037",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成53级幕后真凶任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1041",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于巫山.此任务须完成53级宝图之谜任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1045",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武陵源.此任务须完成53级前尘往事任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1049",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武当山.此任务须完成53级见面礼物任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1053",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武当山.此任务须完成53级无赖肥五任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 55)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"忍死须臾\",\"等级任务\",\"  雷啸\")",
+          "AddChoice(\"朽木之谜\",\"等级任务\",\"  李木\")",
+          "AddChoice(\"衡山虫怪\",\"等级任务\",\"木材店伙计\")",
+          "AddChoice(\"治标之方\",\"等级任务\",\"  李木\")",
+          "AddChoice(\"五毒虫痴\",\"等级任务\",\"  五毒虫痴\")",
+          "AddChoice(\"魔虫末日\",\"等级任务\",\"  五毒虫痴\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1074",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于巫山.此任务须完成54级三株奇草任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1078",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1082",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于衡山.此任务须完成55级朽木之谜任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1086",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成55级衡山虫怪任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1090",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成55级治标之方任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1094",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成55级五毒虫痴任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 56)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"寻找连城璧\",\"等级任务\",\"  岳无瑕\")",
+          "AddChoice(\"往生之镜\",\"等级任务\",\"  辛可鉴\")",
+          "AddChoice(\"瑕璧重圆\",\"等级任务\",\"清瑶公主\")",
+          "AddChoice(\"道姑的请求\",\"等级任务\",\"  常娥道姑\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1113",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1117",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成56级寻找连城璧任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1121",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于洞庭湖底.此任务须完成56级瑕璧重圆任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1125",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武当山.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 57)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"生死茫茫\",\"等级任务\",\"  苏石\")",
+          "AddChoice(\"幽梦还乡\",\"等级任务\",\"  苏石\")",
+          "AddChoice(\"银鞍照白马\",\"等级任务\",\"魏信灵\")",
+          "AddChoice(\"脱剑膝前横\",\"等级任务\",\"  魏信灵\")",
+          "AddChoice(\"五岳倒为轻\",\"等级任务\",\"朱海\")",
+          "AddChoice(\"意气素霓生\",\"等级任务\",\"  朱海\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1146",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1150",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成57级生死茫茫任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1154",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1158",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成57级银鞍照白马任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1162",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成57级脱剑膝前横任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1166",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成57级五岳倒为轻任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 58)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"遗宝端倪\",\"等级任务\",\"  仵作\")",
+          "AddChoice(\"楚阁遗宝\",\"等级任务\",\"  仵作\")",
+          "AddChoice(\"为民除鳄\",\"等级任务\",\"渔夫老大\")",
+          "AddChoice(\"白熊的研究\",\"等级任务\",\"  王怪医\")",
+          "AddChoice(\"猎人之子\",\"等级任务\",\"刘政雪\")",
+          "AddChoice(\"象魔的宝藏\",\"等级任务\",\"  路路通\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1187",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成55级忍死须臾任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1191",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成57级遗宝端倪任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1195",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于洞庭湖.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1199",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1203",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1207",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成58级猎人之子任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 59)",
+          "ChoiceTitle(\"你可以接到的任务\");",
+          "AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")",
+          "AddChoice(\"长生故殿\",\"等级任务\",\"  李龙极\")",
+          "AddChoice(\"无人私语\",\"等级任务\",\"  李龙极\")",
+          "AddChoice(\"比翼空愿\",\"等级任务\",\"李龙极\")",
+          "AddChoice(\"连理难依\",\"等级任务\",\"  李龙极\")",
+          "AddChoice(\"天长有尽\",\"等级任务\",\"李龙极\")",
+          "AddChoice(\"此恨无期\",\"等级任务\",\"  李龙极\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call Main",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1228",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1232",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成59级长生故殿任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1236",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成59级无人私语任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1240",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成59级比翼空愿任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1244",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成59级连理难依任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1248",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.此任务须完成59级天长有尽任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "查询飞升系统",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "查询等级任务",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不用了，谢谢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 60)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1257",
+      "speaker": "游戏指导员",
+      "text": "修行之路，难如登山，越是精深越是险阻重重。当修练到了一定的阶段便会因为自身的原因而使自己的修为停滞不前。这时往往需要借助自身之力来突破固有的瓶颈，才能一步一步的接近仙界的大门.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1258",
+      "speaker": "飞升的条件",
+      "text": "当玩家达到<color=255,128,0>60级</color>，便可以找固定NPC.完成飞升任务之后，便可以进行飞升。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1259",
+      "speaker": "飞升的选择",
+      "text": "一为<color=255,128,0>修仙</color>，一为<color=255,128,0>修魔</color>。修仙修魔只是在修行的理念里存在着对立，并不代表修行本身是正义或是邪恶。两种修行路线会有两种不同的修行经历。也关系着即将开放的仙魔大战。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1260",
+      "speaker": "飞升的过程",
+      "text": "等级第一次达到60级的玩家，可以到武夷山找<color=255,128,0>诸葛一世</color>询问仙魔的区别。<BR>修仙的角色到天目山找大愚先生。<BR>修魔的人，则需到武夷山密道找血魔。完成各自任务后，系统会发出通告。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1261",
+      "speaker": "飞升后角色变化",
+      "text": "在飞升之后，人物的等级会重新降到1级，从新开始修练。而此时人物等级上限为70级。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1262",
+      "speaker": "飞升后的奖励",
+      "text": "人物升级属性点变为6点。<BR>奖励5点战斗技能点。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1263",
+      "speaker": "飞升称号",
+      "text": "修仙者会得到称号——剑仙<BR>修魔者会得到称号——剑魔",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1264",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送到诸葛一世身边呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1286",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于江陵府.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1290",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武陵源.此任务须完成60级江陵府悬赏任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1294",
+      "speaker": "游戏指导员",
+      "text": "此任务NPC位于武陵源.此任务须完成60级寻访鬼卜子任务后才可触发.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($L == 61)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1302",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 62)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1306",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 63)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1310",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 64)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1314",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 65)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1318",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 66)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1322",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 67)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1326",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 68)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1330",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 69)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1334",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 70)"
+        ]
+      }
+    },
+    {
+      "id": "Main_1338",
+      "speaker": "游戏指导员",
+      "text": "该级别没有新任务！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

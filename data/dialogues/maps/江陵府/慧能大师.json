@@ -1,0 +1,35 @@
+{
+  "npc_name": "慧能大师",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "智善",
+      "text": "师傅，快看，莲花出淤泥而不染，我们是不是应该采妙莲之洁净，绝不可取污泥之混浊呢？",
+      "img": "\\Head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "慧能大师",
+      "text": "智善，你错了。污泥能生莲，也是好泥土。一切随缘，不可执著于表相！",
+      "img": "\\Head\\城镇\\特色\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "智善",
+      "text": "谢谢师傅指点，弟子受教了！",
+      "img": "\\Head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

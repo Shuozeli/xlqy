@@ -1,0 +1,31 @@
+{
+  "id": "商旅芙蓉",
+  "name": "商旅芙蓉",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "在杭州城外找到强盗，帮朱妮找回被抢的绸缎、包裹。",
+      "description": "朱妮正想着回家，但走过小巷子的时候突然闯出来几个大汉，把她刚买的上等的绸缎给抢走了，还抢走了一些食物和金钱。",
+      "required_items": [
+        {
+          "item_name": "绸缎",
+          "count": 1
+        },
+        {
+          "item_name": "朱妮的包裹",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

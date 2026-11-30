@@ -1,0 +1,355 @@
+//! 飞升 free rank-1 skill grant and its login backfill (user decision
+//! 2026-11-20, docs/new-character-starter-pack.md).
+
+use super::onboard;
+use crate::{db, task_ir::TaskDialogueSession, world::World};
+use std::{collections::HashMap, path::Path};
+use xlqy3_shared::models::{AscClass, AscPath, ItemContainer, PlayerState, Profession};
+
+struct Fixture {
+    world: World,
+    objectives: crate::task_objectives::TaskObjectiveCatalogue,
+    portals: crate::teleport::SourcePortalCatalogue,
+}
+
+fn fixture() -> Fixture {
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let skills = crate::skills::SkillCatalogue::load_required(&data).expect("skills");
+    let mounts = crate::mounts::MountCatalogue::load(&data).expect("mounts");
+    let task_ir = crate::task_ir::TaskIrCatalogue::load(&data).expect("task IR");
+    let objectives = crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &task_ir)
+        .expect("task objectives");
+    let mut world = World::new(
+        HashMap::new(),
+        skills,
+        crate::passability::PassabilityMap::new(),
+        mounts,
+    );
+    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.task_objectives =
+        crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &task_ir)
+            .expect("task objectives");
+    world.task_ir = Some(task_ir);
+    let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("portals");
+    Fixture {
+        world,
+        objectives,
+        portals,
+    }
+}
+
+/// An onboarded 儒家 at `level` and `asc_class` with an empty bag.
+fn onboarded(f: &Fixture, level: u8, asc_class: AscClass) -> PlayerState {
+    let mut player = db::build_source_character(&db::SourceCharacterCreationSpec {
+        name: "飞升技能".into(),
+        source_gender: 0,
+        source_portrait: 0,
+        source_profession: 1,
+        spawn_index: 0,
+    })
+    .expect("source constructor");
+    onboard(&f.world, &mut player).expect("onboarding");
+    player.inventory.bag.iter_mut().for_each(|slot| *slot = None);
+    player.level = level;
+    player.asc_class = asc_class;
+    player.asc_path = AscPath::Immortal;
+    player
+}
+
+fn stage_skill_ids(world: &World, player: &PlayerState) -> Vec<String> {
+    let label = match player.profession {
+        Profession::Buddhist => "释家",
+        Profession::Scholar => "儒家",
+        Profession::Taoist => "道家",
+        Profession::None => unreachable!(),
+    };
+    let mut ids = world
+        .skills
+        .by_id
+        .values()
+        .filter(|t| (t.profession == label || t.profession == "生活") && t.max_level > 0)
+        .map(|t| t.id.clone())
+        .collect::<Vec<_>>();
+    ids.sort();
+    ids
+}
+
+fn rank(player: &PlayerState, id: &str) -> Option<u8> {
+    player
+        .skills
+        .iter()
+        .find(|entry| entry.skill_id == id)
+        .map(|entry| entry.level)
+}
+
+fn first_with_profession(world: &World, ids: &[String], profession: &str) -> String {
+    ids.iter()
+        .find(|id| world.skills.by_id[id.as_str()].profession == profession)
+        .cloned()
+        .expect("skill of profession")
+}
+
+/// Use the ascension pill `item` from bag slot 0 through its source script.
+fn use_pill(f: &mut Fixture, player: &mut PlayerState, item: &str) {
+    use_pill_script(f, player, item, &format!(r"task\物品\{item}.txt"));
+}
+
+/// Use `item` from the bag through the server script at `path`.
+fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: &str) {
+    let ir = f.world.task_ir.take().expect("task IR");
+    let script = ir.script(path).expect("ascension pill script");
+    let pill = f.world.items.new_slot(item, 1).expect("pill");
+    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &f.world.items, pill)
+        .expect("pill fits");
+    let slot = player
+        .inventory
+        .bag
+        .iter()
+        .position(|slot| slot.as_ref().is_some_and(|held| held.name == item))
+        .expect("pill in bag");
+    let intent = crate::inventory::ItemScriptUse {
+        container: ItemContainer::Bag,
+        slot: u8::try_from(slot).unwrap(),
+        selected_item: player.inventory.bag[slot].clone().unwrap(),
+        script_file: script.virtual_path.clone(),
+        delay_ticks: 0,
+    };
+    let mut session = TaskDialogueSession::new_item_script(script, player, &intent).unwrap();
+    let advance = session
+        .start_with_world_runtime(
+            player,
+            &f.objectives,
+            &f.world.items,
+            &crate::crafting::CraftingCatalogue::default(),
+            &f.world.skills,
+            &ir,
+            &HashMap::new(),
+            &f.portals,
+            &crate::flowers::SourceFlowerCatalogue::default(),
+            &mut crate::death_scripts::SourceDeathScriptCatalogue::default(),
+        )
+        .expect("ascension pill script");
+    assert!(advance.complete, "{item} finishes in one activation");
+    assert!(advance.effects.skills_changed, "the skill snapshot is sent");
+    f.world.task_ir = Some(ir);
+}
+
+#[test]
+fn second_ascension_relearns_every_stage_skill_at_rank_one_for_free() {
+    // Arrange: a 一飞 at 70 with a trained combat skill, a trained life skill
+    // and one skill missing from the list.
+    let mut f = fixture();
+    let mut player = onboarded(&f, 70, AscClass::First);
+    let ids = stage_skill_ids(&f.world, &player);
+    let combat = first_with_profession(&f.world, &ids, "儒家");
+    let life = first_with_profession(&f.world, &ids, "生活");
+    let missing = ids.last().unwrap().clone();
+    player.skills.iter_mut().for_each(|entry| {
+        if entry.skill_id == combat {
+            entry.level = 5;
+        } else if entry.skill_id == life {
+            entry.level = 3;
+        }
+    });
+    player.skills.retain(|entry| entry.skill_id != missing);
+    player.fight_pts = 0;
+    let (gold, item_gold) = (player.gold, player.item_gold);
+
+    // Act
+    use_pill(&mut f, &mut player, "二次飞升丹");
+
+    // Assert: ResetFightPoint(0) puts combat skills back to the free rank 1
+    // and sets the source level + 5 × class fight points; the grant adds the
+    // missing skill at rank 1 without spending them, and life skills keep
+    // their rank.
+    assert_eq!(player.asc_class, AscClass::Second);
+    assert_eq!(player.stage_skill_grant, Some(AscClass::Second));
+    for id in &ids {
+        let expected = if *id == life { 3 } else { 1 };
+        assert_eq!(rank(&player, id), Some(expected), "{id}");
+    }
+    assert_eq!(player.fight_pts, 1 + 2 * 5, "free grant spends no fight points");
+    assert_eq!((player.gold, player.item_gold), (gold, item_gold));
+}
+
+#[test]
+fn fourth_ascension_keeps_higher_ranks_and_adds_missing_skills_at_rank_one() {
+    // Arrange: 四次飞升丹 runs ClassUpgrade without ResetFightPoint.
+    let mut f = fixture();
+    let mut player = onboarded(&f, 90, AscClass::Third);
+    let ids = stage_skill_ids(&f.world, &player);
+    let trained = first_with_profession(&f.world, &ids, "儒家");
+    let missing = ids.last().unwrap().clone();
+    player.skills.iter_mut().for_each(|entry| {
+        entry.level = if entry.skill_id == trained { 7 } else { 0 };
+    });
+    player.skills.retain(|entry| entry.skill_id != missing);
+    player.fight_pts = 3;
+    let (gold, item_gold) = (player.gold, player.item_gold);
+
+    // Act
+    use_pill(&mut f, &mut player, "四次飞升丹");
+
+    // Assert
+    assert_eq!(player.asc_class, AscClass::Fourth);
+    assert_eq!(player.stage_skill_grant, Some(AscClass::Fourth));
+    for id in &ids {
+        let expected = if *id == trained { 7 } else { 1 };
+        assert_eq!(rank(&player, id), Some(expected), "{id}");
+    }
+    assert_eq!(player.fight_pts, 3 + 5, "only the source +5 fight points");
+    assert_eq!((player.gold, player.item_gold), (gold, item_gold));
+}
+
+#[test]
+fn login_backfill_grants_an_already_ascended_character_once() {
+    // Arrange: a 二飞 saved before the rule, with every combat skill reset.
+    let f = fixture();
+    let mut player = onboarded(&f, 30, AscClass::Second);
+    player.stage_skill_grant = None;
+    let ids = stage_skill_ids(&f.world, &player);
+    let trained = ids[0].clone();
+    player.skills.iter_mut().for_each(|entry| {
+        entry.level = if entry.skill_id == trained { 4 } else { 0 };
+    });
+    let fight_pts = player.fight_pts;
+
+    // Act
+    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+
+    // Assert
+    assert!(changed);
+    assert_eq!(player.stage_skill_grant, Some(AscClass::Second));
+    for id in &ids {
+        let expected = if *id == trained { 4 } else { 1 };
+        assert_eq!(rank(&player, id), Some(expected), "{id}");
+    }
+    assert_eq!(player.fight_pts, fight_pts);
+}
+
+#[test]
+fn login_backfill_is_a_no_op_once_the_stage_is_recorded() {
+    // Arrange: backfilled once, then a 洗点 put every skill back to rank 0.
+    let f = fixture();
+    let mut player = onboarded(&f, 30, AscClass::Second);
+    player.stage_skill_grant = None;
+    crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+    player.skills.iter_mut().for_each(|entry| entry.level = 0);
+    let before = player
+        .skills
+        .iter()
+        .map(|entry| (entry.skill_id.clone(), entry.level))
+        .collect::<Vec<_>>();
+
+    // Act
+    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+
+    // Assert
+    assert!(!changed);
+    let after = player
+        .skills
+        .iter()
+        .map(|entry| (entry.skill_id.clone(), entry.level))
+        .collect::<Vec<_>>();
+    assert_eq!(after, before);
+    assert_eq!(player.stage_skill_grant, Some(AscClass::Second));
+}
+
+#[test]
+fn a_new_character_records_its_white_name_stage_grant() {
+    // Arrange
+    let f = fixture();
+
+    // Act
+    let mut player = onboarded(&f, 1, AscClass::Mortal);
+
+    // Assert: logging in afterwards changes nothing.
+    assert_eq!(player.stage_skill_grant, Some(AscClass::Mortal));
+    assert!(!crate::starter_pack::skills::backfill_on_login(
+        &mut player,
+        &f.world.skills
+    ));
+}
+
+fn bag_quantity(player: &PlayerState, name: &str) -> u32 {
+    player
+        .inventory
+        .bag
+        .iter()
+        .flatten()
+        .filter(|item| item.name == name)
+        .map(|item| u32::from(item.quantity))
+        .sum()
+}
+
+// 飞升丹 grant no 经验丹 (user decision 2026-11-22): the pack's 3 are the
+// only ones. Each pill keeps its other grants.
+
+#[test]
+fn first_ascension_pill_grants_the_second_pill_and_no_exp_pills() {
+    // Arrange: 特殊道具\一次飞升丹.txt after the 飞升成仙 choice.
+    let mut f = fixture();
+    let mut player = onboarded(&f, 60, AscClass::Mortal);
+    player.task_vars.insert("飞升选择".into(), 1);
+
+    // Act
+    use_pill_script(
+        &mut f,
+        &mut player,
+        "一次飞升丹",
+        r"task\特殊道具\一次飞升丹.txt",
+    );
+
+    // Assert
+    assert_eq!(player.asc_class, AscClass::First);
+    assert_eq!(bag_quantity(&player, "经验丹"), 0, "source gave 5");
+    assert_eq!(bag_quantity(&player, "二次飞升丹"), 1);
+    assert_eq!(bag_quantity(&player, "一次飞升丹"), 0, "the pill is used");
+}
+
+#[test]
+fn second_ascension_pill_grants_the_third_pill_and_no_exp_pills() {
+    // Arrange
+    let mut f = fixture();
+    let mut player = onboarded(&f, 70, AscClass::First);
+
+    // Act
+    use_pill(&mut f, &mut player, "二次飞升丹");
+
+    // Assert
+    assert_eq!(player.asc_class, AscClass::Second);
+    assert_eq!(bag_quantity(&player, "经验丹"), 0, "source gave 32");
+    assert_eq!(bag_quantity(&player, "三次飞升丹"), 1);
+    assert_eq!(bag_quantity(&player, "飞升礼包"), 0);
+}
+
+#[test]
+fn third_ascension_pill_grants_the_fourth_pill_and_its_exp_but_no_exp_pills() {
+    // Arrange
+    let mut f = fixture();
+    let mut player = onboarded(&f, 80, AscClass::Second);
+
+    // Act
+    use_pill(&mut f, &mut player, "三次飞升丹");
+
+    // Assert: AddExp(96938888) still lands on level 60.
+    assert_eq!((player.asc_class, player.level), (AscClass::Third, 60));
+    assert_eq!(bag_quantity(&player, "经验丹"), 0, "source gave 81");
+    assert_eq!(bag_quantity(&player, "四次飞升丹"), 1);
+    assert_eq!(bag_quantity(&player, "三次飞升礼包"), 0);
+}
+
+#[test]
+fn fourth_ascension_pill_still_grants_its_strengthening_stones() {
+    // Arrange
+    let mut f = fixture();
+    let mut player = onboarded(&f, 90, AscClass::Third);
+
+    // Act
+    use_pill(&mut f, &mut player, "四次飞升丹");
+
+    // Assert
+    assert_eq!(player.asc_class, AscClass::Fourth);
+    assert_eq!(bag_quantity(&player, "强化宝石"), 100);
+    assert_eq!(bag_quantity(&player, "经验丹"), 0);
+}

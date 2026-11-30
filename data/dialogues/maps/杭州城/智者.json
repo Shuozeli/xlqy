@@ -1,0 +1,130 @@
+{
+  "npc_name": "智者",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "智者",
+      "text": "老夫虽不能尽窥天道，但凭平生之所学，也可以为世人指点迷津了！",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"奉天令牌\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "智者",
+      "text": "老夫虽不能尽窥天道，但凭平生之所学，也可以为世人指点迷津了！",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "智者",
+      "text": "不知道少侠找老夫有何事？",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [
+        {
+          "text": "我想建立帮派",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没有什么事情，谢谢！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "智者",
+      "text": "成立帮派目前比较简单，只要<color=255,128,0>30声望</color>和<color=255,128,0>10000金钱</color>即可。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "智者",
+      "text": "身在派中,无法自立门派.",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($f << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "智者",
+      "text": "少侠的声望还不够！",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($m << 10000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "智者",
+      "text": "少侠的金钱还不够！",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "InputValue(\"输入帮派名称：\",10);",
+          "GetInput($帮派)",
+          "CompString($帮派,\"\",$结果)",
+          "If ($结果 == 0)",
+          "Return",
+          "EndIf",
+          "SetGroupName($帮派)",
+          "RunTask(\"\\Task\\杭州城\\创建帮派.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

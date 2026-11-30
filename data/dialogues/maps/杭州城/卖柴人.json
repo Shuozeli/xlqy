@@ -1,0 +1,43 @@
+{
+  "npc_name": "卖柴人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "卖柴人",
+      "text": "最近柴可真不好砍!",
+      "img": "\\head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "怎么了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "卖柴人",
+      "text": "山上突然多了很多野兽,不小心就会被吃掉.已经有好几个柴夫被咬伤了.",
+      "img": "\\head\\城镇\\路人\\031.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "有这样的事?上山以后要小心了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

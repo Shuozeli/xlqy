@@ -1,0 +1,19 @@
+{
+  "npc_name": "小丫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小丫",
+      "text": "小破孩儿，你快点啊，别老磨蹭！",
+      "img": "\\head\\城镇\\小孩\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

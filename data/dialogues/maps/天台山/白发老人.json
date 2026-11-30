@@ -1,0 +1,375 @@
+{
+  "npc_name": "白发老人",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "白发老人",
+      "text": "本仙人云游四方,一般人找不到我!",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If ($人数 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "白发老人",
+      "text": "本仙人云游四方,一般人找不到我!",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "白发老人",
+      "text": "本仙人云游四方,一般人找不到我!",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "白发老人",
+      "text": "本仙人云游四方,一般人找不到我!",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($梦之所托 == 1)",
+          "GetItem(\"幻仙紫叶\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "白发老人",
+      "text": "二位小友找我所谓何事?",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "白发老人",
+      "text": "二位小友带着仙叶？定是受人之托前来寻宝的吧！",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "你….你…？莫非就是你给他们夫妻二人托梦的",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "白发老人",
+      "text": "是的，你们周围的百姓太苦了，你们有勇气来尝试我才相信你们。得到仙叶定然能告诉你们下一步骤该如何去做.",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "不用客气",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\梦之所托的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($梦之所托 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "白发老人",
+      "text": "二位小友的至诚我已感受到...",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\梦之所托的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($梦之所托 << 3)",
+          "Return",
+          "EndIf",
+          "If($鸳鸯二箭 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "敢问仙人到底是什么来历？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "白发老人",
+      "text": "我是石洞仙翁，三山五岳的石窟洞府我都知道，凡是那些藏有宝物的石洞都有神鬼兽物看守，方才你们消灭的狩猎毒蜂王，就是这七星洞洞口的守护兽之一。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "原来如此。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "白发老人",
+      "text": "我之所以迟迟不能取得宝藏，是苦于无法拿到射杀守护宝藏的雌雄恶龙的鸳箭和鸯箭。这两种箭可以从七星洞的众多蝙蝠身上获得，二位少侠能否帮我各取10支来？",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "1、好的，我们这就去取两种箭",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、还是不去了，安全第一",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "白发老人",
+      "text": "日后之事还需多费周折啊！",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($鸳鸯二箭 == 1)",
+          "GetItem(\"鸳箭\",10,$tmp)",
+          "GetItem(\"鸯箭\",10,$amp)",
+          "If($tmp << 10 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "白发老人",
+      "text": "还没有得回鸳箭。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 10 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "白发老人",
+      "text": "还没有得回鸯箭。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "白发老人",
+      "text": "这么快就拿到了。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\鸳鸯二箭的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($鸳鸯二箭 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "白发老人",
+      "text": "真是太感谢二位了。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\鸳鸯二箭的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($鸳鸯二箭 << 3)",
+          "Return",
+          "EndIf",
+          "If($宝藏尽现 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_84",
+      "speaker": "白发老人",
+      "text": "现在虽说可以射杀恶龙了，不过还无人趁着恶龙不在的时候去取出宝藏，二位愿意再忙我一次吗？",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "1、好的，我们就再跑一趟",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、还是不去了，安全第一",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_89",
+      "speaker": "白发老人",
+      "text": "洞中的王者才是它真正的守护兽，它保存着箱子的钥匙--金池玉匙，只要你们能拿到钥匙,接下来的事情我自会处理.",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "主角",
+      "text": "好的，我记下了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\宝藏尽现的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_96",
+      "speaker": "白发老人",
+      "text": "功亏一篑啊！",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($宝藏尽现 == 1)",
+          "GetItem(\"金池玉匙\",\"1\",\"$tmp\")",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_104",
+      "speaker": "白发老人",
+      "text": "没拿到金池玉匙，开不了箱子啊！",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "白发老人",
+      "text": "就是这把钥匙了，二位真是功能无量.",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\宝藏尽现的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($宝藏尽现 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_112",
+      "speaker": "白发老人",
+      "text": "做得此事，定保你二人今后平安，机缘无限，贫道谢过了。",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\宝藏尽现的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "白发老人",
+      "text": "玉成此事.老夫也该归隐山林了,哈哈哈!",
+      "img": "\\Head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

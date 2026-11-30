@@ -1,0 +1,153 @@
+{
+  "npc_name": "胡人",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "胡人",
+      "text": "这样一来,我又可以潜水摸珍珠了.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 41)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "胡人",
+      "text": "太可怕了,再也不敢潜水了.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($水草之患 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "胡人",
+      "text": "太可怕了,再也不敢潜水了.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "什么事这么可怕？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "胡人",
+      "text": "我是这里的居民,以潜水摸珍珠为业.但不知为何最近湖底的<color=255,128,0>水草</color>越来越多,下水时一不小心就会被<color=255,128,0>水草</color>缠住.昨天我还差点死在水里.你是习武之人吧?帮我下水除去<color=255,128,0>十五棵水草</color>如何?",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [
+        {
+          "text": "好的，放心吧，我一定帮你铲除这些祸害！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在有要事在身，等有空了就帮你好吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "当然可以,我正好要去领略太湖湖底风光.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "胡人",
+      "text": "多加小心,你一下去它们就会主动攻击你.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($水草)",
+          "AddTaskLog(\"水草之患\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($水草之患,1)",
+          "RunTask(\"\\Task\\杭州城\\胡人的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "胡人",
+      "text": "也罢！只盼少侠早日来帮我.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($水草之患 == 1)",
+          "If ($水草 << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "胡人",
+      "text": "这些水草不好对付,你还没杀够<color=255,128,0>15棵水草</color>,多加小心啊!",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "胡人",
+      "text": "这么快就解决了！大侠,你真厉害！",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\胡人的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "胡人",
+      "text": "这样一来,我又可以潜水摸珍珠了.",
+      "img": "\\Head\\城镇\\船夫\\012.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

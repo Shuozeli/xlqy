@@ -1,0 +1,251 @@
+{
+  "npc_name": "杜员外",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杜员外",
+      "text": "想让我女儿嫁给那个穷鬼,没有那个可能！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "杜员外",
+      "text": "想让我女儿嫁给那个穷鬼,没有那个可能，除非你能到<color=255,128,0>天目山</color>打<color=255,128,0>10个天香豆</color>，还勉强能说得过去！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "10颗天香豆，太多了点，少一点行不行？你以为是一般的绿豆吗？说要十颗就要十颗！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "杜员外",
+      "text": "哼！没有几分本事就不要强出头！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "好！十颗是吧，我就给你十颗！看你到时候还有什么话说！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "杜员外",
+      "text": "找齐了天香豆再说！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张生的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 2)",
+          "GetItem(\"天香豆\",10,$txd)",
+          "If($txd << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "杜员外",
+      "text": "怎么样？不行了吧！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "十个天香豆已经给你拿来了，这下你没话说了吧，是不是该答应张生与杜小姐的婚事了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "杜员外",
+      "text": "......",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "杜员外",
+      "text": "想拿10个天香豆就换我宝贝女儿的终身，太便宜了吧，除非你再到天目山拿<color=255,128,0>10个河曲柳</color>来",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "说话不算话！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "杜员外",
+      "text": "女儿是我的，我爱怎么就怎么！你去不去，不去就请离开！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "好，我就再去一次，希望你这次不要骗我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "杜员外",
+      "text": "你要能拿回来再说，先不要说大话！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张生的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 3)",
+          "GetItem(\"河曲柳\",1,$hql)",
+          "If($hql << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "杜员外",
+      "text": "不行就不要说大话！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "杜员外",
+      "text": "就算你找齐了又怎么样！我是不会答应把女儿嫁给那个穷秀才的！你死了这条心吧！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "真是可恶，看来今天我非得教训教训你，怎么做人家的父亲！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张生的奖励.txt\")",
+          "NpcAttack(\"杜员外\")",
+          "ResetKillNum($杜员外)",
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 4)",
+          "If($杜员外 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "杜员外",
+      "text": "我死也不会同意的！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"杜员外\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "杜员外",
+      "text": "好了，好了，别打了！我答应你，我答应你！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "这可是你的真心话？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "杜员外",
+      "text": "是的，是我的真心话.我想清楚了，既然女儿喜欢，就让他与那穷...不！那个张生在一起吧！",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "嗯，这就行了！早这么说不是什么事儿都没有了吗？真是浪费我时间！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张生的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "杜员外",
+      "text": "女大不由爹和娘。",
+      "img": "\\Head\\城镇\\老爷\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

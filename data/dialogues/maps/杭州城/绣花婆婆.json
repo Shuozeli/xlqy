@@ -1,0 +1,171 @@
+{
+  "npc_name": "绣花婆婆",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($Num)",
+          "If ($Num != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetFriendFavor($好友好感)",
+          "If ($好友好感 << 100)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamFriendFavor($好感)",
+          "If ($好感 << 100)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "//任务",
+          "GetSex($Sex)",
+          "If($Sex != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "绣花婆婆",
+      "text": "针线闲拈伴伊坐，窗前笑看月季红。看你焦急的眼神就知道，是为了荷包而来吧？",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "啊?是啊,绣花婆婆,我就是为了荷包而来。请你老人家帮帮我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "绣花婆婆",
+      "text": "恩，好的，我这里还有现成的荷包，你拿去吧，不过你得用钱买，可以吗？",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "恩，好的，婆婆，我就用钱来买，您说多少钱？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "绣花婆婆",
+      "text": "一个仙币就好。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "恩，好的。婆婆给你钱",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetGold($money)",
+          "If($money << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "绣花婆婆",
+      "text": "你带的钱不够。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "绣花婆婆",
+      "text": "拿好这个荷包，祝福你们可以在仙侣II中白头到老。",
+      "img": "\\head\\城镇\\夫人\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "多谢婆婆吉言。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\绣花婆婆的荷包.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

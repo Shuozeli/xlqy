@@ -1,0 +1,19 @@
+{
+  "npc_name": "善财",
+  "map_name": "情缘岛室内",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "善财",
+      "text": "招财进宝",
+      "img": "\\Head\\城镇\\小孩\\001.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

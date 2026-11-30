@@ -1,0 +1,65 @@
+{
+  "id": "治伤白药",
+  "name": "治伤白药",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【仙道降龙】",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "金黎天君"
+      ],
+      "task_text": "金黎天君可以帮你提升实力。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "金黎天君"
+      ],
+      "task_text": "金黎天君告诉你提升实力的方法需要去挑战魔蛟。不过要找到魔蛟需要去武陵源收集火结晶、九阳草、武当山收集金结晶，制造定风罩！",
+      "description": "九阳草可以在武陵源击杀火狼妖获得，火结晶、金结晶可以在华中地图击杀怪物获得。",
+      "required_items": [
+        {
+          "item_name": "九阳草",
+          "count": 1
+        },
+        {
+          "item_name": "火结晶",
+          "count": 100
+        },
+        {
+          "item_name": "金结晶",
+          "count": 100
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "金黎天君"
+      ],
+      "task_text": "使用定风罩，消灭炎龙后，让金黎天君帮你提升能力！",
+      "description": "右键使用定风罩，消灭出来的炎龙后，就可以提升能力。",
+      "required_items": [
+        {
+          "item_name": "炎龙",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

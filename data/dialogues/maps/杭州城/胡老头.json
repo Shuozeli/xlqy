@@ -1,0 +1,109 @@
+{
+  "npc_name": "胡老头",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "胡老头",
+      "text": "小姑娘,我感觉你很面善呢!",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "老人家,您认识我吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "胡老头",
+      "text": "“风吹仙袂飘飘举,犹似霓裳羽衣舞.玉容寂寞泪阑干,梨花一枝春带雨.”这诗说的就是姑娘你吧?",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "老人家您说笑了,这诗里说的是杨贵妃.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "胡老头",
+      "text": "小伙子,我感觉你很面善呢!",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "老前辈,您认识我吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "胡老头",
+      "text": "莫非你就是那个脚下赤兔追风马!手提青龙偃月刀!万军之中取上将首级易如反掌的大将军?",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "您说的那位是关公!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "胡老头",
+      "text": "哦?那自幼戎马转战,身经大战二百余次,光流的血也足足有几十斗之多,肯定说的就是你了?",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "也不是我,那是秦琼!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "胡老头",
+      "text": "看来我真的是老糊涂了.",
+      "img": "\\head\\城镇\\老人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

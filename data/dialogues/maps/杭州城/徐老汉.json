@@ -1,0 +1,156 @@
+{
+  "npc_name": "徐老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "徐老汉",
+      "text": "这个鞋子穿上就是舒服。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 47)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "徐老汉",
+      "text": "大热天的,别吵我睡觉.",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛇皮鞋子 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "徐老汉",
+      "text": "我一直要双蛇皮鞋。据说天热的时候穿着它很是凉快。看你就是练家子，帮我去武夷山上找些青蛇皮吧，找到<color=255,128,0>20个青蛇皮</color>，放心我会给你酬劳的。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [
+        {
+          "text": "1、好吧，我帮你找些蛇皮。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还有其它的事，你找别人吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "徐老汉",
+      "text": "好，事不迟疑，你赶紧去武夷山找到<color=255,128,0>20个青蛇皮</color>吧。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"蛇皮鞋子\")",
+          "SetTaskVar($蛇皮鞋子,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "徐老汉",
+      "text": "那我再找别人好了。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蛇皮鞋子 == 1)",
+          "GetItem(\"青蛇皮\",20,$青蛇皮)",
+          "If($青蛇皮 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "徐老汉",
+      "text": "青蛇皮不够啊。我还要什么时候才能穿上蛇皮鞋啊。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "徐老汉",
+      "text": "打够了，很好，找到制鞋的姑娘，她叫彩凤，她会帮你做到鞋子的。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\蛇皮鞋子奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($蛇皮鞋子 == 2)",
+          "GetItem(\"青蛇皮鞋\",1,$青蛇皮鞋)",
+          "If($青蛇皮鞋 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "徐老汉",
+      "text": "青蛇皮鞋呢？怎么没带过来。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "徐老汉",
+      "text": "呵呵，不错，不错。给你这些做为奖励给你吧。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\蛇皮鞋子奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "徐老汉",
+      "text": "这个鞋子穿上就是舒服。",
+      "img": "head\\城镇\\路人\\039.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

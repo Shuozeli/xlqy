@@ -1,0 +1,121 @@
+{
+  "format": "xlqy-test-world",
+  "id": "guild/four-authorities",
+  "random_seed": 240822,
+  "clock": { "kind": "controlled", "unix_ms": 1787356800000 },
+  "accounts": [
+    {
+      "id": "founder-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "master",
+          "name": "测试掌门",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "fame": 30,
+          "currencies": { "gold": 20000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "equipment": [
+            { "slot": "weapon", "item": "金鳞刀" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "officer-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "officer",
+          "name": "测试副手",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 1000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "member-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "member",
+          "name": "测试帮众",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 1000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "outsider-account",
+      "password": { "kind": "environment", "variable": "XLQY_E2E_PASSWORD" },
+      "characters": [
+        {
+          "id": "outsider",
+          "name": "测试外人",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 1000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    }
+  ],
+  "guilds": [
+    {
+      "id": "guild",
+      "name": "测试帮派",
+      "level": 1,
+      "experience": 0,
+      "fame": 0,
+      "treasury": 1000,
+      "members": [
+        {
+          "character": "master",
+          "authority": "master",
+          "position": "帮主",
+          "title": "掌门",
+          "contribution": 20
+        },
+        {
+          "character": "officer",
+          "authority": "deputy",
+          "position": "副帮主",
+          "title": "护法",
+          "contribution": 10
+        },
+        {
+          "character": "member",
+          "authority": "member",
+          "position": "帮众",
+          "title": "弟子",
+          "contribution": 1
+        }
+      ],
+      "notices": [
+        {
+          "id": 1,
+          "author": "master",
+          "text": "欢迎加入测试帮派",
+          "created_at_unix_ms": 1787356800000
+        }
+      ]
+    }
+  ]
+}

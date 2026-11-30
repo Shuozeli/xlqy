@@ -1,0 +1,43 @@
+{
+  "npc_name": "常风",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "常风",
+      "text": "哈哈,听说过我么,江湖中传说的武林独步天下无敌威震宇宙旷世快剑一招封喉滴血不溅的就是在下了!!!",
+      "img": "\\head\\城镇\\公子\\020.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "哇,名声好大!请问大侠这么匆忙,有什么重要的大事吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "常风",
+      "text": "对啊!我可要赶紧帮老婆把酱油打回去,不然有的受呢……",
+      "img": "\\head\\城镇\\公子\\020.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "………………",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

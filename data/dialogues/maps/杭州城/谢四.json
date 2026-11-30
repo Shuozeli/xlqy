@@ -1,0 +1,122 @@
+{
+  "npc_name": "谢四",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "谢四",
+      "text": "我代母亲谢过少侠了！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "谢四",
+      "text": "我母亲有一些咳嗽，听说火狼髓可以镇咳！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($夺取火狼髓 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "谢四",
+      "text": "我母亲有一些咳嗽，听说火狼髓可以镇咳，可是那些火狼太厉害了。听说被咬到的话会死人了。少侠你愿意帮我去找一些<color=255,128,0>火狼髓</color>吗？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好的，我这就去给你找!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($夺取火狼髓,1)",
+          "AddTaskLog(\"夺取火狼髓\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($夺取火狼髓 == 1)",
+          "GetItem(\"火狼髓\",1,$hls)",
+          "If($hls << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "谢四",
+      "text": "少侠可否找到火狼髓？",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "谢四",
+      "text": "多谢少侠相助！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\谢四的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($夺取火狼髓 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "谢四",
+      "text": "我代母亲谢过少侠了！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\谢四的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,49 @@
+{
+  "format": "xlqy-test-world",
+  "id": "trade/two-party",
+  "random_seed": 240824,
+  "clock": { "kind": "controlled", "unix_ms": 1787529600000 },
+  "accounts": [
+    {
+      "id": "trade-account-a",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "trade-a",
+          "name": "交易甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "bag": [
+            { "slot": 0, "item": "止血散", "quantity": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trade-account-b",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "trade-b",
+          "name": "交易乙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 },
+          "bag": [
+            { "slot": 1, "item": "馒头", "quantity": 3 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

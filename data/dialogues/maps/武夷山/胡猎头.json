@@ -1,0 +1,149 @@
+{
+  "npc_name": "胡猎头",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "胡猎头",
+      "text": "武夷山的兔子怎么都没有了。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($胡猎人的请求 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "胡猎头",
+      "text": "武夷山的兔子怎么都没有了。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "怎么了？出了什么事啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "胡猎头",
+      "text": "最近上山打猎，结果很少见到兔子，野鸡，等其它动物了，真奇怪。少侠，看你伸手不错，能不能帮我抓<color=255,128,0>10个玉桂兔</color>吧？",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [
+        {
+          "text": "1、那好吧，正好我也看看到底出了什么事。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、打兔子这样的小事，你还找其它人吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "1、那好吧，正好我也看看到底出了什么事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "胡猎头",
+      "text": "那我就先谢谢少侠了。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"胡猎人的请求\")",
+          "ResetKillNum($玉桂兔)",
+          "RunTask(\"\\Task\\杭州城\\胡猎人的请求.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "胡猎头",
+      "text": "恩，那我再找别人好了。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($胡猎人的请求 == 1)",
+          "If($玉桂兔 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "胡猎头",
+      "text": "少侠，你打的玉桂兔不够啊，我说这东西就不好打吧。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "胡猎头",
+      "text": "这么快就打到了10只了？真厉害,佩服，佩服。这些就送给你，做为奖励吧。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\胡猎人的请求.txt\")",
+          "Return",
+          "EndIf",
+          "If($胡猎人的请求 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "胡猎头",
+      "text": "谢谢你的帮助。我爷爷听说你帮我打了兔子，他想见见你。他在杭州成的南边，你过去就可以找到他了。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "胡猎头",
+      "text": "武夷山的兔子真难打啊。",
+      "img": "\\Head\\城镇\\路人\\012.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

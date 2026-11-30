@@ -1,0 +1,43 @@
+{
+  "npc_name": "沈公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "好漂亮的鹦鹉啊!它会说话吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "沈公子",
+      "text": "别提了,我本来有一只特别聪明的鹦鹉,想不到养了几天,就死掉了.",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "是病死的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "沈公子",
+      "text": "不是,它和我老婆比赛说话,被累死了.",
+      "img": "\\head\\城镇\\公子\\011.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

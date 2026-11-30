@@ -1,0 +1,148 @@
+{
+  "npc_name": "李长生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李长生",
+      "text": "道、道、道...？",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($洞宾指剑 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李长生",
+      "text": "何为正道......？",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($洞宾指剑 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "李长生",
+      "text": "河东河西又一年，世间轮回任变迁。莫道仙路无人送，岂知已等千万年!",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "道长，我是来求一成仙之法的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "李长生",
+      "text": "哈哈，成仙不难，不难!你听好了，一要东海龙王角，二要虾子头上浆，三要万年陈壁土，四要千年瓦上霜，五要阳雀蛋一对，六要蚂蝗肚内肠，七要仙山灵芝草，八要王母身上香，九要观音净瓶水，十要蟠桃酒一缸。",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "......",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "李长生",
+      "text": "怎么样，听清楚了吗？",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "道长，你这不是开玩笑吗？这叫不难，我上哪儿去找什么万年陈壁土，千年瓦上霜啊，什么王母身上香，观音净瓶水，还蟠桃酒一缸!我看我还是算了吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "李长生",
+      "text": "不要急着走嘛!其实我知道你是为了白牡丹来的，我也不怕直话对你说，白牡丹与吕洞宾是孽缘，我帮不了她。你告诉他如果她想成仙，那么就是我上面说的十样东西，如果她真能找到，就可以成仙!",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "......好吧，我只能这么回她了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "李长生",
+      "text": "少侠，回去的时候，记得到去找<color=255,128,64>龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红</color>每样各5个，给她带回去。",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "这好像不是成仙用的东西吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "李长生",
+      "text": "你给她这些东西她自然就明白了！",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\白牡丹的奖励.txt\")",
+          "//SetTaskVar($洞宾指剑,2)",
+          "Return",
+          "EndIf",
+          "If($洞宾指剑 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "李长生",
+      "text": "天机不可泄漏！",
+      "img": "\\Head\\天宫\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

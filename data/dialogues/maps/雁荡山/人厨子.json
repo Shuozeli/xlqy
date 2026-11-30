@@ -1,0 +1,184 @@
+{
+  "npc_name": "人厨子",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "人厨子",
+      "text": "食尽天下，气吞山河!",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天香毛囊 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "人厨子",
+      "text": "食尽天下，气吞山河!",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "好大的口气啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "人厨子",
+      "text": "我人厨子一生食尽天下，世间美味唯出吞云。",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "我是看过一本《吞云谱》。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSkillLevel(\"剥取\",$等级)",
+          "If($等级 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "人厨子",
+      "text": "噫，《吞云谱》有一道锦秀河山的菜哎!没吃过，不过，这个材料……",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "材料怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "人厨子",
+      "text": "看看,不要总是升级,而忽视生活技能，这些技能才是我们存活的根本。",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [
+        {
+          "text": "1、好啊，我到想看看什么菜可以让你这么馋。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我很忙，没空帮你做这无聊的事!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "人厨子",
+      "text": "我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"天香毛囊\")",
+          "SetTaskVar($天香毛囊,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "人厨子",
+      "text": "正好，你看你挺能干的，帮我去找找天香囊这个材料好不好？",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSelection($Sl)",
+          "If($Sl == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "人厨子",
+      "text": "",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"天香毛囊\")",
+          "SetTaskVar($天香毛囊,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($天香毛囊 == 1)",
+          "GetItem(\"天香囊\",20,$天香囊)",
+          "If($天香囊 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "人厨子",
+      "text": "<color=255,128,0>20个天香囊</color>,还没收集齐啊，赶紧去收集吧。",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "人厨子",
+      "text": "太好了,有这个20个天香囊,这下可以开工‘锦秀河山’了。",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\天香毛囊.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "人厨子",
+      "text": "食尽天下，气吞山河!",
+      "img": "\\head\\城镇\\老板\\012.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

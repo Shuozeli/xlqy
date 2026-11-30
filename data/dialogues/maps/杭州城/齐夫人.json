@@ -1,0 +1,165 @@
+{
+  "npc_name": "齐夫人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "齐夫人",
+      "text": "多谢你了,年轻人,我家老爷的病已经好多了!",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($失而复得 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "齐夫人",
+      "text": "唉,东西丢了是小事,万一人要是有一个三长两短,日子就没法过了.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "这位夫人有什么难处吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "齐夫人",
+      "text": "我家老爷买到一个古董,谁知快到杭州的时候被妖怪追,把<color=255,128,0>装古董的包袱</color>给丢掉了,回家以后忧郁成疾,吃了好几副药都没见好转!",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "你家老爷得的是心病,只要把包袱找回来就会好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "齐夫人",
+      "text": "说起来容易,那么多妖怪,寻常人肯定没办法找回来的.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [
+        {
+          "text": "交给我好了,我这就去帮你找.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "别看我,我没有时间,你另请高明吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "齐夫人",
+      "text": "杭州城外的<color=255,128,0>仙霞岭</color>有很多妖怪,<color=255,128,0>装古董的包袱</color>应该在其中一只妖怪那里.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好,我去去就来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($失而复得,1)",
+          "AddTaskLog(\"【启缘篇】失而复得\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($失而复得 == 1)",
+          "GetItem(\"装古董的包袱\",1,$数量)",
+          "If ($数量 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "齐夫人",
+      "text": "还没找到<color=255,128,0>装古董的包袱</color>吗?我家老爷的命只有你能救得了!",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($数量 >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "齐夫人",
+      "text": "太好了,就是这个包袱!真是太感谢你了.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "举手之劳,夫人不必客气。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\失而复得.txt\")",
+          "SetTaskVar($失而复得,2)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($失而复得 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "齐夫人",
+      "text": "多谢你了,年轻人,我家老爷的病已经好多了!",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "齐夫人",
+      "text": "唉,东西丢了是小事,万一人要是有一个三长两短,日子就没法过了.",
+      "img": "\\head\\城镇\\夫人\\008.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,19 @@
+{
+  "npc_name": "刘十全",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "刘十全",
+      "text": "我正忙着呢,你要买东西去找赵老大好了.",
+      "img": "\\head\\城镇\\铁匠\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

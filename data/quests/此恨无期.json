@@ -1,0 +1,80 @@
+{
+  "id": "此恨无期",
+  "name": "此恨无期",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【潇湘五丑－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "找白坤子寻得宝物通典.",
+      "description": "潇湘五丑之一的赤风子喜欢收集小道新闻,传人闲话.去白坤子那里要来《宝物通典》给他.",
+      "required_items": [
+        {
+          "item_name": "宝物通典",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "找到洞庭湖的周生.",
+      "description": "白坤子因为受到捉弄愤怒不已,撕毁了《宝物通典》.只好去洞庭湖找书的原主人周生帮忙.",
+      "required_items": [
+        {
+          "item_name": "宝物通典",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "通过生活技能,为周生寻来十块金沙矿石,七块翡翠,两张鳄鱼皮.",
+      "description": "周生要送鳄鞘翡翠镶金剑给青梅竹马的表妹作生日礼物,我只好帮他收集贵重的材料:十块金沙矿石,七块翡翠,两张鳄鱼皮.",
+      "required_items": [
+        {
+          "item_name": "金沙矿石",
+          "count": 10
+        },
+        {
+          "item_name": "翡翠",
+          "count": 7
+        },
+        {
+          "item_name": "鳄鱼皮",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 3,
+      "npc_names": [],
+      "task_text": "将宝物通典交给赤风子.",
+      "description": "辛苦一遭,总算弄到了《宝物通典》,将它交给赤风子吧.",
+      "required_items": [
+        {
+          "item_name": "宝物通典",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

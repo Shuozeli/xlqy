@@ -1,0 +1,27 @@
+{
+  "id": "猎人之子",
+  "name": "猎人之子",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "除掉三叶花魔，带回粉红色花粉交给苦道人。",
+      "description": "三叶花魔很是害人，这里来来往往行人很多，不能留这个妖物在世上，你现在要帮苦道人除掉它。",
+      "required_items": [
+        {
+          "item_name": "粉红色花粉",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

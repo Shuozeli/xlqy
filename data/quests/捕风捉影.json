@@ -1,0 +1,35 @@
+{
+  "id": "捕风捉影",
+  "name": "捕风捉影",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "庙祝",
+        "凶尸"
+      ],
+      "task_text": "杀死江陵府城外的凶尸,把鬼头交给庙祝.",
+      "description": "江陵城外的野寺突然闹鬼,先后死了四个驱鬼法师.现在必须查清鬼怪的真相,并将鬼头砍下带给庙祝.",
+      "required_items": [
+        {
+          "item_name": "鬼头",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 40000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

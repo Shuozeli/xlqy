@@ -1,0 +1,451 @@
+{
+  "npc_name": "妙善",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是妙善吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "妙善",
+      "text": "正是在下。请问有什么事吗？",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "妙善",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\妙善的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf",
+          "If($十步一杀==5)",
+          "If($慈航普渡==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "妙善",
+      "text": "我佛慈悲!",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "居士,刚才晚辈所提之事,还请居士成全.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "妙善",
+      "text": "俗话说：药医不死病,佛渡有缘人.渡与不渡皆看有没有缘,因缘济会,就算是相隔千里,也能及人之危.若是无缘,即使对面相见也会无果而终.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "居士这是什么意思?还请明示?",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If($八仙元神>=2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "妙善",
+      "text": "善有善报,恶有恶报.施主一身修为虽然已经有相当的火候,但是要对付摄取柳夫人魂魄的人怕还有一定的差距.如果现在告诉你是谁,其实是害了你.如果你相信我,就去帮我找三件东西!",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [
+        {
+          "text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "晚辈还要考虑考虑!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "妙善",
+      "text": "<color=255,128,0>百草鉴</color>、<color=255,128,0>龙云撅</color>、<color=255,128,0>吞云谱</color>、这三件东西在<color=255,128,0>武夷山密道</color>,你想办法去找来给我.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "好,晚辈尽力而为就是",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\慈航普渡奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "妙善",
+      "text": "佛门讲求因果报应,种多少善因得多少善果.世间有八仙之劫,还望你相助于他们.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($慈航普渡==2)",
+          "GetItem(\"百草鉴\",1,$bcj)",
+          "GetItem(\"龙云撅\",1,$lyj)",
+          "GetItem(\"吞云谱\",1,$typ)",
+          "If($bcj==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "妙善",
+      "text": "<color=255,128,0>百草鉴</color>还未找到.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lyj==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "妙善",
+      "text": "<color=255,128,0>龙云撅</color>还未找到.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($typ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "妙善",
+      "text": "<color=255,128,0>吞云谱</color>还未找到.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "妙善",
+      "text": "已经找到了吗!那很好,你去找三个人,<color=255,128,0>百草仙</color>、<color=255,128,0>赵老爵爷</color>、<color=255,128,0>人厨子</color>.我相信他们在这段时间里会帮到你的",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "主角",
+      "text": "好吧!我去找找他们,但是不知道他们在哪儿?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "妙善",
+      "text": "他们在华东的某处,平时也居无定所.你留心一下吧!",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "好,我试试!~",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\慈航普渡奖励.txt\")",
+          "AddTaskLog(\"十方之墓\")",
+          "SetTaskVar($十方之墓,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($慈航普渡==3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "妙善",
+      "text": "快去找我告诉你的三位帮助你吧",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 6)",
+          "If($十方之墓 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "妙善",
+      "text": "已经找到了吗!那很好,你去找三个人,<color=255,128,0>百草仙</color>、<color=255,128,0>赵老爵爷</color>、<color=255,128,0>人厨子</color>.我相信他们在这段时间里会帮到你的.",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "好吧!我去找找他们,但是不知道他们在哪儿?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "妙善",
+      "text": "他们在华东的某处,平时也居无定所.你留心一下吧!",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "好,我试试!~",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"十方之墓\")",
+          "SetTaskVar($十方之墓,1)",
+          "Return",
+          "EndIf",
+          "If($十方之墓 == 1)",
+          "If($天香毛囊 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "妙善",
+      "text": "你去找过人厨子了吗？",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($断龙之石 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_79",
+      "speaker": "妙善",
+      "text": "你去找过赵老爵爷了吗？",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采集仙芝 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "妙善",
+      "text": "你去找过百草仙了吗？",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "妙善",
+      "text": "经过这段时间的修练，我发现你已经有能务对付那个人了。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_87",
+      "speaker": "主角",
+      "text": "什么都没练,就练生活技能了,不会让我用生活技能打吧?到底是谁？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_88",
+      "speaker": "妙善",
+      "text": "这个人就是慧清，只是现在的慧清已经不是以前的慧清了。他现在魔功已经初成，不是一般人可以对付的了的，之前我不告诉你是因为怕你阅力浅而莽碰行事。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_89",
+      "speaker": "主角",
+      "text": "请告诉我现在他在哪儿？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "妙善",
+      "text": "慧清现在在天台山拜天台。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "主角",
+      "text": "我现在就去!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\十方之墓.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf",
+          "If($十方之墓 == 2)",
+          "//Talk(\"\\head\\城镇\\老板娘\\005.Img\",\"妙善\",\"慧清现在在天台山拜天台。\")",
+          "GetItem(\"封印的元神\",1,$封印的元神)",
+          "If($封印的元神 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "妙善",
+      "text": "慧清现在在天台山消灭他，把封印的元神夺回来。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "妙善",
+      "text": "现在找到丢失的元神。要找一位高人帮忙把这三魂归位到柳夫人的身体里。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_104",
+      "speaker": "主角",
+      "text": "那我是找谁好呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_105",
+      "speaker": "妙善",
+      "text": "这件事，能做的人到是挺多，你不妨找华陀神医试试！",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_106",
+      "speaker": "主角",
+      "text": "多谢大士指点！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\妙善的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_111",
+      "speaker": "妙善",
+      "text": "天台山上风景真的是很好啊。",
+      "img": "\\head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

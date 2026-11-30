@@ -1,0 +1,19 @@
+{
+  "npc_name": "当铺掌柜",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "当铺掌柜",
+      "text": "最近没有新货，你过段时间再来吧...",
+      "img": "\\head\\城镇\\老板\\022.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

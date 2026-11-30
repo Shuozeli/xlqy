@@ -1,0 +1,206 @@
+{
+  "format": "xlqy-test-world",
+  "id": "movement/interrupts",
+  "random_seed": 261120,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "movement-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "movement-player",
+          "name": "移动甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "experience": 0,
+          "ascension": 3,
+          "ascension_path": "immortal",
+          "attributes": {
+            "strength": 10000,
+            "celerity": 10000,
+            "body": 100000,
+            "soul": 95,
+            "base_points": 0,
+            "fight_points": 200,
+            "life_skill_points": 200
+          },
+          "currencies": {
+            "gold": 10000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "equipment": [
+            {
+              "slot": "head",
+              "item": "碧玉笄"
+            },
+            {
+              "slot": "accessory",
+              "item": "藤花项链"
+            },
+            {
+              "slot": "ring-left",
+              "item": "花雕戒指"
+            },
+            {
+              "slot": "ring-right",
+              "item": "花雕戒指"
+            },
+            {
+              "slot": "wrist",
+              "item": "曙光镯"
+            },
+            {
+              "slot": "body",
+              "item": "天音之裙"
+            },
+            {
+              "slot": "feet",
+              "item": "紫玉连珠靴"
+            },
+            {
+              "slot": "weapon",
+              "item": "青霜剑"
+            },
+            {
+              "slot": "mount",
+              "item": "苍松"
+            }
+          ],
+          "bag": [
+            {
+              "slot": 0,
+              "item": "益元丹",
+              "quantity": 100
+            }
+          ],
+          "skills": [
+            {
+              "skill": "道家/剑术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/剑术/001"
+            }
+          ]
+        },
+        {
+          "id": "movement-second",
+          "name": "移动乙",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 30,
+          "ascension": 0,
+          "location": {
+            "map": "杭州城",
+            "x": 544,
+            "y": 327
+          }
+        }
+      ]
+    },
+    {
+      "id": "movement-observer",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "movement-observer-player",
+          "name": "移动观察",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 40,
+          "ascension": 0,
+          "location": {
+            "map": "杭州城",
+            "x": 10144,
+            "y": 10420
+          }
+        }
+      ]
+    },
+    {
+      "id": "movement-far-observer",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "movement-far-observer-player",
+          "name": "天目观察",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "location": {
+            "map": "天目山",
+            "x": 25120,
+            "y": 18860
+          }
+        }
+      ]
+    },
+    {
+      "id": "zoom-edge-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "zoom-edge-player",
+          "name": "边缘甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 40,
+          "ascension": 0,
+          "location": {
+            "map": "杭州城",
+            "x": 160,
+            "y": 400
+          }
+        }
+      ]
+    },
+    {
+      "id": "zoom-edge-far",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "zoom-edge-far-player",
+          "name": "边缘远",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "location": {
+            "map": "杭州城",
+            "x": 1440,
+            "y": 400
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

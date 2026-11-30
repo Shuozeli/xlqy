@@ -1,0 +1,90 @@
+{
+  "format": "xlqy-test-world",
+  "id": "afk/three-ascension-map-suite",
+  "random_seed": 309013,
+  "clock": { "kind": "controlled", "unix_ms": 1787443200000 },
+  "accounts": [
+    {
+      "id": "afk-trial-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "afk-trial-player",
+          "name": "试炼挂机甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": { "map": "试炼幻境", "x": 10080, "y": 2160 },
+          "return_location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [{ "skill": "道家/符术/001", "level": 9 }],
+          "quick_skills": [{ "slot": 0, "skill": "道家/符术/001" }]
+        }
+      ]
+    },
+    {
+      "id": "afk-qixing-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "afk-qixing-player",
+          "name": "七星挂机甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": { "map": "七星洞二层", "x": 11424, "y": 6576 },
+          "return_location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [{ "skill": "道家/符术/001", "level": 9 }],
+          "quick_skills": [{ "slot": 0, "skill": "道家/符术/001" }]
+        }
+      ]
+    },
+    {
+      "id": "afk-huayu-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "afk-huayu-player",
+          "name": "花雨挂机甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": { "map": "花雨洞二层", "x": 4064, "y": 6832 },
+          "return_location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [{ "skill": "道家/符术/001", "level": 9 }],
+          "quick_skills": [{ "slot": 0, "skill": "道家/符术/001" }]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

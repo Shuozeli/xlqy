@@ -1,0 +1,249 @@
+{
+  "npc_name": "无师通",
+  "map_name": "天目山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "无师通",
+      "text": "无师可自通...",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为蓝迦报仇 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "无师通",
+      "text": "神通、神通......",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无师自通 == 0)",
+          "RunTask(\"\\Task\\杭州城\\拜访无师通.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "无师通",
+      "text": "我已经修到天眼通了!哈哈。",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这么厉害？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "无师通",
+      "text": "那是当然了，世间的事，只要我愿意，一运天眼神通自当明白其中原由!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "那么，正好，我正想向你打听个事儿!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "无师通",
+      "text": "什么事？",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "相信你一定知道八仙元神的事了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "无师通",
+      "text": "你……",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "我想知道，其中吕洞宾，张果老，曹国舅，何仙姑，兰采和，这五个人的元神现在在什么地方？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "无师通",
+      "text": "这几个人的在世元神我是知道在哪儿!不过不能轻易告诉你。",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "那你要怎么样才说？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "无师通",
+      "text": "给你个机会，只要你能帮我找到几样东西，我就告诉你！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "那你先说说看吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "无师通",
+      "text": "去找1个<color=255,128,64>玉莲钗</color>,10捆<color=255,128,64>天蚕丝</color>,1个<color=255,128,64>铁仙护腕</color>给我！怎么样？答应不答应？",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [
+        {
+          "text": "看来也只有如此了，我答应你！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你这样纯粹是刁难我，算了，我自己去找！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "无师通",
+      "text": "还没找到玉莲钗么?",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"天蚕丝\",10,$tmp)",
+          "If ($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "无师通",
+      "text": "天蚕丝还不够啊,再去找些!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"铁仙护腕\",1,$tmp)",
+          "If ($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "无师通",
+      "text": "还没找到铁仙护腕么?",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "无师通",
+      "text": "恩...不错，是我要的东西，那我就把我知道的全都告诉你吧。吕洞宾的元神在<color=255,128,0>杭州城</color>的<color=255,128,64>白牡丹</color>那里，张果老的元神在<color=255,128,0>奇石洞</color>的<color=255,128,0>古岩精</color>身上!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "无师通",
+      "text": "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。兰采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "多谢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\无师通的奖励.txt\")",
+          "//SetTaskVar($无师自通,2)",
+          "AddTaskLog(\"【八仙】白牡丹\")",
+          "AddTaskLog(\"【八仙】古岩精\")",
+          "AddTaskLog(\"【八仙】少林叛僧\")",
+          "AddTaskLog(\"【八仙】尚书大人\")",
+          "AddTaskLog(\"【八仙】金仆一\")",
+          "AddEffect(\"\\Skill\\效果\\出生\\005上.txt\");",
+          "Return",
+          "EndIf",
+          "If($无师自通 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "无师通",
+      "text": "我知道的都告诉你了！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

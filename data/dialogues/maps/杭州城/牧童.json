@@ -1,0 +1,214 @@
+{
+  "npc_name": "牧童",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "牧童",
+      "text": "哈哈,我又赢了!",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "牧童",
+      "text": "我们家牛牛很凶的,不要惹它,小心伤到你.",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($人小鬼大 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "牧童",
+      "text": "唉,恐怕我一生都要放牛了.",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "小小年纪怎么说出这么没志气的话?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "牧童",
+      "text": "我爹病了,家里还欠了张财主很多钱,我得给他家放牛放一辈子,再也没有机会读书了.",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [
+        {
+          "text": "再苦不能苦孩子,我就帮帮你吧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "行行出状元,放牛有出息的多了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "再苦不能苦孩子,我就帮帮你吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "牧童",
+      "text": "你要真的有心帮我,就送给我<color=255,128,0>十根驯鹿茸</color>吧!雁荡山有很多驯鹿,驯鹿茸不难找.",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "什么?你家欠了那么多钱!十根驯鹿茸价值好几千呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "牧童",
+      "text": "你不肯帮我就算了,就让我给人家作一辈子放牛娃吧!哇哇哇!",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "我帮你就是了.唉!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($人小鬼大,1)",
+          "AddTaskLog(\"人小鬼大\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "行行出状元,放牛有出息的多了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "牧童",
+      "text": "哼!我就放给你看!",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($人小鬼大 == 1)",
+          "GetItem(\"驯鹿茸\",10,$lr)",
+          "If($lr << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "牧童",
+      "text": "只要有<color=255,128,0>十根驯鹿茸</color>,我就能翻身了.",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "这就是十根驯鹿茸,送给你,好好读书吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "牧童",
+      "text": "谢谢你.哈哈,这回有钱和小旺赌蟋蟀了!",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\牧童的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($人小鬼大 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "牧童",
+      "text": "哈哈,我又赢了!",
+      "img": "\\Head\\城镇\\小孩\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "少壮不努力,唉……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

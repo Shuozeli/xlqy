@@ -1,0 +1,232 @@
+{
+  "npc_name": "柳叔",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "柳叔",
+      "text": "走了，都走了!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "这位大叔，这里怎么只有你一个人呢？其它人呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "柳叔",
+      "text": "人都走了!都走了!~ 都去画舫了!老爷说，今天所有人都去桃花岛。",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "哦，所有的人都走了吗？那为什么你还留在这里呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "柳叔",
+      "text": "这么大个家总不能一个人都不留吧!老爷让我留下看守。",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "哦，原来有这种事，是不是因为庄院里闹鬼？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "柳叔",
+      "text": "怎么，你也知道这件事吗？是啊，是啊，老头子我可是很担心啊!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "话说回来，你们真的见过那只鬼吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "柳叔",
+      "text": "当然是真的了，这还有假。那鬼可是很厉害的，老爷请了很多捉鬼的道士法师，可是都被那只鬼给打跑了。我还亲眼见过，吓人的很呢，每个月月圆的时候，那只鬼就会出来了。今天是十五了!小老儿也心里发毛!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "那要怎么样才见的到呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "柳叔",
+      "text": "你不怕吗？居然还想见识一下？这样吧，你去帮我打二斤青酒，我就告诉你。",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "好，没问题!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我可没空哦，你自己找酒喝去吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "柳叔",
+      "text": "那我在这里等你哦。",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "嗯，好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($柳家大院,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "柳叔",
+      "text": "现在就感觉阴森森的，好吓人哦。",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($柳家大院 == 2)",
+          "GetItem(\"清酒\",2,$tmp)",
+          "If($tmp << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "柳叔",
+      "text": "要是能喝点酒，全身就不会发毛了!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "柳叔",
+      "text": "这只凤烛给你，一会儿你点着它，自己进去吧!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\柳家大院奖励.txt\")",
+          "ResetKillNum($鬼魂)",
+          "Return",
+          "EndIf",
+          "If($柳家大院 == 3)",
+          "If($鬼魂 << 1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "柳叔",
+      "text": "想不到你武艺这么高。不过好像不太管用，它只是暂时的离开了，并没有被你给杀掉。我看你还是去找我们老爷吧!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "说的也是，先去找柳老爷问问清楚! ",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "柳叔",
+      "text": "老爷在城北的画舫里，也不知道现在有没有离开去桃花岛。你可以先去码头找看守画舫的小青问问!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "我去看看就知道了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\柳家大院奖励.txt\")",
+          "SetTaskVar($柳家大院,4)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "柳叔",
+      "text": "老爷在城北的画舫里，也不知道现在有没有离开去桃花岛。你可以先去码头找看守画舫的小青问问!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

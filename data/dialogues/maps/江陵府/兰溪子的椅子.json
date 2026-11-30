@@ -1,0 +1,101 @@
+{
+  "npc_name": "兰溪子的椅子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，真是笑死我了，老白的反应真大！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，真是笑死我了，老白的反应真大！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "......",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "兰溪子",
+      "text": "你在做什么呢？",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "没...没什么...（糟糕！可别被发现了！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "兰溪子",
+      "text": "对了，我再想一个好玩的办法，你要帮我去捉弄老白啊！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "好，好！我先走了！（一头冷汗啊！开玩笑，还去恶作剧，惹怒了那个白坤子有几个脑袋都不够掉的！是非之地，还是赶紧闪吧！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\其人之道奖励.txt\")",
+          "SetTaskVar($其人之道,3)",
+          "Return",
+          "EndIf",
+          "If($其人之道 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "兰溪子",
+      "text": "咦...怎么这么痒啊...",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "兰溪子",
+      "text": "咦...怎么这么痒啊...",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

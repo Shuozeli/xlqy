@@ -1,0 +1,43 @@
+{
+  "npc_name": "囡囡",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "囡囡",
+      "text": "那位章大夫说假话,他根本不会“无痛拔牙”.",
+      "img": "\\head\\城镇\\小孩\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "阿浩",
+      "text": "那他给你拔牙的时候,你很疼吗?",
+      "img": "\\head\\城镇\\小孩\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "囡囡",
+      "text": "不疼!不过我咬着他的手指的时候,他和别的人一样直叫痛.",
+      "img": "\\head\\城镇\\小孩\\009.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "厉害,厉害!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

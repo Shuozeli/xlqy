@@ -1,0 +1,47 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/roam-same-cell-vacancy",
+  "random_seed": 0,
+  "clock": { "kind": "controlled", "unix_ms": 1787788800000 },
+  "accounts": [
+    {
+      "id": "assistant-vacancy-runner",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "runner",
+          "name": "VacRun",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8720, "y": 9328 },
+          "equipment": [
+            { "slot": "pet", "item": "雪刃虎", "pet_level": 80, "pet_faith": 220 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assistant-vacancy-lure",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "lure",
+          "name": "VacPet",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8864, "y": 9296 },
+          "equipment": [
+            { "slot": "pet", "item": "雪刃虎", "pet_level": 80, "pet_faith": 220 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

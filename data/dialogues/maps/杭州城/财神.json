@@ -1,0 +1,151 @@
+{
+  "npc_name": "财神",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "财神",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "CompDateTime(\"2006-02-02 09:00\",$temp);",
+          "If ($temp >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "财神",
+      "text": "非活动时间，让我老人家休息一下吧。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "财神",
+      "text": "辞旧迎新贺狗年，仙侣奇缘喜相联。礼包去找福神要，我只负责发红包。",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "财神",
+      "text": "只要你在线一个小时，就可以获得新年奖券，一个奖券带一片树叶，你就有机会获得红包。你是来兑换奖券的吗？",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来兑换奖券的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我是来兑换红包的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、不，我只是来看看你的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "财神",
+      "text": "你的等级不够10级，等你到了10级再来吧。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "财神",
+      "text": "祝你好运，记得在活动前把奖券兑换了，过期可就作废了。",
+      "img": "\\Head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\给奖券.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetItem(\"新年奖券\",1,$新年奖券)",
+          "If($新年奖券 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "财神",
+      "text": "你身上没有新年奖券。",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"树叶\",1,$树叶)",
+          "If($树叶 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "财神",
+      "text": "你身上还少树叶一片。",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "财神",
+      "text": "拿好了红包，别丢了啊。祝你好运，春节快乐。",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\给红包.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "财神",
+      "text": "祝你春节快乐。",
+      "img": "\\head\\天宫\\078.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

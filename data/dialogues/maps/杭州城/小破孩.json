@@ -1,0 +1,622 @@
+{
+  "npc_name": "小破孩",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小破孩",
+      "text": "小丫，你就别闹了",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "GetPartner($情侣)",
+          "GetTeamPartner($队友情侣)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "小破孩",
+      "text": "你一个人吗？一个人可不好玩儿!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "小破孩",
+      "text": "你一个人吗？一个人可不好玩儿!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "小破孩",
+      "text": "你一个人吗？一个人可不好玩儿!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($缘起八戒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "小破孩",
+      "text": "小丫，你就别闹了",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "小丫",
+      "text": "我不管，猪八戒都欺负到咱们头上了，你都不闻不问的。这日子没法跟你过了…",
+      "img": "\\head\\城镇\\小孩\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "你们俩个吵什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "小丫",
+      "text": "城外<color=255,128,0>猪八戒</color>断了我们财路，叫小破孩去教训一下，他死活不去，5555伤心死了，看我回去怎么修理他。",
+      "img": "\\head\\城镇\\小孩\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "小破孩",
+      "text": "其实不是我不去，唉，实在是有难言之隐啊，前几天练<<葵花宝典>>走火入魔，险些丢了性命，哎，其实我不做老大已经很多年~可是小丫还对我不依不饶的，二位能不能帮我修理一下那只臭猪？",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "我得先问问当家的是不是愿意？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "小破孩",
+      "text": "哦？原来也是惧内…",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "我当家的同意帮你了",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "抱歉，我们还有别的事情要做。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "小破孩",
+      "text": "先谢谢你们了，最好已最快的速度把猪八戒赶走，这样我的小丫才能安静下来。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "小破孩",
+      "text": "小丫，那只臭猪已经被我施了咒，一会它会被扁的很惨的，我们回家等吧~",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "小丫",
+      "text": "不行，我一定要在这等，亲眼看到那只臭猪的下场才行~",
+      "img": "\\head\\城镇\\小孩\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "小破孩",
+      "text": "二位快去吧，记得扁完回来告诉我一声，我和小丫就在这里等你们的好消息了。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "好的，我们马上出发。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"缘起八戒\")",
+          "RunTask(\"\\Task\\情侣任务\\缘起八戒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "小破孩",
+      "text": "这下要哄得她不发脾气可就难了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($缘起八戒 == 1)",
+          "GetItem(\"猪八戒的牙\",1,$tmp)",
+          "If($tmp << 1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "小破孩",
+      "text": "怎么样了？有找到那只猪吗？",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "我们已经教训过猪八戒了。你看这是被我们打掉的猪牙！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "小破孩",
+      "text": "哈，真是太好啦，我这就告诉小丫去!谢谢你们，这回小丫不会再唠叨我了~~~……",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\缘起八戒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($缘起八戒 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "小破孩",
+      "text": "真是多亏你们了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\缘起八戒奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($缘起八戒 << 3)",
+          "Return",
+          "EndIf",
+          "If($天台夺符 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "小破孩",
+      "text": "哎呦，小丫，又怎么了，已经教训过猪八戒帮你出气了，你怎么还打我。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "小丫",
+      "text": "光教训完猪八戒就行啦？我的宠呢？5555555555555",
+      "img": "\\head\\城镇\\小孩\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "你们这又是怎么了呀？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "小破孩",
+      "text": "唉，都怪我，恰在我功力全失的时候发生这么多事，前些日子来了一伙盗贼，抢走了小丫精心喂养的雪貂。据路过的人说，这些盗贼还非常嚣张的把雪貂当成了自己的宠，和它们一起住在山洞里。我好不容易才劝住了小丫，谁知道今天她又想起了这回事…我实在不好意思再麻烦你们。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "帮人帮到底，我们再跑一趟吧！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你还是别麻烦我们了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "小破孩",
+      "text": "这雪貂是一只灵兽，强盗抢走了控制雪貂的召唤符，在一次抢劫的过程中又遗落在了天台山，被毒蜂据为己有，幸好毒蜂不知道此符的用途，强盗们也到处在找呢。千万不能让强盗捷足先登，否则再想夺回那就是难上加难了。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_74",
+      "speaker": "小破孩",
+      "text": "只要能找回<color=255,128,0>召唤符</color>，我们便能重新召回雪貂，并使它重新认主。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_75",
+      "speaker": "主角",
+      "text": "好的，我明白了，我们马上就出发。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"天台夺符\")",
+          "RunTask(\"\\Task\\情侣任务\\天台夺符奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "小破孩",
+      "text": "......不打搅就不打搅，哼!!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($天台夺符 == 1)",
+          "GetItem(\"召唤符\",1,$qmp)",
+          "If($qmp << 1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "小破孩",
+      "text": "找到召唤符了吗!!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "主角",
+      "text": "我们这就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "小破孩",
+      "text": "那你们路上小心点!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_94",
+      "speaker": "主角",
+      "text": "看看这个是不是你要的东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_95",
+      "speaker": "小破孩",
+      "text": "恩，就是这个召唤符，谢谢二位……",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\天台夺符奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($天台夺符 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_100",
+      "speaker": "小破孩",
+      "text": "这次又要谢谢你们了，下次等我内功恢复了，你们就不会这么累了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\天台夺符奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($天台夺符 << 3)",
+          "Return",
+          "EndIf",
+          "If($唤醒爱宠 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_108",
+      "speaker": "小破孩",
+      "text": "哎，你们等等，有件事儿，我刚刚想起来了，就是让雪貂认主需要一种特殊的配方，我查看了一下，目前还缺少两样材料，如果没有这两种东西，即使雪貂重新回来，我们无法重新驯化，也是不能长期豢养的.",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "说说都需要什么？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "晕倒，还赖上了，打死都不去了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_112",
+      "speaker": "小破孩",
+      "text": "缺少的东西是<color=255,128,0>灯芯草</color>10根，<color=255,128,0>孔雀石</color>10块，最珍贵的要属一种叫做<color=255,128,0>蓝色矿石</color>蓝色矿石的东西，据说这样物品被天台山的妖怪收藏着，此物品异常珍贵，恐怕不易得到。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_113",
+      "speaker": "主角",
+      "text": "我们这就出发了，期望能如你们所愿",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"唤醒爱宠\")",
+          "RunTask(\"\\Task\\情侣任务\\唤醒爱宠奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_119",
+      "speaker": "小破孩",
+      "text": "......",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_120",
+      "speaker": "小破孩",
+      "text": "你不去，下次等我武功恢复了，看我怎么修理你!哼~~",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_121",
+      "speaker": "主角",
+      "text": "......哇，你这不是过河拆桥嘛!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_122",
+      "speaker": "小破孩",
+      "text": "切切切!我就过河拆桥了你能怎么着吧!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_123",
+      "speaker": "主角",
+      "text": "哼，不和你这个孩儿一般计较!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_124",
+      "speaker": "小破孩",
+      "text": "哼，我还不和你这个大人计较呢!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($唤醒爱宠 == 1)",
+          "GetItem(\"灯芯草\",10,$rmp)",
+          "GetItem(\"孔雀石\",10,$amp)",
+          "GetItem(\"蓝色矿石\",10,$dmp)",
+          "If($rmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_134",
+      "speaker": "小破孩",
+      "text": "还差灯芯草哟!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_138",
+      "speaker": "小破孩",
+      "text": "还差孔雀石哟!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($dmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_142",
+      "speaker": "小破孩",
+      "text": "还差蓝色矿石哟!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_145",
+      "speaker": "小破孩",
+      "text": "呀，果然是蓝色矿石，真太谢谢你们，我也没什么可送你们的，这块二生石就当作礼物送给你们了。",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_146",
+      "speaker": "主角",
+      "text": "多谢多谢~",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\唤醒爱宠奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($唤醒爱宠 == 2)",
+          "RunTask(\"\\Task\\情侣任务\\唤醒爱宠奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($唤醒爱宠 == 3)",
+          "If($双宿双栖 >> 2)",
+          "Return",
+          "EndIf",
+          "GetItem(\"二生石\",1,$tmp)",
+          "If($tmp << 1)",
+          "RunTask(\"\\Task\\情侣任务\\补二生石.txt\")",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_162",
+      "speaker": "小破孩",
+      "text": "这回可以陪小丫一起回家了，哎哟喟，这一天哟，可累死我了!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_163",
+      "speaker": "主角",
+      "text": "真是的，这一天明明累的是我们哎，你有什么好累的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_164",
+      "speaker": "小破孩",
+      "text": "我就累，就累，就累!哼!走了，不和你们玩!",
+      "img": "\\head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

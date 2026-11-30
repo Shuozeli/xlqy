@@ -1,0 +1,2350 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "client": "root web/ JavaScript DOM on the fixed 800x600 source plane",
+    "authority": "selected Windows State.cpp, Team.cpp, MessageTip.cpp geometry, controls, and packaged presentation assets",
+    "overlay_order": {
+      "face": [
+        "face2",
+        "face"
+      ],
+      "head": [
+        "head"
+      ],
+      "sound": [
+        "sound"
+      ]
+    },
+    "renderer_boundary": "presentation and source interaction semantics only; character allocation and team membership remain Rust-server authoritative",
+    "unsupported_typed_commands": [
+      "portrait change",
+      "new empty team",
+      "transfer leader",
+      "inspect remote attributes",
+      "inspect remote coordinate",
+      "inspect remote equipment",
+      "team item distribution",
+      "team experience distribution",
+      "reject team invitation"
+    ],
+    "substitution_policy": "fail export when an exact selected source is absent; never substitute another basename or package"
+  },
+  "sources": {
+    "state_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/State.cpp",
+      "sha256": "c2e5dc8868303b6e607d77f474e0ee10dc1f21a044798ada6f194cba6ec9f750",
+      "bytes": 12967
+    },
+    "state_h": {
+      "path": "archive/xlqy2/GameClient/Src/State.h",
+      "sha256": "714119191b9c71ccf825df65e1c588a8c403d03fcba8ff66fc311d97459db89c",
+      "bytes": 1680
+    },
+    "team_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Team.cpp",
+      "sha256": "7427e8bf8fa89600c87ebf70eb2b184cbf419bf859306973ccb6d063f952e490",
+      "bytes": 15766
+    },
+    "team_h": {
+      "path": "archive/xlqy2/GameClient/Src/Team.h",
+      "sha256": "23eb272e75979290f2b44fb299e69effc054219a5b6f27ddffb0a3d6707224f6",
+      "bytes": 1583
+    },
+    "message_tip_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/MessageTip.cpp",
+      "sha256": "1536b29df2272310960830226a02f78e6f27de0928bcf6833666bbb7d04d40ae",
+      "bytes": 2556
+    },
+    "message_tip_h": {
+      "path": "archive/xlqy2/GameClient/Src/MessageTip.h",
+      "sha256": "7d7c2655de69d9c60155aadd885ac30df08b1b1133293791a0278563eb11318b",
+      "bytes": 984
+    },
+    "status_cpp": {
+      "path": "archive/xlqy2/GameClient/Src/Status.cpp",
+      "sha256": "0b24ff85d3eacea7014e32570c217df3b74b524b7584785e2aeb052022a0745d",
+      "bytes": 23738
+    }
+  },
+  "layout": {
+    "canvas": {
+      "width": 800,
+      "height": 600
+    },
+    "character": {
+      "window": {
+        "x": 0,
+        "y": 18,
+        "width": 320,
+        "height": 400
+      },
+      "panel": {
+        "x": 0,
+        "y": 0,
+        "width": 309,
+        "height": 376
+      },
+      "portrait": {
+        "x": 20,
+        "y": 33,
+        "width": 100,
+        "height": 125
+      },
+      "portrait_left": {
+        "x": 95,
+        "y": 34,
+        "width": 11,
+        "height": 11
+      },
+      "portrait_right": {
+        "x": 107,
+        "y": 34,
+        "width": 11,
+        "height": 11
+      },
+      "close": {
+        "x": 289,
+        "y": 10,
+        "width": 15,
+        "height": 15
+      },
+      "confirm": {
+        "x": 21,
+        "y": 237,
+        "width": 52,
+        "height": 16
+      },
+      "cancel": {
+        "x": 73,
+        "y": 237,
+        "width": 52,
+        "height": 16
+      },
+      "add_buttons": {
+        "strength": {
+          "x": 107,
+          "y": 163,
+          "width": 18,
+          "height": 17
+        },
+        "celerity": {
+          "x": 107,
+          "y": 182,
+          "width": 18,
+          "height": 17
+        },
+        "body": {
+          "x": 107,
+          "y": 200,
+          "width": 18,
+          "height": 17
+        },
+        "soul": {
+          "x": 107,
+          "y": 218,
+          "width": 18,
+          "height": 17
+        }
+      },
+      "values": {
+        "name": {
+          "x": 168,
+          "y": 37,
+          "width": 120,
+          "height": 12
+        },
+        "profession": {
+          "x": 169,
+          "y": 55,
+          "width": 120,
+          "height": 12
+        },
+        "level": {
+          "x": 168,
+          "y": 73,
+          "width": 120,
+          "height": 12
+        },
+        "exp": {
+          "x": 168,
+          "y": 91,
+          "width": 120,
+          "height": 12
+        },
+        "numen": {
+          "x": 168,
+          "y": 109,
+          "width": 120,
+          "height": 12
+        },
+        "fame": {
+          "x": 168,
+          "y": 127,
+          "width": 120,
+          "height": 12
+        },
+        "rank": {
+          "x": 168,
+          "y": 145,
+          "width": 120,
+          "height": 12
+        },
+        "rota": {
+          "x": 168,
+          "y": 163,
+          "width": 120,
+          "height": 12
+        },
+        "consort_label": {
+          "x": 135,
+          "y": 181,
+          "width": 32,
+          "height": 12
+        },
+        "partner": {
+          "x": 168,
+          "y": 181,
+          "width": 120,
+          "height": 12
+        },
+        "favor": {
+          "x": 168,
+          "y": 199,
+          "width": 120,
+          "height": 12
+        },
+        "teacher_label": {
+          "x": 135,
+          "y": 217,
+          "width": 32,
+          "height": 12
+        },
+        "master": {
+          "x": 168,
+          "y": 217,
+          "width": 120,
+          "height": 12
+        },
+        "attack_wuxing": {
+          "x": 200,
+          "y": 239,
+          "width": 88,
+          "height": 12
+        },
+        "attack_defend": {
+          "x": 200,
+          "y": 257,
+          "width": 66,
+          "height": 12
+        },
+        "magic_attack_defend": {
+          "x": 200,
+          "y": 275,
+          "width": 66,
+          "height": 12
+        },
+        "fire": {
+          "x": 200,
+          "y": 293,
+          "width": 66,
+          "height": 12
+        },
+        "thunder": {
+          "x": 200,
+          "y": 311,
+          "width": 66,
+          "height": 12
+        },
+        "ice": {
+          "x": 200,
+          "y": 329,
+          "width": 66,
+          "height": 12
+        },
+        "poison": {
+          "x": 200,
+          "y": 347,
+          "width": 66,
+          "height": 12
+        },
+        "strength": {
+          "x": 60,
+          "y": 167,
+          "width": 66,
+          "height": 12
+        },
+        "celerity": {
+          "x": 60,
+          "y": 185,
+          "width": 66,
+          "height": 12
+        },
+        "body": {
+          "x": 60,
+          "y": 203,
+          "width": 66,
+          "height": 12
+        },
+        "soul": {
+          "x": 60,
+          "y": 221,
+          "width": 66,
+          "height": 12
+        },
+        "point": {
+          "x": 60,
+          "y": 257,
+          "width": 66,
+          "height": 12
+        },
+        "accuracy": {
+          "x": 60,
+          "y": 275,
+          "width": 66,
+          "height": 12
+        },
+        "dodge": {
+          "x": 60,
+          "y": 293,
+          "width": 66,
+          "height": 12
+        },
+        "life": {
+          "x": 60,
+          "y": 311,
+          "width": 66,
+          "height": 12
+        },
+        "thew": {
+          "x": 60,
+          "y": 329,
+          "width": 66,
+          "height": 12
+        },
+        "mana": {
+          "x": 60,
+          "y": 347,
+          "width": 66,
+          "height": 12
+        }
+      }
+    },
+    "team": {
+      "window": {
+        "x": 490,
+        "y": 18,
+        "width": 309,
+        "height": 376
+      },
+      "close": {
+        "x": 289,
+        "y": 10,
+        "width": 15,
+        "height": 15
+      },
+      "nearby_list": {
+        "x": 30,
+        "y": 60,
+        "width": 120,
+        "height": 200,
+        "line_height": 14
+      },
+      "team_list": {
+        "x": 162,
+        "y": 60,
+        "width": 120,
+        "height": 140,
+        "line_height": 14
+      },
+      "buttons": {
+        "create": {
+          "x": 160,
+          "y": 205,
+          "width": 60,
+          "height": 18
+        },
+        "kick": {
+          "x": 222,
+          "y": 205,
+          "width": 60,
+          "height": 18
+        },
+        "transfer": {
+          "x": 160,
+          "y": 224,
+          "width": 60,
+          "height": 18
+        },
+        "leave": {
+          "x": 222,
+          "y": 224,
+          "width": 60,
+          "height": 18
+        },
+        "invite": {
+          "x": 160,
+          "y": 243,
+          "width": 60,
+          "height": 18
+        },
+        "view_attributes": {
+          "x": 222,
+          "y": 243,
+          "width": 60,
+          "height": 18
+        },
+        "view_coordinate": {
+          "x": 160,
+          "y": 262,
+          "width": 60,
+          "height": 18
+        },
+        "view_equipment": {
+          "x": 222,
+          "y": 262,
+          "width": 60,
+          "height": 18
+        }
+      },
+      "item_checks": [
+        {
+          "x": 58,
+          "y": 288,
+          "width": 70,
+          "height": 12
+        },
+        {
+          "x": 58,
+          "y": 308,
+          "width": 70,
+          "height": 12
+        },
+        {
+          "x": 58,
+          "y": 328,
+          "width": 70,
+          "height": 12
+        }
+      ],
+      "exp_checks": [
+        {
+          "x": 189,
+          "y": 309,
+          "width": 70,
+          "height": 12
+        },
+        {
+          "x": 189,
+          "y": 329,
+          "width": 70,
+          "height": 12
+        }
+      ]
+    },
+    "message_tip": {
+      "window": {
+        "x": 504,
+        "y": 463,
+        "width": 296,
+        "height": 76
+      },
+      "text": {
+        "x": 15,
+        "y": 23,
+        "width": 280,
+        "height": 14
+      },
+      "accept": {
+        "x": 126,
+        "y": 45,
+        "width": 74,
+        "height": 20
+      },
+      "reject": {
+        "x": 210,
+        "y": 45,
+        "width": 74,
+        "height": 20
+      }
+    }
+  },
+  "counts": {
+    "ui_images": 11,
+    "ui_frames": 19,
+    "portraits": 102,
+    "portrait_frames": 102,
+    "sounds": 2
+  },
+  "images": [
+    {
+      "id": "character-panel",
+      "virtual_path": "/face/人物状态.img",
+      "selected_package": "face2",
+      "source_path": "originalxlqy2/extracted_big/face2/face/人物状态.Img",
+      "source_sha256": "236cfb7b68701c0350b9b233499d35300f7bb4b35f2228032c0da503d0284e26",
+      "source_bytes": 140056,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/人物状态.Img",
+          "sha256": "5c7d4f56e3e3c31a8b9fbccc492ffb9e4c82bfcd572f4ba99168e4d65d205e6f",
+          "bytes": 144561
+        }
+      ],
+      "width": 309,
+      "height": 376,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/character-panel_f000.png",
+          "sha256": "e95e2fff9bc6cd9b3d3862cb6ca0c029d918a934fff6ef36a257f7b88345a52c",
+          "bytes": 14695
+        }
+      ]
+    },
+    {
+      "id": "team-panel",
+      "virtual_path": "/face/组队界面.img",
+      "selected_package": "face2",
+      "source_path": "originalxlqy2/extracted_big/face2/face/组队界面.Img",
+      "source_sha256": "a9853e65593026b787c46684556e9e65971fb267e8558b23673bff5dd0d5e744",
+      "source_bytes": 129626,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/组队界面.Img",
+          "sha256": "dea40e466220f27ddb19457dc596fdad376c0b5f57fa5b619b447732abe9c77a",
+          "bytes": 139349
+        }
+      ],
+      "width": 309,
+      "height": 376,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/team-panel_f000.png",
+          "sha256": "465920e8784ba44fcbf03b22db6f85c3aff13b392f022a5590760c6d609dd09f",
+          "bytes": 18784
+        }
+      ]
+    },
+    {
+      "id": "message-tip-panel",
+      "virtual_path": "/face/提示面板.img",
+      "selected_package": "face2",
+      "source_path": "originalxlqy2/extracted_big/face2/face/提示面板.Img",
+      "source_sha256": "ca1edf4158b672266b433268b0bf5a0db199a20b9c695b18cc78686ba4dcf854",
+      "source_bytes": 24884,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/提示面板.Img",
+          "sha256": "2ad252ba65de70163e1e918801d04d6513bdea378c2579f118348c4ef060aa25",
+          "bytes": 27978
+        }
+      ],
+      "width": 296,
+      "height": 73,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/message-tip-panel_f000.png",
+          "sha256": "4f03a0cd7bb8ac959e40445577ca4c3d55baa1ce8e0bb3f10bc0399e137408cf",
+          "bytes": 2145
+        }
+      ]
+    },
+    {
+      "id": "add-button",
+      "virtual_path": "/face/button/Add.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/Add.Img",
+      "source_sha256": "9bc95522546b03793b8858d12d8a0dcd943b397ab3cda19561d8de99c30cf5a5",
+      "source_bytes": 1512,
+      "shadowed_sources": [],
+      "width": 18,
+      "height": 17,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/add-button_f000.png",
+          "sha256": "47246b8ae4c50d93df83b70ec96119d5e8b4cf859c91f11a23ed9307297fdf4a",
+          "bytes": 670
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/add-button_f001.png",
+          "sha256": "4109e946edff9ed5506db882d1dcfec7a38681eb5e1ebf6754bafa6677fef5d5",
+          "bytes": 530
+        }
+      ]
+    },
+    {
+      "id": "small-button",
+      "virtual_path": "/face/好友按钮小.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/好友按钮小.Img",
+      "source_sha256": "8b5605a0049381b573a68bd205f82553b6d97b195ecd871a667d8bd4b9318327",
+      "source_bytes": 2528,
+      "shadowed_sources": [],
+      "width": 51,
+      "height": 16,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/small-button_f000.png",
+          "sha256": "cceea58ca2c0488c2d1841e9b5ca270b8c038d501515dfa5d17b1dd3f386add8",
+          "bytes": 958
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/small-button_f001.png",
+          "sha256": "48baafeda470d82c03b374bedc5ce2f85a9ec1056489af6efbde43a0e019cda6",
+          "bytes": 960
+        }
+      ]
+    },
+    {
+      "id": "portrait-left",
+      "virtual_path": "/face/button/左.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/左.Img",
+      "source_sha256": "3773e85ee3f805a95ba1b354a5ed557dbcb6cbbdc04476f4aff5dd570d80c68e",
+      "source_bytes": 1140,
+      "shadowed_sources": [],
+      "width": 12,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/portrait-left_f000.png",
+          "sha256": "d581fb9d14541e09f2b84cbc01c1c6ca7a7ce73149604b701ff1a4451acaac39",
+          "bytes": 383
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/portrait-left_f001.png",
+          "sha256": "44f79bbf226fe3f38457f0dec7f5988b0524e818666163c41478ee65fc1092d1",
+          "bytes": 384
+        }
+      ]
+    },
+    {
+      "id": "portrait-right",
+      "virtual_path": "/face/button/右.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/右.Img",
+      "source_sha256": "3124b7b45c2ddc6c295a23b88ab9d881c20cffa023317f04628b9bbaa0465d61",
+      "source_bytes": 1140,
+      "shadowed_sources": [],
+      "width": 12,
+      "height": 11,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/portrait-right_f000.png",
+          "sha256": "1dd6c1219e115d9236936cbea5c43eccb10627badcdb82067cbc379348ca9c9c",
+          "bytes": 383
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/portrait-right_f001.png",
+          "sha256": "db141c129ab1904fd116d1de5f31a1a9b01d25dbd9c781abd918a940a1ca0bac",
+          "bytes": 384
+        }
+      ]
+    },
+    {
+      "id": "close-button",
+      "virtual_path": "/face/button/关闭.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/关闭.Img",
+      "source_sha256": "34ed357464d1cc96c537c3477f110442bbfa664e3585849739fe59cabc0c4856",
+      "source_bytes": 1342,
+      "shadowed_sources": [],
+      "width": 15,
+      "height": 15,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/close-button_f000.png",
+          "sha256": "79ff6931241ed915923ceb54108df14de2be65cfa3a093d2481c1d296004592c",
+          "bytes": 436
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/close-button_f001.png",
+          "sha256": "da0e507faa0256d2b39f9345939a6a0a6fba491911a4e014b76c8fa249b77e97",
+          "bytes": 515
+        }
+      ]
+    },
+    {
+      "id": "team-button",
+      "virtual_path": "/face/button/方按钮.img",
+      "selected_package": "face2",
+      "source_path": "originalxlqy2/extracted_big/face2/face/Button/方按钮.Img",
+      "source_sha256": "25811ec2dd54d5d617899fcf3beb82fbe7101d6830451f3228d50bd297826b6f",
+      "source_bytes": 2940,
+      "shadowed_sources": [
+        {
+          "path": "originalxlqy2/extracted_big/face/face/Button/方按钮.Img",
+          "sha256": "25811ec2dd54d5d617899fcf3beb82fbe7101d6830451f3228d50bd297826b6f",
+          "bytes": 2940
+        }
+      ],
+      "width": 60,
+      "height": 17,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/team-button_f000.png",
+          "sha256": "b3f92245717e30bc2eb08a042f33c02e686f3627a9f8e5f5fc3e641a7ea8a7ba",
+          "bytes": 491
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/team-button_f001.png",
+          "sha256": "ed6b02607247aa5bb6baac936ddcdfbc1842e1c2fa69d7c93f3aa0ccc8b88b8b",
+          "bytes": 576
+        }
+      ]
+    },
+    {
+      "id": "check-button",
+      "virtual_path": "/face/button/Check.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/Check.Img",
+      "source_sha256": "3e282fe0e42fc19262e91be6fbf803e20f09415025160739150a738fb12a48ae",
+      "source_bytes": 1128,
+      "shadowed_sources": [],
+      "width": 12,
+      "height": 12,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/check-button_f000.png",
+          "sha256": "babe8942f5fe658f760915937d342ada68a41326d62abcb5a3f2912e02b5a7ec",
+          "bytes": 119
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/check-button_f001.png",
+          "sha256": "7838444f7c10d4f2e076dfc99d26c5c83af4583644144176624b95828f745e0d",
+          "bytes": 138
+        }
+      ]
+    },
+    {
+      "id": "message-button",
+      "virtual_path": "/face/button/按钮.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/按钮.Img",
+      "source_sha256": "fd11fbf2b286c057b9377e03e5c3abce05a00cc3f09b883a04ea8c3cf1fda01b",
+      "source_bytes": 3998,
+      "shadowed_sources": [],
+      "width": 72,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-team/images/message-button_f000.png",
+          "sha256": "a4fa86941cec00db0d148542fd1f1c99fb3058702690ab6d3e5b66126f66b73c",
+          "bytes": 1706
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-team/images/message-button_f001.png",
+          "sha256": "3a937136132fd21431e05bb7cbe92977dfbfccfeea14a869a58f5cfc3a43e071",
+          "bytes": 1510
+        }
+      ]
+    }
+  ],
+  "portraits": [
+    {
+      "id": "male-000",
+      "gender": "male",
+      "portrait": 0,
+      "virtual_path": "/head/主角/男主角/000m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/000m.Img",
+      "source_sha256": "a49eb720315acf6a1a72d974d359d38cf55628d371c3ab9187c8c51ffcc168cc",
+      "source_bytes": 9104,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/000_f000.png",
+      "sha256": "22d1047f7baf43902c1107f0b551bfcb31a61b75f2f3d868739aae680d77a1da",
+      "bytes": 5273
+    },
+    {
+      "id": "male-001",
+      "gender": "male",
+      "portrait": 1,
+      "virtual_path": "/head/主角/男主角/001m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/001m.Img",
+      "source_sha256": "f69bd381920de9afd615f19d54185755c13fc9e691966f78b456501dfb810093",
+      "source_bytes": 8599,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/001_f000.png",
+      "sha256": "c6f5c5799d8d9f2fa038d9cb7843c7c86834d69cecc1e4a26e4a2dbb11040162",
+      "bytes": 6072
+    },
+    {
+      "id": "male-002",
+      "gender": "male",
+      "portrait": 2,
+      "virtual_path": "/head/主角/男主角/002m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/002m.Img",
+      "source_sha256": "9d9cd22068bead22dc19d204415c17effcd0fef104436dd8e24e22216965394c",
+      "source_bytes": 8537,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/002_f000.png",
+      "sha256": "e0d94e18910491d58931c776cfa1f2f8fa9f44fff22724e2750b9dba2eb6d6a2",
+      "bytes": 5626
+    },
+    {
+      "id": "male-003",
+      "gender": "male",
+      "portrait": 3,
+      "virtual_path": "/head/主角/男主角/003m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/003m.Img",
+      "source_sha256": "e8688efb4d4613ccf52dcbfd1ffa79bde727528bae4410cf1c55ec8a26c434cc",
+      "source_bytes": 10232,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/003_f000.png",
+      "sha256": "f4ec5f7ce1ee04b3cb2b9c12a518dff600865adb11970a5aa34ebb76fcbcfe55",
+      "bytes": 5492
+    },
+    {
+      "id": "male-004",
+      "gender": "male",
+      "portrait": 4,
+      "virtual_path": "/head/主角/男主角/004m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/004m.Img",
+      "source_sha256": "7b8a2752b6d629ba6fcbd6e5b18aea6eadd733d18491bcfc27ab0acb0f67b32f",
+      "source_bytes": 7575,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/004_f000.png",
+      "sha256": "db20c5731f50b9271cc093017f204cbe986f1d6034bfc02a5f869ef80d4980ad",
+      "bytes": 5292
+    },
+    {
+      "id": "male-005",
+      "gender": "male",
+      "portrait": 5,
+      "virtual_path": "/head/主角/男主角/005m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/005m.Img",
+      "source_sha256": "fe3b96bc9ca29d2eb40823c6a11a53f13a92a449a90e198020abf8b40baebbdb",
+      "source_bytes": 9419,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/005_f000.png",
+      "sha256": "fed940009c675556e0432d8bdc491e088e1d5a73a1ce4aadfde87f9d2e77577b",
+      "bytes": 5760
+    },
+    {
+      "id": "male-006",
+      "gender": "male",
+      "portrait": 6,
+      "virtual_path": "/head/主角/男主角/006m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/006m.Img",
+      "source_sha256": "ae0c838f5a9ee72ac6f82f903a18938853bf6414170b399a453791a9923015e1",
+      "source_bytes": 9948,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/006_f000.png",
+      "sha256": "6c2fa908a7ca29f66e21b1834caa1ccdd92ee72b55005b39af38e2e6a75a8c9c",
+      "bytes": 5078
+    },
+    {
+      "id": "male-007",
+      "gender": "male",
+      "portrait": 7,
+      "virtual_path": "/head/主角/男主角/007m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/007m.Img",
+      "source_sha256": "8e0ebc63c8da0c7999d04c4b0e704b3659eca37af8b371870bb688f5bdf314d5",
+      "source_bytes": 9280,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/007_f000.png",
+      "sha256": "4eb6565f16c9937eb134842e7087ca33e13a60f44f7b09c22aee47e165d2b6fa",
+      "bytes": 5327
+    },
+    {
+      "id": "male-008",
+      "gender": "male",
+      "portrait": 8,
+      "virtual_path": "/head/主角/男主角/008m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/008m.Img",
+      "source_sha256": "dc31049932f5359457f24c960428f42439c0ca64921ee62b40840a542fc49b2a",
+      "source_bytes": 9351,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/008_f000.png",
+      "sha256": "9e9c2c45d81dbf8e894382acf7d753dec8ffeb140dbc458468c0f488fc214a3b",
+      "bytes": 6654
+    },
+    {
+      "id": "male-009",
+      "gender": "male",
+      "portrait": 9,
+      "virtual_path": "/head/主角/男主角/009m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/009m.Img",
+      "source_sha256": "3ef046adc9e575cefecf57681dfa21de1e7a9344a74b36f80e539bc1d43f6ec2",
+      "source_bytes": 9282,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/009_f000.png",
+      "sha256": "291452cba463604886228c634b2a1f4b7dcef84ed5a58ed7f7333720309d51f8",
+      "bytes": 5924
+    },
+    {
+      "id": "male-010",
+      "gender": "male",
+      "portrait": 10,
+      "virtual_path": "/head/主角/男主角/010m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/010m.Img",
+      "source_sha256": "1d87b360b461e2e471e916785b587a427b52acf733de52cce5103ac1cc85ff17",
+      "source_bytes": 7272,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/010_f000.png",
+      "sha256": "b77114c085a391cbd3b97ee41c55d6574fbd6bd36a460919e5a96fecf007f8a8",
+      "bytes": 4636
+    },
+    {
+      "id": "male-011",
+      "gender": "male",
+      "portrait": 11,
+      "virtual_path": "/head/主角/男主角/011m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/011m.Img",
+      "source_sha256": "c299cc1d965f3fd673315bb9aa55f8662995bcbc20a41f2777c45b7ea04aba21",
+      "source_bytes": 6526,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/011_f000.png",
+      "sha256": "5ff164a2ce1172a15013c69f7e55168b8a38d10503df395f3e0e803f51f10189",
+      "bytes": 4205
+    },
+    {
+      "id": "male-012",
+      "gender": "male",
+      "portrait": 12,
+      "virtual_path": "/head/主角/男主角/012m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/012m.Img",
+      "source_sha256": "90a7d7b2d08f7bb9b1586833c4fd397b845f2bf4990911849a064f24f794c891",
+      "source_bytes": 6920,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/012_f000.png",
+      "sha256": "1bd9e92b3abb85c37e266e26c873d244179e575bc36db430742405e7a2c0e2c0",
+      "bytes": 4435
+    },
+    {
+      "id": "male-013",
+      "gender": "male",
+      "portrait": 13,
+      "virtual_path": "/head/主角/男主角/013m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/013m.Img",
+      "source_sha256": "b5618d5472b61e09d28dd1f18272302166c3c522853f12266db4687973fd280f",
+      "source_bytes": 9464,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/013_f000.png",
+      "sha256": "059a09cacb0c2f29075ddadf27ffabd8922d0f5ce469c4eb9eec876a6989bf66",
+      "bytes": 5229
+    },
+    {
+      "id": "male-014",
+      "gender": "male",
+      "portrait": 14,
+      "virtual_path": "/head/主角/男主角/014m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/014m.Img",
+      "source_sha256": "ab28e0d9bf10b9ca7b6ed12f1cc74864add1ec1b627efdfc8d2fe8c589cb94ce",
+      "source_bytes": 8097,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/014_f000.png",
+      "sha256": "7a7c360a87673d48f1622284f9a3588e039e6dc37cfef6fbaf8accc3d372c6e4",
+      "bytes": 5317
+    },
+    {
+      "id": "male-015",
+      "gender": "male",
+      "portrait": 15,
+      "virtual_path": "/head/主角/男主角/015m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/015m.Img",
+      "source_sha256": "229806a7c4fcab930585d14c073f779ce4dbddb02fddda27ff563261f354812f",
+      "source_bytes": 6544,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/015_f000.png",
+      "sha256": "b5366ed2801867d54c8e33b087e10132a3ed244fde1626d86cf3af7a450485c7",
+      "bytes": 3687
+    },
+    {
+      "id": "male-016",
+      "gender": "male",
+      "portrait": 16,
+      "virtual_path": "/head/主角/男主角/016m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/016m.Img",
+      "source_sha256": "9491ae12ece666a4a0d9a14f6a6fb1e76058450732b8266d24cc1e24d6c82b16",
+      "source_bytes": 8571,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/016_f000.png",
+      "sha256": "223975deedb2b751429257aa4b9a4b3a0502797dbd158ee1896d972cb0c14ba6",
+      "bytes": 4962
+    },
+    {
+      "id": "male-017",
+      "gender": "male",
+      "portrait": 17,
+      "virtual_path": "/head/主角/男主角/017m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/017m.Img",
+      "source_sha256": "9049044fe7a829c888197347cd8dd991147e08860d2e18523ea31ead098e51f7",
+      "source_bytes": 5634,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/017_f000.png",
+      "sha256": "3459b4647437337cbb632fbe429c20a81e931e4589ccd71cab9b0914137f8328",
+      "bytes": 3425
+    },
+    {
+      "id": "male-018",
+      "gender": "male",
+      "portrait": 18,
+      "virtual_path": "/head/主角/男主角/018m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/018m.Img",
+      "source_sha256": "cb20ab5bcdb2d117a7f47fc8ad9729a3e6502743e32030a79efb1f0c6084473f",
+      "source_bytes": 7967,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/018_f000.png",
+      "sha256": "2f63adb3bef2959dec91b28be5ee60a294ae43cb3793c50f74dbf9c60dc6f687",
+      "bytes": 4724
+    },
+    {
+      "id": "male-019",
+      "gender": "male",
+      "portrait": 19,
+      "virtual_path": "/head/主角/男主角/019m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/019m.Img",
+      "source_sha256": "d4a9cebf1a360f0df6a3fd6ab6355b9537ab3d9fd1775a9687a2ca6cc20d04fd",
+      "source_bytes": 6055,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/019_f000.png",
+      "sha256": "caf0aadf897a355af22205f096d06c17ff4f26f07e712601c318c8c7e793e29f",
+      "bytes": 4154
+    },
+    {
+      "id": "male-020",
+      "gender": "male",
+      "portrait": 20,
+      "virtual_path": "/head/主角/男主角/020m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/020m.Img",
+      "source_sha256": "7d5c20dba751b3ce04b1c5d5fdf9eb48bb1423286a9aee345db9066c10780476",
+      "source_bytes": 7994,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/020_f000.png",
+      "sha256": "44eb3ebb4973994db2136b82149dab5268f618885f13db1782acdb28ea4e0f56",
+      "bytes": 4464
+    },
+    {
+      "id": "male-021",
+      "gender": "male",
+      "portrait": 21,
+      "virtual_path": "/head/主角/男主角/021m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/021m.Img",
+      "source_sha256": "6a9530184c9d7218c18c1841e7400d8c0a8fffb9c05f40b13c84107ec1853075",
+      "source_bytes": 8373,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/021_f000.png",
+      "sha256": "20617635ceaabd7ab55498e3ef02a0ea7d245bb5a676e0c3b1c651f4449d54ba",
+      "bytes": 4954
+    },
+    {
+      "id": "male-022",
+      "gender": "male",
+      "portrait": 22,
+      "virtual_path": "/head/主角/男主角/022m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/022m.Img",
+      "source_sha256": "a46723f8d6b1a805307bc5e80632624376e9832ffef8242223b57d5c5e9dc6d8",
+      "source_bytes": 7124,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/022_f000.png",
+      "sha256": "6ee79eba6b1d5d0563f6845098e55cb16d439b85bc227bd23d3a3c8e3237bdfc",
+      "bytes": 4882
+    },
+    {
+      "id": "male-023",
+      "gender": "male",
+      "portrait": 23,
+      "virtual_path": "/head/主角/男主角/023m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/023m.Img",
+      "source_sha256": "52405d411fad747cb32717b43ec7d1a1f92f22800ba9a73dd17dd8702645a8ba",
+      "source_bytes": 7902,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/023_f000.png",
+      "sha256": "0a0fcd44762f9acfbaeb3d47fe868f4ba9ffd9d04401e08adf5aa565eaad60a4",
+      "bytes": 5201
+    },
+    {
+      "id": "male-024",
+      "gender": "male",
+      "portrait": 24,
+      "virtual_path": "/head/主角/男主角/024m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/024m.Img",
+      "source_sha256": "90e012e236e75590b056804843fb58bd49c6c8c22d16e4d039783ce9d50f3941",
+      "source_bytes": 9855,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/024_f000.png",
+      "sha256": "ba46ee14c111f7b818c74709cc7275f086a22d7ff3e9881e645e193ebd3a7e4b",
+      "bytes": 5894
+    },
+    {
+      "id": "male-025",
+      "gender": "male",
+      "portrait": 25,
+      "virtual_path": "/head/主角/男主角/025m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/025m.Img",
+      "source_sha256": "7f25abf0d2695e3aebeff0762b58b207105fb63307049bcce7898bd21a7a8032",
+      "source_bytes": 9335,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/025_f000.png",
+      "sha256": "43056ddfafad6881ab26b864adf0096f16e1beaf8708605a0dbc1c7359dcef21",
+      "bytes": 5898
+    },
+    {
+      "id": "male-026",
+      "gender": "male",
+      "portrait": 26,
+      "virtual_path": "/head/主角/男主角/026m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/026m.Img",
+      "source_sha256": "d5c55b6830b6e065893188987d83c170495e7dff93a36c34a29f3d0f0d7612db",
+      "source_bytes": 7296,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/026_f000.png",
+      "sha256": "a293db3dd0ce1155d4b38ee6d5baddd80a60e20dde73d9f7160eaa3e513759bc",
+      "bytes": 4212
+    },
+    {
+      "id": "male-027",
+      "gender": "male",
+      "portrait": 27,
+      "virtual_path": "/head/主角/男主角/027m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/027m.Img",
+      "source_sha256": "cf1e8ab086b88d931662309814256f21c6a35b3f7d6d165bb47f24025151d982",
+      "source_bytes": 7149,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/027_f000.png",
+      "sha256": "b43457c9d8ab5ccfbf1c5e8173dd801f58f24360000eee288436fa873f63fdb8",
+      "bytes": 5390
+    },
+    {
+      "id": "male-028",
+      "gender": "male",
+      "portrait": 28,
+      "virtual_path": "/head/主角/男主角/028m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/028m.Img",
+      "source_sha256": "a11d4fdaf6dfb03535b0ebbb375acad949018e2b3a806b049bdb19aed77a0288",
+      "source_bytes": 10453,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/028_f000.png",
+      "sha256": "3b3ee6194869b3f45c3bb5f044a6b44c43dd5b1c1caa7da99d378d0e729ee079",
+      "bytes": 5908
+    },
+    {
+      "id": "male-029",
+      "gender": "male",
+      "portrait": 29,
+      "virtual_path": "/head/主角/男主角/029m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/029m.Img",
+      "source_sha256": "ab1c21cbed50dec6d7a91fc0a036701bf259f24a7379ab232329e9842ece9f2b",
+      "source_bytes": 8523,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/029_f000.png",
+      "sha256": "932e6733d2da6052d26e179719d5dd54ea21ac88e339764fffa82952d1fd22d8",
+      "bytes": 4628
+    },
+    {
+      "id": "male-030",
+      "gender": "male",
+      "portrait": 30,
+      "virtual_path": "/head/主角/男主角/030m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/030m.Img",
+      "source_sha256": "8065c9bc9ab69a0a8c44d74f0ec598218aaf803d3156d894e927d35fc1f7f5ee",
+      "source_bytes": 10316,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/030_f000.png",
+      "sha256": "c9805798a049dbaf574952212b508777ac10ad46a046c0e7acc66c7c8d028c45",
+      "bytes": 5021
+    },
+    {
+      "id": "male-031",
+      "gender": "male",
+      "portrait": 31,
+      "virtual_path": "/head/主角/男主角/031m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/031m.Img",
+      "source_sha256": "ec1188e6ea821253ae19871fb88c5881dd52578024ce5bd118b1603331ab0278",
+      "source_bytes": 7577,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/031_f000.png",
+      "sha256": "0eaf3fac5008f52fe8623a93f80ac40c2505cd6c61313ece7e8f201f93d9e611",
+      "bytes": 4308
+    },
+    {
+      "id": "male-032",
+      "gender": "male",
+      "portrait": 32,
+      "virtual_path": "/head/主角/男主角/032m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/032m.Img",
+      "source_sha256": "3ba9f7cb4cace117b0d38e3531dba53b1fc8893bdc941bad7184b2ca5e4d15b3",
+      "source_bytes": 10151,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/032_f000.png",
+      "sha256": "9c6994a7cb23cdfeac14f371da07657e305b3c6f66920650f31071cf7d7db8ef",
+      "bytes": 5520
+    },
+    {
+      "id": "male-033",
+      "gender": "male",
+      "portrait": 33,
+      "virtual_path": "/head/主角/男主角/033m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/033m.Img",
+      "source_sha256": "cc4ae756aa71715da5a0be4f50a8fc5e87a687b48574aa000215ca65610f9b30",
+      "source_bytes": 7767,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/033_f000.png",
+      "sha256": "8b39b340e7580b6d37a3e81fc6bfc81846b32b9ed72254e9271b57c9d245f18e",
+      "bytes": 5102
+    },
+    {
+      "id": "male-034",
+      "gender": "male",
+      "portrait": 34,
+      "virtual_path": "/head/主角/男主角/034m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/034m.Img",
+      "source_sha256": "a4bd5123cebdc9554e8352f9f1d8e87cfa4677a78da82d6094019615ef23792d",
+      "source_bytes": 9317,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/034_f000.png",
+      "sha256": "131ab1fc822336fe415650d8819dff1e3e353b5a33399a5853a55674be679b1b",
+      "bytes": 5279
+    },
+    {
+      "id": "male-035",
+      "gender": "male",
+      "portrait": 35,
+      "virtual_path": "/head/主角/男主角/035m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/035m.Img",
+      "source_sha256": "87f652f8ad4bcc1f8ef080b265fb42c1b0599570698d31f02ea64dc2af176ff0",
+      "source_bytes": 9925,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/035_f000.png",
+      "sha256": "4435ef512ca1745fc37da3781be142857ce40e8f6424a7e218e09b9a579159c2",
+      "bytes": 5148
+    },
+    {
+      "id": "male-036",
+      "gender": "male",
+      "portrait": 36,
+      "virtual_path": "/head/主角/男主角/036m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/036m.Img",
+      "source_sha256": "e522b7085e582aebb68180e67be4b20419164182693132ece64cb66311c44e4b",
+      "source_bytes": 11513,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/036_f000.png",
+      "sha256": "90bc668ad933814e2db28ef5070cc6e32cc7d9d2cccbd9772b078eeeeae0c5fc",
+      "bytes": 7342
+    },
+    {
+      "id": "male-037",
+      "gender": "male",
+      "portrait": 37,
+      "virtual_path": "/head/主角/男主角/037m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/037m.Img",
+      "source_sha256": "3f4f853ce56d9ee0e72001abfb98b922599632e831974b1e4e3e08a9683acc14",
+      "source_bytes": 7348,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/037_f000.png",
+      "sha256": "49575164ad158bada694eb36591221276eddac288c2c3de8340f2db5ae1fd484",
+      "bytes": 4918
+    },
+    {
+      "id": "male-038",
+      "gender": "male",
+      "portrait": 38,
+      "virtual_path": "/head/主角/男主角/038m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/038m.Img",
+      "source_sha256": "9c37c42c731935f7827ec7b774f73713785a49fc84a4c47aed7ffee267a91acf",
+      "source_bytes": 7643,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/038_f000.png",
+      "sha256": "278308b4d19432ace29debf6d3b711d849143131fd12a43154ed23f196912dfb",
+      "bytes": 4783
+    },
+    {
+      "id": "male-039",
+      "gender": "male",
+      "portrait": 39,
+      "virtual_path": "/head/主角/男主角/039m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/039m.Img",
+      "source_sha256": "ed5631ac25d6c73c6a12240bd40bc8eb1985d8a922d07fcd285a4ac6eacb7623",
+      "source_bytes": 10809,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/039_f000.png",
+      "sha256": "ffcb9cd17a3ae2598b5cc22886a6a903f5fedf31b61dc50e9b00d743e898acc5",
+      "bytes": 5261
+    },
+    {
+      "id": "male-040",
+      "gender": "male",
+      "portrait": 40,
+      "virtual_path": "/head/主角/男主角/040m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/040m.Img",
+      "source_sha256": "88a83e3ea0a0bbbbd6c9cc192eaf848679931384fe0ae51731d8a084ef9708e1",
+      "source_bytes": 8114,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/040_f000.png",
+      "sha256": "77af6df647e7d9a620c4540d71d1f3b4da42d8b29431e0e88030fc710c2216bb",
+      "bytes": 4993
+    },
+    {
+      "id": "male-041",
+      "gender": "male",
+      "portrait": 41,
+      "virtual_path": "/head/主角/男主角/041m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/041m.Img",
+      "source_sha256": "b25bdc307d4b9ec353317e5bc17d9c73752b11b97142554f498cc857f64b09ce",
+      "source_bytes": 9774,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/041_f000.png",
+      "sha256": "b8961c30875961bbb5872140cfe01e176d7778a198691209521a9454127374f3",
+      "bytes": 5909
+    },
+    {
+      "id": "male-042",
+      "gender": "male",
+      "portrait": 42,
+      "virtual_path": "/head/主角/男主角/042m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/042m.Img",
+      "source_sha256": "39039b107f9f188d02105be46a770a00ddb0b8e205ea1a48b553793999aa324a",
+      "source_bytes": 9865,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/042_f000.png",
+      "sha256": "18f59dbf4d0fc9b5cb34105239dbaf38afefd8996304719325b42a6a535c0b67",
+      "bytes": 5415
+    },
+    {
+      "id": "male-043",
+      "gender": "male",
+      "portrait": 43,
+      "virtual_path": "/head/主角/男主角/043m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/043m.Img",
+      "source_sha256": "626df0261e9613289dd0e5b528663e41a42a236db3b07852541fa0f0dad6b1cc",
+      "source_bytes": 10062,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/043_f000.png",
+      "sha256": "777bb835240a3beb256617c9f30c21e5acfa0d29ab360de7cc939f286473a747",
+      "bytes": 5287
+    },
+    {
+      "id": "male-044",
+      "gender": "male",
+      "portrait": 44,
+      "virtual_path": "/head/主角/男主角/044m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/044m.Img",
+      "source_sha256": "627318cb8e04f2326857dd596acf717614d064670f3b0cce2f1f586984481308",
+      "source_bytes": 10399,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/044_f000.png",
+      "sha256": "ca73da26d6dfd81ed45215f4b1d578c946d87067f768355420ed4550e74a812e",
+      "bytes": 4572
+    },
+    {
+      "id": "male-045",
+      "gender": "male",
+      "portrait": 45,
+      "virtual_path": "/head/主角/男主角/045m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/045m.Img",
+      "source_sha256": "a7ad0c73c7a4d93313935e18a729cac311818e189d79b81eb94128c1475d35d5",
+      "source_bytes": 8599,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/045_f000.png",
+      "sha256": "16d085b03386d6841d58bf57d45155fb846202f1a5ef7db364f912d01863a482",
+      "bytes": 4602
+    },
+    {
+      "id": "male-046",
+      "gender": "male",
+      "portrait": 46,
+      "virtual_path": "/head/主角/男主角/046m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/046m.Img",
+      "source_sha256": "9868a5ba9bcdb3bf79d0778badc435e069aa9ed86e7719021afa8801ea7b4195",
+      "source_bytes": 9686,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/046_f000.png",
+      "sha256": "6cbba02b40ec414804294d5c0bde1c8d4cc8df894854feb25eff7075e1ae6128",
+      "bytes": 4947
+    },
+    {
+      "id": "male-047",
+      "gender": "male",
+      "portrait": 47,
+      "virtual_path": "/head/主角/男主角/047m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/047m.Img",
+      "source_sha256": "50be581111d991ba20d210de3c741ca9fc920b330f1f94d08e874abbd77767c8",
+      "source_bytes": 8305,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/047_f000.png",
+      "sha256": "3b874c1ce687b9268515f4ab13a24d80fe6993837623f5357a3b728fe7a8bfba",
+      "bytes": 5447
+    },
+    {
+      "id": "male-048",
+      "gender": "male",
+      "portrait": 48,
+      "virtual_path": "/head/主角/男主角/048m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/048m.Img",
+      "source_sha256": "6e824604b06dcf715866deda149801bf51a2615027672218ec9357bc2302f91c",
+      "source_bytes": 8630,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/048_f000.png",
+      "sha256": "46184e882e35a83bea2d2dc82507f11f539dd72762c143891ce7b2f50e40ea47",
+      "bytes": 5308
+    },
+    {
+      "id": "male-049",
+      "gender": "male",
+      "portrait": 49,
+      "virtual_path": "/head/主角/男主角/049m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/049m.Img",
+      "source_sha256": "84d217b7486ae0590cfe19df360884d77830e7ff76a21aca26bf97ed2bac3380",
+      "source_bytes": 8857,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/049_f000.png",
+      "sha256": "35603f471278c47bd503493225e3740e3d4674a6a138d799d7a1ce28646f3741",
+      "bytes": 6072
+    },
+    {
+      "id": "male-050",
+      "gender": "male",
+      "portrait": 50,
+      "virtual_path": "/head/主角/男主角/050m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/男主角/050m.Img",
+      "source_sha256": "8f58382d352ae562edc0f49d28dd631c402c66ff78088c4399fa745bb5975f4a",
+      "source_bytes": 8317,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/male/050_f000.png",
+      "sha256": "166594e9d156005a21a15d67bd9696d0781d795ef262e19e232cf09228af4e48",
+      "bytes": 5268
+    },
+    {
+      "id": "female-000",
+      "gender": "female",
+      "portrait": 0,
+      "virtual_path": "/head/主角/女主角/000m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/000m.Img",
+      "source_sha256": "a61b4804f6feaf8e8005892fa70f257d5dad53a9ceace3a48a808ca759cc304a",
+      "source_bytes": 8525,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/000_f000.png",
+      "sha256": "75faf7c7782707cd196358cc0599e41e6270a62efcc04e718f1884a943093cd3",
+      "bytes": 4793
+    },
+    {
+      "id": "female-001",
+      "gender": "female",
+      "portrait": 1,
+      "virtual_path": "/head/主角/女主角/001m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/001m.Img",
+      "source_sha256": "0ca5ad22546536ae5196cc3c3984f65e35e0678fdde4f1dcec8abc903d5d4ba1",
+      "source_bytes": 7314,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/001_f000.png",
+      "sha256": "c8762b55c9fbe7836d12df7a57b0dec88cfa8f23495652c087d8b83f3d1f8b9f",
+      "bytes": 5056
+    },
+    {
+      "id": "female-002",
+      "gender": "female",
+      "portrait": 2,
+      "virtual_path": "/head/主角/女主角/002m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/002m.Img",
+      "source_sha256": "6459a5e4eacfdbc0f9485775fac91c56bb475bebf020c755d8def72997bb1be0",
+      "source_bytes": 9211,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/002_f000.png",
+      "sha256": "dfb37d16cb9fb172d4686e0e2cd59efe79769d77a32acb777eb5d41beef21a5c",
+      "bytes": 5486
+    },
+    {
+      "id": "female-003",
+      "gender": "female",
+      "portrait": 3,
+      "virtual_path": "/head/主角/女主角/003m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/003m.Img",
+      "source_sha256": "eefe099ed5e1ba461175e591736a03ca7c0a5e4133f8cc20ec0c40456f615580",
+      "source_bytes": 8486,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/003_f000.png",
+      "sha256": "7536d575aa0a6184e2f5a63a50cd8dcb8c00d2c2f21bc5282fb8d15639a8ed70",
+      "bytes": 4229
+    },
+    {
+      "id": "female-004",
+      "gender": "female",
+      "portrait": 4,
+      "virtual_path": "/head/主角/女主角/004m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/004m.Img",
+      "source_sha256": "bcc44020e027baaac2542084798ce962438e98398936980c3bd3ee315c33f398",
+      "source_bytes": 7160,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/004_f000.png",
+      "sha256": "96a85e70f57913bd3c6dccaa8cf522c9d3cb66fce545b69d5da125f421f6d6a1",
+      "bytes": 4683
+    },
+    {
+      "id": "female-005",
+      "gender": "female",
+      "portrait": 5,
+      "virtual_path": "/head/主角/女主角/005m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/005m.Img",
+      "source_sha256": "ee3c08345f1efebe490c1a0db1c9037751895c5641eddbf1eb68c3d638f1b29d",
+      "source_bytes": 7403,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/005_f000.png",
+      "sha256": "2328566e2585325e22d331fa6f512c1404c8d4560eefa0c64a909718f5313ee9",
+      "bytes": 4183
+    },
+    {
+      "id": "female-006",
+      "gender": "female",
+      "portrait": 6,
+      "virtual_path": "/head/主角/女主角/006m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/006m.Img",
+      "source_sha256": "cf84cde125efc1291c2a5ce737870f60726266603e654affed71cc7df545b8ff",
+      "source_bytes": 7277,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/006_f000.png",
+      "sha256": "2ec0cb448e59d898b21c4f5167fb534a95d33750920490a841a3bda8c4315c55",
+      "bytes": 3962
+    },
+    {
+      "id": "female-007",
+      "gender": "female",
+      "portrait": 7,
+      "virtual_path": "/head/主角/女主角/007m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/007m.Img",
+      "source_sha256": "272cd808a786de75fcc1b25de58482d66a068c6f940ce8f36ca679ccbd79e81c",
+      "source_bytes": 6593,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/007_f000.png",
+      "sha256": "d15d5894a63d1ba44ee16a3d446bcb60afcbe6c5df0af7b8ea21095690e03dbf",
+      "bytes": 3948
+    },
+    {
+      "id": "female-008",
+      "gender": "female",
+      "portrait": 8,
+      "virtual_path": "/head/主角/女主角/008m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/008m.Img",
+      "source_sha256": "8326e769371ef6efeda489d8b4558f8de3c2ef1292e1213fbc9b9983b7549e2c",
+      "source_bytes": 6988,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/008_f000.png",
+      "sha256": "f5fd1c9b63f8b674a60b78e6b9bf1557b14e2ce0f5ded179d43394aab24e704b",
+      "bytes": 4186
+    },
+    {
+      "id": "female-009",
+      "gender": "female",
+      "portrait": 9,
+      "virtual_path": "/head/主角/女主角/009m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/009m.Img",
+      "source_sha256": "1a918cae69d63a7628a280d4d957ed86a1678529413fd89b463fdc28649a3b2f",
+      "source_bytes": 8384,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/009_f000.png",
+      "sha256": "0e33d0995a283c9f9290cc5948e2a74194a5424eeef5d1a06a0ecf198b818df4",
+      "bytes": 5232
+    },
+    {
+      "id": "female-010",
+      "gender": "female",
+      "portrait": 10,
+      "virtual_path": "/head/主角/女主角/010m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/010m.Img",
+      "source_sha256": "72f69bf712b39eb2324d1d4fb862560d816ba029b5a1344d70d9ee2aee55cfc0",
+      "source_bytes": 8115,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/010_f000.png",
+      "sha256": "9f5f7c8b0b220267c77c1fa4930d0d0c011c665d56c0b9ecbb77f9a98c767bac",
+      "bytes": 4425
+    },
+    {
+      "id": "female-011",
+      "gender": "female",
+      "portrait": 11,
+      "virtual_path": "/head/主角/女主角/011m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/011m.Img",
+      "source_sha256": "6bbb126c82278f569867dfb5cd03a6e493de7a0415277d264d34ed51ae12c392",
+      "source_bytes": 9712,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/011_f000.png",
+      "sha256": "ab4ab09211153ec6ee62f337aaba29567db526b49990386ec48f6c76a47c9578",
+      "bytes": 5697
+    },
+    {
+      "id": "female-012",
+      "gender": "female",
+      "portrait": 12,
+      "virtual_path": "/head/主角/女主角/012m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/012m.Img",
+      "source_sha256": "0e3ef18714b6bd85e9e2baa777f08ecd0662231046fff1e0152737252a353089",
+      "source_bytes": 8222,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/012_f000.png",
+      "sha256": "f6dbb153bc698799da1215768ef9f34deeae786364735bb975f053a4962ff7ad",
+      "bytes": 4485
+    },
+    {
+      "id": "female-013",
+      "gender": "female",
+      "portrait": 13,
+      "virtual_path": "/head/主角/女主角/013m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/013m.Img",
+      "source_sha256": "7284e79cd59f8b507aa59ed2278bd63172b207a8b54c8ffd93d8f672e49e5a0d",
+      "source_bytes": 9723,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/013_f000.png",
+      "sha256": "6efde792443a135c6c7fdd84c42f1823cc1007fe7cd5f37bd2deaf8a9ea6de26",
+      "bytes": 5783
+    },
+    {
+      "id": "female-014",
+      "gender": "female",
+      "portrait": 14,
+      "virtual_path": "/head/主角/女主角/014m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/014m.Img",
+      "source_sha256": "462df14dacb7b8785edeef5fe83eb92e723b8329783a7ecbc2aaab9e3dda942d",
+      "source_bytes": 9951,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/014_f000.png",
+      "sha256": "53815207bd750668c1b1be530f319c5c74f0ed127a2af0a94fc29794806fbe37",
+      "bytes": 5886
+    },
+    {
+      "id": "female-015",
+      "gender": "female",
+      "portrait": 15,
+      "virtual_path": "/head/主角/女主角/015m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/015m.Img",
+      "source_sha256": "2a67496c763b01aa1580f064bfbaf3dbba0c831c28d7109def2f80d060e269e0",
+      "source_bytes": 9772,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/015_f000.png",
+      "sha256": "ccc80e68460bbb3fdf007e21f644e2aea40de8ae2f6366d99c1b248b7f159844",
+      "bytes": 5666
+    },
+    {
+      "id": "female-016",
+      "gender": "female",
+      "portrait": 16,
+      "virtual_path": "/head/主角/女主角/016m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/016m.Img",
+      "source_sha256": "5275a72cff22dd61113feb79bd5cfb485902543cddc0084f1e0ea007713ed352",
+      "source_bytes": 8738,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/016_f000.png",
+      "sha256": "973880442f1b4a2eb6aa654a0d6cdaff1469f1deea144c23b17a360ddff13cfb",
+      "bytes": 5594
+    },
+    {
+      "id": "female-017",
+      "gender": "female",
+      "portrait": 17,
+      "virtual_path": "/head/主角/女主角/017m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/017m.Img",
+      "source_sha256": "0817084a6ea5dd11f002eaf7a4173c63cafb3405744f0e40b5f1d5d54f1a59ff",
+      "source_bytes": 11421,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/017_f000.png",
+      "sha256": "816e4fa69537cd0857cd21152d1d25e3b66d145b93142a6c21dfcfacb8beb3c2",
+      "bytes": 5657
+    },
+    {
+      "id": "female-018",
+      "gender": "female",
+      "portrait": 18,
+      "virtual_path": "/head/主角/女主角/018m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/018m.Img",
+      "source_sha256": "09cad72ba02fce724558e1ffd3c32ef7a9ae453d441a03144eda44dacfbc2006",
+      "source_bytes": 8375,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/018_f000.png",
+      "sha256": "6a683c1c30484c9d4cec2c143a234bcd9f0ea94ee94e82aa2d53fdd1a6a83c2c",
+      "bytes": 5015
+    },
+    {
+      "id": "female-019",
+      "gender": "female",
+      "portrait": 19,
+      "virtual_path": "/head/主角/女主角/019m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/019m.Img",
+      "source_sha256": "c75de90abffba662eb044467e0c4948427b0462ef232bf244a5628b2a8d89507",
+      "source_bytes": 9406,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/019_f000.png",
+      "sha256": "5270a6511cf432525cd7008373ac1e4de3fdfe990417083c9a3803dfe5f2c75a",
+      "bytes": 5700
+    },
+    {
+      "id": "female-020",
+      "gender": "female",
+      "portrait": 20,
+      "virtual_path": "/head/主角/女主角/020m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/020m.Img",
+      "source_sha256": "e47924690a64b012a04b1ad491452de38ac9213e00e317dc4a4fcb191f950630",
+      "source_bytes": 9744,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/020_f000.png",
+      "sha256": "457af3aa02a7a73d60eda96037ecf31f3ad1e77d37dd56bd7e2784c4406776d7",
+      "bytes": 5743
+    },
+    {
+      "id": "female-021",
+      "gender": "female",
+      "portrait": 21,
+      "virtual_path": "/head/主角/女主角/021m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/021m.Img",
+      "source_sha256": "5ea52537164f14fcfbeb5b811357ef0fe23d85f2c641bd7249f88a45ed9baac7",
+      "source_bytes": 8764,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/021_f000.png",
+      "sha256": "e73e23fbb5af74cd21a1a26e8a4a65e10fe547ce36a6a0eb5fe0fd55f9167174",
+      "bytes": 5338
+    },
+    {
+      "id": "female-022",
+      "gender": "female",
+      "portrait": 22,
+      "virtual_path": "/head/主角/女主角/022m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/022m.Img",
+      "source_sha256": "58b1f975f4f9a1f7bd86322cedc8d15163a3482d7c90ce51133dda5acdd1dcd3",
+      "source_bytes": 10547,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/022_f000.png",
+      "sha256": "0b86aa50ede452a36997ddca8f5cf0278a99b24461d7544348995f97c2776bed",
+      "bytes": 6606
+    },
+    {
+      "id": "female-023",
+      "gender": "female",
+      "portrait": 23,
+      "virtual_path": "/head/主角/女主角/023m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/023m.Img",
+      "source_sha256": "185c5dbfec523dd3ae8c17104e0981af4cd75909390591323b43be73bd4bf4c5",
+      "source_bytes": 7651,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/023_f000.png",
+      "sha256": "ffb3afafed8800bfa308c836ce69abf9150c7f670398cf7c1e450489eecb46a0",
+      "bytes": 3986
+    },
+    {
+      "id": "female-024",
+      "gender": "female",
+      "portrait": 24,
+      "virtual_path": "/head/主角/女主角/024m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/024m.Img",
+      "source_sha256": "b2cd9eb97074f1b2ba8cb8d5ed3862d0e1bbb45dc19a1a384a475ca373b7e5fd",
+      "source_bytes": 9189,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/024_f000.png",
+      "sha256": "33c1ec85aed23df54d516e2954d959101cf916a5cdd718257ac81fe186e121c6",
+      "bytes": 6307
+    },
+    {
+      "id": "female-025",
+      "gender": "female",
+      "portrait": 25,
+      "virtual_path": "/head/主角/女主角/025m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/025m.Img",
+      "source_sha256": "d04179700b51ded696a8a79f498fa9884cf8ef1ad1e2867715ecc4ea1e929d25",
+      "source_bytes": 8800,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/025_f000.png",
+      "sha256": "1aad5b0221e3fe36135a2ea7a210276d2000ca85f09a1b241e2e0dccafa3f39a",
+      "bytes": 5372
+    },
+    {
+      "id": "female-026",
+      "gender": "female",
+      "portrait": 26,
+      "virtual_path": "/head/主角/女主角/026m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/026m.Img",
+      "source_sha256": "afc75fdee8ebb4f37bf1da6c73417476a44ec76772e70e512eca172155b7a0a5",
+      "source_bytes": 8232,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/026_f000.png",
+      "sha256": "eed5ce3c94d2dc3e0becfacb34da09146866b450679d8429d60f706ceb6be740",
+      "bytes": 5398
+    },
+    {
+      "id": "female-027",
+      "gender": "female",
+      "portrait": 27,
+      "virtual_path": "/head/主角/女主角/027m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/027m.Img",
+      "source_sha256": "c1fa56c1328c2ec0d101a0821b26b68bf5aa363cf038b3df880af612a82ea75b",
+      "source_bytes": 8491,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/027_f000.png",
+      "sha256": "577ff55f00f106515460a2c8a09292768c019745a4063328535ea675f34ee0e4",
+      "bytes": 4927
+    },
+    {
+      "id": "female-028",
+      "gender": "female",
+      "portrait": 28,
+      "virtual_path": "/head/主角/女主角/028m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/028m.Img",
+      "source_sha256": "8389340e4691e6edd3ff6a1178c5f3233c54ec850b15a74ccaed8d6f42f5fb0b",
+      "source_bytes": 8687,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/028_f000.png",
+      "sha256": "b1f92fae0f4ddc24b695d32f02e93b3c01c141753d5259ef0da47e484a338a38",
+      "bytes": 4542
+    },
+    {
+      "id": "female-029",
+      "gender": "female",
+      "portrait": 29,
+      "virtual_path": "/head/主角/女主角/029m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/029m.Img",
+      "source_sha256": "76b2b9ca14f139a2e8659b771ad893d685d05c61fbc5afaba603f9da352d4ae2",
+      "source_bytes": 9621,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/029_f000.png",
+      "sha256": "32778e7eb356fb7bbd81cb9429f9a532438e28244d121c42d5325a6e9f172f09",
+      "bytes": 6165
+    },
+    {
+      "id": "female-030",
+      "gender": "female",
+      "portrait": 30,
+      "virtual_path": "/head/主角/女主角/030m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/030m.Img",
+      "source_sha256": "2882fcc5579ef5b9fc03f93578ac72cea42223714dc959c5409ce7eb970a7b28",
+      "source_bytes": 9222,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/030_f000.png",
+      "sha256": "c4905f861a19885e3122d72ddc2c8f490afa73b650bae7a1579451ac0722c1b8",
+      "bytes": 5642
+    },
+    {
+      "id": "female-031",
+      "gender": "female",
+      "portrait": 31,
+      "virtual_path": "/head/主角/女主角/031m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/031m.Img",
+      "source_sha256": "d27d8087d6a461182436f7917d2d7438bf53592028ce43d3b66e0a4b663c85de",
+      "source_bytes": 9943,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/031_f000.png",
+      "sha256": "ebeedc637c625db7e443bca1ae97a326a5bb961bd743ce9d322164a7b205d47b",
+      "bytes": 5922
+    },
+    {
+      "id": "female-032",
+      "gender": "female",
+      "portrait": 32,
+      "virtual_path": "/head/主角/女主角/032m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/032m.Img",
+      "source_sha256": "1faccb0496c87279cfb59196e0cd8b9cb8ce93731965f58501af5728a4d7d1f4",
+      "source_bytes": 9321,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/032_f000.png",
+      "sha256": "7ce353ded78503aeb37b5a4b3cf0f72d9a9ad59cb25f68eec5e88b709e852b21",
+      "bytes": 5081
+    },
+    {
+      "id": "female-033",
+      "gender": "female",
+      "portrait": 33,
+      "virtual_path": "/head/主角/女主角/033m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/033m.Img",
+      "source_sha256": "076b644e18c355baaadb353f4ab4a6e272cc56020f5ceccb3dc1d64535607a39",
+      "source_bytes": 8202,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/033_f000.png",
+      "sha256": "4186afdff45e51e22d950e240d1351283405aa9eedb680eec9f7f6ab9f9268fa",
+      "bytes": 4961
+    },
+    {
+      "id": "female-034",
+      "gender": "female",
+      "portrait": 34,
+      "virtual_path": "/head/主角/女主角/034m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/034m.Img",
+      "source_sha256": "1ce2c2eeae3e75163c7186dc654b7c1c73a61f2abb23561bb590c0373e59d375",
+      "source_bytes": 9210,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/034_f000.png",
+      "sha256": "3b6789c3e6be7d5a1976dff84842d197de5d934ed93ab6b02373311076329e33",
+      "bytes": 5739
+    },
+    {
+      "id": "female-035",
+      "gender": "female",
+      "portrait": 35,
+      "virtual_path": "/head/主角/女主角/035m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/035m.Img",
+      "source_sha256": "330d42d155b02eee6b9abfbfce4b6883c0b89a363a66895aaff11f7caeca0182",
+      "source_bytes": 10140,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/035_f000.png",
+      "sha256": "50f6a825324fd508f16a35d6e567dbfa0c4c227d85263650a19885a247342666",
+      "bytes": 6188
+    },
+    {
+      "id": "female-036",
+      "gender": "female",
+      "portrait": 36,
+      "virtual_path": "/head/主角/女主角/036m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/036m.Img",
+      "source_sha256": "e04149b552613167a8e0d246bfa3a72df6fb500a7bd6f24c588be0d318c9dd39",
+      "source_bytes": 9391,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/036_f000.png",
+      "sha256": "d33350456466d3bb2f494fc6ad8642e2e581ae0a857847bff68f52b4ae9a85f2",
+      "bytes": 5796
+    },
+    {
+      "id": "female-037",
+      "gender": "female",
+      "portrait": 37,
+      "virtual_path": "/head/主角/女主角/037m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/037m.Img",
+      "source_sha256": "99b22308f08d757047db09078bc960f69d47b038a6dda062ad8c58c5f1d176d5",
+      "source_bytes": 9582,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/037_f000.png",
+      "sha256": "acba6ca0fffa71682e1db8b7e74d0e1fc3c63d16e0622adc4d388195c59803a1",
+      "bytes": 5980
+    },
+    {
+      "id": "female-038",
+      "gender": "female",
+      "portrait": 38,
+      "virtual_path": "/head/主角/女主角/038m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/038m.Img",
+      "source_sha256": "92952f8eca761c3334733550cd9e6962234080ce29803a701409eb29740db6fe",
+      "source_bytes": 9406,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/038_f000.png",
+      "sha256": "520697bf23079a4925cbe4b2cd988d908cb845e54fe75fc8cfe1f82a3a020771",
+      "bytes": 6126
+    },
+    {
+      "id": "female-039",
+      "gender": "female",
+      "portrait": 39,
+      "virtual_path": "/head/主角/女主角/039m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/039m.Img",
+      "source_sha256": "91023ba162ba0a5be03bd6a8862f0dd4d6c08f5d404d3bbf17fa70e31dd1fe2c",
+      "source_bytes": 7744,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/039_f000.png",
+      "sha256": "e19bca96ab7def1fffc1cacf8351253782ea90f38a8d33e71a2a598053b4d755",
+      "bytes": 4586
+    },
+    {
+      "id": "female-040",
+      "gender": "female",
+      "portrait": 40,
+      "virtual_path": "/head/主角/女主角/040m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/040m.Img",
+      "source_sha256": "54c48136bb3d0d3787d9a543f132a4a3d28cdc974dec8c905e3972474a460203",
+      "source_bytes": 8988,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/040_f000.png",
+      "sha256": "b8a3a1e15f1633b0abcbdf2388f5c2ec016b5eb914b85a272bfb668b4c38633e",
+      "bytes": 5076
+    },
+    {
+      "id": "female-041",
+      "gender": "female",
+      "portrait": 41,
+      "virtual_path": "/head/主角/女主角/041m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/041m.Img",
+      "source_sha256": "3ad3617398503775988b5eb24b7885f2f2cad99e78eb836d0c052281b30ab07b",
+      "source_bytes": 7747,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/041_f000.png",
+      "sha256": "b4bc1ed51b4da02b46cb28ec150294e1cbcbd5545ec8b618c87b2121f3ea80ba",
+      "bytes": 4477
+    },
+    {
+      "id": "female-042",
+      "gender": "female",
+      "portrait": 42,
+      "virtual_path": "/head/主角/女主角/042m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/042m.Img",
+      "source_sha256": "8d0a697c724bf38a3b49075c28cc008a0b813c08651b5e7066b0c06db6a115b2",
+      "source_bytes": 8910,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/042_f000.png",
+      "sha256": "480a90b46ced18054853023d33e79a9249386334facf8d338e4c57f0b9aa7c0f",
+      "bytes": 5203
+    },
+    {
+      "id": "female-043",
+      "gender": "female",
+      "portrait": 43,
+      "virtual_path": "/head/主角/女主角/043m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/043m.Img",
+      "source_sha256": "75b8aeb94abba3a9e4686116a7e00624d07324efd1e9d42eac5e32f98d7299e1",
+      "source_bytes": 8362,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/043_f000.png",
+      "sha256": "12863689497d28b5ab79472d9cf5760816eba4f7efb1e8aa0dc622903001c975",
+      "bytes": 4647
+    },
+    {
+      "id": "female-044",
+      "gender": "female",
+      "portrait": 44,
+      "virtual_path": "/head/主角/女主角/044m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/044m.Img",
+      "source_sha256": "13aaf2f4faa4c8e9f4f69b483a712e07f965b70806f2f7c28fd34ffe0a01cc4e",
+      "source_bytes": 8702,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/044_f000.png",
+      "sha256": "f4ca50aa3c0b94ccf1872dccbb6f2c898c1e5186c49d55a76ced1a4003e5ee76",
+      "bytes": 4974
+    },
+    {
+      "id": "female-045",
+      "gender": "female",
+      "portrait": 45,
+      "virtual_path": "/head/主角/女主角/045m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/045m.Img",
+      "source_sha256": "843e19ed96da0bdb5883e446b34500c519657d68cc36aa61ca51c567e25dbec6",
+      "source_bytes": 7760,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/045_f000.png",
+      "sha256": "8fff1bdf94c3b46db4e6aef978420c0ce9b8a799989f4de4db36287d8d78abe1",
+      "bytes": 5001
+    },
+    {
+      "id": "female-046",
+      "gender": "female",
+      "portrait": 46,
+      "virtual_path": "/head/主角/女主角/046m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/046m.Img",
+      "source_sha256": "beeb8d28e15c510007714fc27347d5a8ecfa5f3f368e6e719fc4482f9a4019ee",
+      "source_bytes": 8096,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/046_f000.png",
+      "sha256": "a2d714cfe9fc43b0c078fe7b511745bd8dd67b2205d2990bc536c2e04038f019",
+      "bytes": 4593
+    },
+    {
+      "id": "female-047",
+      "gender": "female",
+      "portrait": 47,
+      "virtual_path": "/head/主角/女主角/047m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/047m.Img",
+      "source_sha256": "403dd5577e1240dab972fe34f18d0ebcfd20bb76bcee33e14622c94b92c3f63f",
+      "source_bytes": 8544,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/047_f000.png",
+      "sha256": "ebb290db226ab9c7b3307eb1a99a3ac2467a1d41b283a3fa4997d6d37e3fbf35",
+      "bytes": 5356
+    },
+    {
+      "id": "female-048",
+      "gender": "female",
+      "portrait": 48,
+      "virtual_path": "/head/主角/女主角/048m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/048m.Img",
+      "source_sha256": "c9dc0f54e037c51fbcf859ef736b30a936c568d1ced53e5f2ac6a951c36f8656",
+      "source_bytes": 8117,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/048_f000.png",
+      "sha256": "f13a15bed989b7a338deabf3c50583855c4c27ed53f67f4db863b38ba1724145",
+      "bytes": 4772
+    },
+    {
+      "id": "female-049",
+      "gender": "female",
+      "portrait": 49,
+      "virtual_path": "/head/主角/女主角/049m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/049m.Img",
+      "source_sha256": "e45a8d447a2aeb0bcfca941e125dbbd02ee3fe0fd7c8e357ef34f62b68230720",
+      "source_bytes": 7878,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/049_f000.png",
+      "sha256": "1b524aa79f3138931d8b776dee71cb6c26c6d7f6a7f702c334234b188c80b355",
+      "bytes": 4427
+    },
+    {
+      "id": "female-050",
+      "gender": "female",
+      "portrait": 50,
+      "virtual_path": "/head/主角/女主角/050m.img",
+      "source_path": "originalxlqy2/extracted_big/head/head/主角/女主角/050m.Img",
+      "source_sha256": "79353f5de929e633f978f8befd2030ad2fae3944ff778c3fef5c52502702131d",
+      "source_bytes": 11401,
+      "width": 100,
+      "height": 125,
+      "frame_count": 1,
+      "url": "/static/ui/character-team/portraits/female/050_f000.png",
+      "sha256": "4c7a2238611bb0632914dc7824d386e327a6f78e21edf5ba9a0be1834025d91b",
+      "bytes": 7010
+    }
+  ],
+  "sounds": [
+    {
+      "id": "button",
+      "virtual_path": "/sound/界面/按钮.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/按钮.wav",
+      "source_sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "source_bytes": 3792,
+      "url": "/static/ui/character-team/sound/button.wav",
+      "sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "bytes": 3792
+    },
+    {
+      "id": "message-tip",
+      "virtual_path": "/sound/效果/006.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/效果/006.wav",
+      "source_sha256": "d6a01be2afe430d77ddd3dc86a80227a51e7381fb8342dd37aabe768e991c3ea",
+      "source_bytes": 25980,
+      "url": "/static/ui/character-team/sound/message-tip.wav",
+      "sha256": "d6a01be2afe430d77ddd3dc86a80227a51e7381fb8342dd37aabe768e991c3ea",
+      "bytes": 25980
+    }
+  ]
+}

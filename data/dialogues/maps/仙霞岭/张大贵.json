@@ -1,0 +1,178 @@
+{
+  "npc_name": "张大贵",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "张大贵",
+      "text": "找我有什么事情?",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "张大贵",
+      "text": "你替那村中老小报了仇吗？",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "是的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "张大贵",
+      "text": "太好了。",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\村中惨案奖励.txt\")",
+          "EndIf",
+          "If($村中惨案<<3)",
+          "Return",
+          "EndIf",
+          "If($烟魔的报复==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "张大贵",
+      "text": "英雄，帮帮我。我全家都得了怪病，医生们都没有办法。麻烦您帮帮我，救救我一家老小吧。",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "我不是医生，这我没办法帮你啊。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "张大贵",
+      "text": "那我该怎么办？",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "你说说情形我帮你看看吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "张大贵",
+      "text": "自打上回你杀死西山老妖以后我家里人就开始迷迷糊糊的。后来就是倒地不醒。",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [
+        {
+          "text": "难道是和杀死老妖有关系？我去替你查查。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我没有空，闲事少管.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "先去看看柳魂道人那里看看，要倒霉，他那里也应该会有问题的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "AddTaskLog(\"烟魔的报复\")",
+          "SetTaskVar($烟魔的报复,1)",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "张大贵",
+      "text": "我可怎么办啊.",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($烟魔的报复==5)",
+          "GetItem(\"柳魂道长的信\",1,$lhx)",
+          "If($lhx<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "张大贵",
+      "text": "英雄一定要帮帮我啊.",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "张大贵",
+      "text": "多谢英雄了。幸亏英雄相助。我家人没事了。这是我的一点点敬意。万望您能够手下阿",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\触发\\烟魔报复奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "张大贵",
+      "text": "找我有什么事情?",
+      "img": "\\Head\\城镇\\老板\\022.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

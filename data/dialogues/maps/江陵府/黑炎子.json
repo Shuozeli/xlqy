@@ -1,0 +1,1266 @@
+{
+  "npc_name": "黑炎子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "黑炎子",
+      "text": "恩，还算有赚头...",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($坐地取利 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_5",
+      "speaker": "黑炎子",
+      "text": "我算算，八退一还二，四去六进一，才这么点？这个月的收成不理想啊！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "主角",
+      "text": "前辈，能否借我白鹤台一用？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "黑炎子",
+      "text": "可以，要借多久？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "主角",
+      "text": "这个我也说不好，一个朋友要借用的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "黑炎子",
+      "text": "白鹤台是飞仙台之一，为上古神器，五千年前太乙真君用精金玄火炼化而成，能够增强仙家法力，修仙者得此台相助可事半功倍，谪仙人用此台可羽化飞升……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "前辈想说什么，晚辈不是很明白。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "黑炎子",
+      "text": "一句话，白鹤台很...贵...重！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "主角",
+      "text": "是很...贵...吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "黑炎子",
+      "text": "嘿嘿嘿，年轻人一点就透，有前途，有前途。闲话休说，白鹤台可以借给你，但是要付押金和租金的！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "主角",
+      "text": "要付多少？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_15",
+      "speaker": "黑炎子",
+      "text": "押金吗，要么拿一件神器做抵押，要么押上十亿两白银。租金前三天每天是白银五万两，超过三天未满十天的每天八万两，超过十天未满一个月……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "主角",
+      "text": "等等！这么贵！你不如去抢啊！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，付不起？那好，去给我做一件事也可以。<color=255,128,64>洞庭湖</color>有一种百年人蛇，你从它们身上弄来<color=255,128,64>二十颗人蛇丹</color>，如何？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [
+        {
+          "text": "好吧，一言为定！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "洞庭湖那么远！我干不来！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_21",
+      "speaker": "黑炎子",
+      "text": "很好，你这就去洞庭湖吧，拿来人蛇丹才有的商量！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_22",
+      "speaker": "主角",
+      "text": "真是个奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"坐地取利\")",
+          "SetTaskVar($坐地取利,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_29",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，那就交押金和租金，没商量了！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($坐地取利 == 1)",
+          "GetItem(\"人蛇丹\",20,$人蛇丹)",
+          "If($人蛇丹 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "A_37",
+      "speaker": "黑炎子",
+      "text": "人蛇丹的数量不够啊，难道你想交押金和租金？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_40",
+      "speaker": "黑炎子",
+      "text": "果真是新鲜的人蛇丹！非常好，你去取来玄天炉给我，我就能炼出精蛇丹了。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_41",
+      "speaker": "主角",
+      "text": "还要我去找东西！刚才我们不是说好的吗？你现在就要给我白鹤台。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_42",
+      "speaker": "黑炎子",
+      "text": "你去了那么久，这段时间白鹤台已经升值了。再耽误的话恐怕你还要多花些银子。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_43",
+      "speaker": "主角",
+      "text": "（可恶啊！这个奸商！）好吧，到哪里去找玄天炉？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_44",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,64>玄天炉</color>本是仙界圣物，散落凡间后被某个魔怪弄走了，我得到消息说玄天炉近来出现在<color=255,128,64>衡山</color>，由一群<color=255,128,64>白虎</color>看管。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_45",
+      "speaker": "主角",
+      "text": "你是要我去解决那些白虎，把玄天炉偷出来？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_46",
+      "speaker": "黑炎子",
+      "text": "是偷是抢是骗全由你，只要弄来，我就和你交易。公平的买卖，对不对？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_47",
+      "speaker": "主角",
+      "text": "对...（呸！奸商！奸商！奸商！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\坐地取利奖励.txt\")",
+          "SetTaskVar($坐地取利,2)",
+          "Return",
+          "EndIf",
+          "If($坐地取利 == 2)",
+          "GetItem(\"玄天炉\",1,$玄天炉)",
+          "If($玄天炉 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_55",
+      "speaker": "黑炎子",
+      "text": "玄天炉呢？没有玄天炉我是不会跟你交易的。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_58",
+      "speaker": "黑炎子",
+      "text": "对，就是这个，有了玄天炉，不愁炼不出好丹。一天能炼两炉，每炉七七四十九颗丹，每颗丹卖三千两银子，这样的话，一个月下来能赚……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_59",
+      "speaker": "主角",
+      "text": "喂！你答应借我的白鹤台呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_60",
+      "speaker": "黑炎子",
+      "text": "哦！对，是该借给你，你去找我的老兄<color=255,128,64>赤风子</color>拿吧！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_61",
+      "speaker": "主角",
+      "text": "什么！折腾这么久，合着没在你这啊！真是奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_62",
+      "speaker": "黑炎子",
+      "text": "一个月下来少说有八百万两银子的入账，嘿嘿，这一笔划得来！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_63",
+      "speaker": "主角",
+      "text": "哼，奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\坐地取利奖励.txt\")",
+          "SetTaskVar($坐地取利,3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_68",
+      "speaker": "主角",
+      "text": "喂！你答应借我的白鹤台呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_69",
+      "speaker": "黑炎子",
+      "text": "哦！对，是该借给你，你去找我的老兄<color=255,128,64>赤风子</color>拿吧！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_70",
+      "speaker": "主角",
+      "text": "什么！折腾这么久，合着没在你这啊！真是奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_71",
+      "speaker": "黑炎子",
+      "text": "一个月下来少说有八百万两银子的入账，嘿嘿，这一笔划得来！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_72",
+      "speaker": "主角",
+      "text": "哼，奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "黑炎子",
+      "text": "走开走开，不要影响我的发财大计！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($曲径通幽<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_12",
+      "speaker": "黑炎子",
+      "text": "走开走开，不要影响我的发财大计！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($爱财如命==1)",
+          "If($金算盘<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_17",
+      "speaker": "黑炎子",
+      "text": "走开走开，不要影响我的发财大计！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_20",
+      "speaker": "黑炎子",
+      "text": "这不是我的<color=255,128,0>金算盘</color>吗？华陀那老儿让你来有何事求我？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_21",
+      "speaker": "主角",
+      "text": "求你？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_22",
+      "speaker": "黑炎子",
+      "text": "我当初虽然欠了他的人情，但是丑话还得讲到前面。纵然你已经拿来了<color=255,128,0>金算盘</color>，求我办事的礼金一文也不能少！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_23",
+      "speaker": "主角",
+      "text": "我初投魔道，只是想让前辈指点一二。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_24",
+      "speaker": "黑炎子",
+      "text": "这就怪了，我们潇湘五丑也不是魔界的人。不过眼下有一桩事情倒是可以交给你办办。有一个大买卖能赚不少，你和我一起做，事成之后赚到的钱五五平分，如何？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [
+        {
+          "text": "很好！是什么买卖？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你笑的这么诡异，还是免了吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_28",
+      "speaker": "主角",
+      "text": "你笑的这么诡异，还是免了吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_29",
+      "speaker": "黑炎子",
+      "text": "修魔之人这般胆小，也是个不成器的！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel==1)"
+        ]
+      }
+    },
+    {
+      "id": "B_33",
+      "speaker": "主角",
+      "text": "很好！是什么买卖？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_34",
+      "speaker": "黑炎子",
+      "text": "最近不知何故江陵府药材奇缺，城里最大的药铺都货源吃紧。如果在这个时候我们能屯一批药卖，银子少赚不了。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_35",
+      "speaker": "主角",
+      "text": "如何屯法？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_36",
+      "speaker": "黑炎子",
+      "text": "现在最紧缺的就是<color=255,128,0>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六位药材，你可以去找江湖上认识的朋友帮忙，以高价到处收购这些药，每种药材收七份就差不多了。等事情办妥了我会到处散播谣言，声称江陵附近发生瘟疫，把药价抬高，到时候一定稳赚。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_37",
+      "speaker": "主角",
+      "text": "你可真是够奸的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_38",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，无奸不商，无商不奸，你是修魔的，大家一丘之貉！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_39",
+      "speaker": "主角",
+      "text": "呸！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "AddTaskLog(\"爱财如命\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($爱财如命==2)",
+          "If($乌蔹莓<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_49",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>乌蔹莓</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($芍药<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_53",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>芍药</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($薄荷<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_57",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>薄荷</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五倍子<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_61",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>五倍子</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天麻<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_65",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>天麻</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($防风<<7)"
+        ]
+      }
+    },
+    {
+      "id": "B_69",
+      "speaker": "黑炎子",
+      "text": "<color=255,128,0>防风</color>还不够，快去找啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_72",
+      "speaker": "黑炎子",
+      "text": "不错，不错。办事麻利，下手老练，真不愧是魔道的后起之秀。我这里写好了<color=255,128,0>造谣公告</color>，你把它们分别贴在东南西北四个城门的<color=255,128,0>公告栏上</color>，不多时谣言就起来了！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_73",
+      "speaker": "主角",
+      "text": "擅自张贴小广告？这是非法的，被抓住就麻烦了，你怎么不去？说好了我去收集药材你来造谣的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_74",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，主意是我出的，当然你来跑腿，劳心者治人，天经地义！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_75",
+      "speaker": "主角",
+      "text": "哼！把小广告拿来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱财如命==3)"
+        ]
+      }
+    },
+    {
+      "id": "B_81",
+      "speaker": "黑炎子",
+      "text": "还不快去贴公告去，贴上我们就可以赚大钱了啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($爱财如命==4)"
+        ]
+      }
+    },
+    {
+      "id": "B_85",
+      "speaker": "黑炎子",
+      "text": "你可真够笨的！几个守卫都对付不来。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_86",
+      "speaker": "主角",
+      "text": "敢情不是你动手！我还要在江陵府混呢！总不能闹成个通缉犯吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_87",
+      "speaker": "黑炎子",
+      "text": "我给你一包蒙汗药，你买上<color=255,128,0>十瓶黄酒</color>，把<color=255,128,0>蒙汗药</color>下在酒里，送给这些当兵的。城门守卫个个嗜酒如命，这一喝大半天醒不来，造谣公告早就贴好了。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_88",
+      "speaker": "主角",
+      "text": "厉害！真不愧是奸商！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱财如命==5)"
+        ]
+      }
+    },
+    {
+      "id": "B_94",
+      "speaker": "黑炎子",
+      "text": "快去快去，这次一定要成功",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($爱财如命==6)",
+          "If($西门公告栏!=1)"
+        ]
+      }
+    },
+    {
+      "id": "B_99",
+      "speaker": "黑炎子",
+      "text": "快去快去，这次一定要成功",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($东门公告栏!=1)"
+        ]
+      }
+    },
+    {
+      "id": "B_103",
+      "speaker": "黑炎子",
+      "text": "快去快去，这次一定要成功",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($东门公告栏!=1)"
+        ]
+      }
+    },
+    {
+      "id": "B_107",
+      "speaker": "黑炎子",
+      "text": "快去快去，这次一定要成功",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($南门公告栏!=1)"
+        ]
+      }
+    },
+    {
+      "id": "B_111",
+      "speaker": "黑炎子",
+      "text": "快去快去，这次一定要成功",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\主线任务\\爱财如命一.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱财如命==7)"
+        ]
+      }
+    },
+    {
+      "id": "B_118",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，干得漂亮！现在江陵府民众乱成一团，药价一天之内已经上涨了四、五倍，这一笔真是赚大了！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_119",
+      "speaker": "主角",
+      "text": "我的那份报酬呢？你说好五五平分的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_120",
+      "speaker": "黑炎子",
+      "text": "当然是五五平分，不过扣除我的本钱利息，委托我出马的礼钱以及智力资本折旧之后——我算算，八退一还二，四去六进一，你还能得到这么多。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_121",
+      "speaker": "主角",
+      "text": "什么！才这么点银子！刚够那几瓶酒钱！你敢耍我小心我对你不客气！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_122",
+      "speaker": "黑炎子",
+      "text": "少侠息怒！我做事一向公平，看在你连日辛苦的份上，我就再免费赠你一条有用的信息吧：魔界的<color=255,128,0>五损魔君</color>来到了江陵府，现在就在东门附近，你可以去拜会一下。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_123",
+      "speaker": "主角",
+      "text": "五损魔君？是什么样的角色？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_124",
+      "speaker": "黑炎子",
+      "text": "是个狠角色，朱雀凶鬼的座下弟子，在魔界以心狠手辣出名。你若能和他结识，在魔界的地位势必一日千里。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_125",
+      "speaker": "主角",
+      "text": "如此，我去会会他。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\爱财如命.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱财如命>>7)",
+          "If($魔途献艺==1)"
+        ]
+      }
+    },
+    {
+      "id": "B_132",
+      "speaker": "黑炎子",
+      "text": "我这里没有什么可以告诉你的了，你去找<color=255,128,0>五损魔君</color>吧",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($长舌八卦 << 5)"
+        ]
+      }
+    },
+    {
+      "id": "B_136",
+      "speaker": "黑炎子",
+      "text": "嘿嘿！这一笔的利润够我吃喝十年的！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死债生讨 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_140",
+      "speaker": "黑炎子",
+      "text": "嘿嘿！你在魔界真是名声鹊起啊，这么快就成了五损魔君的红人。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_141",
+      "speaker": "主角",
+      "text": "你倒是消息灵通。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_142",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，小本生意，全凭消息吃饭。你倒是有本事，搞定了五丑中的四个，连我也想加入魔界了。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_143",
+      "speaker": "主角",
+      "text": "有什么条件尽管提吧，这一回是让我去收药材还是去贴小广告？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_144",
+      "speaker": "黑炎子",
+      "text": "痛快！我有一笔呆账数额巨大，如果要不回来今年的买卖就算白干了，可怜我上有老下有小，起早贪黑两地跑……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_145",
+      "speaker": "主角",
+      "text": "行了，有话直说，让我找谁要账！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_146",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，果真爽快！一点就透！桐柏山的尸鬼魔人欠了我三万两，当时是五分的利，已经逾期太久了，利滚利利翻利，里外里是七十四万三千二百八十一两银子，去讨来我便加入魔界，绝无二话！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [
+        {
+          "text": "这……一言为定！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "什么！这不是让我去敲人竹杠吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_150",
+      "speaker": "主角",
+      "text": "这……一言为定！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_151",
+      "speaker": "黑炎子",
+      "text": "忘了告诉你，尸鬼魔人是白虎煞神的小舅子，而你的顶头上司五损魔君的师傅朱雀凶鬼也只是和白虎煞神平起平坐而已，事情有些棘手哦！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_152",
+      "speaker": "主角",
+      "text": "…………",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($死债生讨,1)",
+          "AddTaskLog(\"死债生讨\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_159",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，把尸鬼魔人欠的债要来才有的商量。怎么，你该不会是不敢上桐柏山吧？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($死债生讨 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_164",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，把尸鬼魔人欠的债要来才有的商量。怎么，你该不会是不敢上桐柏山吧？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死债生讨 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_168",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，把尸鬼魔人欠的债要来才有的商量。怎么，你该不会是不敢上桐柏山吧？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死债生讨 == 3)",
+          "GetItem(\"七宝夜光珠\",1,$qbygz)",
+          "If($qbygz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_174",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，把尸鬼魔人欠的债要来才有的商量。怎么，你该不会是不敢上桐柏山吧？",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_177",
+      "speaker": "黑炎子",
+      "text": "只有这颗珠子吗？似乎不够偿债啊！这样的话你还得……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_178",
+      "speaker": "主角",
+      "text": "你已经跟尸鬼魔人结了梁子，他可不会善罢甘休。虽然你的外号“要钱不要命”不是白叫的，但是惹了白虎煞神恐怕有几条命也不够丢的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_179",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，你别想威胁我，你自己也摘不出来！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_180",
+      "speaker": "主角",
+      "text": "我有朱雀凶鬼作后台，你就不同了！加不加入魔界随便你吧！告辞！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_181",
+      "speaker": "黑炎子",
+      "text": "慢着！我突然想通了，潇湘五丑同气连枝，我当然不能搞特殊，加入了！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_182",
+      "speaker": "主角",
+      "text": "真不愧是商人，真有投机的眼光！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_183",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，好说，好说！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_184",
+      "speaker": "主角",
+      "text": "（终于搞定了，这个老油子真难缠！可以向五损魔君交代了。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\死债生讨的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($死债生讨 >> 3)",
+          "If($快意恩仇 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_190",
+      "speaker": "黑炎子",
+      "text": "嘿嘿！现在江陵府乱作一团，地价猛跌，正是大量买入地产的好机会。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_191",
+      "speaker": "主角",
+      "text": "（终于搞定了，这个老油子真难缠！可以向五损魔君交代了。）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($快意恩仇==1)"
+        ]
+      }
+    },
+    {
+      "id": "B_195",
+      "speaker": "黑炎子",
+      "text": "哎哟！我的眼睛！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_196",
+      "speaker": "主角",
+      "text": "黑眼圈，谁把你打成这样的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_197",
+      "speaker": "黑炎子",
+      "text": "还不是那个欠债不还的尸鬼魔人！我的铺子被他带人砸了，东西抢个一干二净，我浑身的肋骨都断了……哎哟！疼！你干什么！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_198",
+      "speaker": "主角",
+      "text": "看来不是扯谎，虽然你说的夸张了些。这伤还真是下狠手打的，你们潇湘五丑怎么这么窝囊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_199",
+      "speaker": "黑炎子",
+      "text": "白虎煞神亲自出马，谁敢还手！这次我真的完了！",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_200",
+      "speaker": "主角",
+      "text": "你平时赚了不少昧心钱，就当是破财消灾。不过尸鬼魔人派杀手暗算我，这笔帐不能不算。黑眼圈，我帮你出这口恶气如何？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_201",
+      "speaker": "黑炎子",
+      "text": "唉，唉，我可什么都给不了你啊。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_202",
+      "speaker": "主角",
+      "text": "真是本性难移，我免费帮你出气。你给我一大包泻药，我来让白虎煞神他们喝下去，要最浓最烈的那种。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_203",
+      "speaker": "黑炎子",
+      "text": "嘿嘿，别的没有，泻药迷魂散要多少有多少，拿去，这一大包全都喂给他们，不够再来找我。还有这张变身符纸你也拿上，变化一下更容易下药。",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_204",
+      "speaker": "主角",
+      "text": "乖乖！这么大包，就是一群大象也放趴下了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_208",
+      "speaker": "黑炎子",
+      "text": "……",
+      "img": "\\head\\邪派\\弟子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

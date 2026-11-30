@@ -1,0 +1,67 @@
+{
+  "id": "天台夺符",
+  "name": "天台夺符",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "铁卦真人"
+      ],
+      "task_text": "杀死江陵城外水边的收魂鸟取回魂鸟之羽给铁卦真人.",
+      "description": "小哲哲的生辰八字是纯阳,很容易招来妖怪.铁卦真人要我杀死收魂鸟,找来魂鸟之羽.这样就能做出隐藏纯阳之气的护符了.",
+      "required_items": [
+        {
+          "item_name": "魂鸟之羽",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 46000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "虾肉小笼*3，蟹肉烧麦",
+            "count": 5
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "铁卦真人",
+        "宋婶"
+      ],
+      "task_text": "将魂鸟护符交给江陵城中的宋婶.",
+      "description": "魂鸟护符做好了,马上交给宋婶,小哲哲的病根算是除了.",
+      "required_items": [
+        {
+          "item_name": "魂鸟护符",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 46000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "虾肉小笼*3，蟹肉烧麦",
+            "count": 5
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

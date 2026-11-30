@@ -1,0 +1,11 @@
+{
+  "id": "药农之请",
+  "name": "药农之请",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

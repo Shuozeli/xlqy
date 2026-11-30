@@ -1,0 +1,189 @@
+{
+  "npc_name": "朱海",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "朱海",
+      "text": "大隐隐于市，你知道是什么意思吧？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 1)",
+          "GetItem(\"侯英的信\",1,$sx)",
+          "If($sx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "朱海",
+      "text": "找我有什么事？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "朱海",
+      "text": "老侯叫你给我送信来？快快拿来我看！啊，既然你是魏信灵信得过的人，那我就得称称你的斤两。最近我肉铺里货不多了，桐柏山秘道里的黑猪怪是修炼多年的野猪成精，你去帮我杀上一些，有现出原形的就给我带回来，我要18头。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "好吧，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\五岳倒为轻.txt\")",
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 2)",
+          "GetItem(\"现形的野猪\",18,$yzg)",
+          "If($yzg << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "朱海",
+      "text": "<color=255,128,0>现形的野猪</color>不够，货源注定要断绝了！",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "朱海",
+      "text": "嘿，有这些野猪我出门几天也不会断货了。事情不让你白干，这是你的酬劳，拿去吧！",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\五岳倒为轻.txt\")",
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 << 3)",
+          "Return",
+          "EndIf",
+          "If($意气素霓生 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "朱海",
+      "text": "老侯的剑应该差不多了，能否麻烦少侠去魏信灵那问问什么时候才能出发？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [
+        {
+          "text": "好吧，我现在去问",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还忙着呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "朱海",
+      "text": "麻烦少侠了！",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"意气素霓生\")",
+          "SetTaskVar($意气素霓生,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "朱海",
+      "text": ".......",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($意气素霓生 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "朱海",
+      "text": "少侠问好了吗?",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($意气素霓生 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "朱海",
+      "text": "少侠问好了吗?",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($意气素霓生 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "朱海",
+      "text": "大隐隐于市，你知道是什么意思吧？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

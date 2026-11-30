@@ -1,0 +1,180 @@
+{
+  "npc_name": "隐士王方平",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "隐士王方平",
+      "text": "多谢少侠鼎力相助。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 16)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "隐士王方平",
+      "text": "少侠有什么需要吗？",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($丹家隐士 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "隐士王方平",
+      "text": "少侠，我乃是居住在杭州城的隐士王方平，专著于炼丹之术，最近我琢磨出一种神奇的丹药，只是还需要几样材料，我需要<color=255,128,0>10个仙灵芝</color>、<color=255,128,0>10个龙蜒草</color>、<color=255,128,0>10个百花蜜</color>，不知少侠可否愿意帮我找寻一下，我会送你10颗神奇的丹药。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "好吧，我试试吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "隐士王方平",
+      "text": "这些材料在<color=255,128,0>天目山和雁荡山</color>可以采集到，希望少侠早去早回。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($丹家隐士,1)",
+          "AddTaskLog(\"丹家隐士\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "现在没空去找这些东西，以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "隐士王方平",
+      "text": "那么好吧，你有空再来找我吧！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($丹家隐士 == 1)",
+          "GetItem(\"仙灵芝\",10,$a)",
+          "GetItem(\"龙蜒草\",10,$b)",
+          "GetItem(\"百花蜜\",10,$c)",
+          "If($a << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "隐士王方平",
+      "text": "少侠，材料还是不够啊！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($b << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "隐士王方平",
+      "text": "少侠，材料还是不够啊！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($c << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "隐士王方平",
+      "text": "少侠，材料还是不够啊！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "隐士王方平",
+      "text": "恩，恩，终于全找齐了！",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\丹家隐士奖励.txt\")",
+          "EndIf",
+          "If($丹家隐士 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "隐士王方平",
+      "text": "多谢少侠鼎力相助。",
+      "img": "\\Head\\天宫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "花露凝心",
+  "name": "花露凝心",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "打飞天目山蝎子王的原神,取得重玄晶,使妖怪不能再作恶.",
+      "description": "原来是天目山的蝎子王在做怪,只有打破它的原神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
+      "required_items": [
+        {
+          "item_name": "重玄晶",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "小牧"
+      ],
+      "task_text": "打飞天目山蝎子王的原神,取得重玄晶,使妖怪不能再作恶.",
+      "description": "原来是天目山的蝎子王在做怪,只有打破它的原神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
+      "required_items": [
+        {
+          "item_name": "重玄晶",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

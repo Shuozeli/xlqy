@@ -1,0 +1,35 @@
+{
+  "npc_name": "宠物商人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "宠物商人",
+      "text": "你好，有什么需要帮忙的吗？",
+      "img": "\\head\\城镇\\小姐\\038.Img",
+      "options": [
+        {
+          "text": "我要购买宠物",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我要复活宠物",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我要驯化宠物",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

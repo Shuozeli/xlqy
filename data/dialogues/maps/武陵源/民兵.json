@@ -1,0 +1,51 @@
+{
+  "npc_name": "民兵",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "民兵",
+      "text": "站住，请过来一下。",
+      "img": "\\head\\城镇\\特色\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "有什么事情吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "民兵",
+      "text": "让我看看，好了，你可以走了。",
+      "img": "\\head\\城镇\\特色\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "到底是怎么回事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "民兵",
+      "text": "最近来了批马贼，所以，凡是外乡人，都必须检查一下，防止马贼混进村子里来。",
+      "img": "\\head\\城镇\\特色\\024.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

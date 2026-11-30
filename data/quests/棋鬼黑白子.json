@@ -1,0 +1,37 @@
+{
+  "id": "棋鬼黑白子",
+  "name": "棋鬼黑白子",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "守阵一族--天星"
+      ],
+      "task_text": "到七星洞(126,22)收集三种水晶。",
+      "description": "找到守阵一族--天星后，经她解说，答应帮她从洞里的怪物身上收集三种水晶。",
+      "required_items": [
+        {
+          "item_name": "破碎火之水晶",
+          "count": 4
+        },
+        {
+          "item_name": "破碎冰之水晶",
+          "count": 4
+        },
+        {
+          "item_name": "破碎雷之水晶",
+          "count": 4
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

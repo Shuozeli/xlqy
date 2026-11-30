@@ -1,0 +1,228 @@
+{
+  "npc_name": "梁老伯",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "梁老伯",
+      "text": "哎,本村的镇妖石被破坏了，最近几日附近的妖怪经常来骚扰村民，请少侠帮帮忙打3种人形怪的灵魂来，好让我们重做一个镇妖石",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "好吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "挺可怕的,不去了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "不知老伯所说的灵魂是哪几种?在哪能找到呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "梁老伯",
+      "text": "老夫所说的是武夷山秘道那些骷髅的灵魂,正所谓以毒攻毒,集中这些骷髅的魂魄才能达到镇妖的效果.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "梁老伯",
+      "text": "少侠只需取回拾骨骷髅,流星骷髅和鬼火骷髅的灵魂各10个即可",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "好的,我知道了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"镇妖之石\")",
+          "SetTaskVar($镇妖之石,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "梁老伯",
+      "text": "看来我只有找别人帮忙了.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIfe",
+          "If($镇妖之石 == 1)",
+          "GetItem(\"拾骨魂魄\",10,$sg)",
+          "GetItem(\"流星魂魄\",10,$lx)",
+          "GetItem(\"鬼火魂魄\",10,$gh)",
+          "If($sg << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "梁老伯",
+      "text": "拾骨骷髅的魂魄还不够.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($lx << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "梁老伯",
+      "text": "流星骷髅的魂魄还不够.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($gh << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "梁老伯",
+      "text": "鬼火骷髅的魂魄还不够.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "梁老伯",
+      "text": "",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\镇妖之石.txt\")",
+          "Return",
+          "EndIf",
+          "If($镇妖之石 << 2)",
+          "Return",
+          "EndIf",
+          "If($云上仙人 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "梁老伯",
+      "text": "魂魄虽然收集齐了,可还需要找会法力的人去制作才行,少侠能否拿着这些灵魂到武夷山找云上仙人,请他帮忙制作镇妖石?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "帮人帮到底",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "好麻烦呀",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_57",
+      "speaker": "梁老伯",
+      "text": "看来我只有找别人帮忙了.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($云上仙人 == 3)",
+          "GetItem(\"镇妖灵石\",1,$zy)",
+          "If($zy << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "梁老伯",
+      "text": "唉,什么时候能寻回镇妖石啊?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "梁老伯",
+      "text": "实在太好了,村民得救了,多谢少侠!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\云上仙人.txt\")",
+          "Return",
+          "EndIf",
+          "If($云上仙人 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "梁老伯",
+      "text": "这西湖的景色真不错.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

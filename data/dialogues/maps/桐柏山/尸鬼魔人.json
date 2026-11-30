@@ -1,0 +1,585 @@
+{
+  "npc_name": "尸鬼魔人",
+  "map_name": "桐柏山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "B_1",
+      "speaker": "尸鬼魔人",
+      "text": "小的们！尽情地快活吧！哈哈哈！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($死债生讨 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "尸鬼魔人",
+      "text": "你是什么人？竟敢打扰我宴饮！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "主角",
+      "text": "黑炎子让我来找你讨债的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "尸鬼魔人",
+      "text": "哼哼，找我要钱！胆子倒不小！多少钱，说说看？",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "主角",
+      "text": "你当时借了三万两，五分利，利滚利再加上逾期的罚款，总共是七十四万三千二百八十一两银子。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "尸鬼魔人",
+      "text": "哈哈哈！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "魔人手下甲",
+      "text": "哈哈哈！",
+      "img": "\\Head\\野外\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "魔人手下乙",
+      "text": "嘻嘻嘻！",
+      "img": "\\Head\\野外\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "尸鬼魔人",
+      "text": "众位兄弟听到了？高利贷放到老子头上！实话告诉你，那三万两只当是孝敬我的！再不识相，就把你一锅煮了！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "主角",
+      "text": "欠债还钱，天经地义，不教训你是不知好歹了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\死债生讨的奖励.txt\")",
+          "ResetKillNum($尸鬼魔人)",
+          "ResetKillNum($魔人手下甲)",
+          "ResetKillNum($魔人手下乙)",
+          "ResetKillNum($魔人手下丙)",
+          "ResetKillNum($魔人手下丁)",
+          "ResetKillNum($魔人手下戊)",
+          "ResetKillNum($魔人手下己)",
+          "NpcAttack(\"尸鬼魔人\")",
+          "NpcAttack(\"魔人手下甲\")",
+          "NpcAttack(\"魔人手下乙\")",
+          "NpcAttack(\"魔人手下丙\")",
+          "NpcAttack(\"魔人手下丁\")",
+          "NpcAttack(\"魔人手下戊\")",
+          "NpcAttack(\"魔人手下己\")",
+          "Return",
+          "EndIf",
+          "If($死债生讨 == 2)",
+          "If($尸鬼魔人 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_34",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"尸鬼魔人\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下甲 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_39",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下甲\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下乙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_44",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下乙\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下丙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_49",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下丙\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下丁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_54",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下丁\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下戊 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_59",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下戊\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下己 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_64",
+      "speaker": "尸鬼魔人",
+      "text": "跟我死磕！活得不耐烦了！小的们，上！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下己\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_68",
+      "speaker": "尸鬼魔人",
+      "text": "混帐！你真敢跟我动手！知不知道我是谁？",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_69",
+      "speaker": "主角",
+      "text": "白虎煞神的小舅子喽！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_70",
+      "speaker": "尸鬼魔人",
+      "text": "知道你还敢放肆！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_71",
+      "speaker": "主角",
+      "text": "别的我不管，横竖是得罪了你，不还钱的话我就只好杀你灭口了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_72",
+      "speaker": "尸鬼魔人",
+      "text": "你敢！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\");",
+          "Sleep(30)"
+        ]
+      }
+    },
+    {
+      "id": "B_75",
+      "speaker": "尸鬼魔人",
+      "text": "大侠饶命！我确实还不起那么多钱！身上值钱的只有这颗七宝夜光珠，约莫值个五、六十万两，情愿送给大侠。",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_76",
+      "speaker": "主角",
+      "text": "不是送给我，是还黑炎子，我只是奉命要债而已！起来吧，咱没仇！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_77",
+      "speaker": "尸鬼魔人",
+      "text": "谢大侠！（哼！黑炎子这个混帐！我早晚要收拾你！）",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\死债生讨的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($死债生讨 >> 2)",
+          "If($快意恩仇 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_84",
+      "speaker": "尸鬼魔人",
+      "text": "黑炎子你个混帐！等我姐夫来了再收拾你！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($快意恩仇 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_88",
+      "speaker": "尸鬼魔人",
+      "text": "你命还真大，两批杀手都解决不了你！！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_89",
+      "speaker": "主角",
+      "text": "真的是你派的杀手！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_90",
+      "speaker": "尸鬼魔人",
+      "text": "如何！找我报仇是不是！哈哈哈，我姐夫白虎煞神在这，你敢放肆？",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_91",
+      "speaker": "主角",
+      "text": "…………（哼！这些狗头在这里吃喝，看我用变身术把泻药下在酒缸里！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($快意恩仇==3)"
+        ]
+      }
+    },
+    {
+      "id": "B_95",
+      "speaker": "尸鬼魔人",
+      "text": "是你——哎呦，又来了，我先去茅厕！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_96",
+      "speaker": "主角",
+      "text": "不必了，就在这里解决吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下甲\")",
+          "NpcAttack(\"魔人手下乙\")",
+          "NpcAttack(\"魔人手下丙\")",
+          "NpcAttack(\"魔人手下丁\")",
+          "NpcAttack(\"魔人手下戊\")",
+          "NpcAttack(\"魔人手下己\")",
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "ResetKillNum($魔人手下甲)",
+          "ResetKillNum($魔人手下乙)",
+          "ResetKillNum($魔人手下丙)",
+          "ResetKillNum($魔人手下丁)",
+          "ResetKillNum($魔人手下戊)",
+          "ResetKillNum($魔人手下己)",
+          "Return",
+          "EndIf",
+          "If($快意恩仇==4)",
+          "If($魔人手下甲<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_114",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下甲\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下乙<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_119",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下乙\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下丙<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_124",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下丙\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下丁<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_129",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下丁\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下戊<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_134",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下戊\")",
+          "Return",
+          "EndIf",
+          "If($魔人手下己<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_139",
+      "speaker": "尸鬼魔人",
+      "text": "啊！住手……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"魔人手下己\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_143",
+      "speaker": "尸鬼魔人",
+      "text": "啊！憋不住了！！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_144",
+      "speaker": "主角",
+      "text": "真是恶心！哼哼，现在就给你送葬！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "B_146",
+      "speaker": "白虎煞神",
+      "text": "住手！",
+      "img": "\\Head\\邪派\\护法\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_147",
+      "speaker": "主角",
+      "text": "难怪刚才找不见你，看来是偷着去茅厕了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_148",
+      "speaker": "白虎煞神",
+      "text": "这点泻药算什么，还容不得你放肆！",
+      "img": "\\Head\\邪派\\护法\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($白虎煞神)",
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "Return",
+          "EndIf",
+          "If($快意恩仇==5)",
+          "If($白虎煞神<<1)"
+        ]
+      }
+    },
+    {
+      "id": "B_155",
+      "speaker": "尸鬼魔人",
+      "text": "我的老大来了，看你还敢造次.",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\快意一.txt\")",
+          "Return",
+          "EndIf",
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "B_160",
+      "speaker": "白虎煞神",
+      "text": "混帐！今天是虎落平川……不好，肚子里又来了……我们走，改日再来领教！！",
+      "img": "\\Head\\邪派\\护法\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_161",
+      "speaker": "主角",
+      "text": "元神脱壳！糟糕，被他和尸鬼魔人跑了，只捞到些小虾米，看来以后麻烦不小。先去找五损魔君吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "Return",
+          "EndIf",
+          "If($快意恩仇>>5)"
+        ]
+      }
+    },
+    {
+      "id": "B_166",
+      "speaker": "主角",
+      "text": "跟白虎煞神算是结了梁子，也罢，先去找五损魔君吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "B"
+  ],
+  "_source": "kmscript"
+}

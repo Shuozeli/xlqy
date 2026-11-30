@@ -1,0 +1,336 @@
+// snapshot.fbs — initial/resync client-renderable state plus lightweight sync.
+//
+// Mirrors the Bevy client's owned `WorldSnapshot` (xlqy-bevy/crates/core/world.rs)
+// for initial/resync baselines. Steady-state gameplay must use typed events and
+// heartbeat; the client must not replace its whole local state each tick.
+// Reuses ItemKind / Gender enums from common.fbs.
+
+include "common.fbs";
+include "catalogue_storage.fbs";
+
+namespace xlqy3.proto;
+
+// six-element bundle [物理,法术,火,电,冰,毒] (inline struct = cheapest)
+struct Six6 { phys:int32; magic:int32; fire:int32; lightning:int32; ice:int32; poison:int32; }
+
+// per-instance item (bag/equip/trade) — sparse: carries its own slot index `i`.
+table SnapItem {
+  i:int32; name:string; icon:string; qty:int32;
+  enchant:int32; wear:int32; wear_max:int32; bound:bool; quality:int32;
+  equippable:bool; equip_slot:int32; usable:bool;
+  definition_id:string;
+  // Appended source KmItem instance fields used by the original DrawHintPos.
+  identified:bool = true; item_class:int32; wu_xing:WuXing = None;
+  appearance_flags:uint32; gem_count:uint8;
+  pet_name:string; pet_level:uint8; pet_exp:int64; pet_life:int32; pet_faith:int32;
+  sale_price:uint64;
+  // Appended 2026-11-19 / 2026-11-21 (equipment progression v2).
+  inlay_stacks:[InlayStack]; refine_lines:[RefineLine];
+  // Appended 2026-11-19 (pet/mount progression).
+  pet_spring:uint16; pet_aptitude:uint8; mount_tier:uint8;
+  // Appended 2026-11-19: source m_Date (有效期至) and the timed 灵泉 buff;
+  // pet_spring above is retired and always 0.
+  expires_at_day:int32;
+  pet_spring_expires_day:int32; pet_spring_heal:int32; pet_spring_interval_secs:uint16;
+}
+
+table SnapChar {
+  name:string; prof:string; level:int32; title:string;
+  portrait:int32; gender:Gender;
+  exp:int32; numen:int32; fame:int32; honor:int32; rank:int32;
+  rota:string; partner:string; favor:int32; master:string;
+  prentice:string;  // 徒弟 (rota = 花名 already above)
+  strength:int32; celerity:int32; body:int32; soul:int32; base_pts:int32;
+  accuracy:int32; dodge:int32;
+  life:int32; life_max:int32; thew:int32; thew_max:int32; mana:int32; mana_max:int32;
+  phys_atk:int32; phys_def:int32; magic_atk:int32; magic_def:int32;
+  fire_atk:int32; fire_def:int32; thunder_atk:int32; thunder_def:int32;
+  ice_atk:int32; ice_def:int32; poison_atk:int32; poison_def:int32;
+  gold:int32; fight_pts:int32; live_pts:int32;
+  // world-render placement (map tiles arrive via a separate get:map fetch)
+  x:int32; y:int32; map:string; dead:bool; speed:int32; mount:bool;
+  sprite:SnapSprite; mount_sprite:SnapSprite;
+  // Appended source character-panel fields; never insert into the legacy prefix.
+  asc_class:AscensionClass; married:bool;
+  attack_wu_xing:WuXing = None; defend_wu_xing:WuXing = None;
+  // Source top-HUD resource. Kept in the initial/resync baseline; live changes
+  // arrive through S2cStateUpdate.
+  dander:int32; dander_max:int32;
+  // Source placement facing (0..7); optional for older baseline senders.
+  direction:uint8 = null;
+  // Source GameMain draws the owning player's guild label separately from
+  // nearby players. Keep guild identity distinct from profession/sect data.
+  guild_name:string;
+  guild_title:string;
+  // Appended: the client this session logged in with (客户端在线/网页端在线).
+  online_client:ClientKind;
+  // Appended: source Task/仙魔 (m_Action) 0/1/2, for the State panel title.
+  asc_path:uint8;
+}
+
+// ── sprite atlas descriptor (shared by char / mount / entity) ──
+// frame_base empty = no sprite (client falls back to a dot). `actions` overrides
+// frames/frame_ms per named action (源 KsNpc 动作), keyed by action name.
+table SnapSpriteAction {
+  name:string; frames:int32; frame_ms:int32;
+  // Non-idle source actions may use a different atlas and cell geometry.
+  // These fields are appended so older readers retain the stand-sheet fallback.
+  frame_base:string; fw:float; fh:float; cx:float; cy:float; dirs:int32;
+  first_frame_offset_y_by_direction:[int32];
+  // Physical atlas geometry. Logical fw/fh remain the rendered source size;
+  // these appended fields identify the exact texture crop without fetching
+  // or parsing an untyped manifest in the client.
+  sheet_width:uint32; sheet_height:uint32;
+  cell_width:uint32; cell_height:uint32;
+}
+table SnapSprite {
+  frame_base:string; fw:float; fh:float; dirs:int32; frames:int32;
+  cx:float; cy:float; frame_ms:int32; extra:string;
+  actions:[SnapSpriteAction];
+  // Source KmObj::DrawName/DrawLife anchors against the first frame's OffsetY
+  // for the current direction. Appended for backward-compatible readers.
+  first_frame_offset_y_by_direction:[int32];
+  sheet_width:uint32; sheet_height:uint32;
+  cell_width:uint32; cell_height:uint32;
+  // Source CHR `[Init] 尸体=0`: on a live NM_NPC_DIE the actor holds its
+  // 死亡 frame while fading out, then is removed (KmGame::RecvNpcDie SetAlpha(2)).
+  // Appended; older readers keep the default persistent corpse.
+  corpse_fades:bool;
+}
+
+// Static entity visual resolved from the selected source CHR. This catalogue
+// entry is sent once at login so incremental NpcView messages remain compact
+// while newly visible/spawned entities can still resolve their sprite.
+table SnapEntityVisual {
+  entity_kind:EntityKind;
+  chr_file:string;
+  sprite:SnapSprite;
+}
+
+// ── a moving world entity (player-visible NPC / player / pet / task object) ──
+// `rendered_as` is intentionally absent: it is computed client-side at draw time.
+table SnapEntity {
+  id:string; name:string; x:int32; y:int32; kind:string;
+  hp:int32; hp_max:int32; profession:string; school:string; page:int32;
+  level:int32;
+  // semantic sprite ref: the client resolves the atlas from chr_file (a .chr path)
+  // + direction/state, rather than the server baking fw/fh/frames descriptors.
+  chr_file:string; direction:int32; state:int32;
+  sprite:SnapSprite;
+  interaction:EntityInteraction;
+  monster_grade:MonsterGrade;
+  boss_kind:BossKind;
+  asc_class:AscensionClass;
+  honor:int32;
+  // Player-only vending state. Appended to preserve existing field ordinals.
+  on_sale:bool;
+  sale_ad:string;
+  // Source ACT_ITEM readiness from NpcList speed, in seconds; zero for other actors.
+  resource_delay_seconds:uint8;
+  // KmObj::DrawName overhead suffixes, appended for wire compatibility:
+  // pet/summon `名[主人]`, NPC `名[五行]`, player `名[切磋]`/`名[仇杀]`.
+  owner_name:string;  // pet/summon owner; empty for every other entity
+  element:WuXing;     // source TmNetMapNpc::WuXing for NPC/monster names
+  pk:int32;           // source m_Pk: 0 peace, 1 duel (切磋), 2 feud (仇杀)
+  hidden:bool;        // source m_StateEffect[EFFECT_HIDE] > 0 (or GM HIDE)
+}
+
+table SnapItemReq {
+  level:int32; strength:int32; celerity:int32; body:int32; soul:int32;
+  gender:int32; profession:int32; numen:int32;
+}
+table SnapItemStats {
+  attack:Six6; defend:Six6; accuracy:int32; dodge:int32; life:int32; thew:int32; mana:int32;
+  enhance:[int32]; restore:[int32]; fetch:[int32];
+  luck:int32; speed:int32; gem_max:int32;
+  // KmItem::FindData m_WearMax; KmItem::Load gives shelf items full wear.
+  durability_max:int32;
+}
+table SnapItemDef {
+  name:string; kind:ItemKind; equip_slot:int32;
+  req:SnapItemReq; stats:SnapItemStats;
+  use_life:int32; use_thew:int32; use_mana:int32;
+  definition_id:string;
+  visual_asset_id:string;
+  description:string;
+  can_drop:bool = true; can_trade:bool = true; can_player_sell:bool = true;
+  duration_seconds:int32;
+  // Original Assistant.cpp displays m_Cost / 2, not stall sale_price.
+  source_cost:int32;
+  source_cost_known:bool = false;
+  // Kind-11 restore floor (docs/potion-scaling-design.md): one use restores
+  // max(flat, floor(current max × pct_bp / 10000)); 0 keeps the flat value.
+  life_pct_bp:uint16;
+  thew_pct_bp:uint16;
+  mana_pct_bp:uint16;
+}
+
+table SnapSkillEntry { skill_id:string; name:string; level:int32; cooldown:int32; exp:int32; }
+table SnapSkillLevel {
+  fight_point_cost:int32; req_level:int32; req_numen:int32;
+  mana:int32; thew:int32;
+  // Append-only typed automation inputs for the selected learned level.
+  life:int32; dander:int32; numen:int32; req_item:string;
+  cooldown:uint16; duration:uint16; cast_delay:uint16;
+  aoe_range:int32; max_distance:int32; projectile_speed:int32;
+  is_ultimate:bool;
+  // Appended original KmSkill::DrawHint/ShowNext fields. The browser consumes
+  // this typed catalogue instead of reading source JSON declarations.
+  req_skill:string; req_skill_level:uint8;
+  attack:Six6; defend:Six6;
+  bonus_life:int32; bonus_thew:int32; bonus_mana:int32;
+  bonus_accuracy:int32; bonus_dodge:int32;
+  effects:[SnapSkillEffect];
+  // Source per-level summon CHR, resolved by the same table as real creation.
+  // Optional for old catalogues/non-summon skills; never an image URL.
+  summon_chr:string;
+}
+table SnapSkillEffect { key:string; value:int32; }
+table SnapSkillAutomation {
+  profession:string;
+  school:string;
+  req_profession:string;
+  activation:SkillActivationStorage;
+  function:SkillFunctionStorage;
+  target:SkillTargetStorage;
+  delivery:SkillDeliveryStorage;
+  attack_range:int32;
+  move_code:int32;
+  target_range_x:uint16;
+  target_range_y:uint16;
+  lock_distance:uint32;
+}
+table SnapSkillDef {
+  skill_id:string; name:string; page:int32; func:string; max_level:int32;
+  unlock_req_level:int32; unlock_req_numen:int32; levels:[SnapSkillLevel];
+  automation:SnapSkillAutomation;
+  description:string; req_profession:string; wu_xing:string;
+}
+
+table SnapQuestObj { kind:string; target:string; progress:int32; required:int32; }
+table SnapQuest { title:string; status:string; text:string; objectives:[SnapQuestObj]; }
+table SnapQueryDestination { map:string; x:int32; y:int32; }
+table SnapQueryRow {
+  npc:string;
+  task:string;
+  level:int32;
+  taken:bool;
+  destinations:[SnapQueryDestination];
+}
+
+// Source Combined.cpp recipe catalogue. Declarations are validated on the
+// server, then sent once as generated FlatBuffers; the browser never fetches
+// the JSON declaration file.
+table SnapCraftIngredientDef {
+  item_id:string;
+  item_name:string;
+  quantity:uint16;
+  available:bool;
+}
+table SnapCraftRecipeDef {
+  action:uint8;
+  operation:string;
+  recipe:string;
+  output_item_id:string;
+  output_item_name:string;
+  output_quantity:uint16;
+  required_skill:string;
+  required_skill_level:uint8;
+  ingredients:[SnapCraftIngredientDef];
+  available:bool;
+}
+
+// ── world overlays ──
+table SnapCombat {
+  name:string;
+  hp:int32;
+  target_id:string;                                      // stable current attack target identity
+}
+table SnapPortal { x:int32; y:int32; to:string; }        // map exit marker
+table SnapConvo { speaker:string; text:string; options:[string]; } // active NPC dialogue (options empty = 继续)
+
+table SnapNearby { id:string; name:string; level:int32; prof:string; }
+table SnapTeamMember { name:string; level:int32; prof:string; hp:int32; hp_max:int32; is_leader:bool; }
+table SnapTeam { is_leader:bool; loot_rule:string; members:[SnapTeamMember]; }
+table SnapFriend { name:string; level:int32; online:bool; favor:int32; }
+table SnapTradeSide { gold:int32; locked:bool; items:[SnapItem]; }
+table SnapTrade { partner:string; mine:SnapTradeSide; theirs:SnapTradeSide; }
+table SnapUserData {
+  name:string; favor:int32; level:int32; fame:int32;
+  partner:string; prof:string; guild:string; relation:string; location:string;
+  portrait:int32; gender:Gender;
+}
+
+// ── static reference catalogues (sent ONCE at login; client caches) ──
+// Kept out of the per-tick S2cWorldSnapshot so that snapshot stays lean and the
+// client never has to guard against overwriting cached defs with empties.
+table S2cCatalogue {
+  item_defs:[SnapItemDef];
+  skill_defs:[SnapSkillDef];
+  entity_visuals:[SnapEntityVisual];
+  // Ordered source SearchTask/TaskNPC catalogue. `taken` is refreshed from
+  // the event-driven task snapshot after login; this baseline starts false.
+  task_query:[SnapQueryRow];
+  craft_recipes:[SnapCraftRecipeDef];
+  // Appended 2026-11-19 (i18n Phase 0): identity name -> display name for
+  // the session's locale (items, NPCs). Absent for Chinese sessions, so
+  // their catalogue bytes are unchanged; clients show the key when a name
+  // has no pair.
+  display_names:[TextPair];
+}
+
+// Build-time static catalogue asset (assets/catalogue/<locale>.fbs; the
+// server never serves it): the exact size-prefixed S2cCatalogue frame a
+// `locale` session receives, and its FNV-1a 64 hash. The client verifies the
+// hash before use and fails closed on a mismatch or decode error; at login it
+// sends the hash (C2sLogin.catalogue_hash) and the server skips the in-band
+// catalogue when its own hash is equal.
+table CatalogueAsset {
+  format_version:uint32;
+  locale:Locale;
+  content_hash:uint64;
+  frame:[ubyte];
+}
+
+enum SnapshotKind:ubyte {
+  Initial = 0,
+  Resync = 1,
+}
+
+// Lightweight periodic liveness/time sync. This intentionally carries no gameplay
+// or UI domains, so it cannot regress client-predicted or client-local state.
+table S2cHeartbeat {
+  server_time_ms:uint64;
+  sequence:uint32;
+  session_revision:uint64;
+}
+
+// ── initial/resync dynamic client baseline (NO static catalogues) ──
+table S2cWorldSnapshot {
+  char:SnapChar;
+  entities:[SnapEntity];
+  bag:[SnapItem];
+  equip:[SnapItem];
+  skills:[SnapSkillEntry];
+  quests:[SnapQuest];
+  task_query:[SnapQueryRow];
+  nearby:[SnapNearby];
+  team:SnapTeam;
+  friends:[SnapFriend];
+  enemies:[SnapFriend];
+  blocked:[SnapFriend];
+  trade:SnapTrade;
+  userdata:SnapUserData;
+  portals:[SnapPortal];
+  combat:SnapCombat;
+  convo:SnapConvo;
+  autoplay:bool;
+  kind:SnapshotKind = Initial;
+  session_revision:uint64;
+  // Exactly ten entries in source F1..F10 order; empty string means unbound.
+  quick_skill_ids:[string];
+  // Source 1..5 consumable bar. Sparse entries retain their source slot in `i`.
+  quick_items:[SnapItem];
+  // Persisted source m_CombItem, sparse by SnapItem.i, exactly 32 slots.
+  craft:[SnapItem];
+}

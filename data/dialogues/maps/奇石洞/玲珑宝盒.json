@@ -1,0 +1,105 @@
+{
+  "npc_name": "玲珑宝盒",
+  "map_name": "奇石洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "终于找玲珑宝盒,赶紧打开看看.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\玲珑宝盒之怪.txt\")",
+          "Return",
+          "EndIf",
+          "If($黄金玲珑 == 2)",
+          "GetItem(\"黄金钥匙\",1,$黄金钥匙)",
+          "If($黄金钥匙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "黄金钥匙放哪了，怎么没有了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "慧清",
+      "text": "终于得到玲盾了.",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "慧清",
+      "text": "哈哈!!!终于被我等到!",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "啊，慧清？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "慧清",
+      "text": "不错就是我!玲珑盾是我的!~",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "那要看你的本事了，慧明大师让我见到你就清理门户!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "慧清",
+      "text": "哼!痴人说梦!本尊这段时间已经练成了一变魔身。凭你别做梦了!",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()",
+          "RunTask(\"\\task\\主线任务\\玲珑宝盒之怪.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "",
+      "text": "箱子里有一个神秘的宝盒。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

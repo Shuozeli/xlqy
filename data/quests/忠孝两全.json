@@ -1,0 +1,42 @@
+{
+  "id": "忠孝两全",
+  "name": "忠孝两全",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【十步一杀】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "杀魔盗",
+      "description": "帮红叶居士杀10个魔盗.",
+      "required_items": [
+        {
+          "item_name": "魔盗",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "杀魔盗",
+      "description": "帮红叶居士杀10个魔盗.",
+      "required_items": [
+        {
+          "item_name": "魔盗",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

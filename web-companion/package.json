@@ -1,0 +1,49 @@
+{
+  "name": "xlqy-web-companion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "仙侣奇缘2 网页版: the normal game client as a mobile-first web page (React + Mantine); shared game logic in WebAssembly (client/crates/web-facade).",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "wasm": "node scripts/build-wasm.mjs",
+    "icons": "node scripts/copy-icons.mjs dist",
+    "maps": "node scripts/copy-maps.mjs dist",
+    "dev": "pnpm run wasm && node scripts/dev.mjs",
+    "build": "pnpm run wasm && pnpm run typecheck && vite build && node scripts/bundle-budget.mjs dist && pnpm run icons && pnpm run maps && node scripts/no-json-gate.mjs dist",
+    "preview": "node scripts/dev.mjs --preview",
+    "test": "pnpm run wasm && vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "check": "pnpm run wasm && pnpm run typecheck && pnpm run lint && vitest run",
+    "budget": "node scripts/bundle-budget.mjs dist"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "8.3.5",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "@mantine/core": "9.7.5",
+    "@mantine/hooks": "9.7.5",
+    "@mantine/notifications": "9.7.5",
+    "@sentry/browser": "11.11.0",
+    "@tabler/icons-react": "3.50.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

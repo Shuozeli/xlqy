@@ -1,0 +1,45 @@
+// Batch equipment recycle panel for above-mortal gear (法器/宝器/仙器/神器).
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+enum EquipmentRecycleAction : uint8 {
+  EquipmentRecycleActionUnspecified = 0,
+  Preview = 1, // compute counts and guaranteed gold/numen for class_mask
+  Recycle = 2, // salvage all unprotected matching bag items
+  Close = 3,   // close the panel
+  Decompose = 4, // 一键分解: every eligible bag equipment into its 分解.txt materials
+  SetAutoRecycle = 5, // store the 自动回收 toggle and filter below
+}
+
+table C2sEquipmentRecycle {
+  action: EquipmentRecycleAction;
+  class_mask: uint8; // bit 0=法器(1), bit 1=宝器(2), bit 2=仙器(3), bit 3=神器(4)
+  // Appended: the 自动回收 settings sent with SetAutoRecycle.
+  auto_enabled: bool;
+  auto_max_level: uint8;  // highest required level decomposed; 0 = any
+  auto_class_mask: uint8; // bit 0=凡器(0), bit 1=法器(1), bit 2=宝器(2), bit 3=仙器(3)
+}
+
+table S2cEquipmentRecycleState {
+  class_mask: uint8;
+  count_class1: uint16; // 法器 (绿)
+  count_class2: uint16; // 宝器 (蓝)
+  count_class3: uint16; // 仙器 (紫)
+  count_class4: uint16; // 神器 (金)
+  preview_items: uint16;
+  preview_gold: uint64;
+  preview_numen: uint32;
+  enhance_today: uint16;
+  enhance_cap: uint16;
+  refine_today: uint16;
+  refine_cap: uint16;
+  inlay_today: uint16;
+  inlay_cap: uint16;
+  message: string;
+  // Appended: 一键分解 preview and the stored 自动回收 settings.
+  decompose_items: uint16;
+  auto_enabled: bool;
+  auto_max_level: uint8;
+  auto_class_mask: uint8;
+}

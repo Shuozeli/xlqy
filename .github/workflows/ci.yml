@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  rust-dist-launcher-client-crates:
+    name: Rust (dist, launcher-core, client crates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            dist -> target
+            launcher -> target
+            client -> target
+      - name: Test dist workspace
+        working-directory: dist
+        run: cargo test --release
+      - name: Test launcher-core
+        working-directory: launcher
+        run: cargo test --release -p xlqy-launcher-core
+      - name: Test client shared crates (core, app, wire, web-facade, testkit)
+        working-directory: client
+        run: cargo test --release --workspace --exclude xlqy-bevy
+
+  rust-server:
+    name: Rust (server)
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            server -> target
+      - name: Test server library
+        working-directory: server
+        run: cargo test --release -p xlqy3-server --lib
+
+  desktop-electron:
+    name: Electron shell tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run Electron shell unit tests
+        working-directory: desktop/electron
+        run: node --test *.test.js
+
+  web-companion:
+    name: Web Companion (WASM + TypeScript + Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install wasm-bindgen-cli matching client/Cargo.lock
+        run: |
+          VER=$(python3 -c 'import re; m=re.search(r"name = \"wasm-bindgen\"\nversion = \"([^\"]+)\"", open("client/Cargo.lock").read()); print(m.group(1))')
+          cargo install --locked wasm-bindgen-cli --version "$VER"
+      - name: Install pnpm dependencies
+        working-directory: web-companion
+        run: pnpm install --frozen-lockfile
+      - name: Build WASM facade, typecheck, lint, test, and build production bundle
+        working-directory: web-companion
+        run: |
+          pnpm run check
+          pnpm run build

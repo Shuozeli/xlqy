@@ -1,0 +1,97 @@
+{
+  "npc_name": "穷鬼",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "穷鬼",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($file != 004)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "穷鬼",
+      "text": "￥％&@#！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($G)",
+          "If($G << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "穷鬼",
+      "text": "可怜，可怜我吧。可怜，可怜我吧。啊，你也是身无分文的穷鬼，连20仙币都没有。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "穷鬼",
+      "text": "可怜，可怜我吧。可怜，可怜我吧。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "啊，你怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "穷鬼",
+      "text": "我当年是本地财主家的管家，丢失20纹银账目因此出错。老奴工作十几年，账目从未出过半点差错，就因此事我想不开投河自尽了。哎！我无法再次投胎转世，救救我吧。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "啊，就为了区区20纹银？你也太想不开了吧，用自己的工钱弥补下不就好了吗？来我这有20仙币，送与你吧，补齐你账目好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "穷鬼",
+      "text": "啊，谢谢你啊。这下账目正确，我也可以再次投胎转世了，哈哈哈哈。这些东西就当是礼物送给你吧。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\穷鬼奖励.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

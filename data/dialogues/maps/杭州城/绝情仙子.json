@@ -1,0 +1,138 @@
+{
+  "npc_name": "绝情仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "绝情仙子",
+      "text": "欢迎来到仙侣奇缘II。我是仙侣世界中的绝情仙子，你找我有事吗？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [
+        {
+          "text": "1.我想了解如何解除夫妻关系？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我要解除夫妻关系。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3.没事，谢谢。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "绝情仙子",
+      "text": "要解除夫妻关系需要<color=255,128,0>11颗绝情丹</color>，我可以在绝情丹中施下仙术，吞下绝情丹后便彻底了断以前的姻缘了.",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "绝情仙子",
+      "text": "但<color=255,128,0>绝情丹</color>却需要用特殊的材料合成才能获得。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "都需要什么材料呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "绝情仙子",
+      "text": "绝情丹的原始材料是<color=255,128,0>忘情花</color>，这种花只在<color=255,128,0>仙霞岭</color>开出为数不多的几只。炼制绝情丹还需要<color=255,128,0>黑白蓝紫四色玫瑰</color>，1颗绝情丹需要用3朵忘情花和黑白蓝紫四色玫瑰各11只进行合成，拿到绝情丹之后再来找我，我会施下仙术，了断你现有的姻缘。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "GetMarry($Mar)",
+          "If($Mar == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "绝情仙子",
+      "text": "你尚无配偶，何来了断以前的姻缘？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"绝情丹\",11,$tmp)",
+          "If($tmp << 11)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "绝情仙子",
+      "text": "你带来的绝情丹数量不够，需要准备11颗绝情丹，再由我施法，吞下之后才可以忘掉旧情.",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "绝情仙子",
+      "text": "'忘'字心头绕，前缘尽勾消！你确定要解除夫妻关系吗？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [
+        {
+          "text": "1.是的，我已经考虑清楚了",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.还是让我再想想吧",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "绝情仙子",
+      "text": "好吧，既然缘分已尽，又何苦纠缠！我现在把忘字打进你的脑子里。今后的日子里你们彼此保重吧！！",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\解除婚姻关系.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

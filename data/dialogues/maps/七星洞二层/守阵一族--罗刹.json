@@ -1,0 +1,274 @@
+{
+  "npc_name": "守阵一族--罗刹",
+  "map_name": "七星洞二层",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "守阵一族--罗刹",
+      "text": "这里很危险,及早离开吧!",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($初探八卦阵 <= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "守阵一族--罗刹",
+      "text": "这里很危险,及早离开吧!",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠一定是前来降伏那邪魔龙神的吧.要想找到邪魔龙神就必须先从龙神三护卫那里弄来三件邪魔宝器.分别是<color=255,128,0>黑光石</color>.<color=255,128,0>黑光铠</color>.<color=255,128,0>黑舍利</color>.你需要先得到着三件邪魔宝器后我才有办法能够让邪魔龙神显形.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠能助我取来那些邪魔宝器吗?",
+      "img": "head\\天宫\\029.Img",
+      "options": [
+        {
+          "text": "虽然有点困难，不过我还是决定帮你!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "下次见吧，这么难，我可办不到!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "守阵一族--罗刹",
+      "text": "果然是英雄出少年啊.少侠分别要从<color=255,128,0>邪灵猪仙</color>那里获得<color=255,128,0>黑舍利</color>.<color=255,128,0>银铠牛神</color>那里获得<color=255,128,0>黑光铠</color>.最后还需要从<color=255,128,0>金铠牛神</color>那里获得<color=255,128,0>黑光石</color>.找齐后交给我.我就可以将邪魔龙神所在的位置找出来.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"龙神三护卫\")",
+          "SetTaskVar($龙神三护卫,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "守阵一族--罗刹",
+      "text": "看来我对少侠的期望真是太高了",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 == 1)",
+          "GetItem(\"黑光石\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠好像还缺少邪魔宝器<color=255,128,0>黑舍利</color>.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"黑光铠\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠好像还缺少邪魔宝器<color=255,128,0>黑光铠</color>.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"黑舍利\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠好像还缺少邪魔宝器<color=255,128,0>黑光石</color>.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠果然厉害三件邪魔宝器全齐全了.待我施法将他真身显形.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\龙神三护卫奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "守阵一族--罗刹",
+      "text": "邪魔龙神的真身所在只处已经找到了.不知少侠是否现在就前去收服它.",
+      "img": "head\\天宫\\029.Img",
+      "options": [
+        {
+          "text": "除魔卫道，我辈之已任!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我可办不到!下次见吧，这么难.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "守阵一族--罗刹",
+      "text": "邪魔龙神真身就在着八卦秘阵的最深处.少侠前去一定要小心.进入八卦阵越是深八卦阵越是艰险.祝少侠此去成功收服那邪魔龙神.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠还是多请点帮手来协助你吧.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($邪魔龙神)",
+          "AddTaskLog(\"消灭邪魔龙神\")",
+          "RunTask(\"\\Task\\杭州城\\龙神三护卫奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "守阵一族--罗刹",
+      "text": "看来我对少侠的期望真是太高了",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 == 3)",
+          "If($邪魔龙神 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "守阵一族--罗刹",
+      "text": "祝少侠此去成功收服那邪魔龙神.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "守阵一族--罗刹",
+      "text": "终于成功了.少侠可真是后生可畏啊.邪魔龙神终于收服了.希望少侠能够到<color=255,128,0>天台山</color>去与我师傅<color=255,128,0>守阵一族--万象</color>会面.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\龙神三护卫奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "守阵一族--罗刹",
+      "text": "快去找我师傅<color=255,128,0>守阵一族--万象</color>吧，他就在天台山.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙神三护卫 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "守阵一族--罗刹",
+      "text": "少侠在八卦秘阵时刻都不能放松警惕啊!一不小心就会小命不保.",
+      "img": "head\\天宫\\029.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

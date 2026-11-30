@@ -1,0 +1,10 @@
+{
+  "npc_name": "删除主线序言",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

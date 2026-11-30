@@ -1,0 +1,242 @@
+{
+  "npc_name": "韩闯",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Step1_2",
+      "speaker": "主角",
+      "text": "噫,这不是韩大侠吗?你不是在青石村镇吗?几时来这杭州城的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_3",
+      "speaker": "韩闯",
+      "text": "今日收到一个朋友的来信,嘱托我将一块<color=255,128,64>青龙玉佩</color>交给<color=255,128,64>慧海禅师</color>.可是我又要在这里等我老婆.你能帮我个忙吗?",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [
+        {
+          "text": "反正现在没事就帮帮你吧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事在身,下次再帮你吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_15",
+      "speaker": "韩闯",
+      "text": "一定要将青龙玉佩交给慧海禅师.",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "//Step1_3",
+          "If($仙侣起程 == 2)",
+          "GetItem(\"慧海禅师的书信\",$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_22",
+      "speaker": "韩闯",
+      "text": "已经交给慧海禅师了吗？",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\主线任务\\仙侣起程.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_2",
+      "speaker": "韩闯",
+      "text": "已经交给慧海禅师了吗？太好了，我老婆现在去买绸缎去了，说是晚上想吃山鸡肉。你能帮我捉一只<color=255,128,64>活的山鸡</color>来吗？你不知道我家母老虎可凶了。要是晚上看不到山鸡，可有得我罪受。怎么样?能不能再帮帮我?",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [
+        {
+          "text": "好吧，我帮你！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事在身呢，以后再说吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_6",
+      "speaker": "韩闯",
+      "text": "那太好了，谢谢你！",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"捕捉山鸡\")",
+          "SetTaskVar($捕捉山鸡,2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "//Step2_2",
+          "If($捕捉山鸡 == 2)",
+          "GetItem(\"山鸡\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_17",
+      "speaker": "韩闯",
+      "text": "山鸡、山鸡，一定要捉到。",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_20",
+      "speaker": "韩闯",
+      "text": "太好了，这下她就不会让我跪床头了。",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\捕捉山鸡.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step3_2",
+      "speaker": "韩闯",
+      "text": "唉呀，我老婆不知道去哪儿了，现在还没回来!你看看这天色!越来越暗了，我还要照看孩子!你帮我去找找她!",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_3",
+      "speaker": "主角",
+      "text": "我又不知道你老婆去哪儿了，怎么找呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_4",
+      "speaker": "韩闯",
+      "text": "我老婆走的时候说他要先去绸缎庄再去菜市转转!你帮我去菜市看看吧!啊,对了，我老婆叫<color=255,128,64>朱妮</color>，长得很漂亮，应该很好认的，脾气比较火爆!",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [
+        {
+          "text": "……我尽力了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有事在身呢，以后再说吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_15",
+      "speaker": "韩闯",
+      "text": "一定要帮我把老婆找回来呀!",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step4_2",
+      "speaker": "主角",
+      "text": "韩大侠，你老婆说过一会儿就回来，叫你等一会儿她。（还是不要告诉他发生什么事吧，要不然他又会问个没完没了了!）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step4_3",
+      "speaker": "韩闯",
+      "text": "哦，这样啊，那好吧!真是多谢你了!",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step4_4",
+      "speaker": "韩闯",
+      "text": "刚才慧海禅师让你带给我的信，其实可以不用送，我那个朋友说就要来杭州了。今天好像就要到了，你能帮我跑一趟<color=255,128,64>仙霞岭</color>接接他吗？你看我现在实在是走不开，你能不能帮帮我！",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [
+        {
+          "text": "好吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这次我真的有事，还是你自己去接吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step4_8",
+      "speaker": "韩闯",
+      "text": "嗯，太好了，我这位朋友叫做<color=255,128,64>苦道人</color>！现在算算时间怕也到仙霞岭半道了，请你帮我把他接到这里来！对了，当你见到他的时候，把刚才慧海禅师要交给他的东西也顺便交给他吧！",
+      "img": "\\Head\\主角\\男主角\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"仙霞接人\")",
+          "RunTask(\"\\Task\\主线任务\\仙霞接人.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Step1",
+    "Step2",
+    "Step3",
+    "Step4"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,384 @@
+{
+  "npc_name": "莫言道长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "莫言道长",
+      "text": "有事吗?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($仙石 == 0)",
+          "GetItem(\"仙石碎片<土>\",1,$sp)",
+          "If($sp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "莫言道长",
+      "text": "有事吗?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "莫言道长",
+      "text": "想不到我丢失多年的七彩仙石终于被人找到了,你可愿意将它交还给我?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "好吧,正好我身上有,就交给你!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这是我的东西,为什么要给你,莫名奇妙!再见",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "莫言道长",
+      "text": "真是太谢谢你了!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "举手之劳,何足挂齿.在下想知道的是这五彩仙石有何用处?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "莫言道长",
+      "text": "少侠有所不知,此石是本派掌门师姐七玄寒女仙子在飞升前留下的宝器.后来因为修真之人的争夺,使这块有灵性的石头分成了五份,少侠找到的这个是其中的一块.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "莫言道长",
+      "text": "至于这件宝器的用途,仙子在飞升前也没有留下任何的手记.看来,也只有有缘人可得矣!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "莫言道长",
+      "text": "少侠,恕我直言,你既然可以得到这第一块仙石碎片,想必也有缘得到其他的仙石碎片,不知少侠可否代本派去找寻剩余的4块仙石碎片呢?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "好吧,那我就去试试!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "莫言道长",
+      "text": "少侠,剩下的4块仙石碎片分别在水之天目、火之天台、金之仙霞、木之天柱.我也只可提示如此了,一切皆看少侠的缘分了.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "莫言道长",
+      "text": "这块灵石先放在少侠身上,否则少侠无法找到其他几块灵石.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $仙石=1",
+          "SetTaskVar($仙石,1)",
+          "AddTaskLog(\"五彩仙石碎片\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($Sel==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "莫言道长",
+      "text": "好吧,希望你将它收好!如果什么时候不用了,还请交给我!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($仙石 == 1)",
+          "GetItem(\"仙石碎片<土>\",1,$spt)",
+          "GetItem(\"仙石碎片<木>\",1,$spm)",
+          "GetItem(\"仙石碎片<火>\",1,$sph)",
+          "GetItem(\"仙石碎片<金>\",1,$spj)",
+          "GetItem(\"仙石碎片<水>\",1,$sps)",
+          "If($spt << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "莫言道长",
+      "text": "少侠可否遗失‘仙石碎片<土>’",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($spm << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "莫言道长",
+      "text": "少侠可否找到‘仙石碎片<木>’",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sph << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "莫言道长",
+      "text": "少侠可否找到‘仙石碎片<火>’",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($spj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "莫言道长",
+      "text": "少侠可否找到‘仙石碎片<金>’",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sps << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "莫言道长",
+      "text": "少侠可否找到‘仙石碎片<水>’",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "莫言道长",
+      "text": "我果真没看错,少侠真乃有缘人啊!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "莫言道长",
+      "text": "请少侠稍等片刻,容我去将此物还原.此炼器过程时间比较长,请少侠过会再来",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($Time)",
+          "Let $仙石 = 2",
+          "RunTask(\"\\Task\\杭州城\\收取仙石碎片.txt\")",
+          "SetTaskVar($仙石,2)",
+          "Return",
+          "EndIf",
+          "//等待5分钟",
+          "If($仙石 == 2)",
+          "GetPassTime($Time,$Pass)",
+          "If($Pass << 60)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "莫言道长",
+      "text": "稍等请稍等,宝器正在炼制中.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "莫言道长",
+      "text": "哎,真是可以呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "莫言道长",
+      "text": "少侠如果可以帮我找到上等的炼器材料,我想,这个仙石还可以恢复昔日灵光的!少侠可否再帮道士一回呢?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_86",
+      "speaker": "莫言道长",
+      "text": "少侠,这炼器的材料有很多种,而修复这件宝器,最重要的还是‘不死之木’‘疾天之火’‘重生之土’‘鎏幻之金’‘净源之水’任选其一,即可对此宝器定性,此器原是水属性,只要少侠找到‘净源之水’就可以了!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $仙石 = 3",
+          "SetTaskVar($仙石,3)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($仙石 == 3)",
+          "GetItem(\"净源之水\",1,$s)",
+          "If($s << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_96",
+      "speaker": "莫言道长",
+      "text": "只要少侠找到‘净源之水’就可以了!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "莫言道长",
+      "text": "少侠果然不负期望,道士我现在便去重练.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($Time)",
+          "Let $仙石 = 4",
+          "SetTaskVar($仙石,4)",
+          "Return",
+          "EndIf",
+          "If($仙石 == 4)",
+          "GetPassTime($Time,$Pass)",
+          "If($Pass << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_108",
+      "speaker": "莫言道长",
+      "text": "少侠请稍等!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_111",
+      "speaker": "莫言道长",
+      "text": "这百年难见的宝器又可重现了!可惜此宝已具灵性,自己认主,想来老夫强留也无任何意义了.这宝器就赠与少侠好了,缘分已定,只望少侠善加使用!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\仙石碎片奖励.txt\")",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

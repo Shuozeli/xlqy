@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "source_contract": {
+    "path": "Usr/GameServer/Data/Flower.ini",
+    "sha256": "b2ab4e6c9740440a18475019a4d4b4012f28b02f500c030b90ca636e22a8b697",
+    "decoded_as": "utf-8-sig",
+    "count_key": "Init/数量",
+    "name_section": "Name",
+    "index_base": 1
+  },
+  "declared_count": 100,
+  "flowers": [
+    {
+      "source_index": 1,
+      "name": "曼陀罗花"
+    },
+    {
+      "source_index": 2,
+      "name": "虞美人花"
+    },
+    {
+      "source_index": 3,
+      "name": "芙蓉花"
+    },
+    {
+      "source_index": 4,
+      "name": "茶花"
+    },
+    {
+      "source_index": 5,
+      "name": "昙花"
+    },
+    {
+      "source_index": 6,
+      "name": "蒲公英花"
+    },
+    {
+      "source_index": 7,
+      "name": "玫瑰花"
+    },
+    {
+      "source_index": 8,
+      "name": "珍珠花"
+    },
+    {
+      "source_index": 9,
+      "name": "瑞圣花"
+    },
+    {
+      "source_index": 10,
+      "name": "合欢花"
+    },
+    {
+      "source_index": 11,
+      "name": "君子兰花"
+    },
+    {
+      "source_index": 12,
+      "name": "牡丹花"
+    },
+    {
+      "source_index": 13,
+      "name": "荷花"
+    },
+    {
+      "source_index": 14,
+      "name": "梨花"
+    },
+    {
+      "source_index": 15,
+      "name": "兰花"
+    },
+    {
+      "source_index": 16,
+      "name": "菊花"
+    },
+    {
+      "source_index": 17,
+      "name": "琼花"
+    },
+    {
+      "source_index": 18,
+      "name": "莲花"
+    },
+    {
+      "source_index": 19,
+      "name": "梅花"
+    },
+    {
+      "source_index": 20,
+      "name": "海棠花"
+    },
+    {
+      "source_index": 21,
+      "name": "桂花"
+    },
+    {
+      "source_index": 22,
+      "name": "杏花"
+    },
+    {
+      "source_index": 23,
+      "name": "芍药花"
+    },
+    {
+      "source_index": 24,
+      "name": "茉莉花"
+    },
+    {
+      "source_index": 25,
+      "name": "灵芝花"
+    },
+    {
+      "source_index": 26,
+      "name": "罂粟花"
+    },
+    {
+      "source_index": 27,
+      "name": "紫薇花"
+    },
+    {
+      "source_index": 28,
+      "name": "含笑花"
+    },
+    {
+      "source_index": 29,
+      "name": "杜鹃花"
+    },
+    {
+      "source_index": 30,
+      "name": "玉兰花"
+    },
+    {
+      "source_index": 31,
+      "name": "蜡梅花"
+    },
+    {
+      "source_index": 32,
+      "name": "水仙花"
+    },
+    {
+      "source_index": 33,
+      "name": "木莲花"
+    },
+    {
+      "source_index": 34,
+      "name": "素馨花"
+    },
+    {
+      "source_index": 35,
+      "name": "结香花"
+    },
+    {
+      "source_index": 36,
+      "name": "铁树花"
+    },
+    {
+      "source_index": 37,
+      "name": "碧桃花"
+    },
+    {
+      "source_index": 38,
+      "name": "绣球花"
+    },
+    {
+      "source_index": 39,
+      "name": "木兰花"
+    },
+    {
+      "source_index": 40,
+      "name": "金钱花"
+    },
+    {
+      "source_index": 41,
+      "name": "莫愁花"
+    },
+    {
+      "source_index": 42,
+      "name": "郁金香花"
+    },
+    {
+      "source_index": 43,
+      "name": "木棉花"
+    },
+    {
+      "source_index": 44,
+      "name": "凌霄花"
+    },
+    {
+      "source_index": 45,
+      "name": "睡莲花"
+    },
+    {
+      "source_index": 46,
+      "name": "木香花"
+    },
+    {
+      "source_index": 47,
+      "name": "凤仙花"
+    },
+    {
+      "source_index": 48,
+      "name": "紫荆花"
+    },
+    {
+      "source_index": 49,
+      "name": "蔷薇花"
+    },
+    {
+      "source_index": 50,
+      "name": "报春花"
+    },
+    {
+      "source_index": 51,
+      "name": "锦带花"
+    },
+    {
+      "source_index": 52,
+      "name": "玉蕊花"
+    },
+    {
+      "source_index": 53,
+      "name": "紫藤花"
+    },
+    {
+      "source_index": 54,
+      "name": "百子莲花"
+    },
+    {
+      "source_index": 55,
+      "name": "青鸾花"
+    },
+    {
+      "source_index": 56,
+      "name": "蝶兰花"
+    },
+    {
+      "source_index": 57,
+      "name": "瑞香花"
+    },
+    {
+      "source_index": 58,
+      "name": "水蒲桃花"
+    },
+    {
+      "source_index": 59,
+      "name": "月季花"
+    },
+    {
+      "source_index": 60,
+      "name": "夜来香花"
+    },
+    {
+      "source_index": 61,
+      "name": "竹叶兰花"
+    },
+    {
+      "source_index": 62,
+      "name": "石竹花"
+    },
+    {
+      "source_index": 63,
+      "name": "蓝菊花"
+    },
+    {
+      "source_index": 64,
+      "name": "丁香花"
+    },
+    {
+      "source_index": 65,
+      "name": "棣棠花"
+    },
+    {
+      "source_index": 66,
+      "name": "迎春花"
+    },
+    {
+      "source_index": 67,
+      "name": "千日红花"
+    },
+    {
+      "source_index": 68,
+      "name": "樱花"
+    },
+    {
+      "source_index": 69,
+      "name": "夹竹桃花"
+    },
+    {
+      "source_index": 70,
+      "name": "牵牛花"
+    },
+    {
+      "source_index": 71,
+      "name": "西番莲花"
+    },
+    {
+      "source_index": 72,
+      "name": "金丝桃花"
+    },
+    {
+      "source_index": 73,
+      "name": "翦秋纱花"
+    },
+    {
+      "source_index": 74,
+      "name": "悬铃花"
+    },
+    {
+      "source_index": 75,
+      "name": "丽春花"
+    },
+    {
+      "source_index": 76,
+      "name": "山丹花"
+    },
+    {
+      "source_index": 77,
+      "name": "玉簪花"
+    },
+    {
+      "source_index": 78,
+      "name": "金雀花"
+    },
+    {
+      "source_index": 79,
+      "name": "栀子花"
+    },
+    {
+      "source_index": 80,
+      "name": "真珠兰花"
+    },
+    {
+      "source_index": 81,
+      "name": "佛桑花"
+    },
+    {
+      "source_index": 82,
+      "name": "长春花"
+    },
+    {
+      "source_index": 83,
+      "name": "山矾花"
+    },
+    {
+      "source_index": 84,
+      "name": "风信子"
+    },
+    {
+      "source_index": 85,
+      "name": "木槿花"
+    },
+    {
+      "source_index": 86,
+      "name": "蜀葵花"
+    },
+    {
+      "source_index": 87,
+      "name": "鸡冠花"
+    },
+    {
+      "source_index": 88,
+      "name": "蝴蝶花"
+    },
+    {
+      "source_index": 89,
+      "name": "秋葵花"
+    },
+    {
+      "source_index": 90,
+      "name": "紫菜莉花"
+    },
+    {
+      "source_index": 91,
+      "name": "紫罗兰花"
+    },
+    {
+      "source_index": 92,
+      "name": "藤花"
+    },
+    {
+      "source_index": 93,
+      "name": "龙吐珠花"
+    },
+    {
+      "source_index": 94,
+      "name": "香雪兰花"
+    },
+    {
+      "source_index": 95,
+      "name": "葵花"
+    },
+    {
+      "source_index": 96,
+      "name": "夏堇花"
+    },
+    {
+      "source_index": 97,
+      "name": "桃花"
+    },
+    {
+      "source_index": 98,
+      "name": "鹤望兰花"
+    },
+    {
+      "source_index": 99,
+      "name": "菱花"
+    },
+    {
+      "source_index": 100,
+      "name": "百合花"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "npc_name": "酒楼伙计",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "酒楼伙计",
+      "text": "客官,您要点儿些什么?我们这儿的东西干净卫生，种类繁多,保您满意.",
+      "img": "\\head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\酒楼.txt\");"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

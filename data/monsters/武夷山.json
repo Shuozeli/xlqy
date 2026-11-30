@@ -1,0 +1,20 @@
+[
+  {
+    "template_id": "npc-template/npc-list/控灵巫师",
+    "entity_kind": "Enemy",
+    "chr_file": "/Char/任务/控灵巫师.chr",
+    "interaction": "PassiveAttack",
+    "source_action": 1,
+    "fixed_position": true,
+    "name": "控灵巫师",
+    "level": 30,
+    "life_max": 790,
+    "phys_atk": 95,
+    "phys_def": 62,
+    "element": "None",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 600,
+    "drop_table": "玄铁碎片:0.25;银钱袋:0.10;强化石:0.05;技能书碎片:0.02"
+  }
+]

@@ -1,0 +1,167 @@
+{
+  "npc_name": "赵举人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "赵举人",
+      "text": "多谢少侠帮忙，我家娘子很高兴！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 12)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "赵举人",
+      "text": "孔曰‘成仁’,孟曰‘取义’!我......唉~!!!!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($赵举人的无奈 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "赵举人",
+      "text": "孔曰‘成仁’,孟曰‘取义’!我......唉~!!!!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "你为什么老是在这里叹气呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "赵举人",
+      "text": "少侠有所不知,孔曰‘成仁’,孟曰‘取义’",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "赵举人",
+      "text": "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力够买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "赵举人",
+      "text": "正所谓孔曰‘成仁’,孟曰‘取义’,少侠,你说我该怎么办?",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "赵举人",
+      "text": "孔曰‘成仁’,孟曰‘取义’,正所谓‘无功不受禄’,劳烦少侠帮我打几只可好?",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "赵举人",
+      "text": "你还没打够啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($yt << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "赵举人",
+      "text": "你还没打够啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($yz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "赵举人",
+      "text": "你还没打够啊!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "赵举人",
+      "text": "你已经打够了,真是太感谢你了!!",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\赵举人的奖励.txt\")",
+          "EndIf",
+          "If($赵举人的无奈 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "赵举人",
+      "text": "多谢少侠帮忙，我家娘子很高兴！",
+      "img": "\\Head\\城镇\\公子\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

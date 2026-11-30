@@ -1,0 +1,31 @@
+{
+  "id": "【八仙】古岩精",
+  "name": "【八仙】古岩精",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "黑白子"
+      ],
+      "task_text": "到仙霞岭密道搜寻金银棋具交给棋鬼黑白子.",
+      "description": "黑白子在寻找古棋谱的路上，被仙霞岭密道的巨斧强盗将随身带的金银棋具抢走，这让好棋的黑白子痛苦不已。",
+      "required_items": [
+        {
+          "item_name": "金银棋具",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成\"归还金河图\"得最终奖励"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

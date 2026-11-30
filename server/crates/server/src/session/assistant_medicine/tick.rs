@@ -1,0 +1,70 @@
+use crate::{
+    assistant::medicine::{self, Decision},
+    world::{SessionVisibility, SharedWorld},
+};
+use anyhow::Result;
+use xlqy3_shared::models::{PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
+
+pub(in crate::session) async fn tick(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    storage_url: &str,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    visibility: &mut SessionVisibility,
+    now_ms: u64,
+) -> Result<Option<u64>> {
+    // An unsupported persisted version is not permission to execute its fields.
+    if player.assistant_profile.schema_version != ASSISTANT_CONFIG_SCHEMA_VERSION {
+        return Ok(None);
+    }
+    let (decision, chat, callback_counter) = {
+        let mut world = world.lock().await;
+        let observation = medicine::observe(player, &world.items, &world.skills);
+        let runtime = world
+            .assistant_runtimes
+            .entry(player.name.clone())
+            .or_default();
+        let decision = runtime.medicine_tick(
+            now_ms,
+            &player.assistant_profile.config.medicine,
+            &observation,
+            &player.inventory,
+        );
+        let chat = decision
+            .as_ref()
+            .and_then(|_| runtime.chat_callback(&player.assistant_profile.config.chat));
+        let callback_counter = runtime.pending_main_loop_counter(now_ms);
+        (decision, chat, callback_counter)
+    };
+    let Some(decision) = decision else {
+        return Ok(None);
+    };
+    if let Some((channel, text)) = chat {
+        // Original MainLoop AutoChat precedes death, medicine and m_Running.
+        // Use the normal scoped chat router (including mute/team/guild rules).
+        super::super::deliver_source_chat(player, world, writer, channel, text, String::new())
+            .await?;
+    }
+    if let Decision::Use(_, request) = decision {
+        super::execute::execute(
+            request,
+            account,
+            revision,
+            player,
+            world,
+            storage_url,
+            writer,
+            map_rx,
+            visibility,
+            now_ms,
+        )
+        .await?;
+    }
+    if let Some(runtime) = world.lock().await.assistant_runtimes.get_mut(&player.name) {
+        runtime.finish_medicine_callback(player.dead);
+    }
+    Ok(callback_counter)
+}

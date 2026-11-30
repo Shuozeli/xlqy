@@ -1,0 +1,35 @@
+{
+  "id": "阿三的烦恼",
+  "name": "阿三的烦恼",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【跃马江湖】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮马致远找到古玉剑并打落两件法器用来封印古玉剑.可能出自七星洞的树精和飞天蝙蝠之手.",
+      "description": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是先魔界之前找到此剑并封印。",
+      "required_items": [
+        {
+          "item_name": "古玉剑",
+          "count": 1
+        },
+        {
+          "item_name": "镇妖石",
+          "count": 1
+        },
+        {
+          "item_name": "降魔扇",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

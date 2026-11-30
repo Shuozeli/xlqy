@@ -1,0 +1,186 @@
+{
+  "npc_name": "陶寡妇",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "陶寡妇",
+      "text": "奴家真是命苦!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($市井无赖 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "陶寡妇",
+      "text": "一个都没剩,这日子可怎么过啊!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "陶寡妇",
+      "text": "一个都没剩,这日子可怎么过啊!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "大嫂为何叹气?有什么我可以帮忙的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "陶寡妇",
+      "text": "昨晚下了暴雨,我没有出门.早上才发现有人把我家在太湖养殖螃蟹龙虾的护网扯坏了,养的虾蟹全跑了.",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "会不会是暴雨冲开的呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "陶寡妇",
+      "text": "我去看过了,是刀子割开的痕迹,不会有错的.一家老小就指望这些虾蟹过活,这是绝我的生路啊!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [
+        {
+          "text": "帮助陶寡妇讨回公道.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这件事我管不了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "大嫂莫急,我想我知道是谁干的了.张逞这个无赖,我非打断他的肋骨给你出气.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($除恶逞凶,1)",
+          "AddTaskLog(\"除恶逞凶\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "事情已经出了,大嫂以后要多留意才是,告辞了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "陶寡妇",
+      "text": "唉,一家老小都指着奴家吃饭,这可怎么活啊?",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($除恶逞凶 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "陶寡妇",
+      "text": "请少侠为奴家做主!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "陶寡妇",
+      "text": "请少侠为奴家做主!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "陶寡妇",
+      "text": "谢谢恩公大德,奴家无以为报,这个护腕是相公生前用过的,送给恩公吧!",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\陶寡妇的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($除恶逞凶 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "陶寡妇",
+      "text": "谢谢少侠大恩,那个张逞没有再来找麻烦.",
+      "img": "\\head\\城镇\\夫人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

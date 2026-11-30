@@ -1,0 +1,2915 @@
+{
+ "format": "xlqy-equipment-lines",
+ "schema_version": 1,
+ "provenance": {
+  "generator": "tools/build_equipment_lines.py",
+  "catalogue": "xlqy3/data/items/catalogue.json",
+  "source_scripts": "Usr/GameServer/Task/活动/{60,70,80}级{凡,法,宝,仙,神}.txt",
+  "rule": "same equip slot, profession and gender; one template per ten-level tier; target level = source level + 10 (reproduces all 102 original mappings)",
+  "decision": "user decision 2026-11-16: tiers 0→10 … 50→60 are an intentional divergence; upgrades stop at the 90 band"
+ },
+ "classes": [
+  {
+   "label": "凡",
+   "item_class": 0,
+   "gem": "破碎升级宝石"
+  },
+  {
+   "label": "法",
+   "item_class": 1,
+   "gem": "普通升级宝石"
+  },
+  {
+   "label": "宝",
+   "item_class": 2,
+   "gem": "精致升级宝石"
+  },
+  {
+   "label": "仙",
+   "item_class": 3,
+   "gem": "无瑕升级宝石"
+  },
+  {
+   "label": "神",
+   "item_class": 4,
+   "gem": "完美升级宝石"
+  }
+ ],
+ "costs": [
+  {
+   "tier": 0,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 0,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 0,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 0,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 0,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 10,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 10,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 10,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 10,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 10,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 1
+  },
+  {
+   "tier": 20,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 2
+  },
+  {
+   "tier": 20,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 2
+  },
+  {
+   "tier": 20,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 2
+  },
+  {
+   "tier": 20,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 2
+  },
+  {
+   "tier": 20,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 2
+  },
+  {
+   "tier": 30,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 3
+  },
+  {
+   "tier": 30,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 3
+  },
+  {
+   "tier": 30,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 3
+  },
+  {
+   "tier": 30,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 3
+  },
+  {
+   "tier": 30,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 3
+  },
+  {
+   "tier": 40,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 40,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 40,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 40,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 40,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 50,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 50,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 50,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 50,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 50,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 4
+  },
+  {
+   "tier": 60,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 5
+  },
+  {
+   "tier": 60,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 5
+  },
+  {
+   "tier": 60,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 5
+  },
+  {
+   "tier": 60,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 5
+  },
+  {
+   "tier": 60,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 5
+  },
+  {
+   "tier": 70,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 10
+  },
+  {
+   "tier": 70,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 10
+  },
+  {
+   "tier": 70,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 10
+  },
+  {
+   "tier": 70,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 10
+  },
+  {
+   "tier": 70,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 10
+  },
+  {
+   "tier": 80,
+   "class": "凡",
+   "gem": "破碎升级宝石",
+   "count": 15
+  },
+  {
+   "tier": 80,
+   "class": "法",
+   "gem": "普通升级宝石",
+   "count": 15
+  },
+  {
+   "tier": 80,
+   "class": "宝",
+   "gem": "精致升级宝石",
+   "count": 15
+  },
+  {
+   "tier": 80,
+   "class": "仙",
+   "gem": "无瑕升级宝石",
+   "count": 15
+  },
+  {
+   "tier": 80,
+   "class": "神",
+   "gem": "完美升级宝石",
+   "count": 15
+  }
+ ],
+ "lint_exceptions": [
+  {
+   "from": "豹纹靴",
+   "to": "羞月靴",
+   "stat": "thew"
+  },
+  {
+   "from": "急速靴",
+   "to": "无影靴",
+   "stat": "thew"
+  },
+  {
+   "from": "无尘靴",
+   "to": "七宝靴",
+   "stat": "life"
+  },
+  {
+   "from": "紫玉连珠靴",
+   "to": "金绣革履",
+   "stat": "life"
+  }
+ ],
+ "lines": [
+  {
+   "id": "hat/儒/男/main",
+   "slot": "hat",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/606443931723d0f0",
+     "name": "暗龙冠",
+     "tier": 0
+    },
+    {
+     "item": "item/1d87640656bf4870",
+     "name": "天鼎冠",
+     "tier": 10
+    },
+    {
+     "item": "item/262f5b1365d718f7",
+     "name": "道光冠",
+     "tier": 20
+    },
+    {
+     "item": "item/0790c219392ec219",
+     "name": "龙头冠",
+     "tier": 30
+    },
+    {
+     "item": "item/7d9f5f19320aa77b",
+     "name": "炉顶冠",
+     "tier": 40
+    },
+    {
+     "item": "item/5f6a9765663a2229",
+     "name": "八星冠",
+     "tier": 50
+    },
+    {
+     "item": "item/6f933e8e3b7cc95b",
+     "name": "金光冠",
+     "tier": 60
+    },
+    {
+     "item": "item/dc1e8060295a1473",
+     "name": "圣灵冠",
+     "tier": 70
+    },
+    {
+     "item": "item/55f209c364459fb6",
+     "name": "鬼泣魔冠",
+     "tier": 80
+    },
+    {
+     "item": "item/a39f1207e0a993ab",
+     "name": "日月冠",
+     "tier": 90
+    },
+    {
+     "item": "item/9190e53daa9f0a9e",
+     "name": "凌霄圣冠",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "hat/道/女/main",
+   "slot": "hat",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/9a526aa2d917bcd8",
+     "name": "碧玉笄",
+     "tier": 0
+    },
+    {
+     "item": "item/ffd64984e79fc290",
+     "name": "朽木笄",
+     "tier": 10
+    },
+    {
+     "item": "item/ad56a03ab55be5e3",
+     "name": "玉莲钗",
+     "tier": 20
+    },
+    {
+     "item": "item/dad1fadb67dda4d4",
+     "name": "红莲冠",
+     "tier": 30
+    },
+    {
+     "item": "item/9b3c1849cf94b672",
+     "name": "莹星簪",
+     "tier": 40
+    },
+    {
+     "item": "item/3c6cd58baf0b9638",
+     "name": "凤羽钗",
+     "tier": 50
+    },
+    {
+     "item": "item/95aaba3e5216769c",
+     "name": "金蝶钗",
+     "tier": 60
+    },
+    {
+     "item": "item/a813516c8c5921ae",
+     "name": "玉蓝珊冠",
+     "tier": 70
+    },
+    {
+     "item": "item/433fa736c9bc462d",
+     "name": "璇玑冠",
+     "tier": 80
+    },
+    {
+     "item": "item/464cba209c4673b5",
+     "name": "华光钗",
+     "tier": 90
+    },
+    {
+     "item": "item/333c8239c560dafe",
+     "name": "绮罗灵冠",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "hat/道/男/main",
+   "slot": "hat",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/4dc3564f01a93c8a",
+     "name": "蓝染巾",
+     "tier": 0
+    },
+    {
+     "item": "item/fa6663e1a0b5cf4a",
+     "name": "福禄冕",
+     "tier": 10
+    },
+    {
+     "item": "item/31fe6153ad98e23f",
+     "name": "诸葛帽",
+     "tier": 20
+    },
+    {
+     "item": "item/809a917731cdf3bc",
+     "name": "逍遥冠",
+     "tier": 30
+    },
+    {
+     "item": "item/61aeeccdf145d92a",
+     "name": "七星道冠",
+     "tier": 40
+    },
+    {
+     "item": "item/384d4be494470fe3",
+     "name": "天命道冠",
+     "tier": 50
+    },
+    {
+     "item": "item/246404d3d490ea00",
+     "name": "麒麟道冠",
+     "tier": 60
+    },
+    {
+     "item": "item/ee1014644a0d3587",
+     "name": "渺世道冠",
+     "tier": 70
+    },
+    {
+     "item": "item/4ee183ada57e2b32",
+     "name": "逆天道冠",
+     "tier": 80
+    },
+    {
+     "item": "item/fc6b8bc7629f4f10",
+     "name": "灵犀道冠",
+     "tier": 90
+    },
+    {
+     "item": "item/8bae2debc077c98a",
+     "name": "菩提灵冠",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "hat/释/女/main",
+   "slot": "hat",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/f6c75e44c912f4e5",
+     "name": "深绿巾",
+     "tier": 0
+    },
+    {
+     "item": "item/a42322dd95c0a48e",
+     "name": "丝缕巾",
+     "tier": 10
+    },
+    {
+     "item": "item/7c5e55ebff199dd3",
+     "name": "凤翎冠",
+     "tier": 20
+    },
+    {
+     "item": "item/f9e1c07204dd61c2",
+     "name": "玲珑冠",
+     "tier": 30
+    },
+    {
+     "item": "item/781198be86ee72ea",
+     "name": "金霞冠",
+     "tier": 40
+    },
+    {
+     "item": "item/4f2c9e221007ceba",
+     "name": "金莲冠",
+     "tier": 50
+    },
+    {
+     "item": "item/50614c352db3f5f0",
+     "name": "红玉金冠",
+     "tier": 60
+    },
+    {
+     "item": "item/0950b193df8c8116",
+     "name": "银珊冠",
+     "tier": 70
+    },
+    {
+     "item": "item/7461b8ec142a8da0",
+     "name": "神鸢冠",
+     "tier": 80
+    },
+    {
+     "item": "item/d3ff65517960e06b",
+     "name": "凤舞冠",
+     "tier": 90
+    },
+    {
+     "item": "item/16bbbc2347c5f879",
+     "name": "修罗耀月盔",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "hat/儒/女/main",
+   "slot": "hat",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/c89192a60e2b0e33",
+     "name": "无形钗",
+     "tier": 0
+    },
+    {
+     "item": "item/8241b314d3cdb379",
+     "name": "独钓钗",
+     "tier": 10
+    },
+    {
+     "item": "item/44bff57354f1d4ed",
+     "name": "星耀冠",
+     "tier": 20
+    },
+    {
+     "item": "item/db27fe8fa6263133",
+     "name": "冰莲钗",
+     "tier": 30
+    },
+    {
+     "item": "item/b9d810ad6baaddc9",
+     "name": "银莲冠",
+     "tier": 40
+    },
+    {
+     "item": "item/bea4a6ebde6a551d",
+     "name": "金凤钗",
+     "tier": 50
+    },
+    {
+     "item": "item/c3b84e635f52ee67",
+     "name": "凤眼笄",
+     "tier": 60
+    },
+    {
+     "item": "item/d24c388f88205b59",
+     "name": "冰莲冠",
+     "tier": 70
+    },
+    {
+     "item": "item/6a38b730b7c4176f",
+     "name": "神女冠",
+     "tier": 80
+    },
+    {
+     "item": "item/d92ccddb6f7a73fc",
+     "name": "百花妖鸣钗",
+     "tier": 90
+    },
+    {
+     "item": "item/af99710031900701",
+     "name": "凌波神冠",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "hat/释/男/main",
+   "slot": "hat",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/57832a16c28233ab",
+     "name": "迎风头盔",
+     "tier": 0
+    },
+    {
+     "item": "item/4884fb69dcee188e",
+     "name": "蓝隐头盔",
+     "tier": 10
+    },
+    {
+     "item": "item/ff4ee317fc906efd",
+     "name": "天机头盔",
+     "tier": 20
+    },
+    {
+     "item": "item/66d0c6e941fe6608",
+     "name": "天旋头盔",
+     "tier": 30
+    },
+    {
+     "item": "item/8aa254ddfb027717",
+     "name": "魔王头盔",
+     "tier": 40
+    },
+    {
+     "item": "item/748cd3e305ca3f27",
+     "name": "幽冥头盔",
+     "tier": 50
+    },
+    {
+     "item": "item/a648335b3830e8dc",
+     "name": "辟邪头盔",
+     "tier": 60
+    },
+    {
+     "item": "item/74da79afdef00fea",
+     "name": "战神头盔",
+     "tier": 70
+    },
+    {
+     "item": "item/4e7db54218422150",
+     "name": "死士头盔",
+     "tier": 80
+    },
+    {
+     "item": "item/0ba6ef21c7114fb3",
+     "name": "天将头盔",
+     "tier": 90
+    },
+    {
+     "item": "item/c50827967c2af88c",
+     "name": "屠神战盔",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "adornment/通用/女/main",
+   "slot": "adornment",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/8812dd02be2dcb60",
+     "name": "藤花项链",
+     "tier": 0
+    },
+    {
+     "item": "item/2b3c43c8f75a63e0",
+     "name": "珍珠项链",
+     "tier": 10
+    },
+    {
+     "item": "item/054d73922fcc7923",
+     "name": "玉石项链",
+     "tier": 20
+    },
+    {
+     "item": "item/1ae6d3380e60cb9f",
+     "name": "灼热项链",
+     "tier": 30
+    },
+    {
+     "item": "item/6dc1c8dc16ee5411",
+     "name": "彩金项链",
+     "tier": 40
+    },
+    {
+     "item": "item/8440ceac01ce00aa",
+     "name": "五色项链",
+     "tier": 50
+    },
+    {
+     "item": "item/3fe7e7f294fc8a9a",
+     "name": "吉祥项链",
+     "tier": 60
+    },
+    {
+     "item": "item/c9068fb9b57b8611",
+     "name": "凤凰项链",
+     "tier": 70
+    },
+    {
+     "item": "item/6b359b2ce3e219c9",
+     "name": "百花项链",
+     "tier": 80
+    },
+    {
+     "item": "item/894b1c6e65575d5a",
+     "name": "紫晶项链",
+     "tier": 90
+    },
+    {
+     "item": "item/9b2c9cd48f2399e3",
+     "name": "绯红项链",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "adornment/通用/男/main",
+   "slot": "adornment",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/c2bb86b69551a3c2",
+     "name": "运和三才",
+     "tier": 0
+    },
+    {
+     "item": "item/5380819c65686e74",
+     "name": "好运当头",
+     "tier": 10
+    },
+    {
+     "item": "item/817c114c3123c06a",
+     "name": "气通八荒",
+     "tier": 20
+    },
+    {
+     "item": "item/32aef0ed23e04426",
+     "name": "情投意合",
+     "tier": 30
+    },
+    {
+     "item": "item/79bc4cd2a6076132",
+     "name": "福地仙缘",
+     "tier": 40
+    },
+    {
+     "item": "item/a41d6ec6401d6797",
+     "name": "苍山点翠",
+     "tier": 50
+    },
+    {
+     "item": "item/90a77576a3d7cd2d",
+     "name": "赤壁回春",
+     "tier": 60
+    },
+    {
+     "item": "item/f97877d28ab3c848",
+     "name": "翠联三环",
+     "tier": 70
+    },
+    {
+     "item": "item/07bdc1aabb2cdac0",
+     "name": "福气东来",
+     "tier": 80
+    },
+    {
+     "item": "item/1432a0cadd4564cf",
+     "name": "天机一线",
+     "tier": 90
+    },
+    {
+     "item": "item/7d9fe949a67245e5",
+     "name": "比翼双飞",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "ring/通用/女/main",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/49b9c2db5b6abf0a",
+     "name": "花雕戒指",
+     "tier": 0
+    },
+    {
+     "item": "item/56cac60a55353c6f",
+     "name": "翠绿戒指",
+     "tier": 10
+    },
+    {
+     "item": "item/54769418ee4bfc70",
+     "name": "黄金戒指",
+     "tier": 20
+    },
+    {
+     "item": "item/4945f58d6998ce0a",
+     "name": "碧蓝戒指",
+     "tier": 30
+    },
+    {
+     "item": "item/6b334515180fd342",
+     "name": "红宝石戒指",
+     "tier": 40
+    },
+    {
+     "item": "item/51a2bf09a8093b3d",
+     "name": "琥珀戒指",
+     "tier": 50
+    },
+    {
+     "item": "item/b54eaf72f90d3871",
+     "name": "雷鸣戒指",
+     "tier": 60
+    },
+    {
+     "item": "item/f1b69ed4f1f64cae",
+     "name": "绿宝石戒指",
+     "tier": 70
+    },
+    {
+     "item": "item/e54c9790fa965782",
+     "name": "紫蓝钻戒",
+     "tier": 80
+    },
+    {
+     "item": "item/ffd2feec3309bc5d",
+     "name": "忧郁魔戒",
+     "tier": 90
+    },
+    {
+     "item": "item/8aa036496625bddb",
+     "name": "血魔戒",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "ring/通用/男/main",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/107f998e25fb41b0",
+     "name": "乌金戒指",
+     "tier": 0
+    },
+    {
+     "item": "item/43b3b32fa39ae034",
+     "name": "玛瑙戒指",
+     "tier": 10
+    },
+    {
+     "item": "item/a244a24440049190",
+     "name": "耀光戒指",
+     "tier": 20
+    },
+    {
+     "item": "item/e57248ac99ef2a6d",
+     "name": "护身戒指",
+     "tier": 30
+    },
+    {
+     "item": "item/94016f669c9a2a65",
+     "name": "狼牙戒指",
+     "tier": 40
+    },
+    {
+     "item": "item/bf22dc9074736323",
+     "name": "佛光戒指",
+     "tier": 50
+    },
+    {
+     "item": "item/731a76d1a044e6b0",
+     "name": "寒珠戒指",
+     "tier": 60
+    },
+    {
+     "item": "item/f6c243aa37072661",
+     "name": "蓝钻戒指",
+     "tier": 70
+    },
+    {
+     "item": "item/7e52c54034e3ba2a",
+     "name": "魔鬼戒指",
+     "tier": 80
+    },
+    {
+     "item": "item/a51517b35cd53f0d",
+     "name": "天魔戒指",
+     "tier": 90
+    },
+    {
+     "item": "item/dc028d9fe259abee",
+     "name": "圣者之戒",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/释/男/main",
+   "slot": "bracer",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/e7e8ea6d3befad84",
+     "name": "暗光护腕",
+     "tier": 0
+    },
+    {
+     "item": "item/d4262893568a1289",
+     "name": "缠绕护腕",
+     "tier": 10
+    },
+    {
+     "item": "item/800d82daf1d07323",
+     "name": "玄铁护腕",
+     "tier": 20
+    },
+    {
+     "item": "item/2ea9c5f389d233f1",
+     "name": "铁仙护腕",
+     "tier": 30
+    },
+    {
+     "item": "item/6ed14e1f5ef6e257",
+     "name": "古铜护腕",
+     "tier": 40
+    },
+    {
+     "item": "item/7711bfa94eb13252",
+     "name": "金刚护腕",
+     "tier": 50
+    },
+    {
+     "item": "item/41d80777a9a5150f",
+     "name": "鬼煞护腕",
+     "tier": 60
+    },
+    {
+     "item": "item/5f68407c9986d7bb",
+     "name": "避寒护腕",
+     "tier": 70
+    },
+    {
+     "item": "item/d33e69abbae2fabb",
+     "name": "玄神护腕",
+     "tier": 80
+    },
+    {
+     "item": "item/e5b449c9591ea578",
+     "name": "狂血护腕",
+     "tier": 90
+    },
+    {
+     "item": "item/4d8c0b92bc57efb2",
+     "name": "怒嚎护腕",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/儒/女/main",
+   "slot": "bracer",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/f1fc52874af7e703",
+     "name": "柏光镯",
+     "tier": 0
+    },
+    {
+     "item": "item/9294441166aaaf44",
+     "name": "结缘镯",
+     "tier": 10
+    },
+    {
+     "item": "item/a6b492e734977fa2",
+     "name": "素玉镯",
+     "tier": 20
+    },
+    {
+     "item": "item/1525307d8f83446d",
+     "name": "莹光镯",
+     "tier": 30
+    },
+    {
+     "item": "item/4de2b10710ed8522",
+     "name": "无双手镯",
+     "tier": 40
+    },
+    {
+     "item": "item/c985804ddb5dd6fe",
+     "name": "闪烁手镯",
+     "tier": 50
+    },
+    {
+     "item": "item/8240a303ef23b98e",
+     "name": "帝女手镯",
+     "tier": 60
+    },
+    {
+     "item": "item/bce132a99b8271f8",
+     "name": "羞月手镯",
+     "tier": 70
+    },
+    {
+     "item": "item/498b8d64260402ef",
+     "name": "星影手镯",
+     "tier": 80
+    },
+    {
+     "item": "item/c34ba64a3672cace",
+     "name": "连环手镯",
+     "tier": 90
+    },
+    {
+     "item": "item/f7e281a07e8f9b2f",
+     "name": "千网手镯",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/儒/男/main",
+   "slot": "bracer",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/c09880d76ce0ae1a",
+     "name": "虎纹护腕",
+     "tier": 0
+    },
+    {
+     "item": "item/59e7c5ac2364269c",
+     "name": "蓝蛇护腕",
+     "tier": 10
+    },
+    {
+     "item": "item/b5aafa027cb7d88f",
+     "name": "寒针护腕",
+     "tier": 20
+    },
+    {
+     "item": "item/2e0db42082c6c7ea",
+     "name": "兵魔护腕",
+     "tier": 30
+    },
+    {
+     "item": "item/b7195a0aca8e95b5",
+     "name": "卧龙护手",
+     "tier": 40
+    },
+    {
+     "item": "item/b89f1624270a35dc",
+     "name": "疾电护手",
+     "tier": 50
+    },
+    {
+     "item": "item/79ca1f2bee27d8b6",
+     "name": "霹雳护手",
+     "tier": 60
+    },
+    {
+     "item": "item/550fd7457ff09e22",
+     "name": "烈焰护手",
+     "tier": 70
+    },
+    {
+     "item": "item/ea168d6066692cfe",
+     "name": "天魔护手",
+     "tier": 80
+    },
+    {
+     "item": "item/8e2d47e7a77d397c",
+     "name": "雷鸣护手",
+     "tier": 90
+    },
+    {
+     "item": "item/c5ed913a76e452cd",
+     "name": "地刹护手",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/道/男/main",
+   "slot": "bracer",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/18465c39c131c705",
+     "name": "兽魂护腕",
+     "tier": 0
+    },
+    {
+     "item": "item/83d432c4e26c0326",
+     "name": "金魔护腕",
+     "tier": 10
+    },
+    {
+     "item": "item/0e7e23c47090f1e4",
+     "name": "古蓝护腕",
+     "tier": 20
+    },
+    {
+     "item": "item/9ef212dd250da1d6",
+     "name": "黄金护腕",
+     "tier": 30
+    },
+    {
+     "item": "item/1e5dd3a73f7f5efb",
+     "name": "钢织护腕",
+     "tier": 40
+    },
+    {
+     "item": "item/1fe714103ab535d9",
+     "name": "仙云护腕",
+     "tier": 50
+    },
+    {
+     "item": "item/bdaa567494180ae0",
+     "name": "神机护腕",
+     "tier": 60
+    },
+    {
+     "item": "item/b1769e79a660c63f",
+     "name": "夺命护腕",
+     "tier": 70
+    },
+    {
+     "item": "item/f163099060e67f27",
+     "name": "天机护腕",
+     "tier": 80
+    },
+    {
+     "item": "item/ccfec00a5a685a17",
+     "name": "滴水护腕",
+     "tier": 90
+    },
+    {
+     "item": "item/8f94acce2440baa0",
+     "name": "苍龙护腕",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/道/女/main",
+   "slot": "bracer",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/3d2d14ac95cb164e",
+     "name": "曙光镯",
+     "tier": 0
+    },
+    {
+     "item": "item/4728378f1c672648",
+     "name": "庇佑镯",
+     "tier": 10
+    },
+    {
+     "item": "item/b7ea12295bef60f6",
+     "name": "贞玉镯",
+     "tier": 20
+    },
+    {
+     "item": "item/1a7d2e83a221a758",
+     "name": "相思镯",
+     "tier": 30
+    },
+    {
+     "item": "item/698300064a9ea1df",
+     "name": "红颜手镯",
+     "tier": 40
+    },
+    {
+     "item": "item/14d61d76fd894088",
+     "name": "平静手镯",
+     "tier": 50
+    },
+    {
+     "item": "item/50e87f48a56ba52c",
+     "name": "含香手镯",
+     "tier": 60
+    },
+    {
+     "item": "item/4f18db4be42959f3",
+     "name": "思雨手镯",
+     "tier": 70
+    },
+    {
+     "item": "item/de4f703d6331c18b",
+     "name": "驱云手镯",
+     "tier": 80
+    },
+    {
+     "item": "item/195d4e375f39868e",
+     "name": "水影手镯",
+     "tier": 90
+    },
+    {
+     "item": "item/b99b8be9f0d9d88a",
+     "name": "佛光手镯",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "bracer/释/女/main",
+   "slot": "bracer",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/6f9c1921904f5dbf",
+     "name": "银光手镯",
+     "tier": 0
+    },
+    {
+     "item": "item/69556500de4dcc94",
+     "name": "黛玉手镯",
+     "tier": 10
+    },
+    {
+     "item": "item/f88c6c66a7966207",
+     "name": "斑玉手镯",
+     "tier": 20
+    },
+    {
+     "item": "item/0f0920752d2366bc",
+     "name": "情缘手镯",
+     "tier": 30
+    },
+    {
+     "item": "item/f3ae9a7f0c9b8500",
+     "name": "忘忧镯",
+     "tier": 40
+    },
+    {
+     "item": "item/724467c8c020cf1b",
+     "name": "幻影手镯",
+     "tier": 50
+    },
+    {
+     "item": "item/3d3c9d8f161b63d4",
+     "name": "藏玉手镯",
+     "tier": 60
+    },
+    {
+     "item": "item/09da5f2fd3dd5de5",
+     "name": "驳雾手镯",
+     "tier": 70
+    },
+    {
+     "item": "item/f29c2a21aba66324",
+     "name": "莲玉手镯",
+     "tier": 80
+    },
+    {
+     "item": "item/5274ce47e6d496c3",
+     "name": "绯焰手镯",
+     "tier": 90
+    },
+    {
+     "item": "item/a1aac59cc762cfe1",
+     "name": "帝光手镯",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/释/男/main",
+   "slot": "clothes",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/79efd370662d2f27",
+     "name": "古铜甲",
+     "tier": 0
+    },
+    {
+     "item": "item/f231b7f71a694acc",
+     "name": "天罡战甲",
+     "tier": 10
+    },
+    {
+     "item": "item/9c94bb84532b23d9",
+     "name": "白虎之铠",
+     "tier": 20
+    },
+    {
+     "item": "item/5739c2c074918825",
+     "name": "光辉之甲",
+     "tier": 30
+    },
+    {
+     "item": "item/2e5bb54c8d4a9564",
+     "name": "万绫之甲",
+     "tier": 40
+    },
+    {
+     "item": "item/3d00888fb109e2a5",
+     "name": "龙麟圣铠",
+     "tier": 50
+    },
+    {
+     "item": "item/c5e192c44e8f340c",
+     "name": "武圣战甲",
+     "tier": 60
+    },
+    {
+     "item": "item/4903b1a397ca1a2c",
+     "name": "破军宝铠",
+     "tier": 70
+    },
+    {
+     "item": "item/2edc8de960e6b6e3",
+     "name": "武曲神甲",
+     "tier": 80
+    },
+    {
+     "item": "item/992e923dacb30aae",
+     "name": "金丝龙纹甲",
+     "tier": 90
+    },
+    {
+     "item": "item/cb191d66e6e88e3e",
+     "name": "蚩尤神甲",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/道/男/main",
+   "slot": "clothes",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/025928219590ace8",
+     "name": "蓝缎道袍",
+     "tier": 0
+    },
+    {
+     "item": "item/ae9212345620bd88",
+     "name": "神风道袍",
+     "tier": 10
+    },
+    {
+     "item": "item/d4915137ccd3e325",
+     "name": "乾坤战袍",
+     "tier": 20
+    },
+    {
+     "item": "item/2ff219920eb462e1",
+     "name": "追风道袍",
+     "tier": 30
+    },
+    {
+     "item": "item/14d6eb3e48921eda",
+     "name": "武圣道袍",
+     "tier": 40
+    },
+    {
+     "item": "item/4107296fffcf7b0e",
+     "name": "真武道袍",
+     "tier": 50
+    },
+    {
+     "item": "item/a7a5ea48e8930657",
+     "name": "玄武道衣",
+     "tier": 60
+    },
+    {
+     "item": "item/67129bbe640e071f",
+     "name": "灵宝道袍",
+     "tier": 70
+    },
+    {
+     "item": "item/a7f8353fa6a668d3",
+     "name": "紫绶仙衣",
+     "tier": 80
+    },
+    {
+     "item": "item/f8c09fb97902d028",
+     "name": "通冥仙袍",
+     "tier": 90
+    },
+    {
+     "item": "item/ced6937a5f4ca4e1",
+     "name": "血舞惑魔道袍",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/儒/男/main",
+   "slot": "clothes",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/7b8f9ac339b58350",
+     "name": "夕云法袍",
+     "tier": 0
+    },
+    {
+     "item": "item/f1eea8a905eafff1",
+     "name": "天机法袍",
+     "tier": 10
+    },
+    {
+     "item": "item/ca7090e05d4e7280",
+     "name": "瀚宇法袍",
+     "tier": 20
+    },
+    {
+     "item": "item/73ffed857913fcda",
+     "name": "八卦法袍",
+     "tier": 30
+    },
+    {
+     "item": "item/fb1b03831e793252",
+     "name": "乾坤法袍",
+     "tier": 40
+    },
+    {
+     "item": "item/f45de4ce91c771bd",
+     "name": "曜日法袍",
+     "tier": 50
+    },
+    {
+     "item": "item/4f1ae2f249465630",
+     "name": "沧海法衣",
+     "tier": 60
+    },
+    {
+     "item": "item/a3e02a09e62c4ce4",
+     "name": "紫微帝袍",
+     "tier": 70
+    },
+    {
+     "item": "item/d092dd8923917948",
+     "name": "公明华衣",
+     "tier": 80
+    },
+    {
+     "item": "item/e017ca359e06bc1e",
+     "name": "思冥法袍",
+     "tier": 90
+    },
+    {
+     "item": "item/9e20bbf2fd18128d",
+     "name": "圣灵玄天衣",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/道/女/main",
+   "slot": "clothes",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/5254bab6caed65cf",
+     "name": "仙舞之裙",
+     "tier": 0
+    },
+    {
+     "item": "item/890c08cefc20687f",
+     "name": "天音之裙",
+     "tier": 10
+    },
+    {
+     "item": "item/fff1cedf698486cc",
+     "name": "销魂羽衣",
+     "tier": 20
+    },
+    {
+     "item": "item/c1140b41188147e3",
+     "name": "白素之裙",
+     "tier": 30
+    },
+    {
+     "item": "item/553e6331c5551ba7",
+     "name": "华彩之裙",
+     "tier": 40
+    },
+    {
+     "item": "item/4e5cb2874b433df0",
+     "name": "粉彩蝶衣",
+     "tier": 50
+    },
+    {
+     "item": "item/cef0ddd508a4c794",
+     "name": "三霄法裙",
+     "tier": 60
+    },
+    {
+     "item": "item/60e49a387b2bea76",
+     "name": "仙娥宝衣",
+     "tier": 70
+    },
+    {
+     "item": "item/4b5dafa9a5598bbd",
+     "name": "玄仙道衣",
+     "tier": 80
+    },
+    {
+     "item": "item/a50e388d8106516c",
+     "name": "幻缈道衣",
+     "tier": 90
+    },
+    {
+     "item": "item/eefc93e17a67c7a1",
+     "name": "缥灵通神衣",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/儒/女/main",
+   "slot": "clothes",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/8e7688fa3dcefa8b",
+     "name": "珍珠法裙",
+     "tier": 0
+    },
+    {
+     "item": "item/934920be698feaff",
+     "name": "魔法战裙",
+     "tier": 10
+    },
+    {
+     "item": "item/168f50e423f13421",
+     "name": "紫魔法裙",
+     "tier": 20
+    },
+    {
+     "item": "item/bf45c77a845872a5",
+     "name": "神鸢法袍",
+     "tier": 30
+    },
+    {
+     "item": "item/4d1a084f34f93936",
+     "name": "仙宗法袍",
+     "tier": 40
+    },
+    {
+     "item": "item/c465591692b23288",
+     "name": "万象法袍",
+     "tier": 50
+    },
+    {
+     "item": "item/b0b7c6580d859fcf",
+     "name": "澜沧法裙",
+     "tier": 60
+    },
+    {
+     "item": "item/63f8268ac8595eec",
+     "name": "昆仑战裙",
+     "tier": 70
+    },
+    {
+     "item": "item/a5b2c05340289bb0",
+     "name": "凰翔法裙",
+     "tier": 80
+    },
+    {
+     "item": "item/43ea693bc24cd5cc",
+     "name": "月灵法裙",
+     "tier": 90
+    },
+    {
+     "item": "item/d416c1af8e71dd62",
+     "name": "瑶池仙姬裙",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "clothes/释/女/main",
+   "slot": "clothes",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/6c729f3e27d2a213",
+     "name": "紫罗衫",
+     "tier": 0
+    },
+    {
+     "item": "item/a99af61efb236abf",
+     "name": "灰铁软甲",
+     "tier": 10
+    },
+    {
+     "item": "item/6be94ffcc1e31595",
+     "name": "女娲战袍",
+     "tier": 20
+    },
+    {
+     "item": "item/57d1f49c5d6ee761",
+     "name": "金莲战甲",
+     "tier": 30
+    },
+    {
+     "item": "item/359cad509e486436",
+     "name": "玄兵战甲",
+     "tier": 40
+    },
+    {
+     "item": "item/66f5e42a94078ec3",
+     "name": "梦幻之铠",
+     "tier": 50
+    },
+    {
+     "item": "item/f0c249c983d8d376",
+     "name": "炎灵宝衣",
+     "tier": 60
+    },
+    {
+     "item": "item/36cb0f71b6e25b20",
+     "name": "广寒仙甲",
+     "tier": 70
+    },
+    {
+     "item": "item/8de15aa5bdf45d81",
+     "name": "凤武圣甲",
+     "tier": 80
+    },
+    {
+     "item": "item/789bd6b9c2b8ed62",
+     "name": "九龙碧玉甲",
+     "tier": 90
+    },
+    {
+     "item": "item/c6d1069c09d5691a",
+     "name": "金丝血惑甲",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/儒/女/main",
+   "slot": "shoes",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/0add35af308c6bc3",
+     "name": "暗云靴",
+     "tier": 0
+    },
+    {
+     "item": "item/6c10003918b15d76",
+     "name": "金丝束霞靴",
+     "tier": 10
+    },
+    {
+     "item": "item/bfb5fc737b2e04c5",
+     "name": "紫云靴",
+     "tier": 20
+    },
+    {
+     "item": "item/387077a00724c6f9",
+     "name": "夜鸢靴",
+     "tier": 30
+    },
+    {
+     "item": "item/edf3ab6de01292d0",
+     "name": "凤舞星夜靴",
+     "tier": 40
+    },
+    {
+     "item": "item/da2fc667f34cbe15",
+     "name": "青芒鳞靴",
+     "tier": 50
+    },
+    {
+     "item": "item/66c69f3fd6cfae2f",
+     "name": "紫霞逐月靴",
+     "tier": 60
+    },
+    {
+     "item": "item/b3332bfa3ca0ee92",
+     "name": "移星追月靴",
+     "tier": 70
+    },
+    {
+     "item": "item/cb687820359e032c",
+     "name": "秋水碧玉靴",
+     "tier": 80
+    },
+    {
+     "item": "item/5a4194fcbf281d18",
+     "name": "如意天翔靴",
+     "tier": 90
+    },
+    {
+     "item": "item/5db4bb6edad9f15a",
+     "name": "凤鸾舞风靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/释/女/main",
+   "slot": "shoes",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/05b0196b69f854d8",
+     "name": "豹纹靴",
+     "tier": 0
+    },
+    {
+     "item": "item/9608cb7e5b568fb2",
+     "name": "羞月靴",
+     "tier": 10
+    },
+    {
+     "item": "item/43a125bf8a5ed281",
+     "name": "飞鹿靴",
+     "tier": 20
+    },
+    {
+     "item": "item/9a13baa2984b4ed2",
+     "name": "隐珠靴",
+     "tier": 30
+    },
+    {
+     "item": "item/2aedbcb8f986f46f",
+     "name": "踏云靴",
+     "tier": 40
+    },
+    {
+     "item": "item/537c21d8b70d6eb2",
+     "name": "流云映月靴",
+     "tier": 50
+    },
+    {
+     "item": "item/9c6c9f2943551745",
+     "name": "追星踏影靴",
+     "tier": 60
+    },
+    {
+     "item": "item/992a660cfb22913d",
+     "name": "妖咒之靴",
+     "tier": 70
+    },
+    {
+     "item": "item/5d47904c5e8491a3",
+     "name": "霜华耀日靴",
+     "tier": 80
+    },
+    {
+     "item": "item/961791310135edba",
+     "name": "罗刹逐梦靴",
+     "tier": 90
+    },
+    {
+     "item": "item/fbdb2e9c09792f3a",
+     "name": "飞火流星靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/儒/男/main",
+   "slot": "shoes",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/8fcdae65546da125",
+     "name": "步云靴",
+     "tier": 0
+    },
+    {
+     "item": "item/d60066371db7c97e",
+     "name": "仙履靴",
+     "tier": 10
+    },
+    {
+     "item": "item/e356b70f99bf7ae2",
+     "name": "揽凤靴",
+     "tier": 20
+    },
+    {
+     "item": "item/205d4a4cad51e45a",
+     "name": "踏浪靴",
+     "tier": 30
+    },
+    {
+     "item": "item/c2841c4b7e476ad2",
+     "name": "五色神靴",
+     "tier": 40
+    },
+    {
+     "item": "item/658bc6636c3bbb49",
+     "name": "噬魂靴",
+     "tier": 50
+    },
+    {
+     "item": "item/80cca1bda0ea1f05",
+     "name": "魔舞之靴",
+     "tier": 60
+    },
+    {
+     "item": "item/730b5edb30cc2f0b",
+     "name": "王者之靴",
+     "tier": 70
+    },
+    {
+     "item": "item/321103c74723df96",
+     "name": "金玉神靴",
+     "tier": 80
+    },
+    {
+     "item": "item/e5185fea77dbdc57",
+     "name": "行天圣靴",
+     "tier": 90
+    },
+    {
+     "item": "item/b2c08846da37ae5e",
+     "name": "乘风追月靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/释/男/main",
+   "slot": "shoes",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/89082cc82e05dc5b",
+     "name": "急速靴",
+     "tier": 0
+    },
+    {
+     "item": "item/9e70a22917134347",
+     "name": "无影靴",
+     "tier": 10
+    },
+    {
+     "item": "item/4a9d21d263887886",
+     "name": "八仙靴",
+     "tier": 20
+    },
+    {
+     "item": "item/760d6e3fd5829e8a",
+     "name": "醉魔神靴",
+     "tier": 30
+    },
+    {
+     "item": "item/9290759f4ce75c94",
+     "name": "神行靴",
+     "tier": 40
+    },
+    {
+     "item": "item/a2252aee4ab59976",
+     "name": "战神之靴",
+     "tier": 50
+    },
+    {
+     "item": "item/81a7aeafab8156a9",
+     "name": "狂战靴",
+     "tier": 60
+    },
+    {
+     "item": "item/892bedcee841a9cc",
+     "name": "魔战靴",
+     "tier": 70
+    },
+    {
+     "item": "item/b8b7bdef78a394de",
+     "name": "龙战靴",
+     "tier": 80
+    },
+    {
+     "item": "item/dd50d6a7133c0355",
+     "name": "云绕雾缭靴",
+     "tier": 90
+    },
+    {
+     "item": "item/7e8ab0262ee297f6",
+     "name": "狂沙破天靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/道/男/main",
+   "slot": "shoes",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/f68694e0b2800ee5",
+     "name": "无尘靴",
+     "tier": 0
+    },
+    {
+     "item": "item/2eda127dfe73dd02",
+     "name": "七宝靴",
+     "tier": 10
+    },
+    {
+     "item": "item/256fc95a8b8af0a6",
+     "name": "伏魔靴",
+     "tier": 20
+    },
+    {
+     "item": "item/7e263c0aaef22be9",
+     "name": "闪电神靴",
+     "tier": 30
+    },
+    {
+     "item": "item/433c29fafae174ff",
+     "name": "赤血神靴",
+     "tier": 40
+    },
+    {
+     "item": "item/9408a4aeda662e57",
+     "name": "追风靴",
+     "tier": 50
+    },
+    {
+     "item": "item/0828ed64f457b9db",
+     "name": "智者之靴",
+     "tier": 60
+    },
+    {
+     "item": "item/57bf55fa63039cc9",
+     "name": "圣战靴",
+     "tier": 70
+    },
+    {
+     "item": "item/81394cc19a6bdc96",
+     "name": "无常锁命靴",
+     "tier": 80
+    },
+    {
+     "item": "item/698941b1a5649c45",
+     "name": "乾坤靴",
+     "tier": 90
+    },
+    {
+     "item": "item/d00dd185e5db353d",
+     "name": "混元道靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "shoes/道/女/main",
+   "slot": "shoes",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/5dfddec58757fdb6",
+     "name": "紫玉连珠靴",
+     "tier": 0
+    },
+    {
+     "item": "item/9d770affbcc0c239",
+     "name": "金绣革履",
+     "tier": 10
+    },
+    {
+     "item": "item/507ed4e8d13417de",
+     "name": "莲芯隐珠靴",
+     "tier": 20
+    },
+    {
+     "item": "item/7cefe319b5c9f788",
+     "name": "紫气流云靴",
+     "tier": 30
+    },
+    {
+     "item": "item/5ba520fe4537f2f3",
+     "name": "金束蓝珊靴",
+     "tier": 40
+    },
+    {
+     "item": "item/1bdbd29bcbe90bdc",
+     "name": "朝霞映日靴",
+     "tier": 50
+    },
+    {
+     "item": "item/4160c3c5236c6d38",
+     "name": "莲花环绕靴",
+     "tier": 60
+    },
+    {
+     "item": "item/44c9614bcbd5c1e8",
+     "name": "冰缕靴",
+     "tier": 70
+    },
+    {
+     "item": "item/9550b13d369cb7a4",
+     "name": "降魔圣靴",
+     "tier": 80
+    },
+    {
+     "item": "item/4de5ecee561df771",
+     "name": "蝉雨靴",
+     "tier": 90
+    },
+    {
+     "item": "item/4e6925cdf674d20d",
+     "name": "观音渡莲靴",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/释/女/main",
+   "slot": "weapon",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/1e990fd363ac4c78",
+     "name": "百炼刀",
+     "tier": 0
+    },
+    {
+     "item": "item/0994c449446659fe",
+     "name": "雷鸣刀",
+     "tier": 10
+    },
+    {
+     "item": "item/78482e15cd4e28a7",
+     "name": "枫红刀",
+     "tier": 20
+    },
+    {
+     "item": "item/d7165c28e28d9426",
+     "name": "分金刀",
+     "tier": 30
+    },
+    {
+     "item": "item/940e0425c79755ec",
+     "name": "夜雾刀",
+     "tier": 40
+    },
+    {
+     "item": "item/0561bb4d61fa7b51",
+     "name": "修罗刀",
+     "tier": 50
+    },
+    {
+     "item": "item/3589b9223f74b2dc",
+     "name": "祝融宝刀",
+     "tier": 60
+    },
+    {
+     "item": "item/af12fd36617c3d09",
+     "name": "巫蛊灵刀",
+     "tier": 70
+    },
+    {
+     "item": "item/7a107b980309908b",
+     "name": "仙凰魔舞刃",
+     "tier": 80
+    },
+    {
+     "item": "item/b8213dc94baa2321",
+     "name": "紫霞玄天刀",
+     "tier": 90
+    },
+    {
+     "item": "item/10846c7ecb2f9126",
+     "name": "破空神刃",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/儒/男/main",
+   "slot": "weapon",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/a5bd9343a87f5d34",
+     "name": "金顶杖",
+     "tier": 0
+    },
+    {
+     "item": "item/33b339612a368fe0",
+     "name": "腾龙杖",
+     "tier": 10
+    },
+    {
+     "item": "item/66e12352d7656063",
+     "name": "残影杖",
+     "tier": 20
+    },
+    {
+     "item": "item/1a6ab297f9cc486b",
+     "name": "乾坤杖",
+     "tier": 30
+    },
+    {
+     "item": "item/406204c216333ad7",
+     "name": "点金杖",
+     "tier": 40
+    },
+    {
+     "item": "item/f77a1e153995c225",
+     "name": "佛法之杖",
+     "tier": 50
+    },
+    {
+     "item": "item/3448082e6cca309f",
+     "name": "炎钺杖",
+     "tier": 60
+    },
+    {
+     "item": "item/3c67b45b359210b7",
+     "name": "陨星杖",
+     "tier": 70
+    },
+    {
+     "item": "item/9f95972f02ade13d",
+     "name": "噬魂血魔杖",
+     "tier": 80
+    },
+    {
+     "item": "item/6c60dc731d9023a0",
+     "name": "灭世杖",
+     "tier": 90
+    },
+    {
+     "item": "item/ac12753162decd49",
+     "name": "九天神蛟杖",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/释/男/main",
+   "slot": "weapon",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/7b49564d9021d4ee",
+     "name": "金鳞刀",
+     "tier": 0
+    },
+    {
+     "item": "item/fd67cb2bf255197a",
+     "name": "虎影刀",
+     "tier": 10
+    },
+    {
+     "item": "item/c320b7deff9107c4",
+     "name": "青龙刀",
+     "tier": 20
+    },
+    {
+     "item": "item/8860656295d3e460",
+     "name": "雁羽刀",
+     "tier": 30
+    },
+    {
+     "item": "item/3061d7914de6d3f1",
+     "name": "冰魄刀",
+     "tier": 40
+    },
+    {
+     "item": "item/3065d5b9c5f14673",
+     "name": "闪电刀",
+     "tier": 50
+    },
+    {
+     "item": "item/7065fce5208f3419",
+     "name": "霜冥刃",
+     "tier": 60
+    },
+    {
+     "item": "item/6799b9d2ac0b087c",
+     "name": "古锭刀",
+     "tier": 70
+    },
+    {
+     "item": "item/bbf4498dc808c014",
+     "name": "腾龙游天刀",
+     "tier": 80
+    },
+    {
+     "item": "item/2b8d9b7f528b3b23",
+     "name": "龙斩宝刀",
+     "tier": 90
+    },
+    {
+     "item": "item/6df6967081ee698d",
+     "name": "泣鬼封魔刀",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/道/男/main",
+   "slot": "weapon",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/0a4ba3258f122991",
+     "name": "青锋剑",
+     "tier": 0
+    },
+    {
+     "item": "item/8cbd9407b71d5244",
+     "name": "玄铁剑",
+     "tier": 10
+    },
+    {
+     "item": "item/46d4d8d7ef1a5790",
+     "name": "相思剑",
+     "tier": 20
+    },
+    {
+     "item": "item/63f905a5a0a2e8ce",
+     "name": "斩魔剑",
+     "tier": 30
+    },
+    {
+     "item": "item/5accde99b483d708",
+     "name": "雪影剑",
+     "tier": 40
+    },
+    {
+     "item": "item/0039b75fe54251f4",
+     "name": "幽冥剑",
+     "tier": 50
+    },
+    {
+     "item": "item/859c98b9a2b6c33c",
+     "name": "斩龙剑",
+     "tier": 60
+    },
+    {
+     "item": "item/56c515eafeea56a1",
+     "name": "青冥宝剑",
+     "tier": 70
+    },
+    {
+     "item": "item/e35851e16d9a7b7e",
+     "name": "弑魔灭灵剑",
+     "tier": 80
+    },
+    {
+     "item": "item/c8a58ed5f55c4a59",
+     "name": "天煞魔剑",
+     "tier": 90
+    },
+    {
+     "item": "item/ba2d160a208074de",
+     "name": "地劫神剑",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/道/女/main",
+   "slot": "weapon",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/b0bf3c808519ee78",
+     "name": "青霜剑",
+     "tier": 0
+    },
+    {
+     "item": "item/46128c5e6fb49e63",
+     "name": "金风剑",
+     "tier": 10
+    },
+    {
+     "item": "item/c6cd109c4adbb8de",
+     "name": "明玉剑",
+     "tier": 20
+    },
+    {
+     "item": "item/9b5cb24e6736cf51",
+     "name": "鸳鸯剑",
+     "tier": 30
+    },
+    {
+     "item": "item/375be7044290b393",
+     "name": "七星剑",
+     "tier": 40
+    },
+    {
+     "item": "item/2c45e7d638726d5d",
+     "name": "天雷剑",
+     "tier": 50
+    },
+    {
+     "item": "item/a4ceb310e5df942b",
+     "name": "业火剑",
+     "tier": 60
+    },
+    {
+     "item": "item/b9d33d5d24667af7",
+     "name": "太古灵剑",
+     "tier": 70
+    },
+    {
+     "item": "item/8e3b6c01e98577b2",
+     "name": "炎蛇食妖剑",
+     "tier": 80
+    },
+    {
+     "item": "item/c6335382cc2ad3e0",
+     "name": "琉光剑",
+     "tier": 90
+    },
+    {
+     "item": "item/605677ed5c10ff14",
+     "name": "九阴勾魂剑",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "weapon/儒/女/main",
+   "slot": "weapon",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": true,
+   "members": [
+    {
+     "item": "item/83f8f2bb54f66d26",
+     "name": "星辉杖",
+     "tier": 0
+    },
+    {
+     "item": "item/115aeddbafa58524",
+     "name": "翔羽杖",
+     "tier": 10
+    },
+    {
+     "item": "item/f288a42fc7a16c24",
+     "name": "伏魔杖",
+     "tier": 20
+    },
+    {
+     "item": "item/d2f007a206078a9f",
+     "name": "疯魔杖",
+     "tier": 30
+    },
+    {
+     "item": "item/4c698177589a8198",
+     "name": "圣天杖",
+     "tier": 40
+    },
+    {
+     "item": "item/355ce11665bb6fdd",
+     "name": "轮回法杖",
+     "tier": 50
+    },
+    {
+     "item": "item/c1ed4c27078a7a7e",
+     "name": "寒戈杖",
+     "tier": 60
+    },
+    {
+     "item": "item/4e4f8fd3041cebef",
+     "name": "圣灵杖",
+     "tier": 70
+    },
+    {
+     "item": "item/150886a71221a685",
+     "name": "梦蝶血舞杖",
+     "tier": 80
+    },
+    {
+     "item": "item/0ebcbc964c294e07",
+     "name": "妖冥杖",
+     "tier": 90
+    },
+    {
+     "item": "item/b1ed55379888f7bc",
+     "name": "幻冥魔羽杖",
+     "tier": 100
+    }
+   ]
+  },
+  {
+   "id": "ring/通用/男/君子钻戒",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/6173b4a0b4827d3c",
+     "name": "君子",
+     "tier": 20
+    },
+    {
+     "item": "item/30e3f8c2db15a15b",
+     "name": "君子金戒",
+     "tier": 30
+    },
+    {
+     "item": "item/050099684ed0e70c",
+     "name": "君子钻戒",
+     "tier": 40
+    },
+    {
+     "item": "item/2ebe4e4eeff08f37",
+     "name": "君子无暇钻戒",
+     "tier": 50
+    },
+    {
+     "item": "item/a77c8a7e26f6a155",
+     "name": "君子精致钻戒",
+     "tier": 60
+    },
+    {
+     "item": "item/dfe3e5c279eef859",
+     "name": "君子完美钻戒",
+     "tier": 70
+    }
+   ],
+   "reason": "君子钻戒系列"
+  },
+  {
+   "id": "ring/通用/女/淑女钻戒",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/7fc1444053b2598e",
+     "name": "淑女",
+     "tier": 20
+    },
+    {
+     "item": "item/ef98ebd8ef55e874",
+     "name": "淑女金戒",
+     "tier": 30
+    },
+    {
+     "item": "item/14968e79acfd92e5",
+     "name": "淑女钻戒",
+     "tier": 40
+    },
+    {
+     "item": "item/8e55a19e979ef566",
+     "name": "淑女无暇钻戒",
+     "tier": 50
+    },
+    {
+     "item": "item/4052b37bbde523a3",
+     "name": "淑女精致钻戒",
+     "tier": 60
+    },
+    {
+     "item": "item/94164620ea07881b",
+     "name": "淑女完美钻戒",
+     "tier": 70
+    }
+   ],
+   "reason": "淑女钻戒系列"
+  },
+  {
+   "id": "ring/通用/男/启缘之戒",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/53938e071cddec9a",
+     "name": "启缘之戒",
+     "tier": 30
+    },
+    {
+     "item": "item/72cdbee98c539bc6",
+     "name": "启缘铜戒",
+     "tier": 40
+    },
+    {
+     "item": "item/7b55168eae47af9f",
+     "name": "启缘银戒",
+     "tier": 50
+    },
+    {
+     "item": "item/3b0d31e8b3495d16",
+     "name": "启缘金戒",
+     "tier": 60
+    },
+    {
+     "item": "item/d74ca46c4d950abc",
+     "name": "启缘钻戒",
+     "tier": 70
+    }
+   ],
+   "reason": "启缘之戒系列"
+  },
+  {
+   "id": "ring/通用/女/缘启之戒",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/9ef509db50ca74d2",
+     "name": "缘启之戒",
+     "tier": 30
+    },
+    {
+     "item": "item/a88893f9403016ae",
+     "name": "缘启铜戒",
+     "tier": 40
+    },
+    {
+     "item": "item/7e2a71ff5fe1976f",
+     "name": "缘启银戒",
+     "tier": 50
+    },
+    {
+     "item": "item/340c6ee93e5de085",
+     "name": "缘启金戒",
+     "tier": 60
+    },
+    {
+     "item": "item/c5040d0a4aae409b",
+     "name": "缘启钻戒",
+     "tier": 70
+    }
+   ],
+   "reason": "缘启之戒系列"
+  },
+  {
+   "id": "weapon/释/男/天霜冥刃",
+   "slot": "weapon",
+   "profession": 1,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/497b0b5d6239f995",
+     "name": "天霜冥刃",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "weapon/释/女/天融宝刀",
+   "slot": "weapon",
+   "profession": 1,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/0dfbaab9716a138e",
+     "name": "天融宝刀",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "weapon/儒/男/天炎钺杖",
+   "slot": "weapon",
+   "profession": 2,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/37a511183a2c9f8f",
+     "name": "天炎钺杖",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "weapon/儒/女/天寒戈杖",
+   "slot": "weapon",
+   "profession": 2,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/03be43d84f000d22",
+     "name": "天寒戈杖",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "weapon/道/男/天斩龙剑",
+   "slot": "weapon",
+   "profession": 3,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/591900a98b2c4d4d",
+     "name": "天斩龙剑",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "weapon/道/女/天业火剑",
+   "slot": "weapon",
+   "profession": 3,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/61d6707653c7ec30",
+     "name": "天业火剑",
+     "tier": 60
+    }
+   ],
+   "reason": "60级「天」武器变体（与主线武器同级，原版升级脚本也不收）"
+  },
+  {
+   "id": "clothes/通用/男/佳偶天成",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/78f9c13385062c3c",
+     "name": "佳偶天成",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/男/喜结良缘",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/72c2ce9f1dc62958",
+     "name": "喜结良缘",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/男/情真意切",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/835ed2dabdbaacb4",
+     "name": "情真意切",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/男/龙凤呈祥",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 1,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/945d4276f37c1ca4",
+     "name": "龙凤呈祥",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/女/珠联璧合",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/d8af4cd7cc6c36a9",
+     "name": "珠联璧合",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/女/知音百年",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/1453c2a05c2e890e",
+     "name": "知音百年",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/女/鸳鸯福禄",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/3c7debcd03970e53",
+     "name": "鸳鸯福禄",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "clothes/通用/女/连枝相依",
+   "slot": "clothes",
+   "profession": 0,
+   "gender": 2,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/2366061c94e71d41",
+     "name": "连枝相依",
+     "tier": 10
+    }
+   ],
+   "reason": "10级结婚礼服"
+  },
+  {
+   "id": "ring/通用/通用/荣誉之戒",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 0,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/82fcaf83882d2abf",
+     "name": "荣誉之戒",
+     "tier": 30
+    }
+   ],
+   "reason": "30级男女通用特殊戒指"
+  },
+  {
+   "id": "ring/通用/通用/蓝色极光",
+   "slot": "ring",
+   "profession": 0,
+   "gender": 0,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/fb3c2459ba461a72",
+     "name": "蓝色极光",
+     "tier": 30
+    }
+   ],
+   "reason": "30级男女通用特殊戒指"
+  },
+  {
+   "id": "adornment/通用/通用/赐福香囊",
+   "slot": "adornment",
+   "profession": 0,
+   "gender": 0,
+   "upgradable": false,
+   "members": [
+    {
+     "item": "item/04008d7a321efa7f",
+     "name": "赐福香囊",
+     "tier": 0
+    }
+   ],
+   "reason": "0级男女通用饰品，没有10级的后继装备"
+  }
+ ]
+}

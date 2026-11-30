@@ -1,0 +1,11 @@
+{
+  "id": "长生故殿",
+  "name": "长生故殿",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [],
+  "_source": "merged"
+}

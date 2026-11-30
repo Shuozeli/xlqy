@@ -1,0 +1,281 @@
+{
+  "npc_name": "王五",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "酒鬼王五",
+      "text": "听说天目山有一群猴子会酿酒，酿出的猴儿酒十分的美味，真的很想尝一尝啊!",
+      "img": "\\Head\\城镇\\路人\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($酒鬼王五 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "酒鬼王五",
+      "text": "听说<color=255,128,0>天目山</color>有一群猴子会酿酒，酿出的猴儿酒十分的美味，真的很想尝一尝啊!少侠你愿意帮我去找一些猴儿酒吗？",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "酒鬼王五",
+      "text": "放心吧，你帮我找来<color=255,128,0>10坛猴儿酒</color>，我不会亏待你的!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($酒鬼王五,1)",
+          "AddTaskLog(\"酒鬼王五\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "我可没时间，现在有事在身，你找别人吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "酒鬼王五",
+      "text": "那真是太可惜了！",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($酒鬼王五 == 1)",
+          "GetItem(\"猴儿酒\",1,$数量)",
+          "If($数量 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "酒鬼王五",
+      "text": "少侠放心，只要你帮我找到10坛酒，我肯定不会亏待你。",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "酒鬼王五",
+      "text": "多谢少侠，这些钱和药送给你，算是闯荡江湖的盘缠吧。",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\酒鬼王五奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($酒鬼王五 >> 1)",
+          "If($L << 28)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "酒鬼王五",
+      "text": "今朝有酒今朝醉,明日愁来明日愁.哈哈哈,好酒!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($酒瘾又犯 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "酒鬼王五",
+      "text": "自从上回喝了猴儿酒,至今不能忘怀.只可惜那十坛太少了,不能尽兴.少侠,能否再为我找些佳酿来?",
+      "img": "\\Head\\城镇\\路人\\016.img",
+      "options": [
+        {
+          "text": "好吧,我再去帮你找些猴儿酒来.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "对不起,我不想再跑这趟冤枉路了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "酒鬼王五",
+      "text": "不是猴儿酒,是七星老窖.这种酒只有<color=255,128,0>七星洞</color>深处的<color=255,128,0>幻影蝙蝠</color>才能酿造,味道胜过猴儿酒百倍.",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "什么?七星洞!那么危险的地方,我才不去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "酒鬼王五",
+      "text": "放心吧，你帮我找来<color=255,128,0>10坛七星老窖</color>,我就将<color=255,128,0>清风之露</color>送给你,这可是好东西哦!<color=255,128,0>王道婆</color>四处找都找不到呢!嘿嘿,我就是不给她!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($酒瘾又犯,1)",
+          "AddTaskLog(\"酒瘾又犯\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "主角",
+      "text": "对不起,我不想再跑这趟冤枉路了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "酒鬼王五",
+      "text": "那真是太可惜了！",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($酒瘾又犯 == 1)",
+          "GetItem(\"七星老窖\",1,$qxlj)",
+          "If($qxlj << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "酒鬼王五",
+      "text": "少侠放心，只要你帮我找到这10坛酒,我肯定不会亏待你.",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "酒鬼王五",
+      "text": "真是好酒,我要痛饮一场!多谢少侠,这<color=255,128,0>清风之露</color>就送给你了!如果你肯送给<color=255,128,0>王道婆(135,108)</color>,她肯定会报答你的.",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\酒瘾又犯奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($酒瘾又犯 == 2)",
+          "If($清风之露任务 << 2)",
+          "GetItem(\"清风之露\",1,$tmp )",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "酒鬼王五",
+      "text": "把清风之露收好吧，王道婆可是想要都要不到嘞!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补清风之露.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "酒鬼王五",
+      "text": "听说王道婆正需要这个清风之露呢!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "酒鬼王五",
+      "text": "这酒真不错!",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "酒鬼王五",
+      "text": "少侠还有事吗？",
+      "img": "\\Head\\城镇\\路人\\016.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

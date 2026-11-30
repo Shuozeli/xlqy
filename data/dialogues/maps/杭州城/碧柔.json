@@ -1,0 +1,35 @@
+{
+  "npc_name": "碧柔",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "碧柔",
+      "text": "唧唧复唧唧,碧柔当户织.不闻机杼声,唯闻女叹息.唉!",
+      "img": "\\head\\城镇\\小姐\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "姑娘为什么要叹气呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "碧柔",
+      "text": "天天都没完没了的织,我又不是织女.再说人家织女还有牛郎呢,我什么都没有.",
+      "img": "\\head\\城镇\\小姐\\010.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

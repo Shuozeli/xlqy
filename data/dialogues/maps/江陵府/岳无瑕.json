@@ -1,0 +1,320 @@
+{
+  "npc_name": "岳无瑕",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "岳无瑕",
+      "text": "少侠的大恩大德我与连城璧一辈子也忘不了！",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 56)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "岳无瑕",
+      "text": "我的夫君啊，你到底去哪里了？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找连城璧 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "岳无瑕",
+      "text": "少侠请留步，是否可愿听小女子一言？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "小姐有事吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "岳无瑕",
+      "text": "看少侠身手矫健，定是身怀绝艺之人。我的未婚夫<color=255,128,0>连城璧</color>一个月前去<color=255,128,0>洞庭湖底</color>寻找一件宝物，一直未归。奴家放心不下，但又手无缚鸡之力，想烦请少侠帮我寻找他的下落，不知道您是否能答应我的这个请求呢？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [
+        {
+          "text": "好吧,我帮你.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身，没有时间帮你.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我替你走这一趟，也算是功德一件.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "岳无瑕",
+      "text": "多谢少侠。如果不能将他活着带回来，那带回他身上的一件东西也好。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($寻找连城璧,1)",
+          "AddTaskLog(\"寻找连城璧\")",
+          "ResetKillNum($连城璧)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "岳无瑕",
+      "text": "唉，又被拒绝了，我应该怎么办才好……",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($寻找连城璧 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "岳无瑕",
+      "text": "您还没有找到我的未婚夫吗连城璧？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($寻找连城璧 == 2)",
+          "GetItem(\"连城璧佩剑\",1,$pj)",
+          "If($pj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "岳无瑕",
+      "text": "您还没有找到我的未婚夫吗连城璧？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "我在洞庭湖底找到了连城璧，但是似乎他不记得你啊，这是怎么回事？还说什么妻子是洞庭湖龙王的女儿？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "岳无瑕",
+      "text": "我听说过洞庭湖底龙王和他的女儿的事，据说他们会一种法术能封印人的记忆。要破解这种法术需要两样东西，一样是让他刻骨铭心的东西，另一样是用<color=255,128,0>巫山云母</color>所制的镜子，这镜子据说能照出人的前世今生之事，叫做<color=255,128,0>往生之镜</color>。让他刻骨铭心的东西我这里有，可这面往生之镜你能去帮我弄来吗还需要少侠帮忙才行啊！",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "好，帮人帮到底，如何才能找到这往生之镜呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "岳无瑕",
+      "text": "<color=255,128,0>江陵府</color>有一位很有名的工匠，叫做<color=255,128,0>辛可鉴</color>，他会制造<color=255,128,0>往生之镜</color>。你去问问他该怎么做吧。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻找连城璧奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "SetTaskVar($寻找连城璧,3)",
+          "Return",
+          "EndIf",
+          "If($往生之镜 << 2)",
+          "If($寻找连城璧 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "岳无瑕",
+      "text": "<color=255,128,0>江陵府</color>有一位很有名的工匠，叫做<color=255,128,0>辛可鉴</color>，他会制造<color=255,128,0>往生之镜</color>。你去问问他该怎么做吧。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($往生之镜 == 2)",
+          "GetItem(\"往生之镜\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "岳无瑕",
+      "text": "往生之镜呢?",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "岳无瑕",
+      "text": "少侠真是厉害，真的弄到了往生之镜。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "主角",
+      "text": "那里那里，举手之劳。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "岳无瑕",
+      "text": "这是我的头钗，也是他送我的定情信物，这应该就算让他刻骨铭心的东西了吧。那就请您拿着这头钗和往生之镜去解开连城璧记忆的封印吧。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [
+        {
+          "text": "好，我这就去！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这样做不知道会有什么后果，我还是不去了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_69",
+      "speaker": "岳无瑕",
+      "text": "少侠真好人。",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\往生之镜奖励.txt\")",
+          "ResetKillNum($守卫虾兵甲)",
+          "ResetKillNum($守卫虾兵乙)",
+          "ResetKillNum($守卫虾兵丙)",
+          "ResetKillNum($守卫虾兵丁)",
+          "ResetKillNum($守卫虾兵戊)",
+          "ResetKillNum($守卫虾兵己)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "SetTaskVar($往生之镜,3)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_82",
+      "speaker": "岳无瑕",
+      "text": "少侠你就不能帮人帮到底么？",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_88",
+      "speaker": "岳无瑕",
+      "text": "连城璧还没有回来啊...",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($瑕璧重圆 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_92",
+      "speaker": "岳无瑕",
+      "text": "少侠的大恩大德我与连城璧一辈子也忘不了！",
+      "img": "\\Head\\城镇\\小姐\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

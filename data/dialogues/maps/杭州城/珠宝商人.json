@@ -1,0 +1,133 @@
+{
+  "npc_name": "珠宝商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "珠宝商人",
+      "text": "你的等级还不够，结婚需要30级才可以。",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetFavor($好感)",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "珠宝商人",
+      "text": "你还没有情人，等找到情人再来找我吧！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($好感 << 30000)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "珠宝商人",
+      "text": "你和你情侣的好感还不够！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($结婚戒指 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "珠宝商人",
+      "text": "你想要买点什么！我这里提供订做结婚钻戒。结婚过程的钻戒是必备物品,你只需要交给我1000仙侣币，戒指做好之后我会直接交给为你们主持婚礼的情缘仙子手里。你们典礼的时候，就可以直接获得了！诚信为本，信誉至上！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "珠宝商人",
+      "text": "你要订做结婚用的戒指吗？",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [
+        {
+          "text": "是的我需要订做",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我不需要，谢谢！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "珠宝商人",
+      "text": "你钱不够哦！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "AddTaskLog(\"结婚戒指\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "珠宝商人",
+      "text": "啊，好好好，你的订单我收下了！放心好了，你结婚的时候，定能拿到你心仪的戒指。",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\订做钻戒.txt\")",
+          "Return",
+          "EndIf",
+          "If($sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "珠宝商人",
+      "text": "那就不要挡着我做生意！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "珠宝商人",
+      "text": "各种珠宝玉器手饰，欢迎选购！",
+      "img": "\\Head\\城镇\\老板\\016.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

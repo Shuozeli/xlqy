@@ -1,0 +1,47 @@
+{
+  "npc_name": "柳管家",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_7",
+      "speaker": "柳管家",
+      "text": "庄主正在此地休息，闲杂人等不得入内!",
+      "img": "\\head\\城镇\\老板\\032.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "柳管家",
+      "text": "哦，原来是这样，你等等，我去给你通报。",
+      "img": "\\head\\城镇\\老板\\032.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杭州画舫奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "柳管家",
+      "text": "柳老爷在这里休息，外人不得打搅。",
+      "img": "\\head\\城镇\\老板\\032.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

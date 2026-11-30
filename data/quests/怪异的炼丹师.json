@@ -1,0 +1,51 @@
+{
+  "id": "怪异的炼丹师",
+  "name": "怪异的炼丹师",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【月落西陲】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "到仙霞岭密道为渔翁找一些百花酒。",
+      "description": "在杭州城外找到渔翁，渔翁请自己帮他找一些百花酒。",
+      "required_items": [
+        {
+          "item_name": "百花酒",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "到仙霞岭密道为渔翁找一些百花酒。",
+      "description": "在杭州城外找到渔翁，渔翁请自己帮他找一些百花酒。",
+      "required_items": [
+        {
+          "item_name": "百花酒",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "帮渔翁调解他儿子和儿媳的矛盾。",
+      "description": "在给渔翁找到百花酒之后，听渔翁说他的儿子儿媳又闹矛盾了，渔翁请自己帮他去调解一下。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

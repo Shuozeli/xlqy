@@ -1,0 +1,143 @@
+{
+  "npc_name": "算命先生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "算命先生",
+      "text": "这位客官,我看你天庭阴晦,气色不佳,可能有难临头啊～!",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "胡说八道,我看大难临头的是你……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "算命先生",
+      "text": "我观你文曲探阴,天马归府,玄关紧锁,近期会有……哎呀～!你打我干嘛？",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "没事……,刚刚你脸上有只蚊子……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($算命 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "算命先生",
+      "text": "天有不测风云,人有旦夕祸福.客官可否前来算一算前程?",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "我命由我不由天,谢谢!不必了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($算命 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "算命先生",
+      "text": "客官丰神隽秀,英姿飒爽,必然人中龙凤!如不嫌弃就让老朽为你算上一卦",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "谢谢,我还有有事在身,改天再劳烦先生了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($算命 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "算命先生",
+      "text": "天上地下无所不知,古往今来无所不晓,算命找我就对了,客官您想算点什么?",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我算算我何时能称霸江湖.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "算命先生",
+      "text": "您相貌俊朗、骨骼奇特绝对是个练武奇才,有朝一日必能练成盖世神功.",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "说的好,我很开心,那我走了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "算命先生",
+      "text": "喂,你怎么算了命不给钱?",
+      "img": "\\head\\城镇\\特色\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "怎么,你难道没有算出我一个钱也没有吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

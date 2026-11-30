@@ -1,0 +1,495 @@
+{
+  "id": "怪物/电疾之悟",
+  "name": "电疾之悟",
+  "description": "释放大型雷电群",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 2,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 19,
+  "move_type": "DELAYED_RANDOM_MULTI_REGION",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 7,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 10,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 18,
+      "fight_point_cost": 14,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 45,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -74,
+        "fire": 0,
+        "lightning": 22,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 20,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 70,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -71,
+        "fire": 0,
+        "lightning": 29,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 26,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 94,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -67,
+        "fire": 0,
+        "lightning": 36,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 32,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 120,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -63,
+        "fire": 0,
+        "lightning": 43,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 38,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 145,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -59,
+        "fire": 0,
+        "lightning": 49,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 44,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 169,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -54,
+        "fire": 0,
+        "lightning": 54,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 50,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 194,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -48,
+        "fire": 0,
+        "lightning": 58,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 56,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 220,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -42,
+        "fire": 0,
+        "lightning": 61,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 82,
+      "fight_point_cost": 62,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 244,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -34,
+        "fire": 0,
+        "lightning": 64,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 269,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -26,
+        "fire": 0,
+        "lightning": 66,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "duration": 1,
+        "cast_delay": 1,
+        "aoe_range": 85,
+        "projectile_speed": 35
+      },
+      "effects": {
+        "faint": 3
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\电系\\电疾之悟.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\儒家\\电系\\电疾之悟.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\电系\\电疾之悟.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\电系\\电疾之悟.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/电疾之悟.Img",
+          "sha256": "c50e1b3cdb12231b08817a166e1f58ac67a697e4c7562e5807f9fc49325cf991"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\电系\\电疾之悟.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/电系/电疾之悟.Img",
+          "sha256": "a2cdec303c9c10e6589da0e2e1d2c36eae86ed3e4e247a1c16bbf20fa63b5422"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\电系\\电疾之悟.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/电系/电疾之悟.wav",
+          "sha256": "b246d5c29966d27021973468695af5cc28375723b865dcc828d9972dab81c9fa"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/电疾之悟.txt",
+  "_source_sha256": "8275f30e145529664d61ba7382590728581e9264dcfa9a7b3e0e54d44c6d2684"
+}

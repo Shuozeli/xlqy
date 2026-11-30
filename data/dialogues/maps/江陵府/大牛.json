@@ -1,0 +1,134 @@
+{
+  "npc_name": "大牛",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你们在玩什么啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "小丫",
+      "text": "我们在玩过家家，我当妈妈，小虎当爸爸，大牛当孩子！",
+      "img": "\\head\\城镇\\小孩\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "大牛",
+      "text": "不，我不要当孩子！我要当爸爸！",
+      "img": "\\head\\城镇\\小孩\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "小虎",
+      "text": "不要，不要，我也要当爸爸！",
+      "img": "\\head\\城镇\\小孩\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "小丫",
+      "text": "不要争了，不要争了！你们谁敢到湖边,去摸那个怪小孩的金色虫子，谁就当爸爸好了！",
+      "img": "\\head\\城镇\\小孩\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小虎",
+      "text": "他好可怕，我不去！",
+      "img": "\\head\\城镇\\小孩\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "大牛",
+      "text": "是啊，是啊！他的虫子也好可怕啊，我也不要去！",
+      "img": "\\head\\城镇\\小孩\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "小丫",
+      "text": "那就听我的，不许再吵了！",
+      "img": "\\head\\城镇\\小孩\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "金色的虫子？会是什么东西呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($小丫==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "小丫",
+      "text": "大牛，快来吃饭了，你看我给你盛了一大碗呢！",
+      "img": "\\head\\城镇\\小孩\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "大牛",
+      "text": "好啊，好啊，我饿了！（装出吃饭的样子）",
+      "img": "\\head\\城镇\\小孩\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "小虎",
+      "text": "大牛你怎么不吃啊~别光做动作啊！不听话爸爸打你哦！",
+      "img": "\\head\\城镇\\小孩\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "大牛",
+      "text": "你当我跟你一样笨啊，我们这是过家家，又不是真饭！",
+      "img": "\\head\\城镇\\小孩\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

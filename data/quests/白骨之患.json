@@ -1,0 +1,38 @@
+{
+  "id": "白骨之患",
+  "name": "白骨之患",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到天目山清除蚂蚁.",
+      "description": "最近天目山上的蚂蚁数量骤增,啃啮树木,乡亲们人手不够.帮忙清除蚂蚁.",
+      "required_items": [
+        {
+          "item_name": "白蚂蚁",
+          "count": 25
+        },
+        {
+          "item_name": "黑蚂蚁",
+          "count": 25
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：50\n经验：一定经验\n随机材料奖励",
+        "gold": 50,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

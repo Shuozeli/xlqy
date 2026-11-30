@@ -1,0 +1,82 @@
+{
+  "id": "TaskNPC",
+  "name": "TaskNPC",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "疯癫和尚"
+      ],
+      "task_text": "打江陵府的豹子,找齐豹子头,豹子尾,豹子心,豹子胆,豹子筋各三份交给疯癫和尚.",
+      "description": "疯癫和尚要吃豹子锅下酒,要给他找来豹子头,豹子尾,豹子心,豹子胆,豹子筋这五种配料.好在江陵城外的豹子很多,配料还不算难找.",
+      "required_items": [
+        {
+          "item_name": "豹子头",
+          "count": 3
+        },
+        {
+          "item_name": "豹子尾",
+          "count": 3
+        },
+        {
+          "item_name": "豹子心",
+          "count": 3
+        },
+        {
+          "item_name": "豹子胆",
+          "count": 3
+        },
+        {
+          "item_name": "豹子筋",
+          "count": 3
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 44000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "天王保命丹",
+            "count": 10
+          }
+        ]
+      },
+      "req_kind": 5
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "疯癫和尚"
+      ],
+      "task_text": "买来十瓶二锅头交给江陵府的疯癫和尚.",
+      "description": "疯癫和尚又要十瓶二锅头,这回要跑到酒楼伙计那,酒钱还得我先付着.为什么行侠仗义的事全被我赶上了?",
+      "required_items": [
+        {
+          "item_name": "二锅头",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 44000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "天王保命丹",
+            "count": 10
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

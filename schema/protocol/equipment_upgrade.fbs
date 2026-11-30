@@ -1,0 +1,114 @@
+// 欧冶子 equipment upgrade (升级装备): one-step preview and confirm.
+//
+// The 欧冶子 dialogue (Proc B 升级装备 → 我要升级装备) opens the preview for
+// the item in the 生活技能/合成 slot. The server derives the plan from the
+// equipment line declaration (data/items/equipment_lines.json): target =
+// the next tier of the same line, cost = (tier, class) → (gem, count).
+// Confirm re-validates the plan on the server before it mutates anything.
+namespace xlqy3.proto;
+
+enum EquipmentUpgradeAction : uint8 {
+  EquipmentUpgradeActionUnspecified = 0,
+  Preview = 1,   // recompute the plan for the current craft-slot item
+  Confirm = 2,   // apply the plan; `target_template_id` must match it
+  Close = 3,     // the player closed the window
+}
+
+// Reject reasons in the order the server checks them; `message` carries the
+// original wording for each.
+enum EquipmentUpgradeReject : uint8 {
+  EquipmentUpgradeRejectNone = 0,
+  NotOpen = 1,          // no 欧冶子 upgrade window is open for this player
+  WrongClass = 2,       // 您合成栏中的物品不是…装备。
+  CraftSlotCount = 3,   // 生活技能栏只能放置一件物品
+  NotUpgradable = 4,    // 该装备无法升级
+  GemShort = 5,         // X不足N个 (one backpack stack, like FindCarryItem)
+  Stale = 6,            // the plan changed since the preview
+  GoldShort = 7,        // 升级所需金钱不足 (炼化/强化 gap charge)
+  NumenShort = 8,       // 升级所需元神不足 (炼化/强化 gap charge)
+  // Appended 2026-11-19: 锻造神器 (ForgeArtifact mode).
+  NotForgeable = 9,     // 只有仙器装备和坐骑可以锻造成神器
+  // Appended 2026-11-19: 坐骑升级 needs a second material (坐骑灵羽).
+  MaterialShort = 10,   // X不足N个 (the extra material, all backpack stacks)
+}
+
+// Which 欧冶子 operation the window shows. Appended 2026-11-19; an absent
+// field is Upgrade, so older clients keep the one-step upgrade.
+enum EquipmentUpgradeMode : uint8 {
+  Upgrade = 0,        // 升级装备: next tier of the same line
+  ForgeArtifact = 1,  // 锻造神器: 仙器 → 神器 of the same template
+}
+
+enum EquipmentUpgradeStat : uint8 {
+  EquipmentUpgradeStatUnspecified = 0,
+  PhysicalAttack = 1,   // 物攻 (attack[0])
+  MagicAttack = 2,      // 法攻 (attack[1])
+  PhysicalDefense = 3,  // 物防 (defend[0])
+  MagicDefense = 4,     // 法防 (defend[1])
+  Accuracy = 5,         // 命中
+  Dodge = 6,            // 躲避
+  Life = 7,             // 生命
+  Thew = 8,             // 体力
+  Mana = 9,             // 法力
+  Durability = 10,      // 耐久上限
+  RequiredLevel = 11,   // 需求等级
+}
+
+table C2sEquipmentUpgrade {
+  action: EquipmentUpgradeAction;
+  target_template_id: string;
+  mode: EquipmentUpgradeMode;      // appended 2026-11-19
+}
+
+table EquipmentUpgradeItem {
+  template_id: string;   // catalogue item id
+  name: string;
+  line_id: string;       // e.g. weapon/释/男/main
+  tier: uint8;
+  item_class: uint8;     // appended 2026-11-19: source m_Class (3 仙器, 4 神器)
+}
+
+// Effective instance values (class, quality, binding and stars applied).
+table EquipmentUpgradeStatChange {
+  stat: EquipmentUpgradeStat;
+  before: int32;
+  after: int32;
+}
+
+table S2cEquipmentUpgradePreview {
+  reject: EquipmentUpgradeReject;
+  message: string;
+  current: EquipmentUpgradeItem;   // absent when the craft slot is empty
+  target: EquipmentUpgradeItem;    // absent when there is no next tier
+  gem: string;
+  gem_count: uint16;
+  gem_available: uint16;           // largest usable backpack stack
+  stats: [EquipmentUpgradeStatChange];
+  // Charge for the 炼化 steps and 强化 stars already on the item: the cost
+  // gap between the target and the current template (user decision
+  // 2026-11-16, closes the refine-low-then-upgrade loophole).
+  gold_cost: uint64;
+  gold_available: uint64;
+  numen_cost: int32;
+  numen_available: int32;
+  mode: EquipmentUpgradeMode;      // appended 2026-11-19
+  // Appended 2026-11-19 (坐骑升级 60→90): a second material besides the gem;
+  // empty for every other line.
+  material: string;
+  material_count: uint16;
+  material_available: uint16;      // all usable backpack stacks
+  // 锻造神器 keeps level, stars, quality, gems and 洗练 lines and rerolls the
+  // class-four random attribute bits; the preview cannot show the roll.
+}
+
+table S2cEquipmentUpgradeResult {
+  ok: bool;
+  reject: EquipmentUpgradeReject;
+  message: string;
+  item: EquipmentUpgradeItem;      // the upgraded item when ok
+  gem: string;
+  gem_count: uint16;
+  gold_spent: uint64;
+  numen_spent: int32;
+  mode: EquipmentUpgradeMode;      // appended 2026-11-19
+}

@@ -1,0 +1,58 @@
+{
+  "id": "英雄救美",
+  "name": "英雄救美",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "到桐柏山秘道找杨玉欢.",
+      "description": "李龙极怀疑那些妖物把他老婆带回了它们的老巢桐柏山秘道了,帮他去找杨玉欢,试着带她回来或者带一件她的饰物回来给李龙极报平安.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杨玉欢"
+      ],
+      "task_text": "杀死妖物头领血刀猪妖,为杨玉欢取回发钗.",
+      "description": "杨玉欢被抓来以后身上的东西全被这些妖魔抢去了,看守杨玉欢的妖物头领是个手持血刀的猪妖,杀死它取回丢失的发钗给杨玉欢.",
+      "required_items": [
+        {
+          "item_name": "发钗",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "将发钗交给李龙极.",
+      "description": "几经周折,终于取回了发钗.现在把它交给江陵府的李龙极来报平安.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 64000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,98 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/exchange-browser",
+  "random_seed": 260921,
+  "clock": { "kind": "controlled", "unix_ms": 1789963200000 },
+  "accounts": [
+    {
+      "id": "exchange-browser-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "exchange-browser-player",
+          "name": "兑换助手甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 16768, "y": 9088 },
+          "bag": [
+            { "slot": 0, "item": "魔魄", "quantity": 2 }
+          ]
+        },
+        {
+          "id": "exchange-browser-immortal-dew-player",
+          "name": "兑换助手谪仙露",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 13056, "y": 10304 },
+          "bag": [
+            { "slot": 0, "item": "谪仙露", "quantity": 1 }
+          ]
+        },
+        {
+          "id": "exchange-browser-trial-stone-player",
+          "name": "兑换助手试炼石",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 11264, "y": 10176 },
+          "bag": [
+            { "slot": 0, "item": "试炼石", "quantity": 1 }
+          ]
+        },
+        {
+          "id": "exchange-browser-empty-player",
+          "name": "兑换助手乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 16768, "y": 9088 }
+        },
+        {
+          "id": "exchange-browser-wrong-map-player",
+          "name": "兑换助手丙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "试炼幻境", "x": 5536, "y": 7312 },
+          "bag": [
+            { "slot": 0, "item": "魔魄", "quantity": 1 }
+          ]
+        },
+        {
+          "id": "exchange-browser-manual-stop-player",
+          "name": "兑换助手停止",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 16256, "y": 9088 },
+          "bag": [
+            { "slot": 0, "item": "魔魄", "quantity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

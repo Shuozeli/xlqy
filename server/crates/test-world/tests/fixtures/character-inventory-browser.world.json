@@ -1,0 +1,116 @@
+{
+  "format": "xlqy-test-world",
+  "id": "character-inventory/browser",
+  "random_seed": 240827,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787788800000
+  },
+  "accounts": [
+    {
+      "id": "character-inventory-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "character-inventory-player",
+          "name": "人物背包甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "portrait": 0,
+          "attributes": {
+            "strength": 20,
+            "celerity": 21,
+            "body": 22,
+            "soul": 23,
+            "base_points": 10
+          },
+          "currencies": {
+            "gold": 10000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8142,
+            "y": 7777
+          },
+          "equipment": [
+            { "slot": "head", "item": "迎风头盔" },
+            { "slot": "accessory", "item": "运和三才" },
+            { "slot": "ring-left", "item": "乌金戒指" },
+            { "slot": "ring-right", "item": "玛瑙戒指" },
+            { "slot": "wrist", "item": "暗光护腕" },
+            { "slot": "body", "item": "古铜甲" },
+            { "slot": "feet", "item": "急速靴" },
+            { "slot": "weapon", "item": "金鳞刀" }
+          ],
+          "bag": [
+            {
+              "slot": 57,
+              "item": "馒头",
+              "quantity": 3
+            },
+            {
+              "slot": 58,
+              "item": "道光冠",
+              "enchant": 1,
+              "item_class": 1,
+              "quality": 1,
+              "appearance_flags": 1048577,
+              "wu_xing": 1
+            },
+            {
+              "slot": 59,
+              "item": "疾电护手",
+              "enchant": 2,
+              "item_class": 2,
+              "quality": 2,
+              "appearance_flags": 2236418,
+              "wu_xing": 2
+            },
+            {
+              "slot": 60,
+              "item": "雷鸣戒指",
+              "enchant": 3,
+              "item_class": 3,
+              "quality": 3,
+              "appearance_flags": 4264196,
+              "wu_xing": 3
+            },
+            {
+              "slot": 61,
+              "item": "天魔戒指",
+              "enchant": 5,
+              "bound": true,
+              "item_class": 4,
+              "quality": 4,
+              "appearance_flags": 1327640,
+              "wu_xing": 4
+            },
+            {
+              "slot": 62,
+              "item": "屠神战盔",
+              "item_class": 4,
+              "quality": 4,
+              "appearance_flags": 8388607,
+              "identified": false,
+              "wu_xing": 5
+            },
+            {
+              "slot": 63,
+              "item": "蜗牛"
+            },
+            {
+              "slot": 64,
+              "item": "新手大礼包"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

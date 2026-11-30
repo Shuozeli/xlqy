@@ -1,0 +1,940 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "server.messages",
+ "date": "2026-11-19T19:35:21Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 1389,
+  "distinct_sources": 1389,
+  "translated_sources": 1229,
+  "catalog_entries": 1231,
+  "skipped_local": 17,
+  "skipped_model": 141,
+  "failed": 0,
+  "qa_warnings": 20,
+  "reviewed": 129,
+  "review_changes": 12,
+  "review_flags": 7,
+  "proxy_calls": 4,
+  "proxy_call_seconds": 23,
+  "wall_seconds": 13
+ },
+ "failed": [],
+ "skipped": [
+  {
+   "source": "{}（{place}）：今日奖励{}/{}次，你的{what}{progress}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "交出了{subject}{n}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "交易给{}：{subject}{n}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "从{}处交易获得{subject}{n}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "出售了{subject}{n}，得到{}{}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "拾取了{subject}{n}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "获得了{subject}{n}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "装备升级：{}→{subject}{}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "购买了{subject}{n}，花费{}{}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "/char/动物/{:03}.chr",
+   "reason": "asset path"
+  },
+  {
+   "source": "/char/召唤/{:03}.chr",
+   "reason": "asset path"
+  },
+  {
+   "source": "\\Head\\城镇\\老板娘\\014.Img",
+   "reason": "asset path"
+  },
+  {
+   "source": "\\char\\动物\\%03d.chr",
+   "reason": "asset path"
+  },
+  {
+   "source": "\\map\\海岛\\桃花岛.map",
+   "reason": "asset path"
+  },
+  {
+   "source": "\\比武场.map",
+   "reason": "asset path"
+  },
+  {
+   "source": "head/主角/{gender}/{:03}.img",
+   "reason": "asset path"
+  },
+  {
+   "source": "{}{}提升装备 {}→{}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "parse 每日委托 declaration",
+   "reason": "Internal JSON deserialization error context string."
+  },
+  {
+   "source": "tier {}: commissions grant no titles or 元宝",
+   "reason": "Internal validation error in declaration loader."
+  },
+  {
+   "source": "read 活动任务 declaration {}",
+   "reason": "Internal server error context (.with_context) formatting a file path in declaration.rs; not a player-facing message."
+  },
+  {
+   "source": "validate 活动任务 declaration {}",
+   "reason": "Internal server error context (.with_context) formatting a file path in declaration.rs; not a player-facing message."
+  },
+  {
+   "source": "read 每日委托 declaration {}",
+   "reason": "Internal file-read error context with path."
+  },
+  {
+   "source": "validate 每日委托 declaration {}",
+   "reason": "Internal validation error context with path."
+  },
+  {
+   "source": "Loaded 每日委托 declaration and 任务挂机 jobs",
+   "reason": "Internal server startup log line."
+  },
+  {
+   "source": "Usr/GameServer/Item/强化.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "originalxlqy2/extracted_big/shop/Shop/物品/强化.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "originalxlqy2/extracted_big/shop/Shop/物品/",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\Task\\宝洞\\七星洞白怪死亡脚本.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "duplicate 坐骑升级 step {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "read 洗练 declaration {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "parse 洗练 declaration {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "unknown 洗练 tier '{key}'",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 declaration format '{}' is not '{FORMAT}'",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "unsupported 洗练 declaration version {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stone '{}' is not an item",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stone '{}' must stack",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 costs must be positive",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 line slots name an invalid or repeated class {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 class {} declares {} lines",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 declares no line slots",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 must declare exactly the four tiers",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 tiers must be listed white, blue, purple, gold",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 tier {} has no weight",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 tier weights must sum to 100",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 pity must satisfy 0 < purple_after < gold_after",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 declares no stats",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "unknown 洗练 stat '{}'",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stat '{}' is repeated",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stat '{}' must give one range per tier",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stat '{}' lacks tier {}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "洗练 stat '{}' tier {} range [{min}, {max}] is invalid or below the tier under it",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Init/数量",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "生活/剥取",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "herb table {} has no 等级 row to insert after",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派存档名称不一致: {guild_key:?}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』数值无效",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』缺少帮主成员",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』成员顺序不完整",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』成员顺序无效",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』成员名称不一致",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』成员贡献无效",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』成员超过容量",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』公告超过容量",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "帮派『{guild_key}』公告无效",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/武当山.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/武陵源.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/江陵府.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华北/泰山.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/洞庭湖.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/衡山.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华东/七星洞二层.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/巫山.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "/map/华中/桐柏山.obs",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "灵兽谷 has no 兽王",
+   "reason": "Internal Rust context error message for missing boss config."
+  },
+  {
+   "source": "unknown 御风台 checkpoint",
+   "reason": "Internal Rust context error message for unknown checkpoint."
+  },
+  {
+   "source": "/item/宠物/",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/升级/{effect_index:03}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Loaded 洗练 declaration",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Loaded today's 活跃度 chest claimers from the reward ledger",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Loaded 通天塔 declaration",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Loaded 灵兽谷/御风台 declaration",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\主角\\系统提示.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\主角\\藏珍阁.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\释家传功长老.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\儒家传功长老.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\道家传功长老.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\生活技能指导员.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "生活/",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "npc-template/npc-list/红蝴蝶",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\新人\\新人出生.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\Task\\新人\\新人出生.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Usr/GameServer/Task/新人/新人出生.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task/特殊道具/还魂丹.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "revive/还魂丹",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\主角\\主角死亡.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\Talk\\主角\\主角死亡.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "hash-pinned 月光宝盒 kill recheck script is unavailable",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task-completion/月光宝盒/四守月怪",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "月光宝盒 kill recheck attempted to yield",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "月光宝盒 kill recheck escaped its player-local capability",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "月光宝盒 kill recheck did not reach the source box-grant state",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\活动\\寿星的奖励.txt",
+   "reason": "Asset/script path."
+  },
+  {
+   "source": "task\\宝洞\\魔魄奖励.txt",
+   "reason": "Asset/script path."
+  },
+  {
+   "source": "task\\活动\\试炼石随机.txt",
+   "reason": "Asset/script path."
+  },
+  {
+   "source": "真实剥取助手",
+   "reason": "Test fixture name in assistant_resource_tests."
+  },
+  {
+   "source": "剥取助手测试",
+   "reason": "Test fixture map name in assistant_resource_tests."
+  },
+  {
+   "source": "效果/聚气/{:03}",
+   "reason": "Internal skill_id path; verify if player-visible."
+  },
+  {
+   "source": "效果/升级/{variant:03}",
+   "reason": "Internal skill_id path; verify if player-visible."
+  },
+  {
+   "source": "同室操戈驱动",
+   "reason": "Internal driver identifier in story test."
+  },
+  {
+   "source": "快意恩仇驱动",
+   "reason": "Internal driver identifier in story test."
+  },
+  {
+   "source": "一拍两散驱动",
+   "reason": "Internal driver identifier in story test."
+  },
+  {
+   "source": "霹雳黄雷驱动",
+   "reason": "Test arc driver identifier in main_story_driver_tests"
+  },
+  {
+   "source": "坐地取利驱动",
+   "reason": "Test arc driver identifier in main_story_driver_tests"
+  },
+  {
+   "source": "凡尘仙女驱动",
+   "reason": "Test arc driver identifier in main_story_driver_tests"
+  },
+  {
+   "source": "效果/出生/{variant:03}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "item catalogue has no 强化宝石",
+   "reason": "Internal server error/context string from shop catalogue lookup"
+  },
+  {
+   "source": "强化宝石 lost its source shop price",
+   "reason": "Internal server error/diagnostic string for missing shop price"
+  },
+  {
+   "source": "{id} already uses the 强化宝石 cell",
+   "reason": "Internal server/data conflict message referencing a shop/item cell"
+  },
+  {
+   "source": "task\\宝箱\\{chest_name}.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\Task\\宝箱\\{chest_name}.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\物品\\",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/结婚/005",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/001",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/002",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/003",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/004",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/005",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/006",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/007",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/008",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/009",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/天气/010",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\删除任务\\",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "任务收回",
+   "reason": "Passed to source_item_audit_from_carry as an audit reason."
+  },
+  {
+   "source": "task\\删除任务\\{}.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\主线任务\\月光宝盒.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "\\Task\\主线任务\\月光宝盒.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Usr/GameServer/Task/主线任务/月光宝盒.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "效果/烟花/{selected:03}",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\物品\\经验丹.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "{EXP_PILL_SCRIPT} source script changed; review the 经验丹 value",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\杭州城\\创建帮派.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\智者.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\聚义碑.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "talk\\杭州城\\欧冶子.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 source script changed; review the equipment upgrade window",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 has no 装备升级 menu",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 装备升级 menu is not the If($S == 2) body",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 If($S == 2) has no EndIf",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 If($S == 2) does not end with Return",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "欧冶子 has a procedure or label inside the upgrade menu",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "奖励",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "任务记录",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "任务变量",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "杀怪记录",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\宝箱\\{}.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "Task\\自动运行\\每分钟脚本.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\物品\\七星符.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\物品\\七宝卷轴.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\物品\\七宝神仙图.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "task\\宝洞\\传送.txt",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "除邪",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "五行",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "青牛刷怪",
+   "reason": "model: not player text"
+  },
+  {
+   "source": "端午放怪",
+   "reason": "model: not player text"
+  }
+ ],
+ "qa_warnings": [
+  {
+   "source": "交任务对话没有完成",
+   "target": "Turn-in dialogue not completed",
+   "warning": "glossary term not used: Quest"
+  },
+  {
+   "source": "离开帮派需要交纳100两费用",
+   "target": "Leaving a guild requires a fee of 100 taels.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "结婚和离婚必须通过月老的任务脚本完成",
+   "target": "Marriage and divorce must be completed through Moon Elder's Quest scripts.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "宠物资质 needs exactly {PROGRESSION_MAX_LEVEL} levels",
+   "target": "Pet Aptitude needs exactly {PROGRESSION_MAX_LEVEL} levels",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "宠物资质 level {} is out of order or invalid",
+   "target": "Pet Aptitude level {} is out of order or invalid",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "宠物资质已达到最高{PROGRESSION_MAX_LEVEL}级",
+   "target": "Pet aptitude has reached the max level of {PROGRESSION_MAX_LEVEL}.",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "宠物资质提升到{level}级，宠物属性+{}%",
+   "target": "Pet aptitude increased to Lv. {level}, pet stats +{}%.",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "需要装备一只宠物才能进入灵兽谷",
+   "target": "You must equip a pet to enter Spirit Beast Valley.",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "需要装备坐骑才能进入御风台",
+   "target": "You must equip a mount to enter Wind Terrace.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "御风台需要骑乘坐骑才能进入",
+   "target": "You must ride a mount to enter Wind Terrace.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "御风台{}需要坐骑达到{}阶",
+   "target": "Wind Terrace {} requires mount tier {}.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "宠物资质",
+   "target": "Pet Aptitude",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "我替灵兽使者照看灵泉、宠物资质和坐骑升阶。",
+   "target": "I watch over Spirit Springs, Pet Aptitude, and Mount tier-ups for the Spirit Beast Envoy.",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "宠物资质提升到{level}级（{material}×{count}）",
+   "target": "Upgrade Pet Aptitude to Lv.{level} ({material} x {count})",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "，下一级需要{}分",
+   "target": ", next level requires {} pts",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "用法：/运营 账本 <角色> [条数]｜撤销 <角色> <账本号>｜全服奖励 元神|铜钱|元宝 <数量>｜全服奖励 物品 <名字> <数量>｜活动 列表|开始 <活动>|结束 <活动>",
+   "target": "Usage: /ops ledger <character> [count] | revoke <character> <ledger_id> | grant primal_spirit|copper|ingots <amount> | grant item <name> <amount> | event list|start <event>|stop <event>",
+   "warning": "glossary term not used: Primal Spirit"
+  },
+  {
+   "source": "『{}』和『{}』离婚了",
+   "target": "\"{}\" and \"{}\" got divorced.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "『{}』和『{}』离婚",
+   "target": "\"{}\" and \"{}\" divorced.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "『{}』和『{}』单方离婚",
+   "target": "\"{}\" and \"{}\" had a unilateral divorce.",
+   "warning": "glossary term not used: Divorce NPC"
+  },
+  {
+   "source": "宝箱脚本需要尚未支持的后续交互或世界操作",
+   "target": "The treasure chest script requires unsupported follow-up interactions or world actions.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质未装备",
+   "target": "Spirit Beast Valley (Pet Dungeon, scored by Pet damage share): Today's rewards {}/{}, your Pet aptitude is unequipped.",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "御风台（坐骑副本，须骑乘，按用时评分）：今日奖励{}/{}次，你的坐骑未装备",
+   "target": "Wind-Riding Terrace (Mount Dungeon, must be mounted, scored by completion time): Today's rewards {}/{}, your Mount is unequipped.",
+   "warning": "glossary term not used: Equipment"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "需要装备一只宠物才能进入灵兽谷",
+   "before": "You must equip a pet to enter Beast Valley.",
+   "after": "You must equip a pet to enter Spirit Beast Valley.",
+   "reason": "Use Spirit Beast for consistency with glossary"
+  },
+  {
+   "source": "灵兽谷{}需要宠物资质达到{}级",
+   "before": "Beast Valley {} requires pet aptitude level {}.",
+   "after": "Spirit Beast Valley {} requires pet aptitude level {}.",
+   "reason": "Use Spirit Beast for consistency with glossary"
+  },
+  {
+   "source": "坐骑副本，须骑乘，按用时评分",
+   "before": "Mount instance, must be mounted, scored by completion time",
+   "after": "Mount dungeon, must be mounted, scored by completion time",
+   "reason": "Use Dungeon for glossary term 副本"
+  },
+  {
+   "source": "释家/武道/001",
+   "before": "Buddhism/Martial Arts/001",
+   "after": "Buddhist Monk/Martial Way/001",
+   "reason": "Glossary mismatch: 释家 is Buddhist Monk, 武道 is Martial Way."
+  },
+  {
+   "source": "释家/禅宗/002",
+   "before": "Buddhism/Zen/002",
+   "after": "Buddhist Monk/Zen/002",
+   "reason": "Glossary mismatch: 释家 is Buddhist Monk."
+  },
+  {
+   "source": "儒家/电系/003",
+   "before": "Confucianism/Lightning/003",
+   "after": "Confucian Scholar/Lightning School/003",
+   "reason": "Glossary mismatch: 儒家 is Confucian Scholar, 电系 is Lightning School."
+  },
+  {
+   "source": "用法：/运营 账本 <角色> [条数]｜撤销 <角色> <账本号>｜全服奖励 元神|铜钱|元宝 <数量>｜全服奖励 物品 <名字> <数量>｜活动 列表|开始 <活动>|结束 <活动>",
+   "before": "Usage: /ops ledger <character> [count] | revoke <character> <ledger_id> | grant numen|copper|ingot <amount> | grant item <name> <amount> | event list|start <event>|stop <event>",
+   "after": "Usage: /ops ledger <character> [count] | revoke <character> <ledger_id> | grant primal_spirit|copper|ingots <amount> | grant item <name> <amount> | event list|start <event>|stop <event>",
+   "reason": "Align subcommand tokens with glossary (Primal Spirit, Ingots, Item)"
+  },
+  {
+   "source": "降低物防",
+   "before": "Decrease Physical DEF",
+   "after": "Decrease P. DEF",
+   "reason": "Use glossary term P. DEF for 物防"
+  },
+  {
+   "source": "增加法防",
+   "before": "Increase Magic DEF",
+   "after": "Increase M. DEF",
+   "reason": "Use glossary term M. DEF for 法防"
+  },
+  {
+   "source": "『{}』和『{}』结婚",
+   "before": "\"{}\" and \"{}\" got married.",
+   "after": "\"{}\" and \"{}\" marriage.",
+   "reason": "Audit/marriage record text; check whether to use glossary term Marriage"
+  },
+  {
+   "source": "{} has a negative 灵泉 expiry day {}",
+   "before": "{} has a negative Spirit Spring expiry day {}",
+   "after": "{} has a negative Spirit Spring expiry day {}.",
+   "reason": "Internal log/diagnostic message; add period to match sentence style"
+  },
+  {
+   "source": "强化{subject}成功：{}星→{}星{}",
+   "before": "Enhanced {subject} success: {}-Star -> {}-Star {}",
+   "after": "Successfully enhanced {subject}: {}-Star -> {}-Star{}",
+   "reason": "Fix awkward phrasing and extra space before trailing token ⟦3⟧"
+  },
+  {
+   "source": "从{}处交易获得{subject}×{}",
+   "before": "Received {subject} x {} from {} via Trade.",
+   "after": "Received {subject} x {} from {} via Trade.",
+   "reason": "Swapped tokens ⟦0⟧ and ⟦2⟧; counterpart is ⟦0⟧ and quantity is ⟦2⟧."
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "宠物资质 needs exactly {PROGRESSION_MAX_LEVEL} levels",
+   "target": "Pet Aptitude needs exactly {PROGRESSION_MAX_LEVEL} levels",
+   "reason": "Internal validation error string; verify if player-facing"
+  },
+  {
+   "source": "宠物资质 level {} is out of order or invalid",
+   "target": "Pet Aptitude level {} is out of order or invalid",
+   "reason": "Internal validation error string; verify if player-facing"
+  },
+  {
+   "source": "/通天塔",
+   "target": "/tower",
+   "reason": "Slash command prefix in code; confirm whether localized command input is needed."
+  },
+  {
+   "source": "『{}』和『{}』结婚",
+   "target": "\"{}\" and \"{}\" marriage.",
+   "reason": "Audit/marriage record text; check whether to use glossary term Marriage"
+  },
+  {
+   "source": "加载地图",
+   "target": "Load map",
+   "reason": "Script variable name MAPS_LOADED_VAR; not shown to players"
+  },
+  {
+   "source": "{} has a negative 灵泉 expiry day {}",
+   "target": "{} has a negative Spirit Spring expiry day {}.",
+   "reason": "Internal log/diagnostic message; add period to match sentence style"
+  },
+  {
+   "source": "御风台",
+   "target": "Wind Terrace",
+   "reason": "Proper/location name 御风台; verify glossary/lore consistency"
+  }
+ ],
+ "only_missing_runs": [
+  {
+   "units": 1433,
+   "distinct_sources": 1433,
+   "translated_sources": 28,
+   "catalog_entries": 1283,
+   "skipped_local": 8,
+   "skipped_model": 148,
+   "failed": 0,
+   "qa_warnings": 2,
+   "reviewed": 6,
+   "review_changes": 1,
+   "review_flags": 0,
+   "main_story_reviewed": 0,
+   "proxy_calls": 5,
+   "proxy_call_seconds": 26,
+   "wall_seconds": 23,
+   "date": "2026-11-20T12:05:03Z"
+  }
+ ]
+}

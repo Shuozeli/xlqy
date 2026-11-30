@@ -1,0 +1,27 @@
+{
+  "npc_name": "铁匠",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "铁匠",
+      "text": "少侠，如果想要买兵器的话，请找我们老板，我还有很多活要忙！",
+      "img": "\\head\\城镇\\铁匠\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "好的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

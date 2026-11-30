@@ -1,0 +1,29 @@
+{
+  "id": "黄金玲珑",
+  "name": "黄金玲珑",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【纵横天下】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "前往太湖收集20个天月血图残片交给慧明方丈。",
+      "description": "",
+      "required_items": [
+        {
+          "item_name": "天月血图残片",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

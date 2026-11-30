@@ -1,0 +1,250 @@
+{
+  "npc_name": "太公佑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_12",
+      "speaker": "太公佑",
+      "text": "你的异性同伴呢？",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($太公垂钓 != 2)",
+          "Return",
+          "EndIf",
+          "If($青炔火玉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "太公佑",
+      "text": "天下唯女子与小人难养也!",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "这话有点偏激了点吧!事情没有绝对的哦。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "太公佑",
+      "text": "你是谁啊？我又不认识你。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "是你爹叫我来的，看看你们两夫妻发生了什么事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "太公佑",
+      "text": "原来是父亲叫你来的。提到我家那口子，我就一肚子的火。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "有什么事解决不了的，关门一家亲，都是一家的人。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "太公佑",
+      "text": "我那妻子，性格特别的爆燥，动不动就打人，小孩子经常被她打的青一块紫一块的。我说她两句，她就给我一顿臭骂，你说这日子怎么过？刚才孩子被她打了，我就和她吵，她还是这个样子，以前她不是这样的，也不知道是怎么了。现在我最担心孩子，你能帮我给孩子找些治伤的药吗？",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [
+        {
+          "text": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有别的事，一会儿我再帮你好吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "太公佑",
+      "text": "在杭州城外帮我采集五株葛根、在七星洞帮我找五株黄柏吧。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太公佑奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "太公佑",
+      "text": "好，我等你!",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($青炔火玉 == 1)",
+          "GetItem(\"葛根\",5,$tmp)",
+          "GetItem(\"黄柏\",5,$amp)",
+          "If($tmp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "太公佑",
+      "text": "葛根还不够啊!",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "太公佑",
+      "text": "黄柏还不够啊!",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "太公佑",
+      "text": "已经打到了吗？太好了，谢谢你，我先治疗孩子。你等一下。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太公佑奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($性别 != 0)",
+          "If($队友性别 != 0 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "太公佑",
+      "text": "你的异性同伴呢？",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($青炔火玉 == 2)",
+          "RunTask(\"\\Task\\主线任务\\太公佑奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "太公佑",
+      "text": "什么？居然有这样的事？难道我是错怪了娘子。唉，我真是不应该!多谢姑娘告诉我实情，我会好好待文清的。",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "主角",
+      "text": "嗯，希望你们俩夫妻可以和和睦睦，我们就先走了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "太公佑",
+      "text": "嗯，那好，多谢你们了，你们路过河边的时候，请转告父亲，我们已经没事了，请他老人家不要担心了!",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_67",
+      "speaker": "主角",
+      "text": "行了，你好好照顾孩子和你老婆吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_68",
+      "speaker": "主角",
+      "text": "(把发生了的事转告渔翁。)",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\太公佑奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "太公佑",
+      "text": "......",
+      "img": "\\head\\城镇\\公子\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

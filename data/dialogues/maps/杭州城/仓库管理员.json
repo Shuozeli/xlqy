@@ -1,0 +1,52 @@
+{
+  "npc_name": "仓库管理员",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "仓库管理员",
+      "text": "客官,您要存东西或者购买稀有的东西吗?本管理员信誉一流,东西交给我保管,绝对没问题.在打开仓库的同时，您也可以把回城点设置到这里.另外本店新进一批稀有物品，欢迎选购。",
+      "img": "\\head\\正派\\掌门\\003.Img",
+      "options": [
+        {
+          "text": "打开仓库",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "设定回城点",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "打开藏珍阁",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "仓库管理员",
+      "text": "已经把您的回城点设定在这里了。",
+      "img": "\\head\\正派\\掌门\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel==3)",
+          "RunScript(\"\\Talk\\主角\\藏珍阁.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

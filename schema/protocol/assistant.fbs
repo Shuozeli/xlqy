@@ -1,0 +1,404 @@
+// assistant.fbs — server-hosted 仙侣助手 control plane and statistics.
+//
+// The assistant reducer and runtime are server-owned. Clients may start, stop,
+// update configuration, and observe one shared run for the selected character.
+// No table in this file carries client-authored damage, rewards, runtime cursors,
+// or an assistant action origin.
+
+include "movement.fbs";
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+enum AssistantPhase:ubyte {
+  Idle = 0,
+  Searching = 1,
+  Pursuing = 2,
+  Dismounting = 3,
+  SelectingSkill = 4,
+  AwaitingAction = 5,
+  PreparingCast = 6,
+  Recovering = 7,
+  Suspended = 8,
+  Stopping = 9,
+  Meditating = 10,
+  Escaping = 11,
+  Exchanging = 12,
+}
+
+enum AssistantActivityKind:ubyte {
+  Pickup = 0,
+  Skin = 1,
+  Gather = 2,
+  Mine = 3,
+  Combat = 4,
+}
+
+enum AssistantExchangeKind:ubyte {
+  ImmortalDew = 0,
+  DemonSoul = 1,
+  TrialStone = 2,
+}
+
+// Boss identity is independent from MonsterGrade. This policy controls only
+// explicit BossKind::Boss targets; ordinary gold monsters remain ordinary.
+enum AssistantBossPolicy:ubyte {
+  Any = 0,
+  ExcludeBosses = 1,
+  OnlyBosses = 2,
+}
+
+enum AssistantStopReason:ubyte {
+  None = 0,
+  UserRequested = 1,
+  ManualOverride = 2,
+  Dead = 3,
+  MapChanged = 4,
+  ExclusiveActivity = 5,
+  NoControllerPresent = 6,
+  NoUsableSkill = 7,
+  ProtocolDesync = 8,
+  ServerRestart = 9,
+}
+
+enum AssistantControlResultKind:ubyte {
+  Accepted = 0,
+  StaleRevision = 1,
+  AlreadyRunning = 2,
+  NotRunning = 3,
+  InvalidConfig = 4,
+  CapabilityDenied = 5,
+  StaleRun = 6,
+}
+
+enum AssistantFailureKind:ubyte {
+  Unspecified = 0,
+  NavigationUnreachable = 1,
+  NavigationNoProgress = 2,
+  NoDamageProgress = 3,
+  SkillRejected = 4,
+  ActionTimeout = 5,
+  PreparationTimeout = 6,
+  Death = 7,
+}
+
+table AssistantSkillCondition {
+  min_nearby_targets:uint16 = 1;
+  target_life_below_percent:uint8 = 100;
+  actor_life_above_percent:uint8;
+  actor_mana_above_percent:uint8;
+  actor_thew_above_percent:uint8;
+  boss_only:bool;
+  require_buff_absent:string;
+}
+
+// Config v3 selects the current F1..F10 binding, resolved at each attempt.
+// skill_id is retained solely for explicit legacy-config migration. A v3
+// runnable slot must not contain a legacy skill_id. Normal casting validation
+// remains authoritative; choosing a quick key does not grant a skill.
+table AssistantSkillSlot {
+  skill_id:string;
+  min_interval_ms:uint32;
+  condition:AssistantSkillCondition;
+  // Config v2: disabled slots retain their position, skill and interval.
+  disabled:bool = false;
+  // 0..9 = F1..F10; 255 = not yet assigned (including legacy input).
+  quick_slot:uint8 = 255;
+}
+
+// A preference changes ordering only; it never turns a rejected target into
+// an accepted one. Every populated predicate must match. Lower priority wins.
+table AssistantTargetPreference {
+  template_id:string;
+  exact_name:string;
+  monster_grade:MonsterGrade = MonsterGradeUnspecified;
+  boss_kind:BossKind = BossKindUnspecified;
+  priority:uint16;
+}
+
+table AssistantTargetFilter {
+  include_template_ids:[string];
+  exclude_template_ids:[string];
+  include_exact_names:[string];
+  exclude_exact_names:[string];
+  // Empty exclusions mean every presentation grade is accepted.
+  excluded_monster_grades:[MonsterGrade];
+  boss_policy:AssistantBossPolicy = Any;
+  preferences:[AssistantTargetPreference];
+  // Config v7: independent source Memo switch. Null preserves unresolved legacy
+  // rules; false retains the Memo but does not filter, true + empty rejects all.
+  name_filter_enabled:bool = null;
+}
+
+table AssistantActivityConfig {
+  kind:AssistantActivityKind = Pickup;
+  enabled:bool;
+  filter:AssistantTargetFilter;
+}
+
+// Config v4 protection. Editable source numeric fields retain signed values:
+// nonpositive intervals bypass modulo, and percentages are integer arithmetic.
+table AssistantMedicineRule {
+  enabled:bool;
+  threshold_percent:int = 50;
+  interval_seconds:int = 2;
+  item_name:string;
+}
+
+// Omitted config/rows mean disabled defaults, including in an explicit v4
+// profile. This is declared optional-field behavior, not version negotiation.
+table AssistantMedicineConfig {
+  enabled:bool;
+  life:AssistantMedicineRule;
+  thew:AssistantMedicineRule;
+  mana:AssistantMedicineRule;
+  pet_life:AssistantMedicineRule;
+}
+
+// Config v5: automatic meditation is separate from medicine consumption.
+table AssistantMeditationRule {
+  enabled:bool;
+  threshold_percent:int = 50;
+}
+
+table AssistantMeditationConfig {
+  enabled:bool;
+  life:AssistantMeditationRule;
+  thew:AssistantMeditationRule;
+  mana:AssistantMeditationRule;
+  pet_life:AssistantMeditationRule;
+}
+
+// Original AutoEscape: each selected class means >= that class.
+table AssistantEscapeConfig {
+  enabled:bool;
+  green:bool;
+  blue:bool;
+  purple:bool;
+  gold:bool;
+}
+
+// Original Assistant.cpp AutoRandom efficiency protection. The editable
+// signed interval preserves the source comparison for nonpositive values.
+table AssistantEfficiencyConfig {
+  enabled:bool;
+  interval_seconds:int = 60;
+}
+
+// Source automatic chat is independent of Run/Stop and death protection.
+table AssistantChatConfig {
+  enabled:bool = true;
+  channel:uint8;
+  interval_seconds:uint32 = 60;
+  lines:[string];
+}
+
+table AssistantConfig {
+  activities:[AssistantActivityConfig];
+  // Slot order is execution order. Original source limits: six attack, four support.
+  attack_skills:[AssistantSkillSlot];
+  support_skills:[AssistantSkillSlot];
+  medicine:AssistantMedicineConfig;
+  meditation:AssistantMeditationConfig;
+  escape:AssistantEscapeConfig;
+  auto_mount:bool;
+  chat:AssistantChatConfig;
+  // Original Assistant.cpp AutoJoinTeam: accept a pending team invite only
+  // while the assistant runtime is running.
+  auto_team:bool;
+  // Original AutoRepairItem runs before the m_Running guard every 600
+  // MainLoop callbacks, so these remain active while the combat assistant is
+  // stopped.
+  auto_repair:bool;
+  auto_identify:bool;
+  // Original AutoOpenItem runs only from the running OnNormal branch.
+  auto_open_package:bool;
+  // Original AutoRandom runs after escape/sit and before package opening.
+  efficiency:AssistantEfficiencyConfig;
+  // Original CheckBox15 / config.ini [基本设置]生命显示: copied into
+  // GpOption->m_DrawLifeNum by ApplyToIniFile (including at form Init), so
+  // it persists across sessions. Display-only; the server stores and echoes it.
+  show_life:bool = true;
+  // Remake-only 自动捕捉 (config schema v13). The original 仙侣助手 has no
+  // pet capture; when on, a 自动打怪 target that 捕捉宠物 can catch is cast on
+  // with the learned catch skill instead of being attacked to death.
+  auto_capture:bool;
+}
+
+table C2sAssistantStart {
+  client_request_id:uint64;
+  expected_runtime_revision:uint64;
+  expected_config_revision:uint64;
+}
+
+table C2sAssistantStop {
+  client_request_id:uint64;
+  run_id:uint64;
+  expected_runtime_revision:uint64;
+}
+
+table C2sAssistantUpdateConfig {
+  client_request_id:uint64;
+  run_id:uint64;
+  expected_runtime_revision:uint64;
+  expected_config_revision:uint64;
+  config_version:uint32;
+  config:AssistantConfig;
+}
+
+table C2sAssistantStatisticsRefresh {
+  client_request_id:uint64;
+  run_id:uint64;
+  expected_runtime_revision:uint64;
+}
+
+table C2sAssistantStatisticsClear {
+  client_request_id:uint64;
+  run_id:uint64;
+  expected_runtime_revision:uint64;
+  expected_statistics_sequence:uint64;
+}
+
+// The browser submits only this closed choice. Item names, coordinates and
+// source script paths stay server-owned.
+table C2sAssistantExchange {
+  kind:AssistantExchangeKind = ImmortalDew;
+  running:bool;
+}
+
+table AssistantNamedCount {
+  name:string;
+  amount:uint64;
+}
+
+table AssistantAmount {
+  stable_id:string;
+  amount:int64;
+}
+
+table AssistantFailureCount {
+  kind:AssistantFailureKind;
+  count:uint64;
+}
+
+// Absolute counters for initial connection, resync, and periodic recovery.
+table AssistantStatisticsSnapshot {
+  sequence:uint64;
+  running_ms:uint64;
+  combat_ms:uint64;
+  suspended_ms:uint64;
+  kills:uint64;
+  deaths:uint64;
+  experience:int64;
+  currencies:[AssistantAmount];
+  items_gained:[AssistantAmount];
+  items_consumed:[AssistantAmount];
+  failures:[AssistantFailureCount];
+  numen:int64;
+  pickup_attempts:uint64;
+  gather_attempts:uint64;
+  mining_attempts:uint64;
+  skinning_attempts:uint64;
+  named_items:[AssistantNamedCount];
+  named_kills:[AssistantNamedCount];
+  named_uses:[AssistantNamedCount];
+}
+
+// Original Assistant.cpp loads aggregate and named counters from the selected
+// .cfg file. The server assigns a fresh publication sequence; the client-sent
+// snapshot contributes only the source-visible counters.
+table C2sAssistantStatisticsImport {
+  client_request_id:uint64;
+  run_id:uint64;
+  expected_runtime_revision:uint64;
+  expected_statistics_sequence:uint64;
+  statistics:AssistantStatisticsSnapshot;
+}
+
+// Signed changes after `sequence`; clients apply only the next sequence.
+table S2cAssistantStatisticsDelta {
+  run_id:uint64;
+  runtime_revision:uint64;
+  sequence:uint64;
+  running_ms:int64;
+  combat_ms:int64;
+  suspended_ms:int64;
+  kills:int64;
+  deaths:int64;
+  experience:int64;
+  currencies:[AssistantAmount];
+  items_gained:[AssistantAmount];
+  items_consumed:[AssistantAmount];
+  failures:[AssistantFailureCount];
+}
+
+// Enough server-authored information for a newly attached renderer to join a
+// cast already in progress. Ordinary lifecycle changes still use
+// S2cSkillPresentation.
+table AssistantActiveSkillPresentation {
+  cast_id:string;
+  actor_id:string;
+  target_id:string;
+  skill_id:string;
+  map_id:string;
+  level:uint8;
+  actor_x:uint16;
+  actor_y:uint16;
+  target_x:uint16;
+  target_y:uint16;
+  direction:uint8;
+  geometry_seed:string;
+  geometry_phase:uint16;
+  started_at_server_ms:uint64;
+  duration_ms:uint32;
+}
+
+table S2cAssistantSnapshot {
+  run_id:uint64;
+  runtime_revision:uint64;
+  config_revision:uint64;
+  phase:AssistantPhase = Idle;
+  reason:AssistantStopReason = None;
+  target_entity_id:string;
+  current_skill_id:string;
+  started_at_server_ms:uint64;
+  config_version:uint32;
+  validated_config:AssistantConfig;
+  statistics:AssistantStatisticsSnapshot;
+  active_motion:ActorMotionPlan;
+  active_skill:AssistantActiveSkillPresentation;
+  // Assistant.cpp Button5/6 alter m_Running without changing RunCheck.
+  // This checkbox is independent of the active exchange runtime phase.
+  run_checkbox_checked:bool = false;
+}
+
+table S2cAssistantStateChanged {
+  run_id:uint64;
+  runtime_revision:uint64;
+  config_revision:uint64;
+  phase:AssistantPhase = Idle;
+  reason:AssistantStopReason = None;
+  target_entity_id:string;
+  current_skill_id:string;
+  changed_at_server_ms:uint64;
+  run_checkbox_checked:bool = false;
+}
+
+table S2cAssistantControlResult {
+  client_request_id:uint64;
+  run_id:uint64;
+  runtime_revision:uint64;
+  config_revision:uint64;
+  kind:AssistantControlResultKind = Accepted;
+  reason:string;
+}
+
+// Broadcast after one accepted server-side configuration commit so every
+// attached device replaces its last acknowledged copy. Local UI drafts are not
+// authoritative and never appear here before validation succeeds.
+table S2cAssistantConfigChanged {
+  config_revision:uint64;
+  config_version:uint32;
+  validated_config:AssistantConfig;
+  changed_at_server_ms:uint64;
+}

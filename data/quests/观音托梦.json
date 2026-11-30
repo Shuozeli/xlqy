@@ -1,0 +1,42 @@
+{
+  "id": "观音托梦",
+  "name": "观音托梦",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【天外飞仙－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "去洞庭湖收集20颗人蛇丹。",
+      "description": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+      "required_items": [
+        {
+          "item_name": "人蛇丹",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "打衡山的白虎取得玄天炉。",
+      "description": "黑炎子又要我去找玄天炉没办法为了白鹤台，只能去衡山把看管玄天炉的白虎打退才能得到玄天炉。",
+      "required_items": [
+        {
+          "item_name": "玄天炉",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

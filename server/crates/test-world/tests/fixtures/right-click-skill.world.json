@@ -1,0 +1,41 @@
+{
+  "format": "xlqy-test-world",
+  "id": "skills/right-click-targetless",
+  "random_seed": 260928,
+  "clock": { "kind": "controlled", "unix_ms": 1790553600000 },
+  "accounts": [
+    {
+      "id": "right-click-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "right-click-player",
+          "name": "右键法术甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 10
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [
+            { "skill": "道家/剑术/003", "level": 1 },
+            { "skill": "道家/剑术/001", "level": 1 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/剑术/003" },
+            { "slot": 1, "skill": "道家/剑术/001" }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

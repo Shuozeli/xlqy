@@ -1,0 +1,43 @@
+{
+  "npc_name": "唐公子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "卖画先生",
+      "text": "卖字画了啊，全部都是真迹，绝无假货啊。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "唐公子",
+      "text": "这副唐伯虎的画似乎是墨迹未干，刚刚画完的样子啊？",
+      "img": "\\head\\城镇\\公子\\014.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "卖画先生",
+      "text": "这是因为、因为、因为南方天气湿得过，所以才会象墨迹未干的样子，你买不买，不买的话不要乱碰啊。",
+      "img": "\\head\\城镇\\老板\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "唐公子",
+      "text": "我怎么越看越不象是真的呢。。。。。。",
+      "img": "\\head\\城镇\\公子\\014.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

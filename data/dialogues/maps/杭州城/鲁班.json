@@ -1,0 +1,231 @@
+{
+  "npc_name": "鲁班",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鲁班",
+      "text": "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鲁班的礼物 == 0)",
+          "GetItem(\"雪里烧\",1,$雪里烧)",
+          "If($雪里烧 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "鲁班",
+      "text": "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "鲁班",
+      "text": "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "听说鲁班是一代名匠呢，正好，我这里有一杯雪里烧，我请你喝吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "鲁班",
+      "text": "多谢，真的是雪里烧啊！太好了！你可真是好人！这样吧，为了感谢你，尽到我的心意，你去<color=255,128,0>花雨洞</color>找<color=255,128,0>1根上等紫檀木</color>，<color=255,128,0>10根杨柳木</color>，<color=255,128,0>5份蚕丝</color>，<color=255,128,0>1粒定风珠</color>。我帮你做一件东西！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "制器大师出手，一定非同凡响。好我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\雪里烧.txt\")",
+          "SetTaskVar($鲁班的礼物,1)",
+          "AddTaskLog(\"鲁班的礼物\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "我还有很重要的事，还是以后再来吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "鲁班",
+      "text": "那好吧，你有机会再来吧！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鲁班的礼物 == 1)",
+          "GetItem(\"上等紫檀木\",1,$ztm)",
+          "GetItem(\"杨柳木\",10,$ylm)",
+          "GetItem(\"蚕丝\",5,$cs)",
+          "GetItem(\"定风珠\",1,$dfz)",
+          "If($ztm << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "鲁班",
+      "text": "上等紫檀木还不够！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ylm << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "鲁班",
+      "text": "杨柳木还不够！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($cs << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "鲁班",
+      "text": "蚕丝还不够！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($dfz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "鲁班",
+      "text": "定风珠还不够！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "鲁班",
+      "text": "少侠动作还挺快，这件东西叫做<color=255,128,0>紫檀定魂樽</color>，你拿着它，可以和<color=255,128,0>伯玉(139,89)</color>换仙药哦！你可要收好了！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\鲁班的礼物奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($鲁班的礼物 == 2)",
+          "If($伯玉之泣 == 2)",
+          "Return",
+          "EndIf",
+          "GetItem(\"紫檀定魂樽\",\"1\",$tmp)",
+          "If($tmp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "鲁班",
+      "text": "请收好<color=255,128,0>紫檀定魂樽</color>！",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补紫檀定魂樽.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "鲁班",
+      "text": "少侠找我有事吗？",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "鲁班",
+      "text": "少侠找我有事吗？",
+      "img": "\\head\\城镇\\路人\\018.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

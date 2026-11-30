@@ -1,0 +1,51 @@
+{
+  "id": "寻找皇宇飞",
+  "name": "寻找皇宇飞",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "路路通"
+      ],
+      "task_text": "带着万能钥匙去巫山秘道开启象魔的宝箱",
+      "description": "从刘政雪手中拿到藏宝图找路路通解读,但事前需答应路路通拿宝藏的一件物品",
+      "required_items": [
+        {
+          "item_name": "隐幻兜",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 60000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "路路通",
+        "象魔的宝箱"
+      ],
+      "task_text": "将隐幻兜交给路路通。",
+      "description": "从路路通那拿到宝箱钥匙,去巫山秘道看看宝箱中究竟有什么奥秘.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 60000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "荒原护法",
+  "name": "荒原护法",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "单道长"
+      ],
+      "task_text": "到仙霞岭密道替单道长收集五颗鲜蛇胆.",
+      "description": "炼丹是需要材料的,单道长要考验一下你的胆识，帮助单道长从仙霞岭密道里的独眼盗贼那里夺得鲜蛇胆。",
+      "required_items": [
+        {
+          "item_name": "鲜蛇胆",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "单道长"
+      ],
+      "task_text": "再次前往仙霞岭密道替单道长收集一根根须.",
+      "description": "做事不能半途而废哦！根须也出自于仙霞岭密道，在石锤盗贼那，再艰难也要去做。",
+      "required_items": [
+        {
+          "item_name": "根须",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 6050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

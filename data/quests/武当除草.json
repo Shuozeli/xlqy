@@ -1,0 +1,54 @@
+{
+  "id": "武当除草",
+  "name": "武当除草",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "萧木",
+        "彩霞"
+      ],
+      "task_text": "帮萧木将玫瑰花束送给心爱的人彩霞.",
+      "description": "萧木将玫瑰花做成花束想送给心爱的姑娘，但苦不知姑娘心意。因此不敢贸然前往，因此请中间人拿着信物代为转达。",
+      "required_items": [
+        {
+          "item_name": "玫瑰花束",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "萧木",
+        "彩霞"
+      ],
+      "task_text": "帮萧木将玫瑰花束送给心爱的人彩霞.",
+      "description": "萧木将玫瑰花做成花束想送给心爱的姑娘，但苦不知姑娘心意。因此不敢贸然前往，因此请中间人拿着信物代为转达。",
+      "required_items": [
+        {
+          "item_name": "玫瑰花束",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,43 @@
+{
+  "npc_name": "莹月",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "莹月",
+      "text": "听说最近城里不是很太平呢,我要帮助官府缉拿罪犯.",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "女侠真是义博云天啊.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "莹月",
+      "text": "哪有了!呵呵,这次给的奖金很丰厚呢!",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "………………",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "鬼海魔劫",
+  "name": "鬼海魔劫",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "到桐柏山秘道找杨玉欢要回丹凤锦佩,还给李龙极.",
+      "description": "杨玉欢欺骗了李龙极,帮李龙极找她要回丹凤锦佩,了却这段孽缘.",
+      "required_items": [
+        {
+          "item_name": "丹凤锦佩",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李龙极",
+        "杨玉欢"
+      ],
+      "task_text": "打败杨玉欢,要回丹凤锦佩.",
+      "description": "杨玉欢不肯交还丹凤锦佩,还对我动手,看来不得不教训她了.",
+      "required_items": [
+        {
+          "item_name": "丹凤锦佩",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "杨玉欢",
+        "李龙极"
+      ],
+      "task_text": "把丹凤锦佩交还李龙极.",
+      "description": "事情终于解决了,把丹凤锦佩交给李龙极吧.",
+      "required_items": [
+        {
+          "item_name": "丹凤锦佩",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 66000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

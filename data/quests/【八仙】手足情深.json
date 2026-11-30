@@ -1,0 +1,37 @@
+{
+  "id": "【八仙】手足情深",
+  "name": "【八仙】手足情深",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "守阵一族--天星"
+      ],
+      "task_text": "到七星洞二层收集三种水晶。",
+      "description": "守阵一族--天星可以帮助将破碎的水晶合成完成的水晶。",
+      "required_items": [
+        {
+          "item_name": "破碎火之水晶",
+          "count": 8
+        },
+        {
+          "item_name": "破碎冰之水晶",
+          "count": 8
+        },
+        {
+          "item_name": "破碎雷之水晶",
+          "count": 8
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

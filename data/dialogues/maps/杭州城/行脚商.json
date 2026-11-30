@@ -1,0 +1,252 @@
+{
+  "npc_name": "行脚商",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "行脚商",
+      "text": "要麝香吗？我这可是正宗名药！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "哦？麝香，我想要！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "行脚商",
+      "text": "这麝香可是很名贵的药材，不是一般人可以买得起的！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "那需要多少钱？我急着拿药救人！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "行脚商",
+      "text": "呵呵，看在少侠救人的面上，我就要你50两吧！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "行脚商",
+      "text": "您的钱不够！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "行脚商",
+      "text": "好，这是麝香，你收好！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\获得麝香.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($帮助凤仙 == 3)",
+          "If($行商艰难 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "好你个行脚商，敢骗我，人命关天，也容你拿来胡闹吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "行脚商",
+      "text": "少侠，少侠，您先消消气，请先听我解释一下！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "还有什么好解释的？你们这些黑心的家伙！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "行脚商",
+      "text": "少侠，并非我有意欺骗您，我实在也是逼不得已啊！想我在这里也卖了10多年的货了，又欺骗过谁呢？",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "那到底是怎么回事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "行脚商",
+      "text": "前一阵，我碰到一伙贼人，他们抢走了我全部家当，并威逼我在这里卖这些假药，如果我每天不给他们1000两，他们就杀了我全家！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "行脚商",
+      "text": "少侠，我也是无可奈何啊！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "那你还有没有麝香了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "行脚商",
+      "text": "当然有，不过已经尽数被他们抢走了！少侠，您大恩大德，帮我除掉他们，并把我的家当夺回来好吗？",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "行脚商",
+      "text": "我知道<color=255,128,64>强盗无踪</color>一伙人经常出现在西郊外！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "好吧，你在这里等！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"行商艰难\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($行商艰难,2)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($行商艰难 == 2)",
+          "GetItem(\"行脚商的家当\",1,$jd)",
+          "If($jd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "行脚商",
+      "text": "少侠，你一定要帮帮我！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "行脚商",
+      "text": "谢谢少侠，你的大恩大德我没齿难忘！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "行脚商",
+      "text": "这是真麝香，就送给您了！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\夺回家当奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "行脚商",
+      "text": "神秘货物，先买先得！",
+      "img": "\\Head\\城镇\\老板\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,23 @@
+{
+  "npc_name": "丝线商人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "丝线商人",
+      "text": "各种丝线应有尽有，快来看看吧.",
+      "img": "head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\丝线.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

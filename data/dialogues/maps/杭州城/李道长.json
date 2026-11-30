@@ -1,0 +1,175 @@
+{
+  "npc_name": "李道长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李道长",
+      "text": "为了三元日，东西还没有找好，我该怎么办啊。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"三元日的筹备\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李道长",
+      "text": "活动终于顺利进行了。",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($三元日的筹备 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李道长",
+      "text": "多亏了你,要不三元日真的没法再开了.",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($三元日的筹备 == 1)",
+          "GetItem(\"青灯\",$青灯)",
+          "GetItem(\"古卷\",$古卷)",
+          "GetItem(\"黄纸\",$黄纸)",
+          "GetItem(\"朱砂\",$朱砂)",
+          "If ($青灯 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "李道长",
+      "text": "<color=255,128,64>青灯</color>还没找到么?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($古卷 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "李道长",
+      "text": "<color=255,128,64>古卷</color>还没找到么?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($黄纸 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "李道长",
+      "text": "<color=255,128,64>黄纸</color>还没找到么?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($朱砂 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "李道长",
+      "text": "<color=255,128,64>朱砂</color>还没找到么?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "找到这些东西真是不容易,你看是不是这些.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "李道长",
+      "text": "这么快就把东西收集好了,这次三元日一定不会比前几届逊色.",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\李道长的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($三元日的筹备 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "李道长",
+      "text": "这次下山,是为了庆祝三元日而准备东西来了!是这些东西都不太好找,你能帮帮我吗?",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [
+        {
+          "text": "1、好的,我就帮你找找这些材料吧.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、对不起,我还有其他事情,暂时帮不了你.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "李道长",
+      "text": "需要筹备的东西有<color=255,128,64>青灯</color>、<color=255,128,64>古卷</color>、<color=255,128,64>黄纸</color>、<color=255,128,64>朱砂</color>,听说在<color=255,128,64>仙霞岭密道</color>有这样的宝物!",
+      "img": "\\Head\\城镇\\老人\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\李道长的奖励.txt\")",
+          "AddTaskLog(\"三元日的筹备\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($三元日的筹备,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

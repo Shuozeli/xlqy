@@ -1,0 +1,620 @@
+{
+  "id": "儒家/电系/008",
+  "name": "闪雷之劫",
+  "description": "释放多个闪电追踪",
+  "profession": "儒家",
+  "school": "电系",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 2,
+  "target": "ENTITY",
+  "target_code": "1",
+  "move_code": 11,
+  "move_type": "MULTI_TRACE",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 3,
+  "damage_hits": 3,
+  "attack_range": 128,
+  "direction": 16,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 6,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 14,
+      "fight_point_cost": 10,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 30,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -84,
+        "fire": 0,
+        "lightning": 10,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 22,
+      "fight_point_cost": 16,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 53,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -81,
+        "fire": 0,
+        "lightning": 16,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 30,
+      "fight_point_cost": 22,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 77,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -78,
+        "fire": 0,
+        "lightning": 23,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 38,
+      "fight_point_cost": 28,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 100,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -74,
+        "fire": 0,
+        "lightning": 28,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 46,
+      "fight_point_cost": 34,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 124,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -69,
+        "fire": 0,
+        "lightning": 36,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 54,
+      "fight_point_cost": 40,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 146,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -63,
+        "fire": 0,
+        "lightning": 43,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 62,
+      "fight_point_cost": 46,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 170,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -56,
+        "fire": 0,
+        "lightning": 51,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 52,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 193,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -48,
+        "fire": 0,
+        "lightning": 59,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 78,
+      "fight_point_cost": 58,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 217,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -39,
+        "fire": 0,
+        "lightning": 64,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 240,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -28,
+        "fire": 0,
+        "lightning": 69,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 7,
+        "duration": 3,
+        "cast_delay": 1,
+        "aoe_range": 32,
+        "max_distance": 800,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "faint": 3
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\电系\\闪雷之劫.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\电系\\闪雷之劫.img",
+    "img_explode": "\\Magic\\儒家\\电系\\闪雷之劫爆炸.img",
+    "sound_cast": "\\sound\\法术\\儒家\\电系\\闪雷之劫.wav",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\电系\\闪雷之劫爆炸.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\电系\\闪雷之劫.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/闪雷之劫.Img",
+          "sha256": "f43e7efb5638b26556b3c5696faf742e461c192e7c4603cf10013162d74988b1"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\电系\\闪雷之劫.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/电系/闪雷之劫.Img",
+          "sha256": "6732998581ac14eb2adc3cc88e3405b37e24b717ed9376ab52cf2944876d3858"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\电系\\闪雷之劫爆炸.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/电系/闪雷之劫爆炸.Img",
+          "sha256": "153826ef98900014dc579c4d3ee0cb33ed3d46b077462a6ec058f0f35d725199"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\电系\\闪雷之劫.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/电系/闪雷之劫.wav",
+          "sha256": "403379949a71f0d81f7b3713c4f446a95c77f56ab040ea930b2d1093b0aaade4"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\电系\\闪雷之劫爆炸.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/电系/闪雷之劫爆炸.wav",
+          "sha256": "f4ff54960eaabfa3836e62fb6d668424016b682e0bd8a3236f51aba71b7d87e9"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [
+    {
+      "section": "1",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "10",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "2",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "3",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "4",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "5",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "6",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "7",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "8",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    },
+    {
+      "section": "9",
+      "key": "距离",
+      "values": [
+        "800",
+        "800"
+      ],
+      "effective_value": "800"
+    }
+  ],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/008.txt",
+  "_source_sha256": "eb113314813065bd12c6d70026aeae16d3df5b48014de8c9efdc18a2592b9bdd"
+}

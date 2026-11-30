@@ -1,0 +1,45 @@
+{
+  "npc_name": "船夫",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "船夫",
+      "text": "少侠要去哪里？坐我的船包管又快又便宜。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"选择要去的地点\");",
+          "AddChoice(\"杭州城\",\" \",\"87两\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "GetGold($tmp)",
+          "If($tmp << 87)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\太湖\\船夫\\太湖_杭.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

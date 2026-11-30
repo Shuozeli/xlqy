@@ -1,0 +1,132 @@
+{
+  "npc_name": "百花仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "百花仙子",
+      "text": "恭喜你已经知道的自己前世，祝愿你从此幸福一生！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "百花仙子",
+      "text": "你不够10级，还不能取得前世花神或花神使者的身份！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetSex($Sex)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "百花仙子",
+      "text": "相传世间的每个女子都曾经是仙界的一位花神，而每个男子都是一位守护花神的使者.",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "百花仙子",
+      "text": "轮回转世，在今世你究竟是仙界的哪位花神或花神使者，我会根据你的出生时间、姓名以及相关的属性来确定。",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "If ($Sex ==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "百花仙子",
+      "text": "姑娘需要知道你今世是什么花神的化身吗？",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [
+        {
+          "text": "我想知道",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没什么兴趣",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "百花仙子",
+      "text": "恭喜姑娘了，希望你能找到属于你的花神使者，从此幸福一生！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\领取花名.txt\")",
+          "AddEffect(\"\\Skill\\效果\\烟花\\002.txt\")",
+          "AddEffect(\"\\Skill\\效果\\烟花\\004.txt\")",
+          "EndIf",
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "百花仙子",
+      "text": "公子需要知道你今世是什么花神使者的化身吗？",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [
+        {
+          "text": "我想知道",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "没什么兴趣",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "百花仙子",
+      "text": "恭喜公子了，希望你能找到属于你的花神，从此幸福一生！",
+      "img": "\\Head\\主角\\女主角\\050.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\活动\\领取花名.txt\")",
+          "AddEffect(\"\\Skill\\效果\\烟花\\002.txt\")",
+          "AddEffect(\"\\Skill\\效果\\烟花\\004.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

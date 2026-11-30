@@ -1,0 +1,38 @@
+{
+  "npc_name": "丫鬟小红",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "丫鬟小红",
+      "text": "小玉总是喜欢想入非非，少侠不要见怪啊！",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sex==1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "丫鬟小红",
+      "text": "侠女是来找老爷的吗？老爷在前堂呢。",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

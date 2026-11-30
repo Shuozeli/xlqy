@@ -1,0 +1,38 @@
+{
+  "npc_name": "丫鬟小青",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "丫鬟小青",
+      "text": "吕公子有的时候说话很奇怪，不过很有趣。",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($丫鬟小青==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "丫鬟小青",
+      "text": "小姐很喜欢吕公子的，只是不知道老爷会不会同意小姐和他在一起。",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

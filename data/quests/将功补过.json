@@ -1,0 +1,35 @@
+{
+  "id": "将功补过",
+  "name": "将功补过",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "捕快",
+        "刑无量"
+      ],
+      "task_text": "从杭州城西郊刑无量处夺回夜明珠。",
+      "description": "近年来盗匪猖獗，连州府供给朝廷的夜明珠也被大盗夺走。附近的府衙已经追查了些时日，但毫无进展，只能初步判定在出没于杭州西郊的刑无量犯案可能性大。追回夜明珠交给捕快。",
+      "required_items": [
+        {
+          "item_name": "夜明珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 1050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

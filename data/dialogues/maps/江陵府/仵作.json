@@ -1,0 +1,611 @@
+{
+  "npc_name": "仵作",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "仵作",
+      "text": "一晃二十年过去了...",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "仵作",
+      "text": "什么?有些刀伤?……这位兄弟,这件案子你不要插手了",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "为什么?我来找你就是为了让死者瞑目",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "仵作",
+      "text": "少侠也是个爱管闲事的人,管这件闲事的年轻人本城已经死了不少.你既然固执我就实话告诉你,江陵府的上任捕头雷啸三年前突然疯了,杀死了四个跟了他多年的兄弟后逃走,据说是进了巫山.你带来的这三具尸体上的刀伤就是雷啸的啸雷刀法所伤,这三年来已经有二十六个高手死在这种刀法之下了.少侠你好自为之.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "那我还非要去看看不可呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\蹊跷死因.txt\")",
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "仵作",
+      "text": "少侠执意要去,我也不好阻拦,那雷啸就在巫山,少侠珍重!",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L << 54)",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "仵作",
+      "text": "果然是英雄出少年,你去找雷啸居然还能活着回来.失敬,失敬.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "这件案子好像还隐藏着几个秘密,这张纸恐怕就是破解的关键.老先生能否洞察纸上的秘密?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "仵作",
+      "text": "《云梦楚阁图》!这张图重出江湖了!你从哪里得来的?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "什么什么图?这个案子和图有关?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "仵作",
+      "text": "恐怕雷啸三年前突然发疯也和这张图有关.这是一张复制图的一部分,详细的情况一时和你说不清楚,我先告诉你,这些模糊的字写的是一封信.大意是让胡子能带一头牛去巫山,来换取这幅全图正本,落款是张四.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "张四?那个无赖?有意思,我再去会会他",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\幕后真凶.txt\")",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "仵作",
+      "text": "这事和无赖张四肯定脱不了关系!",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($幕后真凶 << 5)",
+          "Return",
+          "EndIf",
+          "If($宝图之谜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "仵作",
+      "text": "就是这张《云梦楚阁图》!少侠是否杀了司马追魂?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "正是,但老先生何以得知?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这件事与你无关",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "老先生怎么知道无赖张四的真实身份是司马追魂?为了这张图,他不知道害死了多少人!这张图里究竟有什么秘密?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "仵作",
+      "text": "少侠为江湖除此败类,也算是为江陵府的百姓做了件大好事.这件事说来话长,要从二十年前提起.当时的开封府,没有人不知道秦药这个名字.秦药人如其名,医术精湛,而且对书法绘画异常痴迷.这个人富甲一方,家中收藏了不少历代名家字画珍品.但是在十五年前的一个夜里,秦药家却突然失火.失火那晚秦府大门紧锁,全家人悄无声息地葬身火海,那些收藏也被火焰吞噬.这场灾祸中只有一个出门办事的仆役得以幸免,事后有传言说放火的人正是同一时间在江湖上消失的司马追魂.那个侥幸活下来的仆役后来在江陵做了仵作,也就是老朽",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "这么说,《云梦楚阁图》当年是秦药的收藏品,司马追魂为了这张图害死了秦府上下?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "仵作",
+      "text": "老朽之所以当了仵作,就是想通过衙门查找线索.我当时听说秦府出事后,立即赶了回来,衙门的人判断这起命案是有人先投毒使秦府上下人等昏迷,然后放火毁尸灭迹.于是我便偷着取走了一些死者的残骸,后来我日夜查访,终于发现残骸上所残留的毒真的是司马追魂的独门迷药--追魂香.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "那《云梦楚阁图》呢?你是如何判断它在司马追魂手上呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "仵作",
+      "text": "当时衙门和江湖中人也在追查这桩命案.但奇怪的是追查司马追魂的人和寻找《云梦楚阁图》的人都会消失,一去不回.于是老朽推断这两件事有所关联,《云梦楚阁图》或许就在司马追魂身上.少侠这次终于验证了老朽的推断.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "到底《云梦楚阁图》里有什么秘密,竟牵扯到这么多人命?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "仵作",
+      "text": "老朽也为这个疑问考证了十年,才发现这幅图里隐藏着楚王宝藏的入口,但现在一时也参不透.少侠如果放心,就把图留在老朽这里,去找来熊皮10张,雄黄5个,无根水10份,这些东西或许能够帮助老朽解开一些秘密.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "好，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\收宝图.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "仵作",
+      "text": "既是如此,老夫找别人好了.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($宝图之谜 == 1)",
+          "GetItem(\"熊皮\",10,$xp)",
+          "GetItem(\"雄黄\",5,$xh)",
+          "GetItem(\"无根水\",10,$wgs)",
+          "If($xp << 10 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "仵作",
+      "text": "熊皮还不够！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($xh << 5 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "仵作",
+      "text": "雄黄还不够！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($wgs << 10 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_75",
+      "speaker": "仵作",
+      "text": "无根水还不够！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "仵作",
+      "text": "很好,给老朽一些时间.现在我来试试把雄黄融进无根水里,涂在熊皮上……",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\宝图之谜.txt\")",
+          "Return",
+          "EndIf",
+          "If($L << 58)",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 << 6)",
+          "Return",
+          "EndIf",
+          "If($遗宝端倪 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "仵作",
+      "text": "成功了,《云梦楚阁图》里有另一份地图显示出来,宝藏的位置应该就在巫山秘道里.以目前掌握的线索,还不能弄清楚宝物的具体位置.少侠,请你去巫山秘道探一探,收集里面每种怪物的资料给老朽.杀20个巨爪熊怪和20个鹿角怪作为见证.老朽要利用这段时间继续研究藏宝图",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "等我先去查一查",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "时机不成熟,再等等",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_101",
+      "speaker": "仵作",
+      "text": "做事半途而废,老夫还是另觅他人吧!",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($遗宝端倪 == 1)",
+          "If($巨爪熊怪 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_108",
+      "speaker": "仵作",
+      "text": "事情怎么样了?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鹿角怪 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_112",
+      "speaker": "仵作",
+      "text": "事情怎么样了?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_115",
+      "speaker": "主角",
+      "text": "我已经查到在那里有巨爪熊怪和鹿角怪！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_116",
+      "speaker": "仵作",
+      "text": "太好了！哈哈哈哈",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\遗宝端倪.txt\")",
+          "Return",
+          "EndIf",
+          "If($遗宝端倪 << 2)",
+          "Return",
+          "EndIf",
+          "If($楚阁遗宝 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_124",
+      "speaker": "仵作",
+      "text": "老朽仔细研究了《云梦楚阁图》的表里,发现当年楚王藏宝时的地貌与现在的巫山秘道有很大差异,特别是当年藏宝的实际地点现在已经被地壳的变动完全淹没,一部分甚至成为矿脉暴露在地表,恐怕这一千多年来已经被人们挖尽了.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_125",
+      "speaker": "主角",
+      "text": "也就是说,司马追魂费尽心机得到的,不过是一个永远都找不到的泡影?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_126",
+      "speaker": "仵作",
+      "text": "造化弄人啊!机关算尽尽成空,到头来一觉春梦.不过少侠不必灰心,地质变迁绝非一日之功,这千年来秘道里怪物繁衍,想必有不少宝物被怪物取走了.怪物之间弱肉强食,纷争不断,宝物也不断易手,渐渐集中.少侠不妨去巫山秘道杀死怪物中的王者,找三个楚王宝箱来,看看老朽的推断是不是正确.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "此事虽凶险,不过还是值的一试",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "暂时怕无能为力",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_130",
+      "speaker": "仵作",
+      "text": "那就辛苦你了！",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_131",
+      "speaker": "主角",
+      "text": "你等我的消息吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"楚阁遗宝\")",
+          "SetTaskVar($楚阁遗宝,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_138",
+      "speaker": "仵作",
+      "text": "那好吧，楚王的遗物就让它一直埋着吧。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($楚阁遗宝 == 1)",
+          "GetItem(\"楚王宝箱\",3,$tmp)",
+          "If($tmp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_146",
+      "speaker": "仵作",
+      "text": "还没有收集够吗?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_149",
+      "speaker": "仵作",
+      "text": "你找到了!哈哈,看来老朽的判断力还没有老到无用的地步.少侠,这种宝箱是当年的巧匠用陨铁所铸,结构精密,坚固异常.老朽需要一些时间来研究破解的办法.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\楚阁遗宝.txt\")",
+          "Return",
+          "EndIf",
+          "If($楚阁遗宝 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_154",
+      "speaker": "仵作",
+      "text": "这种宝箱必须用特殊的钥匙才能打开,一旦打开,钥匙便会永久地卡在锁里.老朽试用了所有能找到的金属,却只制造出一把勉强堪用的钥匙来.请少侠选择打开哪个宝箱?",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [
+        {
+          "text": "金宝箱",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "银宝箱",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "铜宝箱",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_158",
+      "speaker": "仵作",
+      "text": "你选择的是它吗，好吧，希望可以开出好东西。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\金宝箱.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_163",
+      "speaker": "仵作",
+      "text": "你选择的是它吗，好吧，希望可以开出好东西。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\银宝箱.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_168",
+      "speaker": "仵作",
+      "text": "你选择的是它吗，好吧，希望可以开出好东西。",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\铜宝箱.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($楚阁遗宝 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_175",
+      "speaker": "仵作",
+      "text": "总算了却了老夫这么多年来的一桩心愿.",
+      "img": "\\head\\城镇\\老人\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

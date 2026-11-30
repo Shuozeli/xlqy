@@ -1,0 +1,198 @@
+{
+  "npc_name": "张生",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "张生",
+      "text": "谢谢，谢谢少侠帮我！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "张生",
+      "text": "呜呜呜...，我今日就要在此投河了断。",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "发生什么事了，好好的为什么想自杀？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "张生",
+      "text": "呜呜呜...，我今日就要在此投河了断.",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "发生什么事了，好好的为什么想自杀？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "张生",
+      "text": "哎，一言难尽，我本与杜府的小姐早有婚约，可不曾想家中突然遭遇变故，一贫如洗，杜府老员外就想毁约，生生拆散我俩，还说必须要<color=255,128,0>10个天香豆</color>才同意我们俩的婚事！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "张生",
+      "text": "我该如何是好，那天香豆又岂是轻意能得到的！我...我还是了断了算了，来世再与小姐续今世之缘！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [
+        {
+          "text": "帮助",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不帮助",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "一个男子汉为了这么一点儿事要死要活，丢不丢人！让我帮你去劝劝杜老爷吧！不过你也要拿出勇气来才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "张生",
+      "text": "你教训得是，真是太谢谢你了！我会努力的！那么杜老爷那儿就麻烦你了！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($落难鸳鸯,1)",
+          "AddTaskLog(\"落难鸳鸯\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "真没用，懒得理你，自己不努力，就不要指望别人！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "张生",
+      "text": "员外爷真的答应了？！太好了，太好了！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "张生",
+      "text": "多谢你，真不知道怎么说才好...",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "行了，什么都不要说了，以后对人家杜小姐好一点就行了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "张生",
+      "text": "嗯，这是一定的！一定的！谢谢你！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张生的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "张生",
+      "text": "少侠一定要帮我啊！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($落难鸳鸯 >= 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "张生",
+      "text": "谢谢，谢谢少侠！",
+      "img": "\\Head\\城镇\\公子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

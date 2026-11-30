@@ -1,0 +1,73 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/team-message-routing",
+  "random_seed": 260926,
+  "clock": { "kind": "controlled", "unix_ms": 1790438400000 },
+  "accounts": [
+    {
+      "id": "assistant-team-leader",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "leader",
+          "name": "TeamLead",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "assistant-team-running",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "running-target",
+          "name": "TeamRun",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "assistant-team-stopped",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "stopped-target",
+          "name": "TeamCtrl",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8206, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "assistant-team-control-leader",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "control-leader",
+          "name": "CtrlLead",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -1,0 +1,124 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "ui.web",
+ "date": "2026-11-19T19:34:53Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 409,
+  "distinct_sources": 409,
+  "translated_sources": 402,
+  "catalog_entries": 405,
+  "skipped_local": 2,
+  "skipped_model": 0,
+  "failed": 2,
+  "qa_warnings": 3,
+  "reviewed": 37,
+  "review_changes": 3,
+  "review_flags": 0,
+  "proxy_calls": 23,
+  "proxy_call_seconds": 519,
+  "wall_seconds": 392
+ },
+ "failed": [
+  {
+   "source": "本账号今日已有${w.account_claimers}/${w.account_claimers_max}个角色领取宝箱${w.account_slot_held ? '（含本角色）' : ''}",
+   "error": "- id 236 (本账号今日已有⟦0⟧/⟦1⟧个角色领取宝箱⟦2⟧): contains Chinese characters"
+  },
+  {
+   "source": "${day.day}日${day.signed ? '已签到' : ''}",
+   "error": "- id 6 (⟦0⟧日⟦1⟧): contains Chinese characters"
+  }
+ ],
+ "skipped": [
+  {
+   "source": "${caption}${index + 1} 快捷键",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "${map}${kind === 1 ? '采集' : '击败'}${target}×${required}",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  }
+ ],
+ "qa_warnings": [
+  {
+   "source": "金额",
+   "target": "Amount",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "组队邀请",
+   "target": "Party Invitation",
+   "warning": "glossary term not used: Form Party"
+  },
+  {
+   "source": "今日已签到",
+   "target": "Checked In Today",
+   "warning": "glossary term not used: Check-In"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "仓库是空的",
+   "before": "Storage is empty.",
+   "after": "Storage is empty",
+   "reason": "Removed trailing period to conform to UI label formatting."
+  },
+  {
+   "source": "${season.dateRange}，赛季结束后未领取的奖励作废",
+   "before": "${season.dateRange}. Unclaimed rewards expire when the season ends",
+   "after": "${season.dateRange}; unclaimed rewards will be forfeited after the season ends.",
+   "reason": "Added missing sentence-final punctuation and fixed punctuation formatting after placeholder."
+  },
+  {
+   "source": "今日签到",
+   "before": "Check In Today",
+   "after": "Daily Check-In",
+   "reason": "Updated button label to use glossary term Check-In in Title Case."
+  }
+ ],
+ "review_flags": [],
+ "only_missing_runs": [
+  {
+   "units": 435,
+   "distinct_sources": 435,
+   "translated_sources": 4,
+   "catalog_entries": 437,
+   "skipped_local": 0,
+   "skipped_model": 0,
+   "failed": 0,
+   "qa_warnings": 0,
+   "reviewed": 1,
+   "review_changes": 0,
+   "review_flags": 0,
+   "main_story_reviewed": 0,
+   "proxy_calls": 2,
+   "proxy_call_seconds": 9,
+   "wall_seconds": 9,
+   "date": "2026-11-20T12:05:12Z"
+  },
+  {
+   "units": 435,
+   "distinct_sources": 435,
+   "translated_sources": 1,
+   "catalog_entries": 438,
+   "skipped_local": 0,
+   "skipped_model": 0,
+   "failed": 0,
+   "qa_warnings": 0,
+   "reviewed": 0,
+   "review_changes": 0,
+   "review_flags": 0,
+   "main_story_reviewed": 0,
+   "proxy_calls": 1,
+   "proxy_call_seconds": 9,
+   "wall_seconds": 9,
+   "date": "2026-11-20T12:31:41Z"
+  }
+ ]
+}

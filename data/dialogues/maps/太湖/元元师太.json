@@ -1,0 +1,373 @@
+{
+  "npc_name": "元元师太",
+  "map_name": "太湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "元元师太",
+      "text": "在此修身养性感觉很好。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($秋风鸿雁 == 9)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "请问你是元元师太吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "元元师太",
+      "text": "对是我。请问有什么事吗？",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "元元师太",
+      "text": "哦，谢谢了。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\元元师太的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf",
+          "If($秋风鸿雁 == 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "元元师太",
+      "text": "在此修身养性感觉很好。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($l)",
+          "If($l<<40)",
+          "Return",
+          "EndIf",
+          "If($十步一杀==1)",
+          "If($元元师太 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "元元师太",
+      "text": "无量天尊!施主，又是你，这次找我有什么事吗？",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "久久不见，前辈可好，今次受释武尊者之托，特来请师太可以出山，如今妖魔当道，慧清利用天剑地盾召唤出众多的魔兽，世间即将沦为魔兽蚕食的世界。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "元元师太",
+      "text": "贫尼离开尘世隐居太湖已经有十余载，想不到世间又出了这么多事，如今还祸延太湖…….唉!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "师太这话是什么意思呢？难不成这太湖发生了什么事吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "元元师太",
+      "text": "是啊，这太湖本来一向相安无事，可是就在前不久，湖里生灵燥动。一夜之间鱼飞兽走，像是出现了什么大事似的。经我观察，在太湖上出现了一群极其凶悍的怪兽。贫尼正想以九幽五雷太乙术，将这些魔兽给清除掉。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [
+        {
+          "text": "此事何用前辈出手，交给晚辈来办吧!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "那晚辈在此等师太。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "元元师太",
+      "text": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "晚辈知道，前辈放心!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($蛇精)",
+          "ResetKillNum($毒蟾蜍)",
+          "AddTaskLog(\"元元师太\")",
+          "RunTask(\"\\task\\主线任务\\元元师太奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "元元师太",
+      "text": "......",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($元元师太 == 1)",
+          "If($蛇精 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "元元师太",
+      "text": "太湖的蛇精还没有全部消灭啊!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($毒蟾蜍 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "元元师太",
+      "text": "太湖的毒蟾蜍还没有全部消灭啊!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "元元师太",
+      "text": "太湖上的基本已经差不多了，太湖底还有<color=255,128,0>20只水草</color>和<color=255,128,0>20只螃蟹</color>，你一并也将其除去吧!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [
+        {
+          "text": "前辈请稍等,完备去去就回!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "晚辈还有别的事情恐怕不能帮师太了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_59",
+      "speaker": "元元师太",
+      "text": "施主多加小心!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($水草)",
+          "ResetKillNum($螃蟹)",
+          "RunTask(\"\\task\\主线任务\\元元师太奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($s == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "元元师太",
+      "text": "......",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($元元师太 == 2)",
+          "If($水草 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "元元师太",
+      "text": "太湖底的水草还没有全部消灭啊!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($螃蟹 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "元元师太",
+      "text": "太湖底的螃蟹还没有全部消灭啊!",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "元元师太",
+      "text": "现在你带着我的信物，可以回去转告释武尊了，贫尼随时可以前往与其汇合。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "主角",
+      "text": "晚辈听命就是。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\元元师太奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($元元师太 == 3)",
+          "GetItem(\"元元师太的信物\",1,$元元师太的信物)",
+          "If($元元师太的信物 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_90",
+      "speaker": "主角",
+      "text": "晚辈一时疏忽将师太信物遗落了...不知如何是好...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "元元师太",
+      "text": "怎么这么不小心...好在贫尼这里还有一块，拿去吧，不要再遗落了，快去交给释武尊吧！",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_92",
+      "speaker": "主角",
+      "text": "晚辈晚辈知道了！！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\补元元师太奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_97",
+      "speaker": "元元师太",
+      "text": "块些将贫尼的信物交给释武尊吧",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($十步一杀 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "元元师太",
+      "text": "贫尼随时可以前往与其汇合。",
+      "img": "\\head\\城镇\\小姐\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

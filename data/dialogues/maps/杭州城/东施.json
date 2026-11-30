@@ -1,0 +1,176 @@
+{
+  "npc_name": "东施",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "东施",
+      "text": "多谢你的开导,我现在很开心.",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($东施借镜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "东施姑娘,听说你最近很不开心,能和我说说为什么吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "东施",
+      "text": "每个人都躲着我,从不愿意主动和我说话,甚至从来不敢看我一眼,我真的那么丑吗?",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "如果一个人貌若天仙却毒如蛇蝎,就算美又能如何?姑娘把美和丑看得太重了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "东施",
+      "text": "听你这样说,我很宽慰,不过我还是想看见自己的容貌,你能帮我找到一面<color=255,128,0>镜子</color>吗?",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [
+        {
+          "text": "好,我这就去帮你找镜子.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身,改天再帮姑娘你找镜子.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "东施",
+      "text": "城里有名的美女<color=255,128,0>颜碧玉</color>身上肯定带着<color=255,128,0>镜子</color>,你帮我问她借好了.",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($东施借镜,1)",
+          "AddTaskLog(\"【启缘篇】东施借镜\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If ($Sel == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "东施",
+      "text": "唉!好人难寻!",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($东施借镜 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "东施",
+      "text": "快去快回,我等你把<color=255,128,0>镜子</color>拿回来.",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($东施借镜 == 2)",
+          "GetItem(\"铜镜\"1,$铜镜)",
+          "If ($铜镜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "东施",
+      "text": "你是不是把<color=255,128,0>镜子</color>弄丢了?",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($铜镜 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "东施",
+      "text": "多谢你的帮忙,这个东西就送给你了,我要自己单独坐一会.",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "谢谢东施姑娘.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\东施借镜.txt\")",
+          "SetTaskVar($东施借镜,3)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($东施借镜 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "东施",
+      "text": "多谢你的开导,我现在很开心.",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "东施",
+      "text": "每个人都躲着我,从不愿意主动和我说话,甚至从来不敢看我一眼,我真的那么丑吗?",
+      "img": "\\head\\邪派\\弟子\\022.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

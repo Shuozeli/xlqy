@@ -1,0 +1,54 @@
+{
+  "description": "自动拾取 with a 馒头 286 away (200 < d <= 400): the assistant runs to it, picks it up and it lands in the bag.",
+  "source": [
+    "Assistant.cpp:1044-1058 AutoPickItem: Dist <= 200 SendPickItem, Dist <= 400 DoRun to the item",
+    "Assistant.cpp:1067-1083 IsItemNeedPick: without 拾取过滤 every item is wanted"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "pickup": {}
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "ground_items": [
+      {
+        "label": "mid-drop",
+        "item": "馒头",
+        "x": 26784,
+        "y": 13584
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 8000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "mid-drop"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "pickup_item",
+        "target": "mid-drop"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_gained",
+        "item": "馒头"
+      }
+    }
+  ]
+}

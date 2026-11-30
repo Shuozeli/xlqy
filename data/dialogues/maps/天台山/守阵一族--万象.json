@@ -1,0 +1,33 @@
+{
+  "npc_name": "守阵一族--万象",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "守阵一族--万象",
+      "text": "多谢少侠收服了邪魔龙神.天下终于太平了.感谢少侠替本门带来了希望.为了答谢少侠我的乾坤仙袋将随机送少侠一件仙器.",
+      "img": "head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\万象奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "守阵一族--万象",
+      "text": "一切无非是考验、惩罚或补偿。",
+      "img": "head\\天宫\\031.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

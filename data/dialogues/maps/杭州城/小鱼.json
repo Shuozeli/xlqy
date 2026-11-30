@@ -1,0 +1,69 @@
+{
+  "npc_name": "小鱼",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "小鱼",
+      "text": "姐姐,这棵树上有只大鸟,你武功高强,能帮我把它打下来吗?",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "乖弟弟,那些鸟儿很可怜的,不要去抓它们.你怎么知道树上有大鸟的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "小鱼",
+      "text": "刚才我在树下玩,那只鸟儿拉了我一头的鸟屎.",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($Sex ==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小鱼",
+      "text": "哥哥,这棵树上有只大鸟,你武功高强,能帮我把它打下来吗?",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "小兄弟,那些鸟儿很可怜的,不要去抓它们.你怎么知道树上有大鸟的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "小鱼",
+      "text": "刚才我在树下玩,那只鸟儿拉了我一头的鸟屎.",
+      "img": "\\head\\城镇\\小孩\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

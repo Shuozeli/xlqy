@@ -1,0 +1,109 @@
+{
+  "id": "效果/结婚/005",
+  "name": "龙凤呈祥",
+  "description": "",
+  "profession": "效果",
+  "school": "结婚",
+  "func": "",
+  "func_name": "",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 1,
+  "move_type": "SINGLE_FLY",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\Skill.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\效果\\情侣\\龙凤呈祥.Img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\效果\\010.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\Skill.img",
+      "status": "missing",
+      "candidates": []
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\效果\\情侣\\龙凤呈祥.Img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic4/magic/效果/情侣/龙凤呈祥.Img",
+          "sha256": "9abeefdaa88ec4026ae87ca1d56f89848405b43a840f53d64a3cd94b04dc99c1"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\效果\\010.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/效果/010.wav",
+          "sha256": "cc6a97a503f64ed32d39bf1f8001cb4fb95509bc9e997b4b4ac3d7d693650691"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {
+    "持续": "7"
+  },
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/结婚/005.txt",
+  "_source_sha256": "be5bdb4aa17e749e23f54b59f6713e64c5a436f37e104af4a5605256c7226cb9"
+}

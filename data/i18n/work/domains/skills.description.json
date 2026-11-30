@@ -1,0 +1,69 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "skills.description",
+ "date": "2026-11-19T19:35:24Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 220,
+  "distinct_sources": 220,
+  "translated_sources": 220,
+  "catalog_entries": 220,
+  "skipped_local": 0,
+  "skipped_model": 0,
+  "failed": 0,
+  "qa_warnings": 2,
+  "reviewed": 24,
+  "review_changes": 4,
+  "review_flags": 0,
+  "proxy_calls": 1,
+  "proxy_call_seconds": 4,
+  "wall_seconds": 4
+ },
+ "failed": [],
+ "skipped": [],
+ "qa_warnings": [
+  {
+   "source": "一团团火球从天而降",
+   "target": "Clusters of fireballs rain from the sky.",
+   "warning": "glossary term not used: Tuantuan"
+  },
+  {
+   "source": "制造人物佩戴的护腕",
+   "target": "Craft Bracers worn by characters.",
+   "warning": "glossary term not used: Equip"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "提高冰系法术伤害",
+   "before": "Increases ice spell damage.",
+   "after": "Increases Ice School spell damage.",
+   "reason": "Glossary term 'Ice School' (冰系) not used."
+  },
+  {
+   "source": "制造人物佩戴的护腕",
+   "before": "Craft bracers worn by characters.",
+   "after": "Craft Bracers worn by characters.",
+   "reason": "Glossary term 'Bracer' (护腕) not used."
+  },
+  {
+   "source": "永久增加法力最大值",
+   "before": "Permanently increases maximum mana.",
+   "after": "Permanently increases maximum MP.",
+   "reason": "Glossary term 'MP' (法力) not used."
+  },
+  {
+   "source": "坐下后生命恢复加速",
+   "before": "Accelerates Life recovery while seated.",
+   "after": "Accelerates HP recovery while seated.",
+   "reason": "Glossary term 'HP' (生命) not used."
+  }
+ ],
+ "review_flags": []
+}

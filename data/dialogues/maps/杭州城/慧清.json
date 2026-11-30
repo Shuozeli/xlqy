@@ -1,0 +1,193 @@
+{
+  "npc_name": "慧清",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "慧清",
+      "text": "阿弥陀佛，施主找我有何事？",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "慧清大师，听说你有只古董花瓶？不知道晚生是不是有幸可以借来一观？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "慧清",
+      "text": "我并不认识你，为什么要借给你。",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "大师，可认识释武尊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "慧清",
+      "text": "释武尊是贫僧的师尊，当然认识。",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "那大师可认的此物。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "慧清",
+      "text": "啊~~~~~~师尊的信物。",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "不知道大师是不是愿意将花瓶借我一观。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "慧清",
+      "text": "……..(慧清此时眼神闪烁) ",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "慧清",
+      "text": "我没有什么古董花瓶，我想你找错地方了!",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "哼，慧清，你还敢胡说，你利用死人魂魄练邪术，还不承认，是不是非要我拿着花瓶去见方丈大师，你才肯承认。到时候怕由不得你不承认。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "慧清",
+      "text": "(双眼精光爆射!)",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "慧清",
+      "text": "哼，凭你，怕还耐合不了贫僧。",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "身为出家人，居然做出有伪天理的事。害的人家无辜的人鸡犬不宁，真是看不过去，非得教训教训你不可。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "慧清",
+      "text": "那就让你尝尝贫僧宠物的利害!",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($慧清的魔宠)",
+          "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($灵隐妖僧 == 3)",
+          "If($慧清的魔宠 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "慧清",
+      "text": "就这点儿本事，还敢在本座面前叫嚣！",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "慧清",
+      "text": "啊~~~看不出来，居然还有点本事!(心道：要不是大法有练成，又岂是你能伤得了贫僧的魔宠。哼!)",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "我要把这事告诉方丈大师。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "慧清",
+      "text": "…….(在方丈知道之前，你能抓到我才是怪事儿，哼!)",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "慧清",
+      "text": "……(在方丈知道之前，你能抓到我才是怪事儿，哼!)",
+      "img": "\\head\\正派\\掌门\\014.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

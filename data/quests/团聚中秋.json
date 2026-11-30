@@ -1,0 +1,109 @@
+{
+  "id": "团聚中秋",
+  "name": "团聚中秋",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "雷天",
+        "铸杖师"
+      ],
+      "task_text": "到雁荡山的土狼那为雷天收集全法杖的碎片。",
+      "description": "雷蒙的法杖破损严重，前往雁荡山为雷天收集齐法杖的碎片，为修复神兵尽一份力量.",
+      "required_items": [
+        {
+          "item_name": "法杖的碎片",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒6个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "铸杖师"
+      ],
+      "task_text": "将法杖的碎片交给铸杖师修复.",
+      "description": "每一件神兵都会为你带来无穷的力量，即使你自己无法拥有，可恢复神兵都会为你带来众人的敬佩。带着雷蒙法杖的碎片去请高人修复.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒6个",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "铸杖师"
+      ],
+      "task_text": "等待铸杖师将法杖修好.",
+      "description": "法杖破碎的程度可想而知，铸杖师需要时间去修复，希望能有好消息。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒6个",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "雷天"
+      ],
+      "task_text": "将修复好的法杖交给雷天.",
+      "description": "法杖得以修复，神兵重现当年的威武，这里不可埋没您的一份功劳。",
+      "required_items": [
+        {
+          "item_name": "雷盟的法杖",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3500,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "蜜露酒6个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,145 @@
+{
+  "format": "xlqy-recipe-fixes",
+  "schema_version": 1,
+  "provenance": {
+    "design": "docs/potion-scaling-design.md section 4",
+    "decision": "2026-11-16 section 6.3: fill the empty top recipes with the orphan herbs; 七彩仙丹 -> 七彩金丹; keep source order and skill levels",
+    "source": "Usr/GameServer/Item/{制药,酿酒,炼丹}.txt via data/items/crafting.json"
+  },
+  "fixes": [
+    {
+      "action": 7,
+      "source_section": "天王保命丹",
+      "source_line": 91,
+      "defect": "empty_materials",
+      "source_output": "天王保命丹",
+      "source_ingredients": ["", "", ""],
+      "output": "天王保命丹",
+      "ingredients": [
+        { "item": "冬虫夏草", "quantity": 1 },
+        { "item": "王不留行", "quantity": 1 },
+        { "item": "止血草", "quantity": 2 }
+      ],
+      "reason": "制药.txt:91-99 材料1-3 empty; 制药 pattern rare + rare + base herb"
+    },
+    {
+      "action": 7,
+      "source_section": "生生造化丹",
+      "source_line": 101,
+      "defect": "empty_materials",
+      "source_output": "生生造化丹",
+      "source_ingredients": ["", "", ""],
+      "output": "生生造化丹",
+      "ingredients": [
+        { "item": "蒴翟叶", "quantity": 1 },
+        { "item": "黄芩", "quantity": 1 },
+        { "item": "仙鹤草", "quantity": 2 }
+      ],
+      "reason": "制药.txt:101-109 材料1-3 empty; 制药 pattern rare + rare + base herb"
+    },
+    {
+      "action": 6,
+      "source_section": "参灵兽王酒",
+      "source_line": 217,
+      "defect": "empty_materials",
+      "source_output": "参灵兽王酒",
+      "source_ingredients": ["", "", "", "", "", "", ""],
+      "output": "参灵兽王酒",
+      "ingredients": [
+        { "item": "三界水", "quantity": 1 },
+        { "item": "高粱", "quantity": 1 },
+        { "item": "何首乌", "quantity": 1 },
+        { "item": "熊胆", "quantity": 1 },
+        { "item": "鹿茸", "quantity": 1 }
+      ],
+      "reason": "酿酒.txt:217-233 材料1-7 empty; 种类 7 -> 5"
+    },
+    {
+      "action": 6,
+      "source_section": "龙虎宝酒",
+      "source_line": 235,
+      "defect": "empty_materials",
+      "source_output": "龙虎宝酒",
+      "source_ingredients": ["", "", "", "", "", "", ""],
+      "output": "龙虎宝酒",
+      "ingredients": [
+        { "item": "三界水", "quantity": 1 },
+        { "item": "糯米", "quantity": 1 },
+        { "item": "何首乌", "quantity": 1 },
+        { "item": "熊胆", "quantity": 1 },
+        { "item": "牛黄", "quantity": 1 }
+      ],
+      "reason": "酿酒.txt:235-251 材料1-7 empty; 种类 7 -> 5"
+    },
+    {
+      "action": 6,
+      "source_section": "仙缘酒",
+      "source_line": 253,
+      "defect": "empty_materials",
+      "source_output": "仙缘酒",
+      "source_ingredients": ["", "", "", "", "", "", ""],
+      "output": "仙缘酒",
+      "ingredients": [
+        { "item": "三界水", "quantity": 1 },
+        { "item": "高粱", "quantity": 1 },
+        { "item": "何首乌", "quantity": 1 },
+        { "item": "熊胆", "quantity": 1 },
+        { "item": "犀角", "quantity": 1 }
+      ],
+      "reason": "酿酒.txt:253-270 材料1-7 empty; 酿酒 9 pattern with 犀角"
+    },
+    {
+      "action": 6,
+      "source_section": "四相酒",
+      "source_line": 272,
+      "defect": "empty_materials",
+      "source_output": "四相酒",
+      "source_ingredients": ["", "", "", "", "", "", ""],
+      "output": "四相酒",
+      "ingredients": [
+        { "item": "三界水", "quantity": 1 },
+        { "item": "糯米", "quantity": 1 },
+        { "item": "何首乌", "quantity": 1 },
+        { "item": "熊胆", "quantity": 1 },
+        { "item": "冬虫夏草", "quantity": 1 }
+      ],
+      "reason": "酿酒.txt:272-288 材料1-7 empty; 酿酒 9 pattern with 冬虫夏草"
+    },
+    {
+      "action": 8,
+      "source_section": "益元丹",
+      "source_line": 99,
+      "defect": "duplicate_material_key",
+      "source_output": "益元丹",
+      "source_ingredients": ["硝石", "玄精石", "银星石", "雄黄", "", "炭石"],
+      "output": "益元丹",
+      "ingredients": [
+        { "item": "硝石", "quantity": 4 },
+        { "item": "玄精石", "quantity": 1 },
+        { "item": "银星石", "quantity": 2 },
+        { "item": "雄黄", "quantity": 1 },
+        { "item": "金牙石", "quantity": 1 },
+        { "item": "炭石", "quantity": 2 }
+      ],
+      "reason": "炼丹.txt:99-113 the second 材料3=金牙石 is 材料5 (数量5=1)"
+    },
+    {
+      "action": 8,
+      "source_section": "七彩仙丹",
+      "source_line": 115,
+      "defect": "missing_output",
+      "source_output": "七彩仙丹",
+      "source_ingredients": ["硝石", "土灵石", "火灵石", "水灵石", "木灵石", "金星石"],
+      "output": "七彩金丹",
+      "ingredients": [
+        { "item": "硝石", "quantity": 4 },
+        { "item": "土灵石", "quantity": 1 },
+        { "item": "火灵石", "quantity": 2 },
+        { "item": "水灵石", "quantity": 1 },
+        { "item": "木灵石", "quantity": 1 },
+        { "item": "金星石", "quantity": 2 }
+      ],
+      "reason": "炼丹.txt:115-129 output 七彩仙丹 is not in the catalogue; 七彩金丹 (1100, price 350) has no recipe"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "npc_name": "白铁匠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "白铁匠",
+      "text": "敲打，敲打，我在行。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($武师的烦恼 == 2)",
+          "GetItem(\"铁胆\",1,$铁胆)",
+          "If($铁胆 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "白铁匠",
+      "text": "敲打，敲打，我在行。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "请问你就是白铁匠吧？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "白铁匠",
+      "text": "是啊，找我有什么事情吗？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "我这有个铁胆，你看看能否打开它。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "白铁匠",
+      "text": "噢，原来是这样的啊。少侠，实不相瞒，这铁里的宝贝，拿给我看的时候，我就知道其价值了。帮你可以，给我200仙币这个没什么大问题吧？",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [
+        {
+          "text": "1、好吧，给你就是了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我再考虑考虑。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "白铁匠",
+      "text": "少侠似乎身上带的钱不够啊。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "好吧，给你就是了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "白铁匠",
+      "text": "稍等片刻,马上好。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "白铁匠",
+      "text": "好了，把铁胆撬开了，这里绝对是个好东西。给你吧。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\白铁匠奖励1.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "白铁匠",
+      "text": "那你就好好考虑考虑吧。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "白铁匠",
+      "text": "敲打，敲打，我在行。",
+      "img": "\\head\\城镇\\路人\\038.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

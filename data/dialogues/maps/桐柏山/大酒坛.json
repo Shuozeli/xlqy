@@ -1,0 +1,124 @@
+{
+  "npc_name": "大酒坛",
+  "map_name": "桐柏山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "大酒坛",
+      "text": "……",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"烈性泻药\",1,$xy)",
+          "If($xy<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "大酒坛",
+      "text": "……",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetBodyChange($kind,$file)",
+          "If($kind!=2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "尸鬼魔人",
+      "text": "你还赖在这里做什么！我们正在喝酒，没空杀你，想死的话就回家洗干净脖子等着！哈哈哈！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "…………（哼！赶快想办法化妆进去，看我怎么治你们！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "尸鬼魔人",
+      "text": "你还愣着干什么？快给兄弟们倒酒！干杯！哈哈哈！痛快！痛快！",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "这么一大包，一下子全用了吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "尸鬼魔人",
+      "text": "继续喝！都把酒干了，谁也不许剩！哎哟——我的肚子——",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "魔人手下甲",
+      "text": "哎哟，肚子疼啊！",
+      "img": "\\Head\\野外\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "魔人手下乙",
+      "text": "疼！快去茅厕！",
+      "img": "\\Head\\野外\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "是时候了！看我怎么收拾你们",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\快意恩仇.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "尸鬼魔人",
+      "text": "……",
+      "img": "\\Head\\邪派\\弟子\\018.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

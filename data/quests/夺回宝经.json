@@ -1,0 +1,62 @@
+{
+  "id": "夺回宝经",
+  "name": "夺回宝经",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到洞庭湖底帮忙清理妖怪.",
+      "description": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，帮忙清理一。",
+      "required_items": [
+        {
+          "item_name": "金鱼妖",
+          "count": 4
+        },
+        {
+          "item_name": "青鱼妖",
+          "count": 4
+        },
+        {
+          "item_name": "巡湖虾兵",
+          "count": 4
+        },
+        {
+          "item_name": "绿毛水龟",
+          "count": 4
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "金鱼妖",
+          "count": 4
+        },
+        {
+          "npc_name": "青鱼妖",
+          "count": 4
+        },
+        {
+          "npc_name": "巡湖虾兵",
+          "count": 4
+        },
+        {
+          "npc_name": "绿毛水龟",
+          "count": 4
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：790\n经验：一定经验",
+        "gold": 790,
+        "exp_scaled": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

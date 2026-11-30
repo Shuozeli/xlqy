@@ -1,0 +1,520 @@
+{
+  "id": "儒家/冰系/016",
+  "name": "玄冰凝气",
+  "description": "一段时间抵抗眩晕",
+  "profession": "儒家",
+  "school": "冰系",
+  "func": "5",
+  "func_name": "IMMUNITY",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 84,
+      "fight_point_cost": 82,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 370,
+        "thew": 0,
+        "life": 0,
+        "dander": 150,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 30
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 86,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 390,
+        "thew": 0,
+        "life": 0,
+        "dander": 160,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 40
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 88,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 410,
+        "thew": 0,
+        "life": 0,
+        "dander": 170,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 50
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 430,
+        "thew": 0,
+        "life": 0,
+        "dander": 180,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 60
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 92,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 450,
+        "thew": 0,
+        "life": 0,
+        "dander": 190,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 70
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 470,
+        "thew": 0,
+        "life": 0,
+        "dander": 200,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 80
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 490,
+        "thew": 0,
+        "life": 0,
+        "dander": 210,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 90
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 500,
+        "thew": 0,
+        "life": 0,
+        "dander": 220,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 100
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 620,
+        "thew": 0,
+        "life": 0,
+        "dander": 230,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 110
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 740,
+        "thew": 0,
+        "life": 0,
+        "dander": 240,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 120
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 860,
+        "thew": 0,
+        "life": 0,
+        "dander": 250,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 130
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 980,
+        "thew": 0,
+        "life": 0,
+        "dander": 260,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 130
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1100,
+        "thew": 0,
+        "life": 0,
+        "dander": 270,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 140
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1200,
+        "thew": 0,
+        "life": 0,
+        "dander": 280,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 150
+      },
+      "effects": {
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 1500,
+        "thew": 0,
+        "life": 0,
+        "dander": 290,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 240
+      },
+      "effects": {
+        "faint": 1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\冰系\\玄冰凝气.img",
+    "img_cast": "\\Magic\\儒家\\冰系\\玄冰凝气.img",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\道家\\符术\\换影符.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\冰系\\玄冰凝气.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/玄冰凝气.img",
+          "sha256": "4d060b4ae99a91de14862241b1a66a66999a52e4eff6eacc9c5ca2fd7948ca6c"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Magic\\儒家\\冰系\\玄冰凝气.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/儒家/冰系/玄冰凝气.Img",
+          "sha256": "dde0b5488582bb893f37c4d5423be6a1b9fd228e90d9d996095161546919c894"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\道家\\符术\\换影符.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/符术/换影符.wav",
+          "sha256": "f14edbcdfc5f60b630189da64d2e937d43aed65c9d46df628f0f259cc0c4759c"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/冰系/016.txt",
+  "_source_sha256": "cc59f48be2929ed1a134220f44c96cce929dd23a3942bade3432ff331af94823"
+}

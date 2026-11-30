@@ -1,0 +1,11 @@
+{
+  "id": "以毒攻毒",
+  "name": "以毒攻毒",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [],
+  "_source": "merged"
+}

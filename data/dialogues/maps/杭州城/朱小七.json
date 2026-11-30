@@ -1,0 +1,35 @@
+{
+  "npc_name": "朱小七",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "朱小七",
+      "text": "从昨天到现在,一个主顾也没有,再这样下去,我也改行卖肉去.",
+      "img": "\\head\\城镇\\路人\\026.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "什么都不好做,卖肉也不简单的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "朱小七",
+      "text": "谁说不简单的,跟胡二哥借一个羊头挂上,谁认得出来我卖的是什么肉?",
+      "img": "\\head\\城镇\\路人\\026.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,33 @@
+//! Refresh the owner session's `RecvSpcGetItem` overflow mirror.
+//!
+//! Item receipts run deep inside shop, task, death-script, pickup and global
+//! grant transactions that only see `player.inventory`. The owner session
+//! refreshes this mirror before it processes each socket, channel, map or
+//! timer event, so every receipt sees the assistant/lock state that was
+//! current when the event began (the source client reads `IsRunning()` at
+//! receipt time; start/stop are separate events).
+use crate::assistant::Phase;
+use crate::world::{SharedWorld, World};
+use xlqy3_shared::models::{PlayerState, SourceReceiptContext};
+
+#[cfg(test)]
+mod tests;
+
+pub(crate) async fn refresh(world: &SharedWorld, player: &mut PlayerState) {
+    let world = world.lock().await;
+    refresh_locked(&world, player);
+}
+
+pub(crate) fn refresh_locked(world: &World, player: &mut PlayerState) {
+    let runtime = world.assistant_runtimes.get(&player.name);
+    let assistant_running = runtime.is_some_and(|runtime| runtime.phase != Phase::Idle);
+    let assistant_stop_reason = runtime
+        .filter(|_| !assistant_running)
+        .map(|runtime| runtime.presented_stop_reason())
+        .unwrap_or_default();
+    player.inventory.source_receipt_context = SourceReceiptContext {
+        assistant_running,
+        item_lock: player.item_lock,
+        assistant_stop_reason,
+    };
+}

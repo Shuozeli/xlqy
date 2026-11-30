@@ -1,0 +1,314 @@
+{
+  "id": "怪物/天默人间",
+  "name": "天默人间",
+  "description": "释放环形爆炸火球",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 4,
+  "move_type": "CIRCLE_FLY",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "儒家",
+  "max_level": 5,
+  "damage_cap": 10,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 16,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 62,
+    "fight_point_cost": 60,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 64,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 481,
+        "thew": 0,
+        "life": 0,
+        "dander": 400,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -30,
+        "fire": 54,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "max_distance": 400,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 513,
+        "thew": 0,
+        "life": 0,
+        "dander": 450,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -23,
+        "fire": 57,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "max_distance": 400,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 68,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 529,
+        "thew": 0,
+        "life": 0,
+        "dander": 500,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -16,
+        "fire": 60,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "max_distance": 400,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 70,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 545,
+        "thew": 0,
+        "life": 0,
+        "dander": 550,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": -9,
+        "fire": 63,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "max_distance": 400,
+        "projectile_speed": 16
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 1,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 561,
+        "thew": 0,
+        "life": 0,
+        "dander": 600,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 66,
+        "lightning": 0,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 6,
+        "cast_delay": 1,
+        "aoe_range": 64,
+        "max_distance": 400,
+        "projectile_speed": 16
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\火系\\天默人间.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\火系\\天默人间.img",
+    "img_explode": "\\Magic\\儒家\\火系\\天默人间爆炸.img",
+    "sound_cast": "\\sound\\法术\\儒家\\火系\\天默人间.wav",
+    "sound_fly": "",
+    "sound_explode": "\\sound\\法术\\儒家\\火系\\天默人间爆炸.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\火系\\天默人间.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/火系/天默人间.Img",
+          "sha256": "ab0e895c665bfb12a90a82ddc4bf07492f506ccea0e28a117f95093faa4568ad"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\火系\\天默人间.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/火系/天默人间.Img",
+          "sha256": "68d786eadfbdbce15e006c6679ce04437014eee2f038e8a881dd0f7a4268c4d9"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\儒家\\火系\\天默人间爆炸.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic2/magic/儒家/火系/天默人间爆炸.Img",
+          "sha256": "9f18b78dee01ca9ad6dca48a02bf17699cc817a10b79c89456e440bdcc5881c5"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\天默人间.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/天默人间.wav",
+          "sha256": "a0c6d8b0e71686bd66f43a32f146a9e2df1647e97a4ad93d95ce0450bf4ed1bf"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\sound\\法术\\儒家\\火系\\天默人间爆炸.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/火系/天默人间爆炸.wav",
+          "sha256": "9565a27a1e5d5995cce34f7b9ec3c32c0519687990c7246091ab9aa7b324d12b"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/天默人间.txt",
+  "_source_sha256": "d7a4beb2bf80f10ef8757877ea7951553cec97105b47835558fe0a5102b758d9"
+}

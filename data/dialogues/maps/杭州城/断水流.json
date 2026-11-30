@@ -1,0 +1,223 @@
+{
+  "npc_name": "断水流",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "断水流",
+      "text": "抽刀断水水更流...",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($钟离后人 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "断水流",
+      "text": "秋水更流......",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "断水流",
+      "text": "你想要汉钟离的元神？",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "对，听说你买了!可不可以卖给我!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "断水流",
+      "text": "不卖!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "你要怎么样才肯卖？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "断水流",
+      "text": "<color=255,128,0>云锦、杜木、秦墨、红烛</color>每样10个，找齐后再来找我。",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\断水流的奖励.txt\")",
+          "//SetTaskVar($钟离后人,4)",
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 4)",
+          "GetItem(\"云锦\",10,$云)",
+          "GetItem(\"杜木\",10,$杜)",
+          "GetItem(\"秦墨\",10,$秦)",
+          "GetItem(\"红烛\",10,$红)",
+          "If ($云 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "断水流",
+      "text": "你还没有找够<color=255,128,0>云锦</color>啊，再加把劲吧！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($杜 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "断水流",
+      "text": "你还没有找够<color=255,128,0>杜木</color>啊，再加把劲吧！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($秦 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "断水流",
+      "text": "你还没有找够<color=255,128,0>秦墨</color>啊，再加把劲吧！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($红 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "断水流",
+      "text": "你还没有找够<color=255,128,0>红烛</color>啊，再加把劲吧！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "断水流",
+      "text": "嗯，不错!都打够了，还差一把<color=255,128,0>火剑</color>!去找吧，找到后我就将元神给你!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\断水流的奖励.txt\")",
+          "//SetTaskVar($钟离后人,5)",
+          "Return",
+          "EndIf",
+          "If($钟离后人 == 5)",
+          "GetItem(\"火剑\",1,$火)",
+          "If ($火 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "断水流",
+      "text": "还没找到<color=255,128,0>火剑</color>么？",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "断水流",
+      "text": "嗯，不错!我要的东西都找齐了，我就将元神给你吧!",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\断水流的奖励.txt\")",
+          "//SetTaskVar($钟离后人,6)",
+          "Return",
+          "EndIf",
+          "If($钟离后人 >= 6)",
+          "GetItem(\"汉钟离元神\",1,$tmp)",
+          "If($tmp << 1)",
+          "RunTask(\"\\Task\\杭州城\\补汉钟离元神.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "断水流",
+      "text": "切记，收好它！",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "断水流",
+      "text": "都已经给你了，你还想要什么？",
+      "img": "\\Head\\城镇\\老人\\007.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

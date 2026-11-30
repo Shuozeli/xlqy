@@ -1,0 +1,35 @@
+{
+  "id": "行者之路",
+  "name": "行者之路",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "冯寡妇",
+        "食尸夜叉"
+      ],
+      "task_text": "杀死江陵府南门外的食尸夜叉,夺回灵柩给冯寡妇.",
+      "description": "有食尸夜叉在昨天夜里抢走了冯寡妇新亡丈夫的灵柩,逃出江陵南门去了.必须尽快找回灵柩,让死者入土为安.",
+      "required_items": [
+        {
+          "item_name": "灵柩",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 44000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

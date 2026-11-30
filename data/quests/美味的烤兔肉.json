@@ -1,0 +1,25 @@
+{
+  "id": "美味的烤兔肉",
+  "name": "美味的烤兔肉",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "结婚任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "秀姑"
+      ],
+      "task_text": "女：寻找制作同心结的物品彩绸、香料、金线各5个；\n男：寻找制作同心锁的物品铂金片、香料、珍珠各5个.\n.彩绸和铂金片要到花雨洞去收集，香料被天台山的蜜蜂收集，金线当然要求助于丝线商人了，珍珠是普通物品，平时记得收集就好了。",
+      "description": "秀姑答应帮助做同心结和同心锁，但收集物品也不是一件容易的事，赶快行动啦。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "男玩家得到同心锁；\n女玩家得到同心结。"
+      }
+    }
+  ],
+  "_source": "merged"
+}

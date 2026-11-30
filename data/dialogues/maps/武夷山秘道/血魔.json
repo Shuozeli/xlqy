@@ -1,0 +1,377 @@
+{
+  "npc_name": "血魔",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "血魔",
+      "text": "魔，独生于天地之外，操控世间万物。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetClassLevel($cl)",
+          "If($cl>=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "血魔",
+      "text": "魔，独生于天地之外，操控世间万物。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($修魔==1)",
+          "If($渡魔之法==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "血魔",
+      "text": "魔，独生于天地之外，操控世间万物。本魔王看你有魔的资质，你可愿意加入修魔神的队伍。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "是的，我就是为了这件事来找你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "血魔",
+      "text": "看你的修为已经达到了瓶颈，怕再难有所精进。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "还请魔主助我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "血魔",
+      "text": "哈哈，只要你愿意，我就帮你",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "不知道我接下来要怎么做才可以接着修练？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "血魔",
+      "text": "魔的修练，分作四个阶段，每一个阶段都会有魔劫应世。当你应过一劫之后你的修为便会更加加深一次。你现在需要要做的就是魔劫，只要渡过魔劫，你便可以成为新的血魔。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "魔劫？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "血魔",
+      "text": "是的，魔劫，是第一个修魔之人必经的过程。只是魔劫不是想要就要的，在此之前你得找一些东西。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "哦？那我要找些什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "血魔",
+      "text": "在这密道里，有一种叫做血井的地底泉。每隔一段时间血井会因为密道里地壳变动出现一次。血井里有一种叫做血灵食的滴状物，你要先收集十枚血灵食，我可以帮你做成血灵丹。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [
+        {
+          "text": "我当然愿意帮忙.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是算了吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "是的，晚辈明白了，这就去找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"渡魔之法\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "RunTask(\"\\task\\飞升\\渡魔之法奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($渡魔之法==1)",
+          "GetItem(\"血灵食\",10,$xls)",
+          "If($xls<<10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "血魔",
+      "text": "魔亦须虔诚方能至远.",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "我已经找齐了十枚血灵食，还请前辈帮我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "血魔",
+      "text": "嗯，好，你要记住，这血灵丹，食用之后，会引来魔劫。所谓魔劫，是每个修练之人必须要经历的，当你能熬过魔劫，你的修为就会更精深一层，也才会可以继续修练。所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚魔之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的暗灵恶骨和拾骨骷髅各30只。如果你完成了，你就可以真正的成为逍遥天地之外的无上魔神。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "我就知道了，多谢前辈。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "血魔",
+      "text": "现在你准备好了吗？如果准备好了我就送你到武夷山密道.",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [
+        {
+          "text": "是的我想开始经受考验。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还没准备好呢.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "血魔",
+      "text": "赶快去吧.",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($T渡魔之法)",
+          "ResetKillNum($拾骨骷髅)",
+          "ResetKillNum($暗灵恶骨)",
+          "RunTask(\"\\trap\\华东\\武夷山\\武夷山秘道.txt\")",
+          "RunTask(\"\\task\\飞升\\渡魔之法奖励.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($渡魔之法==2)",
+          "GetPassTime($T渡魔之法, $P渡魔之法)",
+          "If($P渡魔之法>>900)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "血魔",
+      "text": "对不起你超时了,没有通过考验.你愿意再次接受考验么？",
+      "img": "\\Head\\地府\\006.Img",
+      "options": [
+        {
+          "text": "我愿意再次接受考验．",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了，太难了。我放弃了。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_64",
+      "speaker": "血魔",
+      "text": "那就赶快去把。",
+      "img": "\\Head\\地府\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($T渡魔之法)",
+          "ResetKillNum($拾骨骷髅)",
+          "ResetKillNum($暗灵恶骨)",
+          "RunTask(\"\\trap\\华东\\武夷山\\武夷山秘道.txt\")",
+          "RunTask(\"\\task\\飞升\\重修魔.txt\")",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($拾骨骷髅<<30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "血魔",
+      "text": "还没完成呢.赶快吧.",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($暗灵恶骨<<30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "血魔",
+      "text": "还没完成呢.赶快把.",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"血灵丹\",1,$xld)",
+          "If($xld<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_83",
+      "speaker": "血魔",
+      "text": "血灵丹你怎么能弄丢了呢。如果想再试试看的话，重置任务后再来找我吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "血魔",
+      "text": "你已经通过了考验，服下血灵丹即可飞升成魔。但是飞升之后，等级会变为1级，战斗技能也会忘记，你可要想清楚了。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [
+        {
+          "text": "我考虑清楚了，为了修炼更高境界，我要飞升。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了，我不飞升了，现在挺好。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "血魔",
+      "text": "既然你已经考虑清楚了，并且也通过了考验，服下血灵丹即可飞升。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\飞升\\渡魔之法奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_94",
+      "speaker": "血魔",
+      "text": "飞升相当于重新投胎，你再好好考虑一下吧。",
+      "img": "\\Head\\天宫\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_99",
+      "speaker": "血魔",
+      "text": "魔，独生于天地之外，操控世间万物。",
+      "img": "\\Head\\天宫\\062.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

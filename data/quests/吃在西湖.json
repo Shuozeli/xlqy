@@ -1,0 +1,39 @@
+{
+  "id": "吃在西湖",
+  "name": "吃在西湖",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "欧阳苦书"
+      ],
+      "task_text": "到雁荡山收集二十个细丝卷轴交给杭州城的欧阳苦书。",
+      "description": "苦书多次落榜，虽想继续应试，但已家徒四壁，但意志坚强的苦书仍想读破万卷书，自信有朝一日定能高中.据说打雁荡山的白狼可以获得细丝卷轴。不妨去看看。",
+      "required_items": [
+        {
+          "item_name": "细丝卷轴",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4100,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "五行通商符3个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

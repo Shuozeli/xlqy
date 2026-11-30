@@ -1,0 +1,19 @@
+{
+  "npc_name": "丫鬟丹儿",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "豆儿",
+      "text": "我家老爷很凶的，反对小姐与张公子在一块儿！",
+      "img": "head\\主角\\女主角\\000.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "有怨必报",
+  "name": "有怨必报",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

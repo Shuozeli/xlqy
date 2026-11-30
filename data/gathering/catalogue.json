@@ -1,0 +1,1438 @@
+{
+  "schema_version": 1,
+  "source_contract": {
+    "client_selection": {
+      "distance_max": 100,
+      "distance_formula": "trunc(sqrt(dx*dx + 4*dy*dy))",
+      "source": {
+        "path": "originalxlqy2/GameClient/Src/GameMain.cpp",
+        "sha256": "5f8cd9460b915eca6fef3c65d4aa1007c32614d3babc46fa78e94b24988452ae",
+        "bytes": 112803,
+        "decoded_as": "utf-8-sig"
+      },
+      "source_lines": "4310-4365"
+    },
+    "server_completion": {
+      "range_x": 128,
+      "range_y": 64,
+      "life_skill_level_multiplier": 10,
+      "probability": "GmRandom(1,10000) <= ratio",
+      "failed_attempt_consumes_life": true,
+      "successful_key_moves_to_tail": true,
+      "source": {
+        "path": "originalxlqy2/GameServerMySQL/Src/GameMain.cpp",
+        "sha256": "9c02f34b5b316934c4d0acbe137c6ab9b0d5a44217aa8ec7dedc503a919b3544",
+        "bytes": 572983,
+        "decoded_as": "utf-8-sig"
+      },
+      "source_lines": "9388-9412, 12326-12332, 16071-16214, 16428-16445"
+    },
+    "resource_templates": {
+      "path": "xlqy3/data/monsters/templates.json",
+      "sha256": "132db24c6169ab7e2c343b9ebd0657f50c3b7108a1f750d19b8be240366040de",
+      "bytes": 2090055,
+      "decoded_as": "utf-8-sig"
+    },
+    "resource_populations": {
+      "path": "xlqy3/data/monsters/populations.json",
+      "sha256": "be604ba2138b38ff90e87d3993ca80a4da8e94ad06c954a329cb10cd0b3cf542",
+      "bytes": 208480,
+      "decoded_as": "utf-8-sig"
+    }
+  },
+  "summary": {
+    "category_count": 2,
+    "table_count": 41,
+    "resource_template_count": 41,
+    "resource_spawn_count": 4400,
+    "entry_count": 182
+  },
+  "categories": [
+    {
+      "id": "dig",
+      "interaction": "Dig",
+      "source_action": 4,
+      "entity_state": "Dig",
+      "skill_id": "生活/挖矿",
+      "skill_display_name": "采矿",
+      "server_command": "挖矿",
+      "ready_seconds": 5,
+      "source": {
+        "path": "Usr/GameServer/Data/DigItem.txt",
+        "sha256": "e315b8e889e6535a247f1d2c7ee9389a267662afb1a871e6b633670c1a3ad2fc",
+        "bytes": 1575,
+        "decoded_as": "utf-8-sig"
+      },
+      "skill_source": {
+        "path": "Usr/GameServer/Skill/生活/挖矿.txt",
+        "sha256": "9c261d1c93d8de5abeb56726d48390894f5e3c5a5d4550d13b9301d18896bddd",
+        "bytes": 524,
+        "decoded_as": "utf-8-sig"
+      },
+      "tables": [
+        {
+          "name": "初级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 2
+            },
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 3
+            },
+            {
+              "name": "铁矿石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 4
+            },
+            {
+              "name": "孔雀石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 5
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "初级灵石",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 8
+            },
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 9
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 10
+            },
+            {
+              "name": "铅石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 11
+            },
+            {
+              "name": "硫磺",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 12
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "一级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 15
+            },
+            {
+              "name": "等级",
+              "value": 1,
+              "is_level": true,
+              "source_line": 16
+            },
+            {
+              "name": "锡矿石",
+              "value": 8654,
+              "is_level": false,
+              "source_line": 17
+            },
+            {
+              "name": "玄铁矿",
+              "value": 8654,
+              "is_level": false,
+              "source_line": 18
+            }
+          ],
+          "required_level": 1
+        },
+        {
+          "name": "一级灵石",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 21
+            },
+            {
+              "name": "等级",
+              "value": 1,
+              "is_level": true,
+              "source_line": 22
+            },
+            {
+              "name": "土灵石",
+              "value": 8654,
+              "is_level": false,
+              "source_line": 23
+            },
+            {
+              "name": "水银粉",
+              "value": 8654,
+              "is_level": false,
+              "source_line": 24
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 25
+            }
+          ],
+          "required_level": 1
+        },
+        {
+          "name": "二级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 28
+            },
+            {
+              "name": "等级",
+              "value": 2,
+              "is_level": true,
+              "source_line": 29
+            },
+            {
+              "name": "铝矿石",
+              "value": 8321,
+              "is_level": false,
+              "source_line": 30
+            },
+            {
+              "name": "铅矿石",
+              "value": 8321,
+              "is_level": false,
+              "source_line": 31
+            }
+          ],
+          "required_level": 2
+        },
+        {
+          "name": "二级灵石",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 34
+            },
+            {
+              "name": "等级",
+              "value": 2,
+              "is_level": true,
+              "source_line": 35
+            },
+            {
+              "name": "炭石",
+              "value": 8321,
+              "is_level": false,
+              "source_line": 36
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 37
+            }
+          ],
+          "required_level": 2
+        },
+        {
+          "name": "三级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 40
+            },
+            {
+              "name": "等级",
+              "value": 3,
+              "is_level": true,
+              "source_line": 41
+            },
+            {
+              "name": "断龙石",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 42
+            },
+            {
+              "name": "寒铁矿",
+              "value": 8001,
+              "is_level": false,
+              "source_line": 43
+            },
+            {
+              "name": "天青石",
+              "value": 8001,
+              "is_level": false,
+              "source_line": 44
+            }
+          ],
+          "required_level": 3
+        },
+        {
+          "name": "三级灵石",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 47
+            },
+            {
+              "name": "等级",
+              "value": 3,
+              "is_level": true,
+              "source_line": 48
+            },
+            {
+              "name": "盐石",
+              "value": 8001,
+              "is_level": false,
+              "source_line": 49
+            },
+            {
+              "name": "矾石",
+              "value": 8001,
+              "is_level": false,
+              "source_line": 50
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 51
+            }
+          ],
+          "required_level": 3
+        },
+        {
+          "name": "四级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 54
+            },
+            {
+              "name": "等级",
+              "value": 4,
+              "is_level": true,
+              "source_line": 55
+            },
+            {
+              "name": "断龙石",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 56
+            },
+            {
+              "name": "银沙矿",
+              "value": 7693,
+              "is_level": false,
+              "source_line": 57
+            },
+            {
+              "name": "钨金矿石",
+              "value": 7693,
+              "is_level": false,
+              "source_line": 58
+            }
+          ],
+          "required_level": 4
+        },
+        {
+          "name": "四级灵石",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 61
+            },
+            {
+              "name": "等级",
+              "value": 4,
+              "is_level": true,
+              "source_line": 62
+            },
+            {
+              "name": "雄黄",
+              "value": 7693,
+              "is_level": false,
+              "source_line": 63
+            },
+            {
+              "name": "水灵石",
+              "value": 7693,
+              "is_level": false,
+              "source_line": 64
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 65
+            }
+          ],
+          "required_level": 4
+        },
+        {
+          "name": "五级矿藏",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 68
+            },
+            {
+              "name": "等级",
+              "value": 5,
+              "is_level": true,
+              "source_line": 69
+            },
+            {
+              "name": "断龙石",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 70
+            },
+            {
+              "name": "红宝石",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 71
+            },
+            {
+              "name": "蓝宝石",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 72
+            }
+          ],
+          "required_level": 5
+        },
+        {
+          "name": "五级灵石",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 5,
+              "is_level": true,
+              "source_line": 75
+            },
+            {
+              "name": "绿矾",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 76
+            },
+            {
+              "name": "木灵石",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 77
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 78
+            }
+          ],
+          "required_level": 5
+        },
+        {
+          "name": "六级矿藏",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 6,
+              "is_level": true,
+              "source_line": 81
+            },
+            {
+              "name": "聚神魄",
+              "value": 20,
+              "is_level": false,
+              "source_line": 82
+            },
+            {
+              "name": "纳华水",
+              "value": 20,
+              "is_level": false,
+              "source_line": 83
+            },
+            {
+              "name": "噬仙液",
+              "value": 20,
+              "is_level": false,
+              "source_line": 84
+            },
+            {
+              "name": "金沙矿石",
+              "value": 7113,
+              "is_level": false,
+              "source_line": 85
+            },
+            {
+              "name": "翡翠",
+              "value": 7113,
+              "is_level": false,
+              "source_line": 86
+            },
+            {
+              "name": "病之凝魄",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 87
+            },
+            {
+              "name": "命之丹",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 88
+            }
+          ],
+          "required_level": 6
+        },
+        {
+          "name": "六级灵石",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 6,
+              "is_level": true,
+              "source_line": 91
+            },
+            {
+              "name": "聚神魄",
+              "value": 20,
+              "is_level": false,
+              "source_line": 92
+            },
+            {
+              "name": "纳华水",
+              "value": 20,
+              "is_level": false,
+              "source_line": 93
+            },
+            {
+              "name": "噬仙液",
+              "value": 20,
+              "is_level": false,
+              "source_line": 94
+            },
+            {
+              "name": "云母石",
+              "value": 7113,
+              "is_level": false,
+              "source_line": 95
+            },
+            {
+              "name": "金牙石",
+              "value": 7113,
+              "is_level": false,
+              "source_line": 96
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 97
+            },
+            {
+              "name": "金灵石",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 98
+            }
+          ],
+          "required_level": 6
+        },
+        {
+          "name": "七级灵石",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 7,
+              "is_level": true,
+              "source_line": 101
+            },
+            {
+              "name": "聚神魄",
+              "value": 20,
+              "is_level": false,
+              "source_line": 102
+            },
+            {
+              "name": "纳华水",
+              "value": 20,
+              "is_level": false,
+              "source_line": 103
+            },
+            {
+              "name": "噬仙液",
+              "value": 20,
+              "is_level": false,
+              "source_line": 104
+            },
+            {
+              "name": "阳起石",
+              "value": 6839,
+              "is_level": false,
+              "source_line": 105
+            },
+            {
+              "name": "凝水石",
+              "value": 6839,
+              "is_level": false,
+              "source_line": 106
+            },
+            {
+              "name": "硝石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 107
+            },
+            {
+              "name": "火灵石",
+              "value": 7397,
+              "is_level": false,
+              "source_line": 108
+            }
+          ],
+          "required_level": 7
+        },
+        {
+          "name": "七级矿藏",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 7,
+              "is_level": true,
+              "source_line": 111
+            },
+            {
+              "name": "聚神魄",
+              "value": 20,
+              "is_level": false,
+              "source_line": 112
+            },
+            {
+              "name": "纳华水",
+              "value": 20,
+              "is_level": false,
+              "source_line": 113
+            },
+            {
+              "name": "噬仙液",
+              "value": 20,
+              "is_level": false,
+              "source_line": 114
+            },
+            {
+              "name": "琥珀",
+              "value": 6839,
+              "is_level": false,
+              "source_line": 115
+            },
+            {
+              "name": "玛瑙",
+              "value": 6839,
+              "is_level": false,
+              "source_line": 116
+            }
+          ],
+          "required_level": 7
+        },
+        {
+          "name": "乱葬岗",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 6,
+              "is_level": true,
+              "source_line": 119
+            },
+            {
+              "name": "人间泪",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 120
+            },
+            {
+              "name": "魃魄",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 121
+            }
+          ],
+          "required_level": 6
+        },
+        {
+          "name": "五行灵矿",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 124
+            },
+            {
+              "name": "五行灵石",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 125
+            }
+          ],
+          "required_level": 0
+        }
+      ]
+    },
+    {
+      "id": "gather",
+      "interaction": "Gather",
+      "source_action": 5,
+      "entity_state": "Gather",
+      "skill_id": "生活/采集",
+      "skill_display_name": "摘取",
+      "server_command": "采集",
+      "ready_seconds": 5,
+      "source": {
+        "path": "Usr/GameServer/Data/GetItem.txt",
+        "sha256": "28f492d5930dc4c007bfc753eec2eec2a8d2b205a8450419770dbc3afe311492",
+        "bytes": 1613,
+        "decoded_as": "utf-8-sig"
+      },
+      "skill_source": {
+        "path": "Usr/GameServer/Skill/生活/采集.txt",
+        "sha256": "9755bb63f319dc88cca39c7bb87a21793e3440b447c506a17617ada98e02ed66",
+        "bytes": 521,
+        "decoded_as": "utf-8-sig"
+      },
+      "tables": [
+        {
+          "name": "并蒂莲",
+          "entries": [
+            {
+              "name": "并蒂莲",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 2
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "灭寂果",
+          "entries": [
+            {
+              "name": "灭寂果",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 5
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "血灵食",
+          "entries": [
+            {
+              "name": "血灵食",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 8
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "莲花",
+          "entries": [
+            {
+              "name": "莲花",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 11
+            },
+            {
+              "name": "莲藕",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 12
+            },
+            {
+              "name": "莲蓬",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 13
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "初级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 16
+            },
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 17
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 18
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 19
+            },
+            {
+              "name": "灯芯草",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 20
+            },
+            {
+              "name": "葛根",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 21
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "泉水",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 24
+            },
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 25
+            },
+            {
+              "name": "泉水",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 26
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "直原木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 29
+            },
+            {
+              "name": "等级",
+              "value": 0,
+              "is_level": true,
+              "source_line": 30
+            },
+            {
+              "name": "直原木",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 31
+            }
+          ],
+          "required_level": 0
+        },
+        {
+          "name": "一级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 34
+            },
+            {
+              "name": "等级",
+              "value": 1,
+              "is_level": true,
+              "source_line": 35
+            },
+            {
+              "name": "紫参",
+              "value": 8738,
+              "is_level": false,
+              "source_line": 36
+            },
+            {
+              "name": "丹参",
+              "value": 8738,
+              "is_level": false,
+              "source_line": 37
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 38
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 39
+            }
+          ],
+          "required_level": 1
+        },
+        {
+          "name": "梨木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 42
+            },
+            {
+              "name": "等级",
+              "value": 1,
+              "is_level": true,
+              "source_line": 43
+            },
+            {
+              "name": "梨木",
+              "value": 8738,
+              "is_level": false,
+              "source_line": 44
+            }
+          ],
+          "required_level": 1
+        },
+        {
+          "name": "二级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 47
+            },
+            {
+              "name": "等级",
+              "value": 2,
+              "is_level": true,
+              "source_line": 48
+            },
+            {
+              "name": "三七",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 49
+            },
+            {
+              "name": "黄芪",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 50
+            },
+            {
+              "name": "甘草",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 51
+            },
+            {
+              "name": "白果",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 52
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 53
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 54
+            }
+          ],
+          "required_level": 2
+        },
+        {
+          "name": "枣木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 57
+            },
+            {
+              "name": "等级",
+              "value": 2,
+              "is_level": true,
+              "source_line": 58
+            },
+            {
+              "name": "枣木",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 59
+            }
+          ],
+          "required_level": 2
+        },
+        {
+          "name": "山泉水",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 62
+            },
+            {
+              "name": "等级",
+              "value": 2,
+              "is_level": true,
+              "source_line": 63
+            },
+            {
+              "name": "山泉水",
+              "value": 8483,
+              "is_level": false,
+              "source_line": 64
+            }
+          ],
+          "required_level": 2
+        },
+        {
+          "name": "三级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 67
+            },
+            {
+              "name": "等级",
+              "value": 3,
+              "is_level": true,
+              "source_line": 68
+            },
+            {
+              "name": "洛羽仙芝",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 69
+            },
+            {
+              "name": "降真香",
+              "value": 8236,
+              "is_level": false,
+              "source_line": 70
+            },
+            {
+              "name": "五倍子",
+              "value": 8236,
+              "is_level": false,
+              "source_line": 71
+            },
+            {
+              "name": "灵芝",
+              "value": 8236,
+              "is_level": false,
+              "source_line": 72
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 73
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 74
+            }
+          ],
+          "required_level": 3
+        },
+        {
+          "name": "紫檀木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 77
+            },
+            {
+              "name": "等级",
+              "value": 3,
+              "is_level": true,
+              "source_line": 78
+            },
+            {
+              "name": "紫檀木",
+              "value": 8236,
+              "is_level": false,
+              "source_line": 79
+            }
+          ],
+          "required_level": 3
+        },
+        {
+          "name": "四级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 82
+            },
+            {
+              "name": "等级",
+              "value": 4,
+              "is_level": true,
+              "source_line": 83
+            },
+            {
+              "name": "洛羽仙芝",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 84
+            },
+            {
+              "name": "天麻",
+              "value": 7996,
+              "is_level": false,
+              "source_line": 85
+            },
+            {
+              "name": "防风",
+              "value": 7996,
+              "is_level": false,
+              "source_line": 86
+            },
+            {
+              "name": "人参",
+              "value": 7996,
+              "is_level": false,
+              "source_line": 87
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 88
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 89
+            }
+          ],
+          "required_level": 4
+        },
+        {
+          "name": "沉香木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 92
+            },
+            {
+              "name": "等级",
+              "value": 4,
+              "is_level": true,
+              "source_line": 93
+            },
+            {
+              "name": "沉香木",
+              "value": 7996,
+              "is_level": false,
+              "source_line": 94
+            }
+          ],
+          "required_level": 4
+        },
+        {
+          "name": "无根水",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 97
+            },
+            {
+              "name": "等级",
+              "value": 4,
+              "is_level": true,
+              "source_line": 98
+            },
+            {
+              "name": "无根水",
+              "value": 7996,
+              "is_level": false,
+              "source_line": 99
+            }
+          ],
+          "required_level": 4
+        },
+        {
+          "name": "五级药草",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 102
+            },
+            {
+              "name": "等级",
+              "value": 5,
+              "is_level": true,
+              "source_line": 103
+            },
+            {
+              "name": "洛羽仙芝",
+              "value": 1000,
+              "is_level": false,
+              "source_line": 104
+            },
+            {
+              "name": "狼牙草",
+              "value": 7763,
+              "is_level": false,
+              "source_line": 105
+            },
+            {
+              "name": "薄荷",
+              "value": 7763,
+              "is_level": false,
+              "source_line": 106
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 107
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 108
+            }
+          ],
+          "required_level": 5
+        },
+        {
+          "name": "降龙木",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 111
+            },
+            {
+              "name": "等级",
+              "value": 5,
+              "is_level": true,
+              "source_line": 112
+            },
+            {
+              "name": "降龙木",
+              "value": 7763,
+              "is_level": false,
+              "source_line": 113
+            }
+          ],
+          "required_level": 5
+        },
+        {
+          "name": "晨露水",
+          "entries": [
+            {
+              "name": "谪仙露",
+              "value": 250,
+              "is_level": false,
+              "source_line": 116
+            },
+            {
+              "name": "等级",
+              "value": 5,
+              "is_level": true,
+              "source_line": 117
+            },
+            {
+              "name": "晨露水",
+              "value": 7763,
+              "is_level": false,
+              "source_line": 118
+            }
+          ],
+          "required_level": 5
+        },
+        {
+          "name": "六级药草",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 6,
+              "is_level": true,
+              "source_line": 121
+            },
+            {
+              "name": "乌蔹莓",
+              "value": 7318,
+              "is_level": false,
+              "source_line": 122
+            },
+            {
+              "name": "芍药",
+              "value": 7318,
+              "is_level": false,
+              "source_line": 123
+            },
+            {
+              "name": "红花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 124
+            },
+            {
+              "name": "桂花",
+              "value": 9000,
+              "is_level": false,
+              "source_line": 125
+            },
+            {
+              "name": "法之丹",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 126
+            },
+            {
+              "name": "生之凝魄",
+              "value": 10000,
+              "is_level": false,
+              "source_line": 127
+            }
+          ],
+          "required_level": 6
+        },
+        {
+          "name": "金刚木",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 6,
+              "is_level": true,
+              "source_line": 131
+            },
+            {
+              "name": "金刚木",
+              "value": 7318,
+              "is_level": false,
+              "source_line": 132
+            }
+          ],
+          "required_level": 6
+        },
+        {
+          "name": "七级药草",
+          "entries": [
+            {
+              "name": "等级",
+              "value": 7,
+              "is_level": true,
+              "source_line": 135
+            },
+            {
+              "name": "龙葵",
+              "value": 7105,
+              "is_level": false,
+              "source_line": 136
+            },
+            {
+              "name": "牡丹",
+              "value": 7105,
+              "is_level": false,
+              "source_line": 137
+            },
+            {
+              "name": "何首乌",
+              "value": 7105,
+              "is_level": false,
+              "source_line": 138
+            }
+          ],
+          "required_level": 7
+        }
+      ]
+    }
+  ]
+}

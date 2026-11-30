@@ -1,0 +1,2149 @@
+//! Source `Assistant.cpp` exchange-helper runtime (`emSwapItem`).
+//!
+//! The browser can select only one of three closed kinds.  This module owns
+//! the original item names, Hangzhou coordinates and server script paths.
+
+use crate::{
+    assistant::{self, NavigationExecution},
+    session::assistant_cast::{CommandPort, SessionPort},
+    session::assistant_motion,
+    world::{SharedWorld, World},
+};
+mod mount;
+
+use xlqy3_shared::{
+    codec::write_frame,
+    encode::encode_s2c,
+    models::{AssistantExchangeKind, C2sMsg, EntityState, PlayerState, S2cMsg},
+};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Runtime {
+    pub(crate) kind: AssistantExchangeKind,
+    pub(crate) run_id: u64,
+    pub(crate) revision: u64,
+    next_navigation_id: u64,
+    pub(in crate::session) pending_navigation_id: Option<u64>,
+}
+
+impl Runtime {
+    fn new(kind: AssistantExchangeKind, run_id: u64) -> Self {
+        Self {
+            kind,
+            run_id,
+            revision: 1,
+            next_navigation_id: 0,
+            pending_navigation_id: None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Spec {
+    pub(crate) item_name: &'static str,
+    pub(crate) destination: (u16, u16),
+    pub(crate) script_id: &'static str,
+    pub(crate) exhausted_text: &'static str,
+}
+
+pub(crate) const fn spec(kind: AssistantExchangeKind) -> Spec {
+    match kind {
+        AssistantExchangeKind::ImmortalDew => Spec {
+            item_name: "谪仙露",
+            destination: (102 * 128, 161 * 64),
+            script_id: xlqy3_shared::tr!("task\\活动\\寿星的奖励.txt"),
+            exhausted_text: xlqy3_shared::tr!("谪仙露已经兑换完毕!"),
+        },
+        AssistantExchangeKind::DemonSoul => Spec {
+            item_name: "魔魄",
+            destination: (131 * 128, 142 * 64),
+            script_id: xlqy3_shared::tr!("task\\宝洞\\魔魄奖励.txt"),
+            exhausted_text: xlqy3_shared::tr!("魔魄已经兑换完毕!"),
+        },
+        AssistantExchangeKind::TrialStone => Spec {
+            item_name: "试炼石",
+            destination: (88 * 128, 159 * 64),
+            script_id: xlqy3_shared::tr!("task\\活动\\试炼石随机.txt"),
+            exhausted_text: xlqy3_shared::tr!("试炼石已经兑换完毕!"),
+        },
+    }
+}
+
+pub(crate) fn has_source_item(player: &PlayerState, name: &str) -> bool {
+    player
+        .inventory
+        .bag
+        .iter()
+        .chain(player.inventory.quick.iter())
+        .flatten()
+        .any(|item| item.name == name && item.quantity > 0)
+}
+
+pub(crate) fn at_exchange_point(player: &PlayerState, destination: (u16, u16)) -> bool {
+    player.x.abs_diff(destination.0) < 200 && player.y.abs_diff(destination.1) < 100
+}
+
+fn finish(world: &mut World, player: &PlayerState, now_ms: u64) -> Option<S2cMsg> {
+    world.assistant_exchanges.remove(&player.name)?;
+    let runtime = world.assistant_runtimes.get_mut(&player.name)?;
+    runtime.finish_exchange().then(|| {
+        assistant::state_changed(
+            runtime,
+            &player.assistant_profile,
+            xlqy3_shared::models::AssistantRuntimeStopReason::None,
+            now_ms,
+        )
+    })
+}
+
+/// Start replaces the source assistant's current state with `emSwapItem`.
+/// Stop removes only the exchange state; the already-issued DoRun continues,
+/// matching Button6Click in the selected client.
+pub(super) async fn command(
+    player: &PlayerState,
+    world: &SharedWorld,
+    kind: AssistantExchangeKind,
+    running: bool,
+    now_ms: u64,
+) -> Vec<S2cMsg> {
+    let mut world = world.lock().await;
+    if !running {
+        return finish(&mut world, player, now_ms).into_iter().collect();
+    }
+    // Assistant.cpp::Button5Click unconditionally records m_Running=true
+    // and emSwapItem, unlike Run() which checks NPC_DIE. MainLoop itself
+    // returns while dead; the first live callback resumes this selection.
+
+    let selected = spec(kind);
+    let nearby_source_npc = world.maps.get(&player.map).is_some_and(|map| {
+        map.npcs.iter().any(|npc| {
+            npc.template.name == "藏仙"
+                && npc.state != EntityState::Dead
+                && npc.x.abs_diff(player.x) < 256
+                && npc.y.abs_diff(player.y) < 128
+        })
+    });
+    tracing::debug!(
+        player = %player.name,
+        ?kind,
+        map = %player.map,
+        x = player.x,
+        y = player.y,
+        item_use_cooldown = player.effects.item_use_cooldown,
+        has_item = has_source_item(player, selected.item_name),
+        at_point = at_exchange_point(player, selected.destination),
+        nearby_source_npc,
+        dialogue_active = world.task_dialogues.contains_key(&player.name),
+        "starting assistant exchange"
+    );
+
+    let mut messages = Vec::new();
+    let run_id = world
+        .assistant_runtimes
+        .get(&player.name)
+        .filter(|runtime| runtime.phase != assistant::Phase::Idle)
+        .map(|runtime| runtime.run_id)
+        .unwrap_or_else(|| {
+            world.next_assistant_run_id = world.next_assistant_run_id.saturating_add(1).max(1);
+            world.next_assistant_run_id
+        });
+    // Button5Click changes only m_Running/emSwapItem. While NPC_RUN, the old
+    // physical path remains intact until a later AutoMove/DoRun is consumed at
+    // a source waypoint; it is not stopped at the button press.
+    let retain_running_route = world
+        .assistant_navigations
+        .get(&player.name)
+        .is_some_and(|route| {
+            player.move_running
+                && matches!(
+                    player.entity_state,
+                    EntityState::Run | EntityState::MountedRun
+                )
+                && route.map_id == player.map
+                && route.run_id == run_id
+        });
+    if !retain_running_route {
+        if let Some(navigation) = world.assistant_navigations.remove(&player.name) {
+            messages.push(assistant::motion_stopped(
+                &navigation,
+                player,
+                now_ms,
+                xlqy3_shared::models::MotionStopReason::Replanned,
+            ));
+        }
+    }
+    let assistant = world
+        .assistant_runtimes
+        .entry(player.name.clone())
+        .or_default();
+    assistant.enter_exchange(run_id, now_ms);
+    messages.push(assistant::state_changed(
+        assistant,
+        &player.assistant_profile,
+        xlqy3_shared::models::AssistantRuntimeStopReason::None,
+        now_ms,
+    ));
+    let mut exchange = Runtime::new(kind, run_id);
+    if retain_running_route {
+        let route = world
+            .assistant_navigations
+            .get_mut(&player.name)
+            .expect("retained source Run");
+        // The old ActorMotionTrack still has this route's original revision.
+        // Keep its transport identity so the next Run reaffirm reaches peers.
+        exchange.revision = route.runtime_revision;
+        exchange.next_navigation_id = route.navigation_id;
+        exchange.pending_navigation_id = Some(route.navigation_id);
+        route.target_entity_id.clear();
+        route.fixed_destination = route
+            .fixed_destination
+            .or_else(|| route.waypoints.last().copied());
+        // Before the next MainLoop, the old NPC_RUN path has not received an
+        // exchange DoRun. Its former assistant chase range cannot stop it.
+        route.desired_range_x = 0;
+        route.desired_range_y = 0;
+        route.desired_distance = None;
+    }
+    world
+        .assistant_exchanges
+        .insert(player.name.clone(), exchange);
+    messages
+}
+
+/// Source MainLoop/AutoSwapItem runs before KmNpc::OnRun on the same timer
+/// frame. For a retained NPC_RUN path, emit its DoRun reaffirm and defer the
+/// exchange destination *before* advancing that frame's waypoint cursor.
+/// Returns true when this callback already performed its one exchange action.
+pub(super) async fn before_navigation_callback(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    now_ms: u64,
+) -> bool {
+    let mut world = world.lock().await;
+    let Some(exchange) = world.assistant_exchanges.get(&player.name).cloned() else {
+        return false;
+    };
+    let selected = spec(exchange.kind);
+    if player.dead
+        || player.map != "杭州城"
+        || !has_source_item(player, selected.item_name)
+        || at_exchange_point(player, selected.destination)
+        || world.task_dialogues.contains_key(&player.name)
+        || !assistant_motion::source_run_eligible(player, &world)
+    {
+        return false;
+    }
+    let Some(route) = world.assistant_navigations.get_mut(&player.name) else {
+        return false;
+    };
+    if route.run_id != exchange.run_id
+        || route.runtime_revision != exchange.revision
+        || Some(route.navigation_id) != exchange.pending_navigation_id
+        || route.map_id != player.map
+    {
+        return false;
+    }
+    route.target_entity_id.clear();
+    route.fixed_destination = route
+        .fixed_destination
+        .or_else(|| route.waypoints.last().copied());
+    route.desired_range_x = 199;
+    route.desired_range_y = 99;
+    route.desired_distance = None;
+    route.pending_destination =
+        (selected.destination != route.route_destination).then_some(selected.destination);
+    assistant_motion::reaffirm_existing_run(
+        player,
+        &mut world,
+        exchange.run_id,
+        exchange.revision,
+        exchange.pending_navigation_id.expect("retained route ID"),
+        selected.destination,
+        now_ms,
+    )
+}
+
+fn system_text(text: &str) -> S2cMsg {
+    S2cMsg::Chat {
+        channel: xlqy3_shared::chat_channel::SYSTEM,
+        from: String::new(),
+        to: String::new(),
+        text: text.to_string(),
+    }
+}
+
+/// Run one source MainLoop exchange callback.  `Some(script)` means the caller
+/// must execute that exact server script inside the ordinary authenticated
+/// task transaction before returning to the socket loop.
+pub(super) async fn tick(
+    port: &mut SessionPort<'_>,
+    now_ms: u64,
+) -> anyhow::Result<Option<&'static str>> {
+    let selection = {
+        let mut world = port.world.lock().await;
+        let navigation_owner = world
+            .assistant_navigations
+            .get(&port.player.name)
+            .map(|navigation| (navigation.run_id, navigation.runtime_revision));
+        let Some(runtime) = world.assistant_exchanges.get_mut(&port.player.name) else {
+            return Ok(None);
+        };
+        if runtime.pending_navigation_id.is_some()
+            && navigation_owner != Some((runtime.run_id, runtime.revision))
+        {
+            runtime.pending_navigation_id = None;
+        }
+        (
+            runtime.kind,
+            runtime.run_id,
+            runtime.revision,
+            runtime.pending_navigation_id,
+        )
+    };
+    let selected = spec(selection.0);
+
+    if port.player.map != "杭州城" {
+        let state = finish(&mut *port.world.lock().await, port.player, now_ms);
+        if let Some(state) = state {
+            write_frame(&mut port.response, &encode_s2c(&state)).await?;
+        }
+        write_frame(
+            &mut port.response,
+            &encode_s2c(&system_text(xlqy3_shared::tr!("回到杭州城才可以兑换!"))),
+        )
+        .await?;
+        return Ok(None);
+    }
+    if !has_source_item(port.player, selected.item_name) {
+        let state = finish(&mut *port.world.lock().await, port.player, now_ms);
+        if let Some(state) = state {
+            write_frame(&mut port.response, &encode_s2c(&state)).await?;
+        }
+        write_frame(
+            &mut port.response,
+            &encode_s2c(&system_text(selected.exhausted_text)),
+        )
+        .await?;
+        return Ok(None);
+    }
+    if port
+        .world
+        .lock()
+        .await
+        .task_dialogues
+        .contains_key(&port.player.name)
+    {
+        return Ok(None);
+    }
+    if at_exchange_point(port.player, selected.destination) {
+        tracing::debug!(
+            player = %port.player.name,
+            script = selected.script_id,
+            now_ms,
+            "assistant exchange source script attempt"
+        );
+        return Ok(Some(selected.script_id));
+    }
+    if selection.3.is_some() {
+        return Ok(None);
+    }
+    // Source AutoMove: AutoMount before DoRun.
+    mount::auto_mount(port).await?;
+
+    let planned = {
+        let mut world = port.world.lock().await;
+        let path = world
+            .passability
+            .find_source_path(
+                &port.player.map,
+                port.player.x,
+                port.player.y,
+                selected.destination.0,
+                selected.destination.1,
+                port.player.is_mounted(),
+            )
+            .filter(|path| !path.waypoints.is_empty());
+        let Some(path) = path else {
+            // Assistant.cpp::AutoSwapItem still returns false after AutoMove;
+            // KmNpc::DoRun may fail FindPath without stopping emSwapItem. The
+            // next admitted MainLoop callback repeats this movement attempt.
+            tracing::debug!(
+                player = %port.player.name,
+                destination = ?selected.destination,
+                "assistant exchange path unavailable; retrying on next source callback"
+            );
+            drop(world);
+            // AutoMove: DoRun did not start, so GetDownMount.
+            mount::get_down_mount(port).await?;
+            return Ok(None);
+        };
+        world.next_assistant_movement_id =
+            world.next_assistant_movement_id.saturating_add(1).max(1);
+        let movement_id = world.next_assistant_movement_id;
+        let runtime = world
+            .assistant_exchanges
+            .get_mut(&port.player.name)
+            .expect("exchange remained active while planning");
+        runtime.next_navigation_id = runtime.next_navigation_id.saturating_add(1).max(1);
+        let navigation_id = runtime.next_navigation_id;
+        runtime.pending_navigation_id = Some(navigation_id);
+        let speed = u16::from(crate::movement::authoritative_speed(port.player));
+        let direction = crate::movement::source_direction_from_vector(
+            i32::from(path.waypoints[0].0) - i32::from(port.player.x),
+            i32::from(path.waypoints[0].1) - i32::from(port.player.y),
+        );
+        let execution = NavigationExecution {
+            movement_id,
+            reaffirm_seq: 0,
+            navigation_id,
+            run_id: selection.1,
+            runtime_revision: selection.2,
+            map_id: port.player.map.clone(),
+            target_entity_id: String::new(),
+            route_destination: selected.destination,
+            pending_destination: None,
+            fixed_destination: Some(selected.destination),
+            desired_range_x: 199,
+            desired_range_y: 99,
+            desired_distance: None,
+            waypoints: path.waypoints.clone(),
+            waypoint_index: 0,
+            last_accepted_checkpoint: (port.player.x, port.player.y),
+            last_advanced_at_ms: now_ms,
+            speed,
+            presentation_replan: None,
+        };
+        let plan = S2cMsg::ActorMotionPlan {
+            plan: xlqy3_shared::models::ActorMotionPlan {
+                movement_id,
+                actor_id: crate::world::player_entity_id(&port.player.name),
+                map_id: port.player.map.clone(),
+                server_started_at_ms: now_ms,
+                from: xlqy3_shared::models::MovePoint {
+                    x: port.player.x,
+                    y: port.player.y,
+                },
+                waypoints: path
+                    .waypoints
+                    .into_iter()
+                    .map(|(x, y)| xlqy3_shared::models::MovePoint { x, y })
+                    .collect(),
+                speed,
+                direction,
+                mounted: port.player.is_mounted(),
+                source: xlqy3_shared::models::MotionPlanSource::Assistant,
+                run_id: selection.1,
+                assistant_runtime_revision: selection.2,
+                requested_destination: Some(xlqy3_shared::models::MovePoint {
+                    x: selected.destination.0,
+                    y: selected.destination.1,
+                }),
+            },
+        };
+        Some((execution, plan))
+    };
+    let Some((execution, plan)) = planned else {
+        return Ok(None);
+    };
+    let Some(&(dest_x, dest_y)) = execution.waypoints.last() else {
+        return Ok(None);
+    };
+    CommandPort::execute(
+        port,
+        C2sMsg::Run {
+            x: port.player.x,
+            y: port.player.y,
+            dest_x,
+            dest_y,
+            speed: crate::movement::authoritative_speed(port.player),
+        },
+    )
+    .await?;
+    if port.player.move_running
+        && matches!(
+            port.player.entity_state,
+            EntityState::Run | EntityState::MountedRun
+        )
+    {
+        port.world
+            .lock()
+            .await
+            .assistant_navigations
+            .insert(port.player.name.clone(), execution);
+        write_frame(&mut port.response, &encode_s2c(&plan)).await?;
+    } else {
+        if let Some(runtime) = port
+            .world
+            .lock()
+            .await
+            .assistant_exchanges
+            .get_mut(&port.player.name)
+        {
+            runtime.pending_navigation_id = None;
+        }
+        // AutoMove: the run did not start (arrived or refused), so
+        // GetDownMount.
+        mount::get_down_mount(port).await?;
+    }
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::{SessionVisibility, World};
+    use std::{path::Path, sync::Arc, time::Duration};
+    use xlqy3_shared::{encode::decode_s2c, models::ItemSlot};
+
+    fn production_world() -> World {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let templates = crate::world::load_npc_templates(&data).expect("NPC templates");
+        let skills = crate::skills::SkillCatalogue::load(&data);
+        let passability = crate::passability::PassabilityMap::load(&data);
+        let mounts = crate::mounts::MountCatalogue::load(&data).expect("mounts");
+        let task_ir = crate::task_ir::TaskIrCatalogue::load(&data).expect("task IR");
+        let task_objectives =
+            crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &task_ir)
+                .expect("task objectives");
+        let items = crate::items::ItemCatalogue::load(&data).expect("items");
+        let mut runtime = World::new(templates, skills, passability, mounts);
+        runtime.task_ir = Some(task_ir);
+        runtime.task_objectives = task_objectives;
+        runtime.source_portals =
+            crate::teleport::SourcePortalCatalogue::load(&data).expect("source maps");
+        runtime.items = items;
+        crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
+        runtime.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+        runtime.simulation_clock.pause().expect("pause clock");
+        runtime
+    }
+
+    fn decoded_messages(bytes: &[u8]) -> Vec<S2cMsg> {
+        let mut cursor = 0usize;
+        let mut messages = Vec::new();
+        while cursor < bytes.len() {
+            let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
+            messages.push(decode_s2c(&bytes[cursor..cursor + size + 4]).unwrap());
+            cursor += size + 4;
+        }
+        messages
+    }
+
+    async fn tick_session(
+        session_id: &str,
+        revision: &mut i64,
+        player: &mut PlayerState,
+        world: &SharedWorld,
+        visibility: &mut SessionVisibility,
+        advance_ms: u64,
+    ) -> Vec<S2cMsg> {
+        if advance_ms > 0 {
+            world
+                .lock()
+                .await
+                .simulation_clock
+                .advance(Duration::from_millis(advance_ms))
+                .expect("advance exchange clock");
+        }
+        let mut bytes = Vec::new();
+        crate::session::handle_assistant_tick(
+            session_id,
+            revision,
+            player,
+            world,
+            "invalid://native-world-without-storage",
+            &mut bytes,
+            &mut None,
+            visibility,
+        )
+        .await
+        .expect("exchange session tick");
+        decoded_messages(&bytes)
+    }
+
+    #[tokio::test]
+    async fn exchange_consumes_two_items_only_on_two_admitted_source_callbacks() {
+        // Arrange: the source MainLoop is a one-second callback. Keep the actor
+        // at the exact exchange point so navigation cannot mask a premature
+        // script dispatch, and make two source items available.
+        let kind = AssistantExchangeKind::DemonSoul;
+        let selected = spec(kind);
+        let runtime = production_world();
+        let mut player = PlayerState {
+            name: "魔魄兑换回调节奏测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 2)
+                .expect("two source exchange items"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-source-callback-cadence";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .expect("register player");
+        command(&player, &world, kind, true, 1_000_000).await;
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let quantity = |player: &PlayerState| {
+            player
+                .inventory
+                .bag
+                .iter()
+                .chain(player.inventory.quick.iter())
+                .flatten()
+                .filter(|item| item.name == selected.item_name)
+                .map(|item| u32::from(item.quantity))
+                .sum::<u32>()
+        };
+
+        // Act / Assert: initializing the clock and the intervening 100 ms
+        // session tick must not dispatch the exchange script.
+        let initial = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
+        assert_eq!(quantity(&player), 2);
+        assert!(initial.is_empty());
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert_eq!(quantity(&player), 2);
+
+        // Act / Assert: the first admitted MainLoop consumes exactly one.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            900,
+        )
+        .await;
+        assert_eq!(quantity(&player), 1);
+
+        // Make the item-use cooldown ready so that it cannot conceal a second
+        // script attempt on the next 100 ms navigation tick.
+        player.effects.item_use_cooldown = 0;
+        world
+            .lock()
+            .await
+            .online
+            .insert(player.name.clone(), player.clone());
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert_eq!(quantity(&player), 1);
+
+        // Act / Assert: the next admitted callback, not an intermediate
+        // navigation tick, consumes the second item.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            900,
+        )
+        .await;
+        assert_eq!(quantity(&player), 0);
+    }
+
+    #[tokio::test]
+    async fn exchange_retries_transient_path_failure_on_the_next_admitted_callback() {
+        // Arrange: a missing passability grid makes the source FindPath fail
+        // once while the actor remains outside the exchange rectangle.
+        let kind = AssistantExchangeKind::DemonSoul;
+        let selected = spec(kind);
+        let mut runtime = production_world();
+        let mut player = PlayerState {
+            name: "魔魄兑换临时寻路失败测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 512,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let saved_passability = std::mem::replace(
+            &mut runtime.passability,
+            crate::passability::PassabilityMap::new(),
+        );
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-transient-path-failure";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .expect("register player");
+        command(&player, &world, kind, true, 1_000_000).await;
+        let run_id = world.lock().await.assistant_exchanges[&player.name].run_id;
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+
+        // Act: the first MainLoop callback attempts DoRun with no path.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
+        let failed = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+
+        // Assert: AutoSwapItem still returns false, so no completion or
+        // invented destination error is sent and the item remains available.
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+        assert_eq!(
+            world.lock().await.assistant_runtimes[&player.name].phase,
+            assistant::Phase::Exchanging
+        );
+        assert!(has_source_item(&player, selected.item_name));
+        assert!(!failed.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
+                ..
+            } | S2cMsg::Chat { .. }
+                | S2cMsg::ActorMotionPlan { .. }
+        )));
+
+        // Act / Assert: restoring the grid cannot start movement at an
+        // intermediate navigation tick; the next source callback retries it.
+        world.lock().await.passability = saved_passability;
+        let early = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(!early
+            .iter()
+            .any(|message| matches!(message, S2cMsg::ActorMotionPlan { .. })));
+        let retried = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            900,
+        )
+        .await;
+        assert!(retried.iter().any(|message| matches!(
+            message,
+            S2cMsg::ActorMotionPlan { plan } if plan.run_id == run_id
+                && plan.requested_destination.as_ref().is_some_and(|destination|
+                    (destination.x, destination.y) == selected.destination)
+        )));
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+        assert!(has_source_item(&player, selected.item_name));
+    }
+
+    #[test]
+    fn closed_specs_match_the_selected_original_client() {
+        // Arrange / Act / Assert
+        assert_eq!(spec(AssistantExchangeKind::ImmortalDew).item_name, "谪仙露");
+        assert_eq!(
+            spec(AssistantExchangeKind::ImmortalDew).destination,
+            (13_056, 10_304)
+        );
+        assert_eq!(spec(AssistantExchangeKind::DemonSoul).item_name, "魔魄");
+        assert_eq!(
+            spec(AssistantExchangeKind::DemonSoul).destination,
+            (16_768, 9_088)
+        );
+        assert_eq!(spec(AssistantExchangeKind::TrialStone).item_name, "试炼石");
+        assert_eq!(
+            spec(AssistantExchangeKind::TrialStone).destination,
+            (11_264, 10_176)
+        );
+    }
+
+    #[tokio::test]
+    async fn starting_exchange_switches_an_active_assistant_without_a_user_stop() {
+        // Arrange: Button5Click sets m_Running=true and m_State=emSwapItem;
+        // it does not call Run()'s user-stop branch.
+        let player = PlayerState {
+            name: "模式切换测试".into(),
+            map: "杭州城".into(),
+            ..PlayerState::default()
+        };
+        let mut world = production_world();
+        let mut assistant = assistant::Runtime::default();
+        assistant.run_id = 41;
+        assistant.revision = 3;
+        assistant.phase = assistant::Phase::Searching;
+        assistant.run_checkbox_checked = true;
+        world
+            .assistant_runtimes
+            .insert(player.name.clone(), assistant);
+        let world = Arc::new(tokio::sync::Mutex::new(world));
+
+        // Act: the exchange button replaces the running mode.
+        let started = command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await;
+        let locked = world.lock().await;
+        let runtime = locked.assistant_runtimes.get(&player.name).unwrap();
+
+        // Assert: the same run remains active; there is no user-stop edge.
+        assert_ne!(runtime.phase, assistant::Phase::Idle);
+        assert_eq!(runtime.run_id, 41);
+        assert!(runtime.run_checkbox_checked);
+        assert!(locked.assistant_exchanges.contains_key(&player.name));
+        assert!(started.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase,
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::None,
+                run_checkbox_checked: true,
+                ..
+            } if *phase != xlqy3_shared::models::AssistantRuntimePhase::Idle
+        )));
+        assert!(!started.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::UserRequested,
+                ..
+            }
+        )));
+    }
+
+    #[tokio::test]
+    async fn exchange_button5_preserves_an_on_foot_source_run_until_its_next_waypoint() {
+        // Arrange: Button5Click changes only m_Running/emSwapItem. The source
+        // actor is already partway through an Assistant-owned NPC_RUN path.
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let player = PlayerState {
+            name: "兑换保留旧路线测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 512,
+            y: selected.destination.1,
+            move_running: true,
+            entity_state: EntityState::Run,
+            ..PlayerState::default()
+        };
+        let old_waypoints = vec![
+            (player.x - 64, player.y),
+            (player.x - 128, player.y),
+            (player.x - 192, player.y),
+        ];
+        let mut world = production_world();
+        let mut assistant = assistant::Runtime::default();
+        assistant.run_id = 41;
+        assistant.revision = 3;
+        assistant.phase = assistant::Phase::Searching;
+        assistant.run_checkbox_checked = true;
+        assistant.pending_navigation_id = Some(33);
+        world
+            .assistant_runtimes
+            .insert(player.name.clone(), assistant);
+        world.assistant_navigations.insert(
+            player.name.clone(),
+            assistant::NavigationExecution {
+                movement_id: 55,
+                reaffirm_seq: 0,
+                navigation_id: 33,
+                run_id: 41,
+                runtime_revision: 3,
+                map_id: player.map.clone(),
+                target_entity_id: String::new(),
+                route_destination: *old_waypoints.last().unwrap(),
+                pending_destination: None,
+                fixed_destination: old_waypoints.last().copied(),
+                desired_range_x: 0,
+                desired_range_y: 0,
+                desired_distance: None,
+                waypoints: old_waypoints.clone(),
+                waypoint_index: 0,
+                last_accepted_checkpoint: (player.x, player.y),
+                last_advanced_at_ms: 1_000_000,
+                speed: 5,
+                presentation_replan: None,
+            },
+        );
+        let world = Arc::new(tokio::sync::Mutex::new(world));
+
+        // Act: press the source exchange Start button while still running.
+        let messages = command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await;
+
+        // Assert: no DoStand or FindPath occurs at Button5Click. The old path
+        // and movement ID survive for the next source MainLoop/OnRun frame.
+        assert!(messages.iter().all(|message| !matches!(
+            message,
+            S2cMsg::ActorMotionStopped { .. } | S2cMsg::ActorMotionPlan { .. }
+        )));
+        let locked = world.lock().await;
+        let route = &locked.assistant_navigations[&player.name];
+        let exchange = &locked.assistant_exchanges[&player.name];
+        assert_eq!(route.movement_id, 55);
+        assert_eq!(route.waypoints, old_waypoints);
+        assert_eq!(route.waypoint_index, 0);
+        assert_eq!(route.run_id, 41);
+        assert_eq!((route.desired_range_x, route.desired_range_y), (0, 0));
+        assert_eq!(exchange.pending_navigation_id, Some(route.navigation_id));
+        assert_eq!(route.runtime_revision, exchange.revision);
+        // The visible ActorMotionTrack was already created with revision 3;
+        // changing that transport identity without a new Plan would make the
+        // owner and peers reject its next reaffirmed Run packet.
+        assert_eq!(route.runtime_revision, 3);
+        assert_eq!(locked.assistant_runtimes[&player.name].revision, 4);
+    }
+
+    #[tokio::test]
+    async fn retained_exchange_route_accepts_a_manual_run_and_source_checkpoint() {
+        // Arrange: a source Run already owns a route when Button5 switches
+        // Assistant into emSwapItem. Its transport revision stays at 3 while
+        // the Assistant status revision advances to 4.
+        let player = PlayerState {
+            name: "兑换中手动奔跑保留测试".into(),
+            map: "杭州城".into(),
+            x: 16_256,
+            y: 9_088,
+            move_running: true,
+            entity_state: EntityState::Run,
+            ..PlayerState::default()
+        };
+        let mut world = production_world();
+        let mut assistant = assistant::Runtime::default();
+        assistant.run_id = 41;
+        assistant.revision = 3;
+        assistant.phase = assistant::Phase::Searching;
+        assistant.run_checkbox_checked = true;
+        assistant.pending_navigation_id = Some(33);
+        world
+            .assistant_runtimes
+            .insert(player.name.clone(), assistant);
+        world.assistant_navigations.insert(
+            player.name.clone(),
+            assistant::NavigationExecution {
+                movement_id: 55,
+                reaffirm_seq: 0,
+                navigation_id: 33,
+                run_id: 41,
+                runtime_revision: 3,
+                map_id: player.map.clone(),
+                target_entity_id: String::new(),
+                route_destination: (16_128, 9_088),
+                pending_destination: None,
+                fixed_destination: Some((16_128, 9_088)),
+                desired_range_x: 0,
+                desired_range_y: 0,
+                desired_distance: None,
+                waypoints: vec![(16_192, 9_088), (16_128, 9_088)],
+                waypoint_index: 0,
+                last_accepted_checkpoint: (player.x, player.y),
+                last_advanced_at_ms: 1_000_000,
+                speed: 5,
+                presentation_replan: None,
+            },
+        );
+        let world = Arc::new(tokio::sync::Mutex::new(world));
+        command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await;
+
+        // Act: a real source ground click sends another Run while the actor is
+        // still between waypoints, then the next Pos reports a checkpoint.
+        let mut locked = world.lock().await;
+        let origin = assistant_motion::owned_checkpoint_origin(&player, &locked);
+        let deferred = assistant_motion::defer_client_run(&player, &mut locked, (16_512, 9_088));
+        assistant_motion::accept_client_checkpoint(&player, &mut locked, (16_192, 9_088));
+
+        // Assert: this is still the same physical route, not an unowned Run.
+        assert_eq!(origin, Some((16_256, 9_088)));
+        assert_eq!(deferred, origin);
+        let route = &locked.assistant_navigations[&player.name];
+        assert_eq!(route.movement_id, 55);
+        assert_eq!(route.waypoints, vec![(16_192, 9_088), (16_128, 9_088)]);
+        assert_eq!(route.pending_destination, Some((16_512, 9_088)));
+        assert_eq!(route.last_accepted_checkpoint, (16_192, 9_088));
+    }
+
+    #[tokio::test]
+    async fn exchange_callback_reaffirms_the_old_run_before_its_next_motion_frame() {
+        // Arrange: an on-foot Assistant run is moving away from 藏仙 on a
+        // source path. The exchange button leaves that path in place until the
+        // next admitted MainLoop calls AutoMove/DoRun.
+        let kind = AssistantExchangeKind::DemonSoul;
+        let selected = spec(kind);
+        let mut world = production_world();
+        let mut player = PlayerState {
+            name: "兑换旧路线回调顺序测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 512,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            move_running: true,
+            entity_state: EntityState::Run,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(world.items.new_slot(selected.item_name, 1).unwrap());
+        let old_destination = (selected.destination.0 - 1_024, selected.destination.1);
+        let old_path = world
+            .passability
+            .find_source_path(
+                &player.map,
+                player.x,
+                player.y,
+                old_destination.0,
+                old_destination.1,
+                false,
+            )
+            .expect("old on-foot source path");
+        assert!(old_path.waypoints.len() >= 2);
+        let mut assistant = assistant::Runtime::default();
+        assistant.run_id = 41;
+        assistant.revision = 3;
+        assistant.phase = assistant::Phase::Searching;
+        assistant.run_checkbox_checked = true;
+        assistant.pending_navigation_id = Some(33);
+        let active_assistant = assistant.clone();
+        world
+            .assistant_runtimes
+            .insert(player.name.clone(), assistant);
+        world.assistant_navigations.insert(
+            player.name.clone(),
+            assistant::NavigationExecution {
+                movement_id: 55,
+                reaffirm_seq: 0,
+                navigation_id: 33,
+                run_id: 41,
+                runtime_revision: 3,
+                map_id: player.map.clone(),
+                target_entity_id: String::new(),
+                route_destination: old_destination,
+                pending_destination: None,
+                fixed_destination: Some(old_path.effective_end),
+                desired_range_x: 0,
+                desired_range_y: 0,
+                desired_distance: None,
+                waypoints: old_path.waypoints,
+                waypoint_index: 0,
+                last_accepted_checkpoint: (player.x, player.y),
+                last_advanced_at_ms: 1_000_000,
+                speed: crate::movement::authoritative_speed(&player).into(),
+                presentation_replan: None,
+            },
+        );
+        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let session_id = "assistant-exchange-retained-run-callback";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .unwrap();
+        // Login initializes a fresh Assistant runtime; this fixture begins
+        // after login, when the active source run has already been started.
+        world
+            .lock()
+            .await
+            .assistant_runtimes
+            .insert(player.name.clone(), active_assistant);
+        let mut peer_messages = world.lock().await.maps[&player.map].subscribe();
+        let started = command(&player, &world, kind, true, 1_000_000).await;
+        assert!(started.iter().all(|message| !matches!(
+            message,
+            S2cMsg::ActorMotionStopped { .. } | S2cMsg::ActorMotionPlan { .. }
+        )));
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
+
+        // Act: admit exactly one natural one-second source callback.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+
+        // Assert: DoRun's raw destination is broadcast before any OnRun
+        // waypoint stop/replan; the old movement ID and transport revision are
+        // still the identity accepted by the browser's existing motion track.
+        let first = peer_messages.try_recv().expect("source DoRun reaffirm");
+        assert!(matches!(first, S2cMsg::ActorRunReaffirmed { reaffirmed }
+            if reaffirmed.movement_id == 55
+                && reaffirmed.reaffirm_seq == 1
+                && reaffirmed.run_id == 41
+                && reaffirmed.assistant_runtime_revision == 3
+                && (reaffirmed.destination.x, reaffirmed.destination.y)
+                    == selected.destination));
+        assert!(has_source_item(&player, selected.item_name));
+        assert_eq!(
+            world.lock().await.assistant_runtimes[&player.name].phase,
+            assistant::Phase::Exchanging
+        );
+    }
+
+    #[tokio::test]
+    async fn dead_source_button5_remembers_exchange_until_revival() {
+        // Arrange: Assistant.cpp::Button5Click sets m_Running and emSwapItem
+        // without Run()'s NPC_DIE guard; MainLoop itself pauses while dead.
+        let player = PlayerState {
+            name: "死亡兑换按钮".into(),
+            map: "杭州城".into(),
+            dead: true,
+            entity_state: EntityState::Dead,
+            ..PlayerState::default()
+        };
+        let world = Arc::new(tokio::sync::Mutex::new(production_world()));
+
+        // Act: press the original exchange Start button while dead.
+        let response = command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await;
+
+        // Assert: the mode is retained for a later live MainLoop callback;
+        // the button itself never performs a script or requires a live pose.
+        let locked = world.lock().await;
+        let runtime = &locked.assistant_runtimes[&player.name];
+        assert_eq!(runtime.phase, assistant::Phase::Exchanging);
+        assert_eq!(
+            runtime.run_id,
+            locked.assistant_exchanges[&player.name].run_id
+        );
+        assert!(response.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Exchanging,
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::None,
+                ..
+            }
+        )));
+        assert!(!response.iter().any(|message| matches!(
+            message,
+            S2cMsg::Chat { text, .. } if text.contains("人物死亡")
+        )));
+    }
+
+    #[tokio::test]
+    async fn exchange_selected_while_dead_waits_for_revival_and_the_next_source_callback() {
+        // Arrange: a valid source item is already at the Hangzhou exchange
+        // point. Button5Click may be pressed while dead, but MainLoop cannot
+        // run OnSwapItem until the actor is revived.
+        let kind = AssistantExchangeKind::DemonSoul;
+        let selected = spec(kind);
+        let runtime = production_world();
+        let mut player = PlayerState {
+            name: "死亡后兑换恢复".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            gold: 1_000_000,
+            dead: true,
+            life: 0,
+            entity_state: EntityState::Dead,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(runtime.items.new_slot(selected.item_name, 1).unwrap());
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-death-revival";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .unwrap();
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut start_bytes = Vec::new();
+        crate::session::handle_authenticated_msg(
+            C2sMsg::AssistantExchange {
+                kind,
+                running: true,
+            },
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            "invalid://native-world-without-storage",
+            &mut start_bytes,
+            &mut None,
+            &mut visibility,
+        )
+        .await
+        .unwrap();
+        assert!(decoded_messages(&start_bytes)
+            .iter()
+            .any(|message| matches!(message, S2cMsg::AssistantStateChanged { .. })));
+
+        // Act: admit one callback while dead, revive through the ordinary
+        // authenticated command, then admit the following live callback.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
+        let mut revive_bytes = Vec::new();
+        crate::session::handle_authenticated_msg(
+            C2sMsg::Revive {
+                method: crate::death::REVIVE_ONSITE_FULL,
+            },
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            "invalid://native-world-without-storage",
+            &mut revive_bytes,
+            &mut None,
+            &mut visibility,
+        )
+        .await
+        .unwrap();
+        let before_callback = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            999,
+        )
+        .await;
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
+        let live_callback = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1,
+        )
+        .await;
+
+        // Assert: revive accepts without starting a new helper run, and only
+        // the next MainLoop callback executes one original exchange script.
+        assert!(decoded_messages(&revive_bytes)
+            .iter()
+            .any(|message| matches!(
+                message,
+                S2cMsg::ActionResult {
+                    kind: xlqy3_shared::models::ActionKind::Revive,
+                    result: xlqy3_shared::models::ActionResultKind::Accepted,
+                    ..
+                }
+            )));
+        assert!(!player.dead);
+        assert!(before_callback.iter().all(|message| !matches!(
+            message,
+            S2cMsg::ActionResult {
+                kind: xlqy3_shared::models::ActionKind::ItemUse,
+                ..
+            }
+        )));
+        assert_eq!(
+            player
+                .inventory
+                .bag
+                .iter()
+                .flatten()
+                .filter(|slot| slot.name == selected.item_name)
+                .map(|slot| u32::from(slot.quantity))
+                .sum::<u32>(),
+            0
+        );
+        // AutoSwapItem returns false after sending the script. It stops only
+        // on the following callback, when GetItem sees the item exhausted.
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+        assert!(!live_callback.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
+                ..
+            }
+        )));
+        let exhausted = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+        assert!(exhausted.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn completing_exchange_clears_running_mode_without_a_user_stop() {
+        // Arrange: source OnSwapItem ends the exchange after its last item.
+        let player = PlayerState {
+            name: "兑换完成状态测试".into(),
+            ..PlayerState::default()
+        };
+        let mut world = production_world();
+        let mut assistant = assistant::Runtime::default();
+        assistant.run_id = 41;
+        assistant.revision = 4;
+        assistant.phase = assistant::Phase::Exchanging;
+        assistant.run_checkbox_checked = true;
+        world
+            .assistant_runtimes
+            .insert(player.name.clone(), assistant);
+        world.assistant_exchanges.insert(
+            player.name.clone(),
+            Runtime::new(AssistantExchangeKind::DemonSoul, 41),
+        );
+
+        // Act
+        let completed = finish(&mut world, &player, 1_000_100).expect("completion state");
+        let runtime = world.assistant_runtimes.get(&player.name).unwrap();
+
+        // Assert: neither OnSwapItem nor Button6Click goes through Run().
+        assert_eq!(runtime.phase, assistant::Phase::Idle);
+        assert_eq!(runtime.run_id, 41);
+        assert!(runtime.run_checkbox_checked);
+        assert!(!world.assistant_exchanges.contains_key(&player.name));
+        assert!(matches!(
+            completed,
+            S2cMsg::AssistantStateChanged {
+                run_id: 41,
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::None,
+                run_checkbox_checked: true,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn item_search_uses_bag_then_quick_and_requires_positive_quantity() {
+        // Arrange
+        let mut player = PlayerState::default();
+        player.inventory.bag[3] = Some(ItemSlot {
+            name: "别的物品".into(),
+            quantity: 1,
+            ..Default::default()
+        });
+        player.inventory.quick[2] = Some(ItemSlot {
+            name: "魔魄".into(),
+            quantity: 1,
+            ..Default::default()
+        });
+
+        // Act / Assert
+        assert!(has_source_item(&player, "魔魄"));
+        player.inventory.quick[2].as_mut().unwrap().quantity = 0;
+        assert!(!has_source_item(&player, "魔魄"));
+    }
+
+    #[test]
+    fn source_point_test_is_strict_on_both_axes() {
+        // Arrange
+        let mut player = PlayerState {
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        };
+
+        // Act / Assert
+        assert!(at_exchange_point(&player, (1_199, 1_099)));
+        player.x = 1_200;
+        assert!(!at_exchange_point(&player, (1_000, 1_000)));
+        player.x = 1_000;
+        player.y = 1_100;
+        assert!(!at_exchange_point(&player, (1_000, 1_000)));
+    }
+
+    /// 魔魄奖励 / 试炼石随机 `AddEffect("\\Skill\\效果\\烟花\\00N.txt")`.
+    const SOURCE_EXCHANGE_FIREWORKS: [&str; 4] = [
+        "效果/烟花/004",
+        "效果/烟花/005",
+        "效果/烟花/006",
+        "效果/烟花/007",
+    ];
+
+    /// 寿星的奖励 `AddEffect("\\Skill\\效果\\烟花\\00N.txt")`, N in 4..=8.
+    const IMMORTAL_DEW_FIREWORKS: [&str; 5] = [
+        "效果/烟花/004",
+        "效果/烟花/005",
+        "效果/烟花/006",
+        "效果/烟花/007",
+        "效果/烟花/008",
+    ];
+
+    async fn assert_real_session_exchange(
+        kind: AssistantExchangeKind,
+        player_name: &str,
+        source_npc_name: &str,
+        expected_cooldown: i32,
+        allowed_reward_families: &[&str],
+        source_fireworks: Option<&[&str]>,
+    ) {
+        // Arrange: load the same catalogues and fixed NPC placements as the
+        // production runtime, including the source NPC beside the selected
+        // exchange point.
+        let runtime = production_world();
+        let selected = spec(kind);
+        let mut player = PlayerState {
+            name: player_name.into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            gold: 0,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        assert_eq!(player.effects.item_use_cooldown, 0);
+        let zang_xian = runtime
+            .maps
+            .get("杭州城")
+            .and_then(|map| {
+                map.npcs
+                    .iter()
+                    .find(|npc| npc.template.name == source_npc_name)
+            })
+            .expect("source exchange NPC spawn");
+        assert!(zang_xian.x.abs_diff(player.x) < 256);
+        assert!(zang_xian.y.abs_diff(player.y) < 128);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = format!("assistant-exchange-{player_name}");
+        crate::session::register_online_player(&world, &session_id, &player)
+            .await
+            .expect("register player");
+        let start_messages = command(&player, &world, kind, true, 1_000_000).await;
+        assert!(start_messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Exchanging,
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::None,
+                ..
+            }
+        )));
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut nearby = world.lock().await.maps["杭州城"].subscribe();
+
+        // Act: initialize the lifetime MainLoop clock without taking a source
+        // callback, then run its first admitted one-second exchange decision.
+        tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
+        assert!(has_source_item(&player, selected.item_name));
+        let exchanged = tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+
+        // Assert: one source item was consumed, exactly one reward family was
+        // granted, and the committed online projection matches the actor.
+        assert!(!has_source_item(&player, selected.item_name));
+        assert_eq!(player.effects.item_use_cooldown, expected_cooldown);
+        let changed_reward_families = [
+            ("exp", player.exp > 0),
+            ("numen", player.numen > 0),
+            ("gold", player.gold > 0),
+            ("fame", player.fame > 0),
+        ]
+        .into_iter()
+        .filter_map(|(name, changed)| changed.then_some(name))
+        .collect::<Vec<_>>();
+        assert_eq!(changed_reward_families.len(), 1);
+        assert!(allowed_reward_families.contains(&changed_reward_families[0]));
+        // The scripts' AddEffect (SendSpcEffect): a 效果/烟花/004-007 firework
+        // on the exchanger, sent to it and broadcast to nearby players, except
+        // on the 声望 branch.
+        let fireworks = |messages: &[S2cMsg]| {
+            messages
+                .iter()
+                .filter_map(|message| match message {
+                    S2cMsg::SkillPresentation {
+                        kind: xlqy3_shared::models::SkillPresentationKind::ActorEffect,
+                        actor_id,
+                        skill_id,
+                        ..
+                    } if skill_id.starts_with("效果/烟花/") => {
+                        assert_eq!(actor_id, &crate::world::player_entity_id(&player.name));
+                        Some(skill_id.clone())
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let broadcast = std::iter::from_fn(|| nearby.try_recv().ok()).collect::<Vec<_>>();
+        let expected = if changed_reward_families[0] == "fame" {
+            Some(&[][..])
+        } else {
+            source_fireworks
+        };
+        if let Some(expected) = expected {
+            for copy in [fireworks(&exchanged), fireworks(&broadcast)] {
+                assert_eq!(copy.len(), usize::from(!expected.is_empty()), "{copy:?}");
+                assert!(
+                    copy.iter().all(|id| expected.contains(&id.as_str())),
+                    "{copy:?}"
+                );
+            }
+        }
+        let online = world.lock().await.online[&player.name].clone();
+        assert_eq!(online.inventory.bag, player.inventory.bag);
+        assert_eq!(online.effects.item_use_cooldown, expected_cooldown);
+        assert_eq!(
+            (online.exp, online.numen, online.gold, online.fame),
+            (player.exp, player.numen, player.gold, player.fame)
+        );
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+
+        let early = tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(!early.iter().any(|message| matches!(
+            message,
+            S2cMsg::Chat { text, .. } if text == selected.exhausted_text
+        )));
+        assert!(world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+        let messages = tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            900,
+        )
+        .await;
+        assert!(messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::Chat { text, .. } if text == selected.exhausted_text
+        )));
+        assert!(messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::None,
+                ..
+            }
+        )));
+        assert!(!messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::AssistantStateChanged {
+                reason: xlqy3_shared::models::AssistantRuntimeStopReason::UserRequested,
+                ..
+            }
+        )));
+        assert!(!world
+            .lock()
+            .await
+            .assistant_exchanges
+            .contains_key(&player.name));
+    }
+
+    /// One assistant exchange at the 三飞 stage cap (level 90); returns the
+    /// exchanged player and the messages of the admitted source callback.
+    async fn capped_session_exchange(
+        kind: AssistantExchangeKind,
+        player_name: &str,
+    ) -> (PlayerState, Vec<S2cMsg>) {
+        let runtime = production_world();
+        let selected = spec(kind);
+        let mut player = PlayerState {
+            name: player_name.into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 90,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = format!("assistant-capped-{player_name}");
+        crate::session::register_online_player(&world, &session_id, &player)
+            .await
+            .expect("register player");
+        command(&player, &world, kind, true, 1_000_000).await;
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        tick_session(&session_id, &mut revision, &mut player, &world, &mut visibility, 0).await;
+        let exchanged = tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+        (player, exchanged)
+    }
+
+    #[tokio::test]
+    async fn capped_magic_soul_exp_exchange_sends_the_conversion_line_and_firework() {
+        // Arrange / Act: exchange until the 经验 branch (Proc A) is drawn.
+        let mut drawn = None;
+        for attempt in 0..30 {
+            let (player, messages) = capped_session_exchange(
+                AssistantExchangeKind::DemonSoul,
+                &format!("满级魔魄{attempt}"),
+            )
+            .await;
+            if player.welfare.cap_exp_remainder > 0 {
+                drawn = Some((player, messages));
+                break;
+            }
+        }
+        let (player, messages) = drawn.expect("no 经验 branch in 30 capped exchanges");
+
+        // Assert: the reward that changes no client-visible stat is still
+        // announced on SYSTEM, and the source firework still plays.
+        let gained = player.welfare.cap_exp_remainder;
+        let expected = format!("等级已达上限，{gained}经验转为元神储备（{gained}/100000）");
+        assert!(
+            messages.iter().any(|message| matches!(
+                message,
+                S2cMsg::Chat { channel, text, .. }
+                    if *channel == xlqy3_shared::chat_channel::SYSTEM && *text == expected
+            )),
+            "{messages:#?}"
+        );
+        assert!(messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::SkillPresentation { skill_id, .. } if skill_id.starts_with("效果/烟花/")
+        )));
+    }
+
+    #[tokio::test]
+    async fn real_session_tick_exchanges_one_immortal_dew_then_stops_exhausted() {
+        // Arrange / Act / Assert
+        assert_real_session_exchange(
+            AssistantExchangeKind::ImmortalDew,
+            "谪仙露兑换会话测试",
+            "寿星",
+            3,
+            &["exp", "numen", "gold"],
+            // 寿星的奖励 ends every branch with 效果/烟花/004-008.
+            Some(&IMMORTAL_DEW_FIREWORKS),
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn real_session_tick_exchanges_one_magic_soul_then_stops_exhausted() {
+        // Arrange / Act / Assert
+        assert_real_session_exchange(
+            AssistantExchangeKind::DemonSoul,
+            "魔魄兑换会话测试",
+            "藏仙",
+            2,
+            &["exp", "numen", "gold"],
+            Some(&SOURCE_EXCHANGE_FIREWORKS),
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn real_session_tick_exchanges_one_trial_stone_then_stops_exhausted() {
+        // Arrange / Act / Assert
+        assert_real_session_exchange(
+            AssistantExchangeKind::TrialStone,
+            "试炼石兑换会话测试",
+            "试炼仙子",
+            2,
+            &["exp", "numen", "fame"],
+            Some(&SOURCE_EXCHANGE_FIREWORKS),
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn exchange_navigation_publishes_the_arrived_stop_before_running_the_script() {
+        // Arrange: begin outside the source exchange rectangle so the real
+        // session must publish an immutable motion plan and later retire it.
+        let kind = AssistantExchangeKind::DemonSoul;
+        let selected = spec(kind);
+        let runtime = production_world();
+        let mut player = PlayerState {
+            name: "魔魄兑换移动回执测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 512,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-navigation-stop";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .expect("register player");
+        assert!(command(&player, &world, kind, true, 1_000_000)
+            .await
+            .iter()
+            .any(|message| matches!(
+                message,
+                S2cMsg::AssistantStateChanged {
+                    phase: xlqy3_shared::models::AssistantRuntimePhase::Exchanging,
+                    ..
+                }
+            )));
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut messages = Vec::new();
+
+        // Act: drive the same 100 ms callback cadence used by the Web session
+        // until the source item is exchanged.
+        for _ in 0..200 {
+            world
+                .lock()
+                .await
+                .simulation_clock
+                .advance(Duration::from_millis(100))
+                .expect("advance clock");
+            let mut bytes = Vec::new();
+            crate::session::handle_assistant_tick(
+                session_id,
+                &mut revision,
+                &mut player,
+                &world,
+                "invalid://native-world-without-storage",
+                &mut bytes,
+                &mut None,
+                &mut visibility,
+            )
+            .await
+            .expect("exchange navigation tick");
+            messages.extend(decoded_messages(&bytes));
+            if !has_source_item(&player, selected.item_name) {
+                break;
+            }
+        }
+
+        // Assert: a browser receiving the plan also receives its correlated
+        // terminal frame before the exchange script consumes the item.
+        let movement_id = messages.iter().find_map(|message| match message {
+            S2cMsg::ActorMotionPlan { plan } => Some(plan.movement_id),
+            _ => None,
+        });
+        assert!(
+            movement_id.is_some(),
+            "missing assistant exchange motion plan"
+        );
+        assert!(messages.iter().any(|message| matches!(
+            message,
+            S2cMsg::ActorMotionStopped {
+                movement_id: stopped,
+                reason: xlqy3_shared::models::MotionStopReason::Arrived,
+                ..
+            } if Some(*stopped) == movement_id
+        )));
+        assert!(!has_source_item(&player, selected.item_name));
+        assert!(at_exchange_point(&player, selected.destination));
+        assert!(!world
+            .lock()
+            .await
+            .assistant_navigations
+            .contains_key(&player.name));
+    }
+
+    #[tokio::test]
+    async fn exchange_arrival_on_callback_tick_waits_for_the_next_callback_to_run_script() {
+        // Arrange: the source timer calls Assistant::MainLoop before
+        // KmNpc::Activate advances Run in the same frame. Start just outside
+        // the source exchange rectangle, so a retained route reaches it on
+        // the second admitted callback tick, after that callback's decision.
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let runtime = production_world();
+        let mut player = PlayerState {
+            name: "魔魄兑换抵达回调顺序测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 208,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-arrival-callback-order";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .expect("register player");
+        assert!(!at_exchange_point(&player, selected.destination));
+        assert!(command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await
+        .iter()
+        .any(|message| matches!(message, S2cMsg::AssistantStateChanged { .. })));
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+
+        // Act: the first 100 ms tick initializes the lifetime MainLoopClock;
+        // the next 1000 ms callback plans the route without consuming the item.
+        let priming = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(priming
+            .iter()
+            .all(|message| !matches!(message, S2cMsg::ActorMotionStopped { .. })));
+        let planned = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1000,
+        )
+        .await;
+        let movement_id = planned.iter().find_map(|message| match message {
+            S2cMsg::ActorMotionPlan { plan } => Some(plan.movement_id),
+            _ => None,
+        });
+        assert!(movement_id.is_some(), "first callback must plan the route");
+        assert!(has_source_item(&player, selected.item_name));
+
+        // Act / Assert: the next admitted callback was decided while the
+        // original actor was still outside the rectangle. Movement reaches
+        // the point and emits Stand/Arrived later in that source frame; it
+        // must not retroactively run the exchange script on that callback.
+        let arrived = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1000,
+        )
+        .await;
+        assert!(arrived.iter().any(|message| matches!(
+            message,
+            S2cMsg::ActorMotionStopped {
+                movement_id: stopped,
+                reason: xlqy3_shared::models::MotionStopReason::Arrived,
+                ..
+            } if Some(*stopped) == movement_id
+        )));
+        assert!(at_exchange_point(&player, selected.destination));
+        assert!(
+            has_source_item(&player, selected.item_name),
+            "arrival after this callback's source decision cannot consume 魔魄"
+        );
+        assert_eq!(player.exp, 0);
+
+        // Assert: another 100 ms navigation tick is still too early; the
+        // following admitted MainLoop callback sends the script exactly once.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(has_source_item(&player, selected.item_name));
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            900,
+        )
+        .await;
+        assert!(!has_source_item(&player, selected.item_name));
+        assert!(
+            player.exp > 0 || player.numen > 0 || player.gold > 0,
+            "accepted source script must award one of its three reward families"
+        );
+    }
+
+    #[tokio::test]
+    async fn exchange_arrival_on_100ms_navigation_tick_precedes_next_source_script() {
+        // Arrange: plan the retained source route on an admitted callback,
+        // then let the ordinary 100 ms navigation loop enter the exchange
+        // rectangle well before the next MainLoop callback.
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let runtime = production_world();
+        let mut player = PlayerState {
+            name: "魔魄兑换百毫秒抵达顺序测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0 - 208,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = Some(
+            runtime
+                .items
+                .new_slot(selected.item_name, 1)
+                .expect("source exchange item"),
+        );
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let session_id = "assistant-exchange-100ms-arrival-order";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .expect("register player");
+        command(
+            &player,
+            &world,
+            AssistantExchangeKind::DemonSoul,
+            true,
+            1_000_000,
+        )
+        .await;
+        let mut revision = 0;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+
+        // Act: initialize the lifetime clock and plan on its first callback.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        let planned = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1000,
+        )
+        .await;
+        let movement_id = planned.iter().find_map(|message| match message {
+            S2cMsg::ActorMotionPlan { plan } => Some(plan.movement_id),
+            _ => None,
+        });
+        assert!(movement_id.is_some());
+
+        // Assert: a 100 ms tick emits the terminal Arrived receipt but no
+        // exchange. An intervening 100 ms tick also cannot run the script.
+        let arrived = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(arrived.iter().any(|message| matches!(
+            message,
+            S2cMsg::ActorMotionStopped {
+                movement_id: stopped,
+                reason: xlqy3_shared::models::MotionStopReason::Arrived,
+                ..
+            } if Some(*stopped) == movement_id
+        )));
+        assert!(at_exchange_point(&player, selected.destination));
+        assert!(has_source_item(&player, selected.item_name));
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            100,
+        )
+        .await;
+        assert!(has_source_item(&player, selected.item_name));
+
+        // Act / Assert: only the next admitted one-second callback executes
+        // the original task script and consumes the item.
+        tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            800,
+        )
+        .await;
+        assert!(!has_source_item(&player, selected.item_name));
+    }
+}

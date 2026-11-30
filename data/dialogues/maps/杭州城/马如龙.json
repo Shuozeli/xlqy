@@ -1,0 +1,133 @@
+{
+  "npc_name": "马如龙",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "马如龙",
+      "text": "你太棒了！",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 34)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "马如龙",
+      "text": "条条大路通杭州，这都是少侠的功劳啊!",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为害一方 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "马如龙",
+      "text": "城郊最近出现了一批<color=255,128,0>影狼</color>，搞的旅人都不敢上路，望少侠能够扫除祸害。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [
+        {
+          "text": "好的，放心吧，我一定帮你扫除这些祸害！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我有要事在身，我有空了就帮你好吗？",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "义不容辞!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($为害一方,1)",
+          "AddTaskLog(\"为害一方\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "ResetKillNum($影狼)",
+          "RunTask(\"\\Task\\杭州城\\马如龙奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "我现在还有急事儿，以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($为害一方 == 1)",
+          "If($影狼 << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "马如龙",
+      "text": "还没满30只呢！少侠一定要为民除害啊！",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "马如龙",
+      "text": "你太棒了！",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\马如龙奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($为害一方 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "马如龙",
+      "text": "你太棒了！",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

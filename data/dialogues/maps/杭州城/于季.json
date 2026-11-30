@@ -1,0 +1,166 @@
+{
+  "npc_name": "于季",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "于季",
+      "text": "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($等级)",
+          "If($等级 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "于季",
+      "text": "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($于季失信 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "于季",
+      "text": "我卖了一辈子鱼,从来没有这么晦气过!",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "一大早垂头丧气的,到底是怎么回事?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "于季",
+      "text": "我做生意是出了名的诚实守信,这次收了<color=255,128,0>雁荡山</color>一个商户的订金,说好了给人家送货上门.谁知道连续三次把鱼送到雁荡山附近,都被斑纹虎抢走了鱼筐.真是气死我了.",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [
+        {
+          "text": "我帮你夺回那些鱼吧.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这个我可帮不了你,斑纹虎太厉害了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "我帮你夺回那些鱼吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "于季",
+      "text": "全靠你了,总共损失了<color=255,128,0>15条鲜草鱼</color>,请你务必找回来.我马上派人给商户送信,让他来这里取货,大不了我赔给他双倍订金.",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($于季失信,1)",
+          "AddTaskLog(\"于季失信\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "这个我可帮不了你,斑纹虎太厉害了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "于季",
+      "text": "唉!晦气!真是晦气!",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($于季失信 == 1)",
+          "GetItem(\"鲜草鱼\",15,$xcy)",
+          "If($xcy << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "于季",
+      "text": "损失的这<color=255,128,0>15条鲜草鱼</color>还没有找到吗?",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "于季",
+      "text": "唉,没想到老虎也和猫一样喜欢偷鱼吃,这次的买卖真是亏大了.无论如何要谢谢你,这点小意思请收下.",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\于季的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($于季失信 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "于季",
+      "text": "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!",
+      "img": "\\head\\城镇\\路人\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

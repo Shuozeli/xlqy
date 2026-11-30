@@ -1,0 +1,75 @@
+{
+  "npc_name": "乩童",
+  "map_name": "天台山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_3",
+      "speaker": "乩童",
+      "text": "拜天台闲人不得乱闯。",
+      "img": "\\head\\城镇\\特色\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "我来找慧清，把他叫出来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "乩童",
+      "text": "哼，原来是你，居然还敢来找我师傅。看来是不要命了。师傅,快来啊~!有人找上门了。你，你有本事别走。",
+      "img": "\\head\\城镇\\特色\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "",
+      "text": "只见乩童一阵灵动!",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()",
+          "RunTask(\"\\task\\主线任务\\十方之墓.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "乩童",
+      "text": "拜天台闲人不得乱闯。",
+      "img": "\\head\\城镇\\特色\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "乩童",
+      "text": "拜天台闲人不得乱闯。",
+      "img": "\\head\\城镇\\特色\\027.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

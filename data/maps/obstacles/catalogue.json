@@ -1,0 +1,3793 @@
+{
+  "version": 2,
+  "format": "little-endian-u16",
+  "cell_width": 64,
+  "cell_height": 32,
+  "values": {
+    "passable": 0,
+    "low_obstacle": 65534,
+    "map_obstacle": 65535
+  },
+  "map_count": 92,
+  "client_server_mismatch_count": 9,
+  "totals": {
+    "cells": 10773600,
+    "passable": 5993811,
+    "low_obstacle": 2111891,
+    "map_obstacle": 2667898
+  },
+  "maps": [
+    {
+      "name": "七星洞",
+      "id": "893e5051",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 88810,
+        "low_obstacle": 305,
+        "map_obstacle": 150885
+      },
+      "file": "obstacles/893e5051.obs",
+      "url": "/data/maps/obstacles/893e5051.obs",
+      "source": "Usr/GameServer/Map/华东/七星洞.obs",
+      "sha256": "4d3c503a1819849b2424238f84cb49578a64bc2df021b61911bf3bd922dc31ff",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/七星洞.obs",
+      "client_sha256": "4d3c503a1819849b2424238f84cb49578a64bc2df021b61911bf3bd922dc31ff",
+      "client_server_match": true
+    },
+    {
+      "name": "七星洞二层",
+      "id": "ccf67bd6",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 20901,
+        "low_obstacle": 68,
+        "map_obstacle": 39031
+      },
+      "file": "obstacles/ccf67bd6.obs",
+      "url": "/data/maps/obstacles/ccf67bd6.obs",
+      "source": "Usr/GameServer/Map/华东/七星洞二层.obs",
+      "sha256": "8e0e5598c3645f4b0a2450e797d12a554ce83763e05f7bf7fbddb3b2411f9e2e",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/七星洞二层.obs",
+      "client_sha256": "cb8013f34f8008e9aa7f3c5f1cad8f8b66820e97a7f6a3d089744feaf5c8784e",
+      "client_server_match": false
+    },
+    {
+      "name": "万邪岭",
+      "id": "0040b32a",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 204199,
+        "low_obstacle": 34025,
+        "map_obstacle": 1776
+      },
+      "file": "obstacles/0040b32a.obs",
+      "url": "/data/maps/obstacles/0040b32a.obs",
+      "source": "Usr/GameServer/Map/西北/万邪岭.obs",
+      "sha256": "864e94c50075822ecfbbc09e7319454728dff372e630c03c603c87f12435ee75",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/西北/万邪岭.obs",
+      "client_sha256": "864e94c50075822ecfbbc09e7319454728dff372e630c03c603c87f12435ee75",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山东",
+      "id": "6057442b",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 47346,
+        "low_obstacle": 12130,
+        "map_obstacle": 524
+      },
+      "file": "obstacles/6057442b.obs",
+      "url": "/data/maps/obstacles/6057442b.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山东.obs",
+      "sha256": "9cb2c70ee9c814caa20922374ab03a72712fea2961909632d7e523de4afe100f",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山东.obs",
+      "client_sha256": "9cb2c70ee9c814caa20922374ab03a72712fea2961909632d7e523de4afe100f",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山山洞一",
+      "id": "e81e66db",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/e81e66db.obs",
+      "url": "/data/maps/obstacles/e81e66db.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山山洞一.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山山洞一.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山山洞三",
+      "id": "5d246579",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/5d246579.obs",
+      "url": "/data/maps/obstacles/5d246579.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山山洞三.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山山洞三.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山山洞二",
+      "id": "d0acd06e",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/d0acd06e.obs",
+      "url": "/data/maps/obstacles/d0acd06e.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山山洞二.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山山洞二.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山山洞五",
+      "id": "eb2f4a96",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/eb2f4a96.obs",
+      "url": "/data/maps/obstacles/eb2f4a96.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山山洞五.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山山洞五.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山山洞四",
+      "id": "13837ca4",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/13837ca4.obs",
+      "url": "/data/maps/obstacles/13837ca4.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山山洞四.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山山洞四.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "五行山西",
+      "id": "6dd73138",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 45572,
+        "low_obstacle": 13638,
+        "map_obstacle": 790
+      },
+      "file": "obstacles/6dd73138.obs",
+      "url": "/data/maps/obstacles/6dd73138.obs",
+      "source": "Usr/GameServer/Map/五行山/五行山西.obs",
+      "sha256": "3077c112645e263923d7f9ab2ac3841038f8aa4ea4beddda254658f334b3a53d",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/五行山西.obs",
+      "client_sha256": "3077c112645e263923d7f9ab2ac3841038f8aa4ea4beddda254658f334b3a53d",
+      "client_server_match": true
+    },
+    {
+      "name": "仙霞岭",
+      "id": "de7077bd",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 216158,
+        "low_obstacle": 23443,
+        "map_obstacle": 399
+      },
+      "file": "obstacles/de7077bd.obs",
+      "url": "/data/maps/obstacles/de7077bd.obs",
+      "source": "Usr/GameServer/Map/华东/仙霞岭.obs",
+      "sha256": "ff2f35abbcf1e366de203048e8db2e340a7dcdaf76246212da081177f753ca09",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/仙霞岭.obs",
+      "client_sha256": "ff2f35abbcf1e366de203048e8db2e340a7dcdaf76246212da081177f753ca09",
+      "client_server_match": true
+    },
+    {
+      "name": "仙霞岭秘道",
+      "id": "4407d894",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 125749,
+        "low_obstacle": 1687,
+        "map_obstacle": 112564
+      },
+      "file": "obstacles/4407d894.obs",
+      "url": "/data/maps/obstacles/4407d894.obs",
+      "source": "Usr/GameServer/Map/华东/仙霞岭秘道.obs",
+      "sha256": "54e2a46e7415216edd25169501813750b872f31a1951fa30b952f720884c54c5",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/仙霞岭秘道.obs",
+      "client_sha256": "54e2a46e7415216edd25169501813750b872f31a1951fa30b952f720884c54c5",
+      "client_server_match": true
+    },
+    {
+      "name": "伏羲殿",
+      "id": "d5fc45aa",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 954,
+        "low_obstacle": 0,
+        "map_obstacle": 2646
+      },
+      "file": "obstacles/d5fc45aa.obs",
+      "url": "/data/maps/obstacles/d5fc45aa.obs",
+      "source": "Usr/GameServer/Map/华中/伏羲殿.obs",
+      "sha256": "8e8f485cf4a36c9fbf2d2325ba590e9b205a17f050ab8cb177d56303d74f2843",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/伏羲殿.obs",
+      "client_sha256": "8e8f485cf4a36c9fbf2d2325ba590e9b205a17f050ab8cb177d56303d74f2843",
+      "client_server_match": true
+    },
+    {
+      "name": "地乾",
+      "id": "36be031c",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/36be031c.obs",
+      "url": "/data/maps/obstacles/36be031c.obs",
+      "source": "Usr/GameServer/Map/华中/地乾.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地乾.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地兑",
+      "id": "f0aeed60",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/f0aeed60.obs",
+      "url": "/data/maps/obstacles/f0aeed60.obs",
+      "source": "Usr/GameServer/Map/华中/地兑.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地兑.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地坎",
+      "id": "c96d796a",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/c96d796a.obs",
+      "url": "/data/maps/obstacles/c96d796a.obs",
+      "source": "Usr/GameServer/Map/华中/地坎.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地坎.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地坤",
+      "id": "9c353200",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/9c353200.obs",
+      "url": "/data/maps/obstacles/9c353200.obs",
+      "source": "Usr/GameServer/Map/华中/地坤.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地坤.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地巽",
+      "id": "38112d53",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/38112d53.obs",
+      "url": "/data/maps/obstacles/38112d53.obs",
+      "source": "Usr/GameServer/Map/华中/地巽.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地巽.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地离",
+      "id": "4ce8bd35",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/4ce8bd35.obs",
+      "url": "/data/maps/obstacles/4ce8bd35.obs",
+      "source": "Usr/GameServer/Map/华中/地离.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地离.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地艮",
+      "id": "5af0584a",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/5af0584a.obs",
+      "url": "/data/maps/obstacles/5af0584a.obs",
+      "source": "Usr/GameServer/Map/华中/地艮.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地艮.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "地震",
+      "id": "31de725f",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/31de725f.obs",
+      "url": "/data/maps/obstacles/31de725f.obs",
+      "source": "Usr/GameServer/Map/华中/地震.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/地震.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天乾",
+      "id": "e52b0197",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/e52b0197.obs",
+      "url": "/data/maps/obstacles/e52b0197.obs",
+      "source": "Usr/GameServer/Map/华中/天乾.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天乾.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天兑",
+      "id": "459a2069",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/459a2069.obs",
+      "url": "/data/maps/obstacles/459a2069.obs",
+      "source": "Usr/GameServer/Map/华中/天兑.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天兑.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天台山",
+      "id": "5b5f123e",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 223611,
+        "low_obstacle": 15486,
+        "map_obstacle": 903
+      },
+      "file": "obstacles/5b5f123e.obs",
+      "url": "/data/maps/obstacles/5b5f123e.obs",
+      "source": "Usr/GameServer/Map/华东/天台山.obs",
+      "sha256": "cac7615052a739e881f186eba065529c15cfddbcb64bc16799ba40de317f31d7",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/天台山.obs",
+      "client_sha256": "cac7615052a739e881f186eba065529c15cfddbcb64bc16799ba40de317f31d7",
+      "client_server_match": true
+    },
+    {
+      "name": "天坎",
+      "id": "8e3d889b",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/8e3d889b.obs",
+      "url": "/data/maps/obstacles/8e3d889b.obs",
+      "source": "Usr/GameServer/Map/华中/天坎.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天坎.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天坤",
+      "id": "c049b8c6",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/c049b8c6.obs",
+      "url": "/data/maps/obstacles/c049b8c6.obs",
+      "source": "Usr/GameServer/Map/华中/天坤.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天坤.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天巽",
+      "id": "52dfd8ca",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/52dfd8ca.obs",
+      "url": "/data/maps/obstacles/52dfd8ca.obs",
+      "source": "Usr/GameServer/Map/华中/天巽.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天巽.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天目山",
+      "id": "f5699964",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 166183,
+        "low_obstacle": 72546,
+        "map_obstacle": 1271
+      },
+      "file": "obstacles/f5699964.obs",
+      "url": "/data/maps/obstacles/f5699964.obs",
+      "source": "Usr/GameServer/Map/华东/天目山.obs",
+      "sha256": "6bb68c1e7609c2eb3a117758d3c9c4ea8e1a95f6fbceb2907a7482e281d7e0f6",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/天目山.obs",
+      "client_sha256": "6bb68c1e7609c2eb3a117758d3c9c4ea8e1a95f6fbceb2907a7482e281d7e0f6",
+      "client_server_match": true
+    },
+    {
+      "name": "天离",
+      "id": "353510b6",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/353510b6.obs",
+      "url": "/data/maps/obstacles/353510b6.obs",
+      "source": "Usr/GameServer/Map/华中/天离.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天离.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天艮",
+      "id": "c0f7408d",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/c0f7408d.obs",
+      "url": "/data/maps/obstacles/c0f7408d.obs",
+      "source": "Usr/GameServer/Map/华中/天艮.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天艮.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "天震",
+      "id": "64b81d45",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 1104,
+        "low_obstacle": 0,
+        "map_obstacle": 2496
+      },
+      "file": "obstacles/64b81d45.obs",
+      "url": "/data/maps/obstacles/64b81d45.obs",
+      "source": "Usr/GameServer/Map/华中/天震.obs",
+      "sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/天震.obs",
+      "client_sha256": "efc32148b832c49d457312bf63ded557390a5f4ca54b4882f2c2651831605424",
+      "client_server_match": true
+    },
+    {
+      "name": "太湖",
+      "id": "29f92e15",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 145704,
+        "low_obstacle": 92519,
+        "map_obstacle": 1777
+      },
+      "file": "obstacles/29f92e15.obs",
+      "url": "/data/maps/obstacles/29f92e15.obs",
+      "source": "Usr/GameServer/Map/华东/太湖.obs",
+      "sha256": "fdf6c3f4bf2cf478885c42575c15f6da10900b64afb91a563069216909a81214",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/太湖.obs",
+      "client_sha256": "fdf6c3f4bf2cf478885c42575c15f6da10900b64afb91a563069216909a81214",
+      "client_server_match": true
+    },
+    {
+      "name": "太湖湖底",
+      "id": "ebcdb3a8",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 113757,
+        "low_obstacle": 125946,
+        "map_obstacle": 297
+      },
+      "file": "obstacles/ebcdb3a8.obs",
+      "url": "/data/maps/obstacles/ebcdb3a8.obs",
+      "source": "Usr/GameServer/Map/华东/太湖湖底.obs",
+      "sha256": "c9367af054ee2de7bc8ff00740c8cde6057cb0cc726b201c89d9ed6717cecf1c",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/太湖湖底.obs",
+      "client_sha256": "c9367af054ee2de7bc8ff00740c8cde6057cb0cc726b201c89d9ed6717cecf1c",
+      "client_server_match": true
+    },
+    {
+      "name": "奇石洞",
+      "id": "10677a50",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 112799,
+        "low_obstacle": 749,
+        "map_obstacle": 126452
+      },
+      "file": "obstacles/10677a50.obs",
+      "url": "/data/maps/obstacles/10677a50.obs",
+      "source": "Usr/GameServer/Map/华东/奇石洞.obs",
+      "sha256": "7b7ef540600e15ef7f413c4450859759f05d5ea8481dbc0d1d546a00ab2b4806",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/奇石洞.obs",
+      "client_sha256": "7b7ef540600e15ef7f413c4450859759f05d5ea8481dbc0d1d546a00ab2b4806",
+      "client_server_match": true
+    },
+    {
+      "name": "小比武场",
+      "id": "9bf63fda",
+      "width_px": 2560,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 40,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 4800,
+      "counts": {
+        "passable": 1946,
+        "low_obstacle": 356,
+        "map_obstacle": 98
+      },
+      "file": "obstacles/9bf63fda.obs",
+      "url": "/data/maps/obstacles/9bf63fda.obs",
+      "source": "Usr/GameServer/Map/华东/小比武场.obs",
+      "sha256": "8842f946713f9a08b606d6b5fc86a31ef4ef953b9442c5b10f21d86d7397da30",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华东/小比武场.obs",
+      "client_sha256": "8842f946713f9a08b606d6b5fc86a31ef4ef953b9442c5b10f21d86d7397da30",
+      "client_server_match": true
+    },
+    {
+      "name": "巫山",
+      "id": "686496a1",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 195357,
+        "low_obstacle": 40909,
+        "map_obstacle": 3734
+      },
+      "file": "obstacles/686496a1.obs",
+      "url": "/data/maps/obstacles/686496a1.obs",
+      "source": "Usr/GameServer/Map/华中/巫山.obs",
+      "sha256": "f833d1975c96a8580ac406bd0441484f9d0eb3555179dc84b7447e2f4ff3d0f8",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/巫山.obs",
+      "client_sha256": "42351f8776f3a04213cbd23d9db64733052604f66748c6cbb562a2090bd5f93b",
+      "client_server_match": false
+    },
+    {
+      "name": "巫山秘道",
+      "id": "2e8302f0",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 111719,
+        "low_obstacle": 2673,
+        "map_obstacle": 125608
+      },
+      "file": "obstacles/2e8302f0.obs",
+      "url": "/data/maps/obstacles/2e8302f0.obs",
+      "source": "Usr/GameServer/Map/华中/巫山秘道.obs",
+      "sha256": "74563faa30ac28f341752cb4028f1ff0c7daa3807ef602ad71acf265d005a7b0",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/巫山秘道.obs",
+      "client_sha256": "74563faa30ac28f341752cb4028f1ff0c7daa3807ef602ad71acf265d005a7b0",
+      "client_server_match": true
+    },
+    {
+      "name": "情缘岛",
+      "id": "378a8f43",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 80668,
+        "low_obstacle": 157904,
+        "map_obstacle": 1428
+      },
+      "file": "obstacles/378a8f43.obs",
+      "url": "/data/maps/obstacles/378a8f43.obs",
+      "source": "Usr/GameServer/Map/海岛/情缘岛.obs",
+      "sha256": "74f3e4e4586769e947f3db8bbcb63660fe467c3374c29a76d4c74782446e2ca5",
+      "client_source": "originalxlqy2/extracted_big/map2/map/海岛/情缘岛.obs",
+      "client_sha256": "74f3e4e4586769e947f3db8bbcb63660fe467c3374c29a76d4c74782446e2ca5",
+      "client_server_match": true
+    },
+    {
+      "name": "情缘岛室内",
+      "id": "875d39f2",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 1666,
+        "low_obstacle": 146,
+        "map_obstacle": 58188
+      },
+      "file": "obstacles/875d39f2.obs",
+      "url": "/data/maps/obstacles/875d39f2.obs",
+      "source": "Usr/GameServer/Map/海岛/情缘岛室内.obs",
+      "sha256": "88b148d937f7459becd5ef6448a2bf5f5204497cccc4b01fec08c0efbe004a8d",
+      "client_source": "originalxlqy2/extracted_big/map2/map/海岛/情缘岛室内.obs",
+      "client_sha256": "88b148d937f7459becd5ef6448a2bf5f5204497cccc4b01fec08c0efbe004a8d",
+      "client_server_match": true
+    },
+    {
+      "name": "文王殿",
+      "id": "91a9e7ae",
+      "width_px": 3840,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 60,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 7200,
+      "counts": {
+        "passable": 954,
+        "low_obstacle": 0,
+        "map_obstacle": 2646
+      },
+      "file": "obstacles/91a9e7ae.obs",
+      "url": "/data/maps/obstacles/91a9e7ae.obs",
+      "source": "Usr/GameServer/Map/华中/文王殿.obs",
+      "sha256": "8e8f485cf4a36c9fbf2d2325ba590e9b205a17f050ab8cb177d56303d74f2843",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/文王殿.obs",
+      "client_sha256": "8e8f485cf4a36c9fbf2d2325ba590e9b205a17f050ab8cb177d56303d74f2843",
+      "client_server_match": true
+    },
+    {
+      "name": "朱火一层",
+      "id": "a6725d7f",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/a6725d7f.obs",
+      "url": "/data/maps/obstacles/a6725d7f.obs",
+      "source": "Usr/GameServer/Map/五行山/朱火一层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/朱火一层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "朱火三层",
+      "id": "2f5e7012",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/2f5e7012.obs",
+      "url": "/data/maps/obstacles/2f5e7012.obs",
+      "source": "Usr/GameServer/Map/五行山/朱火三层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/朱火三层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "朱火二层",
+      "id": "b0972060",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/b0972060.obs",
+      "url": "/data/maps/obstacles/b0972060.obs",
+      "source": "Usr/GameServer/Map/五行山/朱火二层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/朱火二层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "朱火五层",
+      "id": "11e7f81c",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/11e7f81c.obs",
+      "url": "/data/maps/obstacles/11e7f81c.obs",
+      "source": "Usr/GameServer/Map/五行山/朱火五层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/朱火五层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "朱火四层",
+      "id": "83541ab7",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/83541ab7.obs",
+      "url": "/data/maps/obstacles/83541ab7.obs",
+      "source": "Usr/GameServer/Map/五行山/朱火四层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/朱火四层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "杭州城",
+      "id": "67aa247b",
+      "width_px": 28160,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 440,
+      "rows": 600,
+      "city_quad": [
+        [
+          27919,
+          9185
+        ],
+        [
+          14046,
+          2231
+        ],
+        [
+          322,
+          9095
+        ],
+        [
+          14223,
+          16040
+        ]
+      ],
+      "byte_length": 528000,
+      "counts": {
+        "passable": 218004,
+        "low_obstacle": 31194,
+        "map_obstacle": 14802
+      },
+      "file": "obstacles/67aa247b.obs",
+      "url": "/data/maps/obstacles/67aa247b.obs",
+      "source": "Usr/GameServer/Map/华东/杭州城.obs",
+      "sha256": "06df0ae808a64b104bc7d3b4386640378064c7ad250d7c9283dcafa7a4317745",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/杭州城.obs",
+      "client_sha256": "06df0ae808a64b104bc7d3b4386640378064c7ad250d7c9283dcafa7a4317745",
+      "client_server_match": true
+    },
+    {
+      "name": "桃花岛",
+      "id": "b11a59f0",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 90594,
+        "low_obstacle": 144783,
+        "map_obstacle": 4623
+      },
+      "file": "obstacles/b11a59f0.obs",
+      "url": "/data/maps/obstacles/b11a59f0.obs",
+      "source": "Usr/GameServer/Map/海岛/桃花岛.obs",
+      "sha256": "be9e78fe876d5ffac7376a29c5f564703bcfe92d2ba3f4fd916b4ef3332d7070",
+      "client_source": "originalxlqy2/extracted_big/map2/map/海岛/桃花岛.obs",
+      "client_sha256": "be9e78fe876d5ffac7376a29c5f564703bcfe92d2ba3f4fd916b4ef3332d7070",
+      "client_server_match": true
+    },
+    {
+      "name": "桃花岛室内",
+      "id": "ab327ef4",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 39168,
+        "low_obstacle": 166,
+        "map_obstacle": 20666
+      },
+      "file": "obstacles/ab327ef4.obs",
+      "url": "/data/maps/obstacles/ab327ef4.obs",
+      "source": "Usr/GameServer/Map/海岛/桃花岛室内.obs",
+      "sha256": "8872057676831934e9527a9625fca4546f8ea02059b0cc987702e619c5984a39",
+      "client_source": "originalxlqy2/extracted_big/map2/map/海岛/桃花岛室内.obs",
+      "client_sha256": "8872057676831934e9527a9625fca4546f8ea02059b0cc987702e619c5984a39",
+      "client_server_match": true
+    },
+    {
+      "name": "桐柏山",
+      "id": "96a2ee4b",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 198550,
+        "low_obstacle": 39949,
+        "map_obstacle": 1501
+      },
+      "file": "obstacles/96a2ee4b.obs",
+      "url": "/data/maps/obstacles/96a2ee4b.obs",
+      "source": "Usr/GameServer/Map/华中/桐柏山.obs",
+      "sha256": "f172f7cb2ef0a18e7d1fb1f40c3f6e5e92cf9ba996507d00a4aec28ac1aa533f",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/桐柏山.obs",
+      "client_sha256": "a9f5877342aadf3601eb23b55cb3ec7951d1a40ce97faf8ce326a73083ad6eb1",
+      "client_server_match": false
+    },
+    {
+      "name": "桐柏山秘道",
+      "id": "cf146c63",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 110973,
+        "low_obstacle": 744,
+        "map_obstacle": 128283
+      },
+      "file": "obstacles/cf146c63.obs",
+      "url": "/data/maps/obstacles/cf146c63.obs",
+      "source": "Usr/GameServer/Map/华中/桐柏山秘道.obs",
+      "sha256": "90e4c92ded6d23581a5a313d07f39036aff3d5b4858cae4fcd976ec93e3b62d2",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/桐柏山秘道.obs",
+      "client_sha256": "90e4c92ded6d23581a5a313d07f39036aff3d5b4858cae4fcd976ec93e3b62d2",
+      "client_server_match": true
+    },
+    {
+      "name": "桐柏山秘道二层",
+      "id": "c9a46c9d",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 104629,
+        "low_obstacle": 1107,
+        "map_obstacle": 134264
+      },
+      "file": "obstacles/c9a46c9d.obs",
+      "url": "/data/maps/obstacles/c9a46c9d.obs",
+      "source": "Usr/GameServer/Map/华中/桐柏山秘道二层.obs",
+      "sha256": "50cc68b02da629745cb0955fca1214d8a38ce6c940894aeef1991da08fa90881",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/桐柏山秘道二层.obs",
+      "client_sha256": "50cc68b02da629745cb0955fca1214d8a38ce6c940894aeef1991da08fa90881",
+      "client_server_match": true
+    },
+    {
+      "name": "武夷山",
+      "id": "717327fd",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 221403,
+        "low_obstacle": 16719,
+        "map_obstacle": 1878
+      },
+      "file": "obstacles/717327fd.obs",
+      "url": "/data/maps/obstacles/717327fd.obs",
+      "source": "Usr/GameServer/Map/华东/武夷山.obs",
+      "sha256": "3d8effba53b6dcad7fe9a5d76c1331ce487c2ba51b85e96ad3ab3b862701080f",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/武夷山.obs",
+      "client_sha256": "3d8effba53b6dcad7fe9a5d76c1331ce487c2ba51b85e96ad3ab3b862701080f",
+      "client_server_match": true
+    },
+    {
+      "name": "武夷山秘道",
+      "id": "0f03cf9f",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 134480,
+        "low_obstacle": 1757,
+        "map_obstacle": 103763
+      },
+      "file": "obstacles/0f03cf9f.obs",
+      "url": "/data/maps/obstacles/0f03cf9f.obs",
+      "source": "Usr/GameServer/Map/华东/武夷山秘道.obs",
+      "sha256": "c0933838b4bc9ef00ff484516da0570ec32e7682b1dd462e6ac43bf073f7f927",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/武夷山秘道.obs",
+      "client_sha256": "c0933838b4bc9ef00ff484516da0570ec32e7682b1dd462e6ac43bf073f7f927",
+      "client_server_match": true
+    },
+    {
+      "name": "武当山",
+      "id": "a6886608",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 186282,
+        "low_obstacle": 52030,
+        "map_obstacle": 1688
+      },
+      "file": "obstacles/a6886608.obs",
+      "url": "/data/maps/obstacles/a6886608.obs",
+      "source": "Usr/GameServer/Map/华中/武当山.obs",
+      "sha256": "200843f4b127a8ed10fe2fc034032383e4703c2d6885cc8bc1bb040ebe9f02b2",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/武当山.obs",
+      "client_sha256": "a32d2bbb08cb0d8ea3c7bbddb2c2e9a64c76a2c860739fe589275ff7fd204100",
+      "client_server_match": false
+    },
+    {
+      "name": "武当山洞",
+      "id": "742f90e5",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 117326,
+        "low_obstacle": 1281,
+        "map_obstacle": 121393
+      },
+      "file": "obstacles/742f90e5.obs",
+      "url": "/data/maps/obstacles/742f90e5.obs",
+      "source": "Usr/GameServer/Map/华中/武当山洞.obs",
+      "sha256": "ca2adced7468f46c726f87bb458e64d17519769df49ffe35c63af4dac01da348",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/武当山洞.obs",
+      "client_sha256": "ca2adced7468f46c726f87bb458e64d17519769df49ffe35c63af4dac01da348",
+      "client_server_match": true
+    },
+    {
+      "name": "武陵源",
+      "id": "387c8697",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          13025,
+          13949
+        ],
+        [
+          8864,
+          11298
+        ],
+        [
+          13537,
+          8980
+        ],
+        [
+          17950,
+          17950
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 218027,
+        "low_obstacle": 17241,
+        "map_obstacle": 4732
+      },
+      "file": "obstacles/387c8697.obs",
+      "url": "/data/maps/obstacles/387c8697.obs",
+      "source": "Usr/GameServer/Map/华中/武陵源.obs",
+      "sha256": "87f9781d1a3b406a51e629177d77cf37a2bd6a6c694eedf32066bd0e18cd611c",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/武陵源.obs",
+      "client_sha256": "8c41a40f911a612423f26acf3a973c2deddb611788bd90efafb288a23a4043fd",
+      "client_server_match": false
+    },
+    {
+      "name": "比武场",
+      "id": "5e6a7ac3",
+      "width_px": 2560,
+      "height_px": 1920,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 40,
+      "rows": 60,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 4800,
+      "counts": {
+        "passable": 1946,
+        "low_obstacle": 356,
+        "map_obstacle": 98
+      },
+      "file": "obstacles/5e6a7ac3.obs",
+      "url": "/data/maps/obstacles/5e6a7ac3.obs",
+      "source": "Usr/GameServer/Map/华东/比武场.obs",
+      "sha256": "8842f946713f9a08b606d6b5fc86a31ef4ef953b9442c5b10f21d86d7397da30",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华东/比武场.obs",
+      "client_sha256": "8842f946713f9a08b606d6b5fc86a31ef4ef953b9442c5b10f21d86d7397da30",
+      "client_server_match": true
+    },
+    {
+      "name": "江陵府",
+      "id": "eb821c3d",
+      "width_px": 38400,
+      "height_px": 28800,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 600,
+      "rows": 900,
+      "city_quad": [
+        [
+          19853,
+          6524
+        ],
+        [
+          36096,
+          14671
+        ],
+        [
+          20629,
+          22405
+        ],
+        [
+          4383,
+          14280
+        ]
+      ],
+      "byte_length": 1080000,
+      "counts": {
+        "passable": 480614,
+        "low_obstacle": 40651,
+        "map_obstacle": 18735
+      },
+      "file": "obstacles/eb821c3d.obs",
+      "url": "/data/maps/obstacles/eb821c3d.obs",
+      "source": "Usr/GameServer/Map/华中/江陵府.obs",
+      "sha256": "7e496d733e7b944ca87f3ad852aa5e986959e0a586f7d22a3061995afc3d3aeb",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/江陵府.obs",
+      "client_sha256": "875d15159a96f16ddb6c0c109bc958a240c9c300e846b382a9018d2e675bfdd4",
+      "client_server_match": false
+    },
+    {
+      "name": "泰山",
+      "id": "ba9c1bc0",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 162515,
+        "low_obstacle": 75938,
+        "map_obstacle": 1547
+      },
+      "file": "obstacles/ba9c1bc0.obs",
+      "url": "/data/maps/obstacles/ba9c1bc0.obs",
+      "source": "Usr/GameServer/Map/华北/泰山.obs",
+      "sha256": "3a42014a427c1909a7dfa56da6e3c691ced3f52a9f078e8e1773e9573cc01d78",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/华北/泰山.obs",
+      "client_sha256": "5a2fe2af5cfe0fa6c5907d03ecfaf416e590703110743530c8074c6b26191ec1",
+      "client_server_match": false
+    },
+    {
+      "name": "泰山山洞",
+      "id": "a18ff803",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 101128,
+        "low_obstacle": 2028,
+        "map_obstacle": 136844
+      },
+      "file": "obstacles/a18ff803.obs",
+      "url": "/data/maps/obstacles/a18ff803.obs",
+      "source": "Usr/GameServer/Map/华北/泰山山洞.obs",
+      "sha256": "8d45dfdb2e01c2d7abae1eb4875f0c388e349a6d0cfecf6aba92c7ae0cf98a56",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/华北/泰山山洞.obs",
+      "client_sha256": "8d45dfdb2e01c2d7abae1eb4875f0c388e349a6d0cfecf6aba92c7ae0cf98a56",
+      "client_server_match": true
+    },
+    {
+      "name": "洞庭湖",
+      "id": "fa8270f4",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 42330,
+        "low_obstacle": 197459,
+        "map_obstacle": 211
+      },
+      "file": "obstacles/fa8270f4.obs",
+      "url": "/data/maps/obstacles/fa8270f4.obs",
+      "source": "Usr/GameServer/Map/华中/洞庭湖.obs",
+      "sha256": "5ce05c97601f07586b5a3f2fb872e066d184a3ab1c9a0bf0fb7fa04d7679d92d",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/洞庭湖.obs",
+      "client_sha256": "544c0950c59c72987a754352b4078bd6ffd7811336dfa6f442867f57ecfe9c77",
+      "client_server_match": false
+    },
+    {
+      "name": "洞庭湖底",
+      "id": "97152445",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 113517,
+        "low_obstacle": 123385,
+        "map_obstacle": 3098
+      },
+      "file": "obstacles/97152445.obs",
+      "url": "/data/maps/obstacles/97152445.obs",
+      "source": "Usr/GameServer/Map/华中/洞庭湖底.obs",
+      "sha256": "8bd76f417e6af8b74506ddabd97c8a1521bab816f2bae3e6f357a49f90c98db9",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/洞庭湖底.obs",
+      "client_sha256": "8bd76f417e6af8b74506ddabd97c8a1521bab816f2bae3e6f357a49f90c98db9",
+      "client_server_match": true
+    },
+    {
+      "name": "滇池",
+      "id": "5538a599",
+      "width_px": 19200,
+      "height_px": 12800,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 300,
+      "rows": 400,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 240000,
+      "counts": {
+        "passable": 58073,
+        "low_obstacle": 61142,
+        "map_obstacle": 785
+      },
+      "file": "obstacles/5538a599.obs",
+      "url": "/data/maps/obstacles/5538a599.obs",
+      "source": "Usr/GameServer/Map/西南/滇池.obs",
+      "sha256": "612c4c51539da322771a30f4967128432b1e96c8528b3efe8aae0ed6a691e2a6",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/西南/滇池.obs",
+      "client_sha256": "612c4c51539da322771a30f4967128432b1e96c8528b3efe8aae0ed6a691e2a6",
+      "client_server_match": true
+    },
+    {
+      "name": "滇池池底",
+      "id": "fbdf39b3",
+      "width_px": 19200,
+      "height_px": 12800,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 300,
+      "rows": 400,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 240000,
+      "counts": {
+        "passable": 71886,
+        "low_obstacle": 47952,
+        "map_obstacle": 162
+      },
+      "file": "obstacles/fbdf39b3.obs",
+      "url": "/data/maps/obstacles/fbdf39b3.obs",
+      "source": "Usr/GameServer/Map/西南/滇池池底.obs",
+      "sha256": "661838ab105e84b8f130881c99a9fe35fee0813bddb4dce95104de72eb3fcd49",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/西南/滇池池底.obs",
+      "client_sha256": "661838ab105e84b8f130881c99a9fe35fee0813bddb4dce95104de72eb3fcd49",
+      "client_server_match": true
+    },
+    {
+      "name": "玄土一层",
+      "id": "8000ec78",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/8000ec78.obs",
+      "url": "/data/maps/obstacles/8000ec78.obs",
+      "source": "Usr/GameServer/Map/五行山/玄土一层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/玄土一层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "玄土三层",
+      "id": "3c32294a",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/3c32294a.obs",
+      "url": "/data/maps/obstacles/3c32294a.obs",
+      "source": "Usr/GameServer/Map/五行山/玄土三层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/玄土三层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "玄土二层",
+      "id": "a7c159d3",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/a7c159d3.obs",
+      "url": "/data/maps/obstacles/a7c159d3.obs",
+      "source": "Usr/GameServer/Map/五行山/玄土二层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/玄土二层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "玄土五层",
+      "id": "5ae0115e",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/5ae0115e.obs",
+      "url": "/data/maps/obstacles/5ae0115e.obs",
+      "source": "Usr/GameServer/Map/五行山/玄土五层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/玄土五层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "玄土四层",
+      "id": "6e9e90b7",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/6e9e90b7.obs",
+      "url": "/data/maps/obstacles/6e9e90b7.obs",
+      "source": "Usr/GameServer/Map/五行山/玄土四层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/玄土四层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "白木一层",
+      "id": "01f79459",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/01f79459.obs",
+      "url": "/data/maps/obstacles/01f79459.obs",
+      "source": "Usr/GameServer/Map/五行山/白木一层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/白木一层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "白木三层",
+      "id": "9967fde8",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/9967fde8.obs",
+      "url": "/data/maps/obstacles/9967fde8.obs",
+      "source": "Usr/GameServer/Map/五行山/白木三层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/白木三层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "白木二层",
+      "id": "0cce5d97",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/0cce5d97.obs",
+      "url": "/data/maps/obstacles/0cce5d97.obs",
+      "source": "Usr/GameServer/Map/五行山/白木二层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/白木二层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "白木五层",
+      "id": "c7017582",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/c7017582.obs",
+      "url": "/data/maps/obstacles/c7017582.obs",
+      "source": "Usr/GameServer/Map/五行山/白木五层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/白木五层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "白木四层",
+      "id": "307f07bb",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/307f07bb.obs",
+      "url": "/data/maps/obstacles/307f07bb.obs",
+      "source": "Usr/GameServer/Map/五行山/白木四层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/白木四层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "竹林沼泽",
+      "id": "bcbc1631",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 136707,
+        "low_obstacle": 103097,
+        "map_obstacle": 196
+      },
+      "file": "obstacles/bcbc1631.obs",
+      "url": "/data/maps/obstacles/bcbc1631.obs",
+      "source": "Usr/GameServer/Map/西南/竹林沼泽.obs",
+      "sha256": "1d6103724ec7a253cc08dfba87b0282eddf488fd4ae6da49e254639e25ed58a8",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/西南/竹林沼泽.obs",
+      "client_sha256": "1d6103724ec7a253cc08dfba87b0282eddf488fd4ae6da49e254639e25ed58a8",
+      "client_server_match": true
+    },
+    {
+      "name": "耀金一层",
+      "id": "d807de81",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/d807de81.obs",
+      "url": "/data/maps/obstacles/d807de81.obs",
+      "source": "Usr/GameServer/Map/五行山/耀金一层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/耀金一层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "耀金三层",
+      "id": "da231227",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/da231227.obs",
+      "url": "/data/maps/obstacles/da231227.obs",
+      "source": "Usr/GameServer/Map/五行山/耀金三层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/耀金三层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "耀金二层",
+      "id": "5cf801cf",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/5cf801cf.obs",
+      "url": "/data/maps/obstacles/5cf801cf.obs",
+      "source": "Usr/GameServer/Map/五行山/耀金二层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/耀金二层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "耀金五层",
+      "id": "b4b0a7e9",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/b4b0a7e9.obs",
+      "url": "/data/maps/obstacles/b4b0a7e9.obs",
+      "source": "Usr/GameServer/Map/五行山/耀金五层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/耀金五层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "耀金四层",
+      "id": "39d1946b",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 15127,
+        "low_obstacle": 0,
+        "map_obstacle": 44873
+      },
+      "file": "obstacles/39d1946b.obs",
+      "url": "/data/maps/obstacles/39d1946b.obs",
+      "source": "Usr/GameServer/Map/五行山/耀金四层.obs",
+      "sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/耀金四层.obs",
+      "client_sha256": "03403d5aec58fc8e943ee19b2032c8f9651c6680efea196b75d32307c2822671",
+      "client_server_match": true
+    },
+    {
+      "name": "花雨洞",
+      "id": "3b0f951c",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 88035,
+        "low_obstacle": 1141,
+        "map_obstacle": 150824
+      },
+      "file": "obstacles/3b0f951c.obs",
+      "url": "/data/maps/obstacles/3b0f951c.obs",
+      "source": "Usr/GameServer/Map/华东/花雨洞.obs",
+      "sha256": "fd9de77668424c28d75e8668166aa49383294d5f6e529e69b50330ecb28b40a4",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/花雨洞.obs",
+      "client_sha256": "fd9de77668424c28d75e8668166aa49383294d5f6e529e69b50330ecb28b40a4",
+      "client_server_match": true
+    },
+    {
+      "name": "花雨洞二层",
+      "id": "44552325",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 18791,
+        "low_obstacle": 158,
+        "map_obstacle": 41051
+      },
+      "file": "obstacles/44552325.obs",
+      "url": "/data/maps/obstacles/44552325.obs",
+      "source": "Usr/GameServer/Map/华东/花雨洞二层.obs",
+      "sha256": "4f26aef26ad893577eb0e1b3867a9061c5102672c8c53d0d831d800db8ead397",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/花雨洞二层.obs",
+      "client_sha256": "4f26aef26ad893577eb0e1b3867a9061c5102672c8c53d0d831d800db8ead397",
+      "client_server_match": true
+    },
+    {
+      "name": "苗疆竹林",
+      "id": "766567f0",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 198770,
+        "low_obstacle": 36509,
+        "map_obstacle": 4721
+      },
+      "file": "obstacles/766567f0.obs",
+      "url": "/data/maps/obstacles/766567f0.obs",
+      "source": "Usr/GameServer/Map/西南/苗疆竹林.obs",
+      "sha256": "b246b80010e84cb5e553cd731b49b8cdcb21bea6e72a67713cd04a7d1522ee4e",
+      "client_source": "originalxlqy2/extracted_big/map5/Map/西南/苗疆竹林.obs",
+      "client_sha256": "b246b80010e84cb5e553cd731b49b8cdcb21bea6e72a67713cd04a7d1522ee4e",
+      "client_server_match": true
+    },
+    {
+      "name": "衡山",
+      "id": "d3ad961a",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 198517,
+        "low_obstacle": 40168,
+        "map_obstacle": 1315
+      },
+      "file": "obstacles/d3ad961a.obs",
+      "url": "/data/maps/obstacles/d3ad961a.obs",
+      "source": "Usr/GameServer/Map/华中/衡山.obs",
+      "sha256": "c5336d2fe6aa81da610e523e5286d99c98e10a613b929b09a3385e90f4c3cc6d",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/衡山.obs",
+      "client_sha256": "95d1f1a10fad872674ab484186609186addbf2a55c93e7b00fb4d5193eb891da",
+      "client_server_match": false
+    },
+    {
+      "name": "衡山山洞",
+      "id": "edae8fe4",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 108057,
+        "low_obstacle": 2169,
+        "map_obstacle": 129774
+      },
+      "file": "obstacles/edae8fe4.obs",
+      "url": "/data/maps/obstacles/edae8fe4.obs",
+      "source": "Usr/GameServer/Map/华中/衡山山洞.obs",
+      "sha256": "bf3293191d148f6ca321cd8954fe81eb240601b6187b20cf7e1b18d51d495a9a",
+      "client_source": "originalxlqy2/extracted_big/map3/map/华中/衡山山洞.obs",
+      "client_sha256": "bf3293191d148f6ca321cd8954fe81eb240601b6187b20cf7e1b18d51d495a9a",
+      "client_server_match": true
+    },
+    {
+      "name": "试炼幻境",
+      "id": "b005ee70",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 12644,
+        "low_obstacle": 169,
+        "map_obstacle": 47187
+      },
+      "file": "obstacles/b005ee70.obs",
+      "url": "/data/maps/obstacles/b005ee70.obs",
+      "source": "Usr/GameServer/Map/华中/试炼幻境.obs",
+      "sha256": "132398fd884fdb360344fd6064dcf98d7fa4c638dbb71df0c1bdd57f0483896d",
+      "client_source": "originalxlqy2/extracted_big/map1/map/华中/试炼幻境.obs",
+      "client_sha256": "132398fd884fdb360344fd6064dcf98d7fa4c638dbb71df0c1bdd57f0483896d",
+      "client_server_match": true
+    },
+    {
+      "name": "雁荡山",
+      "id": "7056873c",
+      "width_px": 25600,
+      "height_px": 19200,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 400,
+      "rows": 600,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 480000,
+      "counts": {
+        "passable": 169348,
+        "low_obstacle": 63498,
+        "map_obstacle": 7154
+      },
+      "file": "obstacles/7056873c.obs",
+      "url": "/data/maps/obstacles/7056873c.obs",
+      "source": "Usr/GameServer/Map/华东/雁荡山.obs",
+      "sha256": "7ba85646399e062d00480cc5c783284fafdbfabfba89a3d4fd127b436d606e04",
+      "client_source": "originalxlqy2/extracted_big/map2/map/华东/雁荡山.obs",
+      "client_sha256": "7ba85646399e062d00480cc5c783284fafdbfabfba89a3d4fd127b436d606e04",
+      "client_server_match": true
+    },
+    {
+      "name": "青水一层",
+      "id": "93cb637f",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/93cb637f.obs",
+      "url": "/data/maps/obstacles/93cb637f.obs",
+      "source": "Usr/GameServer/Map/五行山/青水一层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水一层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "青水三层",
+      "id": "b5cd2ca0",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/b5cd2ca0.obs",
+      "url": "/data/maps/obstacles/b5cd2ca0.obs",
+      "source": "Usr/GameServer/Map/五行山/青水三层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水三层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "青水二层",
+      "id": "4afce042",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/4afce042.obs",
+      "url": "/data/maps/obstacles/4afce042.obs",
+      "source": "Usr/GameServer/Map/五行山/青水二层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水二层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "青水五层",
+      "id": "95df7e78",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 14053,
+        "low_obstacle": 0,
+        "map_obstacle": 45947
+      },
+      "file": "obstacles/95df7e78.obs",
+      "url": "/data/maps/obstacles/95df7e78.obs",
+      "source": "Usr/GameServer/Map/五行山/青水五层.obs",
+      "sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水五层.obs",
+      "client_sha256": "d06a10786bdb092a6df94a9ec17cacef0ccb6846390700da8c64556ebf58c05b",
+      "client_server_match": true
+    },
+    {
+      "name": "青水四层",
+      "id": "774089ec",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 17798,
+        "low_obstacle": 41457,
+        "map_obstacle": 745
+      },
+      "file": "obstacles/774089ec.obs",
+      "url": "/data/maps/obstacles/774089ec.obs",
+      "source": "Usr/GameServer/Map/五行山/青水四层.obs",
+      "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水四层.obs",
+      "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "xlqy-desktop",
+  "productName": "XLQY",
+  "version": "0.8.23",
+  "private": true,
+  "description": "仙侣奇缘 desktop app: the Rust web client in Electron with a local game server",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "package": "node package.js",
+    "test": "node --test content.test.js inuse.test.js instance.test.js mode.test.js logs.test.js menu.test.js server_child.test.js page_hooks.test.js remote_assets.test.js i18n.test.js crash_report.test.js package.test.js",
+    "package:app-only": "node package.js --app-only"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "45.1.0"
+  }
+}

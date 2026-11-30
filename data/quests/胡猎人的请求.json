@@ -1,0 +1,68 @@
+{
+  "id": "胡猎人的请求",
+  "name": "胡猎人的请求",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【佳偶天成】",
+  "category": "【结缘篇】",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "普贤大师"
+      ],
+      "task_text": "到花雨洞寻得救命良方所需要的物品.",
+      "description": "从凌源那得知原来萧木等被妖人所幻化，普贤大师应该有治病的良方，找到普贤大师求救以解众生之危难。可从花雨洞的众蜘蛛身上获得.",
+      "required_items": [
+        {
+          "item_name": "灵符",
+          "count": 5
+        },
+        {
+          "item_name": "聚魂丹",
+          "count": 3
+        },
+        {
+          "item_name": "冰凝滴露",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "普贤大师"
+      ],
+      "task_text": "到花雨洞寻得救命良方所需要的物品.",
+      "description": "从凌源那得知原来萧木等被妖人所幻化，普贤大师应该有治病的良方，找到普贤大师求救以解众生之危难。可从花雨洞的众蜘蛛身上获得.",
+      "required_items": [
+        {
+          "item_name": "灵符",
+          "count": 5
+        },
+        {
+          "item_name": "聚魂丹",
+          "count": 3
+        },
+        {
+          "item_name": "冰凝滴露",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "完成此篇任务方可得到奖励:一定仙币,一定好感,效果道具(限期使用)",
+        "gold_scaled": true
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

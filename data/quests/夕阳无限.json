@@ -1,0 +1,86 @@
+{
+  "id": "夕阳无限",
+  "name": "夕阳无限",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "断水流"
+      ],
+      "task_text": "在杭州城找到断水流并询问有关汉钟离元神的下落。",
+      "description": "从钟兴处得知方士断水流曾高价购得汉钟离原神，前往杭州城找断水流问个究竟.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "断水流"
+      ],
+      "task_text": "到奇石洞寻云锦、杜木、秦墨、红烛每样10个给断水流。",
+      "description": "经过再三请求，断水流同意将汉钟离原神转让，但是要以云锦、杜木、秦墨、红烛四种物品各10样作为交换条件.据说奇石洞的山妖收藏着这些物品。",
+      "required_items": [
+        {
+          "item_name": "云锦",
+          "count": 10
+        },
+        {
+          "item_name": "杜木",
+          "count": 10
+        },
+        {
+          "item_name": "秦墨",
+          "count": 10
+        },
+        {
+          "item_name": "红烛",
+          "count": 10
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "云锦",
+          "count": 10
+        },
+        {
+          "npc_name": "杜木",
+          "count": 10
+        },
+        {
+          "npc_name": "秦墨",
+          "count": 10
+        },
+        {
+          "npc_name": "红烛",
+          "count": 10
+        }
+      ],
+      "reward": {},
+      "req_kind": 4
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "断水流"
+      ],
+      "task_text": "到奇石洞找火剑一把。",
+      "description": "辛辛苦苦找全了四样物品后以为可以交差，谁知道断水流还要得到一把火剑，据说这是奇石洞石藤怪的珍藏。为了得到汉钟离原神只能再去碰碰运气了。",
+      "required_items": [
+        {
+          "item_name": "火剑",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

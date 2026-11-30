@@ -1,0 +1,34 @@
+{
+  "id": "蝎子祸人",
+  "name": "蝎子祸人",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "五毒虫痴"
+      ],
+      "task_text": "去武当山找古木精讨回五毒虫痴的十三只金蚕蛊.",
+      "description": "五毒虫痴竟然练成返老还童之术,看上去像个小孩子.他的13只金蚕蛊全部被古木精抓走了,我要去武当山帮他找古木精要回来.",
+      "required_items": [
+        {
+          "item_name": "金蚕蛊",
+          "count": 13
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

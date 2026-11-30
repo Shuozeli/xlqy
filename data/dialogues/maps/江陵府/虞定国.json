@@ -1,0 +1,251 @@
+{
+  "npc_name": "虞定国",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "虞定国",
+      "text": "哼哼,这回我终于出人头地了!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忘恩负义 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "虞定国",
+      "text": "哼哼,这回我终于出人头地了!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忘恩负义 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "你就是虞定国?忘恩负义!着打!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "虞定国",
+      "text": "你是什么人?竟敢太岁头上动土!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\虞定国的奖励1.txt\")",
+          "ResetKillNum($虞定国)",
+          "NpcAttack(\"虞定国\")",
+          "Return",
+          "EndIf",
+          "If($忘恩负义 == 2)",
+          "If($虞定国 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "虞定国",
+      "text": "跟我斗!真是不知道自己的斤两!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"虞定国\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "虞定国",
+      "text": "苏老头好没道理,我与他素不相识,他硬是说我受过他的恩,还雇凶打人.你殴打朝廷命官要倒霉的,咱们走着瞧!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "哼,忘恩负义的东西!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\虞定国的奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($忘恩负义 >> 2)",
+          "GetLevel($L)",
+          "If($L << 53)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "虞定国",
+      "text": "你敢殴打朝廷命官,咱们走着瞧!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($假作真时 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "虞定国",
+      "text": "你敢殴打朝廷命官,咱们走着瞧!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($将功补过 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "虞定国",
+      "text": "你还有脸来见我?哎哟,疼死我了!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "上回的事纯属误会,你大人不记小人过,就原谅我一回吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "虞定国",
+      "text": "岂有此理!哎哟!我现在浑身都疼,上次的淤血没有化.你去武陵源给我找来18颗蜈蚣卵来治跌打,算是将功补过吧!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [
+        {
+          "text": "好吧,说到底是我的错,我这就去找来.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "蜈蚣卵?别开玩笑了!我还不想死呢.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "好吧,说到底是我的错,我这就去找来.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "虞定国",
+      "text": "武陵源的蜈蚣很多,怎么弄蜈蚣卵就看你的本事了.动作快点!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($将功补过,1)",
+          "AddTaskLog(\"将功补过\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "虞定国",
+      "text": "什么!你就等着……哎哟.",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($将功补过 == 1)",
+          "GetItem(\"蜈蚣卵\",18,$wgl)",
+          "If($wgl << 18)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "虞定国",
+      "text": "这<color=255,128,0>18颗蜈蚣卵</color>真这么难找?你到底有没有去武陵源啊!",
+      "img": "\\head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "虞定国",
+      "text": "看你还算有诚意,这次就饶了你.再敢冒犯朝廷命官绝不轻恕.我的兵器送你作跑腿费了,免得别人说我以官压民.",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\虞定国的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($将功补过 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "虞定国",
+      "text": "我是朝廷命官,谁敢打我?谁敢打我!哈哈哈!",
+      "img": "\\Head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

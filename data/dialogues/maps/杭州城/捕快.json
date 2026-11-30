@@ -1,0 +1,139 @@
+{
+  "npc_name": "捕快",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "捕快",
+      "text": "不错,年轻人有点本事!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 12)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "捕快",
+      "text": "现在这些年轻人一点胆识都没有!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($恶人刑无量 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "捕快",
+      "text": "最近匪患真是猖獗啊,前些天州府上供给朝廷的<color=255,128,0>夜明珠</color>在路上被人给抢走了,最近州府衙门一直在追查这件事情,不知少侠可否愿意帮我们拿回夜明珠?据说可能是<color=255,128,0>刑无量</color>干的!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [
+        {
+          "text": "好,我去帮你将东西拿回来!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我的时间宝贵,没空管这些事!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "捕快",
+      "text": "嗯,刑无量是出了名的恶人,也不是好惹的,你要是去就要很小心才行。",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "多谢你提醒!我会小心的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($恶人刑无量,1)",
+          "AddTaskLog(\"恶人刑无量\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "捕快",
+      "text": "现在这些年轻人一点胆识都没有!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($恶人刑无量 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "捕快",
+      "text": "这样看来现在的年轻人还是有些胆识的!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($恶人刑无量 == 1)",
+          "GetItem(\"夜明珠\",1,$ymz)",
+          "If($ymz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "捕快",
+      "text": "少侠可否打到夜明珠?",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "捕快",
+      "text": "不错,年轻人有点本事!",
+      "img": "\\Head\\城镇\\特色\\006.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\赏金任务奖励.txt\")",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

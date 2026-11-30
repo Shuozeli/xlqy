@@ -1,0 +1,243 @@
+//! Parity review S5, S11 and T5: login-time duplicate-account and client
+//! version refusals (GameMain.cpp RecvLogin) and the source's silent NPC with
+//! no talk script.
+
+use super::*;
+use crate::{
+    passability::PassabilityMap,
+    world::{ActiveCharacterSession, World},
+};
+use std::sync::Arc;
+use tokio::sync::Mutex;
+use xlqy3_shared::models::{EntityInteraction, EntityKind, NpcTemplate};
+
+const ACCOUNT: &str = "parityaccount";
+
+fn shared_world() -> SharedWorld {
+    Arc::new(Mutex::new(World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        PassabilityMap::new(),
+        crate::mounts::MountCatalogue::default(),
+    )))
+}
+
+async fn claim_account(world: &SharedWorld, character: &str) {
+    world.lock().await.character_sessions.insert(
+        character.into(),
+        ActiveCharacterSession {
+            account: ACCOUNT.into(),
+            token: "parity-token".into(),
+            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+            dialogue_selection: 0,
+            takeover: Default::default(),
+            locale: Default::default(),
+        },
+    );
+}
+
+fn refusal_reason(step: LoginStep) -> Option<String> {
+    match step {
+        LoginStep::Refused(S2cMsg::LoginFail { reason }) => Some(reason),
+        _ => None,
+    }
+}
+
+#[tokio::test]
+async fn login_refuses_an_outdated_client_version_before_any_account_check() {
+    // Arrange
+    let world = shared_world();
+    claim_account(&world, "在线角色").await;
+    let login = C2sMsg::Login {
+        account: ACCOUNT.into(),
+        password: "irrelevant".into(),
+        version: xlqy3_shared::LOGIN_VERSION + 1,
+        client_kind: xlqy3_shared::models::ClientKind::Unspecified,
+        locale: Default::default(),
+    };
+
+    // Act
+    let step = login_step(login, &world, "invalid://no-storage")
+        .await
+        .expect("login step");
+
+    // Assert
+    assert_eq!(
+        refusal_reason(step).as_deref(),
+        Some("客户端版本已经过期，请更新客户端")
+    );
+}
+
+#[tokio::test]
+async fn legacy_login_right_after_a_takeover_is_refused_as_already_online() {
+    // Arrange
+    let world = shared_world();
+    claim_account(&world, "在线角色").await;
+    world
+        .lock()
+        .await
+        .recent_takeovers
+        .record(ACCOUNT, tokio::time::Instant::now());
+    let login = C2sMsg::Login {
+        account: ACCOUNT.to_uppercase(),
+        password: "irrelevant".into(),
+        version: xlqy3_shared::LOGIN_VERSION,
+        client_kind: xlqy3_shared::models::ClientKind::Unspecified,
+        locale: Default::default(),
+    };
+
+    // Act
+    let step = login_step(login, &world, "invalid://no-storage")
+        .await
+        .expect("login step");
+
+    // Assert
+    assert_eq!(
+        refusal_reason(step).as_deref(),
+        Some("您要登录的帐号已经在线")
+    );
+}
+
+#[tokio::test]
+async fn account_grace_reports_offline_immediately_without_an_active_session() {
+    // Arrange
+    let world = shared_world();
+    let started = tokio::time::Instant::now();
+
+    // Act
+    let online = account_online_after_grace(&world, ACCOUNT, Duration::from_secs(5)).await;
+
+    // Assert
+    assert!(!online);
+    assert!(started.elapsed() < Duration::from_secs(1));
+}
+
+#[tokio::test]
+async fn account_grace_accepts_a_previous_session_released_within_the_grace() {
+    // Arrange
+    let world = shared_world();
+    claim_account(&world, "旧连接角色").await;
+    let releasing = world.clone();
+    let release = tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        releasing
+            .lock()
+            .await
+            .character_sessions
+            .remove("旧连接角色");
+    });
+
+    // Act
+    let online = account_online_after_grace(&world, ACCOUNT, Duration::from_secs(5)).await;
+
+    // Assert
+    release.await.expect("release task");
+    assert!(!online);
+}
+
+#[tokio::test]
+async fn account_grace_reports_online_when_the_session_outlives_the_grace() {
+    // Arrange
+    let world = shared_world();
+    claim_account(&world, "在线角色").await;
+
+    // Act
+    let online = account_online_after_grace(&world, ACCOUNT, Duration::from_millis(120)).await;
+
+    // Assert
+    assert!(online);
+}
+
+#[test]
+fn account_release_grace_is_two_seconds() {
+    // Arrange
+    let expected = Duration::from_secs(2);
+
+    // Act
+    let grace = ACCOUNT_RELEASE_GRACE;
+
+    // Assert
+    assert_eq!(grace, expected);
+}
+
+#[tokio::test]
+async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it() {
+    // Arrange
+    const MAP: &str = "parity-talk-map";
+    let template = NpcTemplate {
+        template_id: crate::world::template_id_for_name("无脚本路人"),
+        name: "无脚本路人".into(),
+        entity_kind: EntityKind::FriendlyNpc,
+        interaction: EntityInteraction::Talk,
+        chr_file: "/char/test.chr".into(),
+        life_max: 100,
+        ..NpcTemplate::default()
+    };
+    let template_id = template.template_id.clone();
+    let mut world = World::new(
+        HashMap::from([(template_id.clone(), template)]),
+        crate::skills::SkillCatalogue::default(),
+        PassabilityMap::new(),
+        crate::mounts::MountCatalogue::default(),
+    );
+    world.spawn_map(MAP, &[(template_id, 1, 1_000, 1_000)]);
+    let npc_id = world.maps[MAP].npcs[0].id.clone();
+    let mut player = PlayerState {
+        name: "对话测试者".into(),
+        map: MAP.into(),
+        x: 1_040,
+        y: 1_020,
+        life: 100,
+        life_max: 100,
+        gold: 123,
+        entity_state: EntityState::Stand,
+        ..PlayerState::default()
+    };
+    world.online.insert(player.name.clone(), player.clone());
+    let world = Arc::new(Mutex::new(world));
+    let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let before = player.clone();
+    let mut bytes = Vec::new();
+
+    // Act
+    handle_msg(
+        C2sMsg::TalkToNpc {
+            npc_id: npc_id.clone(),
+        },
+        &mut player,
+        &world,
+        "invalid://no-storage",
+        &mut bytes,
+        &mut None,
+        &mut visibility,
+    )
+    .await
+    .expect("talk to scriptless npc");
+
+    // Assert
+    let mut frames = Vec::new();
+    let mut offset = 0;
+    while offset < bytes.len() {
+        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
+        frames.push(xlqy3_shared::encode::decode_s2c(&bytes[offset..offset + size]).unwrap());
+        offset += size;
+    }
+    assert!(
+        frames.iter().all(|frame| matches!(
+            frame,
+            S2cMsg::ActionResult {
+                kind: ActionKind::Interact,
+                result: ActionResultKind::Accepted,
+                target_id,
+                ..
+            } if *target_id == npc_id
+        )),
+        "unexpected frames: {frames:?}"
+    );
+    assert_eq!(frames.len(), 1);
+    assert_eq!(player.gold, before.gold);
+    assert_eq!(player.exp, before.exp);
+    assert_eq!(player.task_vars, before.task_vars);
+    assert!(player.inventory.bag.iter().all(Option::is_none));
+    assert!(!world.lock().await.task_dialogues.contains_key(&player.name));
+}

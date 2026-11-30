@@ -1,0 +1,268 @@
+{
+  "npc_name": "乞丐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "乞丐",
+      "text": "人穷志不能短,这个道理对吗?",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "对.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "乞丐",
+      "text": "做事要有始有终有恒心,遇到挫折不退缩,坚韧不拔百折不挠,这些道理都对吗?",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "对,这些都是人生的道理.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "乞丐",
+      "text": "既然道理是对的,那我就决定了,把我的要饭事业进行到底.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "…………,算我什么都没说过.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($乞丐 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "小乞丐",
+      "text": "大侠行行好,赏点银子吧.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "有手有脚,正当壮年,为何不做点正当营生?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "小乞丐",
+      "text": "我在靠体力赚钱啊,腿都蹲麻了.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "…………",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($乞丐 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "乞丐",
+      "text": "可以让您名镇天下的武功秘籍要么?很便宜的,只要100两银子……",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "一百两买秘籍?你以为我是小孩子啊……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "乞丐",
+      "text": "大侠不买也可以看看啊!价钱好商量!",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "不看!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "乞丐",
+      "text": "您看这本《大悲掌》,练成此功后所向披靡无坚不摧,天下无敌,只要一百两.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "不要!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "乞丐",
+      "text": "您再看这个《金钟罩》,练成此功后刀枪不入水火不侵,立于不败之地,也只要一百两.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "等等,如果用你的《大悲掌》打你的《金钟罩》,谁会赢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "乞丐",
+      "text": "这个……,小乞丐还有其它要事,先走一步.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($乞丐 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "乞丐",
+      "text": "可怜可怜我吧,施舍点银子.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "这大热天的你为什么老抖呢?很冷吗?”",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "乞丐",
+      "text": "我是乞丐啊!",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "乞丐和抖有什么关系吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "乞丐",
+      "text": "乞丐都必须冷啊!",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "难道抖就不冷了么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "乞丐",
+      "text": "不是啊!只有这样才有人可怜啊!",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($乞丐 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "乞丐",
+      "text": "行行好,赏点银子吧.",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "你身强力壮,又没有残疾,凭啥要我给你钱?”",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "乞丐",
+      "text": "难道为了向你讨几个臭钱,我还要把自己弄成残疾不成?",
+      "img": "head\\城镇\\特色\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

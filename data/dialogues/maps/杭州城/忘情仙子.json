@@ -1,0 +1,122 @@
+{
+  "npc_name": "忘情仙子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "忘情仙子",
+      "text": "欢迎来到仙侣奇缘II。我是仙侣世界中的忘情仙子，你找我有事吗？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [
+        {
+          "text": "1.我想了解如何解除情侣关系？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.我要解除情侣关系。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3.没事，谢谢。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "忘情仙子",
+      "text": "要解除情侣关系需要<color=255,128,0>三碗忘情水</color>，我可以在忘情水中施下仙术，喝了它就可以忘记旧情了。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "忘情仙子",
+      "text": "而<color=255,128,0>忘情水</color>则需要找<color=255,128,0>药王</color>制作。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "GetPartner($情侣)",
+          "If ($情侣 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "忘情仙子",
+      "text": "你尚无钟情之人，何来忘情之苦。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"忘情水\",3,$tmp)",
+          "If($tmp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "忘情仙子",
+      "text": "你带来的忘情水数量不够，需要准备三碗忘情水，我才可以帮你忘记旧情。",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "忘情仙子",
+      "text": "'忘'字心头绕，前缘尽勾消！你确定要忘记旧情吗？",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [
+        {
+          "text": "1.是的，我已经考虑清楚了",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.还是让我再想想吧",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "忘情仙子",
+      "text": "好吧，我现在把忘字打进你的脑子里。今后的日子里望各自珍重！",
+      "img": "\\Head\\天宫\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\结婚\\解除情侣.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

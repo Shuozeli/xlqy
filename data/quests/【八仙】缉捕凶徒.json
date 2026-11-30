@@ -1,0 +1,64 @@
+{
+  "id": "【八仙】缉捕凶徒",
+  "name": "【八仙】缉捕凶徒",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "孙永福"
+      ],
+      "task_text": "到太湖湖底的田螺那为孙永福找回丢失的珍珠袋.",
+      "description": "孙永福被田螺咬伤并抢走了珍珠袋,帮他教训太湖湖底的田螺,并夺回全部的5个珍珠袋.",
+      "required_items": [
+        {
+          "item_name": "珍珠袋",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "孙永福",
+        "紫玉"
+      ],
+      "task_text": "将珍珠袋交给杭州城的紫玉.",
+      "description": "孙永福受了伤不能行走,帮他把这5个珍珠袋交给杭州城的紫玉,紫玉是他的未婚妻.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "孙永福",
+        "紫玉"
+      ],
+      "task_text": "将紫玉的信物蝴蝶锦帕交给孙永福.",
+      "description": "帮紫玉捎信物蝴蝶锦帕给孙永福,转达紫玉的心意.",
+      "required_items": [
+        {
+          "item_name": "蝴蝶锦帕",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 25200,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,22 @@
+[package]
+name = "xlqy-core"
+version = "0.1.0"
+edition = "2021"
+
+# Pure, platform-agnostic UI client core: the interaction state machine
+# (model/event/reduce), the declarative ViewState (build_view), plus a test
+# harness (Sim + FakeBackend). No Bevy or WASM — so `cargo test` here is
+# fast and runs the exact same logic desktop & mobile ship.
+[lib]
+name = "xlqy_core"
+path = "src/lib.rs"
+
+# ZERO deps. Pure typed Rust: model/event/reduce/view + WorldSnapshot + Sim/
+# FakeBackend. No serde, no JSON, no bevy, no wasm. The JSON→WorldSnapshot bridge
+# (transitional) and fbs decode live OUTSIDE core (in the bin / wire crate).
+[dependencies]
+
+# Build time only: build.rs validates the i18n UI declarations in data/i18n
+# and compiles them into a static Rust table (no JSON at runtime).
+[build-dependencies]
+serde_json = "1"

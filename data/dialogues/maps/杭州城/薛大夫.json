@@ -1,0 +1,168 @@
+{
+  "npc_name": "薛大夫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "薛大夫",
+      "text": "病人没事了，救人一命胜造七级浮屠啊。",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If ($L << 32)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "薛大夫",
+      "text": "天下医者父母心......!",
+      "img": "head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"以毒攻毒\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "薛大夫",
+      "text": "毒亦药，药亦毒。",
+      "img": "head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($以毒攻毒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "薛大夫",
+      "text": "唉，医者父母心啊！叫我怎么忍心看着病人痛苦的死去呢？",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "薛大夫，何出此言？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "薛大夫",
+      "text": "你不知道啊！前几日，东庄的李大善人不小心被毒蛇咬伤，需要<color=255,128,0>花雨洞</color>中蜘蛛精<color=255,128,0>花魅儿的毒牙</color>来以毒攻毒。可我一个医生何来本事取那毒牙?",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [
+        {
+          "text": "我去不就行了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "蜘蛛？好恶心啊,我不去。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "薛大夫",
+      "text": "那我在这里先谢过了。",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "你就在此等我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "薛大夫",
+      "text": "我也不便强求于你，唉！",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($以毒攻毒 == 1)",
+          "GetItem(\"毒牙\",2,$dy)",
+          "If($dy << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "薛大夫",
+      "text": "需要两颗毒牙啊！",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "薛大夫",
+      "text": "你真的收集到了，太好了。我这就去救人.",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\薛大夫的请求的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If ($以毒攻毒 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "薛大夫",
+      "text": "病人没事了，救人一命胜造七级浮屠啊。",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

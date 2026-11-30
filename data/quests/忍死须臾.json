@@ -1,0 +1,66 @@
+{
+  "id": "忍死须臾",
+  "name": "忍死须臾",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "凤仙",
+        "药店伙计"
+      ],
+      "task_text": "找南门附近药店的药店伙计取药.",
+      "description": "乱世里最苦的就是老百姓。凤仙就是其中的一个。尽自己的绵薄之力帮帮他们吧！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "凤仙",
+        "药店伙计",
+        "行脚商",
+        "老猎人"
+      ],
+      "task_text": "收集虎骨和麝香各1个交给药店伙计。",
+      "description": "由于药材不足，需要从南门附近的老猎人(57,165)那里寻得虎骨，从饰品店附近的行脚商(41,153)那里买来麝香，交给药店伙计。药店伙计只有得到了这两样药材才能够给凤仙的爷爷配药。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "凤仙",
+        "药店伙计"
+      ],
+      "task_text": "将药交给凤仙",
+      "description": "帮助人，是快乐的。终于将药配好了。凤仙得到药一定会很高兴吧。",
+      "required_items": [
+        {
+          "item_name": "麝香虎骨膏",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 2000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "辣子鸡丁3个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

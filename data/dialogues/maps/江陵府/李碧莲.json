@@ -1,0 +1,59 @@
+{
+  "npc_name": "李碧莲",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "李碧莲",
+      "text": "我的目标就是成为一名淑女。",
+      "img": "\\head\\城镇\\小姐\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "那你觉得淑女应该是什么样子的呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "李碧莲",
+      "text": "说话要小声的说，走路要慢慢的走，吃饭要缓缓的吃。",
+      "img": "\\head\\城镇\\小姐\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "那淑女做事情呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "李碧莲",
+      "text": "你好笨啊，人家都是淑女了，还用做事情吗？",
+      "img": "\\head\\城镇\\小姐\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

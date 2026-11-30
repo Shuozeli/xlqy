@@ -1,0 +1,33 @@
+{
+  "id": "【启缘篇】毛衣传情",
+  "name": "【启缘篇】毛衣传情",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到江陵府外杀掉犬妖.",
+      "description": "江陵城外的犬妖常常袭击外出远足的小朋友，帮忙杀掉犬妖。",
+      "required_items": [
+        {
+          "item_name": "狼犬妖",
+          "count": 13
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：620\n经验：一定经验",
+        "gold": 620,
+        "exp_scaled": true
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

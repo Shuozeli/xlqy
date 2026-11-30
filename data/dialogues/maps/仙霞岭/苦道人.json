@@ -1,0 +1,395 @@
+{
+  "npc_name": "苦道人",
+  "map_name": "仙霞岭",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Step1_5",
+      "speaker": "苦道人",
+      "text": "唉哟……唉哟……唉哟！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_6",
+      "speaker": "主角",
+      "text": "道长，你这是怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_7",
+      "speaker": "苦道人",
+      "text": "刚才不小心中了三叶花魔的毒，现在快要毒气攻心了！我现在下半身都已经麻痹了，这<color=255,128,64>三叶花魔</color>很是害人，这里来来往往行人很多，不能留这个妖物在世上，你能帮我去把它除掉吗?",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_8",
+      "speaker": "主角",
+      "text": "真是可恶，居然光天化日之下伤人！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_9",
+      "speaker": "苦道人",
+      "text": "……",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "看你伤得不轻啊，我这就去帮你除掉三叶花魔。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在还打不过三叶花魔，怕心有余而力不足啊！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_13",
+      "speaker": "苦道人",
+      "text": "这下太好了,终于可以除去这些妖怪了！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"收服花魔\")",
+          "SetTaskVar($收服花魔,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_19",
+      "speaker": "苦道人",
+      "text": "啊，那我还再别的办法吧！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_3",
+      "speaker": "苦道人",
+      "text": "这三叶花魔很是害人，这里来来往往行人很多，不能留这个妖物在世上。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_6",
+      "speaker": "苦道人",
+      "text": "这下太好了,终于可以除去这些妖怪了！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\收服花魔.txt\")",
+          "Return",
+          "EndIf",
+          "If($收服花魔 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_11",
+      "speaker": "主角",
+      "text": "看你挺痛苦的样子！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_12",
+      "speaker": "苦道人",
+      "text": "我刚才被三叶花魔咬中了腿，现在下半身都都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_13",
+      "speaker": "主角",
+      "text": "那要怎么办才好？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_14",
+      "speaker": "苦道人",
+      "text": "这附近一定有食人花，这三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药。你帮我查查食人花看看，能不能找到解药。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "看你伤得不轻啊，好吧，我去帮你找找！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在能力还不够啊，我想我帮不上你。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_18",
+      "speaker": "苦道人",
+      "text": "你要小心啊！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\收服花魔.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_23",
+      "speaker": "苦道人",
+      "text": "那我再想办法吧！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($收服花魔 == 3)",
+          "GetItem(\"三叶圣食\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_30",
+      "speaker": "苦道人",
+      "text": "三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药.",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_33",
+      "speaker": "苦道人",
+      "text": "已经找到药了吗，太好了！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\收服花魔.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step3_1",
+      "speaker": "主角",
+      "text": "这是韩大侠让我交给你的书信，是慧海禅师所写。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($月光宝盒,2)",
+          "EndIf",
+          "If($月光宝盒 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step3_5",
+      "speaker": "苦道人",
+      "text": "……",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_6",
+      "speaker": "苦道人",
+      "text": "按慧海禅师所写，看来玉玲珑真的存在！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_7",
+      "speaker": "主角",
+      "text": "什么是玉玲珑呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_8",
+      "speaker": "苦道人",
+      "text": "要你管!",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_9",
+      "speaker": "主角",
+      "text": "现在你跟我走吧，韩大侠还在杭州城等你呢！（真是奇怪的人！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_10",
+      "speaker": "苦道人",
+      "text": "这……你帮我告诉韩大侠就说我要晚些时候才能过他哪儿了，对了，看你一身本领愿不愿意帮我个忙呢！在这仙霞岭上有一个<color=255,128,64>月光宝盒</color>，你能帮我把它找到吗？",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "好吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我可没闲功夫陪你，我还有事先走了！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_14",
+      "speaker": "苦道人",
+      "text": "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有<color=255,128,64>四只千年蟾蜍</color>，只有打败这四只蟾蜍，月之宝盒才会显现出来。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_15",
+      "speaker": "主角",
+      "text": "不就是四只蛤蟆吗，你等我消息吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"月光宝盒\")",
+          "RunTask(\"\\Task\\主线任务\\月光宝盒.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($月光宝盒 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Step3_23",
+      "speaker": "苦道人",
+      "text": "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有四只千年蟾蜍，只有打败这四只蟾蜍，月之宝盒才会显现出来。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($月光宝盒 == 4)",
+          "GetItem(\"月之宝盒\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step3_29",
+      "speaker": "苦道人",
+      "text": "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有四只千年蟾蜍，只有打败这四只蟾蜍，月之宝盒才会显现出来。",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\主线任务\\月光宝盒.txt\")",
+          "Return",
+          "EndIf",
+          "If($月光宝盒 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Step3_36",
+      "speaker": "苦道人",
+      "text": "嗯，想不到你居然能找到它，太好了。我可能要几个时辰之后才能行动。你能不能帮我跑一趟<color=255,128,64>武夷山</color>找我师父<color=255,128,64>弦真君</color>？帮我带句话给它就说灵石已经有消息了，只是不知道暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [
+        {
+          "text": "现在我还有空余的时间就帮你跑一趟吧！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在我身上还有其它的事，这件事以后再说吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step3_40",
+      "speaker": "苦道人",
+      "text": "此地去武夷山一路凶险，你要小心一些才好！",
+      "img": "\\Head\\城镇\\特色\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"弦真之虑\")",
+          "SetTaskVar($月光宝盒,6)",
+          "SetTaskVar($弦真之虑,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Step1",
+    "Step2",
+    "Step3"
+  ],
+  "_source": "kmscript"
+}

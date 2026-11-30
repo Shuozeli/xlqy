@@ -1,0 +1,66 @@
+{
+  "npc_name": "护寺武僧",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "护寺武僧",
+      "text": "方丈师叔是有道高僧,很多人慕名而来与方丈师叔论禅机.",
+      "img": "\\head\\城镇\\特色\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($武僧 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "护寺武僧",
+      "text": "习武是为了强身健体,护寺卫国,这大凡学武之人,首要之事,必先牢记武德.",
+      "img": "\\head\\城镇\\特色\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "有道理,我辈习武为了强身健体,也为了匡扶正道.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($武僧 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "护寺武僧",
+      "text": "习武者尚德不尚力,力虽足以伤人,而人未必心悦诚服.唯德者,力虽逊于人,而人必帖然,此不易之理也.",
+      "img": "\\head\\城镇\\特色\\002.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "这位师傅说的有道理,受教了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

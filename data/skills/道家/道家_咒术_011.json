@@ -1,0 +1,425 @@
+{
+  "id": "道家/咒术/011",
+  "name": "驱神咒",
+  "description": "牺牲召唤魔换取生命",
+  "profession": "道家",
+  "school": "咒术",
+  "func": "2",
+  "func_name": "RECOVER",
+  "kind": 1,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "1",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 8,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 16,
+      "fight_point_cost": 12,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 60,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 50
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 24,
+      "fight_point_cost": 18,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 112,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 100
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 32,
+      "fight_point_cost": 24,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 166,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 150
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 40,
+      "fight_point_cost": 30,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 218,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 200
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 48,
+      "fight_point_cost": 36,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 272,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 250
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 56,
+      "fight_point_cost": 42,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 324,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 300
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 64,
+      "fight_point_cost": 48,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 376,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 350
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 72,
+      "fight_point_cost": 54,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 430,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 400
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 80,
+      "fight_point_cost": 60,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 482,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 450
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 536,
+        "thew": 0,
+        "life": 0,
+        "dander": 0,
+        "numen": 0
+      },
+      "stat_bonus": {
+        "bonus_life": 500
+      },
+      "timing": {
+        "cooldown": 5,
+        "aoe_range": 16,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "summon_life": 1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\咒术\\驱神咒.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\道家\\咒术\\驱神咒.Img",
+    "img_explode": "",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\咒术\\驱神咒.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\咒术\\驱神咒.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/驱神咒.Img",
+          "sha256": "22c2e68d00aa15f0a58619c4f6dbb7caf569a2f9579316e083868542790f0dd4"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\道家\\咒术\\驱神咒.Img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/咒术/驱神咒.Img",
+          "sha256": "66da99d7f971b8de7bda79db25ec1f685a5af74b893006345eaddf549c229394"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\咒术\\驱神咒.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/咒术/驱神咒.wav",
+          "sha256": "aca300a487229a72286df416291987b068e00d48c2719eff5dc38e1127434c1b"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/道家/咒术/011.txt",
+  "_source_sha256": "ba155a5d1ab93e6c00ed79f93645cfe952511335c9593fa0b8ec0e7a7bc85627"
+}

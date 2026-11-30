@@ -1,0 +1,62 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/daily-loop-limit",
+  "random_seed": 260903,
+  "clock": { "kind": "controlled", "unix_ms": 1788364800000 },
+  "accounts": [
+    {
+      "id": "daily-loop-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "daily-loop-player",
+          "name": "循环任务甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "experience": 0,
+          "ascension": 3,
+          "ascension_path": "immortal",
+          "attributes": {
+            "strength": 10000,
+            "celerity": 10000,
+            "body": 100000,
+            "soul": 95,
+            "base_points": 0,
+            "fight_points": 200,
+            "life_skill_points": 200
+          },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "江陵府", "x": 18983, "y": 15718 },
+          "equipment": [
+            { "slot": "head", "item": "碧玉笄" },
+            { "slot": "accessory", "item": "藤花项链" },
+            { "slot": "ring-left", "item": "花雕戒指" },
+            { "slot": "ring-right", "item": "花雕戒指" },
+            { "slot": "wrist", "item": "曙光镯" },
+            { "slot": "body", "item": "天音之裙" },
+            { "slot": "feet", "item": "紫玉连珠靴" },
+            { "slot": "weapon", "item": "青霜剑" },
+            { "slot": "mount", "item": "苍松" }
+          ],
+          "bag": [
+            { "slot": 0, "item": "益元丹", "quantity": 100 }
+          ],
+          "skills": [
+            { "skill": "道家/剑术/001", "level": 9 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/剑术/001" }
+          ],
+          "tasks": {
+            "source_values": {
+              "Day": { "循环活动": 9 }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

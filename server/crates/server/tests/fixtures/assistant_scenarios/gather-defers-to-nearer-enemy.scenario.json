@@ -1,0 +1,66 @@
+{
+  "description": "Gather + combat: AutoGet yields to AutoAttack while an eligible enemy is strictly nearer than the herb; the 野兔 is killed first, then the herb is gathered.",
+  "source": [
+    "Assistant.cpp:1560-1569 AutoGet 结合自动打怪: GetNearestNpc strictly nearer than the node -> return false",
+    "Assistant.cpp:519 OnNormal then reaches AutoAttack"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "gather": {},
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "label": "herb",
+        "name": "初级药草",
+        "x": 26528,
+        "y": 13552
+      },
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 12000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "use_skill",
+      "target": "野兔"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "herb"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "比翼双飞",
+  "name": "比翼双飞",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【月落西陲】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "调节太公佑、文清的矛盾。",
+      "description": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调节一下！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "找太公佑、文清需要的任务物品。",
+      "description": "由男方帮助太公佑为他孩子在杭州城采集药葛根、七星洞收集黄柏各五份；由女方帮助文清解开心结。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "回去见渔翁。",
+      "description": "现在太公佑与他妻子文清的事已经办好了，于是回去见渔翁。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

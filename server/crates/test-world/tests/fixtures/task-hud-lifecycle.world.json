@@ -1,0 +1,25 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/hud-lifecycle",
+  "random_seed": 240825,
+  "clock": { "kind": "controlled", "unix_ms": 1787529600000 },
+  "accounts": [
+    {
+      "id": "browser-task-lifecycle-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "task-lifecycle-player",
+          "name": "任务闭环甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

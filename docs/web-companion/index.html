@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XLQY Web Client</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
+    --code-bg: #f6f8fa; --link: #0969da; --th-bg: #f6f8fa; --active: #ddf4ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d;
+      --code-bg: #161b22; --link: #4493f8; --th-bg: #161b22; --active: #1f2d3d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d;
+    --code-bg: #161b22; --link: #4493f8; --th-bg: #161b22; --active: #1f2d3d;
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC",
+          "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 16px 64px; overflow-wrap: anywhere; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 12px; border-bottom: 1px solid var(--border); }
+  nav a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; }
+  nav a[aria-current="page"] { background: var(--active); font-weight: 600; }
+  a { color: var(--link); }
+  h1, h2 { border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: .15em .35em; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; vertical-align: top; }
+  th { background: var(--th-bg); }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Documents">
+    <a href="#design.md">Design</a>
+    <a href="#architecture.md">Architecture</a>
+    <a href="#tasks.md">Tasks</a>
+    <a href="#codelabs.md">Codelabs</a>
+    <a href="#README.md">README</a>
+  </nav>
+  <p class="note">Rendered from the Markdown files in this directory (the canonical source):
+    <a href="design.md">design.md</a> · <a href="architecture.md">architecture.md</a> ·
+    <a href="tasks.md">tasks.md</a> · <a href="codelabs.md">codelabs.md</a> ·
+    <a href="README.md">README.md</a></p>
+  <article id="doc">Loading…</article>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script>
+  const DOCS = ["design.md", "architecture.md", "tasks.md", "codelabs.md", "README.md"];
+  const target = document.getElementById("doc");
+
+  function currentDoc() {
+    const name = decodeURIComponent(location.hash.slice(1)).split("#")[0];
+    return DOCS.includes(name) ? name : "design.md";
+  }
+
+  async function render() {
+    const name = currentDoc();
+    for (const link of document.querySelectorAll("nav a")) {
+      if (link.getAttribute("href") === "#" + name) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    try {
+      const response = await fetch(name, { cache: "no-cache" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const markdown = await response.text();
+      target.innerHTML = marked.parse(markdown, { gfm: true, headerIds: true, mangle: false });
+      // Keep links between the docs inside this preview page.
+      for (const link of target.querySelectorAll("a[href]")) {
+        const href = link.getAttribute("href");
+        const [file, anchor] = href.split("#");
+        if (DOCS.includes(file)) link.setAttribute("href", "#" + file + (anchor ? "#" + anchor : ""));
+        if (file === "index.html") link.setAttribute("href", "#design.md");
+      }
+      document.title = "XLQY Web Client · " + name;
+      window.scrollTo(0, 0);
+    } catch (error) {
+      target.textContent = "Could not load " + name + " (" + error.message +
+        "). Serve this directory over HTTP (serve-lib); file:// pages cannot fetch the Markdown.";
+    }
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+</script>
+</body>
+</html>

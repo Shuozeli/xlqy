@@ -1,0 +1,41 @@
+{
+  "id": "话说仙魔",
+  "name": "话说仙魔",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到武当山洞前去超度.",
+      "description": "武当山洞游走着众多冤魂孤鬼，前去超度。",
+      "required_items": [
+        {
+          "item_name": "游魂",
+          "count": 5
+        },
+        {
+          "item_name": "无头行尸",
+          "count": 5
+        },
+        {
+          "item_name": "石化僵尸",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：810\n经验：一定经验",
+        "gold": 810,
+        "exp_scaled": true
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

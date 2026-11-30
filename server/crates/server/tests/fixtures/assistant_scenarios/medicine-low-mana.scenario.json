@@ -1,0 +1,50 @@
+{
+  "description": "法力保护 with 二锅头 and no 自动打坐: low mana is answered with the medicine, never by meditating.",
+  "source": [
+    "Assistant.cpp:1397-1407 法力保护: m_Mana < m_ManaMax*N/100 -> AutoUseItem(法力保护物品)",
+    "Assistant.cpp:1427-1428 AutoSit returns false when 基本设置/自动打坐 is off"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "medicine": {
+      "enabled": true,
+      "mana": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 2,
+        "item_name": "二锅头"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "mana_percent": 20
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "二锅头"
+      },
+      "within_ms": 3500
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "phase",
+        "phase": "meditating"
+      }
+    }
+  ]
+}

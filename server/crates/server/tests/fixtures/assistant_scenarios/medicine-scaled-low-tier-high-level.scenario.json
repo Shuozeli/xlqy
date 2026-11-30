@@ -1,0 +1,186 @@
+{
+  "description": "生命保护 at 50% with the cheapest 金创药 on a 9220 life pool: the assistant eats it once and the timed restore is max(60, floor(9220 × 4%)) = 368 at 73/s (365 over five ticks), not the source flat 60 at 12/s.",
+  "source": [
+    "Assistant.cpp:1373-1383 生命保护: m_Timer % 生命保护时间, then m_Life < m_LifeMax*N/100 -> AutoUseItem",
+    "GameMain.cpp:19819 SpcUseItem ITEM_FOOD: TotalAdd += amount, SecondAdd = amount / m_Time",
+    "GameMain.cpp:11829-11842 SpcOnTimer drains SecondAdd per second while TotalAdd >= SecondAdd",
+    "docs/potion-scaling-design.md section 2 and 6.1: amount = max(flat, floor(life_max x pct_bp / 10000)), 金创药 tier 0 = 400 bp"
+  ],
+  "world": {
+    "inline": {
+      "format": "xlqy-test-world",
+      "id": "assistant/medicine-scaled",
+      "random_seed": 261003,
+      "clock": {
+        "kind": "controlled",
+        "unix_ms": 1791090000000
+      },
+      "accounts": [
+        {
+          "id": "assistant-medicine-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "assistant-medicine-browser-player",
+              "name": "助手用药甲",
+              "archetype": "fresh-character",
+              "profession": "taoist",
+              "gender": "female",
+              "level": 80,
+              "ascension": 3,
+              "attributes": {
+                "strength": 200,
+                "celerity": 200,
+                "body": 1500,
+                "soul": 400,
+                "fight_points": 100,
+                "life_skill_points": 100
+              },
+              "pools": {
+                "life": 1,
+                "thew": 996,
+                "mana": 2771,
+                "pet_life": 2826
+              },
+              "currencies": {
+                "gold": 10000000,
+                "item_gold": 10000000
+              },
+              "location": {
+                "map": "杭州城",
+                "x": 8142,
+                "y": 7777
+              },
+              "equipment": [
+                {
+                  "slot": "head",
+                  "item": "金蝶钗"
+                },
+                {
+                  "slot": "accessory",
+                  "item": "吉祥项链"
+                },
+                {
+                  "slot": "ring-left",
+                  "item": "缘启钻戒"
+                },
+                {
+                  "slot": "ring-right",
+                  "item": "缘启钻戒"
+                },
+                {
+                  "slot": "wrist",
+                  "item": "含香手镯"
+                },
+                {
+                  "slot": "body",
+                  "item": "三霄法裙"
+                },
+                {
+                  "slot": "feet",
+                  "item": "莲花环绕靴"
+                },
+                {
+                  "slot": "weapon",
+                  "item": "业火剑"
+                },
+                {
+                  "slot": "mount",
+                  "item": "幻象"
+                },
+                {
+                  "slot": "pet",
+                  "item": "雪刃虎",
+                  "pet_level": 80,
+                  "pet_faith": 220
+                }
+              ],
+              "bag": [],
+              "skills": [
+                {
+                  "skill": "道家/符术/001",
+                  "level": 9
+                },
+                {
+                  "skill": "道家/咒术/001",
+                  "level": 9
+                },
+                {
+                  "skill": "生活/剥取",
+                  "level": 10
+                },
+                {
+                  "skill": "生活/采集",
+                  "level": 10
+                },
+                {
+                  "skill": "生活/挖矿",
+                  "level": 10
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "道家/符术/001"
+                },
+                {
+                  "slot": 1,
+                  "skill": "道家/咒术/001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "guilds": []
+    },
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 2,
+        "item_name": "金创药"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 30,
+    "bag": [
+      {
+        "item": "金创药",
+        "quantity": 1
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 9000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "金创药"
+      },
+      "within_ms": 3500
+    },
+    {
+      "expect": "final",
+      "item": "金创药",
+      "item_at_most": 0,
+      "life_gain_at_least": 365,
+      "life_gain_at_most": 365
+    }
+  ]
+}

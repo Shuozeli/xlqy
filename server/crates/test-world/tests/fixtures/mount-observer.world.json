@@ -1,0 +1,75 @@
+{
+  "format": "xlqy-test-world",
+  "id": "equipment/mount-observer",
+  "random_seed": 261119,
+  "clock": { "kind": "controlled", "unix_ms": 1790064000000 },
+  "accounts": [
+    {
+      "id": "mount-observer-watcher",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "mount-observer-watcher-player",
+          "name": "观骑者甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "mount-observer-rider",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "mount-observer-rider-player",
+          "name": "骑乘者乙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 8270, "y": 7777 },
+          "equipment": [
+            { "slot": "mount", "item": "云晶雀", "quantity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": [
+    {
+      "id": "mount-observer-guild",
+      "name": "临安盟",
+      "level": 1,
+      "members": [
+        {
+          "character": "mount-observer-rider-player",
+          "authority": "master",
+          "position": "帮主",
+          "title": "护法",
+          "contribution": 1
+        }
+      ]
+    }
+  ]
+}

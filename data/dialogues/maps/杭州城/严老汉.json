@@ -1,0 +1,165 @@
+{
+  "npc_name": "严老汉",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "严老汉",
+      "text": "多谢你了,年轻人,我这要就去种地了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($消灭害虫 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "严老汉",
+      "text": "唉,这些蝴蝶真可恨,要想个办法才行。",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "老伯,有什么需要我帮忙的吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "严老汉",
+      "text": "这杭州城外本来是很太平的,最近不知道哪里来了一群<color=255,128,0>花蝴蝶</color>,今年的庄稼全都给花蝴蝶糟蹋了 !",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "这些花蝴蝶真可恶!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "严老汉",
+      "text": "要是有人把花蝴蝶除掉的话,这个季节还来得及种点容易成熟的庄稼.",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [
+        {
+          "text": "既然这样,那我就去把它们杀掉。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "花蝴蝶可是很毒的,您还是找别人帮忙吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "严老汉",
+      "text": "出了<color=255,128,0>南城门</color>应该就能看到花蝴蝶了,帮我杀死<color=255,128,0>二十只花蝴蝶</color>就够了,你可要多加小心。",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "区区几只怪物,还不能伤到我。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"【启缘篇】消灭害虫\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "RunTask(\"\\Task\\杭州城\\消灭害虫.txt\")",
+          "SetTaskVar($消灭害虫,1)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($消灭害虫 == 1)",
+          "If ($花蝴蝶 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "严老汉",
+      "text": "看来这些花蝴蝶还真比较厉害呢,你还没杀够<color=255,128,0>20只花蝴蝶</color>吧?",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($花蝴蝶 >= 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "严老汉",
+      "text": "你杀死二十只花蝴蝶了?太好了,多谢你年轻人。",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "为民除害,老伯何需客气呢!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\消灭害虫.txt\")",
+          "SetTaskVar($消灭害虫,2)",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($消灭害虫 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "严老汉",
+      "text": "多谢你了,年轻人,我这要就去种地了!",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "严老汉",
+      "text": "生活真是艰难啊，可恶的蝴蝶把庄稼全给糟蹋了！",
+      "img": "\\head\\城镇\\老人\\009.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

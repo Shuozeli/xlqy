@@ -1,0 +1,249 @@
+{
+  "npc_name": "鸿蒙老人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鸿蒙老人",
+      "text": "好像看到一股紫气升起...",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"鸿蒙老人\",$tmp)",
+          "If($tmp >= 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "鸿蒙老人",
+      "text": "少侠一向可好？",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鸿蒙老人 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "鸿蒙老人",
+      "text": "龙是我的宠物，我要把装在一只葫芦里带走!",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "吹牛，凤还是我的宠物呢！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "鸿蒙老人",
+      "text": "不信呀~难道你没听说过天下间有一个万能的葫芦能收尽天下所有的龙吗？",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "好像曾经听叶公提到过这事！你要是将龙关起来谁来给天下百姓行云布雨？到时候不是要生灵涂炭了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "鸿蒙老人",
+      "text": "那我可管不了那么多了!不过，看你如此有侠义心肠，我可以给你一个机会。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "什么机会？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "鸿蒙老人",
+      "text": "你去仙霞岭密道给我抓只雪貂来，有了雪貂给我做宠物我也就不收走龙了，你看怎么样？还有别忘了帮我找10份三七和10份甘草和5份山泉水，我要亲自给我的宠物配食物",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "啊？这么麻烦？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "鸿蒙老人",
+      "text": "难不成不还想让我的宠物饿死呀！到底去不去？",
+      "img": "",
+      "options": [
+        {
+          "text": "忍了，我去!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "收不收走龙关我什么事.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "鸿蒙老人",
+      "text": "快去快回，我随时有可能反悔！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"鸿蒙老人\")",
+          "SetTaskVar($鸿蒙老人,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "鸿蒙老人",
+      "text": "就知道你没这个胆量！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($鸿蒙老人 == 1)",
+          "GetItem(\"雪貂\",\"1\",$xd)",
+          "GetItem(\"三七\",\"10\",$sq)",
+          "GetItem(\"甘草\",\"10\",$gc)",
+          "GetItem(\"山泉水\",\"5\",$sqs)",
+          "If($xd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "鸿蒙老人",
+      "text": "还没带回我的宠物啊？小心我反悔！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sq << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "鸿蒙老人",
+      "text": "三七数量还不够！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($gc << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "鸿蒙老人",
+      "text": "甘草数量还不够！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($sqs << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "鸿蒙老人",
+      "text": "山泉水数量还不够！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "鸿蒙老人",
+      "text": "恩，这只雪貂看起来还不错，宠物粮食也可以自行配制了，我就实践我的诺言，留下龙给百姓行云布雨吧！看你这个年轻人还挺卖力，送你点东西。",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\鸿蒙老人的奖励.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "主角",
+      "text": "多谢了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "鸿蒙老人",
+      "text": "我相信它会给大家带来雨水的！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

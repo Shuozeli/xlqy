@@ -1,0 +1,62 @@
+{
+  "npc_name": "杨大侠",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你怎么一个人在这里站着？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "杨大侠",
+      "text": "唉，昨天晚上我喝醉酒说错话了，老婆不让我进门。",
+      "img": "\\head\\城镇\\公子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "你说了什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "杨大侠",
+      "text": "我真该死！我酒后失言，把我打算将来再娶个妾室的想法告诉我老婆了。",
+      "img": "\\head\\城镇\\公子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($杨大侠==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "杨大侠",
+      "text": "每次来这里总是能听到湖中心的岛上那人长嘘短叹，似乎有什么伤心之事。",
+      "img": "\\head\\城镇\\公子\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

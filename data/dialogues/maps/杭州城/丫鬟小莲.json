@@ -1,0 +1,59 @@
+{
+  "npc_name": "丫鬟小莲",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "主角",
+      "text": "这位姑娘为什么一直偷着笑呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "丫鬟小莲",
+      "text": "嘘!小点声,我可以告诉你原因,不过千万不要让我家小姐知道.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "你放心吧,我不会说出去的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "丫鬟小莲",
+      "text": "我家小姐想减肥,所以她每天除了逛街就是去骑马.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "这有什么值得笑的?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "丫鬟小莲",
+      "text": "小姐体重如初,马在一个月之中瘦了八十斤.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

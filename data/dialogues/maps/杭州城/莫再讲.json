@@ -1,0 +1,230 @@
+{
+  "npc_name": "莫再讲",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "莫再讲",
+      "text": "莫再讲，莫再讲！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 <= 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "莫再讲",
+      "text": "莫再讲，莫再讲！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "听说你不认你的哥哥？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "莫再讲",
+      "text": "我没有哥哥！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "两兄弟间，何必呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "莫再讲",
+      "text": "何必？你和我谈何必？你知不知道当年他把我卖掉的时候，他有没有想到何必？",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "……卖掉？什么卖掉？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "莫再讲",
+      "text": "哼！当年我与他一起出去闯江湖，可是我们俩没走了几天，就实在走不动了，于是他就把我给卖掉，拿了银子跑掉了！现在想回来认亲？哼，想都别想！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "这……居然还有这么件事参在里边！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,2)",
+          "Return",
+          "EndIf",
+          "If($手足情深 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "莫再讲",
+      "text": "他算什么哥哥？？！！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "莫再讲",
+      "text": "他算什么哥哥？？！！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "莫再讲",
+      "text": "他算什么哥哥？？！！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "莫再讲",
+      "text": "你不要再说了，如果是他让你来说情的，大可不必。我是不会相信他的！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "我才不是来帮谁的，我也没那个闲功夫。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "莫再讲",
+      "text": "呃……那你是？",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "我是来告诉你，我遇上了一个叫做金仆一的老乞丐，听他说他当年在一个破庙里拐带了一个小孩子，还骗这个孩子说是他哥哥将他卖了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "莫再讲",
+      "text": "你说什么<color=255,128,0>金仆一</color>……？难道当年……",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "真是的，天下怎么会有你这么笨的人，自己的哥哥怎么会害自己的弟弟呢？一切都是那个老乞丐干的坏事儿？知道了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "莫再讲",
+      "text": "哥哥~~~~!!!唔......",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "真是受不了！！！！！！又做了一件好事儿！还是赶紧去告诉莫再提吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,6)",
+          "Return",
+          "EndIf",
+          "If($手足情深 >= 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "莫再讲",
+      "text": "我真是误会哥哥了！",
+      "img": "\\Head\\城镇\\路人\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

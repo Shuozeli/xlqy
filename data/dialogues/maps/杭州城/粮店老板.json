@@ -1,0 +1,23 @@
+{
+  "npc_name": "粮店老板",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "粮店老板",
+      "text": "今年新打的粮食，快来看看吧.",
+      "img": "\\head\\城镇\\老板\\022.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\粮店.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

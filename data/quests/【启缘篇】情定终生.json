@@ -1,0 +1,39 @@
+{
+  "id": "【启缘篇】情定终生",
+  "name": "【启缘篇】情定终生",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "王难姑"
+      ],
+      "task_text": "受黑白子之托，将金河图归还给王难姑。",
+      "description": "金河图乃黑白子得与故人之手并令他转交王难姑，此金河图是一张棋谱，打算先研究后再迟些归还。平日皆将此图置于金银棋盘中。今日得回棋盘，定要将此图物归原主。再看看王难姑还有什么事情需要帮助的.",
+      "required_items": [
+        {
+          "item_name": "金河图",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15900,
+        "reputation": 2,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "花灵玉露酒5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

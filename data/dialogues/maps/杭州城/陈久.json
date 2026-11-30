@@ -1,0 +1,139 @@
+{
+  "npc_name": "陈久",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "陈久",
+      "text": "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 45)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "陈久",
+      "text": "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($楚老伯的酒 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "陈久",
+      "text": "衣不如新,酒不如陈,我酿的酒又陈又香,客官帮帮我吧？",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "谢谢，我不喝酒。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "陈久",
+      "text": "不是买酒，是这样的，我酿的龟蛇酒是杭州一绝，前几天楚老伯让我帮他做一瓶龟蛇酒，唯一眼镜蛇这个药材没有，着急死了。你能帮我找捉<color=255,128,0>10只眼睛蛇</color>吗？",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [
+        {
+          "text": "1、好吧，我就帮帮你吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我还有其它事，再找别人吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "陈久",
+      "text": "谢谢你了，只要10只眼镜蛇就可以了。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($眼镜蛇)",
+          "AddTaskLog(\"楚老伯的酒\")",
+          "RunTask(\"\\Task\\杭州城\\楚老伯的酒.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($楚老伯的酒 == 1)",
+          "If($眼镜蛇 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "陈久",
+      "text": "<color=255,128,0>10只眼镜蛇</color>的数目不够。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "10只眼镜蛇，给你。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "陈久",
+      "text": "太好了，这下龟蛇酒有希望了。稍等片刻，马上好。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\楚老伯的酒.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "陈久",
+      "text": "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。",
+      "img": "\\head\\城镇\\老板\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""Turn a trunk build + a packed asset export into a Cloudflare Pages Free
+deploy tree for the web version, and verify one.
+
+    web_deploy_tree.py finish --tree <dir> [--ws-url URL] [--server-http-base URL]
+        [--sentry-dsn DSN] [--sentry-environment ENV] [--sentry-release REL]
+        [--mirror-bases URL,URL] [--fallback-entry URL]
+    web_deploy_tree.py verify --tree <dir> [--ws-url URL]
+
+``<dir>`` holds the trunk output (built with ``--public-url /``) at its root
+and the ``export_web_assets.py --pack`` output under ``assets/``. ``finish``:
+
+* splits the WASM module (~36 MB, above the 25 MiB Pages file limit) into
+  content-named parts (``<stem>.part<N>-<hash>.wasm``, served as
+  ``application/wasm`` so Cloudflare still compresses them) and makes the
+  page fetch (with the startup loading bar's byte progress), length-check
+  and join them before ``init``;
+* writes the production endpoints into the page (``xlqy-ws-url``,
+  ``xlqy-server-http-base``); the asset base stays the page's own origin;
+* lists the parts with their sizes (``xlqy-wasm-parts``): the loading bar
+  starts them itself, with deadlines, retries, ``Range`` resume and origin
+  fallback, and imports the JS glue the same way (no ``<link rel=preload>``
+  for the parts, which would download them a second time);
+* names the mirror origins that serve the same tree (``xlqy-mirror-bases``,
+  from ``--mirror-bases`` / ``XLQY_WEB_MIRROR_BASES``) and the backup entry
+  page offered when loading fails (``xlqy-fallback-entry``, from
+  ``--fallback-entry`` / ``XLQY_WEB_FALLBACK_ENTRY``); both empty = off;
+* fills the error-reporting metas (``xlqy-sentry-*``, from ``--sentry-*`` or
+  ``XLQY_SENTRY_DSN`` / ``XLQY_SENTRY_ENVIRONMENT`` / ``XLQY_SENTRY_RELEASE``);
+  an empty DSN leaves reporting off; events go straight to the DSN host
+  (docs/architecture/client-observability.md);
+* copies the content index to a content-named
+  ``assets/content-index-<blake2b-64>.bin`` and names it in the page
+  (``xlqy-content-index``), so the client never reads an index older than
+  its page: a zone's Browser Cache TTL can rewrite the
+  ``Cache-Control`` of ``.bin``/``.js`` files to ``max-age=14400`` whatever
+  ``_headers`` says, and only the page itself is reliably ``no-cache``. The
+  fixed ``assets/content-index.bin`` stays for the Electron shell (Node
+  ``fetch`` has no HTTP cache) and pages loaded before this scheme;
+* writes ``_headers``: every file readable cross-origin (a mirror's page
+  falls back to this origin and the other way round); hashed files (WASM parts, JS glue, snippets, packs,
+  shards, the named index) ``immutable`` for a year; the page, the fixed
+  index and the retired worker ``no-cache`` (asked for; the zone may still
+  override the last two); nothing else gets a cache rule (Pages joins the
+  values of overlapping rules), and no JSON content type anywhere.
+
+``verify`` (also run at the end of ``finish`` and on the deploy host) fails
+on: more than 20,000 files, any file above 25 MiB, any JSON/source-map file,
+``JSON.parse(``/``application/json`` in shipped JS/HTML, a missing or
+mis-pointed endpoint, an unpacked (v1) index, a missing WASM part, a page
+without the startup loading bar, or a
+page whose named content index is missing, misnamed or not the fixed index.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html as html_text
+import os
+import re
+import sys
+from pathlib import Path
+
+PAGES_FILE_LIMIT = 20_000
+PAGES_FILE_BYTES = 25 * 1024 * 1024
+WASM_PART_BYTES = 16 * 1024 * 1024
+DEFAULT_WS_URL = os.environ.get("XLQY_GAME_WS_URL", "wss://game.example.com/ws")
+DEFAULT_HTTP_BASE = os.environ.get("XLQY_GAME_HTTP_BASE", "https://game.example.com")
+IMMUTABLE = "public, max-age=31536000, immutable"
+NO_CACHE = "no-cache"
+INDEX = "assets/content-index.bin"
+INDEX_META = "xlqy-content-index"
+# The page names the index by file name under `assets/` (the client accepts
+# exactly this shape and fails closed on anything else).
+NAMED_INDEX = re.compile(r"^content-index-[0-9a-f]{16}\.bin$")
+INDEX_META_TAG = re.compile(r'<meta name="xlqy-content-index" content="([^"]*)">')
+# Build-machine home paths (`/Users/<name>/.cargo/...`, `C:\\Users\\<name>\\...`)
+# in panic and log locations. The release builds strip them with
+# `--remap-path-prefix` (tools/release_rustflags.sh); a module that still
+# carries one is rejected.
+BUILD_PATHS = (b"/Users/", b"\\Users\\", b"\\users\\")
+INIT = re.compile(r"init\(\{ module_or_path: '(/[^']+_bg\.wasm)' \}\)")
+WASM_PRELOAD = re.compile(r'<link rel="preload" href="(/[^"]+_bg\.wasm)"[^>]*>')
+GLUE = re.compile(r"window\.xlqyLoading\.module\('(/[^']+\.js)'\)")
+TRUNK_IMPORT = re.compile(r"import init, \* as bindings from '(/[^']+\.js)';")
+MODULE_PRELOAD = re.compile(r'<link rel="modulepreload" href="/([^"]+)"')
+PARTS_META = re.compile(r'<meta name="xlqy-wasm-parts" content="([^"]*)">')
+MIRROR_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~\-/]*)?$")
+DEFAULT_MIRRORS = os.environ.get("XLQY_WEB_MIRROR_BASES", "")
+DEFAULT_FALLBACK_ENTRY = os.environ.get("XLQY_WEB_FALLBACK_ENTRY", "")
+ASSET_BASE_META = '<meta name="xlqy-asset-base" content="">'
+BANNED_TEXT = (("JSON.parse(", "JSON.parse("), ("application/json", "application/json"))
+# The page's startup loading bar (client/web/loading.js, inlined by trunk)
+# fetches the parts listed in `xlqy-wasm-parts` as streams (retries,
+# deadlines, Range resume, mirror fallback), shows the received bytes,
+# joins and length-checks them, and shows a retry message on failure.
+JOIN = """const xlqyWasm = () => window.xlqyLoading.wasmFromPage();
+"""
+LOADER_MARKERS = ('id="xlqy-loading"', "window.xlqyLoading = loader")
+# Error reporting (client/web/observe): the page's empty metas, filled here.
+SENTRY_METAS = ("dsn", "environment", "release")
+SENTRY_DSN = re.compile(r"^https?://[A-Za-z0-9]+@[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._\-]+)*/\d+/?$")
+SENTRY_META_TAG = re.compile(r'<meta name="xlqy-sentry-(dsn|environment|release)" content="([^"]*)">')
+
+
+# Older web deployments registered `/service-worker.js`
+# (scope `/`) that answered `/assets/...` from its own packs and Cache
+# Storage. Browsers that ran it keep it until an update check: this script
+# replaces it, clears its caches, unregisters itself and reloads its pages,
+# and has no fetch handler, so nothing is intercepted any more. Its URL is
+# fixed by those old registrations, so it cannot be versioned; it does not
+# need to be: that worker was registered without `updateViaCache`, and a
+# registration whose mode is not "all" fetches its main script with cache
+# mode "no-cache" on every update check, so the zone's `max-age` on it
+# delays nothing. The current page registers no worker at all.
+RETIRED_WORKER = "service-worker.js"
+KILL_SWITCH = """// Retires the old web service worker (see web_deploy_tree.py).
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    for (const client of await self.clients.matchAll({ type: "window" })) client.navigate(client.url);
+  })());
+});
+"""
+# In the page: a page still controlled by the old worker unregisters it and
+# reloads once, so its asset requests reach the network.
+RETIRE_IN_PAGE = """<script>
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.getRegistrations().then(async (all) => {
+      for (const registration of all) await registration.unregister();
+      if (!sessionStorage.getItem("xlqy-sw-retired")) {
+        sessionStorage.setItem("xlqy-sw-retired", "1");
+        location.reload();
+      }
+    });
+  }
+</script>
+"""
+
+
+class TreeError(SystemExit):
+    pass
+
+
+def files_of(tree: Path) -> list[str]:
+    result = []
+    for root, _dirs, names in os.walk(tree):
+        for name in names:
+            result.append((Path(root) / name).relative_to(tree).as_posix())
+    return sorted(result)
+
+
+def build_path_problems(name: str, data: bytes) -> list[str]:
+    return [f"{name}: embeds a build-machine path ({needle.decode()})" for needle in BUILD_PATHS if needle in data]
+
+
+def split_wasm(tree: Path, wasm_url: str) -> tuple[list[tuple[str, int]], int]:
+    """Replace the module by parts; returns their URLs and sizes, and the total."""
+    source = tree / wasm_url.lstrip("/")
+    data = source.read_bytes()
+    stem = source.name[: -len(".wasm")]
+    urls = []
+    for number, start in enumerate(range(0, len(data), WASM_PART_BYTES)):
+        chunk = data[start : start + WASM_PART_BYTES]
+        digest = hashlib.blake2b(chunk, digest_size=8).hexdigest()
+        name = f"{stem}.part{number}-{digest}.wasm"
+        (source.parent / name).write_bytes(chunk)
+        urls.append((f"{wasm_url.rsplit('/', 1)[0]}/{name}", len(chunk)))
+    source.unlink()
+    return urls, len(data)
+
+
+def named_index(index: bytes) -> str:
+    """The content-named file (under `assets/`) of one content index."""
+    return f"content-index-{hashlib.blake2b(index, digest_size=8).hexdigest()}.bin"
+
+
+def name_index(tree: Path) -> str:
+    """Write the content-named copy of the index; returns its file name."""
+    source = tree / INDEX
+    if not source.is_file():
+        raise TreeError(f"{INDEX}: missing (export with --pack into assets/)")
+    data = source.read_bytes()
+    name = named_index(data)
+    for stale in source.parent.glob("content-index-*.bin"):
+        stale.unlink()
+    (source.parent / name).write_bytes(data)
+    return name
+
+
+def reporting_from_env(env: dict | None = None) -> dict[str, str]:
+    """The ``--sentry-*`` defaults: XLQY_SENTRY_DSN etc. (empty = off)."""
+    env = os.environ if env is None else env
+    return {name: env.get(f"XLQY_SENTRY_{name.upper()}", "").strip() for name in SENTRY_METAS}
+
+
+def fill_reporting(html: str, reporting: dict[str, str] | None) -> str:
+    """Write the error-reporting metas; an empty DSN leaves all of them empty."""
+    values = {name: (reporting or {}).get(name, "").strip() for name in SENTRY_METAS}
+    if not values["dsn"]:
+        return html
+    if not SENTRY_DSN.match(values["dsn"]):
+        raise TreeError("--sentry-dsn: not a Sentry project DSN (https://<key>@<host>/<project>)")
+    values["environment"] = values["environment"] or "production"
+    for name, value in values.items():
+        empty = f'<meta name="xlqy-sentry-{name}" content="">'
+        if html.count(empty) != 1:
+            raise TreeError(f"index.html: no empty xlqy-sentry-{name} meta (page built before client/web/observe?)")
+        html = html.replace(empty, f'<meta name="xlqy-sentry-{name}" content="{html_text.escape(value)}">', 1)
+    return html
+
+
+def reporting_problems(html: str, expected_dsn: str | None) -> list[str]:
+    """A reporting page names a valid DSN; with --sentry-dsn it is that DSN."""
+    metas = dict(SENTRY_META_TAG.findall(html))
+    dsn = metas.get("dsn", "")
+    problems = []
+    if dsn and not SENTRY_DSN.match(dsn):
+        problems.append("index.html: xlqy-sentry-dsn is not a Sentry project DSN")
+    if expected_dsn is not None and dsn != expected_dsn:
+        problems.append("index.html: xlqy-sentry-dsn is not the expected DSN")
+    return problems
+
+
+def mirror_list(mirrors: str) -> str:
+    """The `xlqy-mirror-bases` content: absolute http(s) URLs, comma-joined."""
+    bases = [base.strip().rstrip("/") for base in mirrors.split(",") if base.strip()]
+    for base in bases:
+        if not MIRROR_URL.match(base):
+            raise TreeError(f"--mirror-bases: {base!r} is not an http(s) mirror URL")
+    return ",".join(bases)
+
+
+def entry_url(entry: str) -> str:
+    entry = entry.strip()
+    if entry and not MIRROR_URL.match(entry):
+        raise TreeError(f"--fallback-entry: {entry!r} is not an http(s) mirror URL")
+    return entry
+
+
+def rewrite_page(html: str, parts: list[tuple[str, int]], total: int, wasm_url: str, ws_url: str,
+                 http_base: str, index_name: str, mirrors: str = "", fallback_entry: str = "") -> str:
+    if ASSET_BASE_META not in html:
+        raise TreeError("index.html: no xlqy-asset-base meta (not the client page?)")
+    if not NAMED_INDEX.match(index_name):
+        raise TreeError(f"index.html: bad content index name {index_name!r}")
+    if sum(size for _url, size in parts) != total:
+        raise TreeError("wasm parts do not add up to the module")
+    listed = ", ".join(f"{url} {size}" for url, size in parts)
+    metas = (
+        f'{ASSET_BASE_META}\n  <meta name="xlqy-ws-url" content="{ws_url}">\n'
+        f'  <meta name="xlqy-server-http-base" content="{http_base}">\n'
+        f'  <meta name="{INDEX_META}" content="{index_name}">\n'
+        f'  <meta name="xlqy-wasm-parts" content="{listed}">\n'
+        f'  <meta name="xlqy-mirror-bases" content="{mirror_list(mirrors)}">\n'
+        f'  <meta name="xlqy-fallback-entry" content="{entry_url(fallback_entry)}">'
+    )
+    html = html.replace(ASSET_BASE_META, metas, 1)
+    html, count = INIT.subn(lambda _m: "init({ module_or_path: xlqyWasm() })", html)
+    if count != 1:
+        raise TreeError("index.html: trunk init call not found")
+    html, count = TRUNK_IMPORT.subn(
+        lambda m: f"const bindings = await window.xlqyLoading.module('{m.group(1)}');\n"
+        "const init = bindings.default;",
+        html,
+    )
+    if count != 1:
+        raise TreeError("index.html: trunk glue import not found")
+    html = html.replace(
+        "<script type=\"module\">\n", RETIRE_IN_PAGE + "<script type=\"module\">\n" + JOIN, 1
+    )
+    html, count = WASM_PRELOAD.subn("", html)
+    if count != 1 or wasm_url in html:
+        raise TreeError("index.html: wasm preload not removed")
+    # Relative module preloads resolve under the page (a mirror's sub path).
+    html = MODULE_PRELOAD.sub(lambda m: f'<link rel="modulepreload" href="{m.group(1)}"', html)
+    return html
+
+
+def headers(tree: Path) -> str:
+    """The `_headers` file (few rules: Pages allows 100)."""
+    hashed = sorted(
+        "/" + name
+        for name in files_of(tree)
+        if "/" not in name and re.search(r"-[0-9a-f]{16}(_bg)?(\.part\d+-[0-9a-f]{16})?\.(js|wasm)$", name)
+    )
+    lines = ["/*", "  X-Content-Type-Options: nosniff", "  Access-Control-Allow-Origin: *", ""]
+    for path in ["/", "/index.html", "/" + INDEX, "/" + RETIRED_WORKER]:
+        lines += [path, f"  Cache-Control: {NO_CACHE}", ""]
+    for path in hashed + ["/snippets/*", "/assets/packs/*", "/assets/index/*", "/assets/content-index-*"]:
+        lines += [path, f"  Cache-Control: {IMMUTABLE}", ""]
+    return "\n".join(lines)
+
+
+def finish(tree: Path, ws_url: str, http_base: str, reporting: dict[str, str] | None = None,
+           mirrors: str = "", fallback_entry: str = "") -> None:
+    page = tree / "index.html"
+    html = page.read_text(encoding="utf-8")
+    match = INIT.search(html)
+    if not match:
+        raise TreeError("index.html: trunk init call not found (already finished?)")
+    wasm_url = match.group(1)
+    if wasm_url.count("/") != 1:
+        raise TreeError(f"build with `trunk build --public-url /` (module at {wasm_url})")
+    module = wasm_url.lstrip("/")
+    leaked = build_path_problems(module, (tree / module).read_bytes())
+    if leaked:
+        raise TreeError("\n  ".join(["module rejected (build without --remap-path-prefix?):", *leaked]))
+    mirror_list(mirrors)
+    entry_url(fallback_entry)
+    index_name = name_index(tree)
+    parts, total = split_wasm(tree, wasm_url)
+    html = fill_reporting(html, reporting)
+    page.write_text(
+        rewrite_page(html, parts, total, wasm_url, ws_url, http_base, index_name, mirrors, fallback_entry),
+        encoding="utf-8",
+    )
+    (tree / RETIRED_WORKER).write_text(KILL_SWITCH, encoding="utf-8")
+    (tree / "_headers").write_text(headers(tree), encoding="utf-8")
+
+
+def verify(tree: Path, ws_url: str | None = None, sentry_dsn: str | None = None) -> dict:
+    problems = []
+    names = files_of(tree)
+    sizes = {name: (tree / name).stat().st_size for name in names}
+    if len(names) > PAGES_FILE_LIMIT:
+        problems.append(f"{len(names)} files > {PAGES_FILE_LIMIT}")
+    problems += [f"{n}: {s} bytes > 25 MiB" for n, s in sizes.items() if s > PAGES_FILE_BYTES]
+    problems += [
+        f"{n}: JSON/manifest/source map"
+        for n in names
+        if re.search(r"\.(json|jsonp|map|webmanifest)$", n, re.IGNORECASE)
+    ]
+    for name in names:
+        if name.endswith((".js", ".mjs", ".html", ".css")):
+            text = (tree / name).read_text(encoding="utf-8", errors="replace")
+            problems += [f"{name}: contains {what}" for needle, what in BANNED_TEXT if needle in text]
+    for name in names:
+        if name.endswith((".wasm", ".js")):
+            problems += build_path_problems(name, (tree / name).read_bytes())
+    html = (tree / "index.html").read_text(encoding="utf-8") if "index.html" in sizes else ""
+    if not html:
+        problems.append("no index.html")
+    if ws_url and f'<meta name="xlqy-ws-url" content="{ws_url}">' not in html:
+        problems.append(f"index.html does not connect to {ws_url}")
+    listed = PARTS_META.search(html)
+    for entry in (listed.group(1).split(", ") if listed and listed.group(1) else []):
+        url, _, size = entry.partition(" ")
+        if url.lstrip("/") not in sizes:
+            problems.append(f"missing wasm part {url}")
+        elif not size.isdigit() or sizes[url.lstrip("/")] != int(size):
+            problems.append(f"wasm part {url}: size is not {size}")
+    if INIT.search(html) or not listed or "init({ module_or_path: xlqyWasm() })" not in html:
+        problems.append("index.html loads an unsplit wasm module")
+    if not GLUE.search(html):
+        problems.append("index.html: glue not imported through the loader")
+    problems += [f"index.html: no startup loading bar ({marker})" for marker in LOADER_MARKERS if marker not in html]
+    for glue in GLUE.findall(html):
+        if glue.lstrip("/") not in sizes:
+            problems.append(f"missing glue {glue}")
+    index = tree / INDEX
+    if not index.is_file() or index.read_bytes()[8:12] != (2).to_bytes(4, "little"):
+        problems.append(f"{INDEX}: missing or not a packed (v2) index")
+    problems += index_problems(tree, html, sizes)
+    problems += reporting_problems(html, sentry_dsn)
+    if RETIRED_WORKER not in sizes or "addEventListener(\"fetch\"" in (
+        (tree / RETIRED_WORKER).read_text(encoding="utf-8") if RETIRED_WORKER in sizes else ""
+    ):
+        problems.append(f"{RETIRED_WORKER}: missing or not the kill switch")
+    if "_headers" not in sizes:
+        problems.append("no _headers")
+    elif "json" in (tree / "_headers").read_text(encoding="utf-8").lower():
+        problems.append("_headers mentions json")
+    if problems:
+        raise TreeError("deploy tree rejected:\n  " + "\n  ".join(problems[:40]))
+    return {
+        "files": len(names),
+        "bytes": sum(sizes.values()),
+        "largest": max(sizes.items(), key=lambda item: item[1]),
+        "asset_files": sum(1 for n in names if n.startswith("assets/")),
+        "packs": sum(1 for n in names if n.startswith("assets/packs/")),
+        "shards": sum(1 for n in names if n.startswith("assets/index/")),
+    }
+
+
+def index_problems(tree: Path, html: str, sizes: dict[str, int]) -> list[str]:
+    """The page must name exactly one content-named copy of the fixed index."""
+    named = INDEX_META_TAG.findall(html)
+    if len(named) != 1:
+        return [f"index.html: {len(named)} {INDEX_META} metas (want 1)"]
+    name = named[0]
+    if not NAMED_INDEX.match(name):
+        return [f"index.html: bad {INDEX_META} {name!r}"]
+    if f"assets/{name}" not in sizes:
+        return [f"index.html names missing assets/{name}"]
+    data = (tree / "assets" / name).read_bytes()
+    problems = []
+    if named_index(data) != name:
+        problems.append(f"assets/{name}: content does not match its name")
+    if INDEX in sizes and (tree / INDEX).read_bytes() != data:
+        problems.append(f"assets/{name}: differs from {INDEX}")
+    stale = [n for n in sizes if n.startswith("assets/content-index-") and n != f"assets/{name}"]
+    problems += [f"{n}: stale named index" for n in stale]
+    return problems
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("finish", "verify"):
+        command = sub.add_parser(name)
+        command.add_argument("--tree", type=Path, required=True)
+        command.add_argument("--ws-url", default=DEFAULT_WS_URL)
+        defaults = reporting_from_env()
+        if name == "finish":
+            command.add_argument("--server-http-base", default=DEFAULT_HTTP_BASE)
+            command.add_argument("--mirror-bases", default=DEFAULT_MIRRORS)
+            command.add_argument("--fallback-entry", default=DEFAULT_FALLBACK_ENTRY)
+            for meta in SENTRY_METAS:
+                command.add_argument(f"--sentry-{meta}", default=defaults[meta])
+        else:
+            command.add_argument("--sentry-dsn", default=None)
+    options = parser.parse_args()
+    if options.command == "finish":
+        reporting = {meta: getattr(options, f"sentry_{meta}") for meta in SENTRY_METAS}
+        finish(options.tree, options.ws_url, options.server_http_base, reporting,
+               options.mirror_bases, options.fallback_entry)
+    expected_dsn = options.sentry_dsn if options.command == "verify" else None
+    summary = verify(options.tree, options.ws_url, expected_dsn)
+    print(" ".join(f"{key}={value}" for key, value in summary.items()))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except TreeError as error:
+        print(error.code, file=sys.stderr)
+        sys.exit(1)

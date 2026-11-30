@@ -1,0 +1,225 @@
+{
+  "npc_name": "驿站车夫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "驿站车夫 ",
+      "text": "少侠要去哪里？坐我的车包管又快又便宜。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"选择要去的地点\");",
+          "AddChoice(\"仙霞岭\",\" \",\"33两\")",
+          "AddChoice(\"天台山\",\" \",\"30两\")",
+          "AddChoice(\"天目山\",\" \",\"36两\")",
+          "AddChoice(\"武夷山\",\" \",\"131两\")",
+          "AddChoice(\"雁荡山\",\" \",\"89两\")",
+          "AddChoice(\"杭州东门\",\" \",\"1两\")",
+          "AddChoice(\"杭州西门\",\" \",\"1两\")",
+          "AddChoice(\"杭州南门\",\" \",\"1两\")",
+          "AddChoice(\"杭州北门\",\" \",\"1两\")",
+          "AddChoice(\"杭州码头\",\" \",\"8两\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "GetGold($tmp)",
+          "If($tmp << 33)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_仙霞岭.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "GetGold($tmp)",
+          "If($tmp << 30)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_天台山.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 3)",
+          "GetGold($tmp)",
+          "If($tmp << 36)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_天目山.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 4)",
+          "GetGold($tmp)",
+          "If($tmp << 131)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_武夷山.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 5)",
+          "GetGold($tmp)",
+          "If($tmp << 89)"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_雁荡山.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 6)",
+          "GetGold($tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_杭东门.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 7)",
+          "GetGold($tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_杭西门.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 8)",
+          "GetGold($tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_80",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_杭南门.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 9)",
+          "GetGold($tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_杭北门.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 10)",
+          "GetGold($tmp)",
+          "If($tmp << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_98",
+      "speaker": "驿站车夫",
+      "text": "少侠，您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\华东\\杭州城\\车夫\\杭_杭码头.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

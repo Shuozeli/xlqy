@@ -1,0 +1,34 @@
+{
+  "id": "蹊跷死因",
+  "name": "蹊跷死因",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "苏石"
+      ],
+      "task_text": "到武当山山洞无头行尸那帮苏石找回妻子的尸骨.",
+      "description": "苏石的妻子坟被无头行尸挖开，尸骨散落，请求您帮他把妻子剩余的尸骨找回来。",
+      "required_items": [
+        {
+          "item_name": "尸骨",
+          "count": 7
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 59000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

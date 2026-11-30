@@ -1,0 +1,89 @@
+{
+  "npc_name": "钟步修",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_6",
+      "speaker": "钟步修",
+      "text": "你的能力还不够啊。还是去杭州城，找我弟弟钟步庭吧！",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "我好像在哪里见过你啊。你不是钟步庭么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "钟步修",
+      "text": "钟步庭是我双胞胎的弟弟.我叫钟步修.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "明白了那你一定也是负责发放循环任务的了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "钟步修",
+      "text": "没错！我负责江陵府的循环任务。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "钟步修",
+      "text": "循环任务在每天中午12点前后各可交三次，合计每天最多可交六次循环任务。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "开始下一步",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我还没准备好",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "钟步修",
+      "text": "请稍等……",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\循控江陵.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

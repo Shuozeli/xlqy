@@ -1,0 +1,189 @@
+{
+  "npc_name": "杜十娘",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_12",
+      "speaker": "杜十娘",
+      "text": "你的男伴呢？",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($性别 != 1)",
+          "If($队友性别 !=1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "杜十娘",
+      "text": "你的男伴呢？",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf",
+          "If($月色五香 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "杜十娘",
+      "text": "你们想要做五香粉？好啊，只要你们能找到材料我就帮你们做。",
+      "img": "Head\\天宫\\002.img",
+      "options": [
+        {
+          "text": "嗯，给你东西!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我们还没找够，等等再说吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "杜十娘",
+      "text": "你没有闭香草!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "杜十娘",
+      "text": "你没有月色丁香!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "杜十娘",
+      "text": "谢稍等!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杜十娘奖励.txt\")",
+          "Return",
+          "EndIf",
+          "GetItem(\"紫罗兰蕊\",1,$smp)",
+          "GetItem(\"幻梦晨露\",1,$dmp)",
+          "If($smp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "杜十娘",
+      "text": "你没有紫罗兰蕊!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($dmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "杜十娘",
+      "text": "你没有幻梦晨露!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "杜十娘",
+      "text": "谢稍等!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杜十娘奖励1.txt\")",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "杜十娘",
+      "text": "那你们找够了再说吧!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($月色五香 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "杜十娘",
+      "text": "好，东西给你，请收好!!!",
+      "img": "Head\\天宫\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\杜十娘奖励2.txt\")",
+          "GetItem(\"五香粉\",1,$tmp)",
+          "If($tmp << 1)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "（有了五香粉，现在应该可以去找渔翁，给他说声谢谢了！）!!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

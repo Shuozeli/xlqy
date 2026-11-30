@@ -1,0 +1,27 @@
+{
+  "npc_name": "卖花女",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "卖花女",
+      "text": "卖花了,新鲜的玫瑰花、茉莉花、水仙花,客官要买花吗?",
+      "img": "\\head\\城镇\\老板娘\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "不需要,谢谢.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

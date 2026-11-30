@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p = await b.newPage();
+const all = [];
+p.on('console', m => all.push(m.text()));
+p.on('pageerror', e => all.push('PAGEERROR: '+e.message));
+await p.goto('http://localhost:8894/',{waitUntil:'domcontentloaded'});
+await new Promise(r=>setTimeout(r,10000));
+console.log('ready=', await p.evaluate(()=>window.xlqy_ready===true).catch(()=>'err'));
+console.log('=== last 25 console lines ===');
+for(const l of all.slice(-25)) console.log(l.slice(0,160));
+await b.close();

@@ -1,0 +1,36 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/auto-open-browser",
+  "random_seed": 260922,
+  "clock": { "kind": "controlled", "unix_ms": 1790092800000 },
+  "accounts": [
+    {
+      "id": "auto-open-browser-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "auto-open-browser-player",
+          "name": "开包助手甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "currencies": { "gold": 1000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [
+            { "slot": 0, "item": "小破包", "quantity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

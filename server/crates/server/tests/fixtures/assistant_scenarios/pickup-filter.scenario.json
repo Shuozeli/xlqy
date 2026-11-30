@@ -1,0 +1,64 @@
+{
+  "description": "拾取过滤 lists only 馒头: the nearer 小还丹 is left on the ground and the assistant runs to the 馒头.",
+  "source": [
+    "Assistant.cpp:1067-1083 IsItemNeedPick: with 拾取过滤 on only listed m_DispName match",
+    "Assistant.cpp:1040-1042 AutoPickItem skips items IsItemNeedPick rejects"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "pickup": {
+      "only_names": [
+        "馒头"
+      ]
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "ground_items": [
+      {
+        "label": "near-pill",
+        "item": "小还丹",
+        "x": 27040,
+        "y": 13712
+      },
+      {
+        "label": "bun",
+        "item": "馒头",
+        "x": 26784,
+        "y": 13584
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 4000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "bun"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_gained",
+        "item": "馒头"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "pickup_item",
+        "target": "near-pill"
+      }
+    }
+  ]
+}

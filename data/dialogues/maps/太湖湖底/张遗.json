@@ -1,0 +1,167 @@
+{
+  "npc_name": "张遗",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "张遗",
+      "text": "我的头好痛!啊啊啊!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "张遗",
+      "text": "我的头好痛!啊啊啊!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "张遗",
+      "text": "我的头好痛!啊啊!妖怪!我杀了你!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张遗的奖励.txt\")",
+          "ResetKillNum($张遗)",
+          "NpcAttack(\"张遗\")",
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 2)",
+          "If($张遗 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "张遗",
+      "text": "妖怪!不要跑!我杀了你!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"张遗\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "张遗",
+      "text": "我怎么会在这里?头好痛啊!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "你被妖怪抓到太湖湖底了,我是受你家人之托来找你的.一见面你就攻击我,不知道是中了什么妖法.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "张遗",
+      "text": "是那个妖怪,红眼魅,少侠你要救我,你去杀了它!它就在湖底不远处!把它的眼珠带来,否则我会头痛致死的.",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "你冷静些,我这就帮你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张遗的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 3)",
+          "GetItem(\"血红眼珠\",1,$hyz)",
+          "If($hyz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "张遗",
+      "text": "我的头好痛!少侠还没有取来<color=255,128,0>血红眼珠</color>吗?",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "张遗",
+      "text": "就是这个眼珠,我看见它就毛骨悚然.现在头不痛了,我要休息一会,拜托你去通知我的家人来这里接我.",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\张遗的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($红眼魅 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "张遗",
+      "text": "你还没有通知到我的家人吗?快些,不要让老夫久等!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($红眼魅 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "张遗",
+      "text": "这一次真把老夫折腾得够呛!不知造了什么孽,惹上这种妖怪!",
+      "img": "\\Head\\城镇\\老爷\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

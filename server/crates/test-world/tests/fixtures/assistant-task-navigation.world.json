@@ -1,0 +1,25 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/task-navigation",
+  "random_seed": 260927,
+  "clock": { "kind": "controlled", "unix_ms": 1790499600000 },
+  "accounts": [
+    {
+      "id": "assistant-task-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "assistant-task-player",
+          "name": "任务助手甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

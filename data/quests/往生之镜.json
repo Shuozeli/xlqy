@@ -1,0 +1,58 @@
+{
+  "id": "往生之镜",
+  "name": "往生之镜",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李绅",
+        "谷神农"
+      ],
+      "task_text": "到武当山的麦草精那打10株麦苗去见谷神农。",
+      "description": "从李绅处得知要想救雷啸，必需去武当山找谷神农。但在去之前要打10株麦苗。",
+      "required_items": [
+        {
+          "item_name": "麦苗",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李绅",
+        "谷神农"
+      ],
+      "task_text": "到武当山的麦草精那打10株麦苗去见谷神农。",
+      "description": "从李绅处得知要想救雷啸，必需去武当山找谷神农。但在去之前要打10株麦苗。",
+      "required_items": [
+        {
+          "item_name": "麦苗",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

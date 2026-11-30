@@ -1,0 +1,787 @@
+{
+  "format": "xlqy-i18n-core-terms",
+  "version": 1,
+  "note": "Hand-curated system vocabulary (professions, stats, elements, quality grades, currencies, game systems). Input to build_glossary_sources.py; each entry is {zh, kind, note}.",
+  "terms": [
+    {
+      "zh": "儒家",
+      "kind": "profession",
+      "note": "Confucian scholar class (one of three player professions; ice/fire/lightning magic)"
+    },
+    {
+      "zh": "释家",
+      "kind": "profession",
+      "note": "Buddhist monk class (one of three player professions; melee)"
+    },
+    {
+      "zh": "道家",
+      "kind": "profession",
+      "note": "Taoist class (one of three player professions; summoning/support)"
+    },
+    {
+      "zh": "武士",
+      "kind": "profession",
+      "note": "render body type used for 释家 mounts (warrior)"
+    },
+    {
+      "zh": "门派",
+      "kind": "system",
+      "note": "sect / school a character belongs to"
+    },
+    {
+      "zh": "职业",
+      "kind": "system",
+      "note": "profession / class"
+    },
+    {
+      "zh": "仙",
+      "kind": "alignment",
+      "note": "Immortal faction / alignment (opposite of 魔); also used in quest names like 【飞飞仙女－仙】"
+    },
+    {
+      "zh": "魔",
+      "kind": "alignment",
+      "note": "Demon faction / alignment (opposite of 仙)"
+    },
+    {
+      "zh": "仙界",
+      "kind": "alignment",
+      "note": "Immortal Realm"
+    },
+    {
+      "zh": "魔界",
+      "kind": "alignment",
+      "note": "Demon Realm"
+    },
+    {
+      "zh": "人界",
+      "kind": "alignment",
+      "note": "Mortal Realm"
+    },
+    {
+      "zh": "飞升",
+      "kind": "progression",
+      "note": "Ascension: high-level rebirth/advancement after level cap"
+    },
+    {
+      "zh": "飞升任务",
+      "kind": "progression",
+      "note": "Ascension quest line"
+    },
+    {
+      "zh": "飞升丹",
+      "kind": "progression",
+      "note": "Ascension pill item"
+    },
+    {
+      "zh": "元神",
+      "kind": "stat",
+      "note": "Primal Spirit: a cultivation stat (requirement 需要元神 on items/skills); also 八仙元神 quest"
+    },
+    {
+      "zh": "仙侣结",
+      "kind": "system",
+      "note": "Immortal-couple bond item/mechanic between partners (game title 仙侣奇缘)"
+    },
+    {
+      "zh": "仙侣",
+      "kind": "system",
+      "note": "immortal companion/partner (couple system)"
+    },
+    {
+      "zh": "仙侣奇缘",
+      "kind": "title",
+      "note": "the game's title (Xian Lv Qi Yuan, 'Fated Immortal Companions')"
+    },
+    {
+      "zh": "强化",
+      "kind": "system",
+      "note": "equipment enhancement (+1..+N)"
+    },
+    {
+      "zh": "洗练",
+      "kind": "system",
+      "note": "reroll / refine random equipment attributes"
+    },
+    {
+      "zh": "精炼",
+      "kind": "system",
+      "note": "refining"
+    },
+    {
+      "zh": "炼化",
+      "kind": "system",
+      "note": "smelting / transmuting items"
+    },
+    {
+      "zh": "合成",
+      "kind": "system",
+      "note": "crafting / combining"
+    },
+    {
+      "zh": "鉴定",
+      "kind": "system",
+      "note": "identify an unidentified item"
+    },
+    {
+      "zh": "镶嵌",
+      "kind": "system",
+      "note": "socket a gem into equipment"
+    },
+    {
+      "zh": "活跃度",
+      "kind": "system",
+      "note": "daily activity points"
+    },
+    {
+      "zh": "声望",
+      "kind": "currency",
+      "note": "reputation"
+    },
+    {
+      "zh": "积分",
+      "kind": "currency",
+      "note": "points (event/shop points)"
+    },
+    {
+      "zh": "元宝",
+      "kind": "currency",
+      "note": "premium currency (ingots)"
+    },
+    {
+      "zh": "仙币",
+      "kind": "currency",
+      "note": "in-game coin currency"
+    },
+    {
+      "zh": "金钱",
+      "kind": "currency",
+      "note": "money (gold)"
+    },
+    {
+      "zh": "金币",
+      "kind": "currency",
+      "note": "gold coins"
+    },
+    {
+      "zh": "银两",
+      "kind": "currency",
+      "note": "silver taels"
+    },
+    {
+      "zh": "经验",
+      "kind": "stat",
+      "note": "experience points"
+    },
+    {
+      "zh": "等级",
+      "kind": "stat",
+      "note": "level"
+    },
+    {
+      "zh": "生命",
+      "kind": "stat",
+      "note": "HP / life"
+    },
+    {
+      "zh": "法力",
+      "kind": "stat",
+      "note": "MP / mana"
+    },
+    {
+      "zh": "体力",
+      "kind": "stat",
+      "note": "stamina (third resource bar, used by physical skills)"
+    },
+    {
+      "zh": "怒气",
+      "kind": "stat",
+      "note": "rage"
+    },
+    {
+      "zh": "力量",
+      "kind": "stat",
+      "note": "Strength attribute"
+    },
+    {
+      "zh": "敏捷",
+      "kind": "stat",
+      "note": "Agility attribute"
+    },
+    {
+      "zh": "体质",
+      "kind": "stat",
+      "note": "Constitution attribute"
+    },
+    {
+      "zh": "精神",
+      "kind": "stat",
+      "note": "Spirit attribute"
+    },
+    {
+      "zh": "属性",
+      "kind": "stat",
+      "note": "attributes"
+    },
+    {
+      "zh": "命中",
+      "kind": "stat",
+      "note": "accuracy / hit"
+    },
+    {
+      "zh": "闪避",
+      "kind": "stat",
+      "note": "dodge"
+    },
+    {
+      "zh": "物攻",
+      "kind": "stat",
+      "note": "physical attack"
+    },
+    {
+      "zh": "法攻",
+      "kind": "stat",
+      "note": "magic attack"
+    },
+    {
+      "zh": "物防",
+      "kind": "stat",
+      "note": "physical defense"
+    },
+    {
+      "zh": "法防",
+      "kind": "stat",
+      "note": "magic defense"
+    },
+    {
+      "zh": "幸运",
+      "kind": "stat",
+      "note": "luck"
+    },
+    {
+      "zh": "耐久",
+      "kind": "stat",
+      "note": "durability"
+    },
+    {
+      "zh": "五行",
+      "kind": "element",
+      "note": "Five Elements (wuxing): metal, wood, water, fire, earth"
+    },
+    {
+      "zh": "金",
+      "kind": "element",
+      "note": "Metal (wuxing element); also gold"
+    },
+    {
+      "zh": "木",
+      "kind": "element",
+      "note": "Wood (wuxing element)"
+    },
+    {
+      "zh": "水",
+      "kind": "element",
+      "note": "Water (wuxing element)"
+    },
+    {
+      "zh": "火",
+      "kind": "element",
+      "note": "Fire (wuxing element)"
+    },
+    {
+      "zh": "土",
+      "kind": "element",
+      "note": "Earth (wuxing element)"
+    },
+    {
+      "zh": "相生",
+      "kind": "element",
+      "note": "generating cycle of the five elements"
+    },
+    {
+      "zh": "相克",
+      "kind": "element",
+      "note": "overcoming cycle of the five elements"
+    },
+    {
+      "zh": "冰系",
+      "kind": "element",
+      "note": "Ice school (skill school / damage type)"
+    },
+    {
+      "zh": "火系",
+      "kind": "element",
+      "note": "Fire school"
+    },
+    {
+      "zh": "电系",
+      "kind": "element",
+      "note": "Lightning school"
+    },
+    {
+      "zh": "毒系",
+      "kind": "element",
+      "note": "Poison school"
+    },
+    {
+      "zh": "冰系攻击",
+      "kind": "element",
+      "note": "ice attack stat"
+    },
+    {
+      "zh": "火系攻击",
+      "kind": "element",
+      "note": "fire attack stat"
+    },
+    {
+      "zh": "电系攻击",
+      "kind": "element",
+      "note": "lightning attack stat"
+    },
+    {
+      "zh": "毒系攻击",
+      "kind": "element",
+      "note": "poison attack stat"
+    },
+    {
+      "zh": "冰系防御",
+      "kind": "element",
+      "note": "ice defense stat"
+    },
+    {
+      "zh": "火系防御",
+      "kind": "element",
+      "note": "fire defense stat"
+    },
+    {
+      "zh": "电系防御",
+      "kind": "element",
+      "note": "lightning defense stat"
+    },
+    {
+      "zh": "毒系防御",
+      "kind": "element",
+      "note": "poison defense stat"
+    },
+    {
+      "zh": "下品",
+      "kind": "quality",
+      "note": "quality grade prefix: low grade (scale 下/中/上/精/极)"
+    },
+    {
+      "zh": "中品",
+      "kind": "quality",
+      "note": "quality grade prefix: middle grade"
+    },
+    {
+      "zh": "上品",
+      "kind": "quality",
+      "note": "quality grade prefix: high grade"
+    },
+    {
+      "zh": "精品",
+      "kind": "quality",
+      "note": "quality grade prefix: fine grade"
+    },
+    {
+      "zh": "极品",
+      "kind": "quality",
+      "note": "quality grade prefix: supreme grade (top)"
+    },
+    {
+      "zh": "凡器",
+      "kind": "quality",
+      "note": "equipment class 1 of 5 (mortal artifact). Ladder: 凡器 < 法器 < 宝器 < 仙器 < 神器"
+    },
+    {
+      "zh": "法器",
+      "kind": "quality",
+      "note": "equipment class 2 of 5 (magic artifact)"
+    },
+    {
+      "zh": "宝器",
+      "kind": "quality",
+      "note": "equipment class 3 of 5 (treasure artifact)"
+    },
+    {
+      "zh": "仙器",
+      "kind": "quality",
+      "note": "equipment class 4 of 5 (immortal artifact)"
+    },
+    {
+      "zh": "神器",
+      "kind": "quality",
+      "note": "equipment class 5 of 5 (divine artifact)"
+    },
+    {
+      "zh": "凡兽",
+      "kind": "quality",
+      "note": "pet class 1 of 5. Ladder: 凡兽 < 灵兽 < 瑞兽 < 仙兽 < 神兽 (parallel to 凡器..神器)"
+    },
+    {
+      "zh": "灵兽",
+      "kind": "quality",
+      "note": "pet class 2 of 5 (spirit beast)"
+    },
+    {
+      "zh": "瑞兽",
+      "kind": "quality",
+      "note": "pet class 3 of 5 (auspicious beast)"
+    },
+    {
+      "zh": "仙兽",
+      "kind": "quality",
+      "note": "pet class 4 of 5 (immortal beast)"
+    },
+    {
+      "zh": "神兽",
+      "kind": "quality",
+      "note": "pet class 5 of 5 (divine beast)"
+    },
+    {
+      "zh": "品质",
+      "kind": "quality",
+      "note": "quality (item grade)"
+    },
+    {
+      "zh": "装备",
+      "kind": "item_slot",
+      "note": "equipment"
+    },
+    {
+      "zh": "武器",
+      "kind": "item_slot",
+      "note": "weapon slot"
+    },
+    {
+      "zh": "帽子",
+      "kind": "item_slot",
+      "note": "hat / headgear slot"
+    },
+    {
+      "zh": "衣服",
+      "kind": "item_slot",
+      "note": "clothes / armor slot"
+    },
+    {
+      "zh": "护腕",
+      "kind": "item_slot",
+      "note": "bracer slot"
+    },
+    {
+      "zh": "鞋子",
+      "kind": "item_slot",
+      "note": "shoes slot"
+    },
+    {
+      "zh": "戒指",
+      "kind": "item_slot",
+      "note": "ring slot"
+    },
+    {
+      "zh": "佩戴",
+      "kind": "item_slot",
+      "note": "adornment / pendant slot"
+    },
+    {
+      "zh": "宝石",
+      "kind": "item_slot",
+      "note": "gem (socketable)"
+    },
+    {
+      "zh": "材料",
+      "kind": "item_slot",
+      "note": "material"
+    },
+    {
+      "zh": "食物",
+      "kind": "item_slot",
+      "note": "food"
+    },
+    {
+      "zh": "宠粮",
+      "kind": "item_slot",
+      "note": "pet food"
+    },
+    {
+      "zh": "符纸",
+      "kind": "item_slot",
+      "note": "talisman paper (charm item kind)"
+    },
+    {
+      "zh": "任务物品",
+      "kind": "item_slot",
+      "note": "quest item"
+    },
+    {
+      "zh": "宠物",
+      "kind": "system",
+      "note": "pet"
+    },
+    {
+      "zh": "宠物蛋",
+      "kind": "system",
+      "note": "pet egg"
+    },
+    {
+      "zh": "坐骑",
+      "kind": "system",
+      "note": "mount"
+    },
+    {
+      "zh": "召唤",
+      "kind": "system",
+      "note": "summon (Taoist summons)"
+    },
+    {
+      "zh": "背包",
+      "kind": "system",
+      "note": "inventory / bag"
+    },
+    {
+      "zh": "仓库",
+      "kind": "system",
+      "note": "storage / warehouse"
+    },
+    {
+      "zh": "交易",
+      "kind": "system",
+      "note": "trade between players"
+    },
+    {
+      "zh": "摆摊",
+      "kind": "system",
+      "note": "set up a player stall (vending)"
+    },
+    {
+      "zh": "帮派",
+      "kind": "system",
+      "note": "guild (player organization)"
+    },
+    {
+      "zh": "组队",
+      "kind": "system",
+      "note": "form a party / team"
+    },
+    {
+      "zh": "好友",
+      "kind": "system",
+      "note": "friends"
+    },
+    {
+      "zh": "师徒",
+      "kind": "system",
+      "note": "master-apprentice relationship"
+    },
+    {
+      "zh": "结婚",
+      "kind": "system",
+      "note": "marriage"
+    },
+    {
+      "zh": "夫妻",
+      "kind": "system",
+      "note": "married couple"
+    },
+    {
+      "zh": "情侣",
+      "kind": "system",
+      "note": "lovers / couple"
+    },
+    {
+      "zh": "挂机",
+      "kind": "system",
+      "note": "AFK auto-battle / idle grinding"
+    },
+    {
+      "zh": "离线挂机",
+      "kind": "system",
+      "note": "offline idle grinding"
+    },
+    {
+      "zh": "签到",
+      "kind": "system",
+      "note": "daily check-in"
+    },
+    {
+      "zh": "福利",
+      "kind": "system",
+      "note": "welfare / free rewards panel"
+    },
+    {
+      "zh": "新手大礼包",
+      "kind": "system",
+      "note": "starter gift pack"
+    },
+    {
+      "zh": "大使",
+      "kind": "system",
+      "note": "ambassador NPC giving rewards/services"
+    },
+    {
+      "zh": "副本",
+      "kind": "system",
+      "note": "dungeon instance"
+    },
+    {
+      "zh": "试炼",
+      "kind": "system",
+      "note": "trial (challenge mode)"
+    },
+    {
+      "zh": "风云榜",
+      "kind": "system",
+      "note": "Top-ten leaderboard (literally 'wind and cloud list')"
+    },
+    {
+      "zh": "排行榜",
+      "kind": "system",
+      "note": "leaderboard"
+    },
+    {
+      "zh": "白名",
+      "kind": "system",
+      "note": "white name: player in good standing (no PK penalty)"
+    },
+    {
+      "zh": "红名",
+      "kind": "system",
+      "note": "red name: player flagged for killing players"
+    },
+    {
+      "zh": "PK值",
+      "kind": "system",
+      "note": "player-kill penalty value"
+    },
+    {
+      "zh": "和平",
+      "kind": "system",
+      "note": "peace PK mode: cannot attack players (English: Peace)"
+    },
+    {
+      "zh": "切磋",
+      "kind": "system",
+      "note": "spar PK mode: two sparring players may fight anywhere, no penalty (English: Spar)"
+    },
+    {
+      "zh": "仇杀",
+      "kind": "system",
+      "note": "vendetta PK mode: level 30+, attack non-allies on field maps, PK points on white kills (English: Vendetta)"
+    },
+    {
+      "zh": "助手",
+      "kind": "system",
+      "note": "assistant (built-in automation helper)"
+    },
+    {
+      "zh": "任务助手",
+      "kind": "system",
+      "note": "quest assistant"
+    },
+    {
+      "zh": "技能",
+      "kind": "system",
+      "note": "skill"
+    },
+    {
+      "zh": "任务",
+      "kind": "system",
+      "note": "quest / task"
+    },
+    {
+      "zh": "主角",
+      "kind": "system",
+      "note": "the protagonist (player character, used as dialogue speaker)"
+    },
+    {
+      "zh": "世界频道",
+      "kind": "chat",
+      "note": "World chat channel"
+    },
+    {
+      "zh": "世界",
+      "kind": "chat",
+      "note": "World (chat channel)"
+    },
+    {
+      "zh": "私聊",
+      "kind": "chat",
+      "note": "private message / whisper"
+    },
+    {
+      "zh": "附近",
+      "kind": "chat",
+      "note": "nearby (chat channel / player list)"
+    },
+    {
+      "zh": "队伍",
+      "kind": "chat",
+      "note": "party (chat channel)"
+    },
+    {
+      "zh": "系统",
+      "kind": "chat",
+      "note": "System (chat channel)"
+    },
+    {
+      "zh": "等级任务",
+      "kind": "task_type",
+      "note": "level quest"
+    },
+    {
+      "zh": "特殊任务",
+      "kind": "task_type",
+      "note": "special quest"
+    },
+    {
+      "zh": "循环任务",
+      "kind": "task_type",
+      "note": "repeatable quest"
+    },
+    {
+      "zh": "新手任务",
+      "kind": "task_type",
+      "note": "newbie quest"
+    },
+    {
+      "zh": "触发任务",
+      "kind": "task_type",
+      "note": "triggered quest"
+    },
+    {
+      "zh": "结婚任务",
+      "kind": "task_type",
+      "note": "marriage quest"
+    },
+    {
+      "zh": "情侣任务",
+      "kind": "task_type",
+      "note": "couple quest"
+    },
+    {
+      "zh": "商旅任务",
+      "kind": "task_type",
+      "note": "merchant caravan quest"
+    },
+    {
+      "zh": "主线任务",
+      "kind": "task_type",
+      "note": "main story quest"
+    },
+    {
+      "zh": "支线任务",
+      "kind": "task_type",
+      "note": "side quest"
+    },
+    {
+      "zh": "第一章",
+      "kind": "task_type",
+      "note": "Chapter 1 of the main story"
+    },
+    {
+      "zh": "第二章",
+      "kind": "task_type",
+      "note": "Chapter 2 of the main story"
+    }
+  ]
+}

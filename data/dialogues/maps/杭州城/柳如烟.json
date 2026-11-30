@@ -1,0 +1,104 @@
+{
+  "npc_name": "柳如烟",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_6",
+      "speaker": "柳如烟",
+      "text": "这西湖真的很美。",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "柳小姐，有件事要请教你一下。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "柳如烟",
+      "text": "哦？不知道什么事？",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "刚才我见过柳老爷，是关于你家里闹鬼的事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "柳如烟",
+      "text": "唉，我也不知道是怎么回事。不过我想灵隐寺的和尚或许知道点什么，我也只是在灵隐寺外找到的，当时我看到是灵隐寺的一个和尚将它放到寺外的。",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "对了，那个花瓶有什么特别的地方吗？可以让姑娘看的上眼。(柳家富可敌国怎么会捡一个人家丢了的花瓶呢？)",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "柳如烟",
+      "text": "哦，那只花瓶说来很珍贵的，我平素喜欢收集古玩，当时在寺外休息的时候，无意见看到那只古瓶，喜欢的很。于是就命丫环捡了回来!谁又知道却是给自己家带了麻烦回来，自己真是不该。",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "啊，这样啊，看来的去灵隐寺转转，看有没有什么线索。多谢如烟姑娘!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "柳如烟",
+      "text": "少侠客气了!",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"灵隐妖僧\")",
+          "SetTaskVar($灵隐妖僧,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "柳如烟",
+      "text": "这西湖真的很美。",
+      "img": "\\head\\城镇\\小姐\\020.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,31 @@
+{
+  "npc_name": "药铺郎中",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "药铺郎中",
+      "text": "客官,我这儿虽小,可货很全的,上好人参有,灵芝也有,看您想要什么了.",
+      "img": "head\\城镇\\老板\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这么贵,我还是先看看别的药材再说吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\杭州城\\药铺.txt\");"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

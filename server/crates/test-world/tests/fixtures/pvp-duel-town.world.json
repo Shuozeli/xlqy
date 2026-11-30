@@ -1,0 +1,56 @@
+{
+  "format": "xlqy-test-world",
+  "id": "social/pvp-duel-town",
+  "random_seed": 261120,
+  "clock": { "kind": "controlled", "unix_ms": 1790150400000 },
+  "accounts": [
+    {
+      "id": "pvp-duel-account-a",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-duel-attacker",
+          "name": "切磋甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 200,
+            "soul": 100,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "pvp-duel-account-b",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-duel-defender",
+          "name": "切磋乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 100,
+            "celerity": 100,
+            "body": 400,
+            "soul": 100,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8174, "y": 7777 }
+        }
+      ]
+    }
+  ]
+}

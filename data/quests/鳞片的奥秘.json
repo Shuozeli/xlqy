@@ -1,0 +1,38 @@
+{
+  "id": "鳞片的奥秘",
+  "name": "鳞片的奥秘",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到太湖杀掉毒蛙.",
+      "description": "蟾蜍青蛙本是有益之物,但是太湖却出现了一些剧毒蛙.这些毒蛙时刻威胁着太湖百姓的生命安全,帮忙清理太湖毒蛙.",
+      "required_items": [
+        {
+          "item_name": "绿毒蛙",
+          "count": 35
+        },
+        {
+          "item_name": "蓝毒蛙",
+          "count": 35
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：80\n经验：一定经验\n随机材料奖励",
+        "gold": 80,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

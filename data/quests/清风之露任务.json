@@ -1,0 +1,108 @@
+{
+  "id": "清风之露任务",
+  "name": "清风之露任务",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 6,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "太湖龙王",
+        "真娘",
+        "裴松"
+      ],
+      "task_text": "找到太湖湖底的真娘和裴松.",
+      "description": "为太湖龙王传话,把与裴松鬼魂私奔的龙女元神真娘找回来.他们就在太湖湖底,跑不了多远.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "真娘",
+        "裴松",
+        "范宽"
+      ],
+      "task_text": "拜访杭州城的范宽.",
+      "description": "为了成全真娘和裴松的婚姻,我要去拜访杭州城的范宽先生,求来《溪山行旅图》.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "范宽"
+      ],
+      "task_text": "去太湖湖底的龙女处取来三颗龙珠交给范宽.",
+      "description": "去太湖湖底打龙女肉身,取得3颗龙珠给杭州城的范宽先生,好为范宽的妻子治病.",
+      "required_items": [
+        {
+          "item_name": "龙珠",
+          "count": 3
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "范宽",
+        "真娘",
+        "裴松"
+      ],
+      "task_text": "将《溪山行旅图》交给真娘和裴松.",
+      "description": "将《溪山行旅图》带给真娘和裴松,他们的婚事终于有眉目了.",
+      "required_items": [
+        {
+          "item_name": "溪山行旅图",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "太湖龙王"
+      ],
+      "task_text": "将溪山行旅图交给太湖龙王.",
+      "description": "将《溪山行旅图》拿给太湖龙王,请他答应龙女与裴秀才的婚事.或许没有这么简单,必要的时候我得软硬兼施.先做好战斗的准备吧!",
+      "required_items": [
+        {
+          "item_name": "溪山行旅图",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "真娘",
+        "裴松"
+      ],
+      "task_text": "向真娘和裴松报喜.",
+      "description": "事情终于顺利解决了,赶快把龙王赐婚的好消息告诉真娘和裴松吧.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 100,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      }
+    }
+  ],
+  "_source": "merged"
+}

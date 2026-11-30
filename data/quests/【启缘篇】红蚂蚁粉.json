@@ -1,0 +1,47 @@
+{
+  "id": "【启缘篇】红蚂蚁粉",
+  "name": "【启缘篇】红蚂蚁粉",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【错落江湖－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮江陵府的华大官人收集六种药材。",
+      "description": "药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟肘.帮华大官人收集，以解燃眉之急.",
+      "required_items": [
+        {
+          "item_name": "乌蔹莓",
+          "count": 8
+        },
+        {
+          "item_name": "芍药",
+          "count": 8
+        },
+        {
+          "item_name": "薄荷",
+          "count": 8
+        },
+        {
+          "item_name": "五倍子",
+          "count": 6
+        },
+        {
+          "item_name": "天麻",
+          "count": 6
+        },
+        {
+          "item_name": "防风",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 6
+    }
+  ],
+  "_source": "merged"
+}

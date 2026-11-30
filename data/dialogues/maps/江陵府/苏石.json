@@ -1,0 +1,267 @@
+{
+  "npc_name": "苏石",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "苏石",
+      "text": "多谢少侠帮忙!",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 57)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "苏石",
+      "text": "十年生死两茫茫，不思量，自难忘。",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($生死茫茫 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "苏石",
+      "text": "十年生死两茫茫，不思量，自难忘。爱妻啊，十年前你突遭横祸，撒手人寰，可没想到死后还不得安宁……",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这位先生，人死不能复生，再说已经十年过去了，你为什么还这么悲伤呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "苏石",
+      "text": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [
+        {
+          "text": "好吧，说来听听",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还忙着呢",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "苏石",
+      "text": "拙荆的墓现在陷进了衡山的山洞里，附近有一群血幽魂和尸刀鬼在打扰她的安息。你帮我除去它们吧。",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "好的，我知道了",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($血幽魂)",
+          "ResetKillNum($尸刀鬼)",
+          "AddTaskLog(\"生死茫茫\")",
+          "RunTask(\"\\Task\\江陵府\\生死茫茫.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "苏石",
+      "text": "为什么就没人能理解我对我爱妻的思念之情呢，唉……",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($生死茫茫 == 1)",
+          "If($血幽魂 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "苏石",
+      "text": "<color=255,128,0>10个血幽魂</color>还没有杀够呢！",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($尸刀鬼 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "苏石",
+      "text": "<color=255,128,0>10个尸刀鬼</color>还没有杀够呢！",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "苏石",
+      "text": "谢谢大侠帮助我！在下平日有些积蓄，送与大侠当作盘缠吧",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\生死茫茫.txt\")",
+          "Return",
+          "EndIf",
+          "If($生死茫茫 << 2)",
+          "Return",
+          "EndIf",
+          "If($幽梦还乡 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "苏石",
+      "text": "谢谢大侠的大恩大德，不过我还有一事想请大侠帮忙，不知道您是否可以答应？",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [
+        {
+          "text": "好吧，你说吧",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没空",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "苏石",
+      "text": "昨夜我突然梦见拙荆，她对我说她的坟已经被挖开了，她的尸骨也被拆散，被那个山洞里的一些无头鬼煞拿走了。这真是惨不忍睹啊，大侠帮我把拙荆剩下的尸骨找回来吧！",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "好的，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"幽梦还乡\")",
+          "SetTaskVar($幽梦还乡,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "苏石",
+      "text": "这件事毕竟是太难了点啊……",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($幽梦还乡 == 1)",
+          "GetItem(\"尸骨\",7,$my)",
+          "If($my << 7)"
+        ]
+      }
+    },
+    {
+      "id": "Main_69",
+      "speaker": "苏石",
+      "text": "拙荆的尸骨还在那些无头鬼煞手里呢！",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "苏石",
+      "text": "多谢大侠帮我把拙荆的尸骨找回来，我会将她另外选地安葬。些许东西，就送与大侠当作酬劳吧。",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\幽梦还乡.txt\")",
+          "Return",
+          "EndIf",
+          "If($幽梦还乡 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "苏石",
+      "text": "多谢少侠帮忙!",
+      "img": "\\Head\\城镇\\公子\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

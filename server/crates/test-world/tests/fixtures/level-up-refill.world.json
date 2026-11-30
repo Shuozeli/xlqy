@@ -1,0 +1,38 @@
+{
+  "format": "xlqy-test-world",
+  "id": "combat/level-up-refill",
+  "random_seed": 260926,
+  "clock": { "kind": "controlled", "unix_ms": 1790438400000 },
+  "accounts": [
+    {
+      "id": "level-up-refill-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "level-up-refill-player",
+          "name": "升级回满甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 10,
+          "experience": 9999,
+          "ascension": 0,
+          "ascension_path": "none",
+          "attributes": {
+            "strength": 10000,
+            "celerity": 10000,
+            "body": 100,
+            "soul": 100,
+            "base_points": 5,
+            "fight_points": 8,
+            "life_skill_points": 8
+          },
+          "pools": { "life": 1, "thew": 1, "mana": 1 },
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

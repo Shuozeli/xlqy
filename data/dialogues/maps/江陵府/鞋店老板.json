@@ -1,0 +1,31 @@
+{
+  "npc_name": "鞋店老板",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "鞋店老板",
+      "text": "本店的鞋子都是采用上好的布料精心制作而成，质量您尽可放心。",
+      "img": "head\\城镇\\老板娘\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "我挑一挑吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\江陵府\\鞋子.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

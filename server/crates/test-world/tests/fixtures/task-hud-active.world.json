@@ -1,0 +1,37 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/hud-active",
+  "random_seed": 240824,
+  "clock": { "kind": "controlled", "unix_ms": 1787443200000 },
+  "accounts": [
+    {
+      "id": "browser-task-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "task-player",
+          "name": "任务甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "tasks": {
+            "variables": {
+              "消灭害虫": 1
+            },
+            "active": [
+              {
+                "id": "【启缘篇】消灭害虫",
+                "title": "【启缘篇】消灭害虫",
+                "step": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

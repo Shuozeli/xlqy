@@ -1,0 +1,19 @@
+{
+  "npc_name": "卖艺老者",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "卖艺老者",
+      "text": "江湖恶！江湖险，一入江湖身难免！走南闯北任来去，腥风血雨凭肝胆！~~~~~~~~~~~~江湖恶！江湖险,又一位少侠升了天......",
+      "img": "\\head\\城镇\\老人\\004.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

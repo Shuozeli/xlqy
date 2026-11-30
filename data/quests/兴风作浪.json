@@ -1,0 +1,34 @@
+{
+  "id": "兴风作浪",
+  "name": "兴风作浪",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "工作中介官"
+      ],
+      "task_text": "到太湖搜集田鸡腿.",
+      "description": "酒楼生意红火,需要大量田鸡腿.",
+      "required_items": [
+        {
+          "item_name": "田鸡腿",
+          "count": 45
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 3800,
+        "reputation": 0,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

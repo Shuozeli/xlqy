@@ -1,0 +1,45 @@
+{
+  "id": "金蟾爆体",
+  "name": "金蟾爆体",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【潇湘五丑－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "找桐柏山的尸鬼魔人要回欠款.",
+      "description": "黑炎子要钱不要命,居然放高利贷给魔界的厉害人物尸鬼魔人.为了拉拢他只能去要债,但这笔竹杠可真不是好敲的.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "教训尸鬼魔人和他的一帮手下.",
+      "description": "尸鬼魔人果然不是省油的灯,别说利息,连本钱都想赖掉.没办法,用拳头来解决吧.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "将七宝夜光珠交给黑炎子.",
+      "description": "总算是要回点东西抵债,先交给黑炎子吧,不过这次的麻烦惹大了,将来怎么收场真的很成问题!",
+      "required_items": [
+        {
+          "item_name": "七宝夜光珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

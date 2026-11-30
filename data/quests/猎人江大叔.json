@@ -1,0 +1,178 @@
+{
+  "id": "猎人江大叔",
+  "name": "猎人江大叔",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【纵横天下】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 14,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "慧明方丈",
+        "龙文"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "慧明方丈",
+        "妙善"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "慧明方丈",
+        "天涯"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师得到。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "慧明方丈",
+        "巧姑"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "慧明方丈",
+        "方竹"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 6,
+      "npc_names": [
+        "慧明方丈",
+        "王维"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 7,
+      "npc_names": [
+        "慧明方丈",
+        "红叶居士"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 8,
+      "npc_names": [
+        "慧明方丈",
+        "赵大侠"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 9,
+      "npc_names": [
+        "慧明方丈",
+        "元元师太"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 10,
+      "npc_names": [
+        "慧明方丈",
+        "文丑丑"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 11,
+      "npc_names": [
+        "慧明方丈",
+        "浪翻云"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 12,
+      "npc_names": [
+        "慧明方丈",
+        "魔云上师"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 13,
+      "npc_names": [
+        "慧明方丈"
+      ],
+      "task_text": "将12封信依次送给：龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师。",
+      "description": "",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

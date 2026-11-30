@@ -1,0 +1,78 @@
+{
+  "npc_name": "秦公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "秦公子",
+      "text": "凉风有信,秋月无边,亏我思娇的情绪好比度日如年……",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($美味的烤兔肉 == 2)",
+          "GetItem(\"烤兔肉\",1,$烤兔肉)",
+          "If($烤兔肉 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "秦公子",
+      "text": "哎,兔肉怎么还没有送过来啊。饿死我了。",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "秦公子",
+      "text": "哎,兔肉怎么还没有送过来啊。饿死我了。",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "这就来了，是李昆让你把这个送给你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "秦公子",
+      "text": "我的兔肉啊哈哈，这些是你的奖励。",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\秦公子奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "秦公子",
+      "text": "凉风有信,秋月无边,亏我思娇的情绪好比度日如年……",
+      "img": "\\head\\城镇\\公子\\017.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

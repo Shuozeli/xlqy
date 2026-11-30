@@ -1,0 +1,199 @@
+{
+  "format": "xlqy-extension-items",
+  "schema_version": 1,
+  "provenance": "Remake-only items, not in the original ItemList.txt. 强化保护 is the batch-4 赛季 star guard (docs/weekly-season-achievements.md). Equipment progression v2 (docs/equipment-progression-v2.md, docs/design/afk-quest-reward-design.md section 9.5, decision 25, 2026-11-19); pet/mount progression materials 灵泉露, 兽魂石, 坐骑灵羽 (docs/pet-mount-progression.md, design section 8, decisions 17-20). Each item copies its base item's kind, art, stacking and trade rules.",
+  "items": [
+    {
+      "name": "洗练石",
+      "id": "item/extension/洗练石",
+      "base": "强化宝石",
+      "description": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "灵泉露",
+      "id": "item/extension/灵泉露",
+      "base": "强化宝石",
+      "description": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "兽魂石",
+      "id": "item/extension/兽魂石",
+      "base": "强化宝石",
+      "description": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "坐骑灵羽",
+      "id": "item/extension/坐骑灵羽",
+      "base": "强化宝石",
+      "description": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "强化保护",
+      "id": "item/extension/强化保护",
+      "base": "强化灵符",
+      "description": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "生命宝石",
+      "id": "item/extension/生命宝石",
+      "base": "混沌绿松石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加生命上限（+100/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "体力宝石",
+      "id": "item/extension/体力宝石",
+      "base": "黑暗闪灵钻",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "法力宝石",
+      "id": "item/extension/法力宝石",
+      "base": "光之堇青石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加法力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "力量宝石",
+      "id": "item/extension/力量宝石",
+      "base": "魔力血石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加力量（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "敏捷宝石",
+      "id": "item/extension/敏捷宝石",
+      "base": "平和海蓝宝",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加敏捷（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "体质宝石",
+      "id": "item/extension/体质宝石",
+      "base": "王权碧玺",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体质（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "精神宝石",
+      "id": "item/extension/精神宝石",
+      "base": "净化紫龙晶",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加精神（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "火防宝石",
+      "id": "item/extension/火防宝石",
+      "base": "染血红纹石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "电防宝石",
+      "id": "item/extension/电防宝石",
+      "base": "敏锐鹰眼石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "冰防宝石",
+      "id": "item/extension/冰防宝石",
+      "base": "好运发晶",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "回血宝石",
+      "id": "item/extension/回血宝石",
+      "base": "重生黑曜石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复生命（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "回体宝石",
+      "id": "item/extension/回体宝石",
+      "base": "天外黑陨石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复体力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "回蓝宝石",
+      "id": "item/extension/回蓝宝石",
+      "base": "催命七星阵",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复法力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "吸血宝石",
+      "id": "item/extension/吸血宝石",
+      "base": "勇气虎眼石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取生命（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "吸体宝石",
+      "id": "item/extension/吸体宝石",
+      "base": "永恒蛋白石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取体力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "吸蓝宝石",
+      "id": "item/extension/吸蓝宝石",
+      "base": "光明橄榄石",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取法力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "火攻宝石",
+      "id": "item/extension/火攻宝石",
+      "base": "妖魔蓝王髓",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "电攻宝石",
+      "id": "item/extension/电攻宝石",
+      "base": "万年舍利子",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "冰攻宝石",
+      "id": "item/extension/冰攻宝石",
+      "base": "神秘天铁",
+      "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    }
+  ]
+}

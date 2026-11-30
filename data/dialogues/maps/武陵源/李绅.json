@@ -1,0 +1,264 @@
+{
+  "npc_name": "李绅",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李绅",
+      "text": "唉....",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($前尘往事 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李绅",
+      "text": "唉....",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($见面礼物 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "李绅",
+      "text": "就是这封密函,终于等到了,这或许是决定性的证据.雷啸现在怎么样了?",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "他的毒发间隔越来越短,状况很糟糕.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "李绅",
+      "text": "少侠是否愿意救他?",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [
+        {
+          "text": "当然愿意,请问先生有何办法?",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "他杀了太多无辜,我不能救他.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "李绅",
+      "text": "武当山有个奇人谷神农,是归隐的御医,他的医术高明但脾气像个顽童,每次见他非要带上十棵麦苗才和你说话.少侠如果有心救雷啸,就去武当山碰碰运气吧.武当山的麦草精是麦苗所化,从它们那里应该不难找到麦苗.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"见面礼物\")",
+          "RunTask(\"\\Task\\江陵府\\见面礼物.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "李绅",
+      "text": "唉,他也是身不由己!",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($见面礼物 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "李绅",
+      "text": "去武当山谷神农那给雷啸求解药吧!",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($l << 55)",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "李大人,我……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "李绅",
+      "text": "你来的正好,有一件事我们官府的人不方便去做,一般的江湖中人又不能轻易托付.我一直头痛找谁来办,你是最合适的人选.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "主角",
+      "text": "你在说什么啊?我越听越糊涂.我是来替雷啸问你的,现在的证据是否足够扳倒曹正?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "李绅",
+      "text": "我说的就是这件事.雷啸找到的那封密函非同小可,是曹正在江陵科考舞弊的重要证据.但事情没有这么简单,曹正能在江陵府一手遮天,有礼部侍郎刘恭谨作他的后台.这起舞弊案也是这两人勾结作出的.如果能在曹正身上找到刘恭谨的回信,那么就可以上奏皇上一举弹劾这两人.你去曹正那里,威逼也好,利诱也好,抢劫也好,只要能干净利落的拿到回信,就能顺利结案了.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_40",
+      "speaker": "主角",
+      "text": "利用江湖中人打劫朝廷命官,亏你这个密探能想得出.好吧,为了让真凶正法,我帮你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "李绅",
+      "text": "曹正今天在黄鹤楼踏青,身边没带侍卫,正是下手的好机会.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\忍死须臾.txt\")",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "李绅",
+      "text": "这封信太重要了,少侠一定要想办法拿回来.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "李绅",
+      "text": "这封信太重要了,少侠一定要想办法拿回来.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 4)",
+          "GetItem(\"刘恭谨的回信\",1,$tmp)",
+          "If($tmp != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "李绅",
+      "text": "拿到信了吗？",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "李绅",
+      "text": "正是这封信,现在铁证如山,我即日便要返回吏部起草弹劾刘恭谨和曹正的奏章.请少侠转告雷啸,他的心愿就要完成了.",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\忍死须臾.txt\")",
+          "Return",
+          "EndIf",
+          "If($忍死须臾 == 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "李绅",
+      "text": "赶快把这个消息告诉雷啸吧!",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($忍死须臾 >> 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "李绅",
+      "text": "总算了却了一桩心愿...",
+      "img": "\\Head\\城镇\\老板\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

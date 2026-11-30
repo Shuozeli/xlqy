@@ -1,0 +1,21 @@
+{
+  "id": "灵隐妖僧",
+  "name": "灵隐妖僧",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "第一章",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "",
+      "description": "\"红尘仙路，及冠年华；\n一骑轻云涉千渡，途惊宿鸟。\n征夫路长，海远天高。\n纵马江湖任逍遥。\n回首红颜老!\n英雄尽折腰!\"\n初到杭州，少不更事。巧遇故人韩闯[30,143]!谁料到尽然开始一段仙侣奇缘……\n                        <仙侣奇缘II-序>",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "初探八卦阵",
+  "name": "初探八卦阵",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "庾谨",
+        "人头妖"
+      ],
+      "task_text": "杀死江陵府的人头妖,帮庾谨取回头饰.",
+      "description": "人头妖害死了庾谨生病的母亲,带着其母的头饰在江陵府外游荡.杀了它取回头饰,为其母报仇.",
+      "required_items": [
+        {
+          "item_name": "头饰",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 43000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,49 @@
+{
+  "npc_name": "裁缝",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_2",
+      "speaker": "裁缝",
+      "text": "你钱不够哦,没钱可没办法做衣服！",
+      "img": "\\head\\城镇\\小姐\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_5",
+      "speaker": "主角",
+      "text": "是啊，麻烦你了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "裁缝",
+      "text": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料供不应求。你需要准备一些材料，包括<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份和<color=255,128,0>上好的锦缎</color>10份 ，其中上好的锦缎要在花雨洞里去找！",
+      "img": "\\head\\城镇\\小姐\\038.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"结婚礼服\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "SetTaskVar($结婚礼服,1)"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "B",
+    "C",
+    "A"
+  ],
+  "_source": "kmscript"
+}

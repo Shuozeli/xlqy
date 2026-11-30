@@ -1,0 +1,56 @@
+{
+  "description": "生命保护 at 50% with 小还丹: at 30% life the assistant eats the configured medicine on its MainLoop callback; the mana rule is off so 二锅头 is untouched.",
+  "source": [
+    "Assistant.cpp:430 MainLoop runs AutoEatItem every callback",
+    "Assistant.cpp:1373-1383 生命保护: m_Timer % 生命保护时间, then m_Life < m_LifeMax*N/100 -> AutoUseItem",
+    "Assistant.cpp:719-741 AutoUseItem finds the item in bag then quick bar and GpEquip->UseItem"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 50,
+        "interval_seconds": 2,
+        "item_name": "小还丹"
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "life_percent": 30
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "item_consumed",
+        "item": "小还丹"
+      },
+      "within_ms": 3500
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "item_consumed",
+        "item": "二锅头"
+      }
+    },
+    {
+      "expect": "final",
+      "item": "小还丹",
+      "item_at_most": 0
+    }
+  ]
+}

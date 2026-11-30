@@ -1,0 +1,23 @@
+{
+  "npc_name": "蔬菜贩子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "蔬菜贩子",
+      "text": "新鲜的蔬菜啊，快来买啊",
+      "img": "\\head\\城镇\\伙计\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\江陵府\\蔬菜.txt\")"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

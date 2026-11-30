@@ -1,0 +1,61 @@
+{
+  "description": "Remake 自动捕捉 on but every bag entry is taken: a caught pet could not be stored (「背包已满，无法获得捕捉到的宠物」), so the assistant never tries 捕捉 and fights the 野兔 with F1 instead.",
+  "source": [
+    "Assistant.cpp:526-605 AutoAttack (the original has no capture option; this remake addition replaces AutoUseSkill for a capturable target)",
+    "GameServer GameMain.cpp:14460-14507 CatchPetNpc: ITEM_PET name, 玩家等级 >= 怪物等级, 技能等级 >= 怪物等级/10, AddSpcItem; HP gate and GmRandom removed by the 2026-11-15 decision"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "儒家",
+      "trained_to_level": 80
+    },
+    "character": "捕捉新人"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "auto_capture": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ],
+    "fill_bag": {
+      "item": "小还丹"
+    }
+  },
+  "run": {
+    "duration_ms": 20000
+  },
+  "expect": [
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "detail": "生活/捕捉"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "野兔"
+      }
+    }
+  ]
+}

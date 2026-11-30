@@ -1,0 +1,38 @@
+{
+  "npc_name": "丫鬟",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "丫鬟",
+      "text": "听说少爷打算要养豹子当护院，好可怕啊。",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIF",
+          "If($丫鬟==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "丫鬟",
+      "text": "少爷总是想一些希奇古怪的东西，总是想比别人更有派头。哎，可苦了我们这些做下人的了。",
+      "img": "\\head\\城镇\\丫鬟\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

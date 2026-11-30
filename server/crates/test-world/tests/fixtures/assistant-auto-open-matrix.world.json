@@ -1,0 +1,187 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/auto-open-matrix-browser",
+  "random_seed": 260923,
+  "clock": { "kind": "controlled", "unix_ms": 1790179200000 },
+  "accounts": [
+    {
+      "id": "auto-open-matrix-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "package-small-broken",
+          "name": "小破包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "小破包", "quantity": 1 }]
+        },
+        {
+          "id": "package-large-broken",
+          "name": "大破包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "大破包", "quantity": 1 }]
+        },
+        {
+          "id": "package-small-cloth",
+          "name": "小布包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "小布包", "quantity": 1 }]
+        },
+        {
+          "id": "package-large-cloth",
+          "name": "大布包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "大布包", "quantity": 1 }]
+        },
+        {
+          "id": "package-small-hemp",
+          "name": "小麻包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "小麻包", "quantity": 1 }]
+        },
+        {
+          "id": "package-large-hemp",
+          "name": "大麻包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "大麻包", "quantity": 1 }]
+        },
+        {
+          "id": "package-medicine-basic",
+          "name": "初药包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "初级药包", "quantity": 1 }]
+        },
+        {
+          "id": "package-medicine-two",
+          "name": "二药包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "二级药包", "quantity": 1 }]
+        },
+        {
+          "id": "package-medicine-three",
+          "name": "三药包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "三级药包", "quantity": 1 }]
+        },
+        {
+          "id": "package-medicine-four",
+          "name": "四药包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "四级药包", "quantity": 1 }]
+        },
+        {
+          "id": "package-medicine-five",
+          "name": "五药包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "五级药包", "quantity": 1 }]
+        },
+        {
+          "id": "package-priority",
+          "name": "优先包测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [
+            { "slot": 0, "item": "五级药包", "quantity": 1 },
+            { "slot": 1, "item": "四级药包", "quantity": 1 },
+            { "slot": 2, "item": "三级药包", "quantity": 1 },
+            { "slot": 3, "item": "二级药包", "quantity": 1 },
+            { "slot": 4, "item": "初级药包", "quantity": 1 },
+            { "slot": 5, "item": "大麻包", "quantity": 1 },
+            { "slot": 6, "item": "小麻包", "quantity": 1 },
+            { "slot": 7, "item": "大布包", "quantity": 1 },
+            { "slot": 8, "item": "小布包", "quantity": 1 },
+            { "slot": 9, "item": "大破包", "quantity": 1 },
+            { "slot": 10, "item": "小破包", "quantity": 1 }
+          ]
+        },
+        {
+          "id": "package-forty-occupied",
+          "name": "四十格测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "小破包", "quantity": 1 }],
+          "bag_ranges": [
+            { "first_slot": 1, "last_slot": 39, "item": "骨片", "quantity": 1 }
+          ]
+        },
+        {
+          "id": "package-forty-one-occupied",
+          "name": "四一格测",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "bag": [{ "slot": 0, "item": "小破包", "quantity": 1 }],
+          "bag_ranges": [
+            { "first_slot": 1, "last_slot": 40, "item": "骨片", "quantity": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

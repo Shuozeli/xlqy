@@ -1,0 +1,103 @@
+{
+  "id": "神归仙界",
+  "name": "神归仙界",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "农夫胡谷",
+        "仵作"
+      ],
+      "task_text": "请江陵城中眼力最好的仵作来辨认字迹模糊的纸片,解读纸片的秘密.",
+      "description": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力做好，请仵作解读纸片的秘密.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 52000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "52级下品法器帽子",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "仵作"
+      ],
+      "task_text": "找无赖张四查问一些缘由。",
+      "description": "得知此事与张四有关,找张四查问此事.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 52000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "52级下品法器帽子",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "农夫胡谷"
+      ],
+      "task_text": "教训无赖张四",
+      "description": "张四表明身份,原来确有内情.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 52000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "52级下品法器帽子",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "农夫胡谷"
+      ],
+      "task_text": "将云梦楚阁图带回给农夫胡谷",
+      "description": "打败无赖张四,获得云梦楚阁图,去找农夫胡谷",
+      "required_items": [
+        {
+          "item_name": "云梦楚阁图",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 52000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "52级下品法器帽子",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

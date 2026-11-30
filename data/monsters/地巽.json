@@ -1,0 +1,20 @@
+[
+  {
+    "template_id": "npc-template/npc-list/迷宫小妖",
+    "entity_kind": "Enemy",
+    "chr_file": "/char/怪物/055.chr",
+    "interaction": "Talk",
+    "source_action": 0,
+    "fixed_position": false,
+    "name": "迷宫小妖",
+    "level": 48,
+    "life_max": 1240,
+    "phys_atk": 149,
+    "phys_def": 98,
+    "element": "Metal",
+    "behavior": 2,
+    "respawn_secs": 120,
+    "exp_reward": 960,
+    "drop_table": "玄铁碎片:0.20;金钱袋:0.08;强化石:0.08;宝石碎片:0.03;技能书碎片:0.02"
+  }
+]

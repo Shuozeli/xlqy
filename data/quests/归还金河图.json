@@ -1,0 +1,11 @@
+{
+  "id": "归还金河图",
+  "name": "归还金河图",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【仙河饮马】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [],
+  "_source": "merged"
+}

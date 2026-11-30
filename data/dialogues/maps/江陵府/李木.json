@@ -1,0 +1,264 @@
+{
+  "npc_name": "李木",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李木",
+      "text": "少侠竟然能说动五毒虫痴!江陵有你这样的后生,是我等百姓之福啊!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 55)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李木",
+      "text": "这到底是怎么了?我的店也断了货源.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($朽木之谜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李木",
+      "text": "真是晦气!小店一向生意不错,想不到这一个月来竟然断了货源.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "店家作的什么生意?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "李木",
+      "text": "从我的名字就能看出,我是木材店的老板,负责江陵府家具店和寿材点的木材供应.最近一个月以来,我连一批好木材都进不到.运木料的马车夫说从衡山运出来的时候还好好的,木材到不了江陵就腐烂了.我的伙计去衡山查看,已经走了三天,到现在还没有消息.真是愁死我了.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [
+        {
+          "text": "店家不要发愁,我帮你去衡山看一看.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "真是太不幸了,深表同情.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "店家不要发愁,我帮你去衡山看一看.好歹找回伙计.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "李木",
+      "text": "多谢少侠,衡山路途遥远,请少侠多加小心.若能找到伙计,请帮我把这封盘缠给他,算是小小的补偿.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($朽木之谜,1)",
+          "AddTaskLog(\"朽木之谜\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "RunTask(\"\\Task\\江陵府\\李木的信件.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "李木",
+      "text": "唉,我离关门大吉不远了!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($朽木之谜 >> 0)",
+          "If($衡山虫怪 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "李木",
+      "text": "这到底是怎么了?唉,但愿能平安无事!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($治标之方 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "李木",
+      "text": "原来如此!这么说起来,这些虫怪应该是一个月前就开始在衡山滋生了.只是不知道它们为何会在衡山出现?我开店多年,以前从未有过这种事.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "店家可知道有什么方法可以治虫吗?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "李木",
+      "text": "这些虫既然长了一个月才变得这么大,那么如果将它们的数量削减,至少可保一个月的安宁.少侠愿意帮忙除掉它们吗?",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [
+        {
+          "text": "好吧,帮人帮到底,我这就去.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "治标不治本,不要再做无用功了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "好吧,帮人帮到底,我这就去.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "李木",
+      "text": "请少侠帮忙杀死20只虫怪,只要多招募一些侠士,虫害必然能够尽除.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($虫怪)",
+          "SetTaskVar($治标之方,1)",
+          "AddTaskLog(\"治标之方\")",
+          "RunTask(\"\\Task\\江陵府\\李木的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "李木",
+      "text": "笑话!难道就这么罢了不成!你请便吧,我再找高人相助.",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If ($治标之方 == 1)",
+          "If ($虫怪 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "李木",
+      "text": "少侠还没有杀够<color=255,128,0>20只虫怪</color>吗?",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "李木",
+      "text": "太好了,我拜托了很多大侠相助,他们除害也很顺利.这些心意请少侠笑纳.说起来,如果本城的怪人五毒虫痴肯出山,大家又何必如此费力劳神!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李木的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($治标之方 >> 1)",
+          "If($五毒虫痴 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "李木",
+      "text": "五毒虫痴若肯出山,江陵岂容这些虫子放肆!唉,那个老怪物!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "李木",
+      "text": "少侠竟然能说动五毒虫痴!江陵有你这样的后生,是我等百姓之福啊!",
+      "img": "\\Head\\城镇\\老板\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

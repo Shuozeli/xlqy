@@ -1,0 +1,65 @@
+{
+  "id": "【八仙】贪婪的叛僧",
+  "name": "【八仙】贪婪的叛僧",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "守阵一族--罗刹"
+      ],
+      "task_text": "收集伏魔三圣器",
+      "description": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
+      "required_items": [
+        {
+          "item_name": "黑光石",
+          "count": 1
+        },
+        {
+          "item_name": "黑光铠",
+          "count": 1
+        },
+        {
+          "item_name": "黑舍利",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "守阵一族--罗刹"
+      ],
+      "task_text": "与罗刹对话。",
+      "description": "等待罗刹寻找邪魔龙神。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "守阵一族--罗刹"
+      ],
+      "task_text": "杀死七星洞(54,258)附近的邪魔龙神。",
+      "description": "杀邪魔龙神",
+      "required_items": [
+        {
+          "item_name": "邪魔龙神",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

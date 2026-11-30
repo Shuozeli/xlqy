@@ -1,0 +1,1445 @@
+{
+  "npc_name": "提示_10级",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_20",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_33_select",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_45",
+      "speaker": "游戏指导员",
+      "text": "开始此篇的前提是完成主线任务【序篇】",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_58",
+      "speaker": "游戏指导员",
+      "text": "该任务需要男女玩家为情侣关系，且组队完成。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_12",
+      "speaker": "游戏指导员",
+      "text": "恭喜你完成了新手历练过程！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "ChoiceTitle(\"新手任务查询\");",
+          "AddChoice(\"任务名称\",\"推荐等级\",\"     触发人物\")",
+          "AddChoice(\"东施借镜\",\"    1\",\"     东施\")",
+          "AddChoice(\"手足情深\",\"    1\",\"     程仁\")",
+          "AddChoice(\"消灭害虫\",\"    2\",\"     严老汉\")",
+          "AddChoice(\"送桂花糕\",\"    3\",\"     丫鬟月娥\")",
+          "AddChoice(\"情定终生\",\"    4\",\"     李普\")",
+          "AddChoice(\"收集红蚂蚁粉\",\"    5\",\"     冯老伯\")",
+          "AddChoice(\"行侠仗义\",\"    6\",\"     薛公子\")",
+          "AddChoice(\"搜集羊毛\",\"    7\",\"     翠兰\")",
+          "AddChoice(\"毛衣传情\",\"    7\",\"     翠兰\")",
+          "AddChoice(\"救死扶伤\",\"    8\",\"     李氏\")",
+          "AddChoice(\"失而复得\",\"    9\",\"     齐夫人\")",
+          "AddChoice(\"清除隐患\",\"    10\",\"     谢老汉\")",
+          "AddChoice(\"主线任务\",\"    1\",\"     故事老人\")",
+          "AddChoice(\"循环任务\",\"    1\",\"     钟步庭\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "Call NewBieTasks",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "If($东施借镜 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_49",
+      "speaker": "游戏指导员",
+      "text": "<color=255,128,0>东施(97,148)</color>是个好姑娘,你一定要尽可能的帮助她!",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_50",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_60",
+      "speaker": "游戏指导员",
+      "text": "东施的问题还没处理完吧？她的心情还是很差哦！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_63",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 3)",
+          "If($兄弟情深 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_67",
+      "speaker": "游戏指导员",
+      "text": "<color=255,128,0>程仁(65,191)</color>和<color=255,128,0>程义</color>是一对很好的兄弟,为人很正直!程仁是杭州城的守卫,现在正在杭州南门当值。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_68",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_78",
+      "speaker": "游戏指导员",
+      "text": "程仁程义兄弟很需要你的帮助的。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_81",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 4)",
+          "If($消灭害虫 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_85",
+      "speaker": "游戏指导员",
+      "text": "听说<color=255,128,0>严老汉(55,154)</color>最近总是闷闷不乐,麻烦你去看看好吗?",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_86",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_96",
+      "speaker": "游戏指导员",
+      "text": "严老汉还在为今年的收成担忧呢！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_99",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 5)",
+          "If($送桂花糕 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_103",
+      "speaker": "游戏指导员",
+      "text": "<color=255,128,0>丫鬟月娥(82,153)</color>今天总是心不在焉的,看看他出什么事了?",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_104",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_114",
+      "speaker": "游戏指导员",
+      "text": "还没有帮月娥姑娘解决问题吗？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_117",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 6)",
+          "If($情定终生 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_121",
+      "speaker": "游戏指导员",
+      "text": "才子<color=255,128,0>李普(100,186)</color>最近老是神不守舍的,帮忙看看他出了什么事吧!",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_122",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_132",
+      "speaker": "游戏指导员",
+      "text": "去帮帮李普吧！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_135",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 7)",
+          "If($收集红蚂蚁粉 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_139",
+      "speaker": "游戏指导员",
+      "text": "可怜的<color=255,128,0>冯老伯(86,196)</color>又犯哮喘了,去看看能帮上什么忙吧!",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_140",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_150",
+      "speaker": "游戏指导员",
+      "text": "冯老伯还是一直咳个不停啊！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_153",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 8)",
+          "If($行侠仗义 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_157",
+      "speaker": "游戏指导员",
+      "text": "麻烦你去找一下城东附近的<color=255,128,0>薛公子(101,175)</color>!他家中好像出了点事情。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_158",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_168",
+      "speaker": "游戏指导员",
+      "text": "薛公子家的问题怎么样了？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_171",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 9)",
+          "If($搜集羊毛 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_175",
+      "speaker": "游戏指导员",
+      "text": "二八女儿情初开,懵懂少年浑不觉。待问少年心属谁,欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了,你看看她要不要帮忙？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_176",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_186",
+      "speaker": "游戏指导员",
+      "text": "翠兰的事情还没解决吧？一定要帮助翠兰哦！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_189",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 10)",
+          "If($搜集羊毛 <= 2)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_193",
+      "speaker": "游戏指导员",
+      "text": "二八女儿情初开,懵懂少年浑不觉。待问少年心属谁,欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了,你看看她要不要帮忙？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_194",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_204",
+      "speaker": "游戏指导员",
+      "text": "翠兰的事情还没解决吧？别忘了翠兰织好毛衣后帮她转赠给<color=255,128,0>小安</color>哦！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_207",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 11)",
+          "If($救死扶伤 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_211",
+      "speaker": "游戏指导员",
+      "text": "你来了太好了,赶快去看看<color=255,128,0>李氏(104,214)</color>吧。她家出大事了！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_212",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_222",
+      "speaker": "游戏指导员",
+      "text": "李氏是很需要帮助的！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_225",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 12)",
+          "If($失而复得 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_229",
+      "speaker": "游戏指导员",
+      "text": "心病终归是要心药去医啊！啊,你来的太及时了。正好<color=255,128,0>齐夫人(121,176)</color>正到处求人帮忙呢！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_230",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_240",
+      "speaker": "游戏指导员",
+      "text": "赶快去帮帮齐夫人吧,她着急着呢！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_243",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($S == 13)",
+          "If($清除隐患 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_247",
+      "speaker": "游戏指导员",
+      "text": "<color=255,128,0>谢老汉(74,133)</color>,那可是杭州城里有名的好人,可这两天总是闷闷不乐的。可能又在担心什么。你看看能帮上他什么忙吧！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_248",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "NewBieTasks_258",
+      "speaker": "游戏指导员",
+      "text": "谢老汉还是闷闷不乐的,问题还没解决吧？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "NewBieTasks_261",
+      "speaker": "游戏指导员",
+      "text": "该任务已经完成！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_2",
+      "speaker": "游戏指导员",
+      "text": "该等级的技能已由系统赠送，您可以加上技能点并使用！",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_3",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在杭州城外升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($L == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_7",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在杭州城外升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetProfession($temp)",
+          "If($temp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_10",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>武道：<color=255,128,0>退魔真火</color>,<color=255,128,0>退魔净水</color>,<color=255,128,0>退魔电气</color><BR>禅宗：<color=255,128,0>圣贤净合</color>,<color=255,128,0>禅释心经</color><BR>密宗：<color=255,128,0>佛法正身</color>，<color=255,128,0>智慧海明</color>,<color=255,128,0>善慧法届</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_21",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>火系：<color=255,128,0>牧野流行</color>,<color=255,128,0>心火之怒</color>,<color=255,128,0>烈火连绵</color><BR>电系：<color=255,128,0>大衍天雷</color>,<color=255,128,0>偷天换日</color><BR>冰系：<color=255,128,0>明心百念</color>，<color=255,128,0>雪崩天极</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_22",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_32",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>咒术：<color=255,128,0>召唤共工</color>,<color=255,128,0>落魄咒</color><BR>咒术：<color=255,128,0>地煞符</color>,<color=255,128,0>天罡符</color><BR>剑术：<color=255,128,0>青龙气</color>，<color=255,128,0>灵水诀</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_33",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_45",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在杭州城外升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetProfession($temp)",
+          "If($temp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_48",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>武道：<color=255,128,0>须弥显圣刃</color>,<color=255,128,0>菩提一气</color>,<color=255,128,0>梵圣真意</color><BR>禅宗：<color=255,128,0>变易法空刃</color>,<color=255,128,0>避火禅经</color>,<color=255,128,0>五合禅经</color><BR>密宗：<color=255,128,0>五合凝神</color>，<color=255,128,0>鸠摩罗什刃</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_49",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_59",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>火系：<color=255,128,0>冥思</color>,<color=255,128,0>心斋百念</color><BR>电系：<color=255,128,0>雷盾之华</color>,<color=255,128,0>心雷天凑</color><BR>冰系：<color=255,128,0>光芒冰晶</color>，<color=255,128,0>江山易手</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_60",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_70",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>咒术：<color=255,128,0>天降怒雷</color>,<color=255,128,0>召唤祝融</color>,<color=255,128,0>追魂咒</color><BR>符术：<color=255,128,0>破军符</color>,<color=255,128,0>破甲符</color>,<color=255,128,0>会魂符</color><BR>剑术：<color=255,128,0>朱雀炎</color>，<color=255,128,0>飞剑追魂</color>,<color=255,128,0>仙风诀</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_71",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_83",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在杭州城外升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetProfession($temp)",
+          "If($temp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_86",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>武道：<color=255,128,0>极乐通天斩</color>,<color=255,128,0>佛陀引路</color><BR>禅宗：<color=255,128,0>光明正气刃</color>,<color=255,128,0>避水禅经</color><BR>密宗：<color=255,128,0>圣佛正心</color>，<color=255,128,0>竺佛图澄</color>,<color=255,128,0>五合随神</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_87",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_97",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>火系：<color=255,128,0>天相宝轮</color>,<color=255,128,0>光影流行</color>,<color=255,128,0>火欲轮华</color><BR>电系：<color=255,128,0>闪雷之劫</color>,<color=255,128,0>电光火石</color>,<color=255,128,0>风驰电擎</color><BR>冰系：<color=255,128,0>冰盾护域</color>，<color=255,128,0>一灵三化</color>,<color=255,128,0>寒冰护体</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_98",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_108",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>咒术：<color=255,128,0>召唤电魔</color>,<color=255,128,0>夺魂咒</color><BR>符术：<color=255,128,0>隐身符</color>,<color=255,128,0>凝气符</color>,<color=255,128,0>凝气符</color><BR>剑术：<color=255,128,0>玄武刺</color>，<color=255,128,0>千剑万仞</color>,<color=255,128,0>神火诀</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_109",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_121",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetProfession($temp)",
+          "If($temp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_124",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>武道：<color=255,128,0>大日如来刃</color>,<color=255,128,0>五合升华</color><BR>禅宗：<color=255,128,0>灵合归元</color>,<color=255,128,0>避电禅经</color>,<color=255,128,0>明合凝神</color><BR>密宗：<color=255,128,0>入影随行</color>，<color=255,128,0>明合正气</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_125",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_135",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>火系：<color=255,128,0>烽火无尽</color>,<color=255,128,0>存心转念</color><BR>电系：<color=255,128,0>雷啸千里</color>,<color=255,128,0>雷遁护域</color><BR>冰系：<color=255,128,0>冰天雪地</color>，<color=255,128,0>冰冻三尺</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_136",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_146",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>咒术：<color=255,128,0>离魂咒</color>,<color=255,128,0>驱神咒</color>,<color=255,128,0>失心咒</color><BR>符术：<color=255,128,0>天眼符</color>,<color=255,128,0>明镜符</color><BR>剑术：<color=255,128,0>白虎爪</color>，<color=255,128,0>物我两忘</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_147",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_159",
+      "speaker": "游戏指导员",
+      "text": "该级别建议在仙霞岭升级.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetProfession($temp)",
+          "If($temp == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_162",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>武道：<color=255,128,0>金刚护体</color>,<color=255,128,0>斗神附体</color>,<color=255,128,0>圣光耀心</color><BR>禅宗：<color=255,128,0>菩提渡凡</color>,<color=255,128,0>梵如正术</color><BR>密宗：<color=255,128,0>不动明王</color>，<color=255,128,0>般若梵兴</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_163",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_173",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>火系：<color=255,128,0>燎原十方</color>,<color=255,128,0>三昧真火</color><BR>电系：<color=255,128,0>电疾之悟</color>,<color=255,128,0>内观百念</color><BR>冰系：<color=255,128,0>雪漫苍穹</color>，<color=255,128,0>零度时刻</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_174",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_184",
+      "speaker": "游戏指导员",
+      "text": "该等级您可以学到的技能是<BR>咒术：<color=255,128,0>灭魔神雷</color>,<color=255,128,0>定身咒</color><BR>符术：<color=255,128,0>聚气符</color>,<color=255,128,0>换影符</color><BR>剑术：<color=255,128,0>麒麟牙</color>，<color=255,128,0>天地无极</color>",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_185",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送去学习技能呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_0_select",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [
+        {
+          "text": "查询镜花缘系统",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "查询情侣系统",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "查询师徒系统",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_3",
+      "speaker": "游戏指导员",
+      "text": "世间的每个女子都是带着翅膀的天使，为了真爱，她们来到人间，希望找到相依相恋的伴侣共度此生。<color=255,128,0>结缘仙子</color>将让有情人终成眷属.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_4",
+      "speaker": "结情侣的条件",
+      "text": "男女取得前世的花神和花神使者的称号.<BR>好友好感大于0(双方加为好友并组队在线，可增加好友好感.)",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_5",
+      "speaker": "结情侣的流程",
+      "text": "男女组队，西湖中心找到结缘仙子。<BR>双方各准备11朵并蒂莲并到王大仙处抽得灵签.<BR>与三生石对话，即可结为情侣.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_6",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送到结缘仙子身边呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_16",
+      "speaker": "游戏指导员",
+      "text": "相传世间的每个女子都曾经是仙界的一位花神，而每个男子都是一位守护花神的使者，花神与护花使者相依相恋，经过转世轮回后，<color=255,128,0>百花仙子</color>将告诉你你前世花神或花神使者的称号。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_17",
+      "speaker": "镜花缘的条件",
+      "text": "等级大于10级的所有玩家.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_18",
+      "speaker": "镜花缘的奖励",
+      "text": "当所属的花神和花神使者相匹配且结为情侣之后，一定范围内情侣好感双倍；一定范围内自动回复生命.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_19",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送到百花仙子身边呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "C_29",
+      "speaker": "师徒系统的条件",
+      "text": "等级小于等于20级可以拜师，大于等于30级可以成为师父.",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_30",
+      "speaker": "成为师徒",
+      "text": "凡等级小于等于20级的玩家可以与等级大于等于30级的玩家组队，到杭州城找<color=255,128,0>天一居士</color>。与天一居士对话后，等级大于30级的玩家成为等级小于20级的玩家的师傅。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_31",
+      "speaker": "关于出师",
+      "text": "当徒弟在游戏里的等级大于或等于30级的时候，可以与师傅组队再找天一居士对话，宣布出师。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_32",
+      "speaker": "解除师徒关系",
+      "text": "玩家可以带上1000游戏币与天一居士对话，即可强行解除师徒关系。",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_33",
+      "speaker": "师徒系统的奖励",
+      "text": "师徒组队打怪时，师傅会额外给予徒弟一定的经验加成（师傅经验不会减少）<BR>徒弟出师后，系统会根据师傅帮助徒弟的多少给予不同的经验、元神以及金钱奖励。<BR>徒弟出师后，系统会赠送'出师礼包'，右键点开礼包，会得到大量的经验、元神以及金钱的奖励",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "C_34",
+      "speaker": "游戏指导员",
+      "text": "是否需要系统免费传送到天一居士身边呢？",
+      "img": "\\Head\\天宫\\008.img",
+      "options": [
+        {
+          "text": "需要",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不需要",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "NewBieTasks",
+    "B",
+    "C"
+  ],
+  "_source": "kmscript"
+}

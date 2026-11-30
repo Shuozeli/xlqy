@@ -1,0 +1,50 @@
+{
+  "npc_name": "飞飞",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "主角",
+      "text": "哎哟！真疼！滴在珠子上就行了？然后呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "飞飞仙女",
+      "text": "对了，我忘了告诉你，这附近魔物很多，仙魄和仙血很容易把它们招来！。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "主角",
+      "text": "你怎么不早说！糟糕，来了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "飞飞仙女",
+      "text": "看你的了！",
+      "img": "",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($凶鬼)",
+          "RunTask(\"\\Task\\主线任务\\凡尘仙女.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

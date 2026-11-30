@@ -1,0 +1,19 @@
+{
+  "npc_name": "孙小姐",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "孙小姐",
+      "text": "我最大的愿望就是开一家布店,那样我想穿什么衣服就可以穿什么衣服,想用什么布料就用什么布料.",
+      "img": "\\head\\城镇\\小姐\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "渡魔之法",
+  "name": "渡魔之法",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "辛可鉴"
+      ],
+      "task_text": "去巫山打魔石怪获得20块巫山云母交给辛可鉴。",
+      "description": "辛可鉴需要20块巫山云母作为制往生之镜，去巫山打魔石怪获得巫山云母交给辛可鉴，获得往生之镜把往生之镜带给岳无瑕。",
+      "required_items": [
+        {
+          "item_name": "巫山云母",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "岳无瑕"
+      ],
+      "task_text": "带着往生之镜和岳无瑕头钗到洞庭湖底找连城璧。",
+      "description": "把往生之镜带给岳无瑕看后从她那里得到岳无瑕头钗，带着这两样东西去找连城璧唤回他的记忆。",
+      "required_items": [
+        {
+          "item_name": "往生之镜",
+          "count": 1
+        },
+        {
+          "item_name": "岳无瑕头钗",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "连城璧"
+      ],
+      "task_text": "打败6只守卫虾兵。",
+      "description": "把往生之镜和岳无瑕头钗带给连城璧后，周围的6只守卫虾兵突然发起攻击，打败他们并去找清瑶公主解开连城璧的禁咒。",
+      "required_items": [
+        {
+          "item_name": "守卫虾兵甲",
+          "count": 1
+        },
+        {
+          "item_name": "守卫虾兵乙",
+          "count": 1
+        },
+        {
+          "item_name": "守卫虾兵丙",
+          "count": 1
+        },
+        {
+          "item_name": "守卫虾兵丁",
+          "count": 1
+        },
+        {
+          "item_name": "守卫虾兵戊",
+          "count": 1
+        },
+        {
+          "item_name": "守卫虾兵己",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 111500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 6
+    }
+  ],
+  "_source": "merged"
+}

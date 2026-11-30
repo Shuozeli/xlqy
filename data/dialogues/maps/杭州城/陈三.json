@@ -1,0 +1,132 @@
+{
+  "npc_name": "陈三",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "陈三",
+      "text": "多谢少侠出手相助！",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "陈三",
+      "text": "最近城外出现了一群野蜂，给出城入城的人带来了麻烦。",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($消灭野蜂 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "陈三",
+      "text": "最近城外<color=255,128,0>雁荡山附近</color>出现了一群野蜂，给出城入城的人带来了麻烦。请少侠帮忙除掉城外的<color=255,128,0>20只大马蜂</color>!",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "义不容辞!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"消灭野蜂\")",
+          "RunTask(\"\\Task\\杭州城\\消灭野蜂奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "ResetKillNum($大马蜂)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "我现在还有急事儿，以后再说吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($消灭野蜂 == 1)",
+          "If($大马蜂 << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "陈三",
+      "text": "请少侠一定帮忙除掉城外的野蜂！",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "陈三",
+      "text": "少侠真是好身手！",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\消灭野蜂奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($消灭野蜂 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "陈三",
+      "text": "多谢少侠出手相助！",
+      "img": "\\Head\\城镇\\老爷\\009.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

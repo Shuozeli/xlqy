@@ -1,0 +1,19 @@
+{
+  "npc_name": "客栈老板",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "客栈老板",
+      "text": "客官,您要点儿些什么?尽管跟伙计说。我们这儿的东西干净卫生，种类繁多,客房宽敞舒适，保您满意.",
+      "img": "\\head\\城镇\\老板\\002.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

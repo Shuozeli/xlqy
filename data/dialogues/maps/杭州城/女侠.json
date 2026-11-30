@@ -1,0 +1,74 @@
+{
+  "npc_name": "女侠",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "女侠",
+      "text": "掌柜的!把你这店里的最好的剑拿给我!给你双倍的银子!",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($女侠 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "女侠",
+      "text": "真不知道什么时候,我的剑法才能够跟师傅那样出神入化.",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "我们习武之人,都追求武功的极致,切记不能操之过急,不然很容易坠入魔道!!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "女侠",
+      "text": "你怎么跟我师傅一样唠唠叨叨的,张口闭口都是大道理.",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($女侠 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "女侠",
+      "text": "真不该踏入江湖,满眼的尔虞我诈,处处的勾心斗角,真想找一块净地平平淡淡的过日子.",
+      "img": "\\head\\邪派\\护法\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "人总是会后悔自己的当初,但是就算时间可以倒转,在特定环境下,决定还是一样的,所以,学会生活.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

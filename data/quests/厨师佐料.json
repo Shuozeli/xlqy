@@ -1,0 +1,36 @@
+{
+  "id": "厨师佐料",
+  "name": "厨师佐料",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【牛刀小试】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮柳叔打两斤清酒。",
+      "description": "从释武尊哪儿知道柳府闹鬼，于是到柳府查一查这件事是怎么回事,遇到看院的柳叔，他让自己帮忙打两斤清酒。",
+      "required_items": [
+        {
+          "item_name": "清酒",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "打败鬼魂",
+      "description": "柳叔给自己一只凤烛，当使用凤烛正想进院子查看的时候，一只鬼魂突然出现在院子里，打败他。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

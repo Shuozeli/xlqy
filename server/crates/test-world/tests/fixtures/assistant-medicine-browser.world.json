@@ -1,0 +1,69 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/medicine-browser",
+  "random_seed": 261003,
+  "clock": { "kind": "controlled", "unix_ms": 1791090000000 },
+  "accounts": [
+    {
+      "id": "assistant-medicine-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "assistant-medicine-browser-player",
+          "name": "助手用药甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100,
+            "life_skill_points": 100
+          },
+          "pools": { "life": 3271, "thew": 996, "mana": 2771, "pet_life": 2826 },
+          "currencies": { "gold": 10000000, "item_gold": 10000000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "equipment": [
+            { "slot": "head", "item": "金蝶钗" },
+            { "slot": "accessory", "item": "吉祥项链" },
+            { "slot": "ring-left", "item": "缘启钻戒" },
+            { "slot": "ring-right", "item": "缘启钻戒" },
+            { "slot": "wrist", "item": "含香手镯" },
+            { "slot": "body", "item": "三霄法裙" },
+            { "slot": "feet", "item": "莲花环绕靴" },
+            { "slot": "weapon", "item": "业火剑" },
+            { "slot": "mount", "item": "幻象" },
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "pet_level": 80,
+              "pet_faith": 220
+            }
+          ],
+          "bag": [
+            { "slot": 20, "item": "小还丹", "quantity": 1 },
+            { "slot": 21, "item": "馒头", "quantity": 1 },
+            { "slot": 22, "item": "二锅头", "quantity": 1 },
+            { "slot": 23, "item": "低级饲料", "quantity": 1 }
+          ],
+          "skills": [
+            { "skill": "道家/符术/001", "level": 9 },
+            { "skill": "道家/咒术/001", "level": 9 },
+            { "skill": "生活/剥取", "level": 10 },
+            { "skill": "生活/采集", "level": 10 },
+            { "skill": "生活/挖矿", "level": 10 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/符术/001" },
+            { "slot": 1, "skill": "道家/咒术/001" }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -1,0 +1,87 @@
+{
+  "id": "【八仙】断水流",
+  "name": "【八仙】断水流",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 6,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "莫再提",
+        "莫再讲"
+      ],
+      "task_text": "到杭州城找莫再讲查问一下原因。",
+      "description": "莫再提以前家里很穷，于是带着弟弟莫再讲一起到外面去闯天下。后来，弟弟受不了外边的苦，又回了家。而现在他已经混出了点小名气，再回来找他，他却不认莫再提了！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "莫再提",
+        "莫再讲"
+      ],
+      "task_text": "兄弟俩说法不一，还得回去找莫再提谈一谈。",
+      "description": "按照弟弟莫再讲所说，当年兄弟俩一起闯荡江湖之时，在破庙里被莫再提卖掉，拿了银子跑掉了！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "莫再提",
+        "莫再讲",
+        "金仆一"
+      ],
+      "task_text": "在杭州城找一个叫金仆一的老乞丐了解事情真相。",
+      "description": "从莫再提口总了解到，有个老乞丐叫金仆一当年和兄弟俩同住那间破庙。第二天早上他与弟弟同时不见了踪影，可能两件事不相干，不过还是找金仆一问一下比较好，毕竟是一条线索。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "莫再提",
+        "莫再讲",
+        "金仆一"
+      ],
+      "task_text": "将事情的真相告诉莫再提。",
+      "description": "原来真的是金仆一在破庙时抱走了熟睡的弟弟，并告诉弟弟是哥哥把他买给了自己。后来小家伙趁金仆一不注意的时候跑了，金仆一也没有追到……",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "莫再提",
+        "莫再讲",
+        "金仆一"
+      ],
+      "task_text": "再去找莫再讲将事情的真相告诉他。",
+      "description": "现在需要你再去找一趟莫再讲，让他也了解事情的真相。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 5,
+      "npc_names": [
+        "莫再提",
+        "莫再讲"
+      ],
+      "task_text": "弟弟原谅了哥哥，将结果告诉莫再提。",
+      "description": "没想到又做了件好事，不过现在最重要的事情是……将结果告诉莫再提,消除兄弟之间的误会。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

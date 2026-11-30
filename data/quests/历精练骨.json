@@ -1,0 +1,38 @@
+{
+  "id": "历精练骨",
+  "name": "历精练骨",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "魏信灵"
+      ],
+      "task_text": "到武当山的凶僧那帮魏信灵找回被盗走的照夜玉狮子马和银马鞍.",
+      "description": "魏信灵的宝马和马鞍被武当山的凶僧盗走，恰好魏信灵有事要办，急需这两件东西，帮忙从凶僧手中夺回这两样东西。",
+      "required_items": [
+        {
+          "item_name": "照夜玉狮子马",
+          "count": 1
+        },
+        {
+          "item_name": "银马鞍",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 58000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "鞭炮辞旧岁",
+  "name": "鞭炮辞旧岁",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【错落江湖－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "帮江陵府的华大官人到武陵源寻找华大猛的带领的车队.并打败飞飞仙女",
+      "description": "进药的车队被洗劫，其他三处的伙计都侥幸逃脱，唯独武陵源的车队至今不见踪影，华大官人焦急万分.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "与飞飞仙女交涉",
+      "description": "对打过后才发现该女子也受了伤.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "从华大猛那了解真相.",
+      "description": "原来洗劫药材车并不是飞飞仙女所为，而是另有一群魔物攻击，飞飞仙女是来救人的，但被魔物打伤。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 3,
+      "npc_names": [],
+      "task_text": "向飞飞仙女道歉.",
+      "description": "得知真相后向飞飞仙女道歉.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

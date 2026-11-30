@@ -1,0 +1,92 @@
+{
+  "npc_name": "丫鬟翠霞",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "翠霞",
+      "text": "我们小姐可是杭州城最有名的才女呢,人又漂亮,提亲的人把门槛都踩平了.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($送桂花糕 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "翠霞姑娘,月娥让我给帮她带来一些桂花糕给你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "翠霞",
+      "text": "太感谢你了,我正担心小姐知道我没带桂花糕之后会不高兴呢.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "以后可不要那么粗心了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"桂花糕\",1,$数量);",
+          "If ($数量 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "翠霞",
+      "text": "<color=255,128,0>桂花糕</color>呢?不是都被你偷吃了吧?",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($数量 >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "翠霞",
+      "text": "我会记住的,让你特意跑了这么远,真是过意不去,谢谢你.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "姑娘客气了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\送桂花糕.txt\")",
+          "SetTaskVar($送桂花糕,2)",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

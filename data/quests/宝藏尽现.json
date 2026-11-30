@@ -1,0 +1,11 @@
+{
+  "id": "宝藏尽现",
+  "name": "宝藏尽现",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 56,
+  "steps": [],
+  "_source": "merged"
+}

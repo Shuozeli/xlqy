@@ -1,0 +1,121 @@
+{
+  "npc_name": "路路精",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "路路精",
+      "text": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广的多.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "路路精",
+      "text": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广的多.城里人不识好歹,他的名声居然在我之上!",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "听说在江陵府前辈您的路子最广,李龙极特意让我来帮他向您请教救他妻子的事.事情是这样的……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "路路精",
+      "text": "哈哈哈,你算找对人了,我的路子比我弟弟路路通要广的多,还是年轻人有眼力.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "前后几次周折,上天入地的招都用尽了,为何还是救不出人来?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "路路精",
+      "text": "说来话长,据我所知这桐柏山秘道原是李家的陵寝,之前太平时我也曾进去过,确是风水宝地.可不久前陵寝里突然出现了大批妖物,为首的是一伙双斧猪头怪.想要救人必须杀掉双斧猪头怪,不然向外的通路永远打不开.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "原来如此!难怪之前总是徒劳!多谢前辈指点,我这就去除掉双斧猪头怪.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "路路精",
+      "text": "年轻人果然胆识过人,孺子可教,哈哈哈.多加小心,双斧猪头怪可不好对付.你若能杀了它们,找到<color=255,128,0>灵兽丹</color>交给被禁锢之人,便可救人出去了.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\路路精的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($天长有尽 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "路路精",
+      "text": "小心对付双斧猪头怪!找出<color=255,128,0>灵兽丹</color>交给杨玉欢,便可以救人出去了.",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "路路精",
+      "text": "一路精来路路精,路路精通好顺风.江陵府里千万户,有谁能比我聪明?哈哈哈,我老弟路路通比我差远了!",
+      "img": "\\Head\\天宫\\056.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

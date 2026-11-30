@@ -1,0 +1,41 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/roaming-city-browser",
+  "random_seed": 0,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1791086400000
+  },
+  "accounts": [
+    {
+      "id": "assistant-roaming-city-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "assistant-roaming-city-player",
+          "name": "城区漫游甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 17952,
+            "y": 7216
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

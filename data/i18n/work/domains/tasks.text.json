@@ -1,0 +1,1889 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "tasks.text",
+ "date": "2026-11-19T21:11:41Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 2958,
+  "distinct_sources": 2958,
+  "translated_sources": 2956,
+  "catalog_entries": 2956,
+  "skipped_local": 0,
+  "skipped_model": 0,
+  "failed": 2,
+  "qa_warnings": 171,
+  "reviewed": 734,
+  "review_changes": 119,
+  "review_flags": 52,
+  "main_story_reviewed": 287,
+  "proxy_calls": 29,
+  "proxy_call_seconds": 132,
+  "wall_seconds": 89
+ },
+ "failed": [],
+ "skipped": [],
+ "qa_warnings": [
+  {
+   "source": "东施姑娘因容貌的原因而备受冷落。在您的劝说下，东施姑娘很欣慰。但仍想看自己的容貌，应东施姑娘的要求去杭州城南药店附近找到颜碧玉借得铜镜，帮助东施姑娘完成心愿。",
+   "target": "Young Lady Dongshi has been cold-shouldered because of her appearance. Under your persuasion, Young Lady Dongshi feels much comforted, yet she still wants to see her own appearance. At Young Lady Dongshi's request, go near the southern apothecary in Hangzhou City to find Yan Biyu and borrow a bronze mirror to help fulfill her wish.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "东来的表妹在雁荡山出事了,据说是被狼害死的.愤怒的东来要我为他杀死15只白狼和10只影狼来报仇.",
+   "target": "Donglai's cousin met with misfortune on Yandang Mountain, said to have been killed by wolves. Furious Donglai wants me to kill 15 White Wolves and 10 Shadow Wolves for him to take revenge.",
+   "warning": "glossary term not used: Fury"
+  },
+  {
+   "source": "乱世里最苦的就是老百姓。凤仙就是其中的一个。尽自己的绵薄之力帮帮他们吧！",
+   "target": "The commoners suffer the most in troubled times. Fengxian is one of them. Do your small part to help them!",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "从凌源那得知原来萧木等被妖人所幻化，普贤大师应该有治病的良方，找到普贤大师求救以解众生之危难。可从花雨洞的众蜘蛛身上获得.",
+   "target": "You learn from Lingyuan that Xiao Mu and the others were bewitched by fiends, and Master Puxian should have a remedy. Find Master Puxian for help to save the common folk. They can be obtained from the spiders in Flower Rain Cave.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "从渔翁处得知五香粉的妙用，带给风月婆婆，得知玲珑盾的下落更多加了几分把握。",
+   "target": "You learn from the fisherman how useful Five-Spice Powder is and bring it to Granny Fengyue, gaining even more confidence in discovering the whereabouts of Linglong Shield.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "从花仙子身上取得重玄晶，使得妖魔身上的妖气尽散",
+   "target": "Obtain Heavy Xuan Crystal from Flower Fairy to completely disperse the fiendish aura on the monsters and Demons.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)",
+   "target": "You learn from Flower Child that Sun Bingjian in the east of the city is flying into a rage over his sister. It turns out his sister Sun Bing Xue defied her family to pledge lifelong love with a poor scholar, Tianle, and asked the male and female Protagonists to help find her. In the southern outskirts of Hangzhou City, the male and female Protagonists meet a worried Sun Bing Xue and Tianle. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or plight and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, they need an Item called Two-Life Stone. Moved by their true love, the male and female Protagonists decide to help this pair of Mandarin Ducks in Distress.\nFlow: Flower Child (accept Quest) -> Sun Bingjian (learn the cause) -> Sun Bing Xue and Tianle (find the parties involved) -> kill mantises (obtain Item \"Two-Life Stone\", acquired by male Protagonist) -> Sun Bing Xue and Tianle (turn in Quest)",
+   "warning": "glossary term not used: Thunderclap"
+  },
+  {
+   "source": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。",
+   "target": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the whereabouts of Linglong Shield.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。被传送到原界之门跟前，原来居然是一道会说话的门，姑且看它说些什么吧！",
+   "target": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the whereabouts of Linglong Shield. Teleported right up to Origin Gate, you find it is actually a talking gate - let us see what it has to say for now!",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "仙岛金凤用心血啄成的贞光明珠不幸落入山神手中，为夺回心爱的明珠金凤化身为人形守在洞口，等待有缘人解救。",
+   "target": "Zhen Guang Pearl, forged with heart's blood by Golden Phoenix of Fairy Island, unfortunately fell into the hands of Mountain Deity. To win back her beloved pearl, Golden Phoenix transforms into human form and guards the cave entrance, waiting for a fated hero to rescue her.",
+   "warning": "glossary term not used: Immortal, Metal"
+  },
+  {
+   "source": "传送了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
+   "target": "The mysterious sheet music \"Guangling San\", passed down for thousands of years, is every musician's dream. Obtaining the score and playing it is an even greater honor for any musician. I heard the famous musician Musician Cai knows the whereabouts of the score. It is better to go there and ask around first.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "住在仙霞岭的木沐是五行有缘人之一，去看看有什么能帮忙的。",
+   "target": "Mu Mu, who lives on Xianxia Ridge, is one of those fated with the Five Elements. Go see what help you can offer.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "住在杭州城的水灵是五行有缘人之一，去看看有什么能帮忙的。",
+   "target": "Shui Ling, who lives in Hangzhou City, is one of those fated with the Five Elements. Go see what help you can offer.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "何仙姑的元神在杭州城的少林叛僧手里。",
+   "target": "He Xiangu's Primal Spirit is in the hands of a Shaolin Renegade in Hangzhou City.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "八卦秘阵门是从远古流传下来的，一个比较神秘的门派。向来以除魔扶正为己任，最擅长八卦秘阵。\n一千年前，至邪至魔的邪魔龙神出世，在人间掀起腥风血雨，此魔物真身不死，大肆残杀名门正派人士，正当世人嗟叹失志之时，八卦秘阵门掌门携其门下弟子千人，结八卦秘阵，经九九八十一天，终将邪魔龙神封印在七星洞底……\n谁想，千年后，封印松动，邪魔龙神又有欲出之势，此时因被困于八卦秘阵，暂时还无法挣脱逃到人间。但经千年的八卦秘阵，法力也渐渐消失，邪魔龙神出世，只不过是时间问题而已……\n受守阵一族--土星之托，前赴七星洞协助他们。",
+   "target": "Bagua Secret Array Sect is a somewhat mysterious Sect passed down from antiquity. It has always taken eliminating Demons and upholding righteousness as its duty, and is most skilled in Bagua secret arrays.\nOne thousand years ago, the supremely evil and demonic Demon Dragon God emerged, stirring up a storm of blood and slaughter in the mortal world. This demon's true body was immortal and slaughtering many renowned figures of the righteous Sects. Just when the world sighed in despair, the leader of Bagua Secret Array Sect led a thousand disciples to form a Bagua secret array, and after eighty-one days finally sealed Demon Dragon God at the bottom of Seven Star Cave...\nWho could have thought that a thousand years later, the seal would loosen and Demon Dragon God would show signs of breaking out again. At this moment, trapped in the Bagua secret array, it cannot yet break free and escape into the mortal world. Yet after a thousand years, the Bagua secret array's magic power is gradually fading, and Demon Dragon God's emergence is only a matter of time...\nEntrusted by the array-guarding clan - Tu Xing - head to Seven Star Cave to assist them.",
+   "warning": "glossary term not used: MP, Earth"
+  },
+  {
+   "source": "农夫胡谷子侄死于非命。农夫胡谷要整理死去儿子和侄子的遗物,帮他找一趟棺材铺老板,选两套好棺木来安葬死者.",
+   "target": "Farmer Hu Gu's son and nephew met an untimely death. Farmer Hu Gu needs to sort through the belongings of his late son and nephew; go visit Coffin Shop Owner for him and pick out two good coffins to bury the dead.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "到七星洞(126,22)收集三种水晶。",
+   "target": "Go to Seven Star Cave (126,22) to collect three kinds of crystals.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "到七星洞二层收集三种水晶。",
+   "target": "Go to Seven Star Cave 2F to collect three kinds of crystals.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "到花雨洞收集制衣材料上好的锦缎，杭州城丝线商人处购买金丝、银丝。",
+   "target": "Go to Flower Rain Cave to collect Fine Brocade as clothing Material, and buy gold thread and Silver Thread from the Silk Merchant in Hangzhou City.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "到雁荡山为杭州当铺附近的孙婆婆收集两个蜂巢。",
+   "target": "Go to Yandang Mountain to collect 2 Beehives for Granny Sun near the Hangzhou pawnshop.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "到雁荡山的土狼那为雷天收集全法杖的碎片。",
+   "target": "Go to the jackals in Yandang Mountain and collect all Staff Fragments for Lei Tian.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "原来洗劫药材车并不是飞飞仙女所为，而是另有一群魔物攻击，飞飞仙女是来救人的，但被魔物打伤。",
+   "target": "It turns out Fairy Feifei was not behind the looting of the medicinal herb cart; another group of fiends attacked instead. Fairy Feifei came to rescue people, but was wounded by the fiends.",
+   "warning": "glossary term not used: P. ATK, Demon"
+  },
+  {
+   "source": "去仙霞岭找五行有缘人之一的木沐看看有什么可以帮忙的。",
+   "target": "Go to Xianxia Ridge and find Mu Mu, one of those fated with the Five Elements, to see if there is any way to help.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "去杭州城找五行有缘人之一的水灵看看有什么可以帮忙的。",
+   "target": "Go to Hangzhou City and find Shui Ling, one of those fated with the Five Elements, to see if there is any way to help.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "去菜市看看!找到韩闯的老婆朱妮。朱妮长得很漂亮，很好认，但脾气比较火爆!",
+   "target": "Go check out the vegetable market! Find Han Chuang's wife, Zhu Ni. Zhu Ni is very pretty and easy to spot, though her temper is rather fiery!",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "周生要送鳄鞘翡翠镶金剑给青梅竹马的表妹作生日礼物,我只好帮他收集贵重的材料:十块金沙矿石,七块翡翠,两张鳄鱼皮.",
+   "target": "Zhou Sheng wants to give a crocodile-sheathed jadeite-inlaid golden sword as a birthday gift to his childhood sweetheart cousin, so I have to help him gather precious materials: 10 Gold Sand Ore, 7 Jadeite, and 2 Crocodile Hide.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "善有善报,恶有恶报.施主一身修为虽然已经有相当的火候,但是要对付摄取柳夫人魂魄的人怕还有一定的差距.如果现在告诉你是谁,其实是害了你.如果你相信我,就去帮我找三件东西!",
+   "target": "Good is rewarded with good, and evil with evil. Although your cultivation has already reached a considerable level, there is still a gap when it comes to dealing with the one who seized Lady Liu's soul. Telling you who it is right now would only harm you. If you trust me, go find three things for me!",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
+   "target": "After finding Luosha at (38,257) in Seven Star Cave, help him collect the Three Sacred Demon-Subduing Artifacts from the three minor bosses near (44,262).",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
+   "target": "Search near (38,256) on the first floor of Seven Star Cave for Formation Clan - Luosha.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "在太湖湖底，捉万年草精交给华陀.",
+   "target": "At Lake Tai Bed, catch a Millennia Grass Spirit and deliver it to Hua Tuo.",
+   "warning": "glossary term not used: Catch Grass Spirit"
+  },
+  {
+   "source": "在太湖湖底，捉娃娃鱼交给华陀.",
+   "target": "At Lake Tai Bed, catch a giant salamander and deliver it to Hua Tuo.",
+   "warning": "glossary term not used: Catch Salamander"
+  },
+  {
+   "source": "在杭州城找到断水流并询问有关汉钟离元神的下落。",
+   "target": "Find Duan Shuiliu in Hangzhou City and ask about the whereabouts of the Zhongli Quan Soul.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "在杭州西北郊，清风被强盗王二麻子将玉石和珍宝镶嵌而成的家传宝夺走。将强盗王二麻子杀死并夺回家传宝物吉祥顶戴给清风。",
+   "target": "In the northwestern outskirts of Hangzhou, Qingfeng had his heirloom treasure, encrusted with jade and jewels, stolen by the bandit Wang Ermazi. Kill the bandit Wang Ermazi, retrieve the family heirloom Jixiang Headdress, and return it to Qingfeng.",
+   "warning": "glossary term not used: Socket"
+  },
+  {
+   "source": "在武夷山秘道找到烟魔杀死烟魔获得斩天断地棍，然后告诉炼魂。",
+   "target": "Find Yan Mo in the Wuyi Mountain Secret Path, defeat Yan Mo to obtain the Sky-Cleaving Earth-Severing Staff, and then inform Lian Hun.",
+   "warning": "glossary term not used: Demon"
+  },
+  {
+   "source": "夕阳无限好，只是近黄昏。谁说近黄昏的爱情就可以不浪漫？看，杨大爷和杨大妈正在湖畔远眺，许是忆起从前的种种吧！原来杨大妈正为结婚60年的事情和杨大爷不依不饶呢。杨大爷也想趁着这个机会表达这60年来杨大妈的情意，做了一套马车想带杨大妈出去转转，可差的就是拉车的好马。最让杨大爷满意的有三种马---步景，飞香和玉逍遥。（寻得三种马中的任意一匹即可）由男主角找到马贩购买马匹，以偿二老心愿.\n流程：花童(接任务)→ 杨大爷和杨大妈(当事人)→ 马贩(购得步景/飞香/玉逍遥) → 杨大爷和杨大妈(交任务)",
+   "target": "The sunset is endlessly beautiful, yet close to dusk. Who says romance cannot exist when love nears dusk? Look, Grandpa Yang and Auntie Yang are gazing far out by the lakeside, perhaps reminiscing about the past! It turns out Auntie Yang is relentless with Grandpa Yang over their 60th marriage anniversary. Grandpa Yang also wants to take this opportunity to express his gratitude for Auntie Yang's affection over the past 60 years. He made a carriage and wants to take Auntie Yang out for a drive, but lacks a fine horse to pull it. The three horses that satisfy Grandpa Yang most are Bu Jing, Flying Incense, and Jade Carefree (obtaining any one of the three will do). The male Protagonist must find Horse Dealer to purchase a horse and fulfill the two elders' wish.\nProcess: Flower Child (Accept Quest) -> Grandpa Yang and Auntie Yang (Involved Parties) -> Horse Dealer (Purchase Bu Jing / Flying Incense / Jade Carefree) -> Grandpa Yang and Auntie Yang (Complete Quest)",
+   "warning": "glossary term not used: Endless Sunset"
+  },
+  {
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "target": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "守阵一族--天星可以帮助将破碎的水晶合成完成的水晶。",
+   "target": "Array Guard - Tianxing can help craft shattered crystals into a complete crystal.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "将药交给凤仙",
+   "target": "Give the medicine to Feng Xian.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "少林叛僧手里有何仙姑的原神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
+   "target": "The Shaolin Renegade holds He Xiangu's primordial spirit, but demands 20 Celestite and 20 Red Sandalwood in exchange. Collect Red Sandalwood from Stone Vine Fiends in Strange Stone Cave, and keep an eye out for Celestite as you go since it is a common Material.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "岳无瑕的未婚夫连城璧一个月前去洞庭湖底寻找一件宝物，一直未归。岳无瑕放心不下，但又手无缚鸡之力，想烦请你帮我寻找连城璧的下落。",
+   "target": "Yue Wuxia's fiance Lian Chengbi went to Dongting Lake Bed a month ago to search for a treasure and has not returned. Yue Wuxia is worried sick, yet has no strength to fight, so she asks for your help to find the Fall of Lian Chengbi.",
+   "warning": "glossary term not used: Find Lian Chengbi"
+  },
+  {
+   "source": "市场火爆需要大量矿石.帮忙收集.",
+   "target": "Booming trade demands plenty of ore. Help gather some.",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "带上幻魔珠去解救被幻化了的萧木。",
+   "target": "Take the Illusion Demon Bead to rescue Xiao Mu, who has been transformed.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "帮助严老汉消灭毁坏庄稼的害虫——花蝴蝶.",
+   "target": "Help Old Man Yan wipe out the Flowery Butterflies ruining his crops.",
+   "warning": "glossary term not used: Flowery Butterfly"
+  },
+  {
+   "source": "帮助人，是快乐的。终于将药配好了。凤仙得到药一定会很高兴吧。",
+   "target": "Helping others brings joy. The medicine is finally mixed. Fengxian will surely be thrilled to get it.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "帮原界之门到天台山和仙霞岭找到香料和香樟树叶，这两样东西出自食人花和蜜蜂身上，并合成为香皂。",
+   "target": "Help Origin Gate go to Tiantai Mountain and Xianxia Ridge to find spices and Camphor Leaves from Man-Eating Flowers and bees, then Craft them into Scented Soap.",
+   "warning": "glossary term not used: Camphor Leaf"
+  },
+  {
+   "source": "帮萧木将玫瑰花束送给心爱的人彩霞.",
+   "target": "Help Xiao Mu deliver the Rose Bouquet to his beloved Cai Xia.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "帮萧木收集各色玫瑰共99朵，向心爱的姑娘表达爱意。",
+   "target": "Help Xiao Mu collect 99 roses of various colors in total to express his love to the girl he adores.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "帮金凤取回碧澜圣水和五味汁液各10瓶以除明珠附着的妖气。",
+   "target": "Help Jinfeng retrieve 10 bottles each of Bilan Holy Water and Five-Flavor Juice to purge the demonic aura clinging to the luminous pearl.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "帮魏信灵打探衡山土匪的动向，并带回20顶土匪的斗笠做为见证.",
+   "target": "Help Wei Xinling scout the movements of the Mount Heng bandits and bring back 20 Bandit's Bamboo Hats as proof.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "徐二要结婚了，婚礼上还缺少一些神秘的东西，徐老很着急，希望能有人帮忙收集，别耽误了婚期.去仙霞岭密道石锤盗贼那碰碰运气。",
+   "target": "Xu Er is getting married soon, and the wedding still lacks a few mysterious items. Elder Xu is very anxious and hopes someone can help gather them so the wedding date is not delayed. Go to the Xianxia Ridge Secret Path and try your luck with Hammer Bandit.",
+   "warning": "glossary term not used: Marriage"
+  },
+  {
+   "source": "想要找黄雷子借飞仙台但他的脾气却异常暴躁，暗中观察才知道原来黄雷子的雷电杵被猴子偷走了，索性先帮他找回雷电杵，再作打算。",
+   "target": "I wanted to borrow the Feixian Terrace from Huang Leizi, yet his temper is extraordinarily fierce. Observing in secret, I learned that Huang Leizi's Thunder Pestle was stolen by a monkey. I might as well help him recover the Thunder Pestle first and plan from there.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "找到守阵一族--天星后，经她解说，答应帮她从洞里的怪物身上收集三种水晶。",
+   "target": "After finding Array Guard - Tianxing and hearing her explanation, I agreed to help her gather three kinds of crystals from the monsters inside the cave.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "找南门附近药店的药店伙计取药.",
+   "target": "Go to the Apothecary Clerk at the apothecary near the South Gate to get the medicine.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "按信中所说，将书信转给在杭州城北码头附近的马致远。",
+   "target": "As stated in the letter, pass the letter along to Ma Zhi Yuan near the north dock of Hangzhou City.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "收集仙灵芝，龙蜒草，百花蜜各10个。交于杭州镖局附近的隐士王方平。",
+   "target": "Collect 10 Immortal Lingzhi, 10 Dragon-Ambergris Herb, and 10 Hundred Flower Honey. Deliver them to Hermit Wang Fangping near the Hangzhou Escort Agency.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+   "target": "Master Puxian refined three items into the Phantom Demon Pearl, which can free Xiao Mu's bewitched soul. The two Spouses brave the dangers and carry the Phantom Demon Pearl to rescue Xiao Mu.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "最近天目山上的蚂蚁数量骤增,啃啮树木,乡亲们人手不够.帮忙清除蚂蚁.",
+   "target": "Recently, the number of ants on Tianmu Mountain has surged, gnawing at the trees, and the villagers are short-handed. Help clear out the ants.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "有食尸夜叉在昨天夜里抢走了冯寡妇新亡丈夫的灵柩,逃出江陵南门去了.必须尽快找回灵柩,让死者入土为安.",
+   "target": "A Corpse Yaksha stole Widow Feng's newly deceased husband's coffin last night and fled out Jiangling South Gate. You must recover the coffin as soon as possible so the dead can rest in peace.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "target": "I wanted to ask Hei Yanzi to borrow White Crane Tier, but he demanded 20 Human-Serpent Pills from Century Snake-Men of Dongting Lake in exchange. With no other choice, I can only go look for them.",
+   "warning": "glossary term not used: Century Snake-Man"
+  },
+  {
+   "source": "杀死七星洞(54,258)附近的邪魔龙神。",
+   "target": "Kill the Demon Dragon God near Seven Star Cave (54,258).",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "李木的木材店断了1个月的货源,前去调查的伙计也失踪了.去衡山找回木材店伙计,交给他掌柜送来的盘缠.",
+   "target": "Li Mu's lumber shop has been cut off from supplies for a month, and the clerk sent to investigate has gone missing. Go to Hengshan, find the Lumber Shop Clerk, and give him the travel funds sent by the shopkeeper.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "杨大妈和杨大爷60年来相濡以沫，临近结婚庆典，杨大爷想给杨大妈一个惊喜，请人帮他完成心愿。",
+   "target": "Auntie Yang and Grandpa Yang have supported each other through thick and thin for sixty years. With their wedding anniversary approaching, Grandpa Yang wants to give Auntie Yang a surprise and asks someone to help fulfill his wish.",
+   "warning": "glossary term not used: Marriage"
+  },
+  {
+   "source": "杭州城的许季山是好吃之人,为了一品蟹黄美味竟以千金相换.太湖湖底的螃蟹或许会有蟹黄,但是这个季节有蟹黄的螃蟹真的不好找,看在钱的份上去拼命吧.",
+   "target": "Xu Jishan of Hangzhou City is a food lover who even offered a thousand taels of gold just to taste Crab Roe. Crabs at Lake Tai Bed might have Crab Roe, though crabs with roe are really hard to find in this season. For the sake of the money, risk your life and go!",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "桐柏山秘道是李家的陵寝,现在里面妖魔横行,妖魔之首是一个巨斧恶鬼头领,杀掉它找到灵鬼丹交给杨玉欢便能救人了.",
+   "target": "Tongbai Mountain Secret Path is the Li family tomb, and now monsters run rampant inside. The leader of the monsters is a Greataxe Ghost Chief. Kill it, find the Spirit Ghost Pill, and give it to Yang Yuhuan to save people.",
+   "warning": "glossary term not used: Demon"
+  },
+  {
+   "source": "桐柏山秘道里出现了无数妖魔,破坏了陵寝的风水,李家也因此中落.帮李龙极弄来7只白猪妖的爪子和7只黑猪妖的獠牙回来,以便弄清这些妖怪的来路.",
+   "target": "Countless monsters have appeared inside Tongbai Mountain Secret Path, ruining the feng shui of the tomb and causing the Li family to decline in fortune as a result. Help Li Longji bring back 7 Boar Demon Claws and 7 Black Boar Demon Tusks so we can figure out where these monsters came from.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "棺木已经做好，将棺木拿给农夫胡谷.",
+   "target": "The coffin is finished. Take the coffin to Farmer Hu Gu.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "欢迎来到<仙侣奇缘II>!从现在起,您将伴随着我们最真诚的祝福,开始愉快的仙侣之行!\n为了让您能够更轻松的游戏，前10级的玩家可以免费找新手指导员领取双倍经验。",
+   "target": "Welcome to \"Xian Lv Qi Yuan II\"! From this moment on, you will begin a joyful journey of immortal companions with our sincerest blessings!\nTo make your game smoother, players below level 10 can visit Novice Guide for free to claim double EXP.",
+   "warning": "glossary term not used: Immortal Bond"
+  },
+  {
+   "source": "正待与仙女说话之时，身边突然出现了尸刀鬼魅，幸亏仙女提醒.",
+   "target": "Just as I was about to speak with the fairy maiden, a Corpse-Blade Wraith suddenly appeared beside us; fortunately, the fairy maiden warned me in time.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "江陵千里水周遭，云梦兰舟烟雨桥。\n黄鹤楼中觑宇宙，洞庭湖上数波涛。\n仙魔常伴人心在，福祸何须法眼瞧？\n一骑恩仇尘梦远，秋霜和血共拂刀。\n\n        ----<仙侣奇缘-华中风云>",
+   "target": "Jiangling spans a thousand li encircled by water, Yunmeng holds magnolia boats and misty rain bridges.\nGazing at the cosmos from Yellow Crane Tower, counting waves across Dongting Lake.\nImmortal and Demon dwell ever within the human heart, why peer for fortune or woe with a Dharma eye?\nLone rider of grudges and debts far from mortal dreams, autumn frost and blood swept together across the blade.\n\n----<Xian - Central China Lv Qi Storms Yuan>",
+   "warning": "glossary term not used: Xian Lv Qi Yuan"
+  },
+  {
+   "source": "江陵府有一位很出名的摸金校尉,叫做路路精,是消息灵通路子广阔的人士,帮李龙极去找他想想办法.",
+   "target": "There is a famous grave robber in Jiangling Prefecture named Lulu Spirit, a well-informed man with wide connections. Help Li Longji go find him to think of a plan.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "江陵府的魔猴崽偷走了黄雷子的得意兵器雷电杵,使他大发雷霆.将雷电杵找回来,或许拉他加入的事能有转机.",
+   "target": "A Demon Monkey Cub in Jiangling Prefecture stole Huang Leizi's prized weapon, the Thunder Pestle, throwing him into a fury. Recover the Thunder Pestle, and there may be a turning point in persuading him to join.",
+   "warning": "glossary term not used: Thunderclap"
+  },
+  {
+   "source": "由于药材不足，需要从南门附近的老猎人(57,165)那里寻得虎骨，从饰品店附近的行脚商(41,153)那里买来麝香，交给药店伙计。药店伙计只有得到了这两样药材才能够给凤仙的爷爷配药。",
+   "target": "Due to a shortage of medicinal herbs, you need to find tiger bone from the Old Hunter [57,165] near the south gate and buy musk from the Itinerant Trader [41,153] near the accessory shop, then deliver them to the Apothecary Clerk. Only after getting these two herbs can the Apothecary Clerk prepare medicine for Fengxian's grandfather.",
+   "warning": "glossary term not used: Nearby, Immortal"
+  },
+  {
+   "source": "白坤子因为受到捉弄愤怒不已,撕毁了《宝物通典》.只好去洞庭湖找书的原主人周生帮忙.",
+   "target": "Bai Kunzi became furious after being pranked and tore up the Treasure Compendium. There is no choice but to go to Dongting Lake and ask the book's original owner, Zhou Sheng, for help.",
+   "warning": "glossary term not used: Fury"
+  },
+  {
+   "source": "萧木和几个考生一起赶考,考试结束,众考生也都回来了,唯独不见萧木,彩霞心急不已,请人帮忙询问同行考生凌源",
+   "target": "Xiao Mu traveled to take the exam with several candidates. When the exam ended, all the other candidates returned except Xiao Mu. Cai Xia is anxious and asks someone to inquire with fellow candidate Lingyuan.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "萧木将玫瑰花做成花束想送给心爱的姑娘，但苦不知姑娘心意。因此不敢贸然前往，因此请中间人拿着信物代为转达。",
+   "target": "Xiao Mu arranged roses into a bouquet to give to the girl he loves, but he worries he does not know her feelings. Not daring to go rashly, he asks a go-between to carry a keepsake and convey his message for him.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "萧木钟情于美丽的姑娘，苦于无法表达爱意，听说带刺的玫瑰可以表达爱情，寻好心人以助之。",
+   "target": "Xiao Mu is infatuated with a lovely girl, yet struggles to express his love. Having heard that thorny roses can express love, he seeks a kind-hearted person to help him.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "蟾蜍青蛙本是有益之物,但是太湖却出现了一些剧毒蛙.这些毒蛙时刻威胁着太湖百姓的生命安全,帮忙清理太湖毒蛙.",
+   "target": "Toads and frogs are naturally beneficial creatures, yet some highly venomous frogs have appeared in Taihu. These toxic frogs constantly threaten the lives and safety of Taihu's people. Help clear out the Taihu toxic frogs.",
+   "warning": "glossary term not used: HP"
+  },
+  {
+   "source": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
+   "target": "Bandits are running rampant on Hengshan, and Wei Xinling cannot rescue the people from danger alone. He asks someone to send a message to Hou Ying to inform him of the situation and seek reinforcement.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "被幻化的萧木得救，说明妖怪来历，夫妻二人齐心协力铲除妖魔。",
+   "target": "Xiao Mu, who was transformed by illusions, is saved and explains where the monsters came from. The two spouses join forces to eradicate the fiend.",
+   "warning": "glossary term not used: Wood, Demon"
+  },
+  {
+   "source": "贞光明珠虽然被取回但却因长期停留在妖洞而不能重现往日光彩，帮金凤找回所要的物品令明珠重放异彩。",
+   "target": "Although the Zhen Guang Pearl was recovered, it cannot shine as it once did because it stayed in the demon cave for so long. Help Jinfeng find the needed item so the pearl can gleam once more.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是及其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
+   "target": "Auntie Zhao's illness is not beyond cure, only that the required Millennium Ginseng and Millennium Lotus are exceedingly precious things, and moreover the Stone Fiends and Fire Rock Spirits of Strange Stone Cave are extraordinarily fierce, so she cannot obtain them on her own. Since this is a task assigned by Lord Shangshu, you must complete it no matter how difficult.",
+   "warning": "glossary term not used: Quest, Demon"
+  },
+  {
+   "source": "酒楼生意红火,需要大量田鸡腿.",
+   "target": "Business at the tavern is booming, and they need a large quantity of Frog Legs.",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "酒楼的生意越来越好，材料却越来越稀缺了。据说是驯鹿，斑纹虎，土狼都有了灵性。",
+   "target": "Business at the tavern is booming, yet materials are growing ever scarcer. Rumor has it that reindeer, Striped Tiger, and coyotes have gained spiritual awareness.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "金河图乃黑白子得与故人之手并令他转交王难姑，此金河图是一张棋谱，打算先研究后再迟些归还。平日皆将此图置于金银棋盘中。今日得回棋盘，定要将此图物归原主。再看看王难姑还有什么事情需要帮助的.",
+   "target": "The Golden River Map came into Hei Baizi's hands from an old friend, who asked him to pass it on to Wang Nangu. Since this Golden River Map is a chess manual, he planned to study it first and return it later. On ordinary days he kept the map inside a gold-and-silver chessboard. Having recovered the chessboard today, he is determined to return the map to its rightful owner. Let us also check if Wang Nangu needs help with anything else.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "雷蒙的法杖破损严重，前往雁荡山为雷天收集齐法杖的碎片，为修复神兵尽一份力量.",
+   "target": "Lei Meng's staff is badly damaged. Go to Yandang Mountain to collect all of Staff Fragment for Lei Tian and do your part to repair the divine weapon.",
+   "warning": "glossary term not used: Strength"
+  },
+  {
+   "source": "韩闯家的'母老虎'买绸缎去了，说是晚上想吃山鸡肉。要是晚上看不到山鸡，他可有得罪受了。",
+   "target": "Han Chuang's \"tigress\" went to buy Silk Brocade and said she wants to eat Pheasant Meat tonight. If she does not see pheasant tonight, he is in for a rough time.",
+   "warning": "glossary term not used: Tiger"
+  },
+  {
+   "source": "魏信灵准备择日出发去清剿土匪，但不明土匪的动向，请武功高强之人打探动向。",
+   "target": "Wei Xinling plans to set out on an auspicious day to wipe out the bandits, but does not know their movements and asks someone of high martial skill to scout them out.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "齐夫人的丈夫高价购买了一件古董。但在回家途中受怪物攻击失落在仙霞岭。齐夫人的丈夫因此成疾。在仙霞岭杀死那些植物怪得到包袱交给齐夫人，以解其丈夫之心病。",
+   "target": "Madam Qi's husband bought an antique at a high price, but lost it in Xianxia Ridge after being attacked by monsters on his way home. Madam Qi's husband fell ill because of this. Kill those plant monsters in Xianxia Ridge to get the bundle and hand it to Madam Qi to cure her husband's distress.",
+   "warning": "glossary term not used: P. ATK"
+  },
+  {
+   "source": "<BR>江陵千里水周遭，云梦兰舟烟雨桥。<BR>黄鹤楼中觑宇宙，洞庭湖上数波涛。<BR>仙魔常伴人心在，福祸何须法眼瞧？<BR>一骑恩仇尘梦远，秋霜和血共拂刀。<BR><BR>        ----<仙侣奇缘-华中风云>",
+   "target": "<BR>A thousand miles around Jiangling water flows, orchids on Cloud-Dream ships by mist-rain bridges. <BR>Looking out at the universe from Yellow Crane Tower, counting the waves upon Dongting Lake. <BR>Immortals and Demons often linger in human hearts; why need magical eyes to foresee fortune or woe? <BR>Riding alone, grudges and bonds fade like dust and dreams, as autumn frost and blood brush the blade together. <BR><BR> ----<Xian - Central China Lv Qi Turbulence Yuan>",
+   "warning": "glossary term not used: Xian Lv Qi Yuan"
+  },
+  {
+   "source": "东施姑娘因容貌的原因而备受冷落。在您的劝说下，东施姑娘很欣慰。但仍想看自己的容貌，应东施姑娘的要求去杭州城南药店附近找到<color=10,250,200>颜碧玉</color>借得铜镜，帮助东施姑娘完成心愿。",
+   "target": "Lady Dongshi has been cold-shouldered because of her appearance. With your persuasion, she feels much comforted, yet still wishes to see how she looks. Following her request, go near the apothecary in southern Hangzhou City to find <color=10,250,200>Yan Biyu</color> and borrow a bronze mirror to help Lady Dongshi fulfill her wish.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "为使白素贞能顺利进入地府救回许仙的魂魄，带个异性队友，合成阳符和阴符助其进入地府。",
+   "target": "To allow Bai Suzhen to enter the Underworld smoothly and rescue Xu Xian's soul, bring a teammate of the opposite gender and Craft a Yang Talisman and a Yin Talisman to help her enter the Underworld.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "target": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is flying into a rage over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
+   "warning": "glossary term not used: Thunderclap"
+  },
+  {
+   "source": "从鬼卜子那里得知缚魂塔和皇宇飞魂魄的下落，将消息告诉武梦回后武梦回再次请求你帮忙去巫山密道寻找皇宇飞和缚魂塔。",
+   "target": "Learn from Ghost Diviner the whereabouts of Soul-Binding Tower and Huang Yufei's soul; after telling Wu Menghui, Wu Menghui asks you once again to search Wushan Secret Path for Huang Yufei and Soul-Binding Tower.",
+   "warning": "glossary term not used: Find Huang Yufei, Fall"
+  },
+  {
+   "source": "何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里。",
+   "target": "He Xiangu's Primal Spirit is in the hands of <color=255,128,0>Shaolin Renegade</color> in <color=255,128,0>Hangzhou City</color>.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "使用打扫工具打扫粮仓（在NPC粮仓管理员附近使用打扫工具）。",
+   "target": "Use Cleaning Gear to clean the granary (use Cleaning Gear near the NPC Granary Keeper).",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "使用打扫工具打扫粮仓（在NPC酒库管理员附近使用打扫工具）。",
+   "target": "Use Cleaning Gear to clean the granary (use Cleaning Gear near the NPC Cellar Keeper).",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "到<color=10,250,200>七星洞(126,22)</color>收集三种水晶。",
+   "target": "Go to <color=10,250,200>Seven Star Cave(126,22)</color> and gather three types of crystal.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "到<color=10,250,200>七星洞二层</color>收集三种水晶。",
+   "target": "Go to <color=10,250,200>Seven Star Cave 2F</color> and gather three types of crystal.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "到天目山找到<color=255,128,64>无师通</color>，并向他打听其他元神的下落。",
+   "target": "Go to Tianmu Mountain to find <color=255,128,64>Wu Shitong</color> and ask him about the whereabouts of the other Primal Spirits.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "到花雨洞收集制衣材料<color=255,128,0>上好的锦缎</color>，杭州城丝线商人处购买<color=255,128,0>金丝、银丝</color>。",
+   "target": "Go to Flower Rain Cave to gather the clothing-making material <color=255,128,0>Fine Brocade</color>, and buy <color=255,128,0>gold thread and Silver Thread</color> from the Silk Merchant in Hangzhou City.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "到雁荡山为杭州当铺附近的<color=10,250,200>孙婆婆</color>收集两个<color=10,250,200>蜂巢</color>。",
+   "target": "Go to Yandang Mountain and collect two <color=10,250,200>Beehives</color> for <color=10,250,200>Granny Sun</color> near the Hangzhou pawnshop.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "原来“济民粮草”是鸦片！难压怒火，收拾了慕容小弱，要回了鸦片。",
+   "target": "The \"Relief Rations\" turned out to be opium! Unable to hold back your anger, you dealt with Murong Xiaoruo and took back the opium.",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "去仙霞岭找五行有缘人之一的<color=10,250,200>木沐</color>看看有什么可以帮忙的。",
+   "target": "Go to Xianxia Ridge to find <color=10,250,200>Mu Mu</color>, one of those fated with the Five Elements, and see if there is any way to help.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "去帮<color=10,250,200>木沐</color>收集一些怪物的标本来。",
+   "target": "Go help <color=10,250,200>Mu Mu</color> collect some monster specimens.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "去帮助金玉和良缘这对苦命鸳鸯，先去杭州城找良缘。",
+   "target": "Go help Jin Yu and Liang Yuan, the ill-fated lovers; first go to Hangzhou City to find Liang Yuan.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "去杭州城找五行有缘人之一的<color=10,250,200>水灵</color>看看有什么可以帮忙的。",
+   "target": "Go to Hangzhou City to find <color=10,250,200>Shui Ling</color>, one of the Five Elements fated ones, and see if there is any way to help.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "去菜市看看!找到韩闯的老婆<color=10,250,200>朱妮</color>。朱妮长得很漂亮，很好认，但脾气比较火爆!",
+   "target": "Go check the vegetable market! Find Han Chuang's wife, <color=10,250,200>Zhu Ni</color>. Zhu Ni is very pretty and easy to spot, though she has a fiery temper!",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "去规劝许仙，并告知他真相。",
+   "target": "Go persuade Xu Xian and tell him the truth.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "听说杭州城<color=10,250,200>81，115</color>附近有鬼魂出没，去看看小道士给的牛眼泪是否有用",
+   "target": "Word has it ghosts are haunting near <color=10,250,200>81, 115</color> in Hangzhou City. Go see if the Ox Tear from the Young Taoist works.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "吸血蝙蝠在七星洞,白狼在雁荡山。去帮木沐收集这两种怪物的标本来。",
+   "target": "Bloodsucker Bats are in Seven Star Cave, and white wolves are on Yandang Mountain. Go help Mu Mu collect specimens of both monsters.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "回去继续帮木沐收集怪物的资料。",
+   "target": "Go back and continue helping Mu Mu gather monster information.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "target": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "在杭州城找到<color=255,128,64>断水流</color>并询问有关<color=255,128,64>汉钟离元神</color>的下落。",
+   "target": "Find <color=255,128,64>Duan Shuiliu</color> in Hangzhou City and ask about the whereabouts of <color=255,128,64>Zhongli Quan Soul</color>.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "在杭州城附近挖6桶泉水浇树,一会浇树要用。",
+   "target": "Dig up 6 buckets of spring water near Hangzhou City to water the tree; you will need it to water the tree in a moment.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "在杭州城附近挖<color=10,250,200>直原木</color>做成鞭炮用纸。",
+   "target": "Dig up <color=10,250,200>Straight Log</color> near Hangzhou City to make Firecracker Paper.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "在魔尊的指点下，到巫山找到魍寻求的下落。",
+   "target": "Guided by the Demon Lord, go to Wushan and find Wang to look into the whereabouts.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "夕阳无限好，只是近黄昏。谁说近黄昏的爱情就可以不浪漫？看，<color=10,250,200>杨大爷和杨大妈</color>正在湖畔远眺，许是忆起从前的种种吧！原来杨大妈正为结婚60年的事情和杨大爷不依不饶呢。杨大爷也想趁着这个机会表达这60年来杨大妈的情意，做了一套马车想带杨大妈出去转转，可差的就是拉车的好马。最让杨大爷满意的有三种马---<color=10,250,200>步景，飞香和玉逍遥</color>。（寻得三种马中的任意一匹即可）由男主角找到<color=10,250,200>马贩</color>购买马匹，以偿二老心愿.<BR><color=10,250,200>流程：花童(接任务)→ 杨大爷和杨大妈(当事人)→ 马贩(购得步景/飞香/玉逍遥) → 杨大爷和杨大妈(交任务)</color>",
+   "target": "The sunset is endlessly fine, though dusk draws near. Who says love near dusk cannot be romantic? Look, <color=10,250,200>Grandpa Yang and Auntie Yang</color> are gazing into the distance by the lake, perhaps reminiscing about the past! It turns out Auntie Yang is pestering Grandpa Yang over their 60th wedding anniversary. Grandpa Yang also wants to take this chance to express his affection for Auntie Yang over these 60 years; he built a carriage to take her out for a ride, but all that is missing is a good horse to pull it. There are three horses that would satisfy Grandpa Yang most---<color=10,250,200>Bu Jing, Flying Incense, and Jade Carefree</color>. (Any one of the three horses will do.) Have the male protagonist find <color=10,250,200>Horse Dealer</color> to buy a horse and fulfill the elderly couple's wish.<BR><color=10,250,200>Flow: Flower Child (accept quest) -> Grandpa Yang and Auntie Yang (involved parties) -> Horse Dealer (buy Bu Jing/Flying Incense/Jade Carefree) -> Grandpa Yang and Auntie Yang (turn in quest)</color>",
+   "warning": "glossary term not used: Endless Sunset, Marriage"
+  },
+  {
+   "source": "多智老人受伤，需要药材救治；",
+   "target": "Wise Old Man is injured and needs medicinal herbs for treatment.",
+   "warning": "glossary term not used: On Hit"
+  },
+  {
+   "source": "多智老人要运攻疗伤，防止衡山匪王和土匪们前来报复。",
+   "target": "Wise Old Man must channel his internal energy to heal and guard against retaliation from Mount Heng Bandit King and the bandits.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "大愚先生要用密法召唤护法金刚，从白铁匠得到通灵宝剑后，去看看符纸商人",
+   "target": "Master Dayu wants to use a secret art to summon a Guardian Vajra; after getting Spirit Sword from Tinsmith Bai, go check on Talisman Merchant.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "大愚先生要用密法召唤护法金刚，先去找白铁匠帮问问通灵宝剑是否仍在他手中。",
+   "target": "Master Dayu wants to use a secret art to summon a Guardian Vajra; go ask Tinsmith Bai first whether Spirit Sword is still in his hands.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "大愚先生要用密法召唤护法金刚，需要通灵宝剑一把、金刚符纸十张、机关木人十个。通灵剑据说是城内白铁匠的收藏品；金刚符纸你可以去向符纸商人问问看；机关木人前一段时间杂货铺卖过，不知道现在还有没有。",
+   "target": "Master Dayu wants to use a secret art to summon a Guardian Vajra, which requires one Spirit Sword, ten Vajra Talisman Papers, and ten Wooden Automatons. Spirit Sword is said to be a collector's item of Tinsmith Bai in the city; you can go ask Talisman Merchant about Vajra Talisman Paper; the general store sold Wooden Automatons a while back, though it is unknown if any are left.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "如此多的凶徒杀人事件非比寻常，定要查个水落石出！",
+   "target": "So many murderous acts by villains are far from ordinary; we must bring the truth to light!",
+   "warning": "glossary term not used: Truth Comes to Light"
+  },
+  {
+   "source": "寻找杭州城东的<color=10,250,200>蔡乐师</color>打听<color=10,250,200>广陵散曲谱</color>的下落。",
+   "target": "Find <color=10,250,200>Musician Cai</color> in east Hangzhou City to ask about the whereabouts of the <color=10,250,200>Guangling Score</color>.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "将《冥冥定数》交给鬼卜子，打听出缚魂塔和皇宇飞的下落，但要和武梦回一同前往。",
+   "target": "Give Fated Destiny to Ghost Diviner to learn the whereabouts of Soul-Binding Tower and Huang Yufei, but travel together with Wu Menghui.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "将药交给<color=10,250,200>凤仙</color>",
+   "target": "Deliver the medicine to <color=10,250,200>Feng Xian</color>",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "帮多智老人护法，防止土匪来袭。",
+   "target": "Help Wise Old Man guard his qi and fend off incoming bandits.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "帮完金玉和良缘心情大好，去月老那里领奖励。",
+   "target": "Having helped Jinyu and Liangyuan, you are in high spirits - head to Old Man Moon to claim your reward.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "帮木沐解答了一些问题,看看还有什么能帮忙的。",
+   "target": "Having helped Mumu answer a few questions, see if there is anything else you can do to help.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "帮神君找寻些酒水来；",
+   "target": "Help Shenjun find some wine and drinks",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "帮良缘把书信和订情物送给杭州城的金玉姑娘。",
+   "target": "Help Liangyuan deliver the letter and love token to Lady Jinyu in Hangzhou City.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "帮魏信灵打探衡山土匪的动向，并带回20顶<color=10,250,200>土匪的斗笠</color>做为见证.",
+   "target": "Help Wei Xinling scout the movements of the Hengshan bandits and bring back 20 <color=10,250,200>Bandit's Bamboo Hats</color> as proof.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "帮鲁老夫子筹集酒水,给工人们御御寒.",
+   "target": "Help Old Master Lu gather wine and drinks to keep the workers warm against the cold.",
+   "warning": "glossary term not used: Water"
+  },
+  {
+   "source": "归还<color=255,128,64>五香扇</color>，并询问有关<color=255,128,64>汉钟离元神</color>的下落。",
+   "target": "Return the <color=255,128,64>Five-Spice Fan</color> and ask about the <color=255,128,64>whereabouts of Zhongli Quan Soul</color>.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "得知白素贞为得到仙草，和王母起了冲突.去武夷山<color=10,250,200>找王母求情</color>.",
+   "target": "Learning that Bai Suzhen clashed with the Queen Mother to obtain the fairy herb, go to Wuyi Mountain and <color=10,250,200>plead for Bai Suzhen before the Queen Mother</color>.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "target": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
+   "warning": "glossary term not used: Metal, Demon"
+  },
+  {
+   "source": "找到多智老人后却不想老人已经受伤，帮他找些药材疗伤吧。",
+   "target": "After finding the Wise Old Man, you discover to your surprise that he is already injured. Help him find some medicinal herbs to heal his wounds.",
+   "warning": "glossary term not used: On Hit"
+  },
+  {
+   "source": "找来三世轮回丹给许仙服下，让他明白事情的真相。桃花岛的幻魔武士身上可以得到.",
+   "target": "Bring a Three-Life Samsara Pill for Xu Xian to take so he understands the truth. It can be obtained from Phantom Demon Warrior on Peach Blossom Island.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "把书信和订情物送给杭州城的<color=10,250,200>金玉</color>。",
+   "target": "Deliver the letter and betrothal gift to <color=10,250,200>Jin Yu</color> in Hangzhou City.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "把从王母处得到的仙草交给白素贞去救许仙.",
+   "target": "Give the fairy herb obtained from the Queen Mother to Bai Suzhen to save Xu Xian.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "按信中所说，将书信转给在<color=10,250,200>杭州城北码头</color>附近的<color=10,250,200>马致远</color>。",
+   "target": "Deliver the letter as instructed to <color=10,250,200>Ma Zhi Yuan</color> near <color=10,250,200>Hangzhou City North Pier</color>.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "收集<color=10,250,200>仙灵芝，龙蜒草，百花蜜各10个</color>。交于杭州镖局附近的隐士王方平。",
+   "target": "Collect <color=10,250,200>10 Immortal Lingzhi, 10 Dragon-Ambergris Herbs, and 10 Hundred Flower Honey</color>. Deliver them to Hermit Wang Fangping near the Hangzhou Escort Agency.",
+   "warning": "glossary term not used: Nearby"
+  },
+  {
+   "source": "救得王母仙草，王母给出解救白素贞之法，只要打败九凤镯内守将，即可解救白素贞.",
+   "target": "Having obtained Queen Mother's fairy herb, Queen Mother gives a way to rescue Bai Suzhen: defeat the guarding general inside the Nine Phoenix Bangle to save her.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "杀人蜂在天台山,多目狼蛛在花雨洞。去帮木沐收集这两种怪物的标本来。",
+   "target": "Killer Bees are on Tiantai Mountain, and Many-Eyed Wolf Spiders are in Flower Rain Cave. Go help Mu Mu collect specimens of both monsters.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "杀掉幽冥之界的三大魔头，你才有资格获得地魔的地位。",
+   "target": "Only by slaying the three fiend overlords of the Nether Realm will you be worthy of the status of an Earth Fiend.",
+   "warning": "glossary term not used: Demon"
+  },
+  {
+   "source": "欢迎来到<color=255,128,0><仙侣奇缘II></color>!从现在起,您将伴随着我们最真诚的祝福,开始愉快的仙侣之行!<BR>为了让您能够更轻松的游戏，前10级的玩家可以免费找<color=10,250,200>新手指导员</color>领取双倍经验。",
+   "target": "Welcome to <color=255,128,0><Xian II Lv Qi Yuan></color>! From this moment on, you embark on a joyful Immortal Bond journey with our sincerest blessings! <BR>To make your adventure smoother, players below level 10 can visit the <color=10,250,200>Novice Guide</color> for free to claim double EXP.",
+   "warning": "glossary term not used: Xian Lv Qi Yuan"
+  },
+  {
+   "source": "武当山洞的石化僵尸乃土属性妖物，其体内应有土原石碎片。",
+   "target": "The Petrified Corpses in Wudang Mountain Cave are Earth-attribute fiends and should carry Earth Shards within them.",
+   "warning": "glossary term not used: Stats"
+  },
+  {
+   "source": "武陵源的赤蜈蚣乃火属性妖物，其体内应有火原石碎片。",
+   "target": "The Crimson Centipedes in Wulingyuan are Fire-attribute fiends and should carry Fire Shards within them.",
+   "warning": "glossary term not used: Stats"
+  },
+  {
+   "source": "消灭掉前来夺宝的妖魔赤明，并问问柳青书还有什么能帮上他的。",
+   "target": "Defeat the fiend Chi Ming who came to seize the treasure, and ask Liu Qingshu if there is anything else you can help him with.",
+   "warning": "glossary term not used: Demon"
+  },
+  {
+   "source": "火岩精在奇石洞,蜜蜂在天台山。去帮木沐收集这两种怪物的标本来。",
+   "target": "Fire Rock Spirits are in Strange Stone Cave, and bees are on Tiantai Mountain. Go help Mu Mu collect specimens of both monsters.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "王母念在白素贞一片真情，将仙草送于白素贞去救许仙.",
+   "target": "Moved by Bai Suzhen's true devotion, the Queen Mother bestows a fairy herb upon Bai Suzhen to save Xu Xian.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "现在生老病死已经成凝魄出现在巫山，只要找到它们存活的介质，便可以找到四种凝魄。这生之凝魄存活在特殊的幼苗中，需要摘取得到；老之凝魄存被山上的蓝灵兽所食，只须将其活捉即可；病之凝魄存活在宝藏里，只有挖掘才能得到，死之凝魄则存在于动物的死尸中，只有杀死巫山的灰熊，剥取才可能获得。得到四个凝魄拼在一起，即可得到‘大愁’。",
+   "target": "Birth, old age, sickness, and death have now become condensed souls in Wushan. As long as you find the mediums in which they survive, you can obtain all four condensed souls. Life Soul Condensation survives in special young shoots and must be gathered; Old Age Soul Condensation is eaten by Blue Spirit Beasts on the mountain and can only be obtained by capturing them alive; Illness Soul Condensation survives inside treasures and can only be obtained by digging; Death Soul Condensation exists inside dead animal corpses and can only be obtained by killing Grey Bears in Wushan and skinning them. Put the four condensed souls together to obtain \"Great Melancholy.\"",
+   "warning": "glossary term not used: Gather Herbs"
+  },
+  {
+   "source": "现在魔界进攻华中要冲的行动已经部署的差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
+   "target": "The Demon Realm's plans to attack the vital hub of central China are nearly set, yet masters of the Immortal Realm and mortal world seem to have caught wind of it, and plenty of busybodies have arrived in Jiangling Prefecture these days. Your mission is to assassinate Warlord Guo of Jiangling Prefecture so Jiangling's troops are left leaderless. Put on the Human Skin Mask when acting and do not reveal your identity.",
+   "warning": "glossary term not used: Quest"
+  },
+  {
+   "source": "由于药材不足，需要从南门附近的<color=10,250,200>老猎人(57,165)</color>那里寻得虎骨，从饰品店附近的<color=10,250,200>行脚商(41,153)</color>那里买来麝香，交给药店伙计。药店伙计只有得到了这两样药材才能够给凤仙的爷爷配药。",
+   "target": "Due to a shortage of medicinal herbs, you need to find tiger bones from the <color=10,250,200>Old Hunter (57,165)</color> near the south gate and buy musk from the <color=10,250,200>Itinerant Trader (41,153)</color> near the accessory shop, then give them to the Apothecary Clerk. Only after getting both herbs can the Apothecary Clerk prepare medicine for Fengxian's grandfather.",
+   "warning": "glossary term not used: Nearby, Immortal"
+  },
+  {
+   "source": "痴心顺利夺回，在魔尊的指点下，找到魍以寻找的下落。",
+   "target": "With Chixin smoothly reclaimed, follow the Demon Lord's guidance and find Wang to search for the whereabouts.",
+   "warning": "glossary term not used: Fall"
+  },
+  {
+   "source": "白素贞问问知百事是否有办法救出许仙。",
+   "target": "Ask Bai Suzhen and Zhi Baishi if there is any way to rescue Xu Xian.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "石锤盗贼在仙霞岭密道,田螺在太湖湖底。去帮木沐收集这两种怪物的标本来。",
+   "target": "Hammer Bandits are in the secret path of Xianxia Ridge, and river snails are on Lake Tai Bed. Go help Mu Mu collect specimens of both monsters.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "第一项，金的考验：白虎煞神的大弟子彪魔虎煞练魔功紫金白虎罩时不慎走火入魔，伤了魔筋，需要八十八棵何首乌炼药方能康复。去找来这些何首乌给他治病。",
+   "target": "First item, Trial of Metal: White Tiger Bane God's senior disciple Biao Mo Hu Sha suffered qi deviation while practicing the Demon art Purple Gold White Tiger Shield and injured his demon sinews, needing eighty-eight Fo-Ti Roots to refine medicine before he can recover. Go find these Fo-Ti Roots to heal him.",
+   "warning": "glossary term not used: Fire"
+  },
+  {
+   "source": "终于答对了知百事的问题，让他帮自己想办法救出许仙。",
+   "target": "Ask Zhi Baishi for a way to rescue Xu Xian.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "良缘写好了书信，跟他要书信和订情物给金玉送去。",
+   "target": "Liang Yuan has finished writing the letter. Ask him for the letter and the betrothal token to deliver to Jin Yu.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "良缘要带东西和书信给金玉。男方去野山羊身上拿良缘藏在那里的翠玉镯，女方去跟良母要文房四宝。",
+   "target": "Liang Yuan needs an item and a letter delivered to Jin Yu. Male players take the Cuiyu Bangle Liang Yuan hid on a Wild Goat; female players ask Virtuous Mother for the 4 Study Treasures.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "花重金买来空符纸，交给试炼仙子。",
+   "target": "Buy Blank Talisman Paper for a steep price and deliver it to Trial Fairy.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "蓝毒蛙在太湖,拾骨骷髅在武夷山密道。去帮木沐收集这两种怪物的标本来。",
+   "target": "Blue Venom Frogs are at Taihu Lake, and Bone Gatherer Skeletons are in the Wuyi Mountain secret passage. Go collect specimens of both monsters for Mu Mu.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "蝮蛇在武夷山,水草在太湖湖底。去帮木沐收集这两种怪物的标本来。",
+   "target": "Vipers live on Wuyi Mountain, and water weeds are on Lake Tai Bed. Go help Mu Mu collect specimens of both monsters.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "许仙终于回心转意了，去找白素贞看看结果如何",
+   "target": "Xu Xian has finally had a change of heart. Go to Bai Suzhen and see how things turn out.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "许仙虽被白素贞所救，但却无法面对白素贞是蛇妖这一事实，为使白素贞和许仙能重新和好，只能自己跑一趟了。",
+   "target": "Although Xu Xian was saved by Bai Suzhen, he cannot face the truth that she is a snake demon. To help Bai Suzhen and Xu Xian reconcile, I can only make the trip myself.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "问问<color=10,250,200>木沐</color>还有什么能帮忙的。",
+   "target": "Ask <color=10,250,200>Mu Mu</color> if there is anything else you can help with.",
+   "warning": "glossary term not used: Wood"
+  },
+  {
+   "source": "问问杭州城的<color=10,250,200>良母</color>什么原因拆散金玉和良缘。",
+   "target": "Ask <color=10,250,200>Virtuous Mother</color> in Hangzhou City why Jin Yu and Liang Yuan were torn apart.",
+   "warning": "glossary term not used: Metal"
+  },
+  {
+   "source": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
+   "target": "Having passed Xuantu Cave smoothly, ask Grand Immortal Hunyuan what to do next.",
+   "warning": "glossary term not used: Earth"
+  },
+  {
+   "source": "魔身已毁，许仙得救。",
+   "target": "The demon form is destroyed, and Xu Xian is saved.",
+   "warning": "glossary term not used: Immortal"
+  },
+  {
+   "source": "黄鹤楼附近聚集了很多大侠，他们是极大的障碍，你务必在大军总攻前解决这些大侠！韩闯是其中一个！",
+   "target": "Many martial heroes have gathered near Yellow Crane Tower, posing a major obstacle - you must take care of them before the main army launches its all-out attack! Han Chuang is one of them!",
+   "warning": "glossary term not used: Nearby"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "为了答谢你，元宵商人给了你一些元宵，你也回增了一个仙侣结。",
+   "before": "To thank you, the Tangyuan Merchant gave you some tangyuan, and you also gained another Immortal Bond Knot.",
+   "after": "To thank you, the Tangyuan Merchant gave you some tangyuan, and you also gave him an Immortal Bond Knot in return.",
+   "reason": "Mistranslation: '回增了一个仙侣结' means you gave an Immortal Bond Knot back to him in return, not that you gained one."
+  },
+  {
+   "source": "从凌源那得知原来萧木等被妖人所幻化，普贤大师应该有治病的良方，找到普贤大师求救以解众生之危难。可从花雨洞的众蜘蛛身上获得.",
+   "before": "You learn from Lingyuan that Xiao Mu and the others were bewitched by fiends, and Master Puxian should have a remedy. Find Master Puxian for help to save the common folk. It can be obtained from the spiders in Flower Rain Cave.",
+   "after": "You learn from Lingyuan that Xiao Mu and the others were bewitched by fiends, and Master Puxian should have a remedy. Find Master Puxian for help to save the common folk. They can be obtained from the spiders in Flower Rain Cave.",
+   "reason": "Referent inconsistency: '众蜘蛛身上' drops item context or refers to plural sources/items, changed 'It' to 'They'."
+  },
+  {
+   "source": "从渔翁处得知五香粉的妙用，带给风月婆婆，得知玲珑盾的下落更多加了几分把握。",
+   "before": "You learn from the fisherman how useful Five-Spice Powder is and bring it to Granny Fengyue, gaining even more confidence of learning the Fall of Linglong Shield.",
+   "after": "You learn from the fisherman how useful Five-Spice Powder is and bring it to Granny Fengyue, gaining even more confidence in discovering the whereabouts of Linglong Shield.",
+   "reason": "Mistranslation / Glossary context: '下落' here means 'whereabouts', forcing literal 'Fall' creates incorrect/unidiomatic English."
+  },
+  {
+   "source": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。",
+   "before": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the Fall of Linglong Shield.",
+   "after": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the whereabouts of Linglong Shield.",
+   "reason": "Mistranslation / Glossary context: '下落' means 'whereabouts', forcing literal 'Fall' is wrong contextually."
+  },
+  {
+   "source": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。被传送到原界之门跟前，原来居然是一道会说话的门，姑且看它说些什么吧！",
+   "before": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the Fall of Linglong Shield. Teleported right up to Origin Gate, you find it is actually a talking gate - let us see what it has to say for now!",
+   "after": "You learn from Ma Zhi Yuan that obtaining Prime Realm Pearl lets you open Origin Gate so you can smoothly search for the whereabouts of Linglong Shield. Teleported right up to Origin Gate, you find it is actually a talking gate - let us see what it has to say for now!",
+   "reason": "Mistranslation / Glossary context: '下落' means 'whereabouts', forcing literal 'Fall' is wrong contextually."
+  },
+  {
+   "source": "八卦秘阵门是从远古流传下来的，一个比较神秘的门派。向来以除魔扶正为己任，最擅长八卦秘阵。\n一千年前，至邪至魔的邪魔龙神出世，在人间掀起腥风血雨，此魔物真身不死，大肆残杀名门正派人士，正当世人嗟叹失志之时，八卦秘阵门掌门携其门下弟子千人，结八卦秘阵，经九九八十一天，终将邪魔龙神封印在七星洞底……\n谁想，千年后，封印松动，邪魔龙神又有欲出之势，此时因被困于八卦秘阵，暂时还无法挣脱逃到人间。但经千年的八卦秘阵，法力也渐渐消失，邪魔龙神出世，只不过是时间问题而已……\n受守阵一族--土星之托，前赴七星洞协助他们。",
+   "before": "Bagua Secret Array Sect is a somewhat mysterious Sect passed down from antiquity. It has always taken eliminating Demons and upholding righteousness as its duty, and is most skilled in Bagua secret arrays.\nOne thousand years ago, the supremely evil and demonic Demon Dragon God emerged, stirring up a storm of blood and slaughter in the mortal world. This demon's true body was immortal and slaughtering many renowned figures of the righteous Sects. Just when the world sighed in despair, the leader of Bagua Secret Array Sect led a thousand disciples to form a Bagua secret array, and after eighty-one days finally sealed Demon Dragon God at the bottom of Seven Star Cave...\nWho could have thought that a thousand years later, the seal would loosen and Demon Dragon God would show signs of breaking out again. At this moment, trapped in the Bagua secret array, it cannot yet break free and escape into the mortal world. Yet after a thousand years, the Bagua secret array's MP is gradually fading, and Demon Dragon God's emergence is only a matter of time...\nEntrusted by the array-guarding clan - Tu Xing - head to Seven Star Cave to assist them.",
+   "after": "Bagua Secret Array Sect is a somewhat mysterious Sect passed down from antiquity. It has always taken eliminating Demons and upholding righteousness as its duty, and is most skilled in Bagua secret arrays.\nOne thousand years ago, the supremely evil and demonic Demon Dragon God emerged, stirring up a storm of blood and slaughter in the mortal world. This demon's true body was immortal and slaughtering many renowned figures of the righteous Sects. Just when the world sighed in despair, the leader of Bagua Secret Array Sect led a thousand disciples to form a Bagua secret array, and after eighty-one days finally sealed Demon Dragon God at the bottom of Seven Star Cave...\nWho could have thought that a thousand years later, the seal would loosen and Demon Dragon God would show signs of breaking out again. At this moment, trapped in the Bagua secret array, it cannot yet break free and escape into the mortal world. Yet after a thousand years, the Bagua secret array's magic power is gradually fading, and Demon Dragon God's emergence is only a matter of time...\nEntrusted by the array-guarding clan - Tu Xing - head to Seven Star Cave to assist them.",
+   "reason": "Mistranslation / Glossary context: '法力' in lore prose means 'magic power' or 'spiritual power', not game stat 'MP'."
+  },
+  {
+   "source": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力做好，请仵作解读纸片的秘密.",
+   "before": "While sorting through the deceased's belongings, farmer Hu Gu found a torn piece of paper. Having heard the city coroner has sharp eyes, ask the coroner to decipher the secret on the paper.",
+   "after": "While sorting through the deceased's belongings, Farmer Hu Gu found a blurry piece of paper. Having heard the city coroner has sharp eyes, ask the coroner to decipher the secret on the paper.",
+   "reason": "Capitalize Farmer Hu Gu per glossary; '模糊' means blurry rather than torn."
+  },
+  {
+   "source": "到仙霞岭密道替单道长收集五颗鲜蛇胆.",
+   "before": "Go to the secret path of Xianxia Ridge and collect 5 Fresh Snake Gall for Taoist Shan.",
+   "after": "Go to the secret path of Xianxia Ridge and collect 5 Fresh Snake Galls for Taoist Shan.",
+   "reason": "Pluralize 'Fresh Snake Galls' for count of 5."
+  },
+  {
+   "source": "到商贩那里帮朱妮买云南白药，但商贩的两个兄弟因为和别人打赌输了，答应帮别人收集一些蝴蝶粉末和螳螂卵。所以，他们现在是只要这两样东西来换。",
+   "before": "Go to the Merchant to help Zhu Ni buy Yunnan Baiyao, but the Merchant's two brothers lost a bet and agreed to collect Butterfly Powder and Mantis Egg for someone else. So now they will only trade for these two items.",
+   "after": "Go to the Merchant to help Zhu Ni buy Yunnan Baiyao, but the Merchant's two brothers lost a bet and agreed to collect some Butterfly Powder and Mantis Eggs for someone else. So now they will only trade for these two items.",
+   "reason": "Include 'some' and pluralize 'Mantis Eggs' to match '一些蝴蝶粉末和螳螂卵'."
+  },
+  {
+   "source": "到天目山帮慧明方丈找到降魔杵、伏魔铃、灭魔塔三大法器.其中两件出于山贼之手，另外一件则被黑蚂蚁收藏",
+   "before": "Go to Tiantai Mountain and help Abbot Huiming find the three great Magic Gear: Demon-Subduing Pestle, Demon-Subduing Bell, and Demon Tower. Two of them are in the hands of mountain bandits, while the other is kept by Black Ant.",
+   "after": "Go to Tianmu Mountain and help Abbot Huiming find the three great Magic Gear: Demon-Subduing Pestle, Demon-Subduing Bell, and Demon Tower. Two of them are in the hands of mountain bandits, while the other is kept by Black Ants.",
+   "reason": "Glossary term '天目山' is Tianmu Mountain, not Tiantai Mountain; '黑蚂蚁' in context is plural."
+  },
+  {
+   "source": "到武夷山找苦道人师父弦真，带句话给他，说灵石已经有消息了，只是暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
+   "before": "Go to Wuyi Mountain and find Bitter Taoist's master Xianzhen. Pass along a message that there is news of the spirit stone, though He Tianfeng still cannot be found for now, and demons across the world are growing restless - ask this elder for a good plan?",
+   "after": "Go to Wuyi Mountain and find Bitter Taoist's master Xianzhen. Pass along a message that there is news of the spirit stone, though He Tianfeng still cannot be found for now, and demons across the world are growing restless; ask this elder for a good plan.",
+   "reason": "Source ends with a polite imperative/request rather than a question, so use a period instead of a question mark."
+  },
+  {
+   "source": "去洞庭湖底寻找20页《江湖笑料集》残页。",
+   "before": "Go to the Dongting Lake Bed and search for 20 Jianghu Jests Pages.",
+   "after": "Go to Dongting Lake Bed and search for 20 Jianghu Jests Pages.",
+   "reason": "Glossary term is '洞庭湖底' -> 'Dongting Lake Bed' without 'the'."
+  },
+  {
+   "source": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是先魔界之前找到此剑并封印。",
+   "before": "The Ancient Jade Sword is also called the Heavenly Sword. Once the Ancient Jade Sword emerges, Demon seeds may appear in the world; the only way is to find this sword and seal it before the Demon Realm does.",
+   "after": "The Ancient Jade Sword is also called the Heavenly Sword. Once the Ancient Jade Sword emerges, Demon seeds may appear in the world; the only way is to find this sword and seal it before the Demon Realm can.",
+   "reason": "Fix missing word in 'before the Demon Realm [can]' for idiomatic phrasing."
+  },
+  {
+   "source": "周生要送鳄鞘翡翠镶金剑给青梅竹马的表妹作生日礼物,我只好帮他收集贵重的材料:十块金沙矿石,七块翡翠,两张鳄鱼皮.",
+   "before": "Zhou Sheng wants to give a crocodile-sheathed jadeite-inlaid golden sword as a birthday gift to his childhood sweetheart cousin, so I have to help him gather precious Material: 10 Gold Sand Ore, 7 Jadeite, and 2 Crocodile Hide.",
+   "after": "Zhou Sheng wants to give a crocodile-sheathed jadeite-inlaid golden sword as a birthday gift to his childhood sweetheart cousin, so I have to help him gather precious materials: 10 Gold Sand Ore, 7 Jadeite, and 2 Crocodile Hide.",
+   "reason": "Do not force glossary term 'Material' onto ordinary plural 'materials'."
+  },
+  {
+   "source": "回去见渔翁。",
+   "before": "Go back and see the old fisherman.",
+   "after": "Go back and see Old Angler.",
+   "reason": "Check whether '渔翁' refers to glossary NPC 'Old Angler' or a generic fisherman."
+  },
+  {
+   "source": "在太湖湖底，捉万年草精交给华陀.",
+   "before": "At Lake Tai Bed, catch a ten-thousand-year grass spirit and deliver it to Hua Tuo.",
+   "after": "At Lake Tai Bed, catch a Millennia Grass Spirit and deliver it to Hua Tuo.",
+   "reason": "Use glossary monster name 'Millennia Grass Spirit' instead of translating literally."
+  },
+  {
+   "source": "在这太湖底,有一群金万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十只万年草精才肯告诉治病良方.",
+   "before": "At the bottom of Lake Tai, there is a group of Millennia Grass Spirits of Metal attribute. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Millennia Grass Spirits before he is willing to reveal the cure.",
+   "after": "At the bottom of Lake Tai, there is a group of Gold Millennia Grass Spirits. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Millennia Grass Spirits before he is willing to reveal the cure.",
+   "reason": "Preserve '金' ('Gold' attribute) and fix comma splice in first two sentences."
+  },
+  {
+   "source": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
+   "before": "At the bottom of Lake Tai, there is a group of Giant Salamanders of Metal attribute. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Giant Salamanders before he is willing to reveal the cure.",
+   "after": "At the bottom of Lake Tai, there is a group of Gold Giant Salamanders. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Giant Salamanders before he is willing to reveal the cure.",
+   "reason": "Preserve '金' ('Gold' attribute) and fix comma splice in first two sentences."
+  },
+  {
+   "source": "在雁荡山打驯鹿,找来十根驯鹿茸交给牧童.",
+   "before": "Hunt Reindeers on Yandang Mountain, gather 10 Reindeer Antlers, and deliver them to the Shepherd Boy.",
+   "after": "Hunt Reindeer on Yandang Mountain, gather 10 Reindeer Antlers, and deliver them to the Shepherd Boy.",
+   "reason": "Use standard plural 'Reindeer' rather than unidiomatic 'Reindeers'."
+  },
+  {
+   "source": "垂钓翁被困湖底了,帮他清理掉10棵水草,6只田螺,4只螃蟹,2只龙虾他才能回去.虽然很奇怪,还是帮助老人家吧.",
+   "before": "Old Angler is trapped at the lake bed. Help him clear 10 Weeds, 6 River Snails, 4 Crabs, and 2 Lobsters so he can return. Though strange, let's help the old elder anyway.",
+   "after": "Old Angler is trapped at the lake bed. Help him clear 10 waterweeds, 6 River Snails, 4 Crabs, and 2 Lobsters so he can return. Though strange, let's help the old elder anyway.",
+   "reason": "Translate '水草' accurately as 'waterweeds' rather than generic 'Weeds'."
+  },
+  {
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "before": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as cattle hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
+   "after": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
+   "reason": "Use 'ox hair' for '牛毛' and check whether '七星洞附近' or inside the cave is intended."
+  },
+  {
+   "source": "太湖湖底的水草滋生,居民不能下水作业了.帮胡人除掉15棵水草.",
+   "before": "Weeds are overgrown at Lake Tai Bed, preventing residents from diving to work. Help Foreigner clear 15 Weeds.",
+   "after": "Waterweeds are overgrown at Lake Tai Bed, preventing residents from diving to work. Help Foreigner clear 15 waterweeds.",
+   "reason": "Translate '水草' accurately as 'waterweeds' rather than generic 'Weeds'."
+  },
+  {
+   "source": "太湖湖底的水草滋生蔓延,给渔民的生产生活带来了极大的危害.帮忙清理水草.",
+   "before": "Weeds at Lake Tai Bed are overgrowing and spreading, causing great harm to the fishermen's livelihood and work. Help clear the Weeds.",
+   "after": "Waterweeds at Lake Tai Bed are overgrowing and spreading, causing great harm to the fishermen's livelihood and work. Help clear the waterweeds.",
+   "reason": "Translate '水草' accurately as 'waterweeds' rather than generic 'Weeds'."
+  },
+  {
+   "source": "将做好的五香粉带给渔翁。",
+   "before": "Bring the prepared Five-Spice Powder to the Old Fisherman.",
+   "after": "Bring the prepared Five-Spice Powder to Old Angler.",
+   "reason": "Check whether '渔翁' refers to glossary NPC 'Old Angler' or a generic fisherman."
+  },
+  {
+   "source": "将千金元侯散带给飞飞仙女",
+   "before": "Bring the Thousand Gold Powder to Fairy Feifei.",
+   "after": "Bring the Thousand Gold Powder to Fairy Feifei",
+   "reason": "Do not add a final period when the Chinese source has no final period."
+  },
+  {
+   "source": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅原神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
+   "before": "Lord Shangshu is busy tracking down the Four Ruffians causing trouble in Hangzhou, and we must help him first if we want leads on Cao Guojiu's primordial spirit. Four ruffians were spotted in Strange Stone Cave - slay all four in battle and bring their heads to Lord Shangshu.",
+   "after": "Lord Shangshu is busy tracking down the Four Ruffians causing trouble in Hangzhou, and we must help him first if we want leads on the Fall of Cao Guojiu's primordial spirit. Four ruffians were spotted in Strange Stone Cave - slay all four in battle and bring their heads to Lord Shangshu.",
+   "reason": "Missing glossary term 'Fall' for 下落"
+  },
+  {
+   "source": "岳无瑕的未婚夫连城璧一个月前去洞庭湖底寻找一件宝物，一直未归。岳无瑕放心不下，但又手无缚鸡之力，想烦请你帮我寻找连城璧的下落。",
+   "before": "Yue Wuxia's fiance Lian Chengbi went to Dongting Lake Bed a month ago to search for a treasure and has not returned. Yue Wuxia is worried sick, yet has no strength to fight, so she asks for your help to Find Lian Chengbi.",
+   "after": "Yue Wuxia's fiance Lian Chengbi went to Dongting Lake Bed a month ago to search for a treasure and has not returned. Yue Wuxia is worried sick, yet has no strength to fight, so she asks for your help to find the Fall of Lian Chengbi.",
+   "reason": "Glossary term 'Find Lian Chengbi' misused as a verb phrase instead of using 'Fall' for 下落"
+  },
+  {
+   "source": "帮助倚哥集齐物品金蚕丝和大毛料.",
+   "before": "Help Yi Ge gather the Items Gold Silkworm Silk and Large Wool Cloth.",
+   "after": "Help Aid Brother Yi gather the Items Gold Silkworm Silk and Large Wool Cloth.",
+   "reason": "Missing glossary term 'Aid Brother Yi' for 倚哥"
+  },
+  {
+   "source": "幽怨的白牡丹一心要追随洞宾而去，到杭州李道长处求问仙法。",
+   "before": "Grief-stricken Bai Mudan is determined to follow Dongbin and goes to Daoist Li in Hangzhou to seek immortal arts.",
+   "after": "Grief-stricken Bai Mudan is determined to follow Dongbin and goes to Daoist Li in Hangzhou to seek Immortal arts.",
+   "reason": "Glossary term 'Immortal' for 仙 should be capitalized"
+  },
+  {
+   "source": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾原神相赠。到天目山和雁荡山能寻到部分宝物。",
+   "before": "At Daoist Li Changsheng's request, find 5 each of Dragon-Ambergris Herb, Venison Essence, lingzhi, Egg, and Nu'er Hong and give them to Bai Mudan; out of gratitude, she will present Dongbin's Primal Spirit. Some treasures can be found at Tianmu Mountain and Yandang Mountain.",
+   "after": "At Li Changsheng's request, find 5 each of Dragon-Ambergris Herb, Venison Essence, lingzhi, Egg, and Nu'er Hong and give them to Bai Mudan; out of gratitude, she will present Dongbin's Primal Spirit. Some treasures can be found at Tianmu Mountain and Yandang Mountain.",
+   "reason": "Removed unglossed 'Daoist' before glossary name 'Li Changsheng'"
+  },
+  {
+   "source": "找南门附近药店的药店伙计取药.",
+   "before": "Go to Apothecary Clerk at the apothecary near the South Gate to get the medicine.",
+   "after": "Go to the Apothecary Clerk at the apothecary near the South Gate to get the medicine.",
+   "reason": "Missing article 'the' before glossary NPC name 'Apothecary Clerk'; ignore false qa_warning on Nearby."
+  },
+  {
+   "source": "杀死七星洞(54,258)附近的邪魔龙神。",
+   "before": "Kill the Demon Dragon God Nearby Seven Star Cave (54,258).",
+   "after": "Kill the Demon Dragon God near Seven Star Cave (54,258).",
+   "reason": "Lowercase awkward mid-sentence capitalization of 'Nearby'."
+  },
+  {
+   "source": "村子最近老被妖怪骚扰,原来是村中的镇妖灵石被毁坏,帮助村民收集重铸镇妖灵石的材料.",
+   "before": "The village has been plagued by monsters lately, and it turns out the village's Demon Subduing Stone was destroyed. Help the villagers gather materials to reforged the Demon Subduing Stone.",
+   "after": "The village has been plagued by monsters lately, and it turns out the village's Demon Subduing Stone was destroyed. Help the villagers gather materials to reforge the Demon Subduing Stone.",
+   "reason": "Fix grammar from 'reforged' to 'reforge' after 'to'."
+  },
+  {
+   "source": "桐柏山秘道里出现了无数妖魔,破坏了陵寝的风水,李家也因此中落.帮李龙极弄来7只白猪妖的爪子和7只黑猪妖的獠牙回来,以便弄清这些妖怪的来路.",
+   "before": "Countless monsters have appeared inside Tongbai Mountain Secret Path, ruining the feng shui of the tomb and causing the Li family to decline in fortune as a result. Help Li Longji bring back 7 Boar Demon Claw and 7 Black Boar Demon Tusk so we can figure out where these monsters came from.",
+   "after": "Countless monsters have appeared inside Tongbai Mountain Secret Path, ruining the feng shui of the tomb and causing the Li family to decline in fortune as a result. Help Li Longji bring back 7 Boar Demon Claws and 7 Black Boar Demon Tusks so we can figure out where these monsters came from.",
+   "reason": "Pluralize item counts in English for natural quest text."
+  },
+  {
+   "source": "江陵千里水周遭，云梦兰舟烟雨桥。\n黄鹤楼中觑宇宙，洞庭湖上数波涛。\n仙魔常伴人心在，福祸何须法眼瞧？\n一骑恩仇尘梦远，秋霜和血共拂刀。\n\n        ----<仙侣奇缘-华中风云>",
+   "before": "Jiangling spans a thousand li encircled by Water, Yunmeng holds magnolia boats and misty rain bridges.\nGazing at the cosmos from Yellow Crane Tower, counting waves across Dongting Lake.\nImmortal and Demon dwell ever within the human heart, why peer for fortune or woe with a Dharma eye?\nLone rider of grudges and debts far from mortal dreams, autumn frost and blood swept together across the blade.\n\n----<Xian - Central China Lv Qi Storms Yuan>",
+   "after": "Jiangling spans a thousand li encircled by water, Yunmeng holds magnolia boats and misty rain bridges.\nGazing at the cosmos from Yellow Crane Tower, counting waves across Dongting Lake.\nImmortal and Demon dwell ever within the human heart, why peer for fortune or woe with a Dharma eye?\nLone rider of grudges and debts far from mortal dreams, autumn frost and blood swept together across the blade.\n\n----<Xian - Central China Lv Qi Storms Yuan>",
+   "reason": "Garbled MT of subtitle '仙侣奇缘-华中风云' and unnecessary capitalization of 'Water'."
+  },
+  {
+   "source": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
+   "before": "After being pranked by Lan Xizi, Bai Kunzi harbors Fury and wants revenge, asking me to help find some venomous insects.",
+   "after": "After being pranked by Lan Xizi, Bai Kunzi cannot let it go and wants revenge, asking me to help find some venomous insects.",
+   "reason": "Source has likely typo '不敢心想要' (intended '不甘心想要'); removed forced 'Fury' glossary term."
+  },
+  {
+   "source": "被幻化的萧木得救，说明妖怪来历，夫妻二人齐心协力铲除妖魔。",
+   "before": "Xiao Mu, who was transformed by illusions, is saved and explains where the monsters came from. The two Spouses join forces to eradicate the fiend.",
+   "after": "Xiao Mu, who was transformed by illusions, is saved and explains where the monsters came from. The two spouses join forces to eradicate the fiend.",
+   "reason": "Glossary lists names; '夫妻二人' is ordinary vocabulary ('two spouses'), not a proper name."
+  },
+  {
+   "source": "酒楼的生意越来越好，材料却越来越稀缺了。据说是驯鹿，斑纹虎，土狼都有了灵性。",
+   "before": "Business at the tavern is booming, yet Material is growing ever scarcer. Rumor has it that reindeer, Striped Tiger, and coyotes have gained spiritual awareness.",
+   "after": "Business at the tavern is booming, yet materials are growing ever scarcer. Rumor has it that reindeer, Striped Tiger, and coyotes have gained spiritual awareness.",
+   "reason": "'材料' is ordinary vocabulary ('materials'), not a name; '越来越稀缺了' means 'growing ever scarcer'."
+  },
+  {
+   "source": "飞飞仙女遭受重创，需要疗伤，但附近的魔物和马贼却骚扰不断，杀掉马贼和魔物，为飞飞仙女护法.",
+   "before": "Fairy Feifei has suffered heavy injuries and needs to heal her wounds, yet Nearby Demon monsters and horse bandits keep harassing her. Slay the horse bandits and Demon monsters to guard Fairy Feifei while she meditates.",
+   "after": "Fairy Feifei has suffered heavy injuries and needs to heal her wounds, yet nearby demon monsters and horse bandits keep harassing her. Slay the horse bandits and demon monsters to guard Fairy Feifei while she meditates.",
+   "reason": "'附近' is ordinary vocabulary ('nearby'), not a name; '魔物' is ordinary demon monsters, not the proper name 'Demon'."
+  },
+  {
+   "source": "黑炎子要钱不要命,居然放高利贷给魔界的厉害人物尸鬼魔人.为了拉拢他只能去要债,但这笔竹杠可真不是好敲的.",
+   "before": "Hei Yanzi loves money more than life and actually lent money at high interest to the Corpse Demon, a powerful figure in the Demon Realm. To win him over, you have no choice but to collect the debt, but this blackmail will certainly not be easy to pull off.",
+   "after": "Hei Yanzi loves money more than life and actually lent money at high interest to the Corpse Demon, a powerful figure in the Demon Realm. To win him over, you have no choice but to collect the debt, but shaking him down will certainly not be easy.",
+   "reason": "'敲竹杠' means shaking someone down / extorting, not 'blackmail'."
+  },
+  {
+   "source": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到尽然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
+   "before": "\"Immortal paths of the mortal world, youth of twenty years; <BR>Riding through light clouds across a thousand crossings, startling roosting birds along the way. <BR>The traveler's journey is long, the sea distant and the sky high. <BR>Riding free across the rivers and lakes. <BR>Looking back, fair faces grow old! <BR>Even heroes bow down!\"<BR>Newly arrived in Hangzhou, young and inexperienced. Meeting an old acquaintance by chance, <color=10,250,200>Han Chuang [30,143]</color>! Who could have expected that an immortal romance would begin... <BR> <Xian - II Lv Prologue Qi Yuan>",
+   "after": "\"Immortal paths of the mortal world, youth of twenty years; <BR>Riding through light clouds across a thousand crossings, startling roosting birds along the way. <BR>The traveler's journey is long, the sea distant and the sky high. <BR>Riding free across the rivers and lakes. <BR>Looking back, fair faces grow old! <BR>Even heroes bow down!\"<BR>Newly arrived in Hangzhou, young and inexperienced. Meeting an old acquaintance by chance, <color=10,250,200>Han Chuang[30,143]</color>! Who could have expected that a Xian Lv Qi Yuan romance would begin... <BR> <Xian - II Lv Prologue Qi Yuan>",
+   "reason": "Glossary term 'Xian Lv Qi Yuan' applies to '仙侣奇缘' and '仙侣奇缘II'; removed space before '[30,143]' to keep coordinate untouched."
+  },
+  {
+   "source": "<BR>江陵千里水周遭，云梦兰舟烟雨桥。<BR>黄鹤楼中觑宇宙，洞庭湖上数波涛。<BR>仙魔常伴人心在，福祸何须法眼瞧？<BR>一骑恩仇尘梦远，秋霜和血共拂刀。<BR><BR>        ----<仙侣奇缘-华中风云>",
+   "before": "<BR>A thousand miles around Jiangling water flows, orchids on Cloud-Dream ships by mist-rain bridges. <BR>Looking out at the universe from Yellow Crane Tower, counting the waves upon Dongting Lake. <BR>Inspirations of Immortals and Demons linger in human hearts; why need magical eyes to foresee fortune or woe? <BR>Riding alone, grudges and bonds fade like dust and dreams, as autumn frost and blood brush the blade together. <BR><BR> ----<Xian - Central China Lv Qi Turbulence Yuan>",
+   "after": "<BR>A thousand miles around Jiangling water flows, orchids on Cloud-Dream ships by mist-rain bridges. <BR>Looking out at the universe from Yellow Crane Tower, counting the waves upon Dongting Lake. <BR>Immortals and Demons often linger in human hearts; why need magical eyes to foresee fortune or woe? <BR>Riding alone, grudges and bonds fade like dust and dreams, as autumn frost and blood brush the blade together. <BR><BR> ----<Xian - Central China Lv Qi Turbulence Yuan>",
+   "reason": "Glossary term 'Xian Lv Qi Yuan' in chapter title; '仙魔常伴人心在' means Immortals and Demons often accompany/linger in human hearts, not 'Inspirations of'."
+  },
+  {
+   "source": "<color=10,250,200>仙币：650<BR>经验：一定经验</color>",
+   "before": "<color=10,250,200>Immortal Coins: 650<BR>EXP: Certain EXP</color>",
+   "after": "<color=10,250,200>Immortal Coins: 650<BR>EXP: Fixed EXP</color>",
+   "reason": "Consistent rendering of 一定经验 as Fixed EXP (see id 216)."
+  },
+  {
+   "source": "<color=10,250,200>妙善</color>让你去找3个人：百草仙、赵老爵爷、人厨子。",
+   "before": "<color=10,250,200>Miao Shan</color> asked you to find 3 people: Baicao Immortal, Old Lord Zhao, and Human Cook.",
+   "after": "<color=10,250,200>Miao Shan</color>lets you find 3 people: Baicao Immortal, Old Lord Zhao, and Human Cook.",
+   "reason": "Present tense matches source 让你去找 (not past tense asked)."
+  },
+  {
+   "source": "为三娘寻找因在学堂受到同学欺负而离家出走的<color=10,250,200>倚哥儿</color>.",
+   "before": "Find <color=10,250,200>Yi Ge'er</color> for Third Lady; he ran away from home after being bullied by classmates at the academy.",
+   "after": "Find <color=10,250,200>Brother Yi</color> for Third Lady; he ran away from home after being bullied by classmates at the academy.",
+   "reason": "Use glossary term Brother Yi for 倚哥/倚哥儿 instead of Yi Ge'er."
+  },
+  {
+   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "before": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is furious over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
+   "after": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is flying into a rage over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
+   "reason": "Preserve 大发雷霆 idiom/meaning accurately and fix duplicate word \"由由\" in walkthrough."
+  },
+  {
+   "source": "使用元魄珠，启动飞仙台。",
+   "before": "Use Primal Soul Pearl to activate the Immortal Ascent Platform.",
+   "after": "Use the Primal Soul Pearl to activate the Immortal Ascent Platform.",
+   "reason": "Add missing article \"the\" before Primal Soul Pearl for natural English."
+  },
+  {
+   "source": "先去东面打败金魔，然后回来找混元大仙。",
+   "before": "Go east and defeat the Gold Demon first, then return to Grand Immortal Hunyuan.",
+   "after": "Go east and defeat Metal Demon first, then return to Grand Immortal Hunyuan.",
+   "reason": "Glossary term 'Metal' used for 金魔 (Metal Demon) instead of 'Gold Demon'."
+  },
+  {
+   "source": "八卦秘阵门是从远古流传下来的，一个比较神秘的门派。向来以除魔扶正为己任，最擅长八卦秘阵。<BR>一千年前，至邪至魔的<color=10,250,200>邪魔龙神</color>出世，在人间掀起腥风血雨，此魔物真身不死，大肆残杀名门正派人士，正当世人嗟叹失志之时，八卦秘阵门掌门携其门下弟子千人，结八卦秘阵，经九九八十一天，终将邪魔龙神封印在<color=10,250,200>七星洞底</color>……<BR>谁想，千年后，封印松动，邪魔龙神又有欲出之势，此时因被困于八卦秘阵，暂时还无法挣脱逃到人间。但经千年的八卦秘阵，法力也渐渐消失，邪魔龙神出世，只不过是时间问题而已……<BR>受守阵一族--土星之托，前赴七星洞协助他们。",
+   "before": "The Bagua Secret Array Sect is a rather mysterious Sect passed down from antiquity. It has always taken slaying demons and upholding righteousness as its duty, and excels most at Bagua secret arrays. <BR>A thousand years ago, the supremely evil and demonic <color=10,250,200>Demon Dragon God</color> emerged and stirred up a bloody storm across the mortal realm. With an undying true body, this monster massacred righteous martial artists in droves. Just as the world sighed in despair, the leader of the Bagua Secret Array Sect led a thousand disciples to form a Bagua secret array, and after eighty-one days finally sealed the Demon Dragon God at the <color=10,250,200>bottom of Seven Star Cave</color>... <BR>Who could have guessed that a thousand years later, the seal would loosen and the Demon Dragon God would show signs of breaking out once more? Trapped within the Bagua secret array for now, it cannot yet break free and flee into the mortal realm, yet after a thousand years of the Bagua secret array, its power is gradually fading, and the Demon Dragon God's emergence is only a matter of time... <BR>Entrusted by Tuxing of the array-guarding clan, head to Seven Star Cave to assist them.",
+   "after": "The Bagua Secret Array Sect is a rather mysterious Sect passed down from antiquity. It has always taken slaying demons and upholding righteousness as its duty, and excels most at Bagua secret arrays. <BR>A thousand years ago, the supremely evil and demonic <color=10,250,200>Demon Dragon God</color> emerged and stirred up a bloody storm across the mortal realm. With an undying true body, this monster massacred righteous martial artists in droves. Just as the world sighed in despair, the leader of the Bagua Secret Array Sect led a thousand disciples to form a Bagua secret array, and after eighty-one days finally sealed the Demon Dragon God at the <color=10,250,200>bottom of Seven Star Cave</color>... <BR>Who could have guessed that a thousand years later, the seal would loosen and the Demon Dragon God would show signs of breaking out once more? Trapped within the Bagua secret array for now, it cannot yet break free and flee into the mortal realm, yet after a thousand years of the Bagua secret array, its MP is gradually fading, and the Demon Dragon God's emergence is only a matter of time... <BR>Entrusted by Earth Star of the array-guarding clan, head to Seven Star Cave to assist them.",
+   "reason": "Use glossary term 'MP' for 法力 and 'Earth' for 土 in 土星 (Earth Star)."
+  },
+  {
+   "source": "到<color=10,250,200>仙霞岭密道</color>的独眼盗贼和金锤盗贼那帮江大叔搜集围困毒蜘蛛用的铁丝和木材各10份。",
+   "before": "Help Uncle Jiang gather 10 portions each of Iron Wire and timber for trapping poisonous spiders from One-Eyed Bandit and Gold Hammer Bandit in <color=10,250,200>Xianxia Ridge Secret Path</color>.",
+   "after": "Help Uncle Jiang gather 10 portions each of Iron Wire and Wood for trapping poisonous spiders from One-Eyed Bandit and Gold Hammer Bandit in <color=10,250,200>Xianxia Ridge Secret Path</color>.",
+   "reason": "Use glossary term 'Wood' for 木材."
+  },
+  {
+   "source": "到<color=10,250,200>天目山</color>帮慧明方丈找到<color=10,250,200>降魔杵、伏魔铃、灭魔塔</color>三大法器.其中两件出于山贼之手，另外一件则被黑蚂蚁收藏",
+   "before": "Go to <color=10,250,200>Tiantai Mountain</color> and help Abbot Huiming find the three major Magic Gear pieces: <color=10,250,200>Demon-Subduing Pestle, Demon-Subduing Bell, and Demon Tower</color>. Two of them are in the hands of Mountain Bandits, while the other is kept by Black Ants.",
+   "after": "Go to <color=10,250,200>Tianmu Mountain</color> and help Abbot Huiming find the three major Magic Gear pieces: <color=10,250,200>Demon-Subduing Pestle, Demon-Subduing Bell, and Demon Tower</color>. Two of them are in the hands of Mountain Bandits, while the other is kept by Black Ants.",
+   "reason": "Source is 天目山 (Tianmu Mountain), not Tiantai Mountain."
+  },
+  {
+   "source": "到<color=10,250,200>天目山</color>找<color=10,250,200>大愚先生</color>.",
+   "before": "Go to <color=10,250,200>Tiantai Mountain</color> and find <color=10,250,200>Master Dayu</color>.",
+   "after": "Go to <color=10,250,200>Tianmu Mountain</color> and find <color=10,250,200>Master Dayu</color>.",
+   "reason": "Source is 天目山 (Tianmu Mountain), not Tiantai Mountain."
+  },
+  {
+   "source": "到<color=10,250,200>天目山</color>给杭州城酒楼附近的厨师老赵收集做菜的材料：<color=10,250,200>十个鹿筋；十个银耳；十个鹿脯</color>。",
+   "before": "Go to <color=10,250,200>Tianmu Mountain</color> and gather cooking Material for Chef Lao Zhao near the tavern in Hangzhou City: <color=10,250,200>10 Deer Sinew, 10 White Fungus, and 10 Dried Venison</color>.",
+   "after": "Go to <color=10,250,200>Tianmu Mountain</color> and gather cooking Material for Chef Lao Zhao Nearby the tavern in Hangzhou City: <color=10,250,200>10 Deer Sinew, 10 White Fungus, and 10 Dried Venison</color>.",
+   "reason": "Use glossary term 'Nearby' for 附近."
+  },
+  {
+   "source": "到<color=255,128,0>武夷山</color>，找到<color=255,128,0>龙蜕</color>夺取<color=255,128,0>烈阳内丹</color>",
+   "before": "Go to <color=255,128,0>Wuyi Mountain</color>, find <color=255,128,0>Long Tui</color>, and seize <color=255,128,0>Blazing Core Pill</color>.",
+   "after": "Go to <color=255,128,0>Wuyi Mountain</color>, find <color=255,128,0>Long Tui</color>, and seize <color=255,128,0>Blazing Core Pill</color>",
+   "reason": "Source has no final period; keep punctuation consistent."
+  },
+  {
+   "source": "到太湖附近杀死<color=255,128,64>猪精</color>得到被禁锢的元神，并用<color=255,128,64>黑曜石</color>解除猪精对元神的禁锢。",
+   "before": "Go near Lake Tai to slay the <color=255,128,64>Boar Spirit</color> and obtain the Trapped Soul, then use <color=255,128,64>Obsidian</color> to free the Primal Spirit from the Boar Spirit's binding.",
+   "after": "Go Nearby Lake Tai to slay the <color=255,128,64>Boar Spirit</color> and obtain the Trapped Soul, then use <color=255,128,64>Obsidian</color> to free the Primal Spirit from the Boar Spirit's binding.",
+   "reason": "Use glossary term 'Nearby' for 附近."
+  },
+  {
+   "source": "到武当山山洞无头行尸那帮<color=10,250,200>苏石</color>找回妻子的<color=10,250,200>尸骨</color>.",
+   "before": "Recover his wife's <color=10,250,200>remains</color> from the Headless Corpses in the Wudang Mountain cave for <color=10,250,200>Su Shi</color>.",
+   "after": "Go to the Wudang Mountain cave and recover his wife's <color=10,250,200>remains</color> from the Headless Corpses for <color=10,250,200>Su Shi</color>.",
+   "reason": "Matches requirement imperative style and Chinese source order."
+  },
+  {
+   "source": "到雁荡山为杭州当铺附近的<color=10,250,200>孙婆婆</color>收集两个<color=10,250,200>蜂巢</color>。",
+   "before": "Go to Yandang Mountain and collect two <color=10,250,200>Beehive</color> for <color=10,250,200>Granny Sun</color> near the Hangzhou pawnshop.",
+   "after": "Go to Yandang Mountain and collect two <color=10,250,200>Beehives</color> for <color=10,250,200>Granny Sun</color> near the Hangzhou pawnshop.",
+   "reason": "Pluralize Beehive for two items; false qa_warning on Nearby."
+  },
+  {
+   "source": "到雁荡山帮助铁匠徒弟收集<color=10,250,200>铜矿结晶十块和玛瑙结晶十块</color>",
+   "before": "Go to Yandang Mountain and help the Blacksmith Apprentice collect <color=10,250,200>10 Copper Crystal and 10 Agate Crystal</color>.",
+   "after": "Go to Yandang Mountain and help the Blacksmith Apprentice collect <color=10,250,200>10 Copper Crystals and 10 Agate Crystals</color>.",
+   "reason": "Pluralize crystal item names for count of 10."
+  },
+  {
+   "source": "前往太湖收集20个<color=10,250,200>天月血图残片</color>交给慧明方丈。",
+   "before": "Go to Lake Tai, collect 20 <color=10,250,200>Sky Moon Blood Shard</color>, and deliver them to Abbot Huiming.",
+   "after": "Go to Lake Tai, collect 20 <color=10,250,200>Sky Moon Blood Shards</color>, and deliver them to Abbot Huiming.",
+   "reason": "Pluralize shard item name for count of 20."
+  },
+  {
+   "source": "去<color=255,128,64>武陵源</color>抓<color=255,128,64>8颗蝎子丹</color>和<color=255,128,64>8颗蜈蚣丹</color>。",
+   "before": "Go to <color=255,128,64>Wulingyuan</color> and capture <color=255,128,64>8 Scorpion Pills</color> and <color=255,128,64>8 Centipede Pills</color>.",
+   "after": "Go to <color=255,128,64>Wulingyuan</color> and gather <color=255,128,64>8 Scorpion Pills</color> and <color=255,128,64>8 Centipede Pills</color>.",
+   "reason": "Gather fits pills better than capture."
+  },
+  {
+   "source": "去仙霞岭<color=10,250,200>食人草</color>那里收集<color=10,250,200>10个茱萸</color>交给武夷山的冯重阳。",
+   "before": "Collect <color=10,250,200>10 Cornel</color> from <color=10,250,200>Man-Eating Grass</color> at Xianxia Ridge and give them to Feng Chong Yang on Wuyi Mountain.",
+   "after": "Go to <color=10,250,200>Man-Eating Grass</color> at Xianxia Ridge to collect <color=10,250,200>10 Cornel</color> and give them to Feng Chong Yang on Wuyi Mountain.",
+   "reason": "Misplaced tokens ⟦0⟧..⟦3⟧ in translation."
+  },
+  {
+   "source": "去捉附身在武夷山<color=10,250,200>怨鬼法身</color>身上的鬼魂。",
+   "before": "Capture the ghost possessing the Vengeful Avatar on Wuyi Mountain<color=10,250,200></color>.",
+   "after": "Capture the ghost possessing <color=10,250,200>Vengeful Avatar</color> on Wuyi Mountain.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去捉附身在江陵府<color=10,250,200>怨鬼魔身</color>身上的鬼魂。",
+   "before": "Capture the ghost possessing the Vengeful Demon in Jiangling Prefecture<color=10,250,200></color>.",
+   "after": "Capture the ghost possessing <color=10,250,200>Vengeful Demon</color> in Jiangling Prefecture.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去捉附身在花雨洞<color=10,250,200>多目狼蛛</color>身上的鬼魂。",
+   "before": "Capture the ghost possessing the Many-Eyed Wolf Spider in Flower Rain Cave<color=10,250,200></color>.",
+   "after": "Capture the ghost possessing <color=10,250,200>Many-Eyed Wolf Spider</color> in Flower Rain Cave.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去收集仙霞岭<color=10,250,200>三叶花魔</color>身上的精魄。",
+   "before": "Collect spirit essences from the Trefoil Demon on Xianxia Ridge<color=10,250,200></color>.",
+   "after": "Collect spirit essences from <color=10,250,200>Trefoil Demon</color> on Xianxia Ridge.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去收集太湖<color=10,250,200>毒蟾蜍</color>身上的精魄。",
+   "before": "Collect spirit essences from the Venom Toad at Lake Tai<color=10,250,200></color>.",
+   "after": "Collect spirit essences from <color=10,250,200>Venom Toad</color> at Lake Tai.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去收集太湖<color=10,250,200>蓝毒蛙</color>身上的精魄。",
+   "before": "Collect spirit essences from the Blue Venom Frog at Lake Tai<color=10,250,200></color>.",
+   "after": "Collect spirit essences from <color=10,250,200>Blue Venom Frog</color> at Lake Tai.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "去收集奇石洞<color=10,250,200>岩魔</color>身上的精魄。",
+   "before": "Collect spirit essences from the Rock Demon in Strange Stone Cave<color=10,250,200></color>.",
+   "after": "Collect spirit essences from <color=10,250,200>Rock Demon</color> in Strange Stone Cave.",
+   "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
+  },
+  {
+   "source": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "before": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>.",
+   "after": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "reason": "Added a final period where the source has none."
+  },
+  {
+   "source": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
+   "before": "On Mount Tianmu, there is a rare treasure of heaven and earth called Annihilation Tree, which bears a fruit called Extinction Fruit; go find 10 of them, and Master Dayu can help you make an Annihilation Pill for tribulation and Ascension.",
+   "after": "On Tianmu Mountain, there is a rare treasure of heaven and earth called Annihilation Tree, which bears a fruit called Extinction Fruit; go find 10 of them, and Master Dayu can help you make an Annihilation Pill for tribulation and Ascension.",
+   "reason": "Glossary term 'Tianmu Mountain' should replace 'Mount Tianmu'."
+  },
+  {
+   "source": "将12封信依次送给：<color=10,250,200>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>得到。",
+   "before": "Deliver the 12 letters in order to: <color=10,250,200>Long Wen, Miaoshan, Tianya, Qiaogu, Fang Zhu, Wang Wei (Taihu), Layman Hongye, Hero Zhao, Nun Yuanyuan, Wen Chouchou, Lang Fanyun, Master Moyun</color> and get the replies.",
+   "after": "Deliver the 12 letters in order to: <color=10,250,200>Long Wen, Miaoshan, Tianya, Qiaogu, Fang Zhu, Wang Wei (Taihu), Layman Hongye, Hero Zhao, Nun Yuanyuan, Wen Chouchou, Lang Fanyun, Master Moyun</color>.",
+   "reason": "Source ends with trailing '得到' ('get'), whereas 'en' adds 'and get the replies' not in source."
+  },
+  {
+   "source": "将药交给<color=10,250,200>凤仙</color>",
+   "before": "Deliver the medicine to <color=10,250,200>Feng Xian</color>.",
+   "after": "Deliver the medicine to <color=10,250,200>Feng Xian</color>",
+   "reason": "Remove final period on requirement fragment/label matching source without period."
+  },
+  {
+   "source": "带着赤魔侯的信物<color=10,250,200>赤魔牙</color>去见五损魔君",
+   "before": "Bring Marquis Chimo's token, <color=10,250,200>Red Demon Fang</color>, to meet Five-Loss Demon Lord.",
+   "after": "Bring Marquis Chimo's token, <color=10,250,200>Red Demon Fang</color>, to meet Five-Loss Demon Lord",
+   "reason": "Remove final period on requirement fragment/label matching source without period."
+  },
+  {
+   "source": "帮助<color=10,250,200>白姑娘</color>到雁荡山杀20只<color=10,250,200>斑纹虎</color>和15只<color=10,250,200>白狼</color>.",
+   "before": "Help <color=10,250,200>Lady Bai</color> go to Yandang Mountain and slay 20 <color=10,250,200>Striped Tiger</color> and 15 <color=10,250,200>White Wolf</color>.",
+   "after": "Help <color=10,250,200>Lady Bai</color> go to Yandang Mountain and slay 20 <color=10,250,200>Striped Tigers</color> and 15 <color=10,250,200>White Wolves</color>.",
+   "reason": "Use idiomatic English plurals for monster counts while keeping glossary names."
+  },
+  {
+   "source": "帮助王子奇从<color=10,250,200>太湖湖底大鳄鱼</color>那夺回<color=10,250,200>百宝箱</color>.",
+   "before": "Help Wang Ziqi reclaim the <color=10,250,200>Treasure Chest<color=10,250,200> from the </color>Giant Crocodile at Lake Tai Bed</color>.",
+   "after": "Help Wang Ziqi reclaim the <color=10,250,200>Treasure Chest</color> from the <color=10,250,200>Giant Crocodile at Lake Tai Bed</color>.",
+   "reason": "Fix misaligned token indices ⟦1⟧ and ⟦2⟧."
+  },
+  {
+   "source": "帮小青在杭州城外<color=10,250,200>收集年画</color>!",
+   "before": "Help Xiaoqing <color=10,250,200>collect New Year Print</color> outside Hangzhou City!",
+   "after": "Help Xiaoqing <color=10,250,200>collect New Year Prints</color> outside Hangzhou City!",
+   "reason": "Fix token placement and use natural plural for New Year Print."
+  },
+  {
+   "source": "帮清明杂货商找20只田鸡腿。",
+   "before": "Help Qingming Peddler find 20 Frog Leg.",
+   "after": "Help Qingming Peddler find 20 Frog Legs.",
+   "reason": "Use idiomatic plural for 20 Frog Legs."
+  },
+  {
+   "source": "帮神君找寻些酒水来；",
+   "before": "Help Shenjun find some wine and drinks;",
+   "after": "Help Shenjun find some wine and drinks",
+   "reason": "Remove trailing semicolon on requirement text."
+  },
+  {
+   "source": "帮魏信灵打探衡山土匪的动向，并带回20顶<color=10,250,200>土匪的斗笠</color>做为见证.",
+   "before": "Help Wei Xinling scout the movements of the Hengshan bandits and bring back 20 <color=10,250,200>Bandit's Bamboo Hat</color> as proof.",
+   "after": "Help Wei Xinling scout the movements of the Hengshan bandits and bring back 20 <color=10,250,200>Bandit's Bamboo Hats</color> as proof.",
+   "reason": "Use idiomatic plural for 20 Bandit's Bamboo Hats."
+  },
+  {
+   "source": "弄明白了赤魔侯洗劫药材失败和折了手下的原因，放他一马，带着赤魔侯给的信物赤魔牙回去见五损魔君",
+   "before": "Having figured out why Marquis Chimo failed to raid the herbs and lost his subordinates, spare his life and return with his token, Red Demon Fang, to see Five-Loss Demon Lord.",
+   "after": "Having figured out why Marquis Chimo failed to raid the herbs and lost his subordinates, spare his life and return with his token, Red Demon Fang, to see Five-Loss Demon Lord",
+   "reason": "Remove final period matching source without period."
+  },
+  {
+   "source": "得到观音大士指点，解白蛇和牧童千年情缘，首先从月老那查起吧.",
+   "before": "Guided by Guanyin, to unravel the millennium romance between the White Snake and the herdboy, start by checking with Old Moon.",
+   "after": "Guided by Guanyin, to unravel the millennium romance between the White Snake and the herdboy, start by checking with Old Man Moon.",
+   "reason": "Standardize Old Man Moon naming consistent with entry 1665."
+  },
+  {
+   "source": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困<color=10,250,200>赵开</color>兄弟.",
+   "before": "Abbot Huiming asks someone to go to <color=10,250,200>Xianxia Ridge Secret Path</color> to rescue Brother <color=10,250,200>Zhao Kai</color>, who is surrounded by bandits.",
+   "after": "Abbot Huiming asks someone to go to <color=10,250,200>Xianxia Ridge Secret Path</color> to rescue <color=10,250,200>Brother Zhao Kai</color>, who is surrounded by bandits.",
+   "reason": "Keep Brother with Zhao Kai inside the name token span."
+  },
+  {
+   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "before": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeleton and 30 Meteor Skeleton in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
+   "after": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
+   "reason": "Source mentions 诚魔之劫/诚仙之劫 and 大罗金仙; pluralized skeleton monster names and flagged ambiguous tribulation name."
+  },
+  {
+   "source": "打倒九尾狐,继续寻找线索.",
+   "before": "Defeat Nine-Tail Fox and continue searching for clues.",
+   "after": "Defeat the Nine-Tail Fox and continue searching for clues.",
+   "reason": "Added missing definite article before Nine-Tail Fox."
+  },
+  {
+   "source": "打倒寒冰尸魔,夺取仙字石,并告之五损魔君.",
+   "before": "Defeat Frost Corpse Demon, seize Immortal Rune Stone, and report to Five-Loss Demon Lord.",
+   "after": "Defeat the Frost Corpse Demon, seize the Immortal Rune Stone, and report to Five-Loss Demon Lord.",
+   "reason": "Added missing definite articles before Frost Corpse Demon and Immortal Rune Stone."
+  },
+  {
+   "source": "打败<color=10,250,200>伏魔队员</color>.",
+   "before": "Defeat <color=10,250,200>Demon-Subduing Squad member</color>.",
+   "after": "Defeat the <color=10,250,200>Demon-Subduing Squad member</color>.",
+   "reason": "Added missing definite article inside token span."
+  },
+  {
+   "source": "打败<color=10,250,200>华仁</color>和<color=10,250,200>华府的家丁</color>,从<color=10,250,200>华福、华禄</color>手中抢夺药材.",
+   "before": "Defeat <color=10,250,200>Hua Ren</color> and the <color=10,250,200>Retainer of the Hua Manor</color>, and snatch the medicinal herbs from <color=10,250,200>Hua Fu and Hua Lu</color>.",
+   "after": "Defeat <color=10,250,200>Hua Ren</color> and the <color=10,250,200>Retainers of the Hua Manor</color>, and snatch the medicinal herbs from <color=10,250,200>Hua Fu and Hua Lu</color>.",
+   "reason": "Pluralized Retainers to match 家丁 in plural context."
+  },
+  {
+   "source": "打败<color=10,250,200>卫兵</color>.",
+   "before": "Defeat <color=10,250,200>guard</color>.",
+   "after": "Defeat the <color=10,250,200>guard</color>.",
+   "reason": "Added missing definite article inside token span."
+  },
+  {
+   "source": "找<color=10,250,200>虬髯道人</color>处了解情况.",
+   "before": "Find <color=10,250,200>Bearded Taoist</color> to learn the situation.",
+   "after": "Find <color=10,250,200>Bearded Taoist</color> to learn about the situation.",
+   "reason": "Improved idiomatic phrasing with 'learn about the situation'."
+  },
+  {
+   "source": "找到<color=10,250,200>蝴蝶粉末</color>和<color=10,250,200>螳螂卵</color>各两份来换云南白药。",
+   "before": "Find two portions each of <color=10,250,200>Butterfly Powder</color> and <color=10,250,200>Mantis Egg</color> to trade for Yunnan Baiyao.",
+   "after": "Find two portions each of <color=10,250,200>Butterfly Powder</color> and <color=10,250,200>Mantis Eggs</color> to trade for Yunnan Baiyao.",
+   "reason": "Pluralized Mantis Eggs to match 'two portions each'."
+  },
+  {
+   "source": "找到五损魔君询问情况。",
+   "before": "Find Five-Loss Demon Lord to ask about the situation.",
+   "after": "Find the Five-Loss Demon Lord to ask about the situation.",
+   "reason": "Added missing definite article before Five-Loss Demon Lord."
+  },
+  {
+   "source": "找到多智老人后却不想老人已经受伤，帮他找些药材疗伤吧。",
+   "before": "After finding Wise Old Man, you discover to your surprise that he is already injured. Help him find some medicinal herbs to heal his wounds.",
+   "after": "After finding the Wise Old Man, you discover to your surprise that he is already injured. Help him find some medicinal herbs to heal his wounds.",
+   "reason": "Added missing definite article before Wise Old Man."
+  },
+  {
+   "source": "找到太湖湖底的<color=10,250,200>真娘和裴松</color>.",
+   "before": "Find <color=10,250,200>Zhen Niang and Pei Song</color> at the bottom of Lake Tai.",
+   "after": "Find <color=10,250,200>Zhen Niang and Pei Song</color> at the Lake Tai Bed.",
+   "reason": "Used glossary term 'Lake Tai Bed' for 太湖湖底."
+  },
+  {
+   "source": "找到家住<color=10,250,200>衡山</color>的<color=10,250,200>樵夫周</color>.",
+   "before": "Find <color=10,250,200>Woodcutter Zhou</color>, who lives on <color=10,250,200>Mount Heng</color>.",
+   "after": "Find <color=10,250,200>Woodcutter Zhou</color>, who lives in <color=10,250,200>Hengshan</color>.",
+   "reason": "Used 'in Hengshan' instead of 'on Mount Heng' for 衡山."
+  },
+  {
+   "source": "找符纸商人",
+   "before": "Find the Talisman Merchant.",
+   "after": "Find the Talisman Merchant",
+   "reason": "Fragment/label should not have a trailing period"
+  },
+  {
+   "source": "按信中所说，将书信转给在<color=10,250,200>杭州城北码头</color>附近的<color=10,250,200>马致远</color>。",
+   "before": "Deliver the letter as instructed to <color=10,250,200>Ma Zhi Yuan</color> near <color=10,250,200>Hangzhou City North Pier</color>.",
+   "after": "Deliver the letter as instructed to <color=10,250,200>Ma Zhi Yuan</color> near <color=10,250,200>Hangzhou City North Pier</color>.",
+   "reason": "Token indices swapped/misaligned in English translation"
+  },
+  {
+   "source": "接受了灵鼠精的任务，他说去地巽，另外天乾、天震、天艮、地离、地兑也会有线索。找到物品后交给文王殿的灵鼠精就可获得奖励。",
+   "before": "Accepted Spirit Rat Spirit's quest; he said to go to Earth Dui, and there may also be clues at Heaven Qian, Heaven Zhen, Heaven Gen, Earth Li, and Earth Dui. Bring the items back to Spirit Rat Spirit in King Wen Hall to claim your reward.",
+   "after": "Accepted Spirit Rat Spirit's quest; he said to go to Earth Xun, and there may also be clues at Heaven Qian, Heaven Zhen, Heaven Gen, Earth Li, and Earth Dui. Bring the items back to Spirit Rat Spirit in King Wen Hall to claim your reward.",
+   "reason": "Source says Earth Xun (地巽), translated as Earth Dui"
+  },
+  {
+   "source": "本来是支援魔军，却见到魔刀将还打算屠杀全城老少，不得已只能出手相救了（打败出现的魔界刀将，并与魔刀将对话）。",
+   "before": "You meant to aid the Demon army, but seeing the Demon Blade General still intent on slaughtering everyone young and old in the city, you have no choice but to step in and rescue them (defeat the Demon Realm Gen that appears, and speak with the Demon Blade General).",
+   "after": "You meant to aid the Demon army, but seeing the Demon Blade General still intent on slaughtering everyone young and old in the city, you have no choice but to step in and rescue them (defeat the Demon Realm General that appears, and speak with the Demon Blade General).",
+   "reason": "Glossary term is Demon Realm Gen, but 'Gen' looks like a truncated 'General'; flag for review"
+  },
+  {
+   "source": "杀<color=255,128,0>魔盗</color>",
+   "before": "Slay <color=255,128,0>Demon Bandits</color>.",
+   "after": "Slay <color=255,128,0>Demon Bandits</color>",
+   "reason": "Source is a fragment with no trailing period"
+  },
+  {
+   "source": "杀掉<color=10,250,200>金鱼妖和青鱼妖各二十只</color>后向<color=10,250,200>毒瘟魔蛟</color>汇报.",
+   "before": "Slay <color=10,250,200>twenty Goldfish Demons and twenty Qing Fish Demons each</color>, then report to <color=10,250,200>Venom Plague Jiao</color>.",
+   "after": "Slay <color=10,250,200>twenty Goldfish Demons and twenty Qing Fish Demons</color>, then report to <color=10,250,200>Venom Plague Jiao</color>.",
+   "reason": "Redundant 'each' after stating twenty of each"
+  },
+  {
+   "source": "白素贞问问知百事是否有办法救出许仙。",
+   "before": "Ask Zhi Baishi if there is any way to rescue Xu Xian.",
+   "after": "Ask Bai Suzhen and Zhi Baishi if there is any way to rescue Xu Xian.",
+   "reason": "Source mentions '白素贞' (Bai Suzhen) before '问问知百事', which was omitted in translation; check whether Bai Suzhen is the speaker or a co-subject"
+  },
+  {
+   "source": "白铁匠说宝剑未开刃，需要杀桐柏山的雪熊祭剑来开刃。",
+   "before": "Slay Snow Bears on Tongbai Mountain to consecrate the blade and sharpen its edge.",
+   "after": "Tinsmith Bai says the sword is unedged; slay Snow Bears on Tongbai Mountain to consecrate the blade and sharpen its edge.",
+   "reason": "Include Tinsmith Bai per glossary and missing first clause."
+  },
+  {
+   "source": "白铁匠说宝剑未开刃，需要杀武当山的黑鹰祭剑来开刃。",
+   "before": "Slay Black Eagles on Wudang Mountain to consecrate the blade and sharpen its edge.",
+   "after": "Tinsmith Bai says the sword is unedged; slay Black Eagles on Wudang Mountain to consecrate the blade and sharpen its edge.",
+   "reason": "Include Tinsmith Bai per glossary and missing first clause."
+  },
+  {
+   "source": "白铁匠说宝剑未开刃，需要杀江陵府的雉鸡怪祭剑来开刃。",
+   "before": "Slay Pheasant Fiends in Jiangling Prefecture to consecrate the blade and sharpen its edge.",
+   "after": "Tinsmith Bai says the sword is unedged; slay Pheasant Fiends in Jiangling Prefecture to consecrate the blade and sharpen its edge.",
+   "reason": "Include Tinsmith Bai per glossary and missing first clause."
+  },
+  {
+   "source": "白铁匠说宝剑未开刃，需要杀衡山白虎祭剑来开刃。",
+   "before": "Slay Mount Heng White Tigers to consecrate the blade and sharpen its edge.",
+   "after": "Tinsmith Bai says the sword is unedged; slay Mount Heng White Tigers to consecrate the blade and sharpen its edge.",
+   "reason": "Include Tinsmith Bai per glossary and missing first clause."
+  },
+  {
+   "source": "神君答应提升自己的功力，让自己去收集五行灵石；",
+   "before": "Collect Five Elements Stones as promised by the Divine Lord to elevate your cultivation power.",
+   "after": "The Divine Lord agreed to elevate your cultivation power; collect Five Elements Stones for yourself.",
+   "reason": "Fix subject/meaning of \"神君答应提升自己的功力，让自己去收集五行灵石\"."
+  },
+  {
+   "source": "种完树要浇水的，还是先找点水来吧。",
+   "before": "You need to water a tree after planting it, so let's find some Water first.",
+   "after": "You need to water a tree after planting it, so let's find some water first.",
+   "reason": "Do not capitalize ordinary \"water\" as glossary term \"Water\"."
+  },
+  {
+   "source": "第一个精魄在影狼身上，马上去收集",
+   "before": "The first essence is on a Shadow Wolf, go collect it right away.",
+   "after": "The first essence is on a Shadow Wolf Demon, go collect it right away.",
+   "reason": "Align monster name with glossary (\"影狼妖\" -> \"Shadow Wolf Demon\")."
+  },
+  {
+   "source": "第一项，金的考验：白虎煞神的大弟子彪魔虎煞练魔功紫金白虎罩时不慎走火入魔，伤了魔筋，需要八十八棵何首乌炼药方能康复。去找来这些何首乌给他治病。",
+   "before": "First task, Trial of Metal: White Tiger Bane God's senior disciple Biao Mo Hu Sha suffered qi deviation while practicing the Demon art Purple Gold White Tiger Shield and injured his demon sinews, needing eighty-eight Fo-Ti Roots to refine medicine before he can recover. Go find these Fo-Ti Roots to heal him.",
+   "after": "First item, Trial of Metal: White Tiger Bane God's senior disciple Biao Mo Hu Sha suffered qi deviation while practicing the Demon art Purple Gold White Tiger Shield and injured his demon sinews, needing eighty-eight Fo-Ti Roots to refine medicine before he can recover. Go find these Fo-Ti Roots to heal him.",
+   "reason": "Translate \"第一项\" accurately; \"火\" in \"走火入魔\" is part of the idiom qi deviation, not glossary term \"Fire\"."
+  },
+  {
+   "source": "第三项，礼的考验：在这武当山下有一年轻道士徐子冲，今年真武大帝寿辰之际打算献九转熊神丹作为寿礼。但是昨天他上山采药时却不幸摔断了腿，没办法收集炼丹最重要的原料熊胆了。帮他集齐熊胆九十九枚。",
+   "before": "Third test, the Trial of Propriety: At the foot of Wudang Mountain lives a young Taoist, Xu Zichong, who plans to offer Nine-Turn Bear Spirit Pills as a birthday tribute for Perfected Warrior Zhenwu this year. However, yesterday he broke his leg while gathering herbs up the mountain and cannot collect the most crucial alchemy ingredient, bear gallbladders. Help him gather ninety-nine bear gallbladders.",
+   "after": "Third item, Trial of Propriety: At the foot of Wudang Mountain lives a young Taoist, Xu Zichong, who plans to offer Nine-Turn Bear Spirit Pills as a birthday tribute for Perfected Warrior Zhenwu this year. However, yesterday he broke his leg while gathering herbs up the mountain and cannot collect the most crucial alchemy ingredient, bear gallbladders. Help him gather ninety-nine bear gallbladders.",
+   "reason": "Translate \"第三项\" accurately."
+  },
+  {
+   "source": "第九个鬼魂附身在水草身上了，去捉他回来。",
+   "before": "The ninth ghost has possessed a Water weed. Go capture it and bring it back.",
+   "after": "The ninth ghost has possessed a water weed. Go capture it and bring it back.",
+   "reason": "Fix awkward capitalization of \"Water weed\"."
+  },
+  {
+   "source": "答应了魔尊运送物资去江陵府寻找魔刀将。",
+   "before": "Agreed to deliver supplies for Demon Lord to Jiangling Prefecture to find Demon Blade General.",
+   "after": "Agreed to deliver supplies for the Demon Lord to Jiangling Prefecture to find the Demon Blade General.",
+   "reason": "Add missing articles for idiomatic English."
+  },
+  {
+   "source": "终于找齐了施法所需的材料，回去找大愚先生吧",
+   "before": "Gather the Material needed for the spell and return to Master Dayu.",
+   "after": "Finally gathered the materials needed for the spell; return to Master Dayu.",
+   "reason": "Translate \"终于找齐了\" and use \"materials\" rather than forcing singular glossary \"Material\" on ordinary plural vocabulary."
+  },
+  {
+   "source": "给才子<color=10,250,200>李普</color>带去<color=10,250,200>丫鬟翠玉</color>的手帕。",
+   "before": "Deliver <color=10,250,200>Cuiyu's Handkerchief</color> to the scholar <color=10,250,200>Li Pu</color>.",
+   "after": "Deliver <color=10,250,200>Maid Cuiyu's Handkerchief</color> to the scholar <color=10,250,200>Li Pu</color>.",
+   "reason": "Use glossary term Maid Cuiyu instead of Cuiyu alone."
+  },
+  {
+   "source": "酒库打扫完毕，把打扫工具送回给酒店小二。",
+   "before": "The wine cellar is clean. Return the Cleaning Gear to Inn Waiter.",
+   "after": "The wine cellar is clean. Return the Cleaning Gear to the Inn Waiter.",
+   "reason": "Add missing article before Inn Waiter."
+  },
+  {
+   "source": "铁匠杜衡想向月娥姑娘表白，可找不到足够的玫瑰花。帮他找来5朵白玫瑰，2朵黑玫瑰，1朵蓝玫瑰，13朵红玫瑰，14朵紫玫瑰.",
+   "before": "Blacksmith Du Heng wants to confess his feelings to Miss Yue'e, but cannot find enough roses. Help him gather 5 White Rose, 2 Black Rose, 1 Blue Rose, 13 Red Rose, and 14 Purple Rose.",
+   "after": "Blacksmith Du Heng wants to confess his feelings to Miss Yue'e, but cannot find enough roses. Help him gather 5 White Roses, 2 Black Roses, 1 Blue Rose, 13 Red Roses, and 14 Purple Roses.",
+   "reason": "Pluralize rose item names for counts greater than 1."
+  },
+  {
+   "source": "问问杭州城的<color=10,250,200>良母</color>什么原因拆散金玉和良缘。",
+   "before": "Ask <color=10,250,200>Virtuous Mother</color> in Hangzhou City why Jinyu and Liangyuan were torn apart.",
+   "after": "Ask <color=10,250,200>Virtuous Mother</color> in Hangzhou City why Jin Yu and Liang Yuan were torn apart.",
+   "reason": "Consistent spelling for Jin Yu and Liang Yuan; source has 金玉 (not Metal)."
+  },
+  {
+   "source": "首先去<color=255,128,0>太湖</color>，找<color=255,128,0>元元师太</color>",
+   "before": "First go to <color=255,128,0>Lake Tai</color> and find <color=255,128,0>Nun Yuanyuan</color>.",
+   "after": "First go to <color=255,128,0>Lake Tai</color> and find <color=255,128,0>Nun Yuanyuan</color>",
+   "reason": "Source has no trailing period."
+  },
+  {
+   "source": "黑炎子交给你蒙汗药让你去找10瓶黄酒做成迷魂酒(右键使用蒙汗药)，送给城门守卫喝.",
+   "before": "Hei Yanzi gave you Knockout Drug and told you to find 10 bottles of Yellow Wine to make Bewilder Wine (right-click to use Knockout Drug), then give it to Gate Guard to drink.",
+   "after": "Hei Yanzi gave you Knockout Drug and told you to find 10 bottles of Yellow Wine to make Bewilder Wine (right-click to use Knockout Drug), then give it to the Gate Guard to drink.",
+   "reason": "Missing article 'the' before 'Gate Guard' in English."
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "原来赵明此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
+   "target": "It turns out Zhao Ming met his end this time because he chanced upon the Nanming Ring. Go to Xianxia Ridge, slay the Gold Hammer Bandits, reclaim the ring, and avenge the righteous Zhao Ming.",
+   "reason": "Source has '赵明' and '赵鸣'; flag to confirm whether '赵鸣' is a typo for Zhao Ming or a distinct character."
+  },
+  {
+   "source": "去武当山找古木精讨回五毒虫痴的十三只金蚕蛊.",
+   "target": "Go to Wudang Mountain and find the Ancient Wood Spirit to reclaim the Five-Venom Bug Fanatic's thirteen Golden Silkworm Venoms.",
+   "reason": "Flag to verify '金蚕蛊' translation (Golden Silkworm Venom) with '十三只' count."
+  },
+  {
+   "source": "回去见渔翁。",
+   "target": "Go back and see Old Angler.",
+   "reason": "Check whether '渔翁' refers to glossary NPC 'Old Angler' or a generic fisherman."
+  },
+  {
+   "source": "在武夷山秘道找到烟魔杀死烟魔获得斩天断地棍，然后告诉炼魂。",
+   "target": "Find Yan Mo in the Wuyi Mountain Secret Path, defeat Yan Mo to obtain the Sky-Cleaving Earth-Severing Staff, and then inform Lian Hun.",
+   "reason": "Check whether '烟魔' is a proper boss name 'Yan Mo' or 'Smoke Demon' (compare entry 1235)."
+  },
+  {
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "target": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
+   "reason": "Use 'ox hair' for '牛毛' and check whether '七星洞附近' or inside the cave is intended."
+  },
+  {
+   "source": "将做好的五香粉带给渔翁。",
+   "target": "Bring the prepared Five-Spice Powder to Old Angler.",
+   "reason": "Check whether '渔翁' refers to glossary NPC 'Old Angler' or a generic fisherman."
+  },
+  {
+   "source": "岳无瑕的未婚夫连城璧一个月前去洞庭湖底寻找一件宝物，一直未归。岳无瑕放心不下，但又手无缚鸡之力，想烦请你帮我寻找连城璧的下落。",
+   "target": "Yue Wuxia's fiance Lian Chengbi went to Dongting Lake Bed a month ago to search for a treasure and has not returned. Yue Wuxia is worried sick, yet has no strength to fight, so she asks for your help to find the Fall of Lian Chengbi.",
+   "reason": "Glossary term 'Find Lian Chengbi' misused as a verb phrase instead of using 'Fall' for 下落"
+  },
+  {
+   "source": "帮助倚哥集齐物品金蚕丝和大毛料.",
+   "target": "Help Aid Brother Yi gather the Items Gold Silkworm Silk and Large Wool Cloth.",
+   "reason": "Missing glossary term 'Aid Brother Yi' for 倚哥"
+  },
+  {
+   "source": "徐二要结婚了，婚礼上还缺少一些神秘的东西，徐老很着急，希望能有人帮忙收集，别耽误了婚期.去仙霞岭密道石锤盗贼那碰碰运气。",
+   "target": "Xu Er is getting married soon, and the wedding still lacks a few mysterious items. Elder Xu is very anxious and hopes someone can help gather them so the wedding date is not delayed. Go to the Xianxia Ridge Secret Path and try your luck with Hammer Bandit.",
+   "reason": "False qa_warning: '结婚' means getting married here, not the Marriage noun."
+  },
+  {
+   "source": "忙也帮了总的要点奖励吧。",
+   "target": "I have helped out enough, so I should ask for some reward.",
+   "reason": "Typo '总的' in source ('总的要' = '总得要' / '总该要'); verify intent."
+  },
+  {
+   "source": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
+   "target": "Monk Huiqing uses the Sky Sword and Earth Shield to summon demonic beasts everywhere, harming people on one hand and using the dead to cultivate his demonic arts on the other. Now ask the three elders, Nun Yuanyuan, Layman Hongye, and Wen Chouchou, to join forces and wipe out the fiends.",
+   "reason": "Source says '铲出妖魔' (likely typo for '铲除妖魔' = eradicate fiends); 'wiper out' is fine, flag for source typo."
+  },
+  {
+   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+   "target": "Master Puxian refined three items into the Phantom Demon Pearl, which can free Xiao Mu's bewitched soul. The two Spouses brave the dangers and carry the Phantom Demon Pearl to rescue Xiao Mu.",
+   "reason": "Source '夫妻而人' is a typo for '夫妻二人' ('two spouses'); ignore false qa_warning on Wood."
+  },
+  {
+   "source": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "target": "I wanted to ask Hei Yanzi to borrow White Crane Tier, but he demanded 20 Human-Serpent Pills from Century Snake-Men of Dongting Lake in exchange. With no other choice, I can only go look for them.",
+   "reason": "Source has '但他去要求' ('去' likely typo for '却'); glossary term Century Snake-Man is used."
+  },
+  {
+   "source": "江陵千里水周遭，云梦兰舟烟雨桥。\n黄鹤楼中觑宇宙，洞庭湖上数波涛。\n仙魔常伴人心在，福祸何须法眼瞧？\n一骑恩仇尘梦远，秋霜和血共拂刀。\n\n        ----<仙侣奇缘-华中风云>",
+   "target": "Jiangling spans a thousand li encircled by water, Yunmeng holds magnolia boats and misty rain bridges.\nGazing at the cosmos from Yellow Crane Tower, counting waves across Dongting Lake.\nImmortal and Demon dwell ever within the human heart, why peer for fortune or woe with a Dharma eye?\nLone rider of grudges and debts far from mortal dreams, autumn frost and blood swept together across the blade.\n\n----<Xian - Central China Lv Qi Storms Yuan>",
+   "reason": "Garbled MT of subtitle '仙侣奇缘-华中风云' and unnecessary capitalization of 'Water'."
+  },
+  {
+   "source": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
+   "target": "After being pranked by Lan Xizi, Bai Kunzi cannot let it go and wants revenge, asking me to help find some venomous insects.",
+   "reason": "Source has likely typo '不敢心想要' (intended '不甘心想要'); removed forced 'Fury' glossary term."
+  },
+  {
+   "source": "到<color=10,250,200>衡山山洞</color>搜集所需怪物图鉴.",
+   "target": "Go to <color=10,250,200>Mount Heng Cave</color> and collect the required monster bestiary.",
+   "reason": "Confirm whether 怪物图鉴 is localized as 'monster bestiary' or 'Monster Bestiary' across quests."
+  },
+  {
+   "source": "到巫山找到魍，寻求五心之三--嗔心",
+   "target": "Go to Wushan to find Wang and seek the third of the Five Hearts - Hatred Heart.",
+   "reason": "Confirm whether 魍 is localized as 'Wang' or 'Wang (Sprite/Demon)' in this quest."
+  },
+  {
+   "source": "到杭州城找<color=10,250,200>月老</color>查问白蛇与牧童今生姻缘之事.",
+   "target": "Go to Hangzhou City to find <color=10,250,200>Yuelao</color> and inquire about the current-life marriage fate of the White Snake and the herder boy.",
+   "reason": "Yuelao is a traditional matchmaking deity not in the glossary; confirm whether Yuelao or a custom localization is preferred."
+  },
+  {
+   "source": "到武夷山找苦道人的师父<color=10,250,200>弦真</color>。",
+   "target": "Go to Wuyi Mountain to find Bitter Taoist's master, <color=10,250,200>Xian Zhen</color>.",
+   "reason": "NPC name Xian Zhen is not in the glossary; confirm pinyin rendering."
+  },
+  {
+   "source": "到菜市找<color=10,250,200>朱妮</color>",
+   "target": "Go to the vegetable market and find <color=10,250,200>Zhu Ni</color>.",
+   "reason": "NPC name Zhu Ni is not in the glossary; confirm pinyin rendering."
+  },
+  {
+   "source": "剧情〖二〗带着从太上老君求得的还魄丹回去找沉香",
+   "target": "[Story 2] Bring the Soul-Return Pill obtained from Taishang Laojun back to Chenxiang.",
+   "reason": "Chenxiang is a folklore/mythological name not in the glossary; confirm spelling."
+  },
+  {
+   "source": "原来“济民粮草”是鸦片！难压怒火，收拾了慕容小弱，要回了鸦片。",
+   "target": "The \"Relief Rations\" turned out to be opium! Unable to hold back your anger, you dealt with Murong Xiaoruo and took back the opium.",
+   "reason": "False qa_warning on Fire (nuha/anger in source); verify if Fire Demon or literal fire is intended."
+  },
+  {
+   "source": "去仙霞岭找五行有缘人之一的<color=10,250,200>木沐</color>看看有什么可以帮忙的。",
+   "target": "Go to Xianxia Ridge to find <color=10,250,200>Mu Mu</color>, one of those fated with the Five Elements, and see if there is any way to help.",
+   "reason": "NPC name Mu Mu is not in the glossary; false qa_warning on Wood."
+  },
+  {
+   "source": "去帮<color=10,250,200>木沐</color>收集一些怪物的标本来。",
+   "target": "Go help <color=10,250,200>Mu Mu</color> collect some monster specimens.",
+   "reason": "NPC name Mu Mu is not in the glossary; false qa_warning on Wood."
+  },
+  {
+   "source": "在魔尊的指点下，到巫山找到魍寻求的下落。",
+   "target": "Guided by the Demon Lord, go to Wushan and find Wang to look into the whereabouts.",
+   "reason": "Source '魍寻求的下落' has awkward/garbled phrasing ('魍' monster/spirit vs '寻求' seek); verify intended meaning/name."
+  },
+  {
+   "source": "夕阳无限好，只是近黄昏。谁说近黄昏的爱情就可以不浪漫？看，<color=10,250,200>杨大爷和杨大妈</color>正在湖畔远眺，许是忆起从前的种种吧！原来杨大妈正为结婚60年的事情和杨大爷不依不饶呢。杨大爷也想趁着这个机会表达这60年来杨大妈的情意，做了一套马车想带杨大妈出去转转，可差的就是拉车的好马。最让杨大爷满意的有三种马---<color=10,250,200>步景，飞香和玉逍遥</color>。（寻得三种马中的任意一匹即可）由男主角找到<color=10,250,200>马贩</color>购买马匹，以偿二老心愿.<BR><color=10,250,200>流程：花童(接任务)→ 杨大爷和杨大妈(当事人)→ 马贩(购得步景/飞香/玉逍遥) → 杨大爷和杨大妈(交任务)</color>",
+   "target": "The sunset is endlessly fine, though dusk draws near. Who says love near dusk cannot be romantic? Look, <color=10,250,200>Grandpa Yang and Auntie Yang</color> are gazing into the distance by the lake, perhaps reminiscing about the past! It turns out Auntie Yang is pestering Grandpa Yang over their 60th wedding anniversary. Grandpa Yang also wants to take this chance to express his affection for Auntie Yang over these 60 years; he built a carriage to take her out for a ride, but all that is missing is a good horse to pull it. There are three horses that would satisfy Grandpa Yang most---<color=10,250,200>Bu Jing, Flying Incense, and Jade Carefree</color>. (Any one of the three horses will do.) Have the male protagonist find <color=10,250,200>Horse Dealer</color> to buy a horse and fulfill the elderly couple's wish.<BR><color=10,250,200>Flow: Flower Child (accept quest) -> Grandpa Yang and Auntie Yang (involved parties) -> Horse Dealer (buy Bu Jing/Flying Incense/Jade Carefree) -> Grandpa Yang and Auntie Yang (turn in quest)</color>",
+   "reason": "Source contains inline walkthrough/flow notes ('流程：...') and literal '男主角' while glossary has 'Protagonist'; confirm whether walkthrough text should stay."
+  },
+  {
+   "source": "将从柳家得到的大喜交给太上道君.",
+   "target": "Give the great joy obtained from the Liu family to Supreme Taoist Lord.",
+   "reason": "Source '大喜' in wuxia/wedding context may refer to a specific item or wedding news/event; confirm meaning."
+  },
+  {
+   "source": "将信息告诉<color=10,250,200>五损魔君</color>内容。",
+   "target": "Tell the information to <color=10,250,200>Five-Loss Demon Lord</color>.",
+   "reason": "Source has trailing '内容' ('content') after '告诉五损魔君'; verify if '内容' is stray text."
+  },
+  {
+   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "target": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
+   "reason": "Source mentions 诚魔之劫/诚仙之劫 and 大罗金仙; pluralized skeleton monster names and flagged ambiguous tribulation name."
+  },
+  {
+   "source": "打倒李旺年召唤的无头战魔后询问虬髯道人的伤势",
+   "target": "Defeat the Headless War Demon summoned by Li Wangnian and then ask about Bearded Taoist's injuries.",
+   "reason": "Missing final period compared to 1816; flagged for consistency check."
+  },
+  {
+   "source": "打倒樵夫周.逼问线索",
+   "target": "Defeat Woodcutter Zhou and force out clues.",
+   "reason": "Missing missing period after Woodcutter Zhou in source; flagged for punctuation/style check."
+  },
+  {
+   "source": "打败10个看守机关的炽火，保护混元大仙。",
+   "target": "Defeat 10 Blazing Fire guarding the mechanism and protect Grand Immortal Hunyuan.",
+   "reason": "Source has 炽火 (Blazing Fire) as a monster/entity; flagged to verify whether a plural/count noun is needed."
+  },
+  {
+   "source": "找<color=10,250,200>黑炎子</color>要应得的分红",
+   "target": "Find <color=10,250,200>Hei Yanzi</color> to demand your rightful share of the profits.",
+   "reason": "Source lacks final period; flagged for consistency check."
+  },
+  {
+   "source": "找到黑炎子打探消息.",
+   "target": "Find Hei Yanzi to gather information.",
+   "reason": "Identical to 1914 except missing token spans; flagged for context check."
+  },
+  {
+   "source": "把<color=10,250,200>益寿延年的灵药</color>带给常娥道姑的丈夫洞庭湖的渔民<color=10,250,200>候易</color>.",
+   "target": "Bring the <color=10,250,200>Longevity Elixir</color> to <color=10,250,200>Hou Yi</color>, the fisherman of Dongting Lake and husband of Taoist Nun Chang'e.",
+   "reason": "Verify 'Hou Yi' vs mythological Houyi and 'Chang'e' vs 'Chang'e' in glossary"
+  },
+  {
+   "source": "本来是支援魔军，却见到魔刀将还打算屠杀全城老少，不得已只能出手相救了（打败出现的魔界刀将，并与魔刀将对话）。",
+   "target": "You meant to aid the Demon army, but seeing the Demon Blade General still intent on slaughtering everyone young and old in the city, you have no choice but to step in and rescue them (defeat the Demon Realm General that appears, and speak with the Demon Blade General).",
+   "reason": "Glossary term is Demon Realm Gen, but 'Gen' looks like a truncated 'General'; flag for review"
+  },
+  {
+   "source": "杀人蜂在天台山,多目狼蛛在花雨洞。去帮木沐收集这两种怪物的标本来。",
+   "target": "Killer Bees are on Tiantai Mountain, and Many-Eyed Wolf Spiders are in Flower Rain Cave. Go help Mu Mu collect specimens of both monsters.",
+   "reason": "Confirm 'Mu Mu' spelling for 木沐"
+  },
+  {
+   "source": "痴心顺利夺回，在魔尊的指点下，找到魍以寻找的下落。",
+   "target": "With Chixin smoothly reclaimed, follow the Demon Lord's guidance and find Wang to search for the whereabouts.",
+   "reason": "Ambiguous source fragment '寻找的下落' ('search for [someone/something's] whereabouts' with missing object)"
+  },
+  {
+   "source": "白素贞问问知百事是否有办法救出许仙。",
+   "target": "Ask Bai Suzhen and Zhi Baishi if there is any way to rescue Xu Xian.",
+   "reason": "Source mentions '白素贞' (Bai Suzhen) before '问问知百事', which was omitted in translation; check whether Bai Suzhen is the speaker or a co-subject"
+  },
+  {
+   "source": "石锤盗贼在仙霞岭密道,田螺在太湖湖底。去帮木沐收集这两种怪物的标本来。",
+   "target": "Hammer Bandits are in the secret path of Xianxia Ridge, and river snails are on Lake Tai Bed. Go help Mu Mu collect specimens of both monsters.",
+   "reason": "Verify whether \"木沐\" is a character name (Mu Mu) or contains a glossary word (Wood)."
+  },
+  {
+   "source": "良缘写好了书信，跟他要书信和订情物给金玉送去。",
+   "target": "Liang Yuan has finished writing the letter. Ask him for the letter and the betrothal token to deliver to Jin Yu.",
+   "reason": "Source says 金玉 (character name Jin Yu), not the glossary term Metal (金)."
+  },
+  {
+   "source": "良缘要带东西和书信给金玉。男方去野山羊身上拿良缘藏在那里的翠玉镯，女方去跟良母要文房四宝。",
+   "target": "Liang Yuan needs an item and a letter delivered to Jin Yu. Male players take the Cuiyu Bangle Liang Yuan hid on a Wild Goat; female players ask Virtuous Mother for the 4 Study Treasures.",
+   "reason": "Source says 金玉 (character name Jin Yu), not the glossary term Metal (金)."
+  },
+  {
+   "source": "苦道人被三叶花魔咬中了腿，现在下半身都都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
+   "target": "Bitter Taoist was bitten on the leg by a Trefoil Demon and cannot move his lower body. Trefoil Demon venom is potent and will likely reach his heart soon. There must be Man-Eating Flowers Nearby, as Trefoil Demons are formed from Man-Eating Flowers, and where there is extreme poison there is bound to be an antidote. Go see if you can find one.",
+   "reason": "Source has 附近 (nearby) as ordinary location word, capitalized to match glossary Nearby."
+  },
+  {
+   "source": "蓝毒蛙在太湖,拾骨骷髅在武夷山密道。去帮木沐收集这两种怪物的标本来。",
+   "target": "Blue Venom Frogs are at Taihu Lake, and Bone Gatherer Skeletons are in the Wuyi Mountain secret passage. Go collect specimens of both monsters for Mu Mu.",
+   "reason": "Source has 木沐 (NPC name Mu Mu), not the glossary term Wood (木)."
+  },
+  {
+   "source": "蝮蛇在武夷山,水草在太湖湖底。去帮木沐收集这两种怪物的标本来。",
+   "target": "Vipers live on Wuyi Mountain, and water weeds are on Lake Tai Bed. Go help Mu Mu collect specimens of both monsters.",
+   "reason": "Source has 木沐 (NPC name Mu Mu), not the glossary term Wood (木)."
+  },
+  {
+   "source": "问问<color=10,250,200>木沐</color>还有什么能帮忙的。",
+   "target": "Ask <color=10,250,200>Mu Mu</color> if there is anything else you can help with.",
+   "reason": "Source has 木沐 (NPC name Mu Mu), not the glossary term Wood (木)."
+  },
+  {
+   "source": "问问杭州城的<color=10,250,200>良母</color>什么原因拆散金玉和良缘。",
+   "target": "Ask <color=10,250,200>Virtuous Mother</color> in Hangzhou City why Jin Yu and Liang Yuan were torn apart.",
+   "reason": "Consistent spelling for Jin Yu and Liang Yuan; source has 金玉 (not Metal)."
+  },
+  {
+   "source": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
+   "target": "Having passed Xuantu Cave smoothly, ask Grand Immortal Hunyuan what to do next.",
+   "reason": "Typo '同过' for '通过' in source; glossary term 'Earth' is ordinary '玄土' (Xuantu) here."
+  },
+  {
+   "source": "魉因触怒魔界首领而被罚入塔，紧急关头，只能将其召唤出来取得.",
+   "target": "Liang was imprisoned in the tower for offending the Demon Realm leader; in this urgent moment, you can only summon him out to obtain it.",
+   "reason": "Ambiguous referent for '取得' ('it') and '魉' transliteration vs. monster name."
+  },
+  {
+   "source": "魔界要攻下华中要害，必须断掉对方的医药补给，现在江陵府最大的华氏药铺正在到处派车辆运货。为了证明你的实力，五损魔君要求你拦截武当山方向华福、华禄运送的药材车辆.",
+   "target": "To take the vital central China region, the Demon Realm must cut off the enemy's medical supplies, and the largest Hua family pharmacy in Jiangling Prefecture is currently dispatching carts everywhere to haul goods. To prove your strength, Five-Loss Demon Lord orders you to intercept the medicinal carts escorted by Hua Fu and Hua Lu toward Wudang Mountain.",
+   "reason": "Source ends with ASCII period; '华中' refers to Central China rather than 'Hua' family."
+  },
+  {
+   "source": "魔身已毁，许仙得救。",
+   "target": "The demon form is destroyed, and Xu Xian is saved.",
+   "reason": "Glossary term 'Immortal' not applicable to '魔身' (demon form); '许仙' is a proper name not in glossary."
+  },
+  {
+   "source": "黄鹤楼附近聚集了很多大侠，他们是极大的障碍，你务必在大军总攻前解决这些大侠！韩闯是其中一个！",
+   "target": "Many martial heroes have gathered near Yellow Crane Tower, posing a major obstacle - you must take care of them before the main army launches its all-out attack! Han Chuang is one of them!",
+   "reason": "Glossary term 'Nearby' is ordinary directional/locational phrasing here."
+  }
+ ],
+ "only_missing_runs": [
+  {
+   "units": 2958,
+   "distinct_sources": 2958,
+   "translated_sources": 0,
+   "catalog_entries": 2956,
+   "skipped_local": 0,
+   "skipped_model": 0,
+   "failed": 2,
+   "qa_warnings": 0,
+   "reviewed": 0,
+   "review_changes": 0,
+   "review_flags": 0,
+   "main_story_reviewed": 0,
+   "proxy_calls": 3,
+   "proxy_call_seconds": 13,
+   "wall_seconds": 13,
+   "date": "2026-11-20T12:05:46Z"
+  }
+ ],
+ "notes": [
+  "2026-11-20: the two <BR经验 reward texts were translated by hand (agent, status machine) in data/i18n/en/tasks.text.json"
+ ]
+}

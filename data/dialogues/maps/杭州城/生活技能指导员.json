@@ -1,0 +1,471 @@
+{
+  "npc_name": "生活技能指导员",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "LearnSkill_19",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_24",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\造帽子.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 2)",
+          "GetSkill($造护腕)",
+          "If($造护腕 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_33",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_38",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\造护腕.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 3)",
+          "GetSkill($造衣物)",
+          "If($造衣物 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_47",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_52",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\造衣物.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 4)",
+          "GetSkill($制造鞋)",
+          "If($制造鞋 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_61",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_66",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\制造鞋.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 5)",
+          "GetSkill($造武器)",
+          "If($造武器 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_75",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_80",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\造武器.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 6)",
+          "GetSkill($烹饪)",
+          "If($烹饪 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_89",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_94",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\烹饪.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 7)",
+          "GetSkill($酿酒)",
+          "If($酿酒 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_103",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_108",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\酿酒.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 8)",
+          "GetSkill($制药)",
+          "If($制药 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_117",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_122",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\制药.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 9)",
+          "GetSkill($炼丹)",
+          "If($炼丹 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_131",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_136",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\炼丹.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 10)",
+          "GetSkill($捕捉宠物)",
+          "If($捕捉宠物 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_145",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 120)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_150",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\捕捉宠物.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 11)",
+          "GetSkill($摘取)",
+          "If($摘取 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_159",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 100)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_164",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\摘取.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 12)",
+          "GetSkill($采矿)",
+          "If($采矿 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_173",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 100)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_178",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\采矿.txt\")",
+          "Return",
+          "EndIf",
+          "If($S == 13)",
+          "GetSkill($剥取)",
+          "If($剥取 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_187",
+      "speaker": "生活技能指导员",
+      "text": "您已经学习了该技能",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 100)"
+        ]
+      }
+    },
+    {
+      "id": "LearnSkill_192",
+      "speaker": "生活技能指导员",
+      "text": "金钱不够",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\技能\\生活技能\\剥取.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "ResetSkill_0",
+      "speaker": "生活技能指导员",
+      "text": "这里可以为您重置单项的生活技能点，是否要重置？",
+      "img": "\\head\\城镇\\老人\\001.Img",
+      "options": [
+        {
+          "text": "是的，我确定要洗点。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "让我再考虑一下吧。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "LearnSkill",
+    "ResetSkill"
+  ],
+  "_source": "kmscript"
+}

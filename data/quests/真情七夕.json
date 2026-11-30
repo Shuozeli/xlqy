@@ -1,0 +1,35 @@
+{
+  "id": "真情七夕",
+  "name": "真情七夕",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李木",
+        "木材店伙计"
+      ],
+      "task_text": "帮助江陵府的李木找回在衡山失踪的伙计.",
+      "description": "李木的木材店断了1个月的货源,前去调查的伙计也失踪了.去衡山找回木材店伙计,交给他掌柜送来的盘缠.",
+      "required_items": [
+        {
+          "item_name": "一封盘缠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 11000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

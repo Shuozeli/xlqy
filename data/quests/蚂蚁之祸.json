@@ -1,0 +1,46 @@
+{
+  "id": "蚂蚁之祸",
+  "name": "蚂蚁之祸",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "找到蝴蝶粉末和螳螂卵各两份来换云南白药。",
+      "description": "到商贩那里帮朱妮买云南白药，但商贩的两个兄弟因为和别人打赌输了，答应帮别人收集一些蝴蝶粉末和螳螂卵。所以，他们现在是只要这两样东西来换。",
+      "required_items": [
+        {
+          "item_name": "蝴蝶粉末",
+          "count": 2
+        },
+        {
+          "item_name": "螳螂卵",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "将云南白药带回给朱妮。",
+      "description": "将云南白药带回给朱妮。",
+      "required_items": [
+        {
+          "item_name": "云南白药",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,67 @@
+{
+  "npc_name": "阿德",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "阿德",
+      "text": "我老婆给我生了个孩子……",
+      "img": "\\head\\城镇\\路人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "恭喜,恭喜,是公子还是千金",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "阿德",
+      "text": "你猜?",
+      "img": "\\head\\城镇\\路人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "看你这么高兴一定是个公子了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "阿德",
+      "text": "不对.你再猜!",
+      "img": "\\head\\城镇\\路人\\007.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "那一定是个漂亮千金!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "阿德",
+      "text": "你真聪明.只用两下就猜中了……!",
+      "img": "\\head\\城镇\\路人\\007.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

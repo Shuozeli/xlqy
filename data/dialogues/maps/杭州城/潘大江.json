@@ -1,0 +1,27 @@
+{
+  "npc_name": "潘大江",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "殷翠翠",
+      "text": "西湖好美啊……!难道你就不想说点什么?",
+      "img": "\\head\\城镇\\小姐\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "潘大江",
+      "text": "呃……咳……!西湖好美…………啊………………!",
+      "img": "\\head\\正派\\新增\\001.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

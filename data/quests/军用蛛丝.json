@@ -1,0 +1,50 @@
+{
+  "id": "军用蛛丝",
+  "name": "军用蛛丝",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "阿蛮"
+      ],
+      "task_text": "在花雨洞打得1面玲珑镜、1个朱砂，5张黄符纸、1根紫毫笔、1份雄鹿血交给阿蛮。",
+      "description": "阿蛮所在的村落受到鬼怪的攻击，需要玲珑镜等物品才可以驱魔，全村人也正在努力度过危难.杀死花雨洞的多目狼蛛和水蓝妖蛛应该会得到此类物品，帮帮善良的村民吧！",
+      "required_items": [
+        {
+          "item_name": "玲珑镜",
+          "count": 1
+        },
+        {
+          "item_name": "朱砂",
+          "count": 1
+        },
+        {
+          "item_name": "黄符纸",
+          "count": 5
+        },
+        {
+          "item_name": "紫毫笔",
+          "count": 1
+        },
+        {
+          "item_name": "雄鹿血",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 14900,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 5
+    }
+  ],
+  "_source": "merged"
+}

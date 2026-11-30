@@ -1,0 +1,194 @@
+{
+  "npc_name": "华禄",
+  "map_name": "武当山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "华禄",
+      "text": "赶路可真累啊。",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($魔途献艺==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "华福",
+      "text": "糟了，好多魔物，我们被包围了！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "华禄",
+      "text": "不要怕，我已经飞鸽传书给华大官人了，很快就会来救兵的。",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "这就是华氏药铺的药材车队？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "华福",
+      "text": "你——你想做什么！住手！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "交出药材能保你们不死，不要不识相！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "华禄",
+      "text": "岂有此理！我和你拼了！",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "不识好歹！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "华禄",
+      "text": "啊！你——好厉害！你和这些魔物是一伙的！",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "华福",
+      "text": "太好了，华仁大哥来了！大哥救我们！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "唉，本不想伤你们，别逼我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($华仁)",
+          "ResetKillNum($华府家丁)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\魔途献艺.txt\")",
+          "Return",
+          "EndIf",
+          "If($华仁<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "华福",
+      "text": "太好了，华仁大哥来了！大哥救我们！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔途献艺一.txt\")",
+          "Return",
+          "EndIf",
+          "If($华府家丁<<3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "华福",
+      "text": "太好了，华仁大哥来了！大哥救我们！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\魔途献艺一.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔途献艺==3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "华福",
+      "text": "你——要杀要剐随便你！",
+      "img": "\\head\\城镇\\家丁\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "哼哼，我还不屑杀你们这些小角色，这些药材我收下了，告辞！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "华禄",
+      "text": "我们早晚会报仇的！",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\魔途献艺.txt\")",
+          "Return",
+          "EndIf",
+          "If($魔途献艺>>3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "华禄",
+      "text": "哼，我们早晚会报仇的！",
+      "img": "\\head\\城镇\\家丁\\001.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,50 @@
+{
+  "npc_name": "撒花女",
+  "map_name": "桃花岛",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "撒花女",
+      "text": "恭祝两位新人，新婚燕尔!",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "撒花女",
+      "text": "恭祝两位新人，白发齐眉，新婚快乐!",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "If ($撒花女 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "撒花女",
+      "text": "两位新人真是天造地设的一对!",
+      "img": "\\head\\城镇\\丫鬟\\002.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf",
+          "Return"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

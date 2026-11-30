@@ -1,0 +1,44 @@
+{
+  "format": "xlqy-test-world",
+  "id": "items/extension-normalization-icons",
+  "random_seed": 260922,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1790064000000
+  },
+  "accounts": [
+    {
+      "id": "item-extension-icons-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "item-extension-icons-player",
+          "name": "图标扩展甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "portrait": 0,
+          "location": {
+            "map": "杭州城",
+            "x": 8142,
+            "y": 7777
+          },
+          "bag": [
+            { "slot": 0, "item": "荧光点点" },
+            { "slot": 1, "item": "鸾凤合鸣" },
+            { "slot": 2, "item": "雪纷飞" },
+            { "slot": 3, "item": "桃舞飘香" },
+            { "slot": 4, "item": "星光灿烂" },
+            { "slot": 5, "item": "心心相印" },
+            { "slot": 6, "item": "龙凤两仪" }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

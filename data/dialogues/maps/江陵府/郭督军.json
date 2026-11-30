@@ -1,0 +1,373 @@
+{
+  "npc_name": "郭督军",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "郭督军",
+      "text": "这里是督军府，不要乱闯。",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($兴风作浪==2)",
+          "If($rpmj>=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "郭督军",
+      "text": "夜闯督军府！好大的胆子！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "拿命来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\兴风作浪.txt\")",
+          "ResetKillNum($郭督军)",
+          "NpcAttack(\"郭督军\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($兴风作浪==3)",
+          "If($郭督军<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "郭督军",
+      "text": "夜闯督军府！好大的胆子！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "拿命来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"郭督军\")",
+          "Return",
+          "EndIf",
+          "If($郭督军>=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "郭督军",
+      "text": "好硬的爪子！来人！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "ResetKillNum($卫兵甲)",
+          "ResetKillNum($卫兵乙)",
+          "ResetKillNum($卫兵丙)",
+          "ResetKillNum($卫兵丁)",
+          "RunTask(\"\\Task\\主线任务\\兴风作浪.txt\")",
+          "NpcAttack(\"卫兵甲\")",
+          "NpcAttack(\"卫兵乙\")",
+          "NpcAttack(\"卫兵丙\")",
+          "NpcAttack(\"卫兵丁\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($兴风作浪==4)",
+          "If($卫兵甲 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "郭督军",
+      "text": "好硬的爪子！来人！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"卫兵甲\")",
+          "NpcAttack(\"卫兵乙\")",
+          "NpcAttack(\"卫兵丙\")",
+          "NpcAttack(\"卫兵丁\")",
+          "Return",
+          "EndIf",
+          "If($卫兵乙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "郭督军",
+      "text": "好硬的爪子！来人！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"卫兵甲\")",
+          "NpcAttack(\"卫兵乙\")",
+          "NpcAttack(\"卫兵丙\")",
+          "NpcAttack(\"卫兵丁\")",
+          "Return",
+          "EndIf",
+          "If($卫兵丙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "郭督军",
+      "text": "好硬的爪子！来人！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"卫兵甲\")",
+          "NpcAttack(\"卫兵乙\")",
+          "NpcAttack(\"卫兵丙\")",
+          "NpcAttack(\"卫兵丁\")",
+          "Return",
+          "EndIf",
+          "If($卫兵丁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "郭督军",
+      "text": "好硬的爪子！来人！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"卫兵甲\")",
+          "NpcAttack(\"卫兵乙\")",
+          "NpcAttack(\"卫兵丙\")",
+          "NpcAttack(\"卫兵丁\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "主角",
+      "text": "糟糕！事情败露了，士兵越围越多，我要突围才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_74",
+      "speaker": "郭督军",
+      "text": "大胆刺客！给我拿下！伏魔队何在？",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "ResetKillNum($伏魔队员甲)",
+          "ResetKillNum($伏魔队员乙)",
+          "ResetKillNum($伏魔队员丙)",
+          "ResetKillNum($伏魔队员丁)",
+          "RunTask(\"\\Task\\主线任务\\兴风作浪.txt\")",
+          "NpcAttack(\"伏魔队员甲\")",
+          "NpcAttack(\"伏魔队员乙\")",
+          "NpcAttack(\"伏魔队员丙\")",
+          "NpcAttack(\"伏魔队员丁\")",
+          "Return",
+          "EndIf",
+          "If($兴风作浪==5)",
+          "If($伏魔队员甲 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_89",
+      "speaker": "主角",
+      "text": "糟糕！事情败露了，士兵越围越多，我要突围才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_90",
+      "speaker": "郭督军",
+      "text": "大胆刺客！给我拿下！伏魔队何在？",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"伏魔队员甲\")",
+          "NpcAttack(\"伏魔队员乙\")",
+          "NpcAttack(\"伏魔队员丙\")",
+          "NpcAttack(\"伏魔队员丁\")",
+          "Return",
+          "EndIf",
+          "If($伏魔队员乙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_98",
+      "speaker": "主角",
+      "text": "糟糕！事情败露了，士兵越围越多，我要突围才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_99",
+      "speaker": "郭督军",
+      "text": "大胆刺客！给我拿下！伏魔队何在？",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"伏魔队员甲\")",
+          "NpcAttack(\"伏魔队员乙\")",
+          "NpcAttack(\"伏魔队员丙\")",
+          "NpcAttack(\"伏魔队员丁\")",
+          "Return",
+          "EndIf",
+          "If($伏魔队员丙 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "主角",
+      "text": "糟糕！事情败露了，士兵越围越多，我要突围才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_108",
+      "speaker": "郭督军",
+      "text": "大胆刺客！给我拿下！伏魔队何在？",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"伏魔队员甲\")",
+          "NpcAttack(\"伏魔队员乙\")",
+          "NpcAttack(\"伏魔队员丙\")",
+          "NpcAttack(\"伏魔队员丁\")",
+          "Return",
+          "EndIf",
+          "If($伏魔队员丁 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "主角",
+      "text": "糟糕！事情败露了，士兵越围越多，我要突围才行！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_117",
+      "speaker": "郭督军",
+      "text": "大胆刺客！给我拿下！伏魔队何在？",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"伏魔队员甲\")",
+          "NpcAttack(\"伏魔队员乙\")",
+          "NpcAttack(\"伏魔队员丙\")",
+          "NpcAttack(\"伏魔队员丁\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_124",
+      "speaker": "郭督军",
+      "text": "果然有两下子，看来本督军还是大意了！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_125",
+      "speaker": "主角",
+      "text": "青山不改，绿水长流，告辞！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_126",
+      "speaker": "兵士",
+      "text": "抓刺客！抓刺客！",
+      "img": "\\head\\城镇\\特色\\024.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_127",
+      "speaker": "郭督军",
+      "text": "不必追了！传令下去，在江陵府严密搜查，发现可疑人物一律上报！",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_128",
+      "speaker": "兵士",
+      "text": "是！",
+      "img": "\\head\\城镇\\特色\\024.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\兴风作浪.txt\")",
+          "Return",
+          "EndIf",
+          "If($兴风作浪>=6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_134",
+      "speaker": "郭督军",
+      "text": "公务繁忙，如果有事情，请下次再来。",
+      "img": "\\head\\天宫\\027.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

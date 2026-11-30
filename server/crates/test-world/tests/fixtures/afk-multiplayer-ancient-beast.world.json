@@ -1,0 +1,130 @@
+{
+  "format": "xlqy-test-world",
+  "id": "afk/multiplayer-ancient-beast",
+  "random_seed": 309014,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787443200000
+  },
+  "accounts": [
+    {
+      "id": "afk-party-leader-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "afk-party-leader",
+          "name": "试炼队长",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": {
+            "gold": 10000
+          },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": {
+            "map": "试炼幻境",
+            "x": 5536,
+            "y": 7312
+          },
+          "equipment": [
+            { "slot": "head", "item": "玉蓝珊冠", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "accessory", "item": "凤凰项链", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "ring-left", "item": "缘启钻戒", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "ring-right", "item": "缘启钻戒", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "wrist", "item": "思雨手镯", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "body", "item": "玄仙道衣", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "feet", "item": "冰缕靴", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "weapon", "item": "炎蛇食妖剑", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 }
+          ],
+          "return_location": {
+            "map": "杭州城",
+            "x": 7200,
+            "y": 5488
+          },
+          "skills": [
+            {
+              "skill": "道家/符术/001",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "道家/符术/001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "afk-party-member-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "afk-party-member",
+          "name": "试炼队友",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": {
+            "gold": 10000
+          },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": {
+            "map": "试炼幻境",
+            "x": 5472,
+            "y": 7312
+          },
+          "equipment": [
+            { "slot": "head", "item": "圣灵冠", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "accessory", "item": "翠联三环", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "ring-left", "item": "启缘钻戒", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "ring-right", "item": "启缘钻戒", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "wrist", "item": "烈焰护手", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "body", "item": "公明华衣", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "feet", "item": "王者之靴", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 },
+            { "slot": "weapon", "item": "噬魂血魔杖", "enchant": 5, "bound": true, "quality": 4, "item_class": 4, "appearance_flags": 8388607, "wu_xing": 1, "gem_count": 9 }
+          ],
+          "return_location": {
+            "map": "杭州城",
+            "x": 7200,
+            "y": 5488
+          },
+          "skills": [
+            {
+              "skill": "儒家/火系/014",
+              "level": 9
+            }
+          ],
+          "quick_skills": [
+            {
+              "slot": 0,
+              "skill": "儒家/火系/014"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

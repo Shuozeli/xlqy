@@ -1,0 +1,35 @@
+{
+  "id": "黄老实的请求",
+  "name": "黄老实的请求",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "庙祝",
+        "妖道"
+      ],
+      "task_text": "杀死江陵府西边的妖道,并取回妖道身上的线索.",
+      "description": "妖道就是江陵闹鬼事件的主谋,但他究竟有何阴谋?杀了他或许能够找到一些线索交给庙祝.",
+      "required_items": [
+        {
+          "item_name": "恐吓信",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 43300,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

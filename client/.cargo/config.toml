@@ -1,0 +1,6 @@
+[alias]
+# Deterministic frontend state/view logic. The browser adapter is reported
+# separately until its remaining policy is extracted from main.rs.
+coverage-core = "llvm-cov --package xlqy-core --fail-under-lines 97 --fail-under-functions 97"
+coverage-app = "llvm-cov --package xlqy-app --fail-under-lines 97 --fail-under-functions 97"
+coverage-workspace = "llvm-cov --workspace --all-targets --json --output-path target/coverage-workspace.json"

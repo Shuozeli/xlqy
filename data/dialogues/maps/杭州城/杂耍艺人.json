@@ -1,0 +1,19 @@
+{
+  "npc_name": "杂耍艺人",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "杂耍艺人",
+      "text": "有钱的捧个钱场,没钱的捧个人场.",
+      "img": "\\head\\城镇\\路人\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

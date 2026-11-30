@@ -1,0 +1,50 @@
+{
+  "id": "手到病除",
+  "name": "手到病除",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【错落江湖－仙】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "杀掉马贼和魔物各15个，为飞飞仙女护法.",
+      "description": "飞飞仙女遭受重创，需要疗伤，但附近的魔物和马贼却骚扰不断，杀掉马贼和魔物，为飞飞仙女护法.",
+      "required_items": [
+        {
+          "item_name": "马贼",
+          "count": 15
+        },
+        {
+          "item_name": "魔物",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "杀掉马贼和魔物各15个，为飞飞仙女护法.",
+      "description": "飞飞仙女遭受重创，需要疗伤，但附近的魔物和马贼却骚扰不断，杀掉马贼和魔物，为飞飞仙女护法.",
+      "required_items": [
+        {
+          "item_name": "马贼",
+          "count": 15
+        },
+        {
+          "item_name": "魔物",
+          "count": 15
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

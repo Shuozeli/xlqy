@@ -1,0 +1,176 @@
+{
+  "npc_name": "倚哥",
+  "map_name": "雁荡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "倚哥",
+      "text": "我不回去！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三娘教子 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "倚哥",
+      "text": "我不回去！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($三娘教子 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "你娘很担心你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "倚哥",
+      "text": "我不回去！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "倚哥",
+      "text": "她不是我娘，我娘已经不要我了！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "你怎么可以说这种话呢？你娘含辛茹苦把你养大，容易吗？你难道就这么对她？就算她不是你亲娘，可是对你如此，又与亲娘有什么差别？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "倚哥",
+      "text": "……",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "倚哥",
+      "text": "好！要我跟你回去可以，不过我得要先要找一些<color=255,128,0>金蚕丝</color>和<color=255,128,0>大毛料</color>，每样五份就够了，娘以织布为生。所以我想为她找一些，免得她太辛苦！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [
+        {
+          "text": "接受",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不接受",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "我去帮你找吧！你一个小孩子，现在四处野兽那么多！不安全，你在这里等我！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($帮助倚哥,1)",
+          "SetTaskVar($三娘教子,2)",
+          "AddTaskLog(\"帮助倚哥\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($帮助倚哥 == 1)",
+          "GetItem(\"金蚕丝\",5,$cs)",
+          "GetItem(\"大毛料\",5,$ml)",
+          "If($cs << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "倚哥",
+      "text": "金蚕丝好像还不够！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($ml << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "倚哥",
+      "text": "大毛料好像还不够！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "倚哥",
+      "text": "谢谢，我这就回家！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\倚哥奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($三娘教子 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "倚哥",
+      "text": "谢谢你！",
+      "img": "\\Head\\城镇\\小孩\\004.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

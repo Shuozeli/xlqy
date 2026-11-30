@@ -1,0 +1,56 @@
+{
+  "id": "生死茫茫",
+  "name": "生死茫茫",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李木"
+      ],
+      "task_text": "帮助李木除掉衡山的20只虫怪.",
+      "description": "李木想到了一个最简单的治虫方法,那就是去杀虫.这些虫怪用了一个月才长大,如果杀掉至少能保一个月的平安.去衡山杀死20只虫怪,替百姓分忧吧!",
+      "required_items": [
+        {
+          "item_name": "虫怪",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "李木"
+      ],
+      "task_text": "帮助李木除掉衡山的20只虫怪.",
+      "description": "李木想到了一个最简单的治虫方法,那就是去杀虫.这些虫怪用了一个月才长大,如果杀掉至少能保一个月的平安.去衡山杀死20只虫怪,替百姓分忧吧!",
+      "required_items": [
+        {
+          "item_name": "虫怪",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 62500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

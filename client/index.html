@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <!-- File origin serves WASM + /assets. Game HTTP/WS uses this independent endpoint. -->
+  <meta name="xlqy-server-hostname" content="">
+  <meta name="xlqy-server-port" content="7003">
+  <meta name="xlqy-asset-base" content="">
+  <!-- Origins with the same web tree (comma-separated) the loader and the
+       asset stream fall back to, and the backup entry page offered when
+       loading fails; web_deploy_tree.py finish fills them (empty = off). -->
+  <!-- Error reporting (web/observe; docs/architecture/client-observability.md):
+       empty DSN = off, nothing is sent. web_deploy_tree.py finish and the
+       Electron shell fill these in from XLQY_SENTRY_* at build time. -->
+  <meta name="xlqy-sentry-dsn" content="">
+  <meta name="xlqy-sentry-environment" content="">
+  <meta name="xlqy-sentry-release" content="">
+  <script>
+    // Keep static assets under this mounted Web route instead of resolving
+    // them from the Tailscale file-server root.
+    document.querySelector('meta[name="xlqy-asset-base"]').content =
+      new URL('.', window.location.href).href.replace(/\/$/, '');
+  </script>
+  <!-- Inlined before anything else runs: window.xlqyReport (bundled by the
+       Trunk.toml pre_build hook, web/observe/build.sh). -->
+  <link data-trunk rel="inline" href="web/observe/dist/xlqy-observe.js">
+  <title>仙侣奇缘 · Bevy</title>
+  <!-- No site icon: an empty one stops the browser requesting /favicon.ico. -->
+  <link rel="icon" href="data:,">
+  <link data-trunk rel="rust" data-bin="xlqy-bevy" data-wasm-opt="3" data-integrity="none" />
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}
+    body{display:flex;align-items:center;justify-content:center}
+    #game-frame{position:relative;width:min(100vw,133.333333vh);aspect-ratio:4/3;
+      flex:none;overflow:hidden;background:#000}
+    canvas{display:block;width:100%;height:100%;outline:none}
+    /* Startup loading bar (web/loading.js); removed after the first frame. */
+    #xlqy-loading{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+      background:#000;color:#f0e2be;pointer-events:none;transition:opacity .25s ease-out;
+      font:clamp(14px,2.4vmin,18px)/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    #xlqy-loading.xlqy-loading-gone{opacity:0}
+    .xlqy-loading-panel{width:min(90vw,520px);padding:22px 26px 18px;box-sizing:border-box;text-align:center;
+      border:1px solid rgba(222,184,92,.55);border-radius:10px;background:rgba(20,15,8,.92);
+      box-shadow:0 0 28px rgba(222,184,92,.18);animation:xlqy-breathe 2.4s ease-in-out infinite}
+    @keyframes xlqy-breathe{50%{box-shadow:0 0 40px rgba(222,184,92,.38);border-color:rgba(222,184,92,.9)}}
+    .xlqy-loading-title{margin:0 0 .9em;color:#deb85c;font-size:1.9em;letter-spacing:.3em;
+      text-shadow:0 0 12px rgba(222,184,92,.35)}
+    .xlqy-loading-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:.45em}
+    .xlqy-loading-stage{font-size:1.15em;color:#ffe8a0}
+    .xlqy-loading-step{margin-right:.6em;color:#b8a77e;font-size:.85em}
+    .xlqy-loading-percent{font-size:1.8em;line-height:1;color:#ffe8a0;font-variant-numeric:tabular-nums}
+    .xlqy-loading-track{position:relative;height:16px;border:1px solid #8a6d3b;border-radius:8px;background:#1d160d;overflow:hidden}
+    .xlqy-loading-fill{position:relative;width:0;height:100%;overflow:hidden;
+      background:linear-gradient(90deg,#9c7330,#deb85c);transition:width .15s linear}
+    .xlqy-loading-fill::after{content:"";position:absolute;inset:0;width:40%;
+      background:linear-gradient(90deg,transparent,rgba(255,244,210,.55),transparent);animation:xlqy-shine 1.4s linear infinite}
+    @keyframes xlqy-shine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+    #xlqy-loading.xlqy-loading-busy .xlqy-loading-track::after{content:"";position:absolute;inset:0;width:30%;
+      background:linear-gradient(90deg,transparent,rgba(255,244,210,.45),transparent);animation:xlqy-shine 1.1s linear infinite}
+    .xlqy-loading-row{display:flex;justify-content:space-between;gap:12px;margin-top:.6em;min-height:1.5em}
+    .xlqy-loading-detail,.xlqy-loading-rate{color:#b8a77e;font-variant-numeric:tabular-nums}
+    .xlqy-loading-hint{margin-top:.8em;color:#d9c79a;font-size:.9em}
+    #xlqy-loading[data-stage="failed"] .xlqy-loading-stage{color:#ff9a7a}
+    #xlqy-loading[data-stage="failed"] .xlqy-loading-panel{animation:none;border-color:#ff9a7a}
+    .xlqy-loading-retry{margin-top:1em;padding:.45em 2em;font:inherit;font-size:1.05em;color:#1d160d;background:#deb85c;
+      border:0;border-radius:4px;cursor:pointer;pointer-events:auto}
+    .xlqy-loading-retry[hidden],.xlqy-loading-fallback[hidden]{display:none}
+    .xlqy-loading-fallback{display:block;margin-top:.8em;color:#deb85c;font-size:.95em;pointer-events:auto}
+    @media (prefers-reduced-motion:reduce){.xlqy-loading-panel,.xlqy-loading-fill::after,
+      #xlqy-loading.xlqy-loading-busy .xlqy-loading-track::after{animation:none}}
+  </style>
+</head>
+<body>
+  <div id="game-frame">
+    <canvas id="game" tabindex="0"></canvas>
+  </div>
+  <div id="xlqy-loading" data-stage="download" role="progressbar" aria-live="polite">
+    <div class="xlqy-loading-panel">
+      <div class="xlqy-loading-title">仙侣奇缘</div>
+      <div class="xlqy-loading-head">
+        <span><span class="xlqy-loading-step"></span><span class="xlqy-loading-stage"></span></span>
+        <span class="xlqy-loading-percent"></span>
+      </div>
+      <div class="xlqy-loading-track"><div class="xlqy-loading-fill"></div></div>
+      <div class="xlqy-loading-row">
+        <span class="xlqy-loading-detail"></span><span class="xlqy-loading-rate"></span>
+      </div>
+      <div class="xlqy-loading-hint"></div>
+      <button class="xlqy-loading-retry" type="button" hidden></button>
+      <a class="xlqy-loading-fallback" href="#" hidden></a>
+    </div>
+  </div>
+  <!-- Inlined: runs before the deferred WASM module script. -->
+  <link data-trunk rel="inline" href="web/loading.js">
+</body>
+</html>

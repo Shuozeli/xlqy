@@ -1,0 +1,194 @@
+//! Panel frames with server-built display text, localized per recipient at
+//! the send boundary: the 日志 page (`S2cPlayerLogPage` / `Append`), 福利
+//! (`S2cWelfareStatus`), 挂机 (`S2cAfkStatus`) and the equipment
+//! upgrade / refine windows.
+//!
+//! Like [`super::dialogue`], only an English session's outbound copy is
+//! rewritten; game state, saves, ids and request fields never change.
+//! Message texts are matched against `server.messages` (exact entry or the
+//! most specific template, with entity names inside shown through the
+//! glossary). Reward lists (`金创药×3、仙币×100`) are localized part by part.
+//! Entity names that are display-only in these frames (commission targets
+//! and maps, item names of the offline rates) go
+//! through the glossary; no client sends them back. A text without a
+//! translation stays Chinese and is counted (`missing_total`).
+
+use crate::afk::AfkStatus;
+use crate::encode::{decode_s2c, encode_s2c};
+use crate::models::S2cMsg;
+use crate::proto::wrapper::xlqy3::proto::AnyS2c;
+use crate::welfare::WelfareStatus;
+
+use super::dialogue::localize_display;
+use super::{display_name, text, Locale};
+
+/// Frames handled here.
+pub const PANEL_FRAMES: &[AnyS2c] = &[
+    AnyS2c::S2cPlayerLogPage,
+    AnyS2c::S2cPlayerLogAppend,
+    AnyS2c::S2cWelfareStatus,
+    AnyS2c::S2cAfkStatus,
+    AnyS2c::S2cEquipmentUpgradePreview,
+    AnyS2c::S2cEquipmentUpgradeResult,
+    AnyS2c::S2cEquipmentRefineState,
+];
+
+/// Domains of a panel text: server code first, then data-declared names and
+/// texts (achievements, seasons), then quest texts (activity task names).
+const PANEL_DOMAINS: &[&str] = &["server.messages", "misc", "script.messages", "tasks.text"];
+
+/// The localized frame, or `None` to send it unchanged.
+pub fn localize_panel_frame(locale: Locale, kind: AnyS2c, frame: &[u8]) -> Option<Vec<u8>> {
+    locale.catalog()?;
+    if !text::contains_cjk(&String::from_utf8_lossy(frame)) {
+        return None;
+    }
+    match kind {
+        AnyS2c::S2cPlayerLogPage | AnyS2c::S2cPlayerLogAppend => {
+            crate::player_log::codec::relabel_frame(frame, &|line| panel_text(locale, line))
+        }
+        AnyS2c::S2cWelfareStatus => {
+            let mut status = crate::welfare::codec::decode_status_frame(frame)?;
+            localize_welfare(locale, &mut status)
+                .then(|| crate::welfare::codec::status_frame(&status))
+        }
+        AnyS2c::S2cAfkStatus => {
+            let mut status = crate::afk::codec::decode_status_frame(frame)?;
+            localize_afk(locale, &mut status).then(|| crate::afk::codec::status_frame(&status))
+        }
+        _ => {
+            let mut msg = decode_s2c(frame).ok()?;
+            let message = match &mut msg {
+                S2cMsg::EquipmentUpgradePreview(preview) => &mut preview.message,
+                S2cMsg::EquipmentUpgradeResult(result) => &mut result.message,
+                S2cMsg::EquipmentRefineState(state) => &mut state.message,
+                _ => return None,
+            };
+            let value = panel_text(locale, message);
+            replace(message, value).then(|| encode_s2c(&msg))
+        }
+    }
+}
+
+/// A server-built panel text in `locale`: an exact entry, a glossary name, a
+/// template, or else a `、`-joined list localized part by part. `None` keeps
+/// the Chinese.
+pub fn panel_text(locale: Locale, source: &str) -> Option<String> {
+    if !text::contains_cjk(source) {
+        return None;
+    }
+    if source.contains('、') {
+        if let Some(list) = reward_list(locale, source) {
+            return Some(list);
+        }
+    }
+    localize_display(locale, PANEL_DOMAINS, "server.messages", source)
+        .or_else(|| item_count(locale, source))
+}
+
+/// `名称×3` with a glossary name: `English x3`.
+fn item_count(locale: Locale, part: &str) -> Option<String> {
+    let (name, count) = part.rsplit_once('×')?;
+    if count.is_empty() || !count.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    display_name(locale, name.trim()).map(|name| format!("{name} x{count}"))
+}
+
+/// A `、`-joined reward list: every part localized (a reward template such as
+/// `仙币×{}`, an item count, a name), joined with `, `. `None` when no part
+/// could be translated.
+fn reward_list(locale: Locale, source: &str) -> Option<String> {
+    let mut any = false;
+    let parts: Vec<String> = source
+        .split('、')
+        .map(|part| {
+            let shown = item_count(locale, part)
+                .or_else(|| localize_display(locale, PANEL_DOMAINS, "server.messages", part));
+            any |= shown.is_some();
+            shown.unwrap_or_else(|| part.to_owned())
+        })
+        .collect();
+    any.then(|| parts.join(", "))
+}
+
+fn localize_welfare(locale: Locale, status: &mut WelfareStatus) -> bool {
+    let mut changed = text_field(locale, &mut status.message);
+    changed |= text_field(locale, &mut status.sign_daily_contents);
+    changed |= text_field(locale, &mut status.season_name);
+    for source in &mut status.sources {
+        changed |= text_field(locale, &mut source.label);
+    }
+    for chest in &mut status.chests {
+        changed |= text_field(locale, &mut chest.contents);
+    }
+    for milestone in &mut status.sign_milestones {
+        changed |= text_field(locale, &mut milestone.contents);
+    }
+    for chest in &mut status.weekly_chests {
+        changed |= text_field(locale, &mut chest.contents);
+    }
+    for level in &mut status.season_levels {
+        changed |= text_field(locale, &mut level.contents);
+    }
+    for trial in &mut status.trials {
+        // `id` is the page key and stays as it is.
+        changed |= text_field(locale, &mut trial.name);
+        changed |= text_field(locale, &mut trial.top_grade_contents);
+    }
+    for event in &mut status.calendar {
+        changed |= text_field(locale, &mut event.name);
+        changed |= text_field(locale, &mut event.place);
+    }
+    for achievement in &mut status.achievements {
+        // `id` is the claim key and stays as it is.
+        changed |= text_field(locale, &mut achievement.name);
+        changed |= text_field(locale, &mut achievement.category);
+        changed |= text_field(locale, &mut achievement.description);
+        changed |= text_field(locale, &mut achievement.contents);
+    }
+    changed
+}
+
+fn localize_afk(locale: Locale, status: &mut AfkStatus) -> bool {
+    let mut changed = text_field(locale, &mut status.message);
+    for row in &mut status.commissions {
+        changed |= name_field(locale, &mut row.target);
+        changed |= name_field(locale, &mut row.map);
+        changed |= text_field(locale, &mut row.reward);
+    }
+    for (name, _) in &mut status.offline_rate.items {
+        changed |= name_field(locale, name);
+    }
+    if let Some(report) = &mut status.last_report {
+        for (name, _) in &mut report.items {
+            changed |= name_field(locale, name);
+        }
+    }
+    changed
+}
+
+fn text_field(locale: Locale, field: &mut String) -> bool {
+    let value = panel_text(locale, field);
+    replace(field, value)
+}
+
+fn name_field(locale: Locale, field: &mut String) -> bool {
+    if !text::contains_cjk(field) {
+        return false;
+    }
+    let value = display_name(locale, field)
+        .map(str::to_owned)
+        .or_else(|| panel_text(locale, field));
+    replace(field, value)
+}
+
+fn replace(field: &mut String, value: Option<String>) -> bool {
+    match value {
+        Some(value) if value != *field => {
+            *field = value;
+            true
+        }
+        _ => false,
+    }
+}

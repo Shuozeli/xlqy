@@ -1,0 +1,51 @@
+{
+  "format": "xlqy-test-world",
+  "id": "assistant/cached-combat-loss",
+  "random_seed": 240824,
+  "clock": { "kind": "controlled", "unix_ms": 1787443200000 },
+  "accounts": [
+    {
+      "id": "browser-hud-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "assistant-hud-player",
+          "name": "助手甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100
+          },
+          "location": { "map": "杭州城", "x": 17952, "y": 7216 },
+          "equipment": [
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "pet_level": 90,
+              "pet_faith": 220,
+              "pet_full_life": true
+            }
+          ],
+          "skills": [
+            { "skill": "道家/符术/001", "level": 9 },
+            { "skill": "道家/符术/003", "level": 9 },
+            { "skill": "生活/采集", "level": 9 }
+          ],
+          "quick_skills": [
+            { "slot": 0, "skill": "道家/符术/001" },
+            { "slot": 1, "skill": "道家/符术/003" }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

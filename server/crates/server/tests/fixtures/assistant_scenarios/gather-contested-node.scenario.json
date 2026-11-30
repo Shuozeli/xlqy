@@ -1,0 +1,76 @@
+{
+  "description": "Another real session takes the last gather of the nearest 初级药草; the node relocates (InitNpcPos) and the assistant moves on to the next node.",
+  "source": [
+    "Assistant.cpp:879-884 OnGetItem: target gone from m_NpcList -> DoStand, emNormal",
+    "Assistant.cpp:1526-1544 AutoGet: FindName(m_GetNpc) miss clears m_GetNpc; GetNearestGetNpc picks the remaining node",
+    "Assistant.cpp:646-665 GetNearestGetNpc"
+  ],
+  "world": {
+    "fixture": "resource-showcase.world.json",
+    "character": "resource-showcase-taoist-male-player"
+  },
+  "assistant": {
+    "gather": {}
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 8142,
+      "y": 7777
+    },
+    "npcs": [
+      {
+        "label": "herb-a",
+        "name": "初级药草",
+        "x": 8420,
+        "y": 7777,
+        "life_percent": 25
+      },
+      {
+        "label": "herb-b",
+        "name": "初级药草",
+        "x": 7700,
+        "y": 7777
+      }
+    ],
+    "other_players": [
+      {
+        "character": "resource-showcase-warrior-female-player",
+        "x": 8400,
+        "y": 7777,
+        "commands": [
+          {
+            "at_ms": 0,
+            "resource_action": "herb-a"
+          }
+        ]
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 20000
+  },
+  "expect": [
+    {
+      "expect": "first_intent",
+      "intent": "navigate_to_entity",
+      "target": "herb-a"
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "navigate_to_entity",
+        "target": "herb-b"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "resource_action",
+        "target": "herb-b"
+      }
+    }
+  ]
+}

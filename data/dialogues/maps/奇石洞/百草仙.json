@@ -1,0 +1,220 @@
+{
+  "npc_name": "百草仙",
+  "map_name": "奇石洞",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "百草仙",
+      "text": "噫？!这里的草药还是稍微少了些些。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采集仙芝 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "是妙善让我来找你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "百草仙",
+      "text": "哦!!!慈航静斋？",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "？？？",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetSkillLevel(\"采集\",$等级)",
+          "If($等级 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "百草仙",
+      "text": "你的采集技能太低了，应该练习练习。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "百草仙",
+      "text": "这样吧，你去帮我采集<color=255,128,0>洛羽仙芝</color>来吧。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "我没听过这件东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "百草仙",
+      "text": "那是因为你采集技能还不够高。你要知道，慈航静斋让你来我这里，就是为了让你修练自己的心性。你现在修为虽然已经不错了，但是另一方面却很不好。所以你应该锻炼锻炼。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [
+        {
+          "text": "1、好吧!我去找就是了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我可没空，我得想想!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "百草仙",
+      "text": "嗯!找到之后就来找我!",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"采集仙芝\")",
+          "RunTask(\"\\task\\主线任务\\采集仙芝.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "百草仙",
+      "text": "(心道：全看你自己了。)",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "百草仙",
+      "text": "看你的采集技能不错。你去帮我采集<color=255,128,0>洛羽仙芝</color>来吧。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [
+        {
+          "text": "1、好的，我去找就是了!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、我现在有别的事，我可没空。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "百草仙",
+      "text": "嗯!找到之后就来找我!",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"采集仙芝\")",
+          "RunTask(\"\\task\\主线任务\\采集仙芝.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "百草仙",
+      "text": "(心道：全看你自己了。)",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采集仙芝 == 1)",
+          "GetItem(\"洛羽仙芝\",1,$洛羽仙芝)",
+          "If($洛羽仙芝 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "百草仙",
+      "text": "<color=255,128,0>洛羽仙芝</color>的数目不够",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "百草仙",
+      "text": "恩,还不错,找到了洛羽仙芝。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\主线任务\\采集仙芝.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "百草仙",
+      "text": "有了洛羽仙芝,离我大功告成就不远了。",
+      "img": "\\head\\城镇\\老板\\028.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

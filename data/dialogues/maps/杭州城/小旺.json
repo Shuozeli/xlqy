@@ -1,0 +1,43 @@
+{
+  "npc_name": "小旺",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小旺",
+      "text": "走开,没看见我在练武吗?",
+      "img": "\\head\\城镇\\小孩\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问小兄弟练的是什么武功?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "小旺",
+      "text": "我练的名堂叫做九天十地菩萨摇头怕怕,霹雳闪电金光掌.一掌打出,方圆百里无论虾蟹人畜跳蚤全都化为灰烬.",
+      "img": "\\head\\城镇\\小孩\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "…………",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

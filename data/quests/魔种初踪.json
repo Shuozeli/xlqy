@@ -1,0 +1,33 @@
+{
+  "id": "魔种初踪",
+  "name": "魔种初踪",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "猪精"
+      ],
+      "task_text": "到太湖附近杀死猪精得到被禁锢的元神，并用黑曜石解除猪精对元神的禁锢。",
+      "description": "猪精身上有八仙元神之一，到太湖杀死猪精获得被禁锢的元神，并辅以黑曜石，即可得到韩湘子的元神。（获得黑曜石后，鼠标右键点击被禁锢的元神即可.）",
+      "required_items": [
+        {
+          "item_name": "被禁锢的元神",
+          "count": 1
+        },
+        {
+          "item_name": "黑曜石",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

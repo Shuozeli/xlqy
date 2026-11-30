@@ -1,0 +1,34 @@
+{
+  "id": "厉鬼冤怨",
+  "name": "厉鬼冤怨",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "翠兰"
+      ],
+      "task_text": "出杭州城帮翠兰收集10捆山羊毛。",
+      "description": "翠兰想给自己的情人织件毛衣，但家中缺少山羊毛，市场上又买不到。听说杭州城郊外最近来了好多野山羊,想烦劳您帮她收集一些山羊毛.收集后别着急走开，翠兰可能还有其他事请您帮忙哦！",
+      "required_items": [
+        {
+          "item_name": "山羊毛",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

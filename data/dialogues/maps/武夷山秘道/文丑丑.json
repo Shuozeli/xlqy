@@ -1,0 +1,300 @@
+{
+  "npc_name": "文丑丑",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "请问你是文丑丑吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "文丑丑",
+      "text": "正是在下。请问有什么事吗？",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "这是慧明方丈要我交给你的信。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "文丑丑",
+      "text": "哦，谢谢你啊。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\文丑丑的奖励.txt\")",
+          "Sleep(3)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_9",
+      "speaker": "文丑丑",
+      "text": "在密道中修炼真让人受不了。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetLevel($L)",
+          "If($L << 40)",
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 3)",
+          "If($奇人丑丑== 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "文前辈，这里全是一些尸体骷髅。为什么你总在喜欢呆在这里？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "文丑丑",
+      "text": "嘻嘻~嘻嘻!!!!我貌丑，如果经常在外活动会吓到别人，人贵有自知之明。在这里虽然阴森恐怖，但是以骷髅为伴，也为尝不是一件好事。至少这里少了人世间的勾心斗角，尔虞我诈。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "主角",
+      "text": "这倒也是。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "文丑丑",
+      "text": "释武尊这次叫你来请我出山，我怕我心有余而力不足。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "这话怎么讲呢？等等…...你怎么知道是释武尊前辈叫我来请你的，我没有提过啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "文丑丑",
+      "text": "曲曲天下事，掐指一握间。其实也没有什么大惊小怪的。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "这……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "文丑丑",
+      "text": "我久居密道，身质已转阴，见不得阳光，所以你让我怎么出去？",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "那我怎么向前辈交代呢？不知道别的办法？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "文丑丑",
+      "text": "办法到不是没有？只是比较难一点。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "哦!那是什么，前辈说来听听。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "文丑丑",
+      "text": "在武夷山上<color=255,128,0>武夷山</color>，有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让我不用再怕阳光了。只是这烈阳内丹十分难得，而且那龙蜕是成精之物。想要得到一颗难上加难。所以我说有办法其实根没有办法无异。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [
+        {
+          "text": "既然有办法可以让前辈走出密道，我去帮前辈看看吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "晚辈现在也没有能力取的到",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "文丑丑",
+      "text": "那你要小心一些，龙蜕是一种很危险的动物。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "放心吧，我知道!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"奇人丑丑\")",
+          "SetTaskVar($奇人丑丑,1)",
+          "RunTask(\"\\Task\\主线任务\\文丑丑奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "文丑丑",
+      "text": "没关系，没关系。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($奇人丑丑== 1)",
+          "GetItem(\"烈阳内丹\",1,$烈阳内丹)",
+          "If($烈阳内丹 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "文丑丑",
+      "text": "还没有拿到烈阳内丹么?",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "文丑丑",
+      "text": "啊，真的是烈阳内丹!这怎么可能呢？",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "那只龙蜕可真是难对付。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "文丑丑",
+      "text": "啊，现在有了这个东西就成了，你回去转告释武尊文丑丑定会出山相助。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "那就先回去了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\文丑丑奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($十步一杀 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "文丑丑",
+      "text": "你转告释武尊文丑丑定会出山相助。",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($十步一杀 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "文丑丑",
+      "text": "人丑心不丑!",
+      "img": "\\head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

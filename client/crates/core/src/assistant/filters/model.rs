@@ -1,0 +1,100 @@
+/// Original form order; skinning deliberately has no name-filter group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Pickup,
+    Combat,
+    Gather,
+    Mine,
+}
+
+impl Kind {
+    pub const ALL: [Self; 4] = [Self::Pickup, Self::Combat, Self::Gather, Self::Mine];
+
+    pub fn activity(self) -> u8 {
+        match self {
+            Self::Pickup => 0,
+            Self::Combat => 4,
+            Self::Gather => 2,
+            Self::Mine => 3,
+        }
+    }
+
+    pub fn from_activity(code: u8) -> Option<Self> {
+        match code {
+            0 => Some(Self::Pickup),
+            4 => Some(Self::Combat),
+            2 => Some(Self::Gather),
+            3 => Some(Self::Mine),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NameFilter {
+    pub enabled: bool,
+    /// Logical Memo lines, including blanks, duplicates and whitespace.
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Config {
+    pub pickup: NameFilter,
+    pub combat: NameFilter,
+    pub gather: NameFilter,
+    pub mine: NameFilter,
+}
+
+impl Config {
+    pub fn get(&self, kind: Kind) -> &NameFilter {
+        match kind {
+            Kind::Pickup => &self.pickup,
+            Kind::Combat => &self.combat,
+            Kind::Gather => &self.gather,
+            Kind::Mine => &self.mine,
+        }
+    }
+
+    pub(super) fn get_mut(&mut self, kind: Kind) -> &mut NameFilter {
+        match kind {
+            Kind::Pickup => &mut self.pickup,
+            Kind::Combat => &mut self.combat,
+            Kind::Gather => &mut self.gather,
+            Kind::Mine => &mut self.mine,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Edit {
+    Enabled(Kind, bool),
+    Lines(Kind, String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditError {
+    UnsupportedControlCharacter,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Command {
+    Edit(Edit),
+    /// Explicitly discard only this group's incompatible legacy draft rules.
+    /// Normal Apply/revision acknowledgement is still required to save.
+    DiscardLegacy {
+        activity: u8,
+    },
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct View {
+    pub config: Config,
+    pub legacy: Vec<LegacyGroup>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LegacyGroup {
+    pub activity: u8,
+    pub title: String,
+    pub details: Vec<String>,
+}

@@ -1,0 +1,111 @@
+{
+  "id": "效果/烟花/006",
+  "name": "烟花",
+  "description": "",
+  "profession": "效果",
+  "school": "烟花",
+  "func": "",
+  "func_name": "",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\Skill.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\效果\\烟花\\006.img",
+    "img_explode": "",
+    "sound_cast": "\\Sound\\烟花\\009.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\Skill.img",
+      "status": "missing",
+      "candidates": []
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\效果\\烟花\\006.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic4/magic/效果/烟花/006.Img",
+          "sha256": "4729f553a5dd0abf376d92bbcfa06ae0a135f53ae76f7bd15c411f28f7b4e847"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\Sound\\烟花\\009.wav",
+      "status": "resolved-identical-overlay",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/烟花/009.wav",
+          "sha256": "c9426e31d5e3e11980d10f825ac1089e80c74079d5e8950fbb23367d1a300dd9"
+        },
+        {
+          "source": "originalxlqy2/extracted_big/sound2/sound/烟花/009.wav",
+          "sha256": "c9426e31d5e3e11980d10f825ac1089e80c74079d5e8950fbb23367d1a300dd9"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/烟花/006.txt",
+  "_source_sha256": "9534f3d269cbd6fb124b34b013cc628c1ba80565bdcb25587ad3cb0893f16bfc"
+}

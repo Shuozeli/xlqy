@@ -1,0 +1,197 @@
+{
+  "npc_name": "猎人江大叔",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": " 猎人江大叔",
+      "text": "山上野兽多，要小心啊！！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"猎人江大叔\",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": " 猎人江大叔",
+      "text": "谢谢你，蜘蛛已经得到了控制了。",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($猎人江大叔 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "猎人江大叔",
+      "text": "最近山里出现一批毒蜘蛛。铺天盖地，真是百年难遇啊!",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "可是听说这群毒蜘蛛法力高强，还到处伤人呢。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "猎人江大叔",
+      "text": "是啊，毒蜘蛛百年难得一见，可是一出现就连伤了村里四五个人。不能再让这样了!虽然杀不得，不过我要想办法将它赶出这里。少侠你可愿意帮我？！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [
+        {
+          "text": "答应帮忙",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不答应",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "猎人江大叔",
+      "text": "我要在毒蜘蛛经常出现在地方设置一些障碍，不过还差一些东西，你去帮我找些材料吧!",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "行啊，没问题!不知都需要什么材料？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "猎人江大叔",
+      "text": "我需要<color=255,128,64>10捆铁丝</color>，还需要<color=255,128,64>10块木材、10块毛毡</color>!",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "好的，我这就去找这些东西。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "猎人江大叔",
+      "text": "哎......只好另找别人帮忙了！！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($猎人江大叔 == 1)",
+          "GetItem(\"铁丝\",10,$铁丝)",
+          "GetItem(\"木材\",10,$木材)",
+          "GetItem(\"毛毡\",10,$毛毡)",
+          "If ($铁丝 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "猎人江大叔",
+      "text": "铁丝的数量还不够啊！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($木材 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "猎人江大叔",
+      "text": "木材的数量还不够啊！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($毛毡<< 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_45",
+      "speaker": "猎人江大叔",
+      "text": "毛毡的数量还不够啊！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "猎人江大叔",
+      "text": "恩，有了这些东西就可以阻挡那群毒蜘蛛了，你辛苦了。",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\猎人江大叔的奖励.txt\")",
+          "SetTaskVar($猎人江大叔 ,2)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "猎人江大叔",
+      "text": "不是我吹牛，没有谁比我更清楚这里的野兽出没规律了！",
+      "img": "\\Head\\城镇\\路人\\017.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

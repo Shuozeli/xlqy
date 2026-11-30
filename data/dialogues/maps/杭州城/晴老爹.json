@@ -1,0 +1,201 @@
+{
+  "npc_name": "晴老爹",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "晴老爹",
+      "text": "幸好有少侠帮忙!",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 13)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "晴老爹",
+      "text": "唉，我家晴文真是命苦啊！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($晴文的嫁妆 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "晴老爹",
+      "text": "唉，我家晴文真是命苦啊！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "怎么了晴老爹，遇上什么难事儿了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "晴老爹",
+      "text": "我们老两口给我家晴文订了一门亲事，可是我们太穷了,连一件儿好一点的嫁妆都没有，可苦了晴文了！女儿出嫁，一辈子也就这么一次，所以无论如何我都要给他准备一件好嫁妆！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "晴老爹",
+      "text": "<color=255,128,0>焦二</color>有一次从我家里偷走了一件祖传的手镯，这个镯子叫做<color=255,128,0>清音手镯</color>，本来是留给我家晴文作嫁妆的，可是....",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "可是什么？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "晴老爹",
+      "text": "因为他是一个地痞，所以我知道也不敢去找他要，如果你可以帮我拿回来的话，我愿意为你做牛做马。",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [
+        {
+          "text": "帮助晴老爹",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "身上有其它的事，没时间帮助他！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "老爹，你这就言重了，放心吧，我这就去帮你把东西拿回来！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "晴老爹",
+      "text": "那就多谢你了！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($晴文的嫁妆,1)",
+          "AddTaskLog(\"晴文的嫁妆\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "对不起哦，晴老爹，我现在身有要事，不能帮你了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "晴老爹",
+      "text": "唉，没关系，你走吧！只能怪我家晴文命苦啊！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($晴文的嫁妆 == 1)",
+          "GetItem(\"清音手镯\",1,$xsz)",
+          "If($xsz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "晴老爹",
+      "text": "少侠一定要将清音手镯拿回来啊！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "晴老爹",
+      "text": "您真的将清音手镯拿回来了！太好了，太好了。这下晴文不会每天都哭了！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "是啊,这下好了！你快回家去吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "晴老爹",
+      "text": "多谢少侠，老汉这就回去！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\晴老爹的奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "晴老爹",
+      "text": "多谢少侠！",
+      "img": "\\Head\\城镇\\特色\\019.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,347 @@
+{
+  "npc_name": "常娥道姑",
+  "map_name": "武当山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "常娥道姑",
+      "text": "少侠以侠义为本，日后必能成就一番大事!",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 56)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "常娥道姑",
+      "text": "但愿我苦心修炼能逃过此劫……",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($道姑的请求 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "这位道长，看你印堂发暗，面有晦色，是否最近招惹了什么不祥之事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "常娥道姑",
+      "text": "这位少侠，我因为做了一件错事，引来邪魔缠身，不知您是否愿意为我排忧解难？",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [
+        {
+          "text": "愿闻其详.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "你做错了事那自己承担吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "常娥道姑",
+      "text": "我姓常名娥，我的丈夫是洞庭湖畔的渔民候易.三年前我的丈夫偶得了一张能让人长生不死的药方，花了一年时间炼出了一颗.本想我们二人择吉日每人半颗分食，可我起了贪心，将灵药盗走，自己服食了.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "你自己服了灵药，那是不是长生不死了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "常娥道姑",
+      "text": "那药力非我身体所能承受，所以我只好在这武当山修炼化解药力.可哪知当日服药时我缺少了一味非常重要的药引，导致心魔渐生.假如您能为我找来一些材料助我炼成一种奇药就能逐出心魔，化解药力.否则再过一段时间，心魔将食我魂魄，占我身体，为天下造成浩劫.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "这些材料是什么呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "常娥道姑",
+      "text": "制造这种奇药需要衡山的<color=255,128,0>白虎骨1副</color>、洞庭湖的<color=255,128,0>百年人蛇胆4个</color>、武当山的<color=255,128,0>黑鹰羽8个</color>.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "好，我这就去找这些材料！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($道姑的请求,1)",
+          "AddTaskLog(\"道姑的请求\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "常娥道姑",
+      "text": "唉，一失足成千古恨啊……",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($道姑的请求 == 1)",
+          "GetItem(\"白虎骨\",1,$bhg)",
+          "GetItem(\"百年人蛇胆\",4,$rsd)",
+          "GetItem(\"黑鹰羽\",8,$hyx)",
+          "If($bhg << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "常娥道姑",
+      "text": "还没有白虎骨呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($rsd << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "常娥道姑",
+      "text": "百年人蛇胆还不够呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hyx << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "常娥道姑",
+      "text": "黑鹰羽还不够呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "主角",
+      "text": "材料为你找齐了，你快炼药吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "常娥道姑",
+      "text": "多谢少侠助我除去心魔。我还有一事相求，请少侠再收集一套那益寿延年的灵药的材料，我想制作益寿延年的灵药送给我的丈夫候易。",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_51",
+      "speaker": "主角",
+      "text": "好，那都需要什么东西?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_52",
+      "speaker": "常娥道姑",
+      "text": "炼制那灵药的材料有桐柏山的<color=255,128,0>柳鬼的树根4个</color>，武当山的<color=255,128,0>毒火蝎精的内丹5颗</color>，衡山的<color=255,128,0>石傀儡的头8个</color>。",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "主角",
+      "text": "啊，要这么多东西啊？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "常娥道姑",
+      "text": "唉，没办法炼制益寿延年的灵药就需要这些材料。",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "好的我去去就回。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\道姑请求奖励.txt\")",
+          "SetTaskVar($道姑的请求,2)",
+          "Return",
+          "EndIf",
+          "If($道姑的请求 == 2)",
+          "GetItem(\"柳鬼的树根\",4,$柳鬼的树根)",
+          "If($柳鬼的树根 << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_63",
+      "speaker": "常娥道姑",
+      "text": "柳鬼的树根还不够呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"毒火蝎精的内丹\",5,$毒火蝎精的内丹)",
+          "If($毒火蝎精的内丹 << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_68",
+      "speaker": "常娥道姑",
+      "text": "毒火蝎精的内丹还不够呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"石傀儡的头\",8,$石傀儡的头)",
+          "If($石傀儡的头 << 8)"
+        ]
+      }
+    },
+    {
+      "id": "Main_73",
+      "speaker": "常娥道姑",
+      "text": "黑鹰羽还不够呢，少侠快快去找.",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_76",
+      "speaker": "常娥道姑",
+      "text": "感谢少侠帮我找到这些材料，我现在就去炼制益寿延年的灵药。",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "好的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "常娥道姑",
+      "text": "益寿延年的灵药已经做好了，劳烦少侠把这灵药交给我丈夫<color=255,128,0>候易</color>，他现在就在<color=255,128,0>洞庭湖</color>。",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_79",
+      "speaker": "主角",
+      "text": "好的我这就去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\道姑请求奖励.txt\")",
+          "SetTaskVar($道姑的请求,3)",
+          "Return",
+          "EndIf",
+          "If($道姑的请求 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_85",
+      "speaker": "常娥道姑",
+      "text": "少侠以侠义为本，日后必能成就一番大事!",
+      "img": "\\Head\\主角\\女主角\\027.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

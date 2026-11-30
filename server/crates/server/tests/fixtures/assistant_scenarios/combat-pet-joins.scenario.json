@@ -1,0 +1,45 @@
+{
+  "description": "Combat with an equipped 雪刃虎: when the assistant engages, it points its companions at the same target.",
+  "source": [
+    "Assistant.cpp:566-568 AutoAttack sets GpSpc->m_Pet.m_Object and m_Summon.m_Object to the target"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 8000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "coordinate_companions"
+      }
+    }
+  ]
+}

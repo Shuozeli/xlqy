@@ -1,0 +1,537 @@
+{
+  "npc_name": "黄雷子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "黄雷子",
+      "text": "事情太多,烦人啊,做都做不完。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($霹雳黄雷 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_5",
+      "speaker": "黄雷子",
+      "text": "你是什么人！敢来扰我清梦！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "主角",
+      "text": "（哇！面相如此狰狞！飞飞仙女的老相识怎么看都像坏人啊！）前辈对不起，我是飞飞仙女派来找前辈借三座飞仙台的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "黄雷子",
+      "text": "没有！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "主角",
+      "text": "可是……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "黄雷子",
+      "text": "什么可是！闪开！再啰嗦小心我用雷劈你走！（先退下来看看动静...跟他死磕！）",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "主角",
+      "text": "是，是，我这就走。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "A_12",
+      "speaker": "主角",
+      "text": "真是邪门了，没见过这么臭的脾气！不如我躲在这附近看看动静吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "黄雷子",
+      "text": "睡也睡不着！气死老夫了！这几个猴崽子居然敢偷走老夫的<color=255,128,64>雷电杵</color>，这件事要是让赤风子这个八卦知道，一定会在江湖上加油添醋的宣扬，以后老夫面子往哪放？真是晦气！大白天猴子居然跑进城里来偷东西！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "主角",
+      "text": "原来这个老怪物的东西被猴子偷走了，嘿嘿，猴子的话应该还在<color=255,128,64>江陵府</color>外不远有些<color=255,128,64>魔猴崽</color>，我去找找看，如果能把什么<color=255,128,64>雷电杵</color>搞到手，不信他不给我飞仙台！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()",
+          "AddTaskLog(\"霹雳黄雷\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "SetTaskVar($霹雳黄雷,1)",
+          "Return",
+          "EndIf",
+          "If($霹雳黄雷 == 1)",
+          "GetItem(\"雷电杵\",1,$雷电杵)",
+          "If($雷电杵 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "A_24",
+      "speaker": "黄雷子",
+      "text": "闪开，别来烦我！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_27",
+      "speaker": "黄雷子",
+      "text": "怎么又是你？",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_28",
+      "speaker": "主角",
+      "text": "前辈你看这样东西...",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_29",
+      "speaker": "黄雷子",
+      "text": "雷电杵！你从哪弄到的？",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_30",
+      "speaker": "主角",
+      "text": "我在城外爬树无意中撞见几只猴子，看到它们拿着这个什么杵在玩便夺了下来。想把它送给前辈……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_31",
+      "speaker": "黄雷子",
+      "text": "你有什么企图？",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_32",
+      "speaker": "主角",
+      "text": "企图？误会啊！前辈，我可是一片好心……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_33",
+      "speaker": "黄雷子",
+      "text": "不必多说了！我从不欠人情。刚才你说到<color=255,128,64>飞仙台</color>，总共是三座，我这里原有<color=255,128,64>铜雀台</color>，但现在借给<color=255,128,64>兰溪子</color>了。他在城外一个水洼摆弄什么仙术，你去找他要便可，就说是我要你去的。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_34",
+      "speaker": "主角",
+      "text": "如此多谢前辈指点！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_35",
+      "speaker": "黄雷子",
+      "text": "少来穷酸！你我扯平了！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\霹雳黄雷奖励.txt\")",
+          "SetTaskVar($霹雳黄雷,2)",
+          "Return",
+          "EndIf",
+          "If($霹雳黄雷 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_41",
+      "speaker": "黄雷子",
+      "text": "江陵府外的兰溪子，去找他吧。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_44",
+      "speaker": "黄雷子",
+      "text": "事情太多,烦人啊。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_2",
+      "speaker": "黄雷子",
+      "text": "哇呀呀！气死我了！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($有怨必报 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_6",
+      "speaker": "黄雷子",
+      "text": "哇呀呀！气死我了！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($黄雷入魔 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_10",
+      "speaker": "黄雷子",
+      "text": "你是什么人！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "主角",
+      "text": "我是魔界的人！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "黄雷子",
+      "text": "我与魔界素无瓜葛！这里不欢迎你！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "主角",
+      "text": "我来是想请前辈加入魔界！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "黄雷子",
+      "text": "休想！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [
+        {
+          "text": "如果前辈不从，我只好……",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "前辈再想想清楚！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_18",
+      "speaker": "黄雷子",
+      "text": "你想动手！我正有气没处撒！看打！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($黄雷入魔,1)",
+          "AddTaskLog(\"黄雷入魔\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "ResetKillNum($黄雷子)",
+          "NpcAttack(\"黄雷子\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_27",
+      "speaker": "黄雷子",
+      "text": "不必多说！再不走我用雷轰你走！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($黄雷入魔 == 1)",
+          "If($黄雷子 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_33",
+      "speaker": "黄雷子",
+      "text": "我正有气没处撒！看打！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"黄雷子\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_37",
+      "speaker": "黄雷子",
+      "text": "好！功夫倒是硬的很！要有雷电杵在，我哪会输给你！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_38",
+      "speaker": "主角",
+      "text": "看来前辈不肯服我，这雷电杵何在？前辈取来再打一场便是！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_39",
+      "speaker": "黄雷子",
+      "text": "你倒是大度！我的雷电杵被一群猴崽子偷出城去了，无从找起。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_40",
+      "speaker": "主角",
+      "text": "那倒未必，我去去便来。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_41",
+      "speaker": "黄雷子",
+      "text": "随便你。",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\黄雷入魔的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($黄雷入魔 == 2)",
+          "GetItem(\"雷电杵\",1,$ldc)",
+          "If($ldc << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_48",
+      "speaker": "黄雷子",
+      "text": "这群猴崽子，竟敢偷到老子头上……气煞我也！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_51",
+      "speaker": "黄雷子",
+      "text": "好身手！真被你找到了！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_52",
+      "speaker": "主角",
+      "text": "前辈的兵器称手了？再来打过！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_53",
+      "speaker": "黄雷子",
+      "text": "哈哈哈！你倒是够爽快！这一场留到以后再打吧，你去打来二十瓶二锅头，你我痛饮一场！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_54",
+      "speaker": "主角",
+      "text": "正合我意！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\黄雷入魔的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($黄雷入魔 == 3)",
+          "GetItem(\"二锅头\",20,$egt)",
+          "If($egt << 20)"
+        ]
+      }
+    },
+    {
+      "id": "B_61",
+      "speaker": "黄雷子",
+      "text": "你去打来二十瓶二锅头，你我痛饮一场！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_64",
+      "speaker": "黄雷子",
+      "text": "今日不醉不归！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_65",
+      "speaker": "主角",
+      "text": "干杯！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "B_67",
+      "speaker": "黄雷子",
+      "text": "你我真是投缘，也罢，看在你的面子上，我就加入魔界了，有什么吩咐尽管找我！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_68",
+      "speaker": "主角",
+      "text": "多谢前辈！下一个，赤风子，好像是个很八卦的人。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\黄雷入魔的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($黄雷入魔 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "B_73",
+      "speaker": "黄雷子",
+      "text": "有空再来与我痛饮！",
+      "img": "\\Head\\邪派\\护法\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_74",
+      "speaker": "主角",
+      "text": "下次一定再来陪前辈喝酒！我还得找赤风子去。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

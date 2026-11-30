@@ -1,0 +1,32 @@
+{
+  "id": "唤醒爱宠",
+  "name": "唤醒爱宠",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "药店伙计",
+        "行脚商",
+        "老猎人",
+        "凤仙"
+      ],
+      "task_text": "替药店伙计集齐药材虎骨和麝香。",
+      "description": "药材要从行脚商和老猎人那里看看。",
+      "required_items": [
+        {
+          "item_name": "麝香",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "羽化飞升",
+  "name": "羽化飞升",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "冯老伯"
+      ],
+      "task_text": "到杭州城郊外帮助冯老伯收集药材红蚂蚁粉.",
+      "description": "冯老伯得到专门治疗风湿病秘方，可惜缺少一味药材——红蚂蚁粉。到城外打红蚂蚁收集药材以缓解冯老伯之病症.",
+      "required_items": [
+        {
+          "item_name": "红蚂蚁粉",
+          "count": 5
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 290,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

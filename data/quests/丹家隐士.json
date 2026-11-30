@@ -1,0 +1,64 @@
+{
+  "id": "丹家隐士",
+  "name": "丹家隐士",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "张逞"
+      ],
+      "task_text": "帮助张逞在太湖湖底杀死15只螃蟹,10只龙虾.",
+      "description": "张逞养的虾蟹被暴雨冲散了,他求我去太湖湖底打死螃蟹十五只和龙虾十只,他好在岸上捡.",
+      "required_items": [
+        {
+          "item_name": "螃蟹",
+          "count": 15
+        },
+        {
+          "item_name": "龙虾",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "张逞"
+      ],
+      "task_text": "帮助张逞在太湖湖底杀死15只螃蟹,10只龙虾.",
+      "description": "张逞养的虾蟹被暴雨冲散了,他求我去太湖湖底打死螃蟹十五只和龙虾十只,他好在岸上捡.",
+      "required_items": [
+        {
+          "item_name": "螃蟹",
+          "count": 15
+        },
+        {
+          "item_name": "龙虾",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

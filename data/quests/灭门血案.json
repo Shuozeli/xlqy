@@ -1,0 +1,11 @@
+{
+  "id": "灭门血案",
+  "name": "灭门血案",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【序篇】",
+  "category": "主线任务",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [],
+  "_source": "merged"
+}

@@ -1,0 +1,56 @@
+{
+  "description": "The original form has no boss policy (only the 打怪过滤 whitelist and 自动逃跑 class flags), so the stored Web-only exclude-bosses filter is refused and nothing runs.",
+  "source": [
+    "Assistant.cpp:1085-1101 IsNpcNeedAttack is the only target name filter; no boss/grade policy exists",
+    "Assistant.cpp:1155-1193 class avoidance comes from 自动逃跑 绿/蓝/紫/金怪逃跑 instead (1161-1180)"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "combat": {
+      "boss_policy": "exclude-bosses"
+    },
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ]
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "野兔",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 3000
+  },
+  "expect": [
+    {
+      "expect": "start_rejected",
+      "reason": "invalid-source-name-filter"
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill"
+      }
+    },
+    {
+      "expect": "final",
+      "phase": "idle"
+    }
+  ]
+}

@@ -1,0 +1,485 @@
+{
+ "format": "xlqy-i18n-domain-work",
+ "version": 1,
+ "domain": "ui.client",
+ "date": "2026-11-19T19:40:16Z",
+ "prompt_version": "domain-v1",
+ "review_prompt_version": "domain-review-v2",
+ "models": {
+  "bulk": "gemini-3-flash-preview",
+  "review": "gemini-3-pro-preview"
+ },
+ "stats": {
+  "units": 1348,
+  "distinct_sources": 1348,
+  "translated_sources": 1308,
+  "catalog_entries": 1310,
+  "skipped_local": 3,
+  "skipped_model": 34,
+  "failed": 1,
+  "qa_warnings": 24,
+  "reviewed": 144,
+  "review_changes": 20,
+  "review_flags": 11,
+  "proxy_calls": 13,
+  "proxy_call_seconds": 46,
+  "wall_seconds": 25
+ },
+ "failed": [
+  {
+   "source": "　新：{}",
+   "error": "- id 92 (新：⟦0⟧): non-ASCII characters ['\\u3000']"
+  }
+ ],
+ "skipped": [
+  {
+   "source": "\\Sound\\效果\\006.wav",
+   "reason": "asset path"
+  },
+  {
+   "source": "│ 力{}{} 敏{}{} 体{}{} 魂{}{}\n",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "│ 潜能{}{}  命中{} 闪避{}\n",
+   "reason": "adjacent placeholders (cannot be matched back)"
+  },
+  {
+   "source": "normal/杭州城/{}",
+   "reason": "Looks like an internal catalogue or asset path key in shop_catalogue/model.rs."
+  },
+  {
+   "source": "效果/烟花/",
+   "reason": "Skill ID prefix path used for runtime effect matching, not player-facing text."
+  },
+  {
+   "source": "; 仙侣奇缘 Web 仙侣助手设置\r\n",
+   "reason": "INI comment header written when encoding assistant config file; not player-facing UI text."
+  },
+  {
+   "source": "gathering table 剥取 is missing or has the wrong verb",
+   "reason": "Internal validation/error message for gathering table data."
+  },
+  {
+   "source": "gathering table 剥取 has no targets object",
+   "reason": "Internal validation/error message for gathering table data."
+  },
+  {
+   "source": "gathering table 剥取 has no targets",
+   "reason": "Internal validation/error message for gathering table data."
+  },
+  {
+   "source": "/// Source 剥取 table sections (monster display names), sorted for binary search.\npub(super) const PEEL_TARGETS: &[&str] = &[\n",
+   "reason": "Rust source code comment and constant declaration, not player-facing UI text."
+  },
+  {
+   "source": "攻01",
+   "reason": "Animation action key used to look up attack clip 01."
+  },
+  {
+   "source": "攻02",
+   "reason": "Animation action key used to look up attack clip 02."
+  },
+  {
+   "source": "站立",
+   "reason": "Animation action key for standing state."
+  },
+  {
+   "source": "骑站",
+   "reason": "Animation action key for mounted standing state."
+  },
+  {
+   "source": "打坐",
+   "reason": "Animation action key for meditating state."
+  },
+  {
+   "source": "采集",
+   "reason": "Animation clip name key for gathering action."
+  },
+  {
+   "source": "死亡",
+   "reason": "Animation action key for death state."
+  },
+  {
+   "source": "弹琴",
+   "reason": "Animation action key for playing qin/lute."
+  },
+  {
+   "source": "坐椅子",
+   "reason": "Animation action key for sitting on a chair."
+  },
+  {
+   "source": "打伞",
+   "reason": "Animation action key for holding an umbrella."
+  },
+  {
+   "source": "提灯笼",
+   "reason": "Animation action key for carrying a lantern."
+  },
+  {
+   "source": "跑步",
+   "reason": "Animation action key for running state."
+  },
+  {
+   "source": "骑行",
+   "reason": "Animation action key for riding/mounted movement."
+  },
+  {
+   "source": "法术",
+   "reason": "Animation action key for spellcasting."
+  },
+  {
+   "source": "抱拳",
+   "reason": "Animation action key for cupped-fist salute."
+  },
+  {
+   "source": "跪拜",
+   "reason": "Animation action key for kneeling salute."
+  },
+  {
+   "source": "睡觉",
+   "reason": "Animation action key for sleeping state."
+  },
+  {
+   "source": "吹笛子",
+   "reason": "Animation action key for playing flute."
+  },
+  {
+   "source": "吹萧",
+   "reason": "Animation action key for playing xiao/vertical flute."
+  },
+  {
+   "source": "效果/受伤/{:03}",
+   "reason": "Asset/effect path format string."
+  },
+  {
+   "source": "{}/附加",
+   "reason": "Internal VFX cast_id string."
+  },
+  {
+   "source": "用户批准在原物品栏下方新增分页、页码和整理工具栏",
+   "reason": "Internal design rationale string in UI contract."
+  },
+  {
+   "source": "{key}/骑站",
+   "reason": "Internal layer_orders asset key."
+  },
+  {
+   "source": "{key}/骑行",
+   "reason": "Internal layer_orders asset key."
+  },
+  {
+   "source": "mount/骑站",
+   "reason": "Internal mount action asset key."
+  },
+  {
+   "source": "mount/骑行",
+   "reason": "Internal mount action asset key."
+  },
+  {
+   "source": "受伤",
+   "reason": "Internal action_fallbacks key."
+  }
+ ],
+ "qa_warnings": [
+  {
+   "source": "摘取需要更高的技能等级",
+   "target": "Gather Herbs requires a higher skill level.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "采矿需要更高的技能等级",
+   "target": "Mining requires a higher skill level.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "重复使用该技能需要一定时间间隔",
+   "target": "Skill is on cooldown.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "对方的物品栏已满",
+   "target": "Target inventory is full.",
+   "warning": "glossary term not used: Item"
+  },
+  {
+   "source": "精神不足，无法装备",
+   "target": "Insufficient Spirit to equip.",
+   "warning": "glossary term not used: Equipment"
+  },
+  {
+   "source": "该物品需要一定时间间隔才能再次使用",
+   "target": "Item is on cooldown.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "此物品需要装备后使用",
+   "target": "This item must be equipped before use.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "加点需要点数 {n}",
+   "target": "Allocating points requires {n} points.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "加点需要等级 {n}",
+   "target": "Allocating points requires Level {n}.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "旧的打怪设置需要重新确认",
+   "target": "Legacy hunting settings need review.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "宠物资质 {}级",
+   "target": "Pet Aptitude Lv.{}",
+   "warning": "glossary term not used: Supplies"
+  },
+  {
+   "source": "旧助手技能配置需要重新选择 F1–F10 快捷键",
+   "target": "Legacy assistant skill settings need F1-F10 hotkeys reselected.",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "自动组队",
+   "target": "Auto Pty",
+   "warning": "glossary term not used: Form Party"
+  },
+  {
+   "source": "自动鉴定",
+   "target": "Auto ID",
+   "warning": "glossary term not used: Identify"
+  },
+  {
+   "source": "效率保护",
+   "target": "Eff. Saf",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "{label}少于",
+   "target": "{label} <",
+   "warning": "over the width budget"
+  },
+  {
+   "source": "关闭助手",
+   "target": "Stop Asst.",
+   "warning": "glossary term not used: Assistant"
+  },
+  {
+   "source": "启动仙侣助手，游戏快捷键：CTRL＋K",
+   "target": "Start Immortal Bond Asst [CTRL+K]",
+   "warning": "glossary term not used: Assistant"
+  },
+  {
+   "source": "情侣",
+   "target": "Lvrs",
+   "warning": "glossary term not used: Lovers"
+  },
+  {
+   "source": "加点需要等级 {}",
+   "target": "Requires Level {}",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "加点需要本系点数 {}",
+   "target": "Requires {} Tree Points",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "需要{}级{}",
+   "target": "Requires Lv. {} {}",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "需要物品 {}",
+   "target": "Requires Item: {}",
+   "warning": "glossary term not used: Required"
+  },
+  {
+   "source": "声望",
+   "target": "Rep",
+   "warning": "glossary term not used: Reputation"
+  }
+ ],
+ "review_changes": [
+  {
+   "source": "在这里采集挖矿需要角色达到{level}级",
+   "before": "Gather or mine here requires character level {level}.",
+   "after": "Gathering or mining here requires character level {level}.",
+   "reason": "Grammatical subject agreement ('Gathering or mining... requires')."
+  },
+  {
+   "source": "剥取这个动物需要更高的技能等级",
+   "before": "Strip Loot from this beast requires a higher skill level.",
+   "after": "Skinning this beast requires a higher skill level.",
+   "reason": "'Strip Loot from this beast' is unnatural; life skill '剥取' is skinning/harvesting."
+  },
+  {
+   "source": "对方PK值超过20无法交易",
+   "before": "Target PK value is over 20; cannot trade.",
+   "after": "Target has over 20 PK Points; cannot trade.",
+   "reason": "Use glossary term 'PK Points' for 'PK值'."
+  },
+  {
+   "source": "对方的物品栏已满",
+   "before": "Partner inventory is full.",
+   "after": "Target inventory is full.",
+   "reason": "'Partner inventory' is awkward; 'Target inventory' matches other target messages."
+  },
+  {
+   "source": "神器不能被分解",
+   "before": "Artifacts cannot be salvaged.",
+   "after": "Divine Gear cannot be salvaged.",
+   "reason": "Use glossary term 'Divine Gear' for '神器'."
+  },
+  {
+   "source": "炼化成功",
+   "before": "Refined.",
+   "after": "Smelt succeeded.",
+   "reason": "Use glossary term 'Smelt' for '炼化'."
+  },
+  {
+   "source": "材料数量不足",
+   "before": "Not enough materials.",
+   "after": "Not enough Material.",
+   "reason": "Use glossary term 'Material' for '材料'."
+  },
+  {
+   "source": "精神不足，无法装备",
+   "before": "Insufficient spirit stat to equip.",
+   "after": "Insufficient Spirit to equip.",
+   "reason": "Use glossary term 'Spirit' for '精神'."
+  },
+  {
+   "source": "在这里采集挖矿需要角色达到{n}级",
+   "before": "Gathering and mining here requires character Level {n}.",
+   "after": "Gathering and mining here requires character level {n}.",
+   "reason": "Lowercase 'level' for consistency with entry 394."
+  },
+  {
+   "source": "平均每小时获得元神：{}",
+   "before": "Avg Numen/Hour: {}",
+   "after": "Avg Primal Spirit/Hr: {}",
+   "reason": "Glossary violation: 元神 must be translated as 'Primal Spirit', not 'Numen'. Also shortened 'Hour' to 'Hr' to keep pixel width compact."
+  },
+  {
+   "source": "输入退帮理由：",
+   "before": "Leave guild reason:",
+   "after": "Enter reason for leaving guild:",
+   "reason": "Text label prompt phrasing improvement for clarity and standard gaming UI register."
+  },
+  {
+   "source": "请先到客栈找店小二打开仓库",
+   "before": "Visit the inn Waiter first to open storage.",
+   "after": "Visit the inn waiter first to open Storage.",
+   "reason": "Glossary term Storage for 仓库; lowercase 'waiter' in mid-sentence."
+  },
+  {
+   "source": "没有可存取的金钱",
+   "before": "No money to deposit or withdraw.",
+   "after": "No Money to deposit or withdraw.",
+   "reason": "Glossary term Money for 金钱."
+  },
+  {
+   "source": "元宝",
+   "before": "Gold Ingot",
+   "after": "Ingots",
+   "reason": "Glossary term Ingots for 元宝."
+  },
+  {
+   "source": "遇绿怪逃跑",
+   "before": "Flee Green Monsters",
+   "after": "Flee Green Mobs",
+   "reason": "Confirm 'Green Monsters' refers to low-level/green-name monsters in MMORPG terminology."
+  },
+  {
+   "source": "仙侣助手",
+   "before": "Xian Lv Assistant",
+   "after": "Immortal Bond Assistant",
+   "reason": "Glossary terms Immortal Bond for 仙侣 and Assistant for 助手."
+  },
+  {
+   "source": "帮主传位",
+   "before": "Pass Leader",
+   "after": "Transfer Leader",
+   "reason": "Code action is TransferMaster; 'Transfer Leader' is more idiomatic than 'Pass Leader'."
+  },
+  {
+   "source": "读取中…",
+   "before": "Load...",
+   "after": "Loading..",
+   "reason": "Mistranslated '读取中…' ('Loading...') as imperative 'Load...', and replaced Unicode ellipsis with ASCII."
+  },
+  {
+   "source": "角色数据错误",
+   "before": "Character data error.",
+   "after": "Character data error",
+   "reason": "Fragment/label should not have a trailing period."
+  },
+  {
+   "source": "需要元神 {}",
+   "before": "Requires Numen {}",
+   "after": "Requires Primal Spirit {}",
+   "reason": "Contradicts glossary term for 元神 ('Primal Spirit')."
+  }
+ ],
+ "review_flags": [
+  {
+   "source": "剥取这个动物需要更高的技能等级",
+   "target": "Skinning this beast requires a higher skill level.",
+   "reason": "'Strip Loot from this beast' is unnatural; life skill '剥取' is skinning/harvesting."
+  },
+  {
+   "source": "│ 花名{}  配偶{}(好感{})  师徒{}\n",
+   "target": "| Title{} Spouse{}(Affection{}) Mentor{}\n",
+   "reason": "Restored spacing to match Chinese layout and clarified 师徒 (Mentor/Apprentice relationship)."
+  },
+  {
+   "source": "{actor}的烟花绽放",
+   "target": "{actor}'s Firework bursts.",
+   "reason": "Confirm ⟦0⟧ fits within UI width and possessive formatting."
+  },
+  {
+   "source": "自动组队",
+   "target": "Auto Pty",
+   "reason": "Unabbreviate 'Pty' to 'Party' (10 chars vs max_chars 8)."
+  },
+  {
+   "source": "自动鉴定",
+   "target": "Auto ID",
+   "reason": "Confirm 'Auto ID' fits 8-char limit and UI context."
+  },
+  {
+   "source": "效率保护",
+   "target": "Eff. Saf",
+   "reason": "Truncated/awkward rendering of 效率保护 (max_chars 7; 'Eff. Saf' is 8 chars)."
+  },
+  {
+   "source": "{label}少于",
+   "target": "{label} <",
+   "reason": "Token ⟦0⟧ precedes '<' and exceeds 8 chars once expanded."
+  },
+  {
+   "source": "遇绿怪逃跑",
+   "target": "Flee Green Mobs",
+   "reason": "Confirm 'Green Monsters' refers to low-level/green-name monsters in MMORPG terminology."
+  },
+  {
+   "source": "关闭助手",
+   "target": "Stop Asst.",
+   "reason": "Glossary term Assistant for 助手; 'Stop Assistant' is 14 chars vs max_chars 11."
+  },
+  {
+   "source": "启动仙侣助手，游戏快捷键：CTRL＋K",
+   "target": "Start Immortal Bond Asst [CTRL+K]",
+   "reason": "Glossary terms Immortal Bond and Assistant; 'Start Immortal Bond Assistant [CTRL+K]' exceeds 34 chars."
+  },
+  {
+   "source": "情侣",
+   "target": "Lvrs",
+   "reason": "Glossary term Lovers for 情侣; 'Lovers' is 6 chars vs max_chars 4."
+  }
+ ]
+}

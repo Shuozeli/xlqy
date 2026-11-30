@@ -1,0 +1,209 @@
+{
+  "npc_name": "彩霞",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "彩霞",
+      "text": "日出而作，日落而息...",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamNum($人数)",
+          "If($人数 !=2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "彩霞",
+      "text": "日出而作，日落而息...",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetPartner($情侣)",
+          "If($情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "彩霞",
+      "text": "日出而作，日落而息...",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTeamPartner($队友情侣)",
+          "If($队友情侣 != 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "彩霞",
+      "text": "日出而作，日落而息...",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($爱意绵绵 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "你是彩霞吧，是萧公子托我们送一点小礼物给你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetItem(\"玫瑰花束\",1,$mghs)",
+          "If($mghs == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "彩霞",
+      "text": "礼物不是丢了吧！",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "彩霞",
+      "text": "谢谢你们，萧生的心意我已知晓，请代为转告。总预感今后的路不会太平，我没别的人可以来往，如果你们有空，要经常来找我好吗？",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "一定,放心吧，我们会回来看你的。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\爱意绵绵的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱意绵绵 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "彩霞",
+      "text": "那真是多谢你们了！",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\情侣任务\\爱意绵绵的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($爱意绵绵 << 3)",
+          "Return",
+          "EndIf",
+          "If($事之缘由 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "彩霞",
+      "text": "呜呜呜，你们怎么才来看我，我该怎么办啊？",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "到底发生了什么事？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "彩霞",
+      "text": "萧木上京赶考至今未归，如今考试已经结束了几个月了询问几个上京赶考回来的人，他们都吞吞吐吐的不肯言明。我想肯定是出事了。你们能帮帮我吗？",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [
+        {
+          "text": "1、好吧，你别着急",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、这闲事我还是不管的好。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "彩霞",
+      "text": "你去灵隐寺找凌源问问吧，他是和萧郎一起赶考的，自从上京回来，他经常去那烧香的.",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "彩霞",
+      "text": "谁能帮帮我啊！",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "彩霞",
+      "text": "我可怜的萧郎",
+      "img": "\\head\\城镇\\丫鬟\\003.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

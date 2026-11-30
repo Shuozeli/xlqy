@@ -1,0 +1,20 @@
+# Cloudflare Pages response headers for the web companion client.
+# The page itself revalidates; everything it references is content-named
+# (Vite's hashed /assets/*, icons by content id, map navigation files by
+# content hash), so those are cached for a year and never revalidated.
+# "! Cache-Control" detaches the /* value instead of joining both.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Cache-Control: no-cache
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/icons/i/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/nav/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: application/octet-stream

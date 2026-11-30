@@ -1,0 +1,7 @@
+# Files fix_actor_alpha.py must not rewrite. Intentionally empty.
+# 2026-11-16 user decision: the game ships original art only. Every
+# regenerated asset (Gemini V1/V2 sheets, redrawn monster/NPC sheets, the
+# clothes layer, summon 004, skill-effect frames, UI panels) was replaced with
+# a re-export of its original .Img resolved by name in the .big archives
+# (tools/restore_original_art.py, tools/restore_original_frames.py), so the
+# engine alpha check covers every shipped PNG.

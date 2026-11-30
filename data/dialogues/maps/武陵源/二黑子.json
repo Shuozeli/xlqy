@@ -1,0 +1,51 @@
+{
+  "npc_name": "二黑子",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "二黑子",
+      "text": "有什么事情吗？",
+      "img": "\\head\\城镇\\伙计\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "没什么，只是看看。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "二黑子",
+      "text": "没见过修车的吗？我在村里的手艺可是最好的，好车我能把它修坏，坏车我能把它修烂。",
+      "img": "\\head\\城镇\\伙计\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "。。。。。。那烂车呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "二黑子",
+      "text": "烂车？你笨啊，烂车当然是没人要了。",
+      "img": "\\head\\城镇\\伙计\\008.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

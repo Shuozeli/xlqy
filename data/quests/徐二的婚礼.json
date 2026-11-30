@@ -1,0 +1,60 @@
+{
+  "id": "徐二的婚礼",
+  "name": "徐二的婚礼",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【跃马江湖】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "慧明方丈请人到仙霞岭密道去救被强盗围困赵开兄弟.",
+      "description": "释武尊师叔托人捎来口信一个叫赵开的人在密道里被一群强盗所困。正处于危机之中。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "将赵鸣之书拿给慧明方丈.",
+      "description": "赵明被强盗所害，临死前留给同行的赵开一封信，因对信中所提到的内容不甚了解，只得请慧明方丈指点迷津.",
+      "required_items": [
+        {
+          "item_name": "赵鸣之书",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "按信中所说，将书信转给在杭州城北码头附近的马致远。",
+      "description": "书信中提到了“远弟亲启”，根据慧明方丈推测应该与马致远有关，先去找马致远看看情况.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 3,
+      "npc_names": [],
+      "task_text": "去仙霞岭密道金锤盗贼身上帮他寻找已故的赵明千辛万苦寻来的南冥之戒.",
+      "description": "原来赵明此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
+      "required_items": [
+        {
+          "item_name": "南冥之戒",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

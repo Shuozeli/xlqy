@@ -1,0 +1,108 @@
+// Per-character player event log (日志), 2026-11-18.
+//
+// The server keeps the newest 1,000 entries of each character (kills, drops,
+// item gains/losses, 强化, trades, quests, level-ups, deaths, gold changes,
+// assistant start/stop) with the character's durable save. A client asks for
+// pages (newest first, cursor, optional category) and the online session gets
+// new entries pushed as they are committed. `text` is the server's short
+// Chinese line built from the typed fields, which are kept for clients that
+// want icons or their own formatting.
+namespace xlqy3.proto;
+
+/// 日志 categories. `All` is only a request filter, never an entry value.
+enum PlayerLogCategory : uint8 {
+  All = 0,
+  Combat = 1,   // 战斗
+  Drop = 2,     // 掉落
+  Item = 3,     // 物品
+  Upgrade = 4,  // 强化
+  Trade = 5,    // 交易
+  Quest = 6,    // 任务
+  Level = 7,    // 升级
+  Death = 8,    // 死亡
+  Gold = 9,     // 金钱
+  System = 10,  // 系统
+}
+
+/// What happened. Field meaning per kind is documented on `PlayerLogEntry`.
+enum PlayerLogKind : uint8 {
+  Unknown = 0,
+  Kill = 1,
+  Pickup = 2,
+  ItemGained = 3,
+  ItemLost = 4,
+  ShopBuy = 5,
+  ShopSell = 6,
+  TradeGold = 7,
+  UpgradeSucceeded = 8,
+  UpgradeFailed = 9,
+  ItemTierUp = 10,
+  QuestAccepted = 11,
+  QuestCompleted = 12,
+  PlayerLevelUp = 13,
+  PetLevelUp = 14,
+  Died = 15,
+  GoldChanged = 16,
+  AssistantStarted = 17,
+  AssistantStopped = 18,
+  // 40-49: equipment progression v2 (2026-11-19). A gap keeps them clear
+  // of kinds appended concurrently by other features.
+  EquipmentEffectExpired = 40, // a timed scroll effect ran out (subject = item, counterpart = effect)
+  EquipmentEffectApplied = 41, // a timed effect was added or extended (after = days left)
+  EquipmentForged = 42,        // 锻造神器 (subject = item)
+  EquipmentRefined = 43,       // 洗练 result kept (subject = item, counterpart = best line text)
+  // 60-69: 挂机 batch 3 (2026-11-19, afk.fbs).
+  AfkTaskSkipped = 60,         // DEPRECATED: 任务挂机 skipped a task (history only; removed 2026-11-23)
+  AfkQuestStopped = 61,        // DEPRECATED: 任务挂机 stopped (history only; removed 2026-11-23)
+  OfflineSettled = 62,         // 离线挂机结算 (quantity = settled minutes, amount = 元神, gold = 铜钱)
+}
+
+/// One entry. `subject` is the monster / item / quest / pet name,
+/// `subject_id` an item template id when known, `counterpart` the trade
+/// partner or the item's previous name (ItemTierUp), `place` a map name.
+/// `quantity` is an item count or the kill's experience; `amount` a price or
+/// the gold balance after a GoldChanged; `before`/`after` levels, stars or
+/// tiers.
+table PlayerLogEntry {
+  seq:uint64;
+  at_unix_ms:uint64;
+  category:PlayerLogCategory;
+  kind:PlayerLogKind;
+  text:string;
+  subject:string;
+  subject_id:string;
+  counterpart:string;
+  place:string;
+  quantity:int64;
+  amount:int64;
+  gold_delta:int64;
+  before:int32;
+  after:int32;
+}
+
+/// Ask for one page, newest first. `before_seq` 0 starts at the newest entry;
+/// otherwise only entries with a smaller sequence are returned. The server
+/// clamps `limit` to 1..=50 (0 = 30).
+table C2sPlayerLogRequest {
+  before_seq:uint64;
+  limit:uint16;
+  category:PlayerLogCategory;
+}
+
+/// A page answer. `next_before_seq` is the cursor of the next older page, 0
+/// when there is none. `throttled` answers a request over the per-connection
+/// budget with no entries (ask again later).
+table S2cPlayerLogPage {
+  entries:[PlayerLogEntry];
+  request_before_seq:uint64;
+  category:PlayerLogCategory;
+  next_before_seq:uint64;
+  retained:uint32;
+  throttled:bool;
+}
+
+/// Entries committed since the last push, oldest first (at most 50; a client
+/// that sees a gap pages for the rest).
+table S2cPlayerLogAppend {
+  entries:[PlayerLogEntry];
+}

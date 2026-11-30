@@ -1,0 +1,495 @@
+{
+  "id": "怪物/天地无极",
+  "name": "天地无极",
+  "description": "爆发剑气伤害定身敌人",
+  "profession": "怪物",
+  "school": "",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 3,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 17,
+  "move_type": "OWNER_REGION_EIGHT_DIRECTION",
+  "wu_xing": "NONE",
+  "school_id": "3",
+  "req_profession": "道家",
+  "max_level": 10,
+  "damage_cap": 7,
+  "damage_hits": 1,
+  "attack_range": 128,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 10,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 18,
+      "fight_point_cost": 14,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 74,
+        "thew": 0,
+        "life": 0,
+        "dander": 20,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 50,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 1,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 1,
+        "faint": 1
+      }
+    },
+    {
+      "req_level": 26,
+      "fight_point_cost": 20,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 126,
+        "thew": 0,
+        "life": 0,
+        "dander": 40,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 50,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 2,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 2,
+        "faint": 2
+      }
+    },
+    {
+      "req_level": 34,
+      "fight_point_cost": 26,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 178,
+        "thew": 0,
+        "life": 0,
+        "dander": 60,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 100,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 3,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 3,
+        "faint": 3
+      }
+    },
+    {
+      "req_level": 42,
+      "fight_point_cost": 32,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 232,
+        "thew": 0,
+        "life": 0,
+        "dander": 80,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 100,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 4,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 4,
+        "faint": 4
+      }
+    },
+    {
+      "req_level": 50,
+      "fight_point_cost": 38,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 282,
+        "thew": 0,
+        "life": 0,
+        "dander": 100,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 150,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 5,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 5,
+        "faint": 5
+      }
+    },
+    {
+      "req_level": 58,
+      "fight_point_cost": 44,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 338,
+        "thew": 0,
+        "life": 0,
+        "dander": 120,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 150,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 6,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 6,
+        "faint": 6
+      }
+    },
+    {
+      "req_level": 66,
+      "fight_point_cost": 50,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 390,
+        "thew": 0,
+        "life": 0,
+        "dander": 140,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 200,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 7,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 7,
+        "faint": 7
+      }
+    },
+    {
+      "req_level": 74,
+      "fight_point_cost": 56,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 442,
+        "thew": 0,
+        "life": 0,
+        "dander": 160,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 200,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 8,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 8,
+        "faint": 8
+      }
+    },
+    {
+      "req_level": 82,
+      "fight_point_cost": 62,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 496,
+        "thew": 0,
+        "life": 0,
+        "dander": 180,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 250,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 9,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 9,
+        "faint": 9
+      }
+    },
+    {
+      "req_level": 0,
+      "fight_point_cost": 0,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 548,
+        "thew": 0,
+        "life": 0,
+        "dander": 200,
+        "numen": 0
+      },
+      "attack": {
+        "phys": 0,
+        "magic": 0,
+        "fire": 0,
+        "lightning": 250,
+        "ice": 0,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 10,
+        "aoe_range": 200,
+        "projectile_speed": 16
+      },
+      "effects": {
+        "fixup": 10,
+        "faint": 10
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\道家\\剑术\\天地无极.img",
+    "img_cast": "",
+    "img_fly": "",
+    "img_explode": "\\Magic\\道家\\剑术\\天地无极.img",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": "\\Sound\\法术\\道家\\剑术\\天地无极.wav"
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\道家\\剑术\\天地无极.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/道家/剑术/天地无极.Img",
+          "sha256": "ea54dae9286f8cadec939580c2b58b53860a9498692c44bb3db40f2f33b38e08"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "爆炸",
+      "virtual_path": "\\Magic\\道家\\剑术\\天地无极.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic1/magic/道家/剑术/天地无极.Img",
+          "sha256": "6837e65361639765936153b20ccf4c5dfa5d2ca025e81ec7fdc78293d968927b"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "爆炸",
+      "virtual_path": "\\Sound\\法术\\道家\\剑术\\天地无极.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/道家/剑术/天地无极.wav",
+          "sha256": "330f0b09228ec3d921e4b880585e23076980412a9349c8f7f18c7976a4ddca51"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/怪物/天地无极.txt",
+  "_source_sha256": "5b4b78a670a21c30d7374edbadd4c66585f2f225597bb201a6a0815436b1c181"
+}

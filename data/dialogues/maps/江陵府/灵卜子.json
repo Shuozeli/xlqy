@@ -1,0 +1,1835 @@
+{
+  "npc_name": "灵卜子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "PTT1_2",
+      "speaker": "灵卜子",
+      "text": "第一道题：半部春秋。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、香",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、倍",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、秦",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_6",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_10",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_19",
+      "speaker": "灵卜子",
+      "text": "第一道题：一家十一口。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、早",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、香",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、吉",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_23",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_27",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_36",
+      "speaker": "灵卜子",
+      "text": "第一道题：黄昏前后。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、苗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、旦",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、昔",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_40",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_44",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_53",
+      "speaker": "灵卜子",
+      "text": "第一道题：多多协作。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、罗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、众",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、歹",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_61",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_65",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 5)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_70",
+      "speaker": "灵卜子",
+      "text": "第一道题：人对人。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、从",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、丛",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、众",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_74",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_78",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_87",
+      "speaker": "灵卜子",
+      "text": "第一道题：四方归心。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、椤",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、回",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、蕊",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_95",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_99",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_104",
+      "speaker": "灵卜子",
+      "text": "第一道题：千古一绝。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、舌",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、早",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、估",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_108",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_112",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_121",
+      "speaker": "灵卜子",
+      "text": "第一道题：春夏之交。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、旦",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、早",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、日",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_129",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_133",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_138",
+      "speaker": "灵卜子",
+      "text": "第一道题：岁岁除夕团聚。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、多",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、出",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、囱",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_142",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_150",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_155",
+      "speaker": "灵卜子",
+      "text": "第一道题：心存不善有口难开。",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、申",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、平",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、亚",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT1_159",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT1_163",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT2",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_2",
+      "speaker": "灵卜子",
+      "text": "第二道题：月色灯山满帝都，的下一句是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、宝马香车拾坠钿",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、香车宝盖隘通衢",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、明月多应在故乡",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_6",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_14",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_19",
+      "speaker": "灵卜子",
+      "text": "第二道题：缛彩遥分地，繁光远缀天。出自卢照邻的《十五夜观灯》，请问作者所属朝代是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、明代",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、南北朝",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、唐代",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_23",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_27",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_36",
+      "speaker": "灵卜子",
+      "text": "第二道题：东风夜放花千树，更吹落，星如雨。的下一句是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、蛾儿雪柳黄金缕，笑语盈盈暗香去。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、宝马雕车香满路，凤萧声动，壶光转，一夜鱼龙舞。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、月满冰轮，灯烧陆海，人踏春阳。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_40",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_48",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_53",
+      "speaker": "灵卜子",
+      "text": "第二道题：去年元夜时，花市灯如昼。月到柳梢头，人约黄昏后。的作者是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、辛弃疾",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、欧阳修",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、元好问",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_57",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_65",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp ==5)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_70",
+      "speaker": "灵卜子",
+      "text": "第二道题：五更飞梦渡鲲洋 ,的上一句是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、欲向海天寻月去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、明月多应在故乡",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、出海鲛珠犹带水",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_78",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_82",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_87",
+      "speaker": "灵卜子",
+      "text": "第二道题：正怜火树千春妍，忽见清辉映月阑.出自：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、符曾《上元竹枝词》",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、唐顺之《元夕影永冰灯》",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、丘逢甲《元夕无月》",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_91",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_99",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_104",
+      "speaker": "灵卜子",
+      "text": "第二道题：众里寻他千百度，的下一句是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、笑语盈盈暗香去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、蓦然回首，那人却在，灯火阑珊处。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、花市如灯昼",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_108",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_116",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_121",
+      "speaker": "灵卜子",
+      "text": "第二道题：宋代姜白石诗曰：贵客钩帘看御街，市中珍品一时来。诗中‘珍品’指：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、明月",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、月饼",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、元宵",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_125",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_129",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_138",
+      "speaker": "灵卜子",
+      "text": "第二道题：诗句‘千门开锁万灯明，正月中旬动地京。’描写的是什么节日的景象",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、中秋节",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、元宵节",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、旧历新年",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_142",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_150",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_155",
+      "speaker": "灵卜子",
+      "text": "第二道题：接汉疑星落，下句是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、来映九枝前",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、兰红艳早年",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、依楼似月悬",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT2_159",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT2_163",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)",
+          "Call PTT3",
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_2",
+      "speaker": "灵卜子",
+      "text": "第三道题：日出满山去，黄昏归满堂，年年出新主，日日采花郎。形容的是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、蜜蜂",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、蝴蝶",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、蛾子",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_6",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_13",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_17",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_22",
+      "speaker": "灵卜子",
+      "text": "第三道题：‘芭蕾舞’是从哪国传进的外来语？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、英国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、法国",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、美国",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_26",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_30",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_37",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_42",
+      "speaker": "灵卜子",
+      "text": "第三道题：藏历新年，人们见面时都要说‘扎西德勒’是什么意思？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、吉祥如意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、万事如意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、吉祥幸福",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_46",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_53",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_57",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 4)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_62",
+      "speaker": "灵卜子",
+      "text": "第三道题：元宵节什么时候就有了？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、东汉",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、春秋",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、西汉",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_66",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_70",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_74",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp ==5)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_82",
+      "speaker": "灵卜子",
+      "text": "第三道题：宵节还有‘走百病’的习俗，下列哪个不是元宵节的习俗：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、‘烤百病’",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、‘驱百病’",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、‘散百病’",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_86",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_90",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_97",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 6)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_102",
+      "speaker": "灵卜子",
+      "text": "第三道题：黄酒名品‘加饭酒’的产地在哪？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、浙江",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、江苏",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、武汉",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_106",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_113",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_117",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 7)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_122",
+      "speaker": "灵卜子",
+      "text": "第三道题：目前人类已知的最软的石头是：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、墨石",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、滑石",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、石灰石",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_126",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_130",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_137",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 8)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_142",
+      "speaker": "灵卜子",
+      "text": "第三道题：‘建元’是我国哪一个皇帝使用的年号？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、汉文帝",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、汉高宗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、汉武帝",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_146",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_150",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_154",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 9)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_162",
+      "speaker": "灵卜子",
+      "text": "第三道题：最早的血压计用于测量谁的血压？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、狗",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、马",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、猪",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_166",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_170",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_177",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($tmp == 10)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_182",
+      "speaker": "灵卜子",
+      "text": "第三道题：每一个少数民族都有自己喜爱的颜色，生长在大草原的蒙古族喜爱：",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [
+        {
+          "text": "1、绿色",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、白色",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "3、红色",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "PTT3_186",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_190",
+      "speaker": "灵卜子",
+      "text": "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\寻访鬼卜子的奖励.txt\")",
+          "SetTaskVar($寻访鬼卜子,2)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 3)"
+        ]
+      }
+    },
+    {
+      "id": "PTT3_197",
+      "speaker": "灵卜子",
+      "text": "这么简单的题都不会还想要《冥冥定数》？",
+      "img": "\\head\\邪派\\新增\\007.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "PTT1",
+    "PTT2",
+    "PTT3"
+  ],
+  "_source": "kmscript"
+}

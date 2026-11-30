@@ -1,0 +1,43 @@
+{
+  "npc_name": "主角死亡",
+  "map_name": "主角",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1_select",
+      "speaker": "主角",
+      "text": "",
+      "img": "主角",
+      "options": [
+        {
+          "text": "1.回城复活",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2.使用还魂丹原地复活",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "身上好像没有带还魂丹",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Goto @001",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

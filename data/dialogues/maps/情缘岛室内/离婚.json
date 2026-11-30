@@ -1,0 +1,10 @@
+{
+  "npc_name": "离婚",
+  "map_name": "情缘岛室内",
+  "entry": "Main_0",
+  "nodes": [],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

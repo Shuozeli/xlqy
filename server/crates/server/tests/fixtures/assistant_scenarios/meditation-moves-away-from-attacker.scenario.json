@@ -1,0 +1,66 @@
+{
+  "description": "法力打坐 triggered while a 野兔 already targets the player within 800: OnSiting RandomMoves instead of sitting down (no pet, so nothing removes the attacker).",
+  "source": [
+    "Assistant.cpp:815-820 OnSiting: GetAttackNpc(0,800) -> RandomMove and return",
+    "Assistant.cpp:1751-1765 GetAttackNpc: m_Object == GpSpc within Dist"
+  ],
+  "world": {
+    "fixture": "assistant-hud.world.json",
+    "character": "assistant-hud-player"
+  },
+  "assistant": {
+    "meditation": {
+      "enabled": true,
+      "mana": {
+        "enabled": true,
+        "threshold_percent": 50
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "mana_percent": 20,
+    "npcs": [
+      {
+        "label": "attacker",
+        "name": "野兔",
+        "x": 26528,
+        "y": 13552,
+        "targets_player": true
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 4000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "phase",
+        "phase": "meditating"
+      },
+      "within_ms": 1500
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "protection",
+        "detail": "RandomMove"
+      }
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "protection",
+        "detail": "Sit"
+      }
+    }
+  ]
+}

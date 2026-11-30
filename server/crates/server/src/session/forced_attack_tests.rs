@@ -1,0 +1,250 @@
+//! Ctrl+left-click forced attack (WORLD-03): the swing cycle the server runs
+//! for `C2sMsg::ForcedAttack` (GameClient GameMain.cpp:736-744,
+//! blade2/src/KmNpc.cpp:319-370).
+
+use super::*;
+use crate::world::{MapInstance, World};
+use std::sync::Arc;
+use xlqy3_shared::models::{EntityInteraction, NpcInstance, NpcTargetKind, NpcTemplate};
+
+const MAP: &str = "强制攻击会话图";
+
+fn data() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
+}
+
+fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
+    let mut frames = Vec::new();
+    let mut offset = 0;
+    while offset < bytes.len() {
+        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
+        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
+        offset += size;
+    }
+    frames
+}
+
+fn shared_world(npcs: Vec<NpcInstance>) -> SharedWorld {
+    let mut passability = crate::passability::PassabilityMap::new();
+    passability.insert_test_map(MAP, 64, 64, vec![0; 64 * 64]);
+    let mut world = World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        passability,
+        crate::mounts::MountCatalogue::load(&data()).expect("mounts"),
+    );
+    let mut map = MapInstance::new(MAP.into());
+    map.npcs = npcs;
+    world.maps.insert(MAP.into(), map);
+    Arc::new(tokio::sync::Mutex::new(world))
+}
+
+fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
+    NpcInstance {
+        id: id.to_string(),
+        spawn_id: format!("spawn/{id}"),
+        owner_name: String::new(),
+        entity_kind: EntityKind::Enemy,
+        chr_file: "/char/test.chr".into(),
+        direction: 0,
+        state: EntityState::Stand,
+        interaction: EntityInteraction::PassiveAttack,
+        source_action: 1,
+        anchor_x: x,
+        anchor_y: y,
+        has_anchor: true,
+        home_x: x,
+        home_y: y,
+        provenance: Default::default(),
+        template: Arc::new(NpcTemplate {
+            name: "测试怪".into(),
+            level: 10,
+            life_max: 100,
+            ..NpcTemplate::default()
+        }),
+        element: xlqy3_shared::wu_xing::WuXing::None,
+        hp: 100,
+        x,
+        y,
+        relive_timer: 0,
+        temporary_lifetime_secs: 0,
+        ai_timer: 0,
+        death_effect_cleanup_pending: false,
+        kill_settlement_pending: false,
+        effects: Default::default(),
+        target_player: String::new(),
+        target_kind: NpcTargetKind::Player,
+        owned_target_id: String::new(),
+        active_ai: false,
+        contributions: Vec::new(),
+    }
+}
+
+fn hero() -> PlayerState {
+    PlayerState {
+        name: "强攻者".into(),
+        map: MAP.into(),
+        x: 1_000,
+        y: 1_000,
+        level: 20,
+        life: 500,
+        life_max: 500,
+        entity_state: EntityState::Stand,
+        ..PlayerState::default()
+    }
+}
+
+fn basic_results(frames: &[S2cMsg]) -> Vec<(ActionResultKind, String, String, u8)> {
+    frames
+        .iter()
+        .filter_map(|frame| match frame {
+            S2cMsg::ActionResult {
+                kind: ActionKind::BasicAttack,
+                result,
+                target_id,
+                ability,
+                direction,
+                ..
+            } => Some((*result, target_id.clone(), ability.clone(), *direction)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn forced_attack_at_empty_ground_swings_toward_the_clicked_cell() {
+    // Arrange
+    let world = shared_world(Vec::new());
+    let mut player = hero();
+    let mut writer = Vec::new();
+
+    // Act
+    let started = begin_forced_attack(
+        1_096,
+        1_000,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let results = basic_results(&decode_frames(&writer));
+    let east = movement::source_direction_from_vector(96, 0);
+    assert!(started);
+    assert_eq!(results.len(), 1);
+    let (result, target_id, ability, direction) = &results[0];
+    assert_eq!(*result, ActionResultKind::Accepted);
+    assert!(target_id.is_empty());
+    assert!(matches!(ability.as_str(), "攻01" | "攻02"));
+    assert_eq!(*direction, east);
+    assert!(player.basic_attack_forced);
+}
+
+#[tokio::test]
+async fn forced_swing_at_nothing_ends_without_a_rejection_or_a_repeat() {
+    // Arrange
+    let world = shared_world(Vec::new());
+    let mut player = hero();
+    let start = Instant::now();
+    let mut setup = Vec::new();
+    begin_forced_attack(1_096, 1_000, start, &mut player, &world, &mut setup)
+        .await
+        .unwrap();
+    let mut writer = Vec::new();
+
+    // Act
+    let after_hit = start + BASIC_ATTACK_WIND_UP;
+    advance_basic_attack_inner(after_hit, &mut player, &world, &mut writer)
+        .await
+        .unwrap();
+    let after_recovery = start + BASIC_ATTACK_ANIMATION + BASIC_ATTACK_RECOVERY;
+    advance_basic_attack_inner(after_recovery, &mut player, &world, &mut writer)
+        .await
+        .unwrap();
+
+    // Assert
+    assert!(basic_results(&decode_frames(&writer)).is_empty());
+    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_IDLE);
+    assert!(!player.basic_attack_forced);
+}
+
+#[tokio::test]
+async fn forced_attack_takes_the_monster_standing_in_front() {
+    // Arrange
+    let world = shared_world(vec![monster("前方怪", 1_100, 1_000)]);
+    let mut player = hero();
+    let mut writer = Vec::new();
+
+    // Act
+    begin_forced_attack(
+        1_096,
+        1_000,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let results = basic_results(&decode_frames(&writer));
+    assert_eq!(results[0].0, ActionResultKind::Accepted);
+    assert_eq!(results[0].1, "前方怪");
+    assert_eq!(player.basic_attack_target, "前方怪");
+}
+
+#[tokio::test]
+async fn transformed_forced_attack_uses_the_plain_attack_clip() {
+    // Arrange
+    let world = shared_world(Vec::new());
+    let mut player = hero();
+    player.cloth_appearance = 256;
+    let mut writer = Vec::new();
+
+    // Act
+    begin_forced_attack(
+        1_096,
+        1_000,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let results = basic_results(&decode_frames(&writer));
+    assert_eq!(results[0].2, "攻击");
+    assert_eq!(player.basic_attack_action, SOURCE_NPC_ATTACK_ACTION);
+}
+
+#[tokio::test]
+async fn a_stunned_player_cannot_force_attack() {
+    // Arrange
+    let world = shared_world(Vec::new());
+    let mut player = hero();
+    player.effects.timers[crate::effects::TIMER_FAINT] = 3;
+    let mut writer = Vec::new();
+
+    // Act
+    let started = begin_forced_attack(
+        1_096,
+        1_000,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let results = basic_results(&decode_frames(&writer));
+    assert!(!started);
+    assert_eq!(results[0].0, ActionResultKind::Rejected);
+}

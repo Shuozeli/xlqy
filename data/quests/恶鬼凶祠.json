@@ -1,0 +1,75 @@
+{
+  "id": "恶鬼凶祠",
+  "name": "恶鬼凶祠",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【跃马江湖】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 5,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "从马致远手中得到原界珠，右键点击此物品.",
+      "description": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。",
+      "required_items": [
+        {
+          "item_name": "原界珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "从马致远手中得到原界珠，右键点击此物品后，与原界之门交涉。",
+      "description": "从马致远那得知，得到原界珠即可以开启原界之门，以顺利寻访玲珑盾的下落。被传送到原界之门跟前，原来居然是一道会说话的门，姑且看它说些什么吧！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "打败两只守护犬.",
+      "description": "只有打败两只守门犬，才有资格和原界之门坐下来谈条件.",
+      "required_items": [
+        {
+          "item_name": "魔界守门犬",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [],
+      "task_text": "继续与原界之门交谈.",
+      "description": "继续与原界之门交谈",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 4,
+      "npc_names": [],
+      "task_text": "帮原界之门到天台山和仙霞岭找到香料和香樟树叶，这两样东西出自食人花和蜜蜂身上，并合成为香皂。",
+      "description": "原界之门想为守护犬洗澡，需要香皂，可是仙霞岭和天台山只出两种香料，倒也无妨，只要合成一下就可以了，原界之门可是只收香皂的哦！",
+      "required_items": [
+        {
+          "item_name": "香皂",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

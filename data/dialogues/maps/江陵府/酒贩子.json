@@ -1,0 +1,40 @@
+{
+  "npc_name": "酒贩子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "酒贩子",
+      "text": "卖了卖了,种类齐全，价格便宜了啊！",
+      "img": "\\head\\城镇\\伙计\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\江陵府\\酒贩.txt\")",
+          "Return",
+          "EndIf",
+          "If($酒贩子==2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "酒贩子",
+      "text": "日子不好过啊,最近生意都被客栈抢走了！到我这里买酒的人越来越少了！",
+      "img": "\\head\\城镇\\伙计\\006.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Shop(\"\\shop\\江陵府\\酒贩.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

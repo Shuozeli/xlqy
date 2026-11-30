@@ -1,0 +1,32 @@
+[package]
+name = "xlqy-web-facade"
+version = "0.1.0"
+edition = "2021"
+
+# The text web client's shared game logic, compiled to WebAssembly. It reuses
+# xlqy-core/app/wire (session state machine, FlatBuffers wire, world store)
+# and exposes a typed, FlatBuffers-free boundary to the TypeScript renderer.
+# The logic is sans-IO: the page owns the WebSocket and the clock and pumps
+# bytes and time through this crate, so `cargo test` covers it natively.
+[lib]
+name = "xlqy_web_facade"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+xlqy-app = { path = "../app" }
+xlqy-core = { path = "../core" }
+xlqy-wire = { path = "../wire" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[dev-dependencies]
+flatbuffers = "25.12.19"
+
+[build-dependencies]
+serde_json = "1"
+# The build decodes the typed map frames and writes the slim navigation files
+# through the same typed models and FlatBuffers code the facade reads them with.
+xlqy-core = { path = "../core" }
+xlqy-wire = { path = "../wire" }

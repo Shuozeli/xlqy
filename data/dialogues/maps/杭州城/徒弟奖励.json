@@ -1,0 +1,71 @@
+{
+  "npc_name": "徒弟奖励",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "儒圣",
+      "text": "你还不到三十级，不能出师！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_5",
+      "speaker": "儒圣",
+      "text": "你现在是要出师吗？",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [
+        {
+          "text": "是的我想马上出师",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还要考虑考虑",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "儒圣",
+      "text": "那好吧我愿意给你们做见证！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTeamVar($出师,1)",
+          "Return",
+          "EndIf",
+          "If($s == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "儒圣",
+      "text": "那你再考虑考虑吧！",
+      "img": "\\head\\城镇\\老板\\026.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,108 @@
+{
+  "format": "xlqy-test-world",
+  "id": "social/pvp-browser",
+  "random_seed": 261121,
+  "clock": { "kind": "controlled", "unix_ms": 1790150400000 },
+  "accounts": [
+    {
+      "id": "pvp-browser-attacker",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-browser-attacker-player",
+          "name": "切磋甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 200,
+            "soul": 200,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "skills": [{ "skill": "道家/剑术/001", "level": 5 }],
+          "quick_skills": [{ "slot": 0, "skill": "道家/剑术/001" }]
+        }
+      ]
+    },
+    {
+      "id": "pvp-browser-defender",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-browser-defender-player",
+          "name": "切磋乙",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "female",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 100,
+            "celerity": 100,
+            "body": 400,
+            "soul": 100,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8270, "y": 7777 }
+        }
+      ]
+    },
+    {
+      "id": "pvp-browser-feud",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-browser-feud-player",
+          "name": "仇杀丙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 200,
+            "soul": 200,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8398, "y": 7777 },
+          "skills": [{ "skill": "道家/剑术/001", "level": 5 }],
+          "quick_skills": [{ "slot": 0, "skill": "道家/剑术/001" }]
+        }
+      ]
+    },
+    {
+      "id": "pvp-browser-wild",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "pvp-browser-wild-player",
+          "name": "野外丁",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 40,
+          "ascension": 0,
+          "attributes": {
+            "strength": 100,
+            "celerity": 100,
+            "body": 400,
+            "soul": 200,
+            "fight_points": 0
+          },
+          "currencies": { "gold": 100000 },
+          "location": { "map": "仙霞岭", "x": 22112, "y": 4240 }
+        }
+      ]
+    }
+  ]
+}

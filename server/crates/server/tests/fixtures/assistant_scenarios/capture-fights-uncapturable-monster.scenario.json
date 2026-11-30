@@ -1,0 +1,59 @@
+{
+  "description": "Remake 自动捕捉 on, but a 黑熊 (level 57) needs 捕捉 level 5 (技能等级 >= 怪物等级/10) and the fresh character only has level 1: the assistant does not waste 捕捉 on it and fights it with F1 per the ordinary 自动打怪 rules.",
+  "source": [
+    "Assistant.cpp:526-605 AutoAttack (the original has no capture option; this remake addition replaces AutoUseSkill for a capturable target)",
+    "GameServer GameMain.cpp:14460-14507 CatchPetNpc: ITEM_PET name, 玩家等级 >= 怪物等级, 技能等级 >= 怪物等级/10, AddSpcItem; HP gate and GmRandom removed by the 2026-11-15 decision"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "儒家",
+      "trained_to_level": 80
+    },
+    "character": "捕捉新人"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      }
+    ],
+    "auto_capture": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "黑熊",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 60000
+  },
+  "expect": [
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "detail": "生活/捕捉"
+      }
+    },
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "黑熊"
+      }
+    }
+  ]
+}

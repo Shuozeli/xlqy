@@ -1,0 +1,31 @@
+{
+  "id": "赵举人的无奈",
+  "name": "赵举人的无奈",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "万事通"
+      ],
+      "task_text": "去武夷山秘道收集20瓶显影草汁,以便发现血衣的秘密",
+      "description": "得到万事通的提示,收集显影草汁来揭开血衣之谜.",
+      "required_items": [
+        {
+          "item_name": "显影草汁",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "一定经验\n一定金钱\n一定声望"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

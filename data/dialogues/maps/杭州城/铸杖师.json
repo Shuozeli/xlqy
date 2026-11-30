@@ -1,0 +1,150 @@
+{
+  "npc_name": "铸杖师",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "铸杖师",
+      "text": "少侠有事吗？",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "铸杖师",
+      "text": "少侠有事吗？",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 2)",
+          "GetItem(\"法杖的碎片\",1,$fzsp)",
+          "If($fzsp << 5)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "能帮我把这个法杖修复了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "铸杖师",
+      "text": "这不是我师傅曾经打造的雷杖吗？怎么断成这个样子了，而且好像还不完整啊。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "这个你要问雷天了，是他托我来找你的，希望你能帮他把这个法杖修好！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "铸杖师",
+      "text": "恩，这样啊，我会尽力而为的，你过会再来找我吧！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "GetCurrTime($Time)",
+          "RunTask(\"\\Task\\杭州城\\铸杖师的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 3)",
+          "GetPassTime($Time,$Pass)",
+          "If($Pass << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "铸杖师",
+      "text": "你过会再来找我!",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_28",
+      "speaker": "铸杖师",
+      "text": "恩，这把杖我已经修复的差不多了。",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\铸杖师的奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($雷盟法杖 == 4)",
+          "GetItem(\"雷盟的法杖\",\"1\",\"$tmp\")",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "铸杖师",
+      "text": "你还没有取走法杖吗？现在给你.",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补雷盟的法杖.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "铸杖师",
+      "text": "赶快把法杖拿给雷天吧！",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "铸杖师",
+      "text": "少侠还有什么事吗?",
+      "img": "\\Head\\城镇\\铁匠\\005.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

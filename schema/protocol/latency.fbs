@@ -1,0 +1,16 @@
+// Network latency probe (Menu.cpp 网速 / GameMain.cpp NM_PING).
+//
+// The original client sends NM_PING every 1500 ticks (60 s at 25 fps) and
+// measures the elapsed milliseconds when the reply arrives. The remake echoes
+// an opaque client nonce so the client can drop stale or mismatched replies.
+// The server answers immediately on the transport loop; no game state is read
+// or written.
+namespace xlqy3.proto;
+
+table C2sPing {
+  nonce:uint32;
+}
+
+table S2cPong {
+  nonce:uint32;
+}

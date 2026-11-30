@@ -1,0 +1,23 @@
+{
+  "id": "礼尚往来",
+  "name": "礼尚往来",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "少林叛僧"
+      ],
+      "task_text": "何仙姑的元神在杭州城的少林叛僧手里。",
+      "description": "在杭州城郊外发现少林叛僧的踪迹，正要找他问问何仙姑元神的事情呢！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

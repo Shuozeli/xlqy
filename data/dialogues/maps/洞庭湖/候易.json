@@ -1,0 +1,94 @@
+{
+  "npc_name": "候易",
+  "map_name": "洞庭湖",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "候易",
+      "text": "你有什么事情么？",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($道姑的请求 == 3)",
+          "GetItem(\"益寿延年的灵药\",1,$益寿延年的灵药)",
+          "If($益寿延年的灵药 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "候易",
+      "text": "你有什么事情么？",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "你是候易吗？你的妻子常娥托我把这益寿延年的灵药交给你.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "候易",
+      "text": "我一直都在想念常娥，日夜都希望她能回到我身边……",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "我是在武当山遇到常娥的，你服用这益寿延年的灵药后就去找她吧",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "候易",
+      "text": "多谢少侠了，这枚戒指是我前些天打鱼时偶然得到的，应该是个宝物，就送给少侠吧！",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\道姑请求奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "SetTaskVar($道姑的请求,4)",
+          "Return",
+          "EndIf",
+          "If($道姑的请求 >= 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "候易",
+      "text": "多谢少侠让我们夫妻能重新团聚!",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

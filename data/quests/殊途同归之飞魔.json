@@ -1,0 +1,11 @@
+{
+  "id": "殊途同归之飞魔",
+  "name": "殊途同归之飞魔",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【魔界四将－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 4,
+  "steps": [],
+  "_source": "merged"
+}

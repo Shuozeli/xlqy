@@ -1,0 +1,225 @@
+{
+  "npc_name": "侯英",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "侯英",
+      "text": "江湖险恶，年轻人要多加小心啊.",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($脱剑膝前横 == 1)",
+          "GetItem(\"魏信灵的书信\",1,$sx)",
+          "If($sx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "侯英",
+      "text": "找老夫何事？",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "侯英",
+      "text": "我已经封剑多年，但信灵的这件事我不能不管。可惜多年未动，手边没有趁手的剑了，我得现炼一把。这样吧，你去帮我找来15块无头鬼煞的盾牌，我即刻炼剑。这些妖怪躲藏在终年不见天日的桐柏山秘道里，大侠要多加小心。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "我会小心的，多谢提醒！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\脱剑膝前横.txt\")",
+          "Return",
+          "EndIf",
+          "If($脱剑膝前横 == 2)",
+          "GetItem(\"无头鬼煞的盾牌\",15,$dp)",
+          "If($dp << 15)"
+        ]
+      }
+    },
+    {
+      "id": "Main_19",
+      "speaker": "侯英",
+      "text": "盾牌还没有集齐，我无法铸剑啊！",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "侯英",
+      "text": "盾牌已集齐，我这就动手炼剑！",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\脱剑膝前横.txt\")",
+          "Return",
+          "EndIf",
+          "If($脱剑膝前横 << 3)",
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "侯英",
+      "text": "我的剑还需要一点时间才能炼好。大侠能不能帮我再去找我的一位朋友，他叫朱海，是武陵源的一位屠夫。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [
+        {
+          "text": "好吧，我现在就去",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在没空",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "侯英",
+      "text": "你把这封信交给朱海，我在信里已经把事情都写明了。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "好的，我这就去！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"五岳倒为轻\")",
+          "RunTask(\"\\Task\\江陵府\\五岳倒为轻.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "侯英",
+      "text": "那这里没你什么事了，阁下请便吧。",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "侯英",
+      "text": "事情办的怎么样了?",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "侯英",
+      "text": "事情办的怎么样了?",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_56",
+      "speaker": "侯英",
+      "text": "事情办的怎么样了?",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "侯英",
+      "text": "事情办的怎么样了?",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($五岳倒为轻 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_64",
+      "speaker": "侯英",
+      "text": "事情办的怎么样了?",
+      "img": "\\Head\\城镇\\铁匠\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

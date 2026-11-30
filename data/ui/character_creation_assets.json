@@ -1,0 +1,2021 @@
+{
+  "schema_version": 1,
+  "contract": {
+    "client": "root web/ JavaScript/Canvas",
+    "authority": "selected packaged Windows client presentation sources",
+    "canvas": "fixed 800x600 logical pixels",
+    "background_override": {
+      "virtual_path": "/face/人物创建.jpg",
+      "selected_package": "2012",
+      "selection_rule": "configured packages use AddHead and Find returns the first match; the packaged 2012 override wins"
+    },
+    "source_value_mapping": {
+      "profession": {
+        "武士": 0,
+        "法师": 1,
+        "道士": 2
+      },
+      "gender": {
+        "男": 0,
+        "女": 1
+      },
+      "portrait": 0
+    },
+    "substitution_policy": "fail export when an exact selected source is absent; never substitute another basename or package",
+    "initialized_but_undrawn": {
+      "virtual_path": "/face/云3.img",
+      "reason": "CharCreate::Init initializes Cloud2 but never adds it to the draw list",
+      "path": "originalxlqy2/extracted_big/face/face/云3.Img",
+      "sha256": "cbc03572caaa844b1e354fe201f09b1795d58f768f5a36f052cd55f9a8fde776",
+      "bytes": 53573
+    }
+  },
+  "sources": {
+    "char_create_cpp": {
+      "path": "originalxlqy2/GameClient/Src/CharCreate.cpp",
+      "sha256": "389262bedc723fe7e3102f78fd7853e93a4cd59830c78449199c59dc2d437db7",
+      "bytes": 8847
+    },
+    "main_cpp": {
+      "path": "originalxlqy2/GameClient/Src/Main.cpp",
+      "sha256": "85181a639be737fc59be5882cb07615340309a6507e152977bb787b142a607ff",
+      "bytes": 25344
+    }
+  },
+  "layout": {
+    "canvas": {
+      "width": 800,
+      "height": 600
+    },
+    "hero": {
+      "x": -30,
+      "y": 120,
+      "right": 400,
+      "bottom": 460
+    },
+    "clouds": [
+      {
+        "id": "cloud-1",
+        "x": -484,
+        "y": 400,
+        "width": 784,
+        "height": 131
+      },
+      {
+        "id": "cloud-2",
+        "x": 500,
+        "y": 430,
+        "width": 784,
+        "height": 131
+      }
+    ],
+    "initialized_but_undrawn": {
+      "id": "cloud-3",
+      "x": 500,
+      "y": 460,
+      "width": 776,
+      "height": 131
+    },
+    "panel": {
+      "x": 510,
+      "y": 310,
+      "width": 275,
+      "height": 275
+    },
+    "input_frame": {
+      "x": 175,
+      "y": 562,
+      "width": 202,
+      "height": 19
+    },
+    "input": {
+      "x": 223,
+      "y": 566,
+      "width": 202,
+      "height": 19
+    },
+    "archetypes": [
+      {
+        "id": "warrior-male",
+        "x": 522,
+        "y": 344,
+        "width": 122,
+        "height": 59
+      },
+      {
+        "id": "warrior-female",
+        "x": 651,
+        "y": 344,
+        "width": 122,
+        "height": 59
+      },
+      {
+        "id": "mage-male",
+        "x": 522,
+        "y": 414,
+        "width": 122,
+        "height": 59
+      },
+      {
+        "id": "mage-female",
+        "x": 651,
+        "y": 414,
+        "width": 122,
+        "height": 59
+      },
+      {
+        "id": "taoist-male",
+        "x": 522,
+        "y": 484,
+        "width": 122,
+        "height": 59
+      },
+      {
+        "id": "taoist-female",
+        "x": 651,
+        "y": 484,
+        "width": 122,
+        "height": 59
+      }
+    ],
+    "confirm": {
+      "x": 543,
+      "y": 553,
+      "width": 98,
+      "height": 20
+    },
+    "cancel": {
+      "x": 655,
+      "y": 553,
+      "width": 98,
+      "height": 20
+    }
+  },
+  "counts": {
+    "backgrounds": 1,
+    "ui_images": 11,
+    "ui_frames": 12,
+    "hero_previews": 12,
+    "hero_frames": 215,
+    "sounds": 7
+  },
+  "background": {
+    "id": "background",
+    "virtual_path": "/face/人物创建.jpg",
+    "selected_package": "2012",
+    "resolution": "2012.big is added at the head after the earlier face packages; KmBigList::Find therefore selects this packaged override",
+    "source_path": "originalxlqy2/extracted_big/2012/face/人物创建.jpg",
+    "source_sha256": "df7c2d122f3a933c712c28ef248fc55897330e734341a5268c60fcef7e58bf36",
+    "source_bytes": 130931,
+    "shadowed_sources": [
+      {
+        "path": "originalxlqy2/extracted_big/face2/face/人物创建.jpg",
+        "sha256": "b686ca1018710c788a87e542e9d494e306796bac2b5a4d32803615cad9f37cf2",
+        "bytes": 104843
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "url": "/static/ui/character-creation/background.jpg",
+    "sha256": "df7c2d122f3a933c712c28ef248fc55897330e734341a5268c60fcef7e58bf36",
+    "bytes": 130931
+  },
+  "images": [
+    {
+      "id": "creation-panel",
+      "virtual_path": "/face/角色创建低.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/角色创建低.Img",
+      "source_sha256": "197e7660e0123395dee649bc31034a9fc594a7dddc3a55201b39c0ab8996bb2d",
+      "source_bytes": 77511,
+      "width": 275,
+      "height": 275,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/creation-panel_f000.png",
+          "sha256": "a403bec769febea481e875d0dad120e42eb3bc9c58b4a96a06b788ae7609fd18",
+          "bytes": 9326
+        }
+      ]
+    },
+    {
+      "id": "name-input-frame",
+      "virtual_path": "/face/输入框.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/输入框.Img",
+      "source_sha256": "81d19cdc2f89d8bf458301d850124f085e3d9429c5160ddb11182862953e38c8",
+      "source_bytes": 5072,
+      "width": 202,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/name-input-frame_f000.png",
+          "sha256": "eb2cb3df64e9b59b3ad9c431903340b1663aad06780c0c3dd1a7763b92e779bb",
+          "bytes": 575
+        }
+      ]
+    },
+    {
+      "id": "cloud-1",
+      "virtual_path": "/face/云1.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/云1.Img",
+      "source_sha256": "839d385db63bf9e0639c34ce930a9edd240e8d39f16484cfb4c3561aec9c90eb",
+      "source_bytes": 40640,
+      "width": 784,
+      "height": 120,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/cloud-1_f000.png",
+          "sha256": "c15ac7a4c71f5bb1cf49240dc1c89177cd993e71be38928d353af6f7af605f60",
+          "bytes": 4926
+        }
+      ]
+    },
+    {
+      "id": "cloud-2",
+      "virtual_path": "/face/云2.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/云2.Img",
+      "source_sha256": "e5e390418b5c251cd399aaf43560ee8f5c88297b0189f4043a83f4890145db46",
+      "source_bytes": 25353,
+      "width": 784,
+      "height": 120,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/cloud-2_f000.png",
+          "sha256": "7e773eff8d13dd32a1c954558d12b47df59fe041c0c69322e506cc8ba3e560ea",
+          "bytes": 2985
+        }
+      ]
+    },
+    {
+      "id": "archetype-warrior-male",
+      "virtual_path": "/face/button/武士男.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/武士男.Img",
+      "source_sha256": "a6e6aadc64cc280dfee63d4938cc76b7c5a81e3ab839a3a04be8d6a093ecf545",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-warrior-male_f000.png",
+          "sha256": "099c3a9006f86ae52746050eb2555f2fe54e9cf10d6a8bf4d2c1f2f0fc270d51",
+          "bytes": 4223
+        }
+      ]
+    },
+    {
+      "id": "archetype-warrior-female",
+      "virtual_path": "/face/button/武士女.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/武士女.Img",
+      "source_sha256": "ccc55e535d962014dc19ad6abce6ec5bf0b5656ae674388f1ec4e129e962a16b",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-warrior-female_f000.png",
+          "sha256": "d13ec5d627b05b3c0ba4cb4566ba82a06b8e63ed3b4dcc538d44e79ff88932b2",
+          "bytes": 4034
+        }
+      ]
+    },
+    {
+      "id": "archetype-mage-male",
+      "virtual_path": "/face/button/法师男.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/法师男.Img",
+      "source_sha256": "5b8724c9e2892fe782e707e1996cac58e50901daf9a9140b8bfd8008a0da3f7d",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-mage-male_f000.png",
+          "sha256": "c6575ce66d3e6a9f94edab8e1731555fd216903cd3f779e00e5223dec9c9adbb",
+          "bytes": 4872
+        }
+      ]
+    },
+    {
+      "id": "archetype-mage-female",
+      "virtual_path": "/face/button/法师女.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/法师女.Img",
+      "source_sha256": "c3d098220f3f372c39102b912970c7bc12ff0181aed502eed5046db34934640d",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-mage-female_f000.png",
+          "sha256": "5f68b99600c8419c71d231f25ccc2dfc2e037c3caa5737142626263b83871041",
+          "bytes": 5667
+        }
+      ]
+    },
+    {
+      "id": "archetype-taoist-male",
+      "virtual_path": "/face/button/道士男.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/道士男.Img",
+      "source_sha256": "fefbdd7d72ec3cabdc3f3063743fb78b0d5b82cf3ce5f6bf5f11e3f5c172773b",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-taoist-male_f000.png",
+          "sha256": "48ed0ae4aed8a4a1723d67a6764a1a404075cff6499537305b5b420d0b91c3f9",
+          "bytes": 3875
+        }
+      ]
+    },
+    {
+      "id": "archetype-taoist-female",
+      "virtual_path": "/face/button/道士女.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/道士女.Img",
+      "source_sha256": "49a66b2f680aa7dd0b98415924d8e432173f087180b3b81e541714dc8f1e69e1",
+      "source_bytes": 8566,
+      "width": 123,
+      "height": 62,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/archetype-taoist-female_f000.png",
+          "sha256": "108096566d2762941d54c96b63082b10c62970cca9bb4fe915c06919283f19f6",
+          "bytes": 4426
+        }
+      ]
+    },
+    {
+      "id": "action-button",
+      "virtual_path": "/face/button/帮派按钮.img",
+      "selected_package": "face",
+      "source_path": "originalxlqy2/extracted_big/face/face/Button/帮派按钮.Img",
+      "source_sha256": "77b229b6afc662d2357bc351d4c4b8edd7754088d06a89f5eaf8bcf671b41c4b",
+      "source_bytes": 5090,
+      "width": 97,
+      "height": 19,
+      "center_x": 0,
+      "center_y": 0,
+      "frame_count": 2,
+      "frames": [
+        {
+          "index": 0,
+          "url": "/static/ui/character-creation/images/action-button_f000.png",
+          "sha256": "49c417a6a762a02d961ece0c8344c7db4027ec89992c9c59ac9732876067e00f",
+          "bytes": 1865
+        },
+        {
+          "index": 1,
+          "url": "/static/ui/character-creation/images/action-button_f001.png",
+          "sha256": "330e966aba50e247fb3c71bd4374b8f1dc3b6e9e54fa4c18e98920231573296a",
+          "bytes": 1588
+        }
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "archetype_id": "warrior-male",
+      "label": "武士男",
+      "profession": 0,
+      "gender": 0,
+      "portrait": 0,
+      "voice_id": "voice-000",
+      "standing": {
+        "id": "warrior-male-standing",
+        "virtual_path": "/hero/登录/武士/男/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/武士/男/站立.Img",
+        "source_sha256": "fb0bdc956278c0a3e2c524f191e41490423e264e96cea49fd4342c7eae287fbf",
+        "source_bytes": 224472,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 10,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f000.png",
+            "sha256": "70b1bbf9ea5136bdd7eaec4af8a9a8cfd73bc5fbfbf16c3d5bf2d647ccd8f2d8",
+            "bytes": 14095
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f001.png",
+            "sha256": "9bfbbdb26ca35b54baeb4fd92fac2dfd549e5e906ab6fe567bf3984d252e384d",
+            "bytes": 14155
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f002.png",
+            "sha256": "5eb2d6474e86ec38583c48a3539888b25fce0f36d8ebb9d8abd47f92cc99c833",
+            "bytes": 14186
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f003.png",
+            "sha256": "1d060d8254f204e0ed1c50dae0ca5c506cd7f62eacb29593bbe5b8a3e7d148ee",
+            "bytes": 14195
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f004.png",
+            "sha256": "b16965e71678adb44bad5d7920ef60cf92ee61222cb1bf1653ff70f1126e6ac5",
+            "bytes": 14052
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f005.png",
+            "sha256": "229ab2e288bde5dec271827c0e25ffbd7eb120466458b01fe8794893d69e60c2",
+            "bytes": 14051
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f006.png",
+            "sha256": "373fca38e46483c75704e3069929b28fdd63ab1f6aeff06f6bbb173423fcde15",
+            "bytes": 14121
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f007.png",
+            "sha256": "6d2cec9f9a6100bf6e4fb8d41f6c7761db6bed2deaee4133a125e0cb53361dbd",
+            "bytes": 14194
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f008.png",
+            "sha256": "5f5d65016b232501519c47c0c821ad504c876eb0f6092fc5ab475f0d6da5b300",
+            "bytes": 14323
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/warrior-male_standing_f009.png",
+            "sha256": "74149b018c6629b68b5645bbc4d11ede215ddf0bfec4f926d717296b477dbb0f",
+            "bytes": 14114
+          }
+        ]
+      },
+      "action": {
+        "id": "warrior-male-action",
+        "virtual_path": "/hero/登录/武士/男/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/武士/男/动作.Img",
+        "source_sha256": "df795e7bb0b2b21ebe955b5bafc9637ef9a5cc52bd5019b77001bd6cf37acd75",
+        "source_bytes": 516332,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 24,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f000.png",
+            "sha256": "f41736e26837da46bfeb0773513f6ad980eabc12e7124e64db8a35ae24039b06",
+            "bytes": 14548
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f001.png",
+            "sha256": "f8fb8bfd4458df30e48aaa66730f0ca949bcaa14ed9005ac22a7d96bf9dd4416",
+            "bytes": 14422
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f002.png",
+            "sha256": "7b9998dfefd5364ac85930039842d0ab94fcda8df976674087df188071bc922c",
+            "bytes": 14808
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f003.png",
+            "sha256": "58ca3e6bcd538343a2fed3e2ca5ffb677dad720ee5df3fe8effea6d8eb1bae3f",
+            "bytes": 13524
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f004.png",
+            "sha256": "62532465215aa1863294927ad346e1133ee529f01c1e59a2d44ab1a52b90b17d",
+            "bytes": 13955
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f005.png",
+            "sha256": "35fb7ae28dbc58842ab1dd2b397f1380b3fcc5cb1a5907462f0fa9ce82bebf05",
+            "bytes": 14070
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f006.png",
+            "sha256": "ea79c7bc94c6086f4e6f40c92819dc3bccbeac2e0e7503f179bcdd1406d68ce0",
+            "bytes": 13252
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f007.png",
+            "sha256": "4cecb42656075a95739c4939348c4cfd78657b8227a873871e591c233d7c51d3",
+            "bytes": 12070
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f008.png",
+            "sha256": "86c61eca415914e01789e97db24cae6f4f5e49eb914a87a2f806bc423541dd4a",
+            "bytes": 11201
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f009.png",
+            "sha256": "b2ec751bfd158ecdbd1db33d10ccb93755b7eb2d6241a2500cd71e52eea77086",
+            "bytes": 11197
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f010.png",
+            "sha256": "26004665e3e03ea0bf44dc82f449d703dcf7049535a4d3528a1d1068cfbd2bee",
+            "bytes": 10696
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f011.png",
+            "sha256": "4af067971b642ac8bdaad8146049589d9b04036f9f3beb4fbc0a82672263dac5",
+            "bytes": 11393
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f012.png",
+            "sha256": "a16328a7adac6264efe7cd6edb24286cfbf2ab4f410e91e5d455fa7e2c7b67eb",
+            "bytes": 12526
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f013.png",
+            "sha256": "c20b9e94f1042e02c6d2972c9214828c6c18601e076034e9c8bba97defd9362b",
+            "bytes": 17609
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f014.png",
+            "sha256": "0814e25cbfea69aa7bfdad57a8708472709513301094bf39db58eaba1b0ded08",
+            "bytes": 14620
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f015.png",
+            "sha256": "99d6e2c89156f408189ceaeddd5392904a503404dc32b748402e6911491ccedc",
+            "bytes": 14211
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f016.png",
+            "sha256": "d5a1b131ba170f72edf06e4907c34bd6b06183dfdd006af0aa2245ac252b7039",
+            "bytes": 13824
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f017.png",
+            "sha256": "fcb894588c57e3d3499e609c4a70fe30ad38813427274e1d3170919be56943f3",
+            "bytes": 14162
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f018.png",
+            "sha256": "883c753a1d94cb37e6d02789997381e4d8914f0293a1a7da9f8646078a73e512",
+            "bytes": 14076
+          },
+          {
+            "index": 19,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f019.png",
+            "sha256": "2ac61962844d45ca649403944208dd1dce3ff083d5bd657e74d886992598aedb",
+            "bytes": 14299
+          },
+          {
+            "index": 20,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f020.png",
+            "sha256": "2e3ff7d66a7b60c188af87211451d4c622a0bc5ee60313b01436e3ff93d31ba5",
+            "bytes": 14440
+          },
+          {
+            "index": 21,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f021.png",
+            "sha256": "f00ad791d054e4db875da501cd97eb88d4ca518e02fa5312757eae2546517a2d",
+            "bytes": 14255
+          },
+          {
+            "index": 22,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f022.png",
+            "sha256": "9cddc23efd4b891761a32c3616f1e002dea8ce730b691ae52df82b9b8eb3c43d",
+            "bytes": 14211
+          },
+          {
+            "index": 23,
+            "url": "/static/ui/character-creation/heroes/warrior-male_action_f023.png",
+            "sha256": "37db2c45ffe7dbc91dd921767d9208c69845d2d343a5747e0f9d26c3256e813c",
+            "bytes": 13953
+          }
+        ]
+      }
+    },
+    {
+      "archetype_id": "warrior-female",
+      "label": "武士女",
+      "profession": 0,
+      "gender": 1,
+      "portrait": 0,
+      "voice_id": "voice-001",
+      "standing": {
+        "id": "warrior-female-standing",
+        "virtual_path": "/hero/登录/武士/女/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/武士/女/站立.Img",
+        "source_sha256": "658067972ca08cb02e6a04983b75f5c1c76e875f8f818f862ad4b73a4738432f",
+        "source_bytes": 188461,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 10,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f000.png",
+            "sha256": "f08aa99c4ed667a269e99843be3f32f66f4a055a9056f198b18801be59a1d93c",
+            "bytes": 10937
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f001.png",
+            "sha256": "5df747a434b8d1e78edd5bf24474a6d349bcfe29a051fbda9f1a2a3ba10e18fa",
+            "bytes": 11213
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f002.png",
+            "sha256": "97e4e298b6c214e388e169fc042b1c19cd130a73f8fe48422d042266fea60a03",
+            "bytes": 11310
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f003.png",
+            "sha256": "7cb7a30987e484db747829b611479dd62655bc42c180dddd6d07300df130407e",
+            "bytes": 11127
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f004.png",
+            "sha256": "c3c6bfe729deaad59bebcc8ba1bb147bb43765c33c6bbde20f54affd2213441a",
+            "bytes": 11017
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f005.png",
+            "sha256": "fc61e46ab3220ec546cda77dfe6cd36be28211528cf3a40584776dab273a42ad",
+            "bytes": 11145
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f006.png",
+            "sha256": "84a759fead75947eea1a6378a54b2c37d88517ccb81fe808cdd819fa5017f73f",
+            "bytes": 10959
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f007.png",
+            "sha256": "a6fac04dac718d100b741eb32f083a5eeb86dc0240e61d07c4b146f16bdabf63",
+            "bytes": 11103
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f008.png",
+            "sha256": "63794b38c457659ebfe627ccff0ee9b6ebf73ed431526fbe7fedcfc586f4d5b3",
+            "bytes": 11152
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/warrior-female_standing_f009.png",
+            "sha256": "e8b244b85b954d8334a89bf6630e0f664d97be683f454a54928e296c9725c845",
+            "bytes": 11053
+          }
+        ]
+      },
+      "action": {
+        "id": "warrior-female-action",
+        "virtual_path": "/hero/登录/武士/女/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/武士/女/动作.Img",
+        "source_sha256": "b942c141ba58954d3d9a0c4d3befb84e2e5a92775b7364cf448eaf1a013f10c8",
+        "source_bytes": 560274,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 29,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f000.png",
+            "sha256": "d44ad279652f068022f7c1cf8f14fb1c015350ded0e52fecef9ea0a7a5e0b4f3",
+            "bytes": 11247
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f001.png",
+            "sha256": "32c8930893317566367d1d2e59da881d973dda3b5e3f6bf96a09a87577dd397c",
+            "bytes": 11329
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f002.png",
+            "sha256": "2cc5ef1bc63bda8a43d9ed8a0d681dc295ea55b52802354d18317cb2e4810887",
+            "bytes": 11338
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f003.png",
+            "sha256": "79a09f5a7acb0ac8c47bd51cc6e82bc26c7b8a14308551aff9568d0301e4ca3a",
+            "bytes": 11413
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f004.png",
+            "sha256": "fb2f682eca69636ea36a0771954a6e682ee6717836cb94d2a10b4e96fa10dc4c",
+            "bytes": 11299
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f005.png",
+            "sha256": "c4fa4a27247f0bcf1bfe92742c36b798fcc41021f31acb7f4f2de606d0cf2b5c",
+            "bytes": 11343
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f006.png",
+            "sha256": "d26225b9ffed198f3bc9a4358cbdb796d1c0bb80ca229fee4162a8a5b61507c0",
+            "bytes": 11670
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f007.png",
+            "sha256": "558a1595a0a82a13aae2d1ba868e6cbbade20e5a689769128ef4fb30c7ccd046",
+            "bytes": 11427
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f008.png",
+            "sha256": "a0969034dc4d8f587065b0140cfc83c80e14fe94801c5bb74f59439c54171c06",
+            "bytes": 10555
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f009.png",
+            "sha256": "ad660bc349bf733624ea5bd0278286f60cd1e1d1224333a4390104da11a41d14",
+            "bytes": 9807
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f010.png",
+            "sha256": "96672823846f6642bf655b4ec8706c0b0fa6b1998fed4261f1c4bf4019297683",
+            "bytes": 10055
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f011.png",
+            "sha256": "34a4ffbff666f81bbbf0587a5752519d0e81795557777796119536dbbe7c660b",
+            "bytes": 9788
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f012.png",
+            "sha256": "3ea9ed17cc87a6f2406ed7effbfbffde0582f026a50b895b0e277cffa98353dc",
+            "bytes": 10011
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f013.png",
+            "sha256": "5b0ef600eb8bf974bfe0af8fed9c4922f4ad5c82b7abff013f67266011d74d43",
+            "bytes": 9856
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f014.png",
+            "sha256": "be5cd38c8423d038102a74f4952a75da6d95d3054b1f2eaeac0a92da0e1f54cf",
+            "bytes": 10332
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f015.png",
+            "sha256": "87dbcb6fd72daef12199d5bbf46a734f069ac905204a0b9069853279ee3abb3f",
+            "bytes": 13305
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f016.png",
+            "sha256": "3bcaa7ad7c46bdb493d77b3ae1e212060e11616b4538ddbc7457aa5632ea5fa8",
+            "bytes": 12722
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f017.png",
+            "sha256": "5dbefdab7450712f44283b1a6e2a41c08f6ece57d17205d6ba51f6ec1595ef5d",
+            "bytes": 11290
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f018.png",
+            "sha256": "71d8804c8a9d7d1e1347e8e58eb7b724c65c6edf4baf9a179a18562b4815c7c5",
+            "bytes": 11501
+          },
+          {
+            "index": 19,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f019.png",
+            "sha256": "a7c17368515461e542c0fe862a66511d5abb3e258c4759f4e708e2480f5a8f6e",
+            "bytes": 11559
+          },
+          {
+            "index": 20,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f020.png",
+            "sha256": "026d4e69ae48073c125e31532ec3481f0ca0bc20920faab8f9374fcde7a9753f",
+            "bytes": 11424
+          },
+          {
+            "index": 21,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f021.png",
+            "sha256": "b23f6ac7e487063f7f1f20690df2bec481526c47d542c7dacdf3c33e55e29a3c",
+            "bytes": 11428
+          },
+          {
+            "index": 22,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f022.png",
+            "sha256": "344c1d55d14db210db6ae0397736b3895d08b3254895e5a358f02d90523f4854",
+            "bytes": 11468
+          },
+          {
+            "index": 23,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f023.png",
+            "sha256": "7c19926670866df1af4e47588492b6b32b3aad339e7a834c8899b4957e31df25",
+            "bytes": 11676
+          },
+          {
+            "index": 24,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f024.png",
+            "sha256": "25dd285cb63e8ac83cd374b225b8bee29d9a6632969d355ec8f943a47c92381c",
+            "bytes": 11477
+          },
+          {
+            "index": 25,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f025.png",
+            "sha256": "862c73ae6b7d58c5a4d9c137117cba6a1ac88500584de457b05d437e04c81d6f",
+            "bytes": 11790
+          },
+          {
+            "index": 26,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f026.png",
+            "sha256": "9a0a3a861dbf58780b31a992c18533ab48bf8d74dc0d40684c9b2283dd96dcdf",
+            "bytes": 11375
+          },
+          {
+            "index": 27,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f027.png",
+            "sha256": "17560474bd37efdc926831df811fbbe51d150c1fc35661c442812214a82cc8c5",
+            "bytes": 11231
+          },
+          {
+            "index": 28,
+            "url": "/static/ui/character-creation/heroes/warrior-female_action_f028.png",
+            "sha256": "7c4421250ae230bdb1a5217340f2f1563aee3f046ab493c1000a202888f05b6b",
+            "bytes": 10964
+          }
+        ]
+      }
+    },
+    {
+      "archetype_id": "mage-male",
+      "label": "法师男",
+      "profession": 1,
+      "gender": 0,
+      "portrait": 0,
+      "voice_id": "voice-002",
+      "standing": {
+        "id": "mage-male-standing",
+        "virtual_path": "/hero/登录/法师/男/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/法师/男/站立.Img",
+        "source_sha256": "1e1e5962a4804b639662f0e1ac199718c3c1e8484b350496700276bfcf1f0672",
+        "source_bytes": 424821,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 16,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f000.png",
+            "sha256": "901bd92119a7e41d22f53234dc8f0ee8c5d547205702d7f11fc5e599509aa53d",
+            "bytes": 15533
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f001.png",
+            "sha256": "ab24dc6eac10f3bfe781be626e09b60440405ff7b17dd5d3712a46fcaba9c060",
+            "bytes": 15495
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f002.png",
+            "sha256": "3aa30d93261dda4294d301382e311ec64c80d5b3d8873d2272eacf951ecd27a6",
+            "bytes": 15802
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f003.png",
+            "sha256": "93599c9d56eea01dbc3f439a9abca86037f0c88dd5d34ec6310a05f10480903b",
+            "bytes": 15803
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f004.png",
+            "sha256": "51cd1f54b12772d8663a1fef74332dafd6497ea1017aa0f71f79029b8f762328",
+            "bytes": 15539
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f005.png",
+            "sha256": "b94209e1303258a4d2006a2ba1369313098fca941a889748ca5cfa2676557665",
+            "bytes": 15818
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f006.png",
+            "sha256": "6e91f300ff382520392ef7317076f6c0c0571d603a28de77ae20026e344e6510",
+            "bytes": 15355
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f007.png",
+            "sha256": "6133bb669a96544e170616bfd1ad75bf2ca09e7be14ccfa2d418dd8a5023565f",
+            "bytes": 15719
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f008.png",
+            "sha256": "d6ba9c700fefb0f4f3c024149ca5a18b3ef9a429d6031e1302d2aec6f97de96b",
+            "bytes": 15540
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f009.png",
+            "sha256": "ec6080e370c682bb716f8b07408b75adf35ad1bd463d35a9985f5914cfab05ad",
+            "bytes": 15612
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f010.png",
+            "sha256": "ecd4178b01a47f9caa7a9387c8962477008aef35f5f5d0d02d99d32c289944e6",
+            "bytes": 15624
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f011.png",
+            "sha256": "60ecbafc99adbc4aad77b011002e432858e9295d9a54d80b2e45c81cdf34cb37",
+            "bytes": 15676
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f012.png",
+            "sha256": "7fcf6d9b91e1e791293d97dfb927ee0539c004da537df3a566605d8a22b2a67e",
+            "bytes": 15632
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f013.png",
+            "sha256": "f1fe650e24a627521cdd93e1fc9072bb35f47e7912004a7aebce160a116f4f24",
+            "bytes": 15638
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f014.png",
+            "sha256": "d7ce754a80a910364585e2785ae3d113819296fc59efe74a302627620de3be7d",
+            "bytes": 15627
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/mage-male_standing_f015.png",
+            "sha256": "a8910a343d2604ab176d80c72ddc1a9d8de0fd57a710244fb183e7f179daebdf",
+            "bytes": 15772
+          }
+        ]
+      },
+      "action": {
+        "id": "mage-male-action",
+        "virtual_path": "/hero/登录/法师/男/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/法师/男/动作.Img",
+        "source_sha256": "09c77dba060de1eab06e41edb1faac5b9a00a3abb6ef52f82cfe89fbb3afc909",
+        "source_bytes": 586264,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 19,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f000.png",
+            "sha256": "2c05df49fe2e83b87919b4fbe0baed30c65bdcde963047ea7b8fcd85162a0145",
+            "bytes": 16385
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f001.png",
+            "sha256": "f49d71d9d01491f59e8658aecef5f61b3e7452be6c5a049f08cc5131f64ddcf5",
+            "bytes": 15681
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f002.png",
+            "sha256": "83165a102bc3ea52f898ca91b7d8364e8bbea7781cfb4ef0fdcc60135ca63c98",
+            "bytes": 15828
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f003.png",
+            "sha256": "9041fd3135358828ed4a4ccd509084c82beb25989c9f1c41fb9612bea3aa032c",
+            "bytes": 16463
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f004.png",
+            "sha256": "eb6e1c39345b468d28372537fc00fadfcaabc2891653b26c0dd7f5ec4b3663dc",
+            "bytes": 17603
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f005.png",
+            "sha256": "1e9a1d422ce18032034bf208d8f413dad935cf799c343c343b3ea1a6a393890c",
+            "bytes": 18329
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f006.png",
+            "sha256": "15b2f9983701da8f0b1412acdb4737b7da55782f420d33846fcc22f006805074",
+            "bytes": 18870
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f007.png",
+            "sha256": "cc2708058d4e8c6cadef2c240a0efb26fecb87c0ac746295c94a7cd53e62fd63",
+            "bytes": 19252
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f008.png",
+            "sha256": "0c1358ffa44d97ece47d0ed20787e3e5351fa7e1e9a6e7655fe6f357d91573b0",
+            "bytes": 19445
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f009.png",
+            "sha256": "4f8522c6937a581e00275243a19d38f517d5e095b51640262f6740650cf64481",
+            "bytes": 19290
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f010.png",
+            "sha256": "aa5b81a4214c26701e43a31948deb04458bc40126dc96a0c9f02cf6aeba2550a",
+            "bytes": 19030
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f011.png",
+            "sha256": "513f15c712b9eafbac0c5dde45011cc022828e5dc6305555adf3bfbea13cb0ec",
+            "bytes": 19407
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f012.png",
+            "sha256": "5944e766876eeee9f0ed809d6f0ccf0683b6b44a3f23752c9048bc950a3975ea",
+            "bytes": 20427
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f013.png",
+            "sha256": "df40d67ae90504c15a52ebb3730090f59524665ed3a0e7c5e66d454fc94e0bb7",
+            "bytes": 20071
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f014.png",
+            "sha256": "936b33ec929592d172a215e285ec25d054e3ab9a4814605b1ce65e9bc575359f",
+            "bytes": 19202
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f015.png",
+            "sha256": "e127ff1701b04e03cbc0537dd91a73823e24520d5e2a75cada858c7dd50830d6",
+            "bytes": 17387
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f016.png",
+            "sha256": "46533ee6169613fc55d0d941a609cefcea8895eb4cfbf812db23e0017411aa98",
+            "bytes": 16998
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f017.png",
+            "sha256": "5603219761c528409d3460efcd0ed155dc1d8fd4116803dd64c44db19b6dcf6c",
+            "bytes": 17220
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/mage-male_action_f018.png",
+            "sha256": "ee966d473941acf46eaf7cc74475838354c340deab203d8972d25a08f7c63845",
+            "bytes": 16670
+          }
+        ]
+      }
+    },
+    {
+      "archetype_id": "mage-female",
+      "label": "法师女",
+      "profession": 1,
+      "gender": 1,
+      "portrait": 0,
+      "voice_id": "voice-003",
+      "standing": {
+        "id": "mage-female-standing",
+        "virtual_path": "/hero/登录/法师/女/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/法师/女/站立.Img",
+        "source_sha256": "4147dbb3dc6f9a908e90ae1c6183d16881af704e20c4be1dff2c03f79e6adb59",
+        "source_bytes": 281449,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 11,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f000.png",
+            "sha256": "d7a8a16fdd50a4b0fb01d990317116e8b7267240f2aba256783e55aad86f0d76",
+            "bytes": 14173
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f001.png",
+            "sha256": "1781103134317a4b155ce38066869074016029da7c12cfa334e16fa9b6565cfc",
+            "bytes": 14000
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f002.png",
+            "sha256": "3a1b48466f518c3f6d6955504c63c8cc0a6b4d03da962f02cb9c7f23f9d2cb21",
+            "bytes": 14243
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f003.png",
+            "sha256": "fe94cb4869d90e5726cdb3de4b4d4a0368f9ec378f9fc33f0433d6e681f33f8e",
+            "bytes": 14395
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f004.png",
+            "sha256": "48fc03efae9d0d40f611548780870e0ac60c45f14d7bbf9c796d84d4a95bcd73",
+            "bytes": 14150
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f005.png",
+            "sha256": "7602191df198a44c53214f1380fdc2cc29fa6a68bc2562ef878b7293f3ee9a84",
+            "bytes": 13966
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f006.png",
+            "sha256": "432ae97c771d0d00d19f2712fffb3dbe668cc534fab1400c5ccea60e7c46fa6e",
+            "bytes": 14239
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f007.png",
+            "sha256": "08fbb037d68fe2728cea802db264cacf49a55424c173d6f9bea9914fa6b2fd45",
+            "bytes": 14181
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f008.png",
+            "sha256": "13eadf95daf1d63b026d504ffba97f69b91afd837d127f6f89db2ae8c994ad42",
+            "bytes": 14177
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f009.png",
+            "sha256": "a2f168f7fb9e3f1a5aa394a504244a112905c5c089d92bcdd9c9691a8725a069",
+            "bytes": 14125
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/mage-female_standing_f010.png",
+            "sha256": "0e541136e2c3126baebe7aa09b62eda9b94c08735a9c2864a286f258ebd1833e",
+            "bytes": 14210
+          }
+        ]
+      },
+      "action": {
+        "id": "mage-female-action",
+        "virtual_path": "/hero/登录/法师/女/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/法师/女/动作.Img",
+        "source_sha256": "d6c44a1a0d85561eedbb158b88118052d3306538a0c49682cfef8bf52f649ff7",
+        "source_bytes": 631643,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 20,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f000.png",
+            "sha256": "3440bad2c613dfcb7f9f8c369ad5a7a17ec60716165394320e5e046ad8bd1659",
+            "bytes": 12928
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f001.png",
+            "sha256": "1047c30c34f2670cf3acfc9975bb51b314f0e21b53431374d91bf3eeb9cbe4c4",
+            "bytes": 14276
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f002.png",
+            "sha256": "37977296b0456b67a34deeb4ed80b488864a7f25831844fcbd30e4384e2bc7ff",
+            "bytes": 14241
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f003.png",
+            "sha256": "d69f4336a32a3cf4ddf2d21402e73543b978f678b97fa31636af93827547a918",
+            "bytes": 15462
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f004.png",
+            "sha256": "15e9c3b53bfef1671392c8049cf57839257b6396402d235b6b0bb75a6a592a84",
+            "bytes": 16483
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f005.png",
+            "sha256": "888a2acd4666122b9467ef5df66a5246db94acd07508980372f262b85ea8854d",
+            "bytes": 18027
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f006.png",
+            "sha256": "43c89f6065e1f84609a644f8c39536ba75913214de2587d6a0068edd7bbcf243",
+            "bytes": 18629
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f007.png",
+            "sha256": "96005de1f35ecb0a6f5621cd3dc2250690cd096d92786e2145c72525094b54f8",
+            "bytes": 18563
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f008.png",
+            "sha256": "e38f4da70c22ca46230656665cab829b003729d98260edd6f734ef65585ecf6a",
+            "bytes": 18439
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f009.png",
+            "sha256": "f104c9b0a250b2cfb508c7e6cf1df6e54cb37dd25bd7a23cedb7ece93e812a96",
+            "bytes": 16877
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f010.png",
+            "sha256": "15fdd675cae835d3bb02c8dc1b0ac3abc284d4bad6975ce40f025be8825c0c79",
+            "bytes": 16657
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f011.png",
+            "sha256": "1d9c57d2890fd0b87c2e6772da3a70d5b9ad3c534abdc207aeb519782d6d9051",
+            "bytes": 16762
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f012.png",
+            "sha256": "2a42d5daae8031aee4a0f97ef586ec39699c59398a9ab0dc62aa27093f90cb34",
+            "bytes": 16933
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f013.png",
+            "sha256": "0d553db49f18281c90bfbb73ace94e96f34ebc66e1db175ad16b3921e8b5f764",
+            "bytes": 16803
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f014.png",
+            "sha256": "07023dbf90c293e2f26067860df489d731ab58c1998afd4e7a38e065bf3bd7e6",
+            "bytes": 17117
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f015.png",
+            "sha256": "c535a2afda1e4f40b6bb431d19766b0e254f66cbcca3637963ed9d2f45d107c3",
+            "bytes": 17510
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f016.png",
+            "sha256": "4c85a0e1d29fb4e3f9955c84423644035ab66ba53f947321dd180f49946f06d9",
+            "bytes": 17165
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f017.png",
+            "sha256": "7683a2e2cb01ec2aff5d4e439003be162b7150423f3a621989a91eed84c39cca",
+            "bytes": 16202
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f018.png",
+            "sha256": "953294bd111c6d6d00ee568a25071c424f9c45454f7fa07804b8a78f4a2b21ae",
+            "bytes": 15067
+          },
+          {
+            "index": 19,
+            "url": "/static/ui/character-creation/heroes/mage-female_action_f019.png",
+            "sha256": "27eb375e77763df317ae9b83bfbe26116b9b7d6a6697714a46c8c183ad42b5d9",
+            "bytes": 13832
+          }
+        ]
+      }
+    },
+    {
+      "archetype_id": "taoist-male",
+      "label": "道士男",
+      "profession": 2,
+      "gender": 0,
+      "portrait": 0,
+      "voice_id": "voice-004",
+      "standing": {
+        "id": "taoist-male-standing",
+        "virtual_path": "/hero/登录/道士/男/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/道士/男/站立.Img",
+        "source_sha256": "b3b31512048619fe9f6f1bf2f59776a3e23ab26eb993408d54f7874fc7904005",
+        "source_bytes": 247942,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 11,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f000.png",
+            "sha256": "56c56e2139155f00375778647febe1d36aa71df1b399f28c6d021828f51a59eb",
+            "bytes": 14914
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f001.png",
+            "sha256": "92e8ee0cd8565b99bdd5fca5ce3ef1b9b76dbaa7730eee2c0950fe98b85fd329",
+            "bytes": 14829
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f002.png",
+            "sha256": "26f8db13a07c5cd40f2427e1086080e31cb6e534ad7fa7cfb0e73e51ab76259a",
+            "bytes": 14932
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f003.png",
+            "sha256": "c88c8c32cb993aac4584a07e4a6723bdfcf55615efc8c044ea2042ffb3f7dcb1",
+            "bytes": 15189
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f004.png",
+            "sha256": "5cc9ebf2d87e97333363150ce136ce068b4a26be77fab9aca77f2608d574616f",
+            "bytes": 14840
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f005.png",
+            "sha256": "ec62a9856878f8c2fb23bfb0c34429b0af9c3533829284f4101203603c1b0f66",
+            "bytes": 14967
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f006.png",
+            "sha256": "0226b87f70c3abbb2330dcf098bbf801bdb8a722db7f419657f3f9efd49efe2c",
+            "bytes": 14957
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f007.png",
+            "sha256": "9553c8293803f4aabf476979ec3b1240df8762aaa4b8e2e60bf34f03d8b44f21",
+            "bytes": 14770
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f008.png",
+            "sha256": "56be5c0793101346ee6024f679519beb9a147e21f00d478f0be3a5553fe373e9",
+            "bytes": 14994
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f009.png",
+            "sha256": "be87a7ae56f697b1378982c5fb4706dbf1b35ab5111e25edea140060f32f7b61",
+            "bytes": 14781
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/taoist-male_standing_f010.png",
+            "sha256": "907060c9819b4a28976976ffb15045735bbdc62c669592d175822e1e7443e6ae",
+            "bytes": 14760
+          }
+        ]
+      },
+      "action": {
+        "id": "taoist-male-action",
+        "virtual_path": "/hero/登录/道士/男/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/道士/男/动作.Img",
+        "source_sha256": "ff49cfff4cb5756105bb3d2e49a65070501bc96e7a8661c9d870f87e62ec78d5",
+        "source_bytes": 712483,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 29,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f000.png",
+            "sha256": "d70887877d86488237d3b88e36c0f9991b829be9da5b6f86c90b6bef9f85adfa",
+            "bytes": 14687
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f001.png",
+            "sha256": "792dc48e0f76f1c8e7ec12e96aa014ad136d4ad52d8915126f1c9ae8b1624d2f",
+            "bytes": 15178
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f002.png",
+            "sha256": "feded173459078f3a1f9347a6678bdbd1d51d59042571e516f73bda51dc35c25",
+            "bytes": 15650
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f003.png",
+            "sha256": "9304b6491ad8f76650cd1da8e8009106893b558ee55466612f8ec77a746d7d20",
+            "bytes": 15744
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f004.png",
+            "sha256": "b9a663a81f096af8878c0d18b4d49b732669e6fc15e8368bcde4bc5a45352383",
+            "bytes": 16063
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f005.png",
+            "sha256": "6e40f7013a567a12db0a973ae3677ea0e65e52ebcbeff8546e401e9596a598e7",
+            "bytes": 16512
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f006.png",
+            "sha256": "1107edd524cc40365bf6201123a2d83651fc48e109457a55b44f914303128957",
+            "bytes": 16301
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f007.png",
+            "sha256": "94d7d2a555c6c9c06d6dd64b13335426099c4bc383c6fa78db74ffe93c83efad",
+            "bytes": 15337
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f008.png",
+            "sha256": "b857fcabeece93df6b051b34a08abd93e5c1e4ffbf35eda66f9c5f5b5ff9dc71",
+            "bytes": 16990
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f009.png",
+            "sha256": "3ac12999d6f48462618df1c599a6cddd8b203030c63aa37b5936fa09ae344433",
+            "bytes": 16654
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f010.png",
+            "sha256": "447e141abd8a163058f277ea0c193d0b25609771c6199265c9a1a2b01c425aaa",
+            "bytes": 16500
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f011.png",
+            "sha256": "8953835832390b56de9a9312174c88573112c3f61ad60591e9f74228876dae69",
+            "bytes": 16675
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f012.png",
+            "sha256": "c35ae4a38442809331a8f8754b039aa6e01ec010aa9d395ef9d6f2d0eea1a497",
+            "bytes": 16903
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f013.png",
+            "sha256": "50bbe6297caf2665c5854702d424eea846b2abb53ac9ea0f27521af68a1dd281",
+            "bytes": 16717
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f014.png",
+            "sha256": "a63cdad0a39d02d5809d7a3187a211085832c3f6a2a0a47795edcb6adec34df9",
+            "bytes": 16411
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f015.png",
+            "sha256": "721e481eb43081199dd2296ba9bd7a73ad856e412b481b7d61396fa0ab4a300b",
+            "bytes": 16182
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f016.png",
+            "sha256": "528b516e52942ec0e39348dc7adfde04b8f333df62021703b96b505af63b197b",
+            "bytes": 15891
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f017.png",
+            "sha256": "e639546d74bafa203b8e4f75bc24153466eb87789540c21396186284049c0bb2",
+            "bytes": 15443
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f018.png",
+            "sha256": "747895255c1eaf4c7819eca7509ab530410978371719a35799fd4d9700cca448",
+            "bytes": 15076
+          },
+          {
+            "index": 19,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f019.png",
+            "sha256": "f83ca8d9017401a821d4215ea5cd4cf5856d489ec86f24217cb53186b13de8f6",
+            "bytes": 15258
+          },
+          {
+            "index": 20,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f020.png",
+            "sha256": "21360e0bee4ec6dbf73724c802cc10d4a3295e594107879ec43b673edff7bb2d",
+            "bytes": 15143
+          },
+          {
+            "index": 21,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f021.png",
+            "sha256": "d28564a2d89a74769cde5a9b70320eecbfbd0ddf8db88dd03dad4e8b66981601",
+            "bytes": 14919
+          },
+          {
+            "index": 22,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f022.png",
+            "sha256": "8974ab5f3c03b409e571cb1d90ec5e1f5a06fd508803baceea1218cf14921862",
+            "bytes": 15075
+          },
+          {
+            "index": 23,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f023.png",
+            "sha256": "a1857908ac8d6f09d2071a3e5ccfb2a7d1c8c7f81e5e6200e333ef754877c1d3",
+            "bytes": 14780
+          },
+          {
+            "index": 24,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f024.png",
+            "sha256": "db557bdff62e829a95c58d8dd2b7e258d564874146ed2be3d09cbc97d213f9c6",
+            "bytes": 14579
+          },
+          {
+            "index": 25,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f025.png",
+            "sha256": "59073db2f55eba88baa74d1f2f62dc6d9179ba8d424ca7e343e38cdcbd02fcfc",
+            "bytes": 14720
+          },
+          {
+            "index": 26,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f026.png",
+            "sha256": "fa5bf127144600132e062ab5ae01cf29ba9ac66cba4d60273377104ef05113c2",
+            "bytes": 14526
+          },
+          {
+            "index": 27,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f027.png",
+            "sha256": "880ca083432dd341bc73bfe0a6035c167a8377cf8fdfdd8c32e9e835663da002",
+            "bytes": 14732
+          },
+          {
+            "index": 28,
+            "url": "/static/ui/character-creation/heroes/taoist-male_action_f028.png",
+            "sha256": "003b62bf9952a168b49f9951585f2375c532d787061644f0e3b96800d71d9c3e",
+            "bytes": 14486
+          }
+        ]
+      }
+    },
+    {
+      "archetype_id": "taoist-female",
+      "label": "道士女",
+      "profession": 2,
+      "gender": 1,
+      "portrait": 0,
+      "voice_id": "voice-005",
+      "standing": {
+        "id": "taoist-female-standing",
+        "virtual_path": "/hero/登录/道士/女/站立.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/道士/女/站立.Img",
+        "source_sha256": "9753a5ae797b7d5db995f9ce39b617b01b9dab348494d374b56f062991282e47",
+        "source_bytes": 198252,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 11,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f000.png",
+            "sha256": "cde259b4d83e705a83a0a6661241f4de6606ba955ed4ac4335cd11ce1df2f5b7",
+            "bytes": 11206
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f001.png",
+            "sha256": "cb2c3cd2da6e5664e2802dbd4d08f92053ce05ce48598b430805ee723a231c37",
+            "bytes": 11173
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f002.png",
+            "sha256": "eccffa441ff63cb50b7e1e15d108fe9acdd0ecc3d4f19a7e89e55cf0b621cc72",
+            "bytes": 11145
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f003.png",
+            "sha256": "b45c6c605ad6fde8d7de7f531ee6353c83c719d16495117f9ca55180f2df0653",
+            "bytes": 11194
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f004.png",
+            "sha256": "bfd4219d73e86a54bcea3711f91cf57fd432bd0cfc848494df2bf57a8ea4955e",
+            "bytes": 11206
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f005.png",
+            "sha256": "235558a5c47e87413ae74541ef66f4e9452451ea4eb4f5b007b6568e5350440c",
+            "bytes": 11298
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f006.png",
+            "sha256": "45db04131b66390e2a122499573d5501b105a629eab6a600066b32dd36fbe7ac",
+            "bytes": 11242
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f007.png",
+            "sha256": "0858de1d3f8aaf07a45fc8ad1863d0190d6ce94a19472701766710f5df3875b7",
+            "bytes": 11272
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f008.png",
+            "sha256": "923ef87a5ccce15ceeb6d0e12638ee8ea9f096f42b3060892dcfae761f6e2631",
+            "bytes": 11067
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f009.png",
+            "sha256": "17c4b68203edbdfe7713db08e4c5f2a8c11fb086074613bf54aefbff44d15dd7",
+            "bytes": 11228
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/taoist-female_standing_f010.png",
+            "sha256": "eed99cb7bd6023c4b2ef54852c191c7298d3e00776a1710e65e637b50dbf81e7",
+            "bytes": 11116
+          }
+        ]
+      },
+      "action": {
+        "id": "taoist-female-action",
+        "virtual_path": "/hero/登录/道士/女/动作.img",
+        "selected_package": "hero2",
+        "source_path": "originalxlqy2/extracted_big/hero2/hero/登录/道士/女/动作.Img",
+        "source_sha256": "462b829f238be3ab3b4c947e62a2cfc24aea949e0e98e7c67e81e656c6d63ec4",
+        "source_bytes": 933958,
+        "width": 640,
+        "height": 480,
+        "center_x": 0,
+        "center_y": 0,
+        "frame_count": 25,
+        "frames": [
+          {
+            "index": 0,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f000.png",
+            "sha256": "e8b4736570421215b9b33182004d71fd40de02893b268fd58c197c7a4eff28c5",
+            "bytes": 11996
+          },
+          {
+            "index": 1,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f001.png",
+            "sha256": "7db0eb665e4d0b246dfc8e99f7901a20b87b0f7b983eafb8fe1ac2f613af4361",
+            "bytes": 12799
+          },
+          {
+            "index": 2,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f002.png",
+            "sha256": "3e9f9c7932d141e01e061ab39be503803068db1bf152cb40ab54d3b4a3fa7b2e",
+            "bytes": 12909
+          },
+          {
+            "index": 3,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f003.png",
+            "sha256": "efe1772e71d359f176b278983881d91850fd5622efb3ce4469e4f5bc450987fe",
+            "bytes": 12952
+          },
+          {
+            "index": 4,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f004.png",
+            "sha256": "308f331a48b25e93ca604c2832901c0213f6d1325b972e947d64d49a84a9e663",
+            "bytes": 13205
+          },
+          {
+            "index": 5,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f005.png",
+            "sha256": "f34619e41426c4c1695c1af840db13d296a644aa2df6d4b97c20c382ca08e099",
+            "bytes": 13005
+          },
+          {
+            "index": 6,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f006.png",
+            "sha256": "bfa908396ec1f3e2c1304be35f79e3debd18af258be57f34573ef147ccdd3f16",
+            "bytes": 13565
+          },
+          {
+            "index": 7,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f007.png",
+            "sha256": "ccf85dffe477d94942934de1a08ba0de4bee4cd2c0afd76eeb587936a83c4a3b",
+            "bytes": 14985
+          },
+          {
+            "index": 8,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f008.png",
+            "sha256": "97deba3345218d4bb93659c2e9defef6aa1ca7f18467cb8936b35e69ba634e6a",
+            "bytes": 18003
+          },
+          {
+            "index": 9,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f009.png",
+            "sha256": "cded3832e85d748e4234f7245fd2f791453c72e0501ede10854759106498904f",
+            "bytes": 20694
+          },
+          {
+            "index": 10,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f010.png",
+            "sha256": "fc181df32760e2b63a813006991e36fe5c65c233f4abea286ed3d2f866df8376",
+            "bytes": 24234
+          },
+          {
+            "index": 11,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f011.png",
+            "sha256": "65b4a1a1192b8c921fec1583112c415a787ddcef702eb665484ec6a28f855f74",
+            "bytes": 26401
+          },
+          {
+            "index": 12,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f012.png",
+            "sha256": "c646b33430b88071556863ae52724711cd2feaeea09208b67c2e0374f3146f12",
+            "bytes": 29366
+          },
+          {
+            "index": 13,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f013.png",
+            "sha256": "cb4b25b067cdbdce4989c34f36db54125f38c32c1fc34f5cb8f6dfd13fc8e6a4",
+            "bytes": 30656
+          },
+          {
+            "index": 14,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f014.png",
+            "sha256": "8f575029e446798b7d3d2608e1bef0f8497f630032f7b459f89feffec13dea0a",
+            "bytes": 29428
+          },
+          {
+            "index": 15,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f015.png",
+            "sha256": "959ba714891c84d2c3c8297b86e7dfaf1c9d168c44caea0eaf6ae0cf1e11c498",
+            "bytes": 29217
+          },
+          {
+            "index": 16,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f016.png",
+            "sha256": "8023f460d81c14cac6e977003faef85483c19738cd5e5566157b4edb1eab42e8",
+            "bytes": 28649
+          },
+          {
+            "index": 17,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f017.png",
+            "sha256": "dc56456a870a47ddc2df165bf35b7cacbef69df12c0e8a8ee725b36e051d222f",
+            "bytes": 25754
+          },
+          {
+            "index": 18,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f018.png",
+            "sha256": "648cfaf89f364556cc7835aa559ca174a7582240d4abc22ebb5ffbcbd48cf012",
+            "bytes": 23729
+          },
+          {
+            "index": 19,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f019.png",
+            "sha256": "4eaf1428aa969e9361fd63e158df26389865569a66e3e77544976aba9ce7d343",
+            "bytes": 21028
+          },
+          {
+            "index": 20,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f020.png",
+            "sha256": "72c5b15b84dcadfce7d34e79c26c03c814d9953995215001d2020e6f9b08848e",
+            "bytes": 18972
+          },
+          {
+            "index": 21,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f021.png",
+            "sha256": "b61f0de118385ce78436e3da130452cd5022c7514ab9a05279001de52b7ad255",
+            "bytes": 17327
+          },
+          {
+            "index": 22,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f022.png",
+            "sha256": "bdfacd05d112f89637a9d2f204955ed849f5a6514b053f8c9c34a5605d147ba8",
+            "bytes": 15637
+          },
+          {
+            "index": 23,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f023.png",
+            "sha256": "176cd2389879eeb70da2ad5f9dcdd6c5bfed360d23812f80d28a6380f1635b8a",
+            "bytes": 14630
+          },
+          {
+            "index": 24,
+            "url": "/static/ui/character-creation/heroes/taoist-female_action_f024.png",
+            "sha256": "9c8b09188ec8124ec4351e44c1208cf5eab66da56d429792f2602cb755587ecb",
+            "bytes": 13548
+          }
+        ]
+      }
+    }
+  ],
+  "sounds": [
+    {
+      "id": "button",
+      "virtual_path": "/sound/界面/按钮.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/按钮.wav",
+      "source_sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "source_bytes": 3792,
+      "url": "/static/ui/character-creation/sound/button.wav",
+      "sha256": "e73a44289ec2596516bb893d981e838655f5a182c9ba671b5ba529ca039034a7",
+      "bytes": 3792
+    },
+    {
+      "id": "voice-000",
+      "virtual_path": "/sound/界面/000.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/000.wav",
+      "source_sha256": "c23ae463ceb447e0faa6bcf9034c1d371bae777651e8a987cddc90cefb270a05",
+      "source_bytes": 41646,
+      "url": "/static/ui/character-creation/sound/voice-000.wav",
+      "sha256": "c23ae463ceb447e0faa6bcf9034c1d371bae777651e8a987cddc90cefb270a05",
+      "bytes": 41646
+    },
+    {
+      "id": "voice-001",
+      "virtual_path": "/sound/界面/001.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/001.wav",
+      "source_sha256": "68b332a92bb88be1ff2b7790f2affb215c3fb2c3f0d0431b0399c2bfcd1d9a35",
+      "source_bytes": 55218,
+      "url": "/static/ui/character-creation/sound/voice-001.wav",
+      "sha256": "68b332a92bb88be1ff2b7790f2affb215c3fb2c3f0d0431b0399c2bfcd1d9a35",
+      "bytes": 55218
+    },
+    {
+      "id": "voice-002",
+      "virtual_path": "/sound/界面/002.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/002.wav",
+      "source_sha256": "ff59a76149ef672fa6da1c9177b4c6406dac9d7ab11e2182497d5d860c7da18b",
+      "source_bytes": 77740,
+      "url": "/static/ui/character-creation/sound/voice-002.wav",
+      "sha256": "ff59a76149ef672fa6da1c9177b4c6406dac9d7ab11e2182497d5d860c7da18b",
+      "bytes": 77740
+    },
+    {
+      "id": "voice-003",
+      "virtual_path": "/sound/界面/003.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/003.wav",
+      "source_sha256": "d604aced92fdf550b6beba0e51dde03812d8f5085930b78ae9cd8188cb73f207",
+      "source_bytes": 58722,
+      "url": "/static/ui/character-creation/sound/voice-003.wav",
+      "sha256": "d604aced92fdf550b6beba0e51dde03812d8f5085930b78ae9cd8188cb73f207",
+      "bytes": 58722
+    },
+    {
+      "id": "voice-004",
+      "virtual_path": "/sound/界面/004.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/004.wav",
+      "source_sha256": "70f0b8ccd91f0864edae32ee95f601e573a7f1d76b07686a0eab2de192a7229a",
+      "source_bytes": 84122,
+      "url": "/static/ui/character-creation/sound/voice-004.wav",
+      "sha256": "70f0b8ccd91f0864edae32ee95f601e573a7f1d76b07686a0eab2de192a7229a",
+      "bytes": 84122
+    },
+    {
+      "id": "voice-005",
+      "virtual_path": "/sound/界面/005.wav",
+      "selected_package": "sound",
+      "source_path": "originalxlqy2/extracted_big/sound/sound/界面/005.wav",
+      "source_sha256": "f3d87f2b14585c83e1c6772eb52115cb9ee058a38f16b013fd8e2db8042dbaf2",
+      "source_bytes": 81172,
+      "url": "/static/ui/character-creation/sound/voice-005.wav",
+      "sha256": "f3d87f2b14585c83e1c6772eb52115cb9ee058a38f16b013fd8e2db8042dbaf2",
+      "bytes": 81172
+    }
+  ]
+}

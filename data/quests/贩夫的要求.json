@@ -1,0 +1,34 @@
+{
+  "id": "贩夫的要求",
+  "name": "贩夫的要求",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "王五"
+      ],
+      "task_text": "到七星洞幻影蝙蝠手里夺得十坛七星老窖交给酒鬼王五.",
+      "description": "七星老窖比猴儿酒更胜一筹,酒鬼王五求之不得.如果有人能帮他弄到,他愿以清风之露赠送,这可是养颜的绝品哦.",
+      "required_items": [
+        {
+          "item_name": "七星老窖",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 14280,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

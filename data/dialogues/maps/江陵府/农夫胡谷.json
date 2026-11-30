@@ -1,0 +1,570 @@
+{
+  "npc_name": "农夫胡谷",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "农夫胡谷",
+      "text": "种田谋生，我容易嘛我！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "农夫胡谷",
+      "text": "我的儿子和侄子前天去北城门买牛,怎么到现在还没有回来?少侠能否帮我去看看?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "当然可以",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不好意思,老伯,我现在有要事在身",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "请问令郎和令侄多大年纪?有何特征?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "农夫胡谷",
+      "text": "我儿子胡子能今年二十三岁,穿白色长袍；侄子胡子兴今年二十岁,穿绿色短衣.麻烦少侠了",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"一牛两命\")",
+          "SetTaskVar($一牛两命,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\003.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "农夫胡谷",
+      "text": "既是如此,老夫找别人好了",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($一牛两命 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_23",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一牛两命 == 3)",
+          "GetItem(\"死去的水牛\",1,$ssn)",
+          "GetItem(\"胡子能的尸体\",1,$hzn)",
+          "GetItem(\"胡子兴的尸体\",1,$hzx)",
+          "If($ssn << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hzn << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($hzx << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "农夫胡谷",
+      "text": "少侠是否打听到他们两人的消息?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "主角",
+      "text": "唉!老伯,实不相瞒……令郎和令侄已经丧生于熊口，我只带回了他们的尸体，杀死了那头可恶的熊",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_48",
+      "speaker": "农夫胡谷",
+      "text": "什么!老夫竟然如此命苦!少侠,你让老夫再看子侄们一眼",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_49",
+      "speaker": "农夫胡谷",
+      "text": "多谢少侠了，如此总好过让子侄魂魄于孤山中游荡啊！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "主角",
+      "text": "唉!老伯,节哀顺便...",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\一牛两命.txt\")",
+          "Return",
+          "EndIf",
+          "If($一牛两命 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "农夫胡谷",
+      "text": "老夫竟然如此命苦!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_59",
+      "speaker": "农夫胡谷",
+      "text": "老夫有一件事不明白.少侠,究竟我儿他们是怎么死的?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_60",
+      "speaker": "主角",
+      "text": "应该是被巫山的熊杀死的",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_61",
+      "speaker": "农夫胡谷",
+      "text": "别的我不清楚,但是人和牛的尸体上都没有熊的牙印,却有几道砍伤.这件事十分可疑.少侠是否可以将我子侄被害的情况告诉本城的仵作?老夫想知道小儿的真正死因.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "当然可以,我也想查明事情的真相",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "这个恐怕不太方便,我已经很累了",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_65",
+      "speaker": "农夫胡谷",
+      "text": "有劳少侠了!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"蹊跷死因\")",
+          "SetTaskVar($蹊跷死因,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_72",
+      "speaker": "农夫胡谷",
+      "text": "唉,可怜我是个孤老头子,不能让孩子们瞑目",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_78",
+      "speaker": "农夫胡谷",
+      "text": "少侠,仵作怎么说?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($蹊跷死因 << 3)",
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_85",
+      "speaker": "农夫胡谷",
+      "text": "少侠,仵作怎么说?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_86",
+      "speaker": "主角",
+      "text": "的确是有人行凶.但有一点弄不明白,令郎和令侄买牛之后为何不回家?却要跑到巫山去呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_87",
+      "speaker": "农夫胡谷",
+      "text": "这么说的话我想起来一件事,我儿胡子能半月前曾藏起什么东西,被老夫无意间看到.当时老夫并未在意,现在想来确实可疑.少侠,老夫要仔细整理子侄的遗物,这段时间你能否帮老夫置办两套上好的棺木呢?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "好的,我也想为令郎他们做些事",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我现在很忙,真对不起",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_91",
+      "speaker": "主角",
+      "text": "具体的请少侠问城里的棺材铺老板.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"紫檀棺木\")",
+          "SetTaskVar($紫檀棺木,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_98",
+      "speaker": "农夫胡谷",
+      "text": "唉,可怜我的孩儿不能安葬",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($紫檀棺木 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_103",
+      "speaker": "农夫胡谷",
+      "text": "帮老夫置办两套上好的棺木吧！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_107",
+      "speaker": "农夫胡谷",
+      "text": "帮老夫置办两套上好的棺木吧！",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 == 3)",
+          "GetItem(\"上好的棺木\",2,$tmp)",
+          "If($tmp << 2 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_113",
+      "speaker": "农夫胡谷",
+      "text": "棺木还没有置办好吗？",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_116",
+      "speaker": "农夫胡谷",
+      "text": "真是好棺木,有劳少侠了.老夫整理遗物时发现了这张纸,少侠看是否对破案有帮助?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\紫檀棺木.txt\")",
+          "Return",
+          "EndIf",
+          "If($紫檀棺木 << 4)",
+          "Return",
+          "EndIf",
+          "If($L << 54)"
+        ]
+      }
+    },
+    {
+      "id": "Main_124",
+      "speaker": "农夫胡谷",
+      "text": "你的修为不够,帮你了我!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_128",
+      "speaker": "农夫胡谷",
+      "text": "少侠找到线索了吗?",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [
+        {
+          "text": "有点眉目",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还没有,不要吵我,我再好好考虑几天",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_132",
+      "speaker": "主角",
+      "text": "这张纸好像是地图的一部分.上面有些字很模糊了,好像有个牛字和一个四字.老伯知不知道城里哪位先生眼力好?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_133",
+      "speaker": "农夫胡谷",
+      "text": "要论眼力好还是本城的仵作,他的眼光之毒在江陵是出了名的.",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"幕后真凶\")",
+          "SetTaskVar($幕后真凶,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_140",
+      "speaker": "农夫胡谷",
+      "text": "既是如此,老夫找别人好了",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_146",
+      "speaker": "农夫胡谷",
+      "text": "还得老烦少侠去找仵作看看这张纸片!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($幕后真凶 == 4)",
+          "GetItem(\"云梦楚阁图\",1,$tmp)",
+          "If($tmp << 1 )"
+        ]
+      }
+    },
+    {
+      "id": "Main_152",
+      "speaker": "农夫胡谷",
+      "text": "事情怎么样了？",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_155",
+      "speaker": "主角",
+      "text": "他的武功被我废了，就放它一条生路吧！云梦楚阁图也拿回来了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_156",
+      "speaker": "农夫胡谷",
+      "text": "谢谢少侠,我儿他们终于可以瞑目了!关于图的事,你还是找忤作去研究吧!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\幕后真凶.txt\")",
+          "Return",
+          "EndIf",
+          "If($幕后真凶 >> 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_161",
+      "speaker": "农夫胡谷",
+      "text": "谢谢少侠为我子侄报仇!图的事,你还是找忤作问个究竟吧!",
+      "img": "\\head\\城镇\\老人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

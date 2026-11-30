@@ -1,0 +1,90 @@
+{
+  "npc_name": "二妮",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_0",
+      "speaker": "二妮",
+      "text": "我的魂魄快要散了,帮我找柳魂道人要一张符纸，不然我就魂飞魄散没办法再找有缘人为 村中的父老乡亲报仇了。",
+      "img": "\\Head\\城镇\\老板娘\\004.img",
+      "options": [
+        {
+          "text": "好的我这就去。你等着我。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我有急事要办。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_4",
+      "speaker": "二妮",
+      "text": "多谢大侠。",
+      "img": "\\Head\\城镇\\老板娘\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "AddTaskLog(\"无奈之举\")",
+          "SetTaskVar($无奈之举,1)",
+          "Return",
+          "EndIf",
+          "If($s==2)"
+        ]
+      }
+    },
+    {
+      "id": "A_11",
+      "speaker": "二妮",
+      "text": "希望大侠忙完了能够帮我。",
+      "img": "\\Head\\城镇\\老板娘\\004.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_0",
+      "speaker": "二妮",
+      "text": "太感谢了。不过英雄，您得杀死分别藏在天台山赤水，杭州城炼火，仙霞岭吞金，天目山乱木，太湖的厚土。这西山老妖的五个手下，才能引西山老妖出来。",
+      "img": "\\Head\\城镇\\老板娘\\004.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_1",
+      "speaker": "主角",
+      "text": "好复杂啊！！我去了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\")",
+          "AddTaskLog(\"村中惨案\")",
+          "ResetKillNum($赤水)",
+          "ResetKillNum($炼火)",
+          "ResetKillNum($乱木)",
+          "ResetKillNum($厚土)",
+          "ResetKillNum($吞金)",
+          "ResetKillNum($西山老妖)",
+          "SetTaskVar($村中惨案,1)"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

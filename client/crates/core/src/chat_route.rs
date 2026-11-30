@@ -1,0 +1,273 @@
+//! Original chat-line routing (GameClient ChatLog.cpp `ChatText`,
+//! SystemLog.cpp `AddLog`). Channel ids are the GameClient/Src/Channel.h
+//! numbers carried by the FlatBuffers `Channel` enum; xlqy-wire asserts the
+//! constants below equal the generated schema values.
+
+use crate::ChatLine;
+
+/// Named source channel ids. Never compare chat lines against bare numbers.
+pub mod chat_channel {
+    pub const WORLD: u8 = 0;
+    pub const MAP: u8 = 1;
+    pub const NEAR: u8 = 2;
+    pub const TEAM: u8 = 3;
+    pub const GUILD: u8 = 4;
+    pub const PRIVATE: u8 = 5;
+    pub const SYSTEM: u8 = 6;
+    pub const GM: u8 = 7;
+}
+
+/// ChatLog.cpp `szChannel` prefixes for the chat-window channels 0..=5.
+pub const CHAT_WINDOW_TAGS: [&str; 6] = ["公", "区", "近", "队", "派", "私"];
+
+/// Which original window paints one received line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChatRoute {
+    /// KmChatLog list (公/区/近/队/派/私), filtered by the channel switches.
+    ChatWindow,
+    /// KmSystemLog 【系】 feed: every server `SendMsgTo*` notice and every
+    /// local `GM_SYS_MSG`.
+    SystemLog,
+    /// The single 【GM】 banner line above the chat window (`m_GmLog`).
+    GmBanner,
+}
+
+/// ChatText: CH_GM -> banner, CH_SYSTEM -> system log, 0..=5 -> chat window.
+/// Unknown ids are not painted anywhere (fail closed).
+pub const fn chat_route(channel: u8) -> Option<ChatRoute> {
+    match channel {
+        chat_channel::GM => Some(ChatRoute::GmBanner),
+        chat_channel::SYSTEM => Some(ChatRoute::SystemLog),
+        chat_channel::WORLD..=chat_channel::PRIVATE => Some(ChatRoute::ChatWindow),
+        _ => None,
+    }
+}
+
+pub fn routes_to(line: &ChatLine, route: ChatRoute) -> bool {
+    chat_route(line.channel) == Some(route)
+}
+
+/// ChatText label for a chat-window line: the speaker's own private line is
+/// "你对X说", everything else is "【频】发言者：内容".
+///
+/// Intentional divergence: chat emotes are removed. The source drew `#` plus
+/// two hex digits (KmImgEmote::GetImgIndex, e.g. `#1E`) as a face image and
+/// swallowed other `#` bytes; without a palette nothing can produce a face
+/// code, so every byte the speaker typed is shown verbatim as plain text.
+pub fn chat_window_label(line: &ChatLine, me: &str) -> String {
+    let tag = CHAT_WINDOW_TAGS
+        .get(usize::from(line.channel))
+        .copied()
+        .unwrap_or("?");
+    let text = &line.text;
+    if line.channel == chat_channel::PRIVATE && line.from == me {
+        crate::tr!("【{tag}】你对{}说：{text}", line.to)
+    } else {
+        format!("【{tag}】{}：{text}", line.from)
+    }
+}
+
+/// SystemLog.cpp AddLog prefix.
+pub fn system_log_label(line: &ChatLine) -> String {
+    crate::tr!("【系】{}", line.text)
+}
+
+/// ChatLog.cpp CH_GM prefix.
+pub fn gm_banner_label(line: &ChatLine) -> String {
+    format!("【GM】{}", line.text)
+}
+
+/// Lines each original list keeps (ChatLog.cpp:301-305, SystemLog.cpp:208-212).
+pub const LOG_LINE_CAP: usize = 1000;
+
+/// Append one received line. KmChatLog and KmSystemLog each cap their own
+/// list at 1000, so only the oldest lines of the new line's route are evicted.
+pub fn push_capped_line(log: &mut Vec<ChatLine>, line: ChatLine) {
+    let route = chat_route(line.channel);
+    log.push(line);
+    let same_route = log
+        .iter()
+        .filter(|line| chat_route(line.channel) == route)
+        .count();
+    let mut excess = same_route.saturating_sub(LOG_LINE_CAP);
+    if excess > 0 {
+        log.retain(|line| {
+            let evict = excess > 0 && chat_route(line.channel) == route;
+            excess -= usize::from(evict);
+            !evict
+        });
+    }
+}
+
+/// Status.cpp:22-26 OnClearChatClick clears the chat and system lists only;
+/// the 【GM】 banner (`m_GmLog`) keeps its latest line.
+pub fn clear_chat_and_system_lines(log: &mut Vec<ChatLine>) {
+    let banner = log
+        .iter()
+        .rev()
+        .find(|line| routes_to(line, ChatRoute::GmBanner))
+        .cloned();
+    log.clear();
+    log.extend(banner);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn system_lines_beyond_the_cap_never_evict_chat_history() {
+        // Arrange
+        let mut log = vec![line(chat_channel::WORLD, "甲", "", "早")];
+        for index in 0..LOG_LINE_CAP {
+            log.push(line(chat_channel::SYSTEM, "", "", &index.to_string()));
+        }
+
+        // Act
+        push_capped_line(&mut log, line(chat_channel::SYSTEM, "", "", "新"));
+
+        // Assert
+        assert_eq!(log.len(), LOG_LINE_CAP + 1);
+        assert_eq!(log[0].text, "早");
+        assert_eq!(log[1].text, "1");
+        assert_eq!(log.last().unwrap().text, "新");
+    }
+
+    #[test]
+    fn clearing_the_chat_keeps_the_latest_gm_banner_line() {
+        // Arrange
+        let mut log = vec![
+            line(chat_channel::GM, "", "", "旧公告"),
+            line(chat_channel::WORLD, "甲", "", "早"),
+            line(chat_channel::GM, "", "", "新公告"),
+            line(chat_channel::SYSTEM, "", "", "你得到了30经验"),
+        ];
+
+        // Act
+        clear_chat_and_system_lines(&mut log);
+
+        // Assert
+        assert_eq!(log, vec![line(chat_channel::GM, "", "", "新公告")]);
+    }
+
+    fn line(channel: u8, from: &str, to: &str, text: &str) -> ChatLine {
+        ChatLine {
+            channel,
+            from: from.into(),
+            to: to.into(),
+            text: text.into(),
+            item_receipt: false,
+        }
+    }
+
+    #[test]
+    fn system_channel_routes_to_system_log_not_chat_window() {
+        // Arrange
+        let reward = line(chat_channel::SYSTEM, "", "", "你得到了30经验");
+
+        // Act
+        let route = chat_route(reward.channel);
+
+        // Assert
+        assert_eq!(route, Some(ChatRoute::SystemLog));
+        assert!(!routes_to(&reward, ChatRoute::ChatWindow));
+    }
+
+    #[test]
+    fn gm_channel_routes_to_banner() {
+        // Arrange
+        let channel = chat_channel::GM;
+
+        // Act
+        let route = chat_route(channel);
+
+        // Assert
+        assert_eq!(route, Some(ChatRoute::GmBanner));
+    }
+
+    #[test]
+    fn player_channels_route_to_chat_window() {
+        // Arrange
+        let channels = [
+            chat_channel::WORLD,
+            chat_channel::MAP,
+            chat_channel::NEAR,
+            chat_channel::TEAM,
+            chat_channel::GUILD,
+            chat_channel::PRIVATE,
+        ];
+
+        // Act
+        let routes = channels.map(chat_route);
+
+        // Assert
+        assert!(routes
+            .iter()
+            .all(|route| *route == Some(ChatRoute::ChatWindow)));
+    }
+
+    #[test]
+    fn unknown_channel_is_not_painted() {
+        // Arrange
+        let channel = 8;
+
+        // Act
+        let route = chat_route(channel);
+
+        // Assert
+        assert_eq!(route, None);
+    }
+
+    #[test]
+    fn own_private_line_is_labelled_as_said_to_target() {
+        // Arrange
+        let sent = line(chat_channel::PRIVATE, "甲", "乙", "你好");
+
+        // Act
+        let label = chat_window_label(&sent, "甲");
+
+        // Assert
+        assert_eq!(label, "【私】你对乙说：你好");
+    }
+
+    #[test]
+    fn received_private_line_is_labelled_with_sender() {
+        // Arrange
+        let received = line(chat_channel::PRIVATE, "乙", "甲", "你好");
+
+        // Act
+        let label = chat_window_label(&received, "甲");
+
+        // Assert
+        assert_eq!(label, "【私】乙：你好");
+    }
+
+    #[test]
+    fn system_line_is_labelled_with_system_prefix() {
+        // Arrange
+        let notice = line(chat_channel::SYSTEM, "", "", "恭喜『甲』升到了10级");
+
+        // Act
+        let label = system_log_label(&notice);
+
+        // Assert
+        assert_eq!(label, "【系】恭喜『甲』升到了10级");
+    }
+
+    #[test]
+    fn chat_window_label_shows_source_emote_codes_as_plain_text() {
+        // Arrange
+        let received = line(
+            chat_channel::WORLD,
+            "乙",
+            "",
+            "你好#1E世界#ef 第#1名 #G1 结尾#",
+        );
+
+        // Act
+        let label = chat_window_label(&received, "甲");
+
+        // Assert
+        assert_eq!(label, "【公】乙：你好#1E世界#ef 第#1名 #G1 结尾#");
+    }
+}

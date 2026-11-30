@@ -1,0 +1,59 @@
+{
+  "npc_name": "于公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "于公子",
+      "text": "这可是本公子花五百两银子买的鹦鹉,不但能与人对话,还能背诵诗词呢!",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "这鹦鹉真有那么神?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "于公子",
+      "text": "你不信?今天就让你长长见识!来,乖鹦鹉,叫我“公...子”",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "鹦鹉",
+      "text": "废物...废物”",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "于公子",
+      "text": "混账鸟儿,不许乱说!!",
+      "img": "\\head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "哈哈哈,这鹦鹉果然聪明.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

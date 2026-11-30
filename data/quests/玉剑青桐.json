@@ -1,0 +1,66 @@
+{
+  "id": "玉剑青桐",
+  "name": "玉剑青桐",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【智者侠义】",
+  "category": "旅行任务",
+  "chapter": "【惜缘篇】",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鸥冶子"
+      ],
+      "task_text": "帮鸥冶子找到急需的依兰檀香木.",
+      "description": "路途遇到焦急万分的鸥冶先生，急需一种叫做依兰檀香木的物品，虽不知何用，还是先帮忙再说吧.",
+      "required_items": [
+        {
+          "item_name": "依兰檀香木",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "鸥冶子"
+      ],
+      "task_text": "帮鸥冶子找到急需的依兰檀香木.",
+      "description": "路途遇到焦急万分的鸥冶先生，急需一种叫做依兰檀香木的物品，虽不知何用，还是先帮忙再说吧.",
+      "required_items": [
+        {
+          "item_name": "依兰檀香木",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 0,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "比翼双飞符2个，白玫瑰5个",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

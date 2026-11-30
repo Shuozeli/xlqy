@@ -1,0 +1,145 @@
+//! The mouse state `KmGame::UseQuickSkill` reads for a hotkey or skill-bar
+//! cast (GameClient/Src/GameMain.cpp:2302-2312): `m_SelObj`, the object under
+//! the cursor, and the world point `m_MouseX + m_Map.GetX()`.
+
+use bevy::prelude::*;
+
+use crate::action_dispatch::SkillCursor;
+use crate::game_ui::root::logical_scale;
+use crate::movement_sync::WorldView;
+
+/// Pointer hit radius shared with world clicks (`world_pointer`).
+const HOVER_RADIUS: f32 = 36.0;
+
+/// World point under `cursor` for a hero camera at `camera` in the 画面缩放
+/// `view`. The source mouse never leaves the 800 x 600 plane, so the plane
+/// offset is clamped to it before it is unzoomed into world pixels.
+pub fn cursor_world_point(window: &Window, cursor: Vec2, (camera, view): (Vec2, WorldView)) -> Vec2 {
+    let scale = logical_scale(window.width(), window.height());
+    let screen = Vec2::new(
+        cursor.x - window.width() * 0.5,
+        cursor.y - window.height() * 0.5,
+    );
+    camera + view.clamped_screen_offset_to_world(scale, screen, Vec2::new(400.0, 300.0))
+}
+
+/// The cursor a quick-skill cast aims with; empty when the cursor is unknown.
+pub fn skill_cursor(
+    window: Option<&Window>,
+    camera: (Vec2, WorldView),
+    world: &xlqy_core::WorldSnapshot,
+) -> SkillCursor {
+    let Some((window, cursor)) =
+        window.and_then(|window| Some((window, window.cursor_position()?)))
+    else {
+        return SkillCursor::default();
+    };
+    let point = cursor_world_point(window, cursor, camera);
+    let hovered_id = world
+        .entities
+        .iter()
+        .filter(|entity| crate::corpse_peeling::is_selectable(entity))
+        .map(|entity| {
+            let distance = Vec2::new(entity.x as f32, entity.y as f32).distance(point);
+            (distance, entity)
+        })
+        .filter(|(distance, _)| *distance <= HOVER_RADIUS)
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, entity)| entity.id.clone());
+    let coordinate = |value: f32| value.round().clamp(0.0, f32::from(u16::MAX)) as u16;
+    SkillCursor {
+        hovered_id,
+        point: Some((coordinate(point.x), coordinate(point.y))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn window_with_cursor(cursor: Vec2) -> Window {
+        let mut window = Window {
+            resolution: (800, 600).into(),
+            ..Default::default()
+        };
+        window.set_cursor_position(Some(cursor));
+        window
+    }
+
+    #[test]
+    fn cursor_offsets_from_the_camera_give_the_world_point() {
+        // Arrange
+        let window = window_with_cursor(Vec2::new(500.0, 200.0));
+        let world = xlqy_core::WorldSnapshot::default();
+
+        // Act
+        let cursor = skill_cursor(Some(&window), (Vec2::new(1000.0, 2000.0), WorldView::default()), &world);
+
+        // Assert
+        assert_eq!(cursor.point, Some((1100, 1900)));
+        assert_eq!(cursor.hovered_id, None);
+    }
+
+    #[test]
+    fn zoomed_cursor_targets_the_world_point_drawn_under_it() {
+        // Arrange: 100 plane px right / 100 up at 80% is 125 world px.
+        let window = window_with_cursor(Vec2::new(500.0, 200.0));
+        let world = xlqy_core::WorldSnapshot::default();
+        let view = WorldView::for_map(0.8, 8_000.0, 8_000.0);
+
+        // Act
+        let cursor = skill_cursor(Some(&window), (Vec2::new(1000.0, 2000.0), view), &world);
+
+        // Assert
+        assert_eq!(cursor.point, Some((1125, 1875)));
+    }
+
+    #[test]
+    fn fifty_percent_cursor_targets_the_world_point_drawn_under_it() {
+        // Arrange: 100 plane px right / 100 up at 50% is 200 world px; a
+        // cursor past the plane corner clamps to the 1600x1200 view edge.
+        let world = xlqy_core::WorldSnapshot::default();
+        let view = WorldView::for_map(0.5, 8_000.0, 8_000.0);
+        let camera = (Vec2::new(1000.0, 2000.0), view);
+
+        // Act
+        let inside = skill_cursor(Some(&window_with_cursor(Vec2::new(500.0, 200.0))), camera, &world);
+        let corner = skill_cursor(Some(&window_with_cursor(Vec2::new(0.0, 0.0))), camera, &world);
+
+        // Assert
+        assert_eq!(inside.point, Some((1200, 1800)));
+        assert_eq!(corner.point, Some((200, 1400)));
+    }
+
+    #[test]
+    fn an_actor_under_the_cursor_is_hovered() {
+        // Arrange
+        let window = window_with_cursor(Vec2::new(500.0, 200.0));
+        let mut world = xlqy_core::WorldSnapshot::default();
+        world.entities.push(xlqy_core::Entity {
+            id: "entity/npc/1".into(),
+            kind: "enemy".into(),
+            x: 1110,
+            y: 1905,
+            ..Default::default()
+        });
+
+        // Act
+        let cursor = skill_cursor(Some(&window), (Vec2::new(1000.0, 2000.0), WorldView::default()), &world);
+
+        // Assert
+        assert_eq!(cursor.hovered_id.as_deref(), Some("entity/npc/1"));
+    }
+
+    #[test]
+    fn no_window_cursor_leaves_the_aim_unknown() {
+        // Arrange
+        let world = xlqy_core::WorldSnapshot::default();
+
+        // Act
+        let cursor = skill_cursor(None, (Vec2::ZERO, WorldView::default()), &world);
+
+        // Assert
+        assert_eq!(cursor, SkillCursor::default());
+    }
+}

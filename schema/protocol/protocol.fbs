@@ -1,0 +1,1763 @@
+// protocol.fbs — all client↔server message tables for xlqy3.
+//
+// Wire framing: messages are wrapped in C2sWrapper / S2cWrapper union tables
+// (see wrapper.fbs). FlatBuffers size-prefix framing — no manual tag bytes.
+//
+// Reference: docs/character.md, docs/combat.md, docs/social.md, docs/skills.md
+
+include "common.fbs";
+include "player.fbs";
+include "npc.fbs";
+
+namespace xlqy3.proto;
+
+// ── Message type discriminators ───────────────────────────────────────────────
+
+// Client → Server
+enum C2sMsgType : uint8 {
+  C2sMsgTypeUnspecified = 0,   // unknown / not set
+  Login       = 1,
+  SelectChar  = 2,
+  Move        = 3,
+  Attack      = 4,
+  UseSkill    = 5,
+  Chat        = 6,
+  Pickup      = 7,
+  TalkToNpc   = 8,
+  QuestAction = 9,
+  Equip       = 10,
+  Unequip     = 11,
+  UseItem     = 12,
+  DropItem    = 13,
+  BuyItem     = 14,
+  SellItem    = 15,
+  Craft       = 16,
+  AllocStat   = 17,
+  UsePortal   = 18,
+  TeamInvite  = 19,
+  TeamAccept  = 20,
+  TeamLeave   = 21,
+  TeamKick    = 22,
+  FriendAdd   = 23,
+  FriendRemove= 24,
+  Duel        = 25,   // /duel <name> — controlled 1v1 (no PK cost)
+  Quit        = 26,
+  SetMount    = 27,
+  Run         = 28,
+  Stand       = 29,
+  Revive      = 30,
+  MoveItem    = 31,
+  SplitItem   = 32,
+  VendingCommand = 33,
+  BuyVendingItem = 34,
+  DialogueResponse = 35,
+  TaskCommand = 36,
+  QuestionCommand = 37,  // DEPRECATED: quiz removed 2026-11-19; server only refuses it
+  SkillCommand = 38,
+  ScreenFadeComplete = 39,
+  TrustManage = 40,
+  TradeCommand = 41,
+  ResourceAction = 42,
+  SetPortrait = 43,
+  TeamControl = 44,
+  SortBag = 45,
+  AssistantStart = 46,
+  AssistantStop = 47,
+  AssistantUpdateConfig = 48,
+}
+
+// Server → Client
+enum S2cMsgType : uint8 {
+  S2cMsgTypeUnspecified = 0,   // unknown / not set
+  LoginOk     = 1,
+  LoginFail   = 2,
+  EnterMap    = 3,
+  StateUpdate = 4,
+  AttrUpdate  = 5,
+  NpcUpdate   = 6,
+  NpcDied     = 7,
+  NpcSpawned  = 8,
+  PlayerHit   = 9,
+  Chat        = 10,
+  Inventory   = 11,
+  GoldUpdate  = 12,
+  SkillList   = 13,
+  QuestResult = 14,
+  ShopList    = 15,
+  ShopResult  = 16,
+  CraftResult = 17,
+  LevelUp     = 18,
+  FloorItem   = 19,
+  TeamUpdate  = 20,
+  Kick        = 21,
+  PkUpdate    = 22,   // PK value changed
+  FriendList  = 23,
+  DuelResult  = 24,
+  MoveResult  = 25,
+  NpcVisibility = 26,
+  NpcChanged    = 27,
+  NpcDespawned  = 28,
+  PlayerRun     = 29,
+  PlayerStand   = 30,
+  ActionResult  = 31,
+  VendingView   = 32,
+  VendingResult = 33,
+  DialogueNode = 34,
+  TaskSnapshot = 35,
+  // DEPRECATED: quiz removed 2026-11-19; servers never send these four.
+  QuestionPrompt = 36,
+  QuestionResult = 37,
+  QuestionClosed = 38,
+  QuestionInvitation = 39,
+  MapPkMode = 40,
+  PlayerSit = 41,
+  SkillPresentation = 42,
+  ScreenFade = 43,
+  MapPresentation = 44,
+  TradeInvitation = 45,
+  TradeState = 46,
+  AssistantSnapshot = 47,
+  AssistantStateChanged = 48,
+  AssistantControlResult = 49,
+  AssistantStatisticsDelta = 50,
+  ActorMotionPlan = 51,
+  ActorMotionStopped = 52,
+  AssistantConfigChanged = 53,
+  VendingWords = 54,
+}
+
+// ── Client → Server tables ────────────────────────────────────────────────────
+
+table C2sLogin {
+  account:  string;
+  password: string;
+  version:  uint32;   // client version; server rejects if incompatible
+  // Appended 2026-11-17 (web client). Absent on older clients = Unspecified.
+  client_kind: ClientKind;
+  // Appended 2026-11-19 (i18n Phase 0). Absent = Unspecified = ZhCn.
+  locale: Locale;
+  // Appended 2026-11-22 (login payload): FNV-1a 64 content hash of the
+  // static catalogue asset the client loaded for this locale
+  // (assets/catalogue/<locale>.fbs, CatalogueAsset). Equal to the server's
+  // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
+  // in-band S2cCatalogue, exactly as before.
+  catalogue_hash: uint64;
+}
+
+// Standalone install: create a new account. Fails (S2cLoginFail) when the
+// account already exists; success replies S2cLoginOk with no characters and
+// leaves the connection authenticated exactly like C2sLogin.
+table C2sRegister {
+  account:  string;
+  password: string;
+  version:  uint32;
+  // Appended 2026-11-17 (web registration). Absent on older clients = Unspecified.
+  client_kind: ClientKind;
+  // Appended 2026-11-19 (i18n Phase 0). Absent = Unspecified = ZhCn.
+  locale: Locale;
+  // Appended 2026-11-22 (login payload): FNV-1a 64 content hash of the
+  // static catalogue asset the client loaded for this locale
+  // (assets/catalogue/<locale>.fbs, CatalogueAsset). Equal to the server's
+  // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
+  // in-band S2cCatalogue, exactly as before.
+  catalogue_hash: uint64;
+}
+
+// In-game language switch (i18n Phase 3, 2026-11-19). The server applies it
+// to every later frame of this session and re-sends the localized catalogue
+// (name table), the task log and an open dialogue. Unknown values are refused
+// (the session keeps its language); `Unspecified` means Chinese.
+table C2sSetLocale {
+  locale: Locale;
+  // Appended 2026-11-22 (login payload): FNV-1a 64 content hash of the
+  // static catalogue asset the client loaded for this locale
+  // (assets/catalogue/<locale>.fbs, CatalogueAsset). Equal to the server's
+  // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
+  // in-band S2cCatalogue, exactly as before.
+  catalogue_hash: uint64;
+}
+
+table C2sSelectChar {
+  name: string;
+}
+
+// Legacy source-parity move request. New Bevy/WASM movement uses
+// C2sMoveCommand in movement.fbs.
+table C2sMove {
+  dest_x: uint16;
+  dest_y: uint16;
+}
+
+// Selected Windows DigNpc/GetNpc intent. The server resolves the resource
+// template, required life skill, five-second readiness, and reward table.
+table C2sResourceAction {
+  npc_id:      string;
+  interaction: EntityInteraction;
+}
+
+// Legacy Windows NM_SPC_RUN. New Bevy/WASM movement uses C2sMoveCommand in
+// movement.fbs. `x`/`y` are retained for source-wire parity; the authoritative
+// server records its own current position as the run start.
+table C2sRun {
+  x:      uint16;
+  y:      uint16;
+  dest_x: uint16;
+  dest_y: uint16;
+  speed:  uint8;
+}
+
+// Legacy Windows NM_SPC_STAND. New Bevy/WASM movement uses C2sMoveCommand in
+// movement.fbs. The server owns position; x/y describe the client's final visual
+// frame and are not accepted as an unvalidated movement update.
+table C2sStand {
+  x:                 uint16;
+  y:                 uint16;
+  direction:         uint8;
+  appearance_action: uint8;
+  contact_name:      string;
+}
+
+// Windows NM_SPC_SIT. Player identity and position remain session/server owned.
+table C2sSit {
+}
+
+table C2sSetMount {
+  mounted: bool;
+}
+
+// Windows SendCommand("复活", method). Method 4 is the typed browser intent
+// for the source death-dialogue choice; the server executes the original
+// `还魂丹` task script. Methods 0..3 retain the ordinary server meanings.
+table C2sRevive {
+  method: uint8;
+}
+
+table C2sAttack {
+  target_id: string;   // NPC instance UUID
+  // Appended: Ctrl+left click on the ground (强制攻击, GameClient
+  // GameMain.cpp:736-744). The client sends no target; the server swings at
+  // the snapped cell `dest_x, dest_y` and picks the victim itself.
+  forced: bool;
+  dest_x: uint16;
+  dest_y: uint16;
+}
+
+// Controlled visual-E2E setup. Production servers reject this unless started
+// with --debug-simulation; the spawned actors are transient process state.
+table C2sDebugActorBars {
+  // Empty retains the legacy two-actor bar matrix. A stable template id asks
+  // the debug server to replace its preview actor with exactly that template.
+  template_id: string;
+  // When true, connect the selected source enemy and the equipped pet through
+  // the ordinary owned-entity AI so visual E2E can prove both attack directions.
+  pet_combat: bool = false;
+  // Debug-only lethal fixture: retain the source template, death script and
+  // drop table, but start the preview at one life so a real attack can drive
+  // the complete kill/reward/pickup transaction deterministically.
+  lethal_preview: bool = false;
+  // Second phase of a debug-only occupancy fixture. Leave the already
+  // broadcast, standing showcase actor in place; arm its ordinary pet-target
+  // AI only after an authoritative blocked movement receipt was observed.
+  engage_existing_actor: bool = false;
+  expected_actor_id: string;
+  expected_actor_x: uint16;
+  expected_actor_y: uint16;
+}
+
+// Controlled semantic-skill E2E setup. Production servers reject this unless
+// started with --debug-simulation. It provisions source-valid runtime state;
+// the subsequent cast still travels through ordinary C2sUseSkill validation.
+table C2sDebugSkillFixture {
+  skill_id: string;
+  level: uint8 = 1;
+  player_dead: bool = false;
+  // Explicit browser-fixture state for level-gated life-skill checks. Existing
+  // callers retain the source visual-review default of level 90.
+  player_level: uint8 = 90;
+  // False removes only `skill_id`; all other learned skills remain intact.
+  learned: bool = true;
+}
+
+// Skills from docs/skills.md:
+//   target_type: 0=enemy 1=self 2=ally 3=ground
+//   target_id used for type 0/2; target_x/y used for type 3
+
+table C2sUseSkill {
+  skill_name: string;
+  target_type: uint8;
+  target_id:   string;
+  target_x:    uint16;
+  target_y:    uint16;
+  // Authoritative selected-source identity. `skill_name` is retained for
+  // old browser compatibility and display diagnostics only.
+  skill_id:    string;
+  // Client-generated correlation identity. Zero is reserved for legacy/manual
+  // callers that do not need asynchronous action ownership.
+  client_action_id: uint64;
+}
+
+table C2sSkillCommand {
+  kind:     SkillCommandKind;
+  skill_id: string;
+  slot:     uint8; // 0..9 for AssignQuick; ignored by source-style clear
+}
+
+table C2sChat {
+  channel: Channel;
+  text:    string;
+  to:      string;     // recipient name (Private channel only)
+}
+
+// drop_id is the FloorItemView.id received from S2cFloorItem
+table C2sPickup {
+  drop_id: string;
+}
+
+table C2sTalkToNpc {
+  // Runtime NpcView.id. The server resolves it to source/template data.
+  npc_id: string;
+}
+
+// action: "accept" | "complete" | "abandon"
+table C2sQuestAction {
+  npc_id:     string;
+  quest_name: string;
+  action:     string;
+}
+
+// Resume only the server-side interaction that issued this exact node. The
+// server validates all three opaque identifiers; the browser never submits a
+// script path, procedure, task mutation, or source choice ordinal.
+table C2sDialogueResponse {
+  interaction_id: string;
+  node_id:        string;
+  kind:           DialogueResponseKind;
+  choice_id:      string;
+  input_value:    string;
+}
+
+// Capability-bound acknowledgement of one private selected-client fade.
+// Target, level, direction, and timing remain server-owned.
+table C2sScreenFadeComplete {
+  interaction_id: string;
+  fade_id:        string;
+}
+
+// Record revision is a capability against stale/replayed lifecycle input.
+table C2sTaskCommand {
+  task_id:          string;
+  kind:             TaskCommandKind;
+  expected_revision:uint64;
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed. Kept for the
+// append-only rule; a server answers any C2sQuestionCommand with a refusal
+// notice and changes no state.
+// `source_index` is the opaque identity from the most recent prompt and is
+// required for Answer. `answer` is a zero-based visible-choice index; 255 is
+// reserved for the browser's local deadline notification.
+table C2sQuestionCommand {
+  kind:         QuestionCommandKind;
+  source_index: uint32;
+  answer:       uint8 = 255;
+  // Opaque, connection-local capability from S2cQuestionInvitation. Empty
+  // for the ordinary Start/Answer/Next/Finish controls.
+  invitation_id:string;
+}
+
+table C2sEquip {
+  bag_slot: uint8;
+}
+
+table C2sUnequip {
+  equip_slot: uint8;
+}
+
+table C2sUseItem {
+  slot: uint8;
+  container: ItemContainer;
+}
+
+table C2sMoveItem {
+  from_container: ItemContainer;
+  from_slot: uint8;
+  to_container: ItemContainer;
+  to_slot: uint8;
+}
+
+// Compact the authoritative bag into its lowest global slots while preserving
+// the server's current item traversal order.
+table C2sSortBag {
+}
+
+table C2sSplitItem {
+  from_slot: uint8;
+  quantity: uint16;
+  to_slot: uint8;
+}
+
+table C2sDropItem {
+  bag_slot: uint8;
+  quantity: uint16;
+}
+
+table C2sBuyItem {
+  item_name: string;
+  quantity:  uint16;
+  shop_id:   string;
+  npc_id:    string;
+}
+
+table C2sSellItem {
+  bag_slot:  uint8;
+  quantity:  uint16;
+  shop_id:   string;
+  npc_id:    string;
+}
+
+table C2sOpenShop {
+  shop_id: string;
+  npc_id:  string;
+  // Run the exact selected-client `Talk\主角\藏珍阁.txt::Main` menu.
+  cash_menu: bool;
+}
+
+table C2sTransferStoreGold {
+  amount: int64;
+}
+
+table C2sDiscardGold {
+  amount: uint64;
+}
+
+// Windows normal-shop 鉴定/修理 cursor modes and their all-item buttons.
+table C2sItemService {
+  service:   ItemService;
+  container: ItemContainer;
+  slot:      uint8;
+  all_items: bool;
+  shop_id:   string;
+  npc_id:    string;
+}
+
+// Windows item-menu 认主/命名 and equipment-panel 加锁/解锁.
+// `value` is the pet name for RenamePet and the password for Lock/Unlock.
+table C2sItemCommand {
+  command:   ItemCommand;
+  container: ItemContainer;
+  slot:      uint8;
+  value:     string;
+}
+
+table C2sVendingCommand {
+  command:       VendingCommand;
+  target_id:     string; // runtime player id for View; empty for self commands
+  slot:          uint8;  // source m_SaleItem position for SetPrice
+  unit_price:    uint64;
+  advertisement: string;
+}
+
+table C2sBuyVendingItem {
+  seller_id:          string; // runtime player id from a VendingView
+  slot:               uint8;
+  quantity:           uint16;
+  expected_unit_price:uint64;
+}
+
+// Selected Windows direct player-to-player trade controls.
+enum TradeCommand : uint8 {
+  Unspecified = 0,
+  Request     = 1,
+  Accept      = 2,
+  Decline     = 3,
+  AddItem     = 4,
+  RemoveItem  = 5,
+  SetGold     = 6,
+  Lock        = 7,
+  Unlock      = 8,
+  Confirm     = 9,
+  Cancel      = 10,
+}
+
+table C2sTradeCommand {
+  command: TradeCommand;
+  target_id: string;    // runtime nearby-player id for Request
+  partner_name: string; // invitation capability identity for Accept/Decline
+  bag_slot: uint8;
+  offer_slot: uint8;
+  gold: uint64;
+}
+
+// 21 crafting operations from docs/skills.md §Crafting
+table C2sCraft {
+  operation:   string;   // deprecated source-name compatibility field
+  output_item: string;   // deprecated recipe compatibility field
+  action:      uint8 = 255; // exact GetLiveSkill/CombinItem index 0..20;
+                            // 21 = 强化 (KmCombined::RealEnhanceItem, runs
+                            // \Talk\主角\强化.txt after the S2cCraftResult
+                            // Confirm prompt)
+  recipe:      string;   // section name; empty for container-only actions
+  quantity:    uint8 = 1; // source InputBox batch count, clamped to 1..99
+  // true: ask for the 炼化 (14) / 升华 (15) cost confirm of the first
+  // Combined-box item (CheckRefine / CheckSublime); nothing runs. The reply
+  // is S2cCraftResult { phase: Confirm, ok, reason: sentence or refusal }.
+  prompt:      bool = false;
+}
+
+// stat: "strength" | "celerity" | "body" | "soul"
+table C2sAllocStat {
+  stat:   string;
+  points: int32;
+}
+
+table C2sUsePortal {
+  portal_id: string;
+  // Deprecated compatibility slots. Servers ignore all three.
+  dest_map:  string;
+  dest_x:    uint16;
+  dest_y:    uint16;
+}
+
+table C2sTeamInvite  { target: string; }
+table C2sTeamAccept  { leader: string; }
+table C2sTeamLeave   {}
+table C2sTeamKick    { target: string; }
+
+// Source State.cpp portrait arrows and Team.cpp controls that were not
+// represented by the first web protocol. These are appended wire commands;
+// the original team invite/accept/leave/kick messages remain unchanged.
+table C2sSetPortrait { portrait: uint8; }
+
+enum TeamControlKind : uint8 {
+  TeamControlKindUnspecified = 0,
+  Create = 1,
+  RejectInvite = 2,
+  TransferLeader = 3,
+  SetExpMode = 4,
+  SetItemMode = 5,
+  InspectAttributes = 6,
+  InspectEquipment = 7,
+  InspectCoordinates = 8,
+  // Source SeeTeam.cpp / Team.cpp application flow. These values are appended
+  // so existing generated clients keep the original command discriminants.
+  Apply = 9,
+  AcceptApplication = 10,
+  RejectApplication = 11,
+}
+
+table C2sTeamControl {
+  kind: TeamControlKind;
+  target: string;
+  mode: uint8;
+}
+
+table C2sFriendAdd    { name: string; }
+table C2sFriendRemove { name: string; }
+table C2sFriendInspect { name: string; }
+// Source Friend.cpp AddFriendPassive decision.  The request is a transient
+// server-owned capability; only acceptance mutates both durable friend lists.
+table C2sFriendDecision { requester: string; accept: bool; }
+
+// Source Friend.cpp local enemy/block lists are server-owned in the web/mobile
+// architecture so every attached client observes the same durable filters.
+enum FriendRelationKind : uint8 { Enemy = 0, Blocked = 1 }
+table C2sFriendRelationSet {
+  name: string;
+  kind: FriendRelationKind;
+  present: bool;
+}
+
+// Not in the original and unused: the server never handles it. 切磋 is the
+// PK mode C2sSetPkMode(1), not an invitation (docs/design/pvp-duel-vendetta.md
+// §7 Q8). Kept only because the protocol is append-only.
+table C2sDuel { target: string; }
+
+// Source NM_SPC_PK: 0=peace, 1=duel/sparring, 2=feud.
+table C2sSetPkMode { mode: int32; }
+
+table C2sQuit {}
+table C2sTrustManage {}
+
+// ── Server → Client tables ────────────────────────────────────────────────────
+
+table S2cLoginOk {
+  chars: [CharBrief];
+}
+
+table S2cLoginFail {
+  reason: string;
+}
+
+// One map-exit marker: the centre of a source transition trap and the map it
+// leads to (presentation only; the server still authorises every transition).
+table MapPortalView {
+  x:  int32;
+  y:  int32;
+  to: string;
+}
+
+table S2cEnterMap {
+  map_id: string;
+  x:      uint16;
+  y:      uint16;
+  npcs:   [NpcView];
+  items:  [FloorItemView];   // floor items currently on this map
+  pk_mode: uint8;            // current source KsMap::m_PkMode
+  // Appended: absent on legacy senders, never invent a north-facing placement.
+  direction: uint8 = null;
+  // Appended 2026-11-17: map-exit markers of this map (centres of the source
+  // transition-trap quads, same data as the login SnapPortal list). Absent on
+  // legacy senders = no markers.
+  portals: [MapPortalView];
+}
+
+table S2cMapPkMode {
+  map_id:  string;
+  pk_mode: uint8;
+}
+
+// Source KmMenu status-strip entry. kind: 1=self skill, 2=received skill,
+// 3=system/source-flag. The ordered vector contains those three source lists
+// consecutively.
+table ActiveStatusEffect {
+  kind:              uint8;
+  effect_id:         string;
+  level:             uint8;
+  remaining_seconds: int32;
+  // KmSkill::DrawUseHint lines (name, "等级 L/Max", effect lines), resolved by
+  // the server from its authoritative skill catalogue. Empty for unknown ids.
+  hint:              [string];
+}
+
+// Lightweight HP/MP/EXP update (sent frequently)
+table S2cStateUpdate {
+  life:      int32;
+  life_max:  int32;
+  mana:      int32;
+  mana_max:  int32;
+  thew:      int32;
+  thew_max:  int32;
+  dander:    int32;
+  level:     uint8;
+  exp:       int64;
+  speed:     uint8;
+  mounted:   bool;
+  mount_id:  uint8;   // authoritative source equipment id (m_Mount & 0xff)
+  dead:      bool;    // runtime NPC_DIE; life==0 alone is not death
+  item_locked: bool;  // source m_ItemLock; password is never sent to clients
+  on_sale:     bool;  // authoritative source m_OnSale
+  sale_ad:     string;
+  asc_class:   AscensionClass; // source Task/飞升 (m_Class)
+  asc_path:    uint8; // source Task/仙魔 (m_Action): 0/1/2
+  profession:  uint8; // shared Profession enum; source profession translated explicitly
+  recover_life:   int32; // source m_Recover[0]
+  recover_thew:   int32; // source m_Recover[1]
+  recover_mana:   int32; // source m_Recover[2]
+  recover_dander: int32; // source m_Recover[3]
+  dander_max:     int32; // source m_DanderMax
+  status_effects: [ActiveStatusEffect];
+  manage_time_seconds: int32; // source m_ManageTime; process-local for now
+  // Source NM_SPC_STATEEFFECT Effect[1..5] for the owner: whole seconds left
+  // on m_StateEffect[EFFECT_SPEEDTIME/FIXUP/FAINT/HIDE/FIND_HIDE]. The client
+  // multiplies by 25 frames and counts down locally (GameMain.cpp RecvSpcStateEffect).
+  speed_seconds: int32;
+  fixup_seconds: int32;
+  faint_seconds: int32;
+  hide_seconds: int32;
+  find_hide_seconds: int32;
+}
+
+enum MoveResultKind:ubyte {
+  Ack = 0,
+  Correction = 1,
+}
+
+// Legacy acknowledgement/correction for source-parity movement. New Bevy/WASM
+// movement uses S2cMoveAck in movement.fbs.
+table S2cMoveResult {
+  x:        uint16;
+  y:        uint16;
+  accepted: bool;
+  kind:     MoveResultKind = Ack;
+}
+
+// Full stat recalculation (sent after stat alloc, equip change, level-up)
+table S2cAttrUpdate {
+  strength:  int32;
+  celerity:  int32;
+  body:      int32;
+  soul:      int32;
+  base_pts:  int32;
+  phys_atk:  int32;
+  magic_atk: int32;
+  phys_def:  int32;
+  accuracy:  int32;
+  dodge:     int32;
+  life_max:  int32;
+  mana_max:  int32;
+  thew_max:  int32;
+  magic_def: int32;
+  fight_pts: int32;
+  live_pts:  int32;
+  // Complete source character-panel projection. These fields are appended so
+  // older clients can continue decoding the original stat prefix.
+  numen:       int32;
+  pk:          int32;
+  fame:        int32;
+  honor:       int32;
+  rank:        int32;
+  flower:      string;
+  married:     bool;
+  partner:     string;
+  favor:       int32;
+  master:      string;
+  prentice:    string;
+  attack_wu_xing: WuXing = None;
+  defend_wu_xing: WuXing = None;
+  fire_atk:      int32;
+  lightning_atk: int32;
+  ice_atk:       int32;
+  poison_atk:    int32;
+  fire_def:      int32;
+  lightning_def: int32;
+  ice_def:       int32;
+  poison_def:    int32;
+}
+
+// Single NPC HP update after it takes damage
+table S2cNpcUpdate {
+  id: string;
+  hp: int32;
+}
+
+table S2cNpcDied {
+  id:   string;
+  name: string;
+  drops:[string];   // item names dropped (for client display)
+  // Life the victim held before the killing blow. Source RecvNpcDie
+  // (GameClient GameMain.cpp:1503-1520) shows it as the final hurt number
+  // (AddHurtEffect(4, m_Life)) because NM_NPC_DIE replaces NM_NPC_LIFE.
+  life_before_death: int32;
+}
+
+table S2cNpcSpawned {
+  npc: NpcView;
+}
+
+// Atomic replacement of the current session's source-equivalent nearby list.
+table S2cNpcVisibility {
+  map_id:   string;
+  origin_x: uint16;
+  origin_y: uint16;
+  npcs:     [NpcView];
+  items:    [FloorItemView];
+}
+
+// Full entity upsert used for position, facing, action/state, and HP changes.
+table S2cNpcChanged {
+  npc: NpcView;
+}
+
+table S2cNpcDespawned {
+  id: string;
+}
+
+// Legacy Windows NM_SPC_RUN broadcast for an already-visible nearby player.
+// New Bevy/WASM remote movement uses S2cEntityMovement in movement.fbs.
+// Accepted Pos checkpoints are intentionally not broadcast.
+table S2cPlayerRun {
+  id:     string;
+  x:      uint16;
+  y:      uint16;
+  dest_x: uint16;
+  dest_y: uint16;
+  speed:  uint8;
+}
+
+// Legacy Windows NM_SPC_STAND broadcast. New Bevy/WASM remote movement uses
+// S2cEntityMovement in movement.fbs. Coordinates are server-authoritative.
+table S2cPlayerStand {
+  id:                string;
+  x:                 uint16;
+  y:                 uint16;
+  direction:         uint8;
+  appearance_action: uint8;
+  contact_name:      string;
+}
+
+// Windows NM_SPC_SIT broadcast for an already-visible nearby player.
+table S2cPlayerSit {
+  id: string;
+}
+
+// One authoritative presentation outcome. Dedicated state messages still own
+// HP, inventory, floor-item, and map mutation.
+table S2cActionResult {
+  kind:            ActionKind;
+  result:          ActionResult;
+  actor_id:        string;
+  target_id:       string;
+  ability:         string;
+  actor_x:         uint16;
+  actor_y:         uint16;
+  target_x:        uint16;
+  target_y:        uint16;
+  direction:       uint8;
+  damage:          int32;
+  target_life:     int32;
+  target_life_max: int32;
+  critical:        bool;
+  item_name:       string;
+  quantity:        uint32;
+  map_id:          string;
+  reason:          string;
+  // Stable selected-source identity; `ability` remains display text only.
+  skill_id:        string;
+  // Echoed from the originating command when one exists.
+  client_action_id:uint64;
+}
+
+// Server-owned selected-client magic-object lifecycle. A release starts the
+// source presentation with the exact cast seed; retirement stops one concrete
+// geometry phase at the authoritative collision/completion point.
+enum SkillPresentationKind : uint8 {
+  Unspecified = 0,
+  Released    = 1,
+  Retired     = 2,
+  ActorEffect = 3,
+  Preparing   = 4,
+  Cancelled   = 5,
+}
+
+table S2cSkillPresentation {
+  kind:           SkillPresentationKind;
+  cast_id:        string;
+  geometry_seed:  string;
+  actor_id:       string;
+  target_id:      string;
+  skill_id:       string;
+  level:          uint8;
+  actor_x:        uint16;
+  actor_y:        uint16;
+  target_x:       uint16;
+  target_y:       uint16;
+  direction:      uint8;
+  geometry_phase: uint16;
+  retire_x:       uint16;
+  retire_y:       uint16;
+  explode:        bool;
+  map_id:         string;
+  timer_carry:    uint8;
+  // Preparing: server-authored 135 px bar duration. Released: per-object
+  // launch delay for staggered source geometry such as random region falls.
+  duration_ms:    uint32;
+}
+
+// One private selected-client canvas transition. The browser applies the
+// first source mutation immediately, then advances at the fixed step cadence.
+table S2cScreenFade {
+  interaction_id:       string;
+  fade_id:              string;
+  sequence:             string;
+  from_level:           uint8;
+  target_level:         uint8;
+  step_ms:              uint16;
+  first_step_immediate: bool;
+  // Blocking source hosts require the matching C2s completion. Automatic
+  // recovery is renderer-only and deliberately never acknowledges.
+  requires_completion:  bool;
+}
+
+// One ephemeral, post-commit presentation fanned out to every connected
+// subscriber of the actor's current map. Definitions are canonical
+// source-catalogue identities, never arbitrary browser paths or commands.
+enum MapPresentationKind : uint8 {
+  Unspecified       = 0,
+  SelfAttachedEffect = 1,
+  WeatherLayer       = 2,
+}
+
+table S2cMapPresentation {
+  event_id:      string;
+  map_id:        string;
+  kind:          MapPresentationKind;
+  definition_id: string;
+}
+
+// One post-commit, connection-local presentation mutation matching the
+// selected client's RecvSpcCommand("删除任务", task). The server emits only a
+// source-audited exact task identity; arbitrary command strings and truncated
+// legacy bytes never cross the browser trust boundary.
+table S2cVisibleTaskLogDeleted {
+  event_id: string;
+  task_id:  string;
+}
+
+// Private selected-client window command emitted by source task hosts.
+enum TaskPanelKind : uint8 {
+  Unspecified = 0,
+  Shop        = 1,
+  Store       = 2,
+  TopTen      = 3,
+  Equipment   = 4,
+  Help        = 5,
+  Revive      = 6,
+  RevivePet   = 7,
+  TamePet     = 8,
+}
+
+table S2cTaskPanel {
+  kind: TaskPanelKind;
+  // Server-resolved shop catalogue ID for Shop; empty for other panels.
+  value: string;
+  // Exact actor that authorized the current source dialogue. Empty only for
+  // detached/global client scripts such as the cash-shop HUD entry.
+  npc_id: string;
+}
+
+// Typed replacement for the selected client's SendCommand("排行", index).
+// The server rebuilds player rows from all active persisted characters, so
+// offline characters remain eligible exactly as they were in top10_0..4.
+table C2sTopTenRequest {
+  category: uint8;
+}
+
+table TopTenRow {
+  item0: string;
+  item1: string;
+  item2: string;
+  item3: string;
+}
+
+table S2cTopTen {
+  category: uint8;
+  rows: [TopTenRow];
+}
+
+// A player was hit (sent to attacker + target + map broadcast)
+table S2cPlayerHit {
+  target_name:   string;
+  attacker_name: string;
+  damage:        int32;
+  element:       WuXing;   // element used (None = physical)
+  is_crit:       bool;
+  is_miss:       bool;
+}
+
+table S2cChat {
+  channel: Channel;
+  from:    string;
+  to:      string;    // "" = broadcast
+  text:    string;
+  // A system line announcing an item that entered the bag (GameClient
+  // RecvSpcGetItem 「你得到了%s，数量：%d」); the client gates it on 物品提示.
+  item_receipt: bool;
+}
+
+// Full inventory snapshot (sent after any change)
+table S2cInventory {
+  inventory: Inventory;
+  gold:      uint64;
+  store_gold:uint64;
+  item_gold: uint64;
+  cloth_appearance:uint16;
+  weapon_appearance:uint16;
+}
+
+// MountAppearance (owner refresh and NpcView remote composite) lives in npc.fbs.
+table S2cMountAppearance { sprite:MountAppearance; }
+
+table S2cGoldUpdate {
+  gold:       uint64;
+  store_gold: uint64;
+}
+
+table S2cSkillList {
+  skills: [SkillEntry];
+  // Always ten entries in source F1..F10 order; "" means empty.
+  quick_skill_ids: [string];
+}
+
+// NPC dialogue + quest reward summary
+table QuestItem {
+  name:     string;
+  quantity: uint16;
+}
+
+table S2cQuestResult {
+  npc_name:   string;
+  messages:   [string];    // dialogue lines to display
+  items_given:[QuestItem];
+  exp_gained: int64;
+  gold_delta: int64;
+  gold:       uint64;      // new total gold
+}
+
+table DialogueChoice {
+  id:             string;
+  label:          string;
+  // Empty for compact Select rows; exactly three source columns for KmChoice.
+  columns:        [string];
+  source_ordinal: int32;
+}
+
+// One source song12.fon draw operation. `font_index` is the zero-based glyph
+// index after KmDotFont's CP936/ASCII remapping. Absolute x/line positions
+// allow the browser to paint without re-encoding Unicode to CP936.
+table DialogueGlyph {
+  source_offset:uint16;
+  x:            uint16;
+  line:         uint8;
+  advance:      uint8;
+  font_index:   uint16;
+  color_rgb:    uint32;
+}
+
+// A browser-local KmDialog page. Only the final page advance resumes the
+// authoritative task VM.
+table DialoguePage {
+  source_start:uint16;
+  source_end:  uint16;
+  plain_text:  string;
+  glyphs:      [DialogueGlyph];
+}
+
+// Actor-resolved, presentation-only state. This keeps raw source operands on
+// S2cDialogueNode while making source layout deterministic and HTML-safe.
+table DialoguePresentation {
+  portrait_kind:    DialoguePortraitKind;
+  speaker_text:     string;
+  resolved_portrait:string;
+  portrait_loaded:  bool;
+  pages:            [DialoguePage];
+}
+
+// A presentation-only node issued by the authoritative task VM. `node_id` and
+// choice ids are stable source-derived identities; `interaction_id` is the
+// per-session replay boundary.
+table S2cDialogueNode {
+  interaction_id: string;
+  node_id:        string;
+  npc_id:         string;
+  kind:           DialogueNodeKind;
+  speaker:        string;
+  portrait:       string;
+  text:           string;
+  choices:        [DialogueChoice];
+  input_max_bytes:uint16;
+  // False only for presentation events such as ShowChoice without a polling
+  // GetChoice boundary. Such a table may outlive its task script.
+  requires_response:bool;
+  allow_cancel:    bool;
+  password_input:  bool;
+  presentation:    DialoguePresentation;
+}
+
+table TaskLifecycleRecord {
+  id:               string;
+  title:            string;
+  status:           TaskLifecycleStatus;
+  step:             int32;
+  cycle:            uint32;
+  completion_count: uint32;
+  repeatable:       bool;
+  failure_reason:   string;
+  revision:         uint64;
+  // Original TaskLog presentation for the record's current step. Keep these
+  // appended so persisted union discriminators and earlier field slots remain
+  // stable.
+  task_type:        string;
+  npc_names:        [string];
+  requirement_text:string;
+  description:      string;
+  reward_text:      string;
+  // 活动任务 (2026-11-19, appended): a task accepted at the 活动大使 (每日委托,
+  // 通天塔/灵兽谷/御风台 daily goals, 周活跃). It has no source 任务记录 entry
+  // and is shown in the task log by this flag. `activity_map` is where its
+  // objectives are done (empty for map-independent goals).
+  activity:         bool;
+  activity_map:     string;
+  // Source `[层次]` parent nodes of the task-log tree (TaskLog.cpp:175-186),
+  // appended 2026-11-22.
+  hierarchy:        [string];
+}
+
+table TaskObjectiveRecord {
+  id:       string;
+  task_id:  string;
+  cycle:    uint32;
+  step:     int32;
+  kind:     TaskObjectiveKind;
+  target:   string;
+  required: uint32;
+  progress: uint32;
+  complete: bool;
+  revision: uint64;
+}
+
+table TaskCount {
+  key:   string;
+  value: uint32;
+}
+
+table TaskString {
+  key:   string;
+  value: string;
+}
+
+table TaskPresentationTimer {
+  id:                       string;
+  task_id:                  string;
+  cycle:                    uint32;
+  step:                     int32;
+  duration_seconds:         uint32;
+  source_key:               string;
+  started_at_epoch_seconds: int64;
+  deadline_epoch_seconds:   int64;
+  reliability_deviation:    bool;
+  revision:                 uint64;
+}
+
+// Atomic replacement of lifecycle state plus the exact selected-server
+// `任务变量` typed namespace, `任务记录`, wall-clock timers, and first-stack
+// bag/quick presentation counts. `source_logs` is semantically ordered: first
+// insert appends, value updates retain position, deletion removes, and
+// reinsertion appends. `server_time_epoch_seconds` and every deadline belong
+// to the same atomic replacement.
+table S2cTaskSnapshot {
+  transition_seq:   uint64;
+  records:          [TaskLifecycleRecord];
+  variables:        [TaskVar];
+  source_logs:      [TaskVar];
+  objectives:       [TaskObjectiveRecord];
+  source_kill_counts:[TaskCount];
+  server_time_epoch_seconds:int64;
+  strings:          [TaskString];
+  timers:           [TaskPresentationTimer];
+  first_inventory_counts:[TaskCount];
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed. Never sent;
+// kept for the append-only rule.
+// Public half of one server-selected Question.ini row. The answer mask is
+// deliberately absent and cannot be recovered from this packet.
+table S2cQuestionPrompt {
+  source_index:      uint32;
+  question:          string;
+  answers:           [string];
+  seconds_remaining: uint8;
+  question_count:    uint8;
+  right_count:       uint8;
+  contest:           bool;
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed. Never sent;
+// kept for the append-only rule.
+// Result of one answer attempt. `correct_answer` is disclosed only when
+// accepted=true. Rejections use the 255 sentinel and a stable machine reason.
+table S2cQuestionResult {
+  accepted:       bool;
+  reason:         string;
+  source_index:   uint32;
+  selected_answer:uint8 = 255;
+  correct_answer: uint8 = 255;
+  correct:        bool;
+  question_count: uint8;
+  right_count:    uint8;
+  quest_points:   int32;
+  contest:        bool;
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed. Never sent;
+// kept for the append-only rule.
+// Terminal response to Finish (or a rejected Start). Counts capture the score
+// before the selected reward script resets its transient round state.
+table S2cQuestionClosed {
+  awarded:       bool;
+  reason:        string;
+  question_count:uint8;
+  right_count:   uint8;
+  quest_points:  int32;
+  contest:       bool;
+}
+
+// DEPRECATED (2026-11-19): the 知识问答 / 知识竞赛 quiz was removed. Never sent;
+// kept for the append-only rule.
+// The selected Windows client presents this as a yes/no MessageTip. The
+// opaque id scopes acceptance to the exact authenticated connection that was
+// eligible when SendQuestionToAll ran. `open=false` acknowledges consumption
+// or rejection without exposing another pending capability.
+table S2cQuestionInvitation {
+  invitation_id: string;
+  open:          bool;
+  max_daily:     uint8;
+  reason:        string;
+  text:          string;
+}
+
+// Selected SendSpcCommand("角色改名") and reciprocal "结缘" presentation.
+// Nearby observers receive the authoritative old-despawn/new-spawn pair
+// instead of this private owner notification.
+table S2cPlayerRenamed {
+  old_name:     string;
+  new_name:     string;
+  self_renamed: bool;
+}
+
+// Shop
+table ShopEntry {
+  item_id:   string;
+  item_name: string;
+  unit_price: uint64;
+  currency:  ShopCurrency;
+  stock:     int32;   // -1 = unlimited
+  available: bool;
+  hud_x:     int32;
+  hud_y:     int32;
+  configured_quantity: uint16;
+  // 藏珍阁 rows: the delivered item's ShopItem.txt attributes
+  // (KmItemShop::LoadItem 类别/品质/五行/认主/属性/有效期); zero on NPC rows.
+  item_class: int32;
+  quality: int32;
+  wu_xing: WuXing;
+  bound: bool;
+  appearance_flags: uint32;
+  expires_at_day: int32;  // local calendar day, 0 = no expiry
+}
+
+table S2cShopList {
+  shop_id:  string;
+  kind:     ShopKind;
+  npc_id:   string;
+  npc_name: string;
+  items:    [ShopEntry];
+}
+
+table S2cShopResult {
+  ok:          bool;
+  reason:      string;
+  shop_id:     string;
+  item_name:   string;
+  quantity:    uint16;
+  currency:    ShopCurrency;
+  unit_price:  uint64;
+  total_price: uint64;
+  gold:        uint64;
+  store_gold:  uint64;
+  item_gold:   uint64;
+}
+
+table VendingListing {
+  slot:       uint8;
+  item:       ItemSlot;
+  unit_price:uint64;
+}
+
+table S2cVendingView {
+  seller_id:   string;
+  seller_name: string;
+  advertisement:string;
+  listings:    [VendingListing];
+}
+
+table S2cVendingResult {
+  command:      VendingCommand;
+  ok:           bool;
+  reason:       string;
+  seller_id:    string;
+  slot:         uint8;
+  item_name:    string;
+  quantity:     uint16;
+  unit_price:   uint64;
+  total_price:  uint64;
+  gold:         uint64;
+  on_sale:      bool;
+  advertisement:string;
+  // GameMain.cpp:11176-11178 NM_BUY_SALE_ITEM: the buyer's name, sent only
+  // to the seller of a completed purchase.
+  buyer_name:   string;
+}
+
+// Source LeaveWordLog.cpp rows for one player's stall. The server keeps at
+// most twenty rows, matching GameMain.cpp::RecvSaleWord.
+table VendingWord {
+  author:string;
+  word:string;
+}
+
+table S2cVendingWords {
+  seller_id:string;
+  seller_name:string;
+  words:[VendingWord];
+}
+
+table TradeOfferItem {
+  slot: uint8;
+  item: ItemSlot;
+}
+
+table S2cTradeInvitation {
+  requester_id: string;
+  requester_name: string;
+}
+
+table S2cTradeState {
+  active: bool;
+  completed: bool;
+  session_id: string;
+  partner_name: string;
+  self_items: [TradeOfferItem];
+  partner_items: [TradeOfferItem];
+  self_gold: uint64;
+  partner_gold: uint64;
+  self_locked: bool;
+  partner_locked: bool;
+  self_confirmed: bool;
+  partner_confirmed: bool;
+  reason: string;
+}
+
+// Crafting
+table S2cCraftResult {
+  ok:          bool;
+  output_item: string;
+  consumed:    [string];
+  reason:      string;
+  phase:       CraftPhase;
+  action:      uint8 = 255;
+  operation:   string;
+  recipe:      string;
+  quantity:    uint16;
+  delay_seconds: uint8;
+  gold:        uint64;
+  numen:       int32;
+  skill_name:  string;
+  skill_level: uint8;
+  skill_exp:   int32;
+  remaining:   uint8; // number of requested batch iterations still pending
+}
+
+// Level-up
+table S2cLevelUp {
+  level:    uint8;
+  base_pts: int32;   // total unspent 潜能点
+}
+
+// Floor item appeared (broadcast to map)
+table S2cFloorItem {
+  item: FloorItemView;
+  appeared: bool;   // true=new drop, false=item removed
+}
+
+// Party roster update
+table TeamMember {
+  name:     string;
+  level:    uint8;
+  profession: Profession;
+  life:     int32;
+  life_max: int32;
+  // Appended: which client the member uses (Unspecified when not connected).
+  online_client: ClientKind;
+  // Appended: KsSpc::m_Sex. The source team list frame (组队列表.Img,
+  // TmNetTeamMember::Head) is Profession * 2 + Sex.
+  gender: Gender;
+}
+
+enum TeamInspectionKind : uint8 {
+  TeamInspectionKindUnspecified = 0,
+  Attributes = 1,
+  Equipment = 2,
+  Coordinates = 3,
+}
+
+// One private response embedded in S2cTeamUpdate. Keeping this optional field
+// on the established roster message lets older clients ignore inspections
+// while current clients retain the source's typed SeeState/SeeItem behavior.
+table TeamInspection {
+  kind: TeamInspectionKind;
+  name: string;
+  map_id: string;
+  x: uint16;
+  y: uint16;
+
+  gender: Gender;
+  portrait: uint8;
+  profession: Profession;
+  asc_class: AscensionClass;
+  asc_path: uint8;
+  level: uint8;
+  exp: int64;
+  numen: int32;
+  fame: int32;
+  honor: int32;
+  rank: int32;
+  flower: string;
+  married: bool;
+  partner: string;
+  favor: int32;
+  master: string;
+  prentice: string;
+
+  // The selected server exposes these details only to a GM, the target's
+  // partner, or a viewer carrying 天眼符. Equipment itself is always visible.
+  details_visible: bool;
+  strength: int32;
+  celerity: int32;
+  body: int32;
+  soul: int32;
+  base_pts: int32;
+  attack_wu_xing: uint8;
+  defend_wu_xing: uint8;
+  phys_atk: int32;
+  phys_def: int32;
+  magic_atk: int32;
+  magic_def: int32;
+  fire_atk: int32;
+  fire_def: int32;
+  lightning_atk: int32;
+  lightning_def: int32;
+  ice_atk: int32;
+  ice_def: int32;
+  poison_atk: int32;
+  poison_def: int32;
+  accuracy: int32;
+  dodge: int32;
+  life: int32;
+  life_max: int32;
+  thew: int32;
+  thew_max: int32;
+  mana: int32;
+  mana_max: int32;
+  equip: [ItemSlot];
+  bag: [ItemSlot];
+  gold: uint64;
+}
+
+table S2cTeamUpdate {
+  leader:  string;    // "" = no party
+  members: [TeamMember];
+  exp_mode: uint8;    // source m_ExpKind: 0=exclusive, 1=shared
+  item_mode: uint8;   // source m_ItemKind: 0=personal, 1=free, 2=round-robin
+  inspection: TeamInspection;
+}
+
+// Process-local invitation capability. `active=false` explicitly closes the
+// source MessageTip so reject/accept never leaves stale client UI behind.
+table S2cTeamInvitation {
+  leader: string;
+  active: bool;
+}
+
+// Source Team.cpp WantJoinYou prompt. This is deliberately distinct from an
+// invitation: the recipient is an existing party leader, not an invitee.
+table S2cTeamApplication {
+  applicant: string;
+  active: bool;
+}
+
+// Force disconnect
+table S2cKick {
+  reason: string;
+}
+
+// PK value changed
+table S2cPkUpdate {
+  pk:    int32;
+  honor: int32;
+  fame:  int32;
+}
+
+// Full friend list push
+table FriendEntry {
+  name:      string;
+  online:    bool;
+  map:       string;   // "" if offline
+  // Exact selected-server `TmNetSpcFriend::Favor` / `SpcFavor` values.
+  // These must ride every complete list replacement or an online-status push
+  // would erase the offline tooltip and teammate-favor state in the client.
+  favor:       int32;
+  other_favor: int32;
+  // Appended: which client the online friend uses (Unspecified when offline).
+  online_client: ClientKind;
+}
+
+table S2cFriendList {
+  friends: [FriendEntry];
+}
+
+// Source Friend.cpp `看好友`: a dedicated typed response, not a periodic
+// world snapshot and not the team-only SeeState/SeeItem payload.
+table S2cFriendProfile {
+  name: string;
+  favor: int32;
+  level: int32;
+  fame: int32;
+  partner: string;
+  profession: string;
+  guild: string;
+  relation: string;
+  location: string;
+  portrait: int32;
+  gender: Gender;
+  married: bool;
+}
+
+// Source AddFriendPassive is presented through the global MessageTip.  The
+// explicit close packet prevents a stale prompt after accept/reject.
+table S2cFriendInvitation {
+  requester: string;
+  active: bool;
+}
+
+// Complete non-friend relationship projection. Presence is intentionally not
+// attached: source Friend.cpp renders these as isolated name lists.
+table S2cFriendRelations {
+  enemies: [string];
+  blocked: [string];
+}
+
+// Not in the original and never sent (see C2sDuel).
+table S2cDuelResult {
+  winner: string;
+  loser:  string;
+}
+
+// Guild
+enum GuildDecision:uint8 { Reject = 0, Accept = 1 }
+enum GuildViewScope:uint8 { Own = 0, Other = 1 }
+enum GuildOperation:uint8 {
+  Inspect = 0,
+  Create = 1,
+  Apply = 2,
+  DecideApplication = 3,
+  Invite = 4,
+  DecideInvitation = 5,
+  PublishNotice = 6,
+  DeleteNotice = 7,
+  AssignRank = 8,
+  AssignTitle = 9,
+  Kick = 10,
+  Leave = 11,
+  TransferMaster = 12,
+  Dissolve = 13,
+  Donate = 14
+}
+enum GuildMemberDeltaKind:uint8 { Upsert = 0, Remove = 1 }
+enum GuildNoticeDeltaKind:uint8 { Upsert = 0, Remove = 1 }
+
+table C2sGuildInspect {
+  client_request_id:uint64;
+  target:string; // empty = own guild; otherwise inspect this nearby character
+}
+table C2sGuildCreate {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  name:string;
+}
+table C2sGuildApply {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  officer:string;
+}
+table C2sGuildApplicationDecision {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  applicant:string;
+  decision:GuildDecision;
+}
+table C2sGuildInvite {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  target:string;
+}
+table C2sGuildInvitationDecision {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  guild_name:string;
+  decision:GuildDecision;
+}
+table C2sGuildPublishNotice {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  text:string;
+}
+table C2sGuildDeleteNotice {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  notice_id:uint64;
+}
+table C2sGuildAssignRank {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  target:string;
+  rank:string;
+}
+table C2sGuildAssignTitle {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  target:string;
+  title:string;
+}
+table C2sGuildKick {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  target:string;
+  reason:string;
+}
+table C2sGuildLeave {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  reason:string;
+}
+table C2sGuildTransferMaster {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  target:string;
+  reason:string;
+}
+table C2sGuildDissolve {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  reason:string;
+}
+table C2sGuildDonate {
+  client_request_id:uint64;
+  expected_revision:uint64;
+  gold:uint64;
+}
+
+// Marriage
+table C2sMarry { partner:string; }
+table C2sMarryAccept { partner:string; }
+table C2sDivorce {}
+
+// Ascension
+table C2sAscend { path:uint8; }
+
+// Retired auction-house slots. The original game has no auction house, so the
+// feature was removed (2026-11-17). Union discriminators are a wire ABI and
+// persisted map frames store them, so these empty placeholders keep every
+// later variant's value. Encoders never emit them and decoders reject them as
+// unsupported variants (fail closed).
+table C2sRetiredAuctionList {}
+table C2sRetiredAuctionBid {}
+table C2sRetiredAuctionBuyout {}
+table C2sRetiredAuctionCancel {}
+table C2sRetiredAuctionSearch {}
+
+table GuildMemberView {
+  name:string;
+  rank:string;
+  title:string;
+  level:uint8;
+  online:bool;
+  contribution:int64;
+  // Appended: which client the online member uses (Unspecified when offline).
+  online_client:ClientKind;
+}
+
+table GuildNoticeView {
+  id:uint64;
+  author:string;
+  text:string;
+  created_at_unix_ms:uint64;
+}
+
+table S2cGuildInfo {
+  revision:uint64;
+  scope:GuildViewScope;
+  name:string;
+  master:string;
+  level:int32;
+  exp:int64;
+  fame:int32;
+  money:int64;
+  members:[GuildMemberView];
+  notices:[GuildNoticeView];
+}
+
+table S2cGuildMemberDelta {
+  guild_name:string;
+  revision:uint64;
+  kind:GuildMemberDeltaKind;
+  member:GuildMemberView;
+  member_name:string; // identity retained for Remove, where member is absent
+}
+
+table S2cGuildNoticeDelta {
+  guild_name:string;
+  revision:uint64;
+  kind:GuildNoticeDeltaKind;
+  notice:GuildNoticeView;
+  notice_id:uint64; // identity retained for Remove, where notice is absent
+}
+
+table S2cGuildInvitation {
+  request_id:uint64;
+  guild_name:string;
+  inviter:string;
+  expires_at_unix_ms:uint64;
+  guild_revision:uint64;
+}
+
+table S2cGuildApplication {
+  request_id:uint64;
+  guild_name:string;
+  applicant:string;
+  applicant_level:uint8;
+  expires_at_unix_ms:uint64;
+}
+
+table S2cGuildCommandResult {
+  client_request_id:uint64;
+  operation:GuildOperation;
+  ok:bool;
+  reason:string;
+  guild_revision:uint64;
+}
+
+table S2cGuildUpdate {
+  name:string;
+  level:int32;
+  exp:int64;
+  fame:int32;
+  money:int64;
+  member_count:uint32;
+}
+
+table S2cMarryResult {
+  ok:bool;
+  partner:string;
+  reason:string;
+}
+
+table S2cAscendResult {
+  ok:bool;
+  new_class:AscensionClass;
+  reason:string;
+}
+
+// Retired auction-house result slots; see C2sRetiredAuctionList.
+table S2cRetiredAuctionListResult {}
+table S2cRetiredAuctionSearchResult {}
+
+// Character creation originates in the authenticated lobby. Raw transports
+// enter after success; gRPC remains lobby-only. `TmNetPlayerNew` declares all
+// three source-selection fields as WORDs (`blade2/src/KmMsgDef.h:343-348`);
+// sex is 0/1 and profession is 0/1/2.
+table C2sCreateChar {
+  name:string;
+  gender:uint16;
+  portrait:uint16;
+  profession:uint16;
+}
+
+table S2cCreateCharResult {
+  ok:bool;
+  reason:string;
+  character:CharBrief;
+}
+
+table S2cSelectCharFail {
+  reason:string;
+}

@@ -1,0 +1,106 @@
+// npc.fbs — NPC/monster view tables for xlqy3 network protocol.
+// Reference: docs/combat.md §NPC/Monster AI
+
+include "common.fbs";
+include "player.fbs";
+
+namespace xlqy3.proto;
+
+// Server-derived mounted composite (mount + rider). Sent owner-only in
+// S2cMountAppearance (an absent sprite clears the previous descriptor; active
+// riding remains in StateUpdate) and per mounted player in NpcView. Declared
+// here so NpcView can reference it; moving a declaration does not change the
+// binary layout.
+table MountAppearance {
+  frame_base:string;
+  frame_width:uint32;
+  frame_height:uint32;
+  directions:uint32;
+  frames_per_direction:uint32;
+  center_x:int64;
+  center_y:int64;
+  cloth_appearance:uint16;
+  weapon_appearance:uint16;
+  stand_frame_ms:uint32;
+  run_frame_ms:uint32;
+  // Appended: rider 衣服 first-frame OffsetY per direction in composite
+  // coordinates (source KmObj::DrawName anchors labels to m_Image[0]).
+  stand_first_frame_offset_y_by_direction:[int32];
+  run_first_frame_offset_y_by_direction:[int32];
+}
+// ── NPC view (sent on map enter and updates) ──────────────────────────────────
+
+table NpcView {
+  id:       string;    // runtime entity id used by client commands
+  name:     string;    // template name (e.g. "恶蛆")
+  x:        uint16;
+  y:        uint16;
+  level:    uint8;
+  hp:       int32;
+  hp_max:   int32;
+  element:  WuXing;   // Wu Xing element (used in damage multiplier)
+  monster_grade: MonsterGrade;
+  boss_kind: BossKind;
+  template_id: string; // stable source-catalogue identity
+  spawn_id:    string; // stable source-placement identity
+  entity_kind: EntityKind;
+  chr_file: string;       // authoritative source .chr selected by the server
+  direction: uint8;       // original eight-direction value
+  state: EntityState;     // runtime animation/motion state
+  interaction: EntityInteraction; // semantic original m_Action / ACT_* value
+  anchor_x: uint16;       // source IMG centre used as the render anchor
+  anchor_y: uint16;
+  has_anchor: bool;       // false when the source visual could not be resolved
+  home_x: uint16;         // original m_OriginX
+  home_y: uint16;         // original m_OriginY
+  // Appended player-only fields. They are zero/empty for source NPCs.
+  profession: uint8;
+  gender: uint8;
+  asc_class: AscensionClass;
+  menpai: string;
+  pk: int32;
+  honor: int32;
+  mounted: bool;
+  mount_id: uint8;
+  speed: uint8;
+  flying: bool; // source .chr [Init] flight; opens LOW_OBST, never MAP_OBST
+  on_sale: bool; // player-only source m_OnSale
+  sale_ad: string; // player-only source stall advertisement
+  owner_name: string; // pet/summon owner; empty for all other entities
+  cloth_appearance: uint16; // source m_Cloth; high byte is scripted body
+  weapon_appearance: uint16; // source m_Weapon; zero omits the weapon layer
+  // KmMpc::DrawMenpai paints `帮派名[称号]` above the actor. The original keeps
+  // the guild name in a field named m_Menpai (GameMain.cpp:3513 uses it as the
+  // guild-list key); we split 门派 from 帮派, so `menpai` above stays the sect
+  // and these two carry the label. Appended last for wire compatibility.
+  guild_name: string;
+  guild_title: string;
+  // Source m_ClothClass / m_WeaponClass (KsSpc.h:93-94; NM_SPC_CHANGE and
+  // NM_MAP_MPC): equipped clothes/weapon item class 1 法 .. 4 神, 0 for 凡
+  // or when the effect is hidden (transformed body, wedding outfit, no
+  // weapon). They select the source 衣服特效 / 武器特效. Appended last.
+  cloth_class: uint8;
+  weapon_class: uint8;
+  // Source NM_SPC_CHANGE (GameClient GameMain.cpp RecvSpcChange) updates a
+  // nearby Mpc's m_Mount live, then UpdateEquip + DoStand. Mounted players
+  // carry the server-derived composite (with rider label offsets) so
+  // incremental NpcChanged/Spawned/Visibility switch observers to the
+  // mounted sprite exactly like a full snapshot. Absent when not mounted.
+  // Appended last.
+  mount_appearance: MountAppearance;
+  // Source m_StateEffect[EFFECT_HIDE] > 0 (or GM HIDE flag): observer clients
+  // fade teammates to 16/32 and non-teammates to 1/32 unless EFFECT_FIND_HIDE
+  // is active (GameMain.cpp:1333-1345, KmNpc.cpp:559-579). Appended last.
+  hidden: bool;
+}
+
+// ── Floor item (source-nearby dropped loot) ──────────────────────────────────
+
+table FloorItemView {
+  id:       string;   // unique drop id (used in C2sPickup)
+  name:     string;   // item name
+  x:        uint16;
+  y:        uint16;
+  owner:    string;   // "" = anyone can pick up; otherwise protected for 30 s
+  item:     ItemSlot; // complete KsItem instance; name is retained for compatibility
+}

@@ -1,0 +1,42 @@
+{
+  "id": "缘助有情人",
+  "name": "缘助有情人",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "仵作"
+      ],
+      "task_text": "到巫山从熊类身上剥去取10张熊皮，并取得无根水10份，雄黄5份交给仵作",
+      "description": "经过忤作的讲解终于知道了当年发生的惨案",
+      "required_items": [
+        {
+          "item_name": "熊皮",
+          "count": 10
+        },
+        {
+          "item_name": "雄黄",
+          "count": 5
+        },
+        {
+          "item_name": "无根水",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 51000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

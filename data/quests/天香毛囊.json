@@ -1,0 +1,59 @@
+{
+  "id": "天香毛囊",
+  "name": "天香毛囊",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "薛公子",
+        "大盗无影"
+      ],
+      "task_text": "帮助薛公子铲除大盗无影。",
+      "description": "薛公子说大盗无影盗窃了他家很多东西。还企图调戏他家丫鬟小翠，他保护小翠却被无影打破了头。出于报复心理或者某种隐情薛公子不想报官，想请求您铲除位于杭州城郊外西北方向的大盗无影。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "大盗无影",
+        "薛公子",
+        "丫鬟小翠"
+      ],
+      "task_text": "找大盗无影查问此事.并回去找当事人丫鬟小翠了解实情。",
+      "description": "找到无影后与其当面对峙，发现此人并不象薛公子口中那样十恶不赦，事情似乎另有隐情。只好找当事人丫鬟小翠一探究竟。回到薛家大院，找到在院落里正在干活的丫鬟小翠问清事情真相。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "丫鬟小翠",
+        "薛公子"
+      ],
+      "task_text": "真相大白，警告薛公子。",
+      "description": "再三追问下,丫鬟小翠终于吞吞吐吐的说出了实情。得知事情真相后惩治薛公子.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "馒头3个或清酒3个",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

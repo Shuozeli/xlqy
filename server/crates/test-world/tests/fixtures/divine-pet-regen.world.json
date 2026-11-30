@@ -1,0 +1,107 @@
+{
+  "format": "xlqy-test-world",
+  "id": "pets/divine-pet-regen",
+  "random_seed": 261126,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "divine-pet-regen-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "divine-pet-regen-player",
+          "name": "神兽回血甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100,
+            "life_skill_points": 100
+          },
+          "pools": {
+            "pet_life": 1000
+          },
+          "currencies": {
+            "gold": 0
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8142,
+            "y": 7777
+          },
+          "equipment": [
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "enchant": 7,
+              "bound": true,
+              "quality": 4,
+              "item_class": 4,
+              "pet_level": 80,
+              "pet_faith": 220
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-pet-regen-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "immortal-pet-regen-player",
+          "name": "仙兽回血乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 80,
+          "ascension": 3,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 400,
+            "fight_points": 100,
+            "life_skill_points": 100
+          },
+          "pools": {
+            "pet_life": 1000
+          },
+          "currencies": {
+            "gold": 0
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 8400,
+            "y": 7777
+          },
+          "equipment": [
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "enchant": 7,
+              "bound": true,
+              "quality": 4,
+              "item_class": 3,
+              "pet_level": 80,
+              "pet_faith": 220
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -1,0 +1,32 @@
+{
+  "format": "xlqy-test-world",
+  "id": "crafting/source-lifecycle",
+  "random_seed": 240830,
+  "clock": { "kind": "controlled", "unix_ms": 1788048000000 },
+  "accounts": [
+    {
+      "id": "crafting-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "crafting-player",
+          "name": "制药甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "bag": [
+            { "slot": 0, "item": "止血草", "quantity": 6 }
+          ],
+          "skills": [
+            { "skill": "生活/制药", "level": 9 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

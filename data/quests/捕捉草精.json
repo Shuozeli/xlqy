@@ -1,0 +1,62 @@
+{
+  "id": "捕捉草精",
+  "name": "捕捉草精",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步修"
+      ],
+      "task_text": "到衡山山洞前去修行.",
+      "description": "修行之路莫非修身健魄，衡山山洞出没着很多强大的妖魔鬼怪，去修炼",
+      "required_items": [
+        {
+          "item_name": "无头战甲魔",
+          "count": 4
+        },
+        {
+          "item_name": "白骨女妖",
+          "count": 4
+        },
+        {
+          "item_name": "石皮鬼煞",
+          "count": 4
+        },
+        {
+          "item_name": "凶鬼屠魔",
+          "count": 4
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "无头战甲魔",
+          "count": 4
+        },
+        {
+          "npc_name": "白骨女妖",
+          "count": 4
+        },
+        {
+          "npc_name": "石皮鬼煞",
+          "count": 4
+        },
+        {
+          "npc_name": "凶鬼屠魔",
+          "count": 4
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：860\n经验：一定经验",
+        "gold": 860,
+        "exp_scaled": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

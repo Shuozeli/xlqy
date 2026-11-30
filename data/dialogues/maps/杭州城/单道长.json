@@ -1,0 +1,169 @@
+{
+  "npc_name": "单道长",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "单道长",
+      "text": "想跟我学炼丹之术.哈哈哈哈哈哈!你知道我是谁吗?我的丹药可是吃死人不负责的，你敢吃?",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetTaskLog(\"怪异的炼丹师 \",$tmp)",
+          "If($tmp >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "单道长",
+      "text": "恭喜成功了。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($怪异的炼丹师 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "单道长",
+      "text": "想跟我学炼丹之术.哈哈哈哈哈哈!你知道我是谁吗?我的丹药可是吃死人不负责的，你敢吃?",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [
+        {
+          "text": "1、我天不怕地不怕,当然敢了。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、算了吧,话可以乱说,东西可不能乱吃啊!我还是走了!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "单道长",
+      "text": "好有魄力,想给我学丹道就看你有没有那个造化了。你去找到<color=255,128,0>鲜蛇胆</color>只要带5个回来就可以了。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "你就等我找到鲜蛇胆吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($怪异的炼丹师 == 1)",
+          "GetItem (\"鲜蛇胆\",5,$鲜蛇胆)",
+          "If ($鲜蛇胆 << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "单道长",
+      "text": "五个鲜蛇胆,赶快去找吧。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "单道长",
+      "text": "不错不错,还能找到鲜蛇胆,不错。但是光是有鲜蛇胆是不够的,还需要收集到树妖的<color=255,128,0>根须</color>。怎么样?还敢不敢啊?",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "蛇胆都敢,这个能让我怕,当然敢了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\单道长的奖励.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "单道长",
+      "text": "有胆量,那你去找<color=255,128,0>巨斧强盗</color>吧。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($怪异的炼丹师 == 2)",
+          "GetItem(\"根须\",$根须)",
+          "If ($根须 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "单道长",
+      "text": "赶紧去找根须吧。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "单道长",
+      "text": "不错不错,总算是找到了根须。少侠前途无量，让老夫刮目相看了。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\单道长的奖励.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "单道长",
+      "text": "你这人还是比较有胆量的。",
+      "img": "\\Head\\邪派\\弟子\\008.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

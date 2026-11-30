@@ -1,0 +1,136 @@
+// Typed map resources and pathfinding responses.
+//
+// Tile and sprite paths are dictionary encoded so a large map does not repeat
+// the same strings tens of thousands of times on the wire. Zero in
+// tile_indices means an empty cell; every other value is a one-based index into
+// tile_names.
+
+namespace xlqy3.proto;
+
+struct MapCoord {
+  x:int;
+  y:int;
+}
+
+table MapSceneObject {
+  sprite_index:uint;
+  x:int;
+  y:int;
+  x1:int;
+  y1:int;
+  x2:int;
+  y2:int;
+  quad:[MapCoord];
+  // Source `TmImgHead.Frames` of the object's `.img`. Zero (absent) or one
+  // is a static object. Frame N is the sprite path with `_f000.png` replaced
+  // by `_fNNN.png`; every frame is exported on the full image canvas.
+  frame_count:ushort;
+  // Source `.obj` key `间隔` (`KmObj::m_Interval`). `KmObj::NextFrame`
+  // advances once when its post-incremented tick counter exceeds it.
+  frame_interval:int;
+}
+
+// Source `.npc` behavior values used by `KmSearchNpc::ShowSearch`.
+// The query window includes only Friendly (the original `m_Kind == 0`).
+enum MapNpcBehavior:ubyte {
+  Friendly     = 0,
+  PassiveEnemy = 1,
+  ActiveEnemy  = 2
+}
+
+table MapNpcPlacement {
+  name:string;
+  x:int;
+  y:int;
+  behavior:MapNpcBehavior = Friendly;
+}
+
+table S2cMapResource {
+  map:string;
+  image:string;
+  tile_base:string;
+  world_width:uint;
+  world_height:uint;
+  tile_columns:uint;
+  tile_rows:uint;
+  cell_width:float;
+  cell_height:float;
+  tile_names:[string];
+  tile_indices:[ushort];
+  sprite_names:[string];
+  ground_objects:[MapSceneObject];
+  scene_objects:[MapSceneObject];
+  blocked:[MapCoord];
+  // Complete static placement declaration for this map. This is deliberately
+  // independent from the network visibility set used by world rendering.
+  npc_placements:[MapNpcPlacement];
+  // Static source obstacle grid (`KsMapObst`, the same `.obs` grid the
+  // server validates against) for client-side `KmMapPath::FindPath`:
+  // obstacle_columns x obstacle_rows cells of 64x32 world units, two bits
+  // per cell, row-major, least-significant pair first. 0 = passable,
+  // 1 = LOW_OBST (open while mounted), 2 = MAP_OBST; 3 is invalid and fails
+  // the whole grid closed. Absent on frames compiled before the grid.
+  obstacle_columns:uint;
+  obstacle_rows:uint;
+  obstacle_classes:[ubyte];
+}
+
+table S2cPathResponse {
+  request_end:MapCoord;
+  effective_end:MapCoord;
+  target_was_blocked:bool;
+  waypoints:[MapCoord];
+  // Absent on the existing HTTP path endpoint; nonzero for correlated
+  // Steam/WebSocket queries. Append fields to preserve the old table layout.
+  request_id:ulong;
+  map:string;
+}
+
+table C2sMapRequest {
+  request_id:ulong;
+  map:string;
+}
+
+table C2sPathRequest {
+  request_id:ulong;
+  map:string;
+  start:MapCoord;
+  end:MapCoord;
+  mounted:bool;
+  // Remote actor manual paths may not use the local click-to-walk fallback.
+  strict_source:bool;
+}
+
+enum ResourceErrorKind:ubyte {
+  Unspecified = 0,
+  InvalidRequest,
+  Unauthorized,
+  MapUnavailable,
+  NoPath,
+  ResponseTooLarge,
+  RateLimited
+}
+
+table S2cResourceError {
+  request_id:ulong;
+  map:string;
+  kind:ResourceErrorKind = Unspecified;
+}
+
+// Text web client navigation table of one map: the source obstacle grid as
+// bits and the friendly NPC placements (查找NPC), compiled offline from the
+// typed S2cMapResource frames and served as a static, content-hashed file
+// (`nav/<hash>.fbs`, a size-prefixed root of this table). Never sent by the
+// game server. Readers require `version == 1` and a bit vector that covers
+// exactly `grid_columns * grid_rows` cells.
+table WebMapNavDigest {
+  version:ushort;
+  map:string;
+  cell_width:float;
+  cell_height:float;
+  grid_columns:uint;
+  grid_rows:uint;
+  // Row-major obstacle bits, least-significant bit first; 1 = blocked.
+  blocked_bits:[ubyte];
+  npc_placements:[MapNpcPlacement];
+}

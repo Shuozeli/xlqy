@@ -1,0 +1,212 @@
+{
+  "npc_name": "少林叛僧",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "少林叛僧",
+      "text": "少林寺!!!哼.......",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无师自通 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "少林叛僧",
+      "text": "什么破烂佛经......",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($少林叛僧 == 0)",
+          "RunTask(\"\\Task\\杭州城\\找少林叛僧.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "少林叛僧",
+      "text": "总有一天我会有钱,有权,有女人的!少林寺要不要我都没有关系,哼!",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "听说你有一件宝贝？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "少林叛僧",
+      "text": "何仙姑的在世元神!",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "是了是了!让给我行不行!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "少林叛僧",
+      "text": "行,当然行了。我的条件不高,20个<color=255,128,0>天青石</color>，20个<color=255,128,0>上等紫檀木</color>.",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "主角",
+      "text": "啊!这么多,能不能少一点？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "少林叛僧",
+      "text": "不行!要不要随你！",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [
+        {
+          "text": "好的,我去找找看。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "还是以后再说吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "少林叛僧",
+      "text": "这就对了！",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($少林叛僧,1)",
+          "AddTaskLog(\"【八仙】贪婪的叛僧\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "少林叛僧",
+      "text": "那你还是想好了再来吧！",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($少林叛僧 == 1)",
+          "GetItem(\"天青石\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "少林叛僧",
+      "text": "天青石不够啊！",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"上等紫檀木\",20,$tmp)",
+          "If($tmp << 20)"
+        ]
+      }
+    },
+    {
+      "id": "Main_38",
+      "speaker": "少林叛僧",
+      "text": "上等紫檀木不够啊！",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "少林叛僧",
+      "text": "恩，这样最公道，东西给你了!",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\少林叛僧的奖励.txt\")",
+          "//SetTaskVar($少林叛僧,3)",
+          "Return",
+          "EndIf",
+          "If($少林叛僧 >= 3)",
+          "GetItem(\"何仙姑元神\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "少林叛僧",
+      "text": "一手交钱一手交货真是硬道理!!!",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补何仙姑元神.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_53",
+      "speaker": "少林叛僧",
+      "text": "少林寺...哼哼!!!",
+      "img": "\\Head\\城镇\\特色\\002.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

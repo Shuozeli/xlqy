@@ -1,0 +1,43 @@
+{
+  "npc_name": "乞丐甲",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "乞丐甲",
+      "text": "哎，最近什么东西的价格都涨了，日子难过啊！",
+      "img": "\\head\\城镇\\特色\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "乞丐乙",
+      "text": "就是，还是做乞丐好啊，一不用找工作，二不用找房子，三不用找老婆，往这里一坐，伸伸手，一天的饭钱就有了！舒服啊！",
+      "img": "\\head\\城镇\\特色\\015.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "乞丐甲",
+      "text": "嘘！小点声，有人来了，别让他听见了，也想当乞丐，抢我们的生意啊！",
+      "img": "\\head\\城镇\\特色\\007.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "（。。。。。。谁会抢着当乞丐啊！）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

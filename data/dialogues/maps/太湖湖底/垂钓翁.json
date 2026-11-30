@@ -1,0 +1,222 @@
+{
+  "npc_name": "垂钓翁",
+  "map_name": "太湖湖底",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "垂钓翁",
+      "text": "湖底的宝贝如此多?此间乐,不思蜀也!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetLevel($L)",
+          "If($L << 42)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "垂钓翁",
+      "text": "明月何时照我还?",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($湖底渔翁 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "垂钓翁",
+      "text": "稀客,稀客,莫不是我能回去了?",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "老伯这是?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "垂钓翁",
+      "text": "我一个月前在太湖泛舟垂钓,被一条大鱼拉进了水里.本来以为自己死定了,谁知这里却有气孔与湖面相通,老夫以生鱼充饥,侥幸不死啊.",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "那老伯为何不回到岸上呢?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "垂钓翁",
+      "text": "老夫不会武功,走不出这条湖底通道啊.你年纪轻,一身的力气,愿不愿意帮老夫清理这些虾兵蟹将呢?",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [
+        {
+          "text": "好吧，我正好活动活动筋骨!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在不行,我有急事要办.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "垂钓翁",
+      "text": "帮我清理<color=255,128,0>10棵水草,6只田螺,4只螃蟹,2只龙虾</color>,老夫便能突围了.",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "这么复杂?我该不会是上了贼船吧?",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($水草)",
+          "ResetKillNum($田螺)",
+          "ResetKillNum($螃蟹)",
+          "ResetKillNum($龙虾)",
+          "SetTaskVar($湖底渔翁,1)",
+          "AddTaskLog(\"湖底渔翁\")",
+          "RunTask(\"\\Task\\杭州城\\垂钓翁的奖励.txt\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "垂钓翁",
+      "text": "年轻人真不仗义!莫非要看老夫困死在这?",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($湖底渔翁 == 1)",
+          "If ($水草 << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "垂钓翁",
+      "text": "你这么久还没处理掉<color=255,128,0>10棵水草</color>吗?真是一代不如一代!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($田螺 << 6)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "垂钓翁",
+      "text": "你这么久还没处理掉<color=255,128,0>6只田螺</color>吗?真是一代不如一代!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($螃蟹 << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "垂钓翁",
+      "text": "你这么久还没处理掉<color=255,128,0>4只螃蟹</color>吗?真是一代不如一代!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($龙虾 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "垂钓翁",
+      "text": "你这么久还没处理掉<color=255,128,0>2只龙虾</color>吗?真是一代不如一代!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "垂钓翁",
+      "text": "道路畅通了?待老夫捡捡湖底的宝贝就回去.",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\垂钓翁的奖励.txt\")",
+          "SetTaskVar($湖底渔翁,2)",
+          "Return",
+          "EndIf",
+          "If ($湖底渔翁 >> 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_60",
+      "speaker": "垂钓翁",
+      "text": "湖底的宝贝如此多?此间乐,不思蜀也!",
+      "img": "\\Head\\城镇\\船夫\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

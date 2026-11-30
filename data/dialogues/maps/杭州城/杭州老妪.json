@@ -1,0 +1,152 @@
+{
+  "npc_name": "杭州老妪",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杭州老妪",
+      "text": "我的儿啊,你什么时候才能回来?",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "老人家切末悲伤,年轻人出去闯闯是好事.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($荒窟鬼火 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "杭州老妪",
+      "text": "我的儿啊,你什么时候才能回来?",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($忠孝两全 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "杭州老妪",
+      "text": "我的儿啊,你什么时候才能回来?",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "主角",
+      "text": "老人家切末悲伤,能告诉我您的儿子干什么去了?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "杭州老妪",
+      "text": "听说武夷山那边出事了,我儿子被征到那里当兵去了?",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "当兵是光荣的事啊,老人家不用着急,您的儿子不会有事的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "杭州老妪",
+      "text": "能帮我带点东西给我儿子么?",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [
+        {
+          "text": "好,刚好我也要去那边办点事情.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有要事在身,你另请高明吧.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "杭州老妪",
+      "text": "多谢你了,我儿子应该在<color=255,128,0>武夷山密道附近</color>镇守,把护心镜交给<color=255,128,0>民兵</color>就行了.",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "主角",
+      "text": "包在我身上,放心好了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"忠孝两全\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\杭州城\\忠孝两全.txt\")",
+          "Return",
+          "EndIf",
+          "If ($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "杭州老妪",
+      "text": "......",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($忠孝两全 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "杭州老妪",
+      "text": "拜托大侠了.",
+      "img": "\\head\\城镇\\老板娘\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "爱财如命",
+  "name": "爱财如命",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "陈三"
+      ],
+      "task_text": "去雁荡山帮助杭州人民消灭肆虐的大马蜂.",
+      "description": "杭州城居民因为大马蜂的肆虐，已经不堪其扰。想当英雄吗？前往雁荡山帮助人民除了这一大害吧。",
+      "required_items": [
+        {
+          "item_name": "大马蜂",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "陈三"
+      ],
+      "task_text": "去雁荡山帮助杭州人民消灭肆虐的大马蜂.",
+      "description": "杭州城居民因为大马蜂的肆虐，已经不堪其扰。想当英雄吗？前往雁荡山帮助人民除了这一大害吧。",
+      "required_items": [
+        {
+          "item_name": "大马蜂",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4050,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

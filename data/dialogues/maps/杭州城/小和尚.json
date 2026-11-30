@@ -1,0 +1,81 @@
+{
+  "npc_name": "小和尚",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "小和尚",
+      "text": "啊~啊~~~啊，我~我什么都不知道!",
+      "img": "\\head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "主角",
+      "text": "听说你丢了一个瓶子在寺外？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "小和尚",
+      "text": "我~~~~我什~什~~么都~~~都不知道啊？",
+      "img": "\\head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "(心道，这和尚怎么结巴的这么厉害!)",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "主角",
+      "text": "你真的不知道吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "小和尚",
+      "text": "别…别打我，是…是…是<color=255,128,0>慧清</color>师叔，不…不是我。慧……慧清师叔用死人练……练法术，把…把生魂困…困在瓶子里，这……都不管的事啊，我…..我也是偷偷看到的，那……那只花瓶是我……我从他…...房间里拿出来的，我…我….我听到瓶子里有哭声，所….以我丢到了寺外。",
+      "img": "\\head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "居然有这种事，看样子，这个慧清也不是什么好人。得到他当面对质才行。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($灵隐妖僧,2)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_15",
+      "speaker": "小和尚",
+      "text": "啊~啊~~~啊，不~~~不管我的事啊!都是慧清师叔!",
+      "img": "\\head\\城镇\\特色\\028.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

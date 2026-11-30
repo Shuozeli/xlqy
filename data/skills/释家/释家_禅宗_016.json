@@ -1,0 +1,435 @@
+{
+  "id": "释家/禅宗/016",
+  "name": "万佛归宗",
+  "description": "临时增强火电冰防御",
+  "profession": "释家",
+  "school": "禅宗",
+  "func": "1",
+  "func_name": "ENHANCE",
+  "kind": 2,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "释家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 82,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 297,
+        "life": 0,
+        "dander": 163,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 120,
+        "fire": 50,
+        "lightning": 50,
+        "ice": 50,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 306,
+        "life": 0,
+        "dander": 173,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 180,
+        "fire": 70,
+        "lightning": 70,
+        "ice": 70,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 327,
+        "life": 0,
+        "dander": 193,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 240,
+        "fire": 90,
+        "lightning": 90,
+        "ice": 90,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 397,
+        "life": 0,
+        "dander": 263,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 300,
+        "fire": 110,
+        "lightning": 110,
+        "ice": 110,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 497,
+        "life": 0,
+        "dander": 363,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 360,
+        "fire": 130,
+        "lightning": 130,
+        "ice": 130,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 597,
+        "life": 0,
+        "dander": 463,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 420,
+        "fire": 150,
+        "lightning": 150,
+        "ice": 150,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 697,
+        "life": 0,
+        "dander": 563,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 480,
+        "fire": 170,
+        "lightning": 170,
+        "ice": 170,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 797,
+        "life": 0,
+        "dander": 663,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 540,
+        "fire": 190,
+        "lightning": 190,
+        "ice": 190,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 897,
+        "life": 0,
+        "dander": 763,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 600,
+        "fire": 210,
+        "lightning": 210,
+        "ice": 210,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    },
+    {
+      "req_level": 84,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 0,
+        "thew": 997,
+        "life": 0,
+        "dander": 863,
+        "numen": 0
+      },
+      "defend": {
+        "phys": 0,
+        "magic": 660,
+        "fire": 230,
+        "lightning": 230,
+        "ice": 230,
+        "poison": 0
+      },
+      "timing": {
+        "cooldown": 1200,
+        "duration": 600
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "\\Skill\\释家\\禅宗\\万佛归宗.img",
+    "img_cast": "\\Magic\\释家\\禅宗\\万佛归宗.img",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\释家\\禅宗\\避火禅经.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\释家\\禅宗\\万佛归宗.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/释家/禅宗/万佛归宗.img",
+          "sha256": "d49ff3cfb9ddb240ec1e8fecfa601ff717a226dfa3b226f4c7b6574cfbde865d"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Magic\\释家\\禅宗\\万佛归宗.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/释家/禅宗/万佛归宗.Img",
+          "sha256": "37c3279cd221fdf855e7812f16fc9c0891a6467d75820a1d1767b74b905e4b37"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\释家\\禅宗\\避火禅经.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/释家/禅宗/避火禅经.wav",
+          "sha256": "6fcf76256925ad2ace6ce4ddb2713ed64eada3cbf1aa6d6828aafdab7e2fee5b"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/释家/禅宗/016.txt",
+  "_source_sha256": "aac7c279797c78d3cbf0ff047147aecdb62a854d488949e0f31c85068127f2d9"
+}

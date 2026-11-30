@@ -1,0 +1,378 @@
+{
+  "npc_name": "杨玉欢",
+  "map_name": "桐柏山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "杨玉欢",
+      "text": "上穷碧落下黄泉,两处茫茫皆不见.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无人私语 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "杨玉欢",
+      "text": "上穷碧落下黄泉,两处茫茫皆不见.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($无人私语 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "杨玉欢",
+      "text": "大侠是我的夫君派来找我的吗?我被抓来后身上的东西全被这些妖魔抢去了.看守我的妖物头领是个长着狼牙的猪妖,我的一件发钗可能在它身上.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "好,我这就去找这个狼牙猪妖.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($无人私语 == 2)",
+          "GetItem(\"发钗\",1,$fz)",
+          "If($fz<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "杨玉欢",
+      "text": "只要能找到一件发钗,就能向我的夫君报平安了.请大侠快些解决狼牙猪妖.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "杨玉欢",
+      "text": "对,就是这件发钗,麻烦大侠把它交给我的夫君.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励1.txt\")",
+          "Return",
+          "EndIf",
+          "If($无人私语 >> 2)",
+          "If($比翼空愿 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "杨玉欢",
+      "text": "夫君竟对我如此痴情!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($比翼空愿 == 3)",
+          "GetItem(\"比翼斗篷\",1,$dp)",
+          "If($dp<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "杨玉欢",
+      "text": "夫君还没有来救我吗?",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_36",
+      "speaker": "主角",
+      "text": "这是你丈夫托我送来的斗篷,披上这件斗篷你就可以在空中飞了.他让你找个机会披上斗篷飞回江陵府.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "杨玉欢",
+      "text": "这秘道里这么低矮,我即便飞起来也跑不出去啊.算了,我把斗篷收下了,有机会便飞出去.你有空再去问问龙极,看他还有没有别的办法救我出去.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励2.txt\")",
+          "Return",
+          "EndIf",
+          "If($比翼空愿 >> 3)",
+          "If($连理难依 << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "杨玉欢",
+      "text": "唉,我什么时候才能和夫君团聚?",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($连理难依 == 3)",
+          "GetItem(\"地行符\",1,$dxf)",
+          "If($dxf<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "杨玉欢",
+      "text": "夫君什么时候来救我啊?",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_52",
+      "speaker": "主角",
+      "text": "这是你丈夫新制的地行符,费了不少周折.现在你可以遁地逃出了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_53",
+      "speaker": "杨玉欢",
+      "text": "用这地行符倒的确可以在地下行走,可这秘道里的石头这么硬我怎么钻得进去啊?你有空再去让他想想别的办法吧.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_54",
+      "speaker": "主角",
+      "text": "你可真是麻烦,这也不行,那也不行.你丈夫还真是好脾气.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_55",
+      "speaker": "杨玉欢",
+      "text": "哼!要你管!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励3.txt\")",
+          "Return",
+          "EndIf",
+          "If($连理难依 >> 3)",
+          "If($天长有尽 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_61",
+      "speaker": "杨玉欢",
+      "text": "李龙极真是没用,害我在这无聊死了!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($天长有尽 == 2)",
+          "GetItem(\"灵兽丹\",1,$lhd)",
+          "If($lhd << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_67",
+      "speaker": "杨玉欢",
+      "text": "怎么又是你?晃来晃去烦死了!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "杨玉欢",
+      "text": "这是灵兽丹!你居然连双斧猪头怪都能解决掉,看来我真是小看你了.实话告诉你,这些双斧猪头怪是我从妖界召唤来的,而这里所有的妖物都是它们引来的.我和那李龙极根本只是逢场作戏,无非是利用他家的这风水宝地作为我的修炼之所!想带我回去,门也没有!你回去告诉李龙极,让他对我死心吧,那个傻男人!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_71",
+      "speaker": "主角",
+      "text": "你这个妖妇!早晚会有报应的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励4.txt\")",
+          "Return",
+          "EndIf",
+          "If($天长有尽 >> 2)",
+          "If($此恨无期 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "杨玉欢",
+      "text": "怎么又是你?离我远点,我正在修练呢.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($此恨无期 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_81",
+      "speaker": "杨玉欢",
+      "text": "怎么又是你?你到底烦不烦啊?告诉李龙极我不会再回去了!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_82",
+      "speaker": "主角",
+      "text": "你这个妖女,李龙极虽然被你骗了,却始终不恨你,现在你把当年他送你的<color=10,250,200>丹凤锦佩</color>还给他,我不会为难你的.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_83",
+      "speaker": "杨玉欢",
+      "text": "就凭你吗?哈哈哈,你以为能杀死双斧猪头怪就能奈何的了我?<color=10,250,200>丹凤锦佩</color>是开启魔界的钥匙,如果给了你,我还怎么召唤妖物修行?太天真了!让你知道我魔功的厉害!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励5.txt\")",
+          "ResetKillNum($杨玉欢)",
+          "NpcAttack(\"杨玉欢\")",
+          "Return",
+          "EndIf",
+          "If($此恨无期 == 2)",
+          "If($杨玉欢 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_91",
+      "speaker": "杨玉欢",
+      "text": "让你多管闲事!看我用魔功教训你!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "NpcAttack(\"杨玉欢\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_95",
+      "speaker": "杨玉欢",
+      "text": "啊?还给我!那是我的<color=10,250,200>丹凤锦佩</color>,你居然这么欺负一个弱女子!我要找李龙极告你的状!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_96",
+      "speaker": "主角",
+      "text": "不要再演戏了,李龙极已经和你恩断义绝了!若不是他替你求情,我绝不会轻饶你的.以后你若再敢祸害苍生,我一定把你打到魂飞魄散!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_97",
+      "speaker": "杨玉欢",
+      "text": "龙极,有恶人欺负我,连你也不管我了么?你个没良心的!你说过保护我一辈子的!骗子!呜呜呜!大骗子!",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\杨玉欢奖励5.txt\")",
+          "Return",
+          "EndIf",
+          "If($此恨无期 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_102",
+      "speaker": "杨玉欢",
+      "text": "龙极,有恶人欺负我,连你也不管我了么?你个没良心的!你说过保护我一辈子的!骗子!呜呜呜!大骗子!你们给我等着,我会报仇的.",
+      "img": "\\Head\\邪派\\掌门\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

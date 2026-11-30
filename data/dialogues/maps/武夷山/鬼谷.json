@@ -1,0 +1,322 @@
+{
+  "npc_name": "鬼谷",
+  "map_name": "武夷山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "鬼谷",
+      "text": "仙友数载未见，今风采依然！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "黄石老人",
+      "text": "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "鬼谷",
+      "text": "仙友有所不知，如今乱世，心有所系，如何去得！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "黄石老人",
+      "text": "嗯，是啊，有缘之人还没出现，我等看来还不能走!",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "鬼谷",
+      "text": "......",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($天地之书 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "鬼谷",
+      "text": "天下乱，天书应六合而生，应实事而出!少侠可愿意为我寻找天书？",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "什么是天书？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "鬼谷",
+      "text": "天书，一部分是上天体恤万民，传于人间的治世之书，一部分是奇人异士得窥天道，应劫而出之书。",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "鬼谷",
+      "text": "天书共有十本。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "八方到是知道，可是这上下，该怎么解释？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "鬼谷",
+      "text": "呵呵，这就要少侠你自己领悟了，我可以给你一点提示。‘不识庐山真面目，只缘身在此山中!’",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [
+        {
+          "text": "好的，我就帮你找吧。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "算了，我对天书没什么兴趣。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷甲!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts2 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷乙!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts3 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷丙!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts4 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_50",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷丁!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts5 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_54",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷戊!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts6 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_58",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷己!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts7 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷庚!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts8 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_66",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷辛!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts9 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_70",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷壬!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($ts10 << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_74",
+      "speaker": "鬼谷",
+      "text": "缺少天书卷癸!",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_77",
+      "speaker": "鬼谷",
+      "text": "呵呵，你终于收集好了十本书。少侠侠肝义胆，前途无量！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\鬼谷的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($$天地之书 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_82",
+      "speaker": "黄石老人",
+      "text": "看少侠年纪轻轻居然能帮鬼老头子找到天书，是否也乐意帮我找找地书呢？",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_86",
+      "speaker": "黄石老人",
+      "text": "还有几句嘱咐，首先地书是根据十二地支来命名的。",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_87",
+      "speaker": "黄石老人",
+      "text": "它们分别为<color=255,128,0>子</color>、<color=255,128,0>丑</color>、<color=255,128,0>寅</color>、<color=255,128,0>卯</color>、辰</color>、<color=255,128,0>巳</color>、<color=255,128,0>午</color>、<color=255,128,0>未</color>、<color=255,128,0>申</color>、<color=255,128,0>酉</color>、<color=255,128,0>戌</color>、<color=255,128,0>亥</color>。其次，据说那<color=255,128,0>七星洞穴</color>内妖魔鬼怪很多，你一定要多注意安全。",
+      "img": "\\Head\\天宫\\055.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\杭州城\\黄石老人的奖励.txt\")",
+          "//SetTaskVar($天地之书,3)",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_94",
+      "speaker": "鬼谷",
+      "text": "仙友数载未见，今风采依然！",
+      "img": "\\Head\\天宫\\075.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

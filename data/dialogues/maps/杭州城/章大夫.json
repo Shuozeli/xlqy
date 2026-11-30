@@ -1,0 +1,226 @@
+{
+  "npc_name": "章大夫",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "章大夫",
+      "text": "要治病请排队！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($金石先生 != 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "章大夫",
+      "text": "要治病请排队！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($意外之喜 == 0)",
+          "GetItem(\"破碗\",\"1\",$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_12",
+      "speaker": "章大夫",
+      "text": "要治病请排队！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"翠松石\",\"1\",$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "章大夫",
+      "text": "要治病请排队！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_20",
+      "speaker": "章大夫",
+      "text": "是金石先生让你来找我的吧~啊!这……这不是……我师傅曾经使的药具吗？怎么成这个样子了？",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "是啊~你确定曾经见过这东西？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "章大夫",
+      "text": "当然了，我小的时候随便师傅行走江湖，就看他用这个。你看这碗底还有特别的蝌蚪文呢!这是我师傅的名字!这件器具听师傅讲是一个神仙送给他的，让他可以济世救人，每每用这只碗盛出来的药，效果比一般的盛药的器具好一倍的效果。你在哪儿得到这个东西的呢？",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "我在一个乞丐哪儿弄来的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_24",
+      "speaker": "章大夫",
+      "text": "现在杭州西村的人得了瘟疫，事情发紧急，我为这事想破了脑袋都没想出好的办法，正好现在这个碗可以帮到他们，只要用这个神奇的碗参上药让村民喝下，就能治好他们的病，我曾经就看我师傅这么救过人，我现在还差一些药引，你帮帮我吗!",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [
+        {
+          "text": "救民于水火本就是我辈之人当做之事，我一定帮你找来！！",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我还有其它的事，帮不了你，你找其它人吧！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "章大夫",
+      "text": "那真是太好，现在我需要<color=255,128,0>10味芥草须</color>、<color=255,128,0>10味莆根叶</color>。",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "主角",
+      "text": "你放心，我会尽快找到这两味药的！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "章大夫",
+      "text": "对了这两样草药<color=255,128,0>仙霞岭密道</color>有，你可以去看看！因为哪个地方怪物很多，尤其<color=255,128,0>金匙盗贼</color>很厉害的，普通人很难到哪儿能采得到！你要小心一些才好！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "好，你放心吧，我会小心的，你就等我的好消息吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"意外之喜\")",
+          "SetTaskVar($意外之喜,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_37",
+      "speaker": "章大夫",
+      "text": "唉，村民有难了！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($意外之喜 == 1)",
+          "GetItem(\"芥草须\",10,$tmp)",
+          "GetItem(\"莆根叶\",10,$amp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_44",
+      "speaker": "章大夫",
+      "text": "芥草须还不全，请你快一点，我怕村民等不了了！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($amp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Main_48",
+      "speaker": "章大夫",
+      "text": "莆根叶还不全，请你快一点，我怕村民等不了了！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "章大夫",
+      "text": "真是太好了，全都收齐了，我这就去练药。对了，这个碗就先暂借在我这里吧，老夫保证将它好好保管好！为了感谢你，这里有些东西就送给你吧！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\意外之喜奖励.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "章大夫",
+      "text": "要治病请排队！",
+      "img": "\\head\\城镇\\老板\\010.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

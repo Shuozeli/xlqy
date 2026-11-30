@@ -1,0 +1,420 @@
+{
+  "npc_name": "李保正",
+  "map_name": "武夷山秘道",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李保正",
+      "text": "你帮不了我的,先去历练历练再来找我吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "看不起人嘛,总有一天我也会成为众人仰慕的大侠!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($白骨之患 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_7",
+      "speaker": "李保正",
+      "text": "大侠,此地危险,不易久留.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "主角",
+      "text": "发生什么事了，还有我摆不平的？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "李保正",
+      "text": "由于武夷山秘道中不断有骷髅出来祸害百姓，我奉命在这里坚守,不过伤员越来越多了.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_10",
+      "speaker": "主角",
+      "text": "我来帮你吧.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "李保正",
+      "text": "在这密道中出现了不少<color=255,128,0>拾骨骷髅</color>",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "帮助",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不帮助",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "作为大侠,百姓的安危就是我的安危险,百姓的生死就是我的生死,包在我身上吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "李保正",
+      "text": "烦劳大侠了！大侠请多加小心!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($白骨之患,1)",
+          "AddTaskLog(\"白骨之患\")",
+          "ResetKillNum($拾骨骷髅)",
+          "AddEffect(\"\\Skill\\效果\\任务\\003.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "主角",
+      "text": "骷髅太可怕了,还是别找我的好！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($白骨之患 == 1)",
+          "If ($拾骨骷髅 << 40)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "李保正",
+      "text": "大侠请多杀些骷髅吧,这样我们会轻松不少!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "李保正",
+      "text": "大侠真是厉害,收下这一点小小的心意吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "为民除害,这是应该的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\白骨之患.txt\")",
+          "Return",
+          "EndIf",
+          "If($秘道流骷 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "李保正",
+      "text": "大侠,再帮帮我们吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_41",
+      "speaker": "主角",
+      "text": "壮士请讲,我尽力而为!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "李保正",
+      "text": "有种更厉害的骷髅叫做<color=255,128,0>流星骷髅</color>,希望大侠能帮我们再对付一下.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "帮助",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不帮助",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_46",
+      "speaker": "主角",
+      "text": "作为大侠,百姓的安危就是我的安危险,百姓的生死就是我的生死,包在我身上吧",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_47",
+      "speaker": "李保正",
+      "text": "烦劳大侠了！大侠请多加小心!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($秘道流骷,1)",
+          "AddTaskLog(\"秘道流骷\")",
+          "ResetKillNum($流星骷髅)",
+          "AddEffect(\"\\Skill\\效果\\任务\\003.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "主角",
+      "text": "骷髅太可怕了,还是别找我的好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($秘道流骷 == 1)",
+          "If ($流星骷髅 << 45)"
+        ]
+      }
+    },
+    {
+      "id": "Main_62",
+      "speaker": "李保正",
+      "text": "大侠请多杀些骷髅吧,这样我们会轻松不少!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_65",
+      "speaker": "李保正",
+      "text": "大侠真是厉害,收下这一点小小的心意吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_66",
+      "speaker": "主角",
+      "text": "为民除害,这是应该的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\秘道流骷.txt\")",
+          "Return",
+          "EndIf",
+          "If($荒窟鬼火 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_71",
+      "speaker": "李保正",
+      "text": "大侠,再帮帮我们吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_72",
+      "speaker": "主角",
+      "text": "壮士请讲,我尽力而为!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_73",
+      "speaker": "李保正",
+      "text": "有种更厉害的骷髅叫做<color=255,128,0>鬼火骷髅</color>,希望大侠能帮我们再对付一下.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [
+        {
+          "text": "帮助",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不帮助",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_77",
+      "speaker": "主角",
+      "text": "作为大侠,百姓的安危就是我的安危险,百姓的生死就是我的生死,包在我身上吧",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_78",
+      "speaker": "李保正",
+      "text": "烦劳大侠了！大侠请多加小心!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($荒窟鬼火,1)",
+          "AddTaskLog(\"荒窟鬼火\")",
+          "ResetKillNum($鬼火骷髅)",
+          "AddEffect(\"\\Skill\\效果\\任务\\003.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_86",
+      "speaker": "主角",
+      "text": "骷髅太可怕了,还是别找我的好！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($荒窟鬼火 == 1)",
+          "If ($鬼火骷髅 << 50)"
+        ]
+      }
+    },
+    {
+      "id": "Main_93",
+      "speaker": "李保正",
+      "text": "大侠请多杀些骷髅吧,这样我们会轻松不少!",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_96",
+      "speaker": "李保正",
+      "text": "大侠真是厉害,收下这一点小小的心意吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_97",
+      "speaker": "主角",
+      "text": "为民除害,这是应该的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\荒窟鬼火.txt\")",
+          "Return",
+          "EndIf",
+          "If($荒窟鬼火 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_102",
+      "speaker": "李保正",
+      "text": "大侠,再帮帮我们吧.",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_103",
+      "speaker": "主角",
+      "text": "壮士请讲,我尽力而为!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_104",
+      "speaker": "我们的兄弟在这里浴血奋战,他们的家人都很担心，希望你能去杭州城帮我们的兄弟问候一下他的母亲，她老人家想儿子。",
+      "text": "",
+      "img": "\\Head\\城镇\\特色\\024.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

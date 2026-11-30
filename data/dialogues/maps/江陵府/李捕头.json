@@ -1,0 +1,145 @@
+{
+  "npc_name": "李捕头",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李捕头",
+      "text": "衙门重地,不得私闯.",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($案中之案 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李捕头",
+      "text": "衙门重地,不得私闯.",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($案中之案 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "李捕头",
+      "text": "衙门重地,不得私闯.",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "我是来打听早上卖柴人所送尸体一事的.冯寡妇在等着给他丈夫下葬.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "李捕头",
+      "text": "仵作在尸体的头部找出了三颗铁钉,冯寡妇已经招供了,是她和姘头赵虎一起谋害了他的丈夫.现在冯寡妇已被衙门软禁了,赵虎砍倒了缉拿他的捕快逃出了西城门.你在这个案子里趟浑水,就为衙门办点正经事,去把赵虎正法,提人头来见.",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "趟浑水?我冤枉啊!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "李捕头",
+      "text": "不必多说!快去快回!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李捕头的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($案中之案 == 2)",
+          "GetItem(\"赵虎的首级\",1,$zhsj)",
+          "If($zhsj << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "李捕头",
+      "text": "你还在这里晃什么!赵虎逃出西城门了,快去把他正法!",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "李捕头",
+      "text": "年轻人,好样的.有机会我提拔你作江陵的捕快.",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_25",
+      "speaker": "主角",
+      "text": "免了,我再也不敢趟衙门的浑水了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\江陵府\\李捕头的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($案中之案 >> 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "李捕头",
+      "text": "年轻人,我提拔你作江陵的捕快如何?",
+      "img": "\\Head\\城镇\\路人\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "主角",
+      "text": "免了,我再也不敢趟衙门的浑水了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

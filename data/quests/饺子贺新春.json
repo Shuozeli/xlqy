@@ -1,0 +1,39 @@
+{
+  "id": "饺子贺新春",
+  "name": "饺子贺新春",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【牛刀小试】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "去灵隐寺调查一下。",
+      "description": "从柳慕年哪儿得知大概闹鬼的事，现在想要知道具体发生了什么事，于是去西湖找柳如烟问清当时到底是怎么一回事，柳如烟的话，让自己有想到灵隐寺调查一下的想法。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [],
+      "task_text": "打败慧清的魔宠",
+      "description": "从柳如烟到灵隐寺里的小和尚，隐隐感觉这件事情与灵隐寺的慧清大师有关，去找他问问看这是怎么回事！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [],
+      "task_text": "把慧清的事告诉方丈",
+      "description": "与慧清对质后，知道原来这件事真的是他干的。教训教训他，打败慧清招唤出来的魔宠。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

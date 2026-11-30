@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>仙侣奇缘 · 新人背包逐物品 Hover</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 24px; background: #090d12; color: #e6edf3; font: 14px/1.5 system-ui, sans-serif; }
+    header { max-width: 1180px; margin: 0 auto 22px; }
+    h1 { margin-bottom: 6px; }
+    .summary { color: #9da7b3; }
+    .pass { color: #3fb950; }
+    .fail { color: #f85149; }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1500px; margin: auto; }
+    article { padding: 14px; background: #111820; border: 1px solid #30363d; border-radius: 10px; }
+    article.failed { border-color: #f85149; }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    img { display: block; width: 100%; height: auto; background: #000; border-radius: 6px; }
+    .meta { color: #9da7b3; overflow-wrap: anywhere; }
+    .lines { columns: 2; column-gap: 18px; padding-left: 20px; }
+    .lines li { break-inside: avoid; }
+    code { color: #79c0ff; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { body { margin: 12px; } .lines { columns: 1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>新人背包 · 12 个格子逐物品 Hover</h1>
+    <p id="summary" class="summary">正在读取测试结果…</p>
+    <p class="summary">每张图都由独立 Chrome CDP 中的真实鼠标 hover 产生。属性清单按 tooltip 的屏幕纵坐标排序；五行是物品实例属性，因此两个同名戒指也分别保留。</p>
+  </header>
+  <main id="items"></main>
+  <script>
+    const escapeHtml = (value) => String(value)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    fetch('report.json').then((response) => {
+      if (!response.ok) throw new Error(`report HTTP ${response.status}`);
+      return response.json();
+    }).then((report) => {
+      const passed = report.items.filter((item) => item.passed).length;
+      const summary = document.getElementById('summary');
+      summary.className = passed === report.items.length ? 'pass' : 'fail';
+      summary.textContent = `${passed}/${report.items.length} 通过 · 原版物品定义、BIG FileId/内容哈希映射、运行时绑定及完整 tooltip 文本`;
+      document.getElementById('items').innerHTML = report.items.map((item) => `
+        <article class="${item.passed ? '' : 'failed'}">
+          <h2>${item.passed ? '✓' : '✗'} 格 ${item.index} · ${escapeHtml(item.name)}</h2>
+          <p class="meta">原图：<code>${escapeHtml(item.source_image)}</code><br>运行时：<code>${escapeHtml(item.icon)}</code><br>BIG 映射：<code>${escapeHtml(item.recovered_asset?.virtual_path || '')}</code> · <code>${escapeHtml(item.recovered_asset?.file_id || '')}</code><br>恢复来源：${item.recovered_asset?.matched ? '✓ match' : '✗ mismatch'}<br>运行时图标哈希：${item.icon_sha256_match ? '✓ match' : '✗ mismatch'}</p>
+          <a href="${escapeHtml(item.screenshot)}"><img loading="lazy" src="${escapeHtml(item.screenshot)}" alt="${escapeHtml(item.name)} hover"></a>
+          <ol class="lines">${item.lines.map((line) => `<li style="color:${escapeHtml(line.color || '#fff')}">${escapeHtml(line.text)}</li>`).join('')}</ol>
+          ${item.failures.length ? `<pre class="fail">${escapeHtml(item.failures.join('\n'))}</pre>` : ''}
+        </article>`).join('');
+    }).catch((error) => {
+      const summary = document.getElementById('summary');
+      summary.className = 'fail';
+      summary.textContent = `结果加载失败：${error}`;
+    });
+  </script>
+</body>
+</html>

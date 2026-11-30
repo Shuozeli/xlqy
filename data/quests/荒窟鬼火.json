@@ -1,0 +1,57 @@
+{
+  "id": "荒窟鬼火",
+  "name": "荒窟鬼火",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 4,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "张诚"
+      ],
+      "task_text": "回答张诚提出的问题，获得饺子馅。",
+      "description": "听说张诚发放饺子馅，去凑凑热闹。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "杂货铺掌柜"
+      ],
+      "task_text": "到杂货铺买饺子皮。",
+      "description": "有饺子馅了，去杂货铺买饺子皮，带回来让张诚给你包饺子啊。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "张诚",
+        "张大妈"
+      ],
+      "task_text": "饺子皮饺子馅都准备好了，不过看张诚那里忙的不行，还是帮他找个帮手来包吧，生饺子还是吃不了的，嘿嘿，还得麻烦下张大妈帮忙煮饺子啊。",
+      "description": "万事具备只欠东风，还是给张诚找个帮手吧（等级超过38级的玩家）,包好之后就可以去找张大妈煮饺子了。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "张大妈"
+      ],
+      "task_text": "拿生饺子找杭州城里的张大妈煮饺子。",
+      "description": "有生饺子了，去找张大妈帮忙煮吧。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

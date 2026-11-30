@@ -1,0 +1,34 @@
+{
+  "id": "序言二",
+  "name": "序言二",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "许季山"
+      ],
+      "task_text": "在太湖湖底找来十份蟹黄交给许季山.",
+      "description": "杭州城的许季山是好吃之人,为了一品蟹黄美味竟以千金相换.太湖湖底的螃蟹或许会有蟹黄,但是这个季节有蟹黄的螃蟹真的不好找,看在钱的份上去拼命吧.",
+      "required_items": [
+        {
+          "item_name": "蟹黄",
+          "count": 10
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 19500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

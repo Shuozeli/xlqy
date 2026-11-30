@@ -1,0 +1,35 @@
+{
+  "id": "帮助倚哥",
+  "name": "帮助倚哥",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【跃马江湖】",
+  "category": "主线任务",
+  "chapter": "第一章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "到天目山帮慧明方丈找到降魔杵、伏魔铃、灭魔塔三大法器.其中两件出于山贼之手，另外一件则被黑蚂蚁收藏",
+      "description": "柳家大院闹鬼，需要找到降魔杵、伏魔铃、灭魔塔三大法器来做法式，超度那只鬼.",
+      "required_items": [
+        {
+          "item_name": "降魔杵",
+          "count": 1
+        },
+        {
+          "item_name": "伏魔铃",
+          "count": 1
+        },
+        {
+          "item_name": "灭魔塔",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 3
+    }
+  ],
+  "_source": "merged"
+}

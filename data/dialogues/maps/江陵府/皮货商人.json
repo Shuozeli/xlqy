@@ -1,0 +1,19 @@
+{
+  "npc_name": "皮货商人",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "皮货商人",
+      "text": "这位客官，现在没有货了，今天不做生意了。",
+      "img": "\\head\\城镇\\老板\\010.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

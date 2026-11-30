@@ -1,0 +1,53 @@
+{
+  "description": "法力打坐 at 50% and no medicine: with 20% mana and no attacker nearby the assistant enters emSiting and sits down; no item is used.",
+  "source": [
+    "Assistant.cpp:492-496 OnNormal checks AutoSit right after AutoEscape",
+    "Assistant.cpp:1448-1455 法力打坐: m_Mana < m_ManaMax*N/100 -> m_State = emSiting",
+    "Assistant.cpp:813-830 OnSiting: no GetAttackNpc(0,800), so GetDownMount + DoSit"
+  ],
+  "world": {
+    "fixture": "assistant-medicine-browser.world.json",
+    "character": "assistant-medicine-browser-player"
+  },
+  "assistant": {
+    "meditation": {
+      "enabled": true,
+      "mana": {
+        "enabled": true,
+        "threshold_percent": 50
+      }
+    }
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "mana_percent": 20
+  },
+  "run": {
+    "duration_ms": 6000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "phase",
+        "phase": "meditating"
+      },
+      "within_ms": 3000
+    },
+    {
+      "expect": "never",
+      "event": {
+        "kind": "item_consumed",
+        "item": "二锅头"
+      }
+    },
+    {
+      "expect": "final",
+      "phase": "meditating"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "npc_name": "姜子牙",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "姜子牙",
+      "text": "昔年封神榜，今日名人堂。丹书提一笔，千古永流芳。 玉帝委派我前来仙侣II新开资料片祝贺，特此前来主持这个封神榜活动。不，不，不，这个名人堂活动。",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "久仰，久仰。这不是姜子牙老前辈吗？听说推出了名人堂活动，您是总负责人？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "姜子牙",
+      "text": "正是老朽负责。你是来参加名人堂活动的吗？",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "先让我看看有哪些名人堂活动吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "姜子牙",
+      "text": "看看吧，有以下几个种，每个活动都会收取10的金钱和2的元神。",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"选择要参加的名人堂\");",
+          "AddChoice(\"情侣名人堂\",\" \",\"\")",
+          "AddChoice(\"帮主名人堂\",\" \",\"\")",
+          "AddChoice(\"声望名人堂\",\" \",\"\")",
+          "AddChoice(\"元神名人堂\",\" \",\"\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "姜子牙",
+      "text": "参加情侣名人堂，需情侣玩家组队前来，需双方好感达到3万，再有就是带着信物奇缘锁前来，方有资格参加评选。你是来参加评情侣名人堂的吗？",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来参加的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看您老的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "姜子牙",
+      "text": "祝你们好运！",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\情侣名人堂.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($S == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "姜子牙",
+      "text": "参加帮主名人堂，只需你是帮主，并且有100个号天令牌即可。你是来参加的吗？",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来参加的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看您老的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "姜子牙",
+      "text": "祝你好运！",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\帮主名人堂.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($S == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "姜子牙",
+      "text": "参加声望名人堂，只需声望达到300，并有仙侣结便可。你是来参加声望名人堂的吗？",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来参加的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看您老的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "姜子牙",
+      "text": "祝你好运！",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\声望名人堂.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If ($S == 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_46",
+      "speaker": "姜子牙",
+      "text": "参加元神名人堂，需元神到达20万。并随身携带仙侣结，你是来参加元神名人堂的吗？",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [
+        {
+          "text": "1、是的，我是来参加的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "2、不，我只是来看看您老的。",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_50",
+      "speaker": "姜子牙",
+      "text": "祝你们好运！",
+      "img": "\\head\\天宫\\046.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\活动\\元神名人堂.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

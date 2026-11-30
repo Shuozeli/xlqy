@@ -1,0 +1,66 @@
+{
+  "id": "有教无脚",
+  "name": "有教无脚",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "采药人"
+      ],
+      "task_text": "帮助采药人除掉花雨洞里的两只毒魅儿.",
+      "description": "从采人口里得知花雨洞里的毒魅儿害死了他的两个女儿，帮他报仇除掉两只毒魅儿。",
+      "required_items": [
+        {
+          "item_name": "毒魅儿",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "血气丸*3，红花酒*3，宫保鸡丁",
+            "count": 3
+          }
+        ]
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "采药人"
+      ],
+      "task_text": "帮助采药人除掉花雨洞里的两只毒魅儿.",
+      "description": "从采人口里得知花雨洞里的毒魅儿害死了他的两个女儿，帮他报仇除掉两只毒魅儿。",
+      "required_items": [
+        {
+          "item_name": "毒魅儿",
+          "count": 2
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 15000,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "血气丸*3，红花酒*3，宫保鸡丁",
+            "count": 3
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

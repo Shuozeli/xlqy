@@ -1,0 +1,611 @@
+{
+  "id": "儒家/电系/016",
+  "name": "疾雷断月",
+  "description": "一段时间抵抗减速定身",
+  "profession": "儒家",
+  "school": "电系",
+  "func": "5",
+  "func_name": "IMMUNITY",
+  "kind": 2,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 0,
+  "move_type": "OWNER",
+  "wu_xing": "NONE",
+  "school_id": "2",
+  "req_profession": "儒家",
+  "max_level": 10,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 82,
+    "fight_point_cost": 80,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    }
+  },
+  "levels": [
+    {
+      "req_level": 84,
+      "fight_point_cost": 82,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 370,
+        "thew": 0,
+        "life": 0,
+        "dander": 150,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 30
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 86,
+      "fight_point_cost": 84,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 390,
+        "thew": 0,
+        "life": 0,
+        "dander": 160,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 40
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 88,
+      "fight_point_cost": 86,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 410,
+        "thew": 0,
+        "life": 0,
+        "dander": 170,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 50
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 90,
+      "fight_point_cost": 88,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 430,
+        "thew": 0,
+        "life": 0,
+        "dander": 180,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 60
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 92,
+      "fight_point_cost": 90,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 450,
+        "thew": 0,
+        "life": 0,
+        "dander": 190,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 70
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 94,
+      "fight_point_cost": 92,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 470,
+        "thew": 0,
+        "life": 0,
+        "dander": 200,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 80
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 96,
+      "fight_point_cost": 94,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 490,
+        "thew": 0,
+        "life": 0,
+        "dander": 210,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 90
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 98,
+      "fight_point_cost": 96,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 500,
+        "thew": 0,
+        "life": 0,
+        "dander": 220,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 100
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 100,
+      "fight_point_cost": 98,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 520,
+        "thew": 0,
+        "life": 0,
+        "dander": 230,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 110
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 102,
+      "fight_point_cost": 100,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 540,
+        "thew": 0,
+        "life": 0,
+        "dander": 240,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 120
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 104,
+      "fight_point_cost": 102,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 560,
+        "thew": 0,
+        "life": 0,
+        "dander": 250,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 130
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 106,
+      "fight_point_cost": 104,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 580,
+        "thew": 0,
+        "life": 0,
+        "dander": 260,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 130
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 108,
+      "fight_point_cost": 106,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 600,
+        "thew": 0,
+        "life": 0,
+        "dander": 270,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 140
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 110,
+      "fight_point_cost": 108,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 620,
+        "thew": 0,
+        "life": 0,
+        "dander": 280,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 150
+      },
+      "effects": {
+        "fixup": 1
+      }
+    },
+    {
+      "req_level": 112,
+      "fight_point_cost": 110,
+      "req_skill": "",
+      "req_skill_level": 0,
+      "req_item": "",
+      "req_numen": 0,
+      "percent": 0,
+      "wu_xing_code": 0,
+      "summon": 0,
+      "appendable": 0,
+      "costs": {
+        "mana": 640,
+        "thew": 0,
+        "life": 0,
+        "dander": 290,
+        "numen": 0
+      },
+      "timing": {
+        "cooldown": 300,
+        "duration": 240
+      },
+      "effects": {
+        "fixup": 1
+      }
+    }
+  ],
+  "numbered_sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "anim_timing": {
+    "cast_time": "",
+    "fly_time": "",
+    "explode_time": ""
+  },
+  "assets": {
+    "icon": "\\Skill\\儒家\\电系\\疾雷断月.img",
+    "img_cast": "",
+    "img_fly": "\\Magic\\儒家\\电系\\疾雷断月.img",
+    "img_explode": "",
+    "sound_cast": "\\sound\\法术\\儒家\\冰系\\一灵三化.wav",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "Init",
+      "key": "图标",
+      "virtual_path": "\\Skill\\儒家\\电系\\疾雷断月.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/疾雷断月.img",
+          "sha256": "8d799723ee41afabe2800a582eabf528d7e18d7593ebeaa1a77438c9f33d8c58"
+        }
+      ]
+    },
+    {
+      "section": "图像",
+      "key": "飞行",
+      "virtual_path": "\\Magic\\儒家\\电系\\疾雷断月.img",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/magic5/magic/儒家/电系/疾雷断月.Img",
+          "sha256": "d395c933f2d9ac8962625b7687521674fe5da58b61570a2aa18640a44ba8985e"
+        }
+      ]
+    },
+    {
+      "section": "声音",
+      "key": "发出",
+      "virtual_path": "\\sound\\法术\\儒家\\冰系\\一灵三化.wav",
+      "status": "resolved",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/sound/sound/法术/儒家/冰系/一灵三化.wav",
+          "sha256": "84fe0f6f9a1912749efd636175dbe2c133ac7cb709e96f1227ad421a4ee1fa16"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [
+    {
+      "section": "1",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "2",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "3",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "4",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "5",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "6",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "7",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "8",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "9",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "10",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "11",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "12",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "13",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "14",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    },
+    {
+      "section": "15",
+      "key": "减速",
+      "value": "1",
+      "reason": "not-read-by-selected-skill-loader"
+    }
+  ],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/儒家/电系/016.txt",
+  "_source_sha256": "4956efe48ccdb5961d126e56521ceb706126c0517ab73bbd611e0fedad4f9034"
+}

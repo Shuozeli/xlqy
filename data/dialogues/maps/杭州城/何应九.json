@@ -1,0 +1,124 @@
+{
+  "npc_name": "何应九",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "何应九",
+      "text": "少侠找我有事吗？",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($修桥任务 != 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "何应九",
+      "text": "少侠找我有事吗？",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($招集人手 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "何应九",
+      "text": "啊，守桥人让你来找一些劳力？好的，没问题。不过我的招集牌不知掉在哪里了，你去帮我找一找吧!",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [
+        {
+          "text": "愿意",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不愿意",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "主角",
+      "text": "好吧，我去帮你找找！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $招集人手 = 1",
+          "SetTaskVar($招集人手,1)",
+          "AddTaskLog(\"寻找招集牌\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($招集人手 >= 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "何应九",
+      "text": "我会尽快去村子的，少侠请先回去吧。",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($招集人手 == 1)",
+          "GetItem(\"招集牌\",1,$a)",
+          "If($a << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_30",
+      "speaker": "何应九",
+      "text": "没有“招集牌”无法召集到人啊，少侠在辛苦辛苦多找找。",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_33",
+      "speaker": "何应九",
+      "text": "多谢少侠现在可以召集劳力了，少侠请先回吧。人手够了我就马上赶过去。",
+      "img": "\\Head\\城镇\\伙计\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Let $招集人手 = 2",
+          "SetTaskVar($招集人手,2)",
+          "Let $修桥任务 = 4",
+          "RunTask(\"\\Task\\杭州城\\修桥任务\\何应九任务.txt\")",
+          "SetTaskVar($修桥任务,4)",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

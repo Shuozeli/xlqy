@@ -1,0 +1,364 @@
+{
+  "npc_name": "朱妮",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Step1_1",
+      "speaker": "朱妮",
+      "text": "哎哟……哎哟！",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_2",
+      "speaker": "主角",
+      "text": "汗……这位小姐，你这是怎么了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_3",
+      "speaker": "朱妮",
+      "text": "哎哟，哎哟!韩闯，你这个杀千刀的，还不快来救我!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_4",
+      "speaker": "主角",
+      "text": "小姐……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_5",
+      "speaker": "朱妮",
+      "text": "小什么姐，怎么说话呢你!去去去，别碍着我!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_6",
+      "speaker": "主角",
+      "text": "这个……是韩大侠叫我来的!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_7",
+      "speaker": "朱妮",
+      "text": "什么？那个死鬼人呢!还不去给我把他叫来!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_8",
+      "speaker": "主角",
+      "text": "你这女人怎么这么凶悍，韩大侠让我告诉你，天色不早了，让你赶快回去!还有啊，我才懒得理你的事呢!哼，对我凶!你快去吧，我走了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_9",
+      "speaker": "朱妮",
+      "text": "哎，哎，你别走啊!呜……呜，死韩闯，你还不快来救我!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_10",
+      "speaker": "主角",
+      "text": "哎呀，好了，你这是怎么了嘛，把事情说清楚你再哭好不好!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_11",
+      "speaker": "朱妮",
+      "text": "（抽泣中……）是这样的，刚才我正想着回去，走过这条小巷子的时候突然闯出来几个大汉，把我刚买的上等的绸缎给抢走了，还把我买的一些食物也给抢走了，对了对了，还抢走我十两银子!呜……哇……啊，这叫我怎么活啊!啊……",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_12",
+      "speaker": "主角",
+      "text": "好了，好了，不要再叫啦!（我的天啊，这个女人怎么这样啊!）",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_13",
+      "speaker": "朱妮",
+      "text": "那你帮我把我的东西找回来，指望韩闯那个窝囊废是不成了!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_14",
+      "speaker": "主角",
+      "text": "你也不用这么说韩大侠，他再说也是有名的大侠，江湖上的人都给他面子!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_15",
+      "speaker": "朱妮",
+      "text": "好好好，我不说，行了吧。你帮不帮我!?",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [
+        {
+          "text": "好吧，真是的，我帮你去找",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我才没空管你呢，你还是找你的韩大侠吧!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_19",
+      "speaker": "朱妮",
+      "text": "那真是太好啦!抢我东西的人向那边跑去了，你现在赶还能赶上!拜托你了!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_20",
+      "speaker": "主角",
+      "text": "哎，真是麻烦，好啦，好啦，帮你就是了!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"朱妮被劫\")",
+          "SetTaskVar($朱妮被劫,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_26",
+      "speaker": "朱妮",
+      "text": "呜……呜，这个韩死鬼，你死哪儿去啦!哇……呜……",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($朱妮被劫 == 1)",
+          "GetItem(\"绸缎\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_33",
+      "speaker": "朱妮",
+      "text": "我的绸缎啊！呜……",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"朱妮的包裹\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_38",
+      "speaker": "朱妮",
+      "text": "我的包裹呢？",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetGold($tmp)",
+          "If($tmp << 10)"
+        ]
+      }
+    },
+    {
+      "id": "Step1_43",
+      "speaker": "朱妮",
+      "text": "我的十两银子啊？",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step1_46",
+      "speaker": "主角",
+      "text": "这些东西我已经帮你抢回来，但那十两银子却被他们买酒喝了，他们倒买的贼快。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_47",
+      "speaker": "朱妮",
+      "text": "呜……这怎么办呀，韩闯会对我使用家庭暴力的。哇……呜，我还是不活了!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step1_48",
+      "speaker": "主角",
+      "text": "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受的了的呀!）",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\朱妮被劫.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Step2_1",
+      "speaker": "朱妮",
+      "text": "嘻嘻，太好了，你真是个大好人，多谢你了。哎唷，刚才被抢的时候不小心磕着了，现在疼死我了，不行，不行，走不动路了!站都站不起来了!你背我!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_2",
+      "speaker": "主角",
+      "text": "你别逗了，那怎么成!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_3",
+      "speaker": "朱妮",
+      "text": "不背也成，你去那边<color=255,128,64>商贩</color>哪儿给我买点<color=255,128,64>云南白药</color>来。",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_4",
+      "speaker": "主角",
+      "text": "好吧，看你也不像装的。你等我会儿!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_5",
+      "speaker": "朱妮",
+      "text": "商贩那里就有云南白药，你快去快回啊！",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($治伤白药,1)",
+          "Return",
+          "EndIf",
+          "If($治伤白药 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_10",
+      "speaker": "朱妮",
+      "text": "商贩那里就有云南白药，你不是找不到人吧！",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($治伤白药 == 3)",
+          "GetItem(\"云南白药\",1,$tmp)",
+          "If($tmp << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Step2_16",
+      "speaker": "朱妮",
+      "text": "找到云南白药了吗？",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Task\\主线任务\\治伤白药.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Step2_20",
+      "speaker": "主角",
+      "text": "药给你找回来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_21",
+      "speaker": "朱妮",
+      "text": "哎哟，这下舒服多了!你真是大好人!这下行了，我再坐在这里休息一会儿，你先去给韩闯说，我一会儿就回去! 让他乖乖给老娘等着!",
+      "img": "\\Head\\主角\\女主角\\039.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Step2_22",
+      "speaker": "主角",
+      "text": "（=_=!这个脸色变的可真快。）好吧，我这就去告诉他!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Step1",
+    "Step2"
+  ],
+  "_source": "kmscript"
+}

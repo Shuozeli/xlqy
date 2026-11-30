@@ -1,0 +1,549 @@
+{
+  "npc_name": "兰溪子",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_1",
+      "speaker": "兰溪子",
+      "text": "嗯...还差一点，还差一点...",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($鹤发顽童 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "A_5",
+      "speaker": "主角",
+      "text": "前辈……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_6",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，弄成了，隐身术还真是有意思，我去吓唬吓唬白坤子那个胆小鬼……",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_7",
+      "speaker": "主角",
+      "text": "前辈！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_8",
+      "speaker": "兰溪子",
+      "text": "太有趣了！我就这么隐身走过去，对着他的耳朵突然大喊一声……",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_9",
+      "speaker": "主角",
+      "text": "前...辈...！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_10",
+      "speaker": "兰溪子",
+      "text": "哇！你想吓死我老人家啊！不行了，心跳突然加快，脉搏，脉搏在哪呢……",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "谁让我刚才叫你你不答应！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "兰溪子",
+      "text": "哼！没看见我正在专心研究仙术！咦？对了，就这么办！我想到一个好主意，你来帮我一下！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [
+        {
+          "text": "好吧，不过我是来找你借东西的。",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "我哪有时间帮你胡闹！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "A_16",
+      "speaker": "兰溪子",
+      "text": "好！好！好！有什么话一会再说。你现在拿着这个盒子去找<color=255,128,0>白坤子</color>，他在<color=255,128,0>江陵府西门</color>呢！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_17",
+      "speaker": "主角",
+      "text": "好的 ，我这就找他。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"鹤发顽童\")",
+          "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
+          "SetTaskVar($鹤发顽童,1)",
+          "AddEffect(\"\\Skill\\效果\\任务\\007.txt\")",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_25",
+      "speaker": "兰溪子",
+      "text": "哼！无趣的人！我不想和你说话！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($其人之道 >= 3)"
+        ]
+      }
+    },
+    {
+      "id": "A_31",
+      "speaker": "兰溪子",
+      "text": "咦...怎么这么痒啊...",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "A_34",
+      "speaker": "兰溪子",
+      "text": "哈哈哈，老白的面条吃了一鼻子！笑死我了！过瘾！真过瘾！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_1",
+      "speaker": "兰溪子",
+      "text": "哎哟！痒！痒死我了！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($花露凝心 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "兰溪子",
+      "text": "哎哟！痒！痒死我了！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "主角",
+      "text": "前辈这是！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "兰溪子",
+      "text": "着道了！一不小心中了老白的痒粉！哎哟！痒死我了！你帮我挠挠！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [
+        {
+          "text": "好，哪个地方痒？",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "真恶心，我才不干！",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "兰溪子",
+      "text": "背上，就是这块！对，对，再往下点！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "主角",
+      "text": "这块？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_13",
+      "speaker": "兰溪子",
+      "text": "对，力道大点！再大点！哎哟！疼！轻点！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_14",
+      "speaker": "主角",
+      "text": "快抓破了，这样抓也不是个办法，没有别的办法可以治了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_15",
+      "speaker": "兰溪子",
+      "text": "对了，好像用什么露水一洗就没事了，我痒的受不了，你帮我去药铺问问。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_16",
+      "speaker": "主角",
+      "text": "药铺？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_17",
+      "speaker": "兰溪子",
+      "text": "华大官人开的那个！快帮我去问问！哎哟！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($花露凝心,1)",
+          "AddTaskLog(\"花露凝心\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\006.txt\");",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_24",
+      "speaker": "兰溪子",
+      "text": "哎哟！痒死我了，痒啊！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "EndIf",
+          "If($花露凝心 == 1)",
+          "GetItem(\"清凉花露\",1,$qlhl)",
+          "If($qlhl << 1)"
+        ]
+      }
+    },
+    {
+      "id": "B_31",
+      "speaker": "兰溪子",
+      "text": "痒，痒啊！你快去华大官人那给我找药！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_34",
+      "speaker": "兰溪子",
+      "text": "你怎么去了这么久？痒，好痒，你快给我洒药。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_35",
+      "speaker": "主角",
+      "text": "药就在这里，不过前辈还得再忍一忍。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_36",
+      "speaker": "兰溪子",
+      "text": "你想怎么样？快！把药给我！我痒的受不了了。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_37",
+      "speaker": "主角",
+      "text": "加入我们魔界，前辈便是同道的兄弟，我自然会把药给前辈。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_38",
+      "speaker": "兰溪子",
+      "text": "你休想！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_39",
+      "speaker": "主角",
+      "text": "那就对不起前辈了，这瓶清凉花露虽然得来不易，我也只好倒掉。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_40",
+      "speaker": "兰溪子",
+      "text": "慢着！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_41",
+      "speaker": "主角",
+      "text": "前辈想通了？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_42",
+      "speaker": "兰溪子",
+      "text": "我们潇湘五丑从来不卷入仙魔两界的纷争，我不可能加入魔界，但是我可以帮你做一件事，这也算是为魔界做事了。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_43",
+      "speaker": "主角",
+      "text": "（也好，这样一来便给了我口实，以后自然有用得到他的地方。）好吧，看在我和前辈一场交情的份上，我也不勉强前辈了。上面问起来我会有个交待，这瓶清凉花露前辈拿去吧！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_44",
+      "speaker": "兰溪子",
+      "text": "快！快给我！这次舒服多了。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_45",
+      "speaker": "主角",
+      "text": "前辈请勿食言！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_46",
+      "speaker": "兰溪子",
+      "text": "我兰溪子说到做到！但说好了，我只帮你做一件事！多一件也不干！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_47",
+      "speaker": "主角",
+      "text": "终于搞定了。下一个就去找白坤子吧。",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\花露凝心的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($花露凝心 >> 1)",
+          "If($一拍两散 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_53",
+      "speaker": "兰溪子",
+      "text": "老白这个混球，早晚要他好看！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_54",
+      "speaker": "主角",
+      "text": "(终于搞定了。下一个就去找白坤子吧。)",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($一拍两散==2)"
+        ]
+      }
+    },
+    {
+      "id": "B_58",
+      "speaker": "兰溪子",
+      "text": "来，和我玩。捉迷藏？大风吹？你来选。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_59",
+      "speaker": "主角",
+      "text": "前辈是否记得答应帮我做的事",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_60",
+      "speaker": "兰溪子",
+      "text": "真无趣。哼，我是不守信用的人吗？",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_61",
+      "speaker": "主角",
+      "text": "事态紧急，请前辈现在就帮我。改日我定当陪前辈好好玩耍。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_62",
+      "speaker": "兰溪子",
+      "text": "这可是你说的，要我做什么？",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_63",
+      "speaker": "主角",
+      "text": "潇湘五丑在江陵府黑白两道皆有路子，请前辈帮我搜集江陵府各处魔界中人的分布，特别是魔界四将的资料和势力范围。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_64",
+      "speaker": "兰溪子",
+      "text": "这好办，但是要调查的太多，需要很多时日。",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_65",
+      "speaker": "主角",
+      "text": "无妨，有劳前辈了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_66",
+      "speaker": "兰溪子",
+      "text": "你过段日子再来找我吧！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_67",
+      "speaker": "主角",
+      "text": "行了，这边调查着魔界四将的动向，我去联络赤魔侯。是时候跟五损魔君翻脸了！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_71",
+      "speaker": "兰溪子",
+      "text": "你过段日子再来找我吧！",
+      "img": "\\Head\\天宫\\080.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}

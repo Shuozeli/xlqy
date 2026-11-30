@@ -1,0 +1,93 @@
+{
+  "id": "弦真之虑",
+  "name": "弦真之虑",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "宋婶",
+        "铁卦真人"
+      ],
+      "task_text": "找到江陵府的铁卦真人.",
+      "description": "宋婶的孩子突然中邪了,看看城里的铁卦真人有没有办法解决.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 47700,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "魔力血石*1，王权碧玺",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "铁卦真人"
+      ],
+      "task_text": "去武当山杀死黑鹰取得灵骨,杀死江陵府外的相思藤取得蕨根.",
+      "description": "铁卦真人要我去找五根灵骨和六份蕨根配药,武当山有黑鹰可取灵骨,相思藤可得蕨根.",
+      "required_items": [
+        {
+          "item_name": "灵骨",
+          "count": 5
+        },
+        {
+          "item_name": "蕨根",
+          "count": 6
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 47700,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "魔力血石*1，王权碧玺",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 2
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "宋婶",
+        "铁卦真人"
+      ],
+      "task_text": "将紫魄灵蕨丹交给江陵府的宋婶.",
+      "description": "把紫魄灵蕨丹交给宋婶,这是救小哲哲命的唯一办法了.",
+      "required_items": [
+        {
+          "item_name": "紫魄灵蕨丹",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 47700,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "魔力血石*1，王权碧玺",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

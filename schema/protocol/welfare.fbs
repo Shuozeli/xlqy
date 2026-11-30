@@ -1,0 +1,185 @@
+// 福利 (rewards core), 2026-11-19: daily 活跃度 with chests, monthly 签到,
+// the weekly 元宝 cap and the 满级经验转元神 remainder.
+//
+// Server-authoritative: the client asks for the status or a claim and always
+// gets one complete S2cWelfareStatus back (also pushed after a claim made
+// through the 活动大使 NPC menu). All counters are per character; the chest
+// account limit counts the characters of the account that claimed today.
+// Batch 4 (2026-11-19) appends 周活跃 chests, the 赛季 track and 成就 to
+// the same request/status pair.
+// Append-only: older field slots and enum values are a wire ABI.
+namespace xlqy3.proto;
+
+enum WelfareAction : uint8 {
+  Status = 0,       // just answer with the current status
+  ClaimChest = 1,   // claim the chest of `tier` (0..4 = 20/40/60/80/100 点)
+  SignIn = 2,       // 今日签到
+  // Batch 4 (周活跃, 赛季, 成就), appended 2026-11-19.
+  ClaimWeekly = 3,      // claim the 周活跃 chest of `tier` (0..2 = 300/500/700)
+  ClaimSeason = 4,      // claim 赛季 level `tier` (1..50); 0 = every claimable level
+  ClaimAchievement = 5, // claim the 成就 whose id is `key`
+  // HUD 活动 shortcuts, appended 2026-11-19: open the 活动大使 menu at page
+  // `key` (main, daily, afk, weekly, welfare, goals, tower, trials, spirit,
+  // calendar) without walking to the NPC. Answered with the dialogue node;
+  // an unknown or unavailable page gets a status with UnknownKey/Unavailable.
+  OpenAmbassador = 6,
+}
+
+enum WelfareResult : uint8 {
+  None = 0,          // plain status answer
+  Claimed = 1,       // the claim was granted; `message` lists the rewards
+  NotEnoughPoints = 2,
+  AlreadyClaimed = 3,
+  AccountLimit = 4,  // 2 characters of this account already claimed today
+  BagFull = 5,
+  AlreadySigned = 6,
+  InvalidTier = 7,
+  Unavailable = 8,   // dead, in a trade or otherwise not now
+  // Batch 4, appended.
+  NotReached = 9,    // 周活跃 / 赛季 level / 成就 not reached yet
+  NoSeason = 10,     // no 赛季 is running (between seasons)
+  UnknownKey = 11,   // no such 成就 id or 赛季 level
+}
+
+/// One 活跃度 chest. `contents` is the server's short Chinese description.
+table WelfareChest {
+  tier:uint8;
+  points_required:uint16;
+  claimed:bool;
+  claimable:bool;
+  contents:string;
+}
+
+/// One 签到 milestone (7/14/21/28 cumulative days of the month).
+table WelfareSignMilestone {
+  days:uint8;
+  reached:bool;
+  contents:string;
+}
+
+/// Where today's points came from.
+table WelfarePointSource {
+  label:string;
+  points:uint16;
+  max_points:uint16;
+}
+
+/// One 周活跃 chest (weekly sum of daily 活跃度; Monday 00:00 reset).
+table WelfareWeeklyChest {
+  tier:uint8;
+  points_required:uint16;
+  claimed:bool;
+  claimable:bool;
+  contents:string;
+}
+
+/// One 赛季 track level. Reaching level L needs L × points_per_level.
+table WelfareSeasonLevel {
+  level:uint8;
+  points_required:uint32;
+  claimed:bool;
+  claimable:bool;
+  /// A fixed equipment milestone (levels 10/25/40/50).
+  major:bool;
+  contents:string;
+}
+
+/// One one-time 成就 of the server declaration.
+table WelfareAchievement {
+  id:string;
+  name:string;
+  category:string;
+  description:string;
+  progress:uint32;
+  target:uint32;
+  achieved:bool;
+  claimed:bool;
+  contents:string;
+}
+
+/// One 试炼副本 trial (灵兽谷 / 御风台), appended 2026-11-22. `id` is the
+/// trial id the OpenAmbassador page key `trial:<id>:<difficulty>` names.
+table WelfareTrialInfo {
+  id:string;
+  name:string;
+  /// The S-grade reward of the 普通 difficulty, the server's short text.
+  top_grade_contents:string;
+}
+
+/// One row of the 活动日历 (server `rewards::schedule`), appended 2026-11-22.
+table WelfareCalendarEvent {
+  name:string;
+  place:string;
+  /// 0 = every day; 1..7 = Monday..Sunday only.
+  weekday:uint8;
+  /// Minutes after 00:00, server local time; end is exclusive.
+  start_minute:uint16;
+  end_minute:uint16;
+  /// Open all day (an always-open activity); the minutes are 0 and 1440.
+  all_day:bool;
+}
+
+table C2sWelfareRequest {
+  action:WelfareAction;
+  tier:uint8;
+  /// Batch 4: the 成就 id of ClaimAchievement.
+  key:string;
+}
+
+table S2cWelfareStatus {
+  result:WelfareResult;
+  message:string;
+  /// Server calendar day number (days since 1970-01-01, server local time).
+  day:int32;
+  points:uint16;
+  points_cap:uint16;
+  sources:[WelfarePointSource];
+  chests:[WelfareChest];
+  /// Characters of this account that claimed a chest today / allowed.
+  account_claimers:uint8;
+  account_claimers_max:uint8;
+  /// This character already holds one of the account's daily chest slots.
+  account_slot_held:bool;
+  /// 签到: month as YYYYMM, its length, bit d-1 set for each signed day.
+  sign_month:uint32;
+  sign_month_days:uint8;
+  sign_mask:uint32;
+  signed_today:bool;
+  sign_today:uint8;
+  sign_daily_contents:string;
+  sign_milestones:[WelfareSignMilestone];
+  /// 元宝 granted to this character this week (Monday 00:00 reset) / cap.
+  week_item_gold:uint32;
+  week_item_gold_cap:uint32;
+  /// 满级经验转元神: experience carried toward the next 元神 and the rate.
+  exp_to_numen_remainder:int64;
+  exp_per_numen:int64;
+  at_level_cap:bool;
+  // Batch 4 (appended): 周活跃.
+  week_points:uint32;
+  weekly_chests:[WelfareWeeklyChest];
+  // 赛季 (4 weeks, free, resets; unclaimed levels expire with the season).
+  season_active:bool;
+  season_id:uint32;
+  season_name:string;
+  /// First and last server calendar day of the season (inclusive).
+  season_start_day:int32;
+  season_end_day:int32;
+  season_points:uint32;
+  season_level:uint8;
+  season_level_max:uint8;
+  season_points_per_level:uint32;
+  season_levels:[WelfareSeasonLevel];
+  // 成就.
+  achievements:[WelfareAchievement];
+  // 试炼副本 and 活动日历 (appended 2026-11-22).
+  /// Floor count of the 通天塔 declaration (0 when none is loaded).
+  tower_top_floor:uint16;
+  trials:[WelfareTrialInfo];
+  /// Every calendar row of the week, in start order.
+  calendar:[WelfareCalendarEvent];
+  /// Server local weekday (1..7 = Monday..Sunday) and minute of the day
+  /// when the status was built.
+  calendar_weekday:uint8;
+  calendar_minute:uint16;
+}

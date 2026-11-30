@@ -1,0 +1,107 @@
+{
+  "id": "人头妖",
+  "name": "人头妖",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "特殊任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 35,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "府衙执事"
+      ],
+      "task_text": "拿着缉毒令找杭州城的府衙执事看看有什么可以做的。",
+      "description": "禁毒官给了一块缉毒令牌，让拿着令牌去找府衙执事，让他分配点任务。",
+      "required_items": [
+        {
+          "item_name": "缉毒令",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "府衙执事"
+      ],
+      "task_text": "拿着缉毒令找杭州城的府衙执事看看有什么可以做的。",
+      "description": "禁毒官给了一块缉毒令牌，让拿着令牌去找府衙执事，让他分配点任务。",
+      "required_items": [
+        {
+          "item_name": "缉毒令",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "府衙执事"
+      ],
+      "task_text": "问问府衙执事有什么可以要帮忙的。",
+      "description": "府衙执事去查哪里缺人手了，问问他需要自己做什么。",
+      "required_items": [
+        {
+          "item_name": "缉毒令",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 3,
+      "npc_names": [
+        "府衙执事"
+      ],
+      "task_text": "问问府衙执事有什么可以要帮忙的。",
+      "description": "府衙执事去查哪里缺人手了，问问他需要自己做什么。",
+      "required_items": [
+        {
+          "item_name": "缉毒令",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 4,
+      "npc_names": [
+        "府衙执事"
+      ],
+      "task_text": "问问府衙执事有什么可以要帮忙的。",
+      "description": "府衙执事去查哪里缺人手了，问问他需要自己做什么。",
+      "required_items": [
+        {
+          "item_name": "缉毒令",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "raw_text": "仙币：无\n经验：无"
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

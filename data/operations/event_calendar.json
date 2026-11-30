@@ -1,0 +1,104 @@
+{
+  "format": "xlqy-event-calendar",
+  "version": 1,
+  "provenance": "Design section 3.8 operations tools (docs/weekly-season-achievements.md). One row per ported Task\\自动运行\\每分钟脚本.txt procedure (world/source_activity_minute); enabled plus an optional inclusive from/to date (server local calendar) gates whether the port runs. always_open (remake rule, user decision 2026-11-19; only qi_xing_dong, hua_yu_evening and hua_yu_noon) replaces the timed procedure with a permanently open map: the activity rows stay spawned as ordinary respawning monsters (per-map cap = the source wave sizes), the entry scripts and that map's death scripts treat every CheckTime as inside the window; false restores the source windows. Multipliers scale kill experience (kill_exp), kill 元神 (kill_numen) or the 全服经验 AddExpToAll value (global_exp) while enabled, inside from/to and on the listed weekdays (empty = every day). Server-only; never served.",
+  "events": [
+    {
+      "id": "chu_xie",
+      "enabled": true
+    },
+    {
+      "id": "qi_xing_dong",
+      "enabled": true,
+      "always_open": true
+    },
+    {
+      "id": "chu_cao",
+      "enabled": true
+    },
+    {
+      "id": "fang_huo",
+      "enabled": true
+    },
+    {
+      "id": "guai_ren",
+      "enabled": true
+    },
+    {
+      "id": "song_li",
+      "enabled": true
+    },
+    {
+      "id": "jin_zhu",
+      "enabled": true
+    },
+    {
+      "id": "nian_shou",
+      "enabled": true
+    },
+    {
+      "id": "wu_xing",
+      "enabled": true
+    },
+    {
+      "id": "kao_yan",
+      "enabled": true
+    },
+    {
+      "id": "monster_siege",
+      "enabled": true
+    },
+    {
+      "id": "maze",
+      "enabled": true
+    },
+    {
+      "id": "trial",
+      "enabled": true
+    },
+    {
+      "id": "hua_yu_evening",
+      "enabled": true,
+      "always_open": true
+    },
+    {
+      "id": "hua_yu_noon",
+      "enabled": true,
+      "always_open": true
+    },
+    {
+      "id": "wu_du",
+      "enabled": true
+    },
+    {
+      "id": "wu_yi",
+      "enabled": true
+    },
+    {
+      "id": "global_exp",
+      "enabled": true
+    }
+  ],
+  "multipliers": [
+    {
+      "id": "double_exp_weekend",
+      "name": "周末双倍经验",
+      "enabled": false,
+      "kind": "kill_exp",
+      "percent": 200,
+      "weekdays": [
+        "sat",
+        "sun"
+      ]
+    },
+    {
+      "id": "new_year_numen",
+      "name": "元旦元神加成",
+      "enabled": true,
+      "kind": "kill_numen",
+      "percent": 150,
+      "from": "2027-01-01",
+      "to": "2027-01-03"
+    }
+  ]
+}

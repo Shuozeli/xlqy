@@ -1,0 +1,50 @@
+{
+  "npc_name": "船夫",
+  "map_name": "桃花岛",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "驿站车夫 ",
+      "text": "少侠要坐船吗？坐我的船包管又快又安全。",
+      "img": "\\Head\\城镇\\船夫\\001.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ChoiceTitle(\"选择要去的地点\");",
+          "AddChoice(\"杭州城\",\" \",\"免费\")",
+          "AddChoice(\"情缘岛\",\" \",\"100两\")",
+          "ShowChoice()",
+          "GetChoice($S)",
+          "If ($S == 1)",
+          "RunTask(\"\\Trap\\海岛\\桃花岛\\船夫\\桃_杭.txt\")",
+          "Return",
+          "EndIf",
+          "If ($S == 2)",
+          "GetGold($tmp)",
+          "If($tmp << 100)"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "码头船夫",
+      "text": "少侠您带的钱不够。",
+      "img": "\\Head\\城镇\\船夫\\003.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "RunTask(\"\\Trap\\海岛\\桃花岛\\船夫\\桃_情.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "元元师太",
+  "name": "元元师太",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "鲁班"
+      ],
+      "task_text": "收集1根上等紫檀木，10根杨柳木，5份蚕丝，1粒定风珠交给鲁班师傅.",
+      "description": "鲁南赠送的雪里烧酒果然深得鲁班师傅的喜爱，鲁班师傅让你自行收集材料，要做一件特殊的礼物赠送。听说花雨洞的黑寡妇和水蓝妖蛛有收集这些东西的嗜好，先去看看再说。",
+      "required_items": [
+        {
+          "item_name": "上等紫檀木",
+          "count": 1
+        },
+        {
+          "item_name": "杨柳木",
+          "count": 10
+        },
+        {
+          "item_name": "蚕丝",
+          "count": 5
+        },
+        {
+          "item_name": "定风珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "上等紫檀木",
+          "count": 1
+        },
+        {
+          "npc_name": "杨柳木",
+          "count": 10
+        },
+        {
+          "npc_name": "蚕丝",
+          "count": 5
+        },
+        {
+          "npc_name": "定风珠",
+          "count": 1
+        }
+      ],
+      "reward": {
+        "exp": 12350,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "30级上品凡器武器",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,59 @@
+{
+  "npc_name": "傻柱子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "傻柱子",
+      "text": "唉!我今年二十有九了,还没有媳妇,我娘天天说要抱孙子.",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "那你赶快去找媳妇,在这里傻站着干什么?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "傻柱子",
+      "text": "精诚所至,金石为开,我相信很快就会有独具慧眼的姑娘在这里爱上我.",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "看,快看!天上掉下一个大馅饼.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_4",
+      "speaker": "傻柱子",
+      "text": "别逗了,我又不是傻子,怎么可能的事情呢?",
+      "img": "\\head\\城镇\\伙计\\003.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "主角",
+      "text": "原来你还知道什么叫不可能.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

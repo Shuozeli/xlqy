@@ -1,0 +1,35 @@
+{
+  "npc_name": "秋老伯",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "秋老伯",
+      "text": "人老了，走不动路了。每日里，就在这里一坐，太阳日出东而落于西，看着朝阳的壮丽，看着夕阳的凄美，回忆着曾经的往昔，也是不错的生活啊。",
+      "img": "\\head\\城镇\\老人\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "老爷子真是好享受啊，我要是能有老爷子的半分悠闲，也就好了。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "秋老伯",
+      "text": "年轻人，有年轻人的事业，人在江湖就要有个江湖人的样子，去闯吧，天下是年轻人的天下。",
+      "img": "\\head\\城镇\\老人\\006.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

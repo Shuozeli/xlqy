@@ -1,0 +1,63 @@
+{
+  "id": "天道酬勤",
+  "name": "天道酬勤",
+  "type": "QUEST_TYPE_BOUNTY",
+  "raw_type": "循环任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "钟步庭"
+      ],
+      "task_text": "到武夷山杀掉毒蛇.",
+      "description": "武夷山的蛇害严重,毒蛇遍布.帮忙清理武夷山的毒蛇.",
+      "required_items": [
+        {
+          "item_name": "眼镜蛇",
+          "count": 23
+        },
+        {
+          "item_name": "蝮蛇",
+          "count": 23
+        },
+        {
+          "item_name": "竹叶青",
+          "count": 23
+        },
+        {
+          "item_name": "蟒蛇王",
+          "count": 23
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "眼镜蛇",
+          "count": 23
+        },
+        {
+          "npc_name": "蝮蛇",
+          "count": 23
+        },
+        {
+          "npc_name": "竹叶青",
+          "count": 23
+        },
+        {
+          "npc_name": "蟒蛇王",
+          "count": 23
+        }
+      ],
+      "reward": {
+        "raw_text": "仙币：90\n经验：一定经验\n随机材料奖励",
+        "gold": 90,
+        "exp_scaled": true,
+        "random_materials": true
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,27 @@
+{
+  "npc_name": "小菏",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "小菏",
+      "text": "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.",
+      "img": "\\head\\正派\\弟子\\001.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "姑娘唱的真是好听.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

@@ -1,0 +1,209 @@
+{
+  "npc_name": "李氏",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "李氏",
+      "text": "救命之恩没齿难忘,我替我家相公多谢恩人了.",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If ($救死扶伤 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "李氏",
+      "text": "我家相公被毒物所伤,性命垂危,到底怎么办才好!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "那还不赶快去请郎中看看?",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "李氏",
+      "text": "因为伤势严重,需要特殊的材料救治,一时之间让我去哪里找啊?",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [
+        {
+          "text": "都需要什么材料?我帮你找.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "现在最好的办法就是上香求菩萨保佑了.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "李氏",
+      "text": "郎中说需要<color=255,128,0>清酒两瓶</color>、<color=255,128,0>止血散三份</color>、<color=255,128,0>螳螂卵四份</color>、<color=255,128,0>蝴蝶粉末五份</color>.",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "好,我这就去帮你找!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($救死扶伤,1)",
+          "AddTaskLog(\"【启缘篇】救死扶伤\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($救死扶伤 == 1)",
+          "GetItem(\"清酒\",2,$tmp)",
+          "If($tmp << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "李氏",
+      "text": "你帮我找的<color=255,128,0>清酒</color>数量不足呢,我好担心我家相公!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"止血散\",3,$tmp)",
+          "If($tmp << 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "李氏",
+      "text": "你帮我找的<color=255,128,0>止血散</color>数量不足呢,我好担心我家相公!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"螳螂卵\",4,$tmp)",
+          "If($tmp << 4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_34",
+      "speaker": "李氏",
+      "text": "你帮我找的<color=255,128,0>螳螂卵</color>数量不足呢,我好担心我家相公!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "GetItem(\"蝴蝶粉末\",5,$tmp)",
+          "If($tmp << 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "李氏",
+      "text": "你帮我找的<color=255,128,0>蝴蝶粉末</color>数量不足呢,我好担心我家相公!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "李氏",
+      "text": "就是这些材料,救命之恩没齿难忘,我替我家相公多谢恩人了.",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "主角",
+      "text": "救人要紧,还是赶快去找郎中吧!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "李氏",
+      "text": "灵药已经找到,一点薄礼还请恩人收下.",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_45",
+      "speaker": "主角",
+      "text": "多谢了.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\救死扶伤.txt\")",
+          "SetTaskVar($救死扶伤,2)",
+          "Return",
+          "EndIf",
+          "If ($救死扶伤 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_51",
+      "speaker": "李氏",
+      "text": "救命之恩没齿难忘,我替我家相公多谢恩人了.",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\救死扶伤.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_55",
+      "speaker": "李氏",
+      "text": "听说最近大街上多了很多乞丐，也不知道是哪儿出了问题!",
+      "img": "\\head\\城镇\\夫人\\013.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

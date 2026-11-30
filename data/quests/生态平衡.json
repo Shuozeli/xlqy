@@ -1,0 +1,47 @@
+{
+  "id": "生态平衡",
+  "name": "生态平衡",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李龙极",
+        "路路精"
+      ],
+      "task_text": "找到江陵府的路路精.",
+      "description": "江陵府有一位很出名的摸金校尉,叫做路路精,是消息灵通路子广阔的人士,帮李龙极去找他想想办法.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "路路通",
+        "杨玉欢"
+      ],
+      "task_text": "到桐柏山秘道杀掉巨斧恶鬼头领,取出灵鬼丹交给杨玉欢.",
+      "description": "桐柏山秘道是李家的陵寝,现在里面妖魔横行,妖魔之首是一个巨斧恶鬼头领,杀掉它找到灵鬼丹交给杨玉欢便能救人了.",
+      "required_items": [
+        {
+          "item_name": "灵鬼丹",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 67500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

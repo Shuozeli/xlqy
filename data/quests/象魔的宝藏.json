@@ -1,0 +1,49 @@
+{
+  "id": "象魔的宝藏",
+  "name": "象魔的宝藏",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 2,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "岳无瑕"
+      ],
+      "task_text": "帮助岳无瑕去洞庭湖底找连城璧。",
+      "description": "岳无瑕的未婚夫连城璧一个月前去洞庭湖底寻找一件宝物，一直未归。岳无瑕放心不下，但又手无缚鸡之力，想烦请你帮我寻找连城璧的下落。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "连城璧"
+      ],
+      "task_text": "打败连城璧，取得找连城璧佩剑，把连城璧佩剑带给岳无瑕。",
+      "description": "在洞庭湖底找到连城璧由于误会与其发生冲突，取得连城璧佩剑但连城璧确不记得岳无瑕了，只好把连城璧佩剑带给岳无瑕。",
+      "required_items": [
+        {
+          "item_name": "连城璧",
+          "count": 1
+        },
+        {
+          "item_name": "连城璧佩剑",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 55000,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 2
+    }
+  ],
+  "_source": "merged"
+}

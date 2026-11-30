@@ -1,0 +1,34 @@
+{
+  "id": "事之缘由",
+  "name": "事之缘由",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "刑老六"
+      ],
+      "task_text": "送千里还魂香给刑老六.",
+      "description": "没想到偶得的千里还魂香居然派上这么大的用场，希望病人能早点好起来。",
+      "required_items": [
+        {
+          "item_name": "千里还魂香",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 9500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

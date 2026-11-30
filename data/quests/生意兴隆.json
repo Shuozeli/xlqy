@@ -1,0 +1,73 @@
+{
+  "id": "生意兴隆",
+  "name": "生意兴隆",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 3,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "云上仙人"
+      ],
+      "task_text": "将三种魂魄带给武夷山的云上仙人,请求其帮忙制作镇妖灵石.",
+      "description": "材料虽然已收集完毕,但还需求得能人异士相助,到武夷山求得云上仙人相助.",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      }
+    },
+    {
+      "step_num": 1,
+      "npc_names": [
+        "云上仙人"
+      ],
+      "task_text": "帮助云上仙人到武夷山秘道收集20颗神奇种子.",
+      "description": "云上仙人答应制作镇妖灵石,但却要找到他迫切想需要的神奇种子,幸亏对武夷山秘道的情况比较了解,料也不会出现什么大的危险.",
+      "required_items": [
+        {
+          "item_name": "神奇种子",
+          "count": 20
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    },
+    {
+      "step_num": 2,
+      "npc_names": [
+        "云上仙人",
+        "梁老伯"
+      ],
+      "task_text": "将做好的镇妖灵石交予杭州城的梁老伯.",
+      "description": "满足了云上真人的条件,得到镇妖灵石,拿回村里.以解村民危难.",
+      "required_items": [
+        {
+          "item_name": "镇妖灵石",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 0,
+        "reputation": 2,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

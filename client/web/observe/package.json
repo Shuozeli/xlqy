@@ -1,0 +1,16 @@
+{
+  "name": "xlqy-observe",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Error reporting of the game page: the pinned Sentry browser SDK and the privacy policy, bundled into dist/xlqy-observe.js (inlined by trunk).",
+  "packageManager": "pnpm@11.23.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@sentry/browser": "11.11.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "千年之恋",
+  "name": "千年之恋",
+  "type": "QUEST_TYPE_SPECIAL",
+  "raw_type": "【潇湘五丑－魔】",
+  "category": "主线任务",
+  "chapter": "第二章",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [],
+      "task_text": "找华大官人问明药方,配出清凉花露给兰溪子.",
+      "description": "兰溪子中了痒粉,痛苦不堪.找华大官人问明清凉花露的配方,自己找药材合成,再交给兰溪子.",
+      "required_items": [
+        {
+          "item_name": "清凉花露",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {},
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

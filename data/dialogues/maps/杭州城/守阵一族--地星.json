@@ -1,0 +1,107 @@
+{
+  "npc_name": "守阵一族--地星",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_5",
+      "speaker": "守阵一族--地星",
+      "text": "我乃是八卦秘阵门下弟子.祖师爷封印的邪魔龙神已经有一千年了.",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_6",
+      "speaker": "守阵一族--地星",
+      "text": "可是就在正好封印满一千年的时候,封印被邪魔龙神挣脱了.因为有八卦秘阵的存在邪魔龙神暂时还无法挣脱八卦秘阵逃到人间界来.",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "守阵一族--地星",
+      "text": "但八秘卦阵现在也是大乱,估计邪魔龙神要闯出来也只不过是时间问题了.",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "守阵一族--地星",
+      "text": "看少侠非平常人士,不知少侠能否帮助我们守阵一族.一起封印邪魔龙神.",
+      "img": "head\\天宫\\063.Img",
+      "options": [
+        {
+          "text": "哦，居然有这样的事？好啊，我就帮你!",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "恐怕我的能力还不够!",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "守阵一族--地星",
+      "text": "少侠事不宜迟,赶快前往<color=255,128,0>七星洞</color>.我师姐<color=255,128,0>守阵一族--天星</color>在八卦秘阵入口处,你前去找她就可以了.",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddTaskLog(\"邪魔龙神现世\")",
+          "SetTaskVar($邪魔龙神现世,1)",
+          "Return",
+          "EndIf",
+          "If($Sel == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "守阵一族--地星",
+      "text": "少侠难道就不想帮助天下苍生度过此劫吗?哎,我真是看错人了!",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($邪魔龙神现世 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_24",
+      "speaker": "守阵一族--地星",
+      "text": "赶快前往<color=255,128,0>七星洞</color>找<color=255,128,0>守阵一族--天星</color>",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_27",
+      "speaker": "守阵一族--地星",
+      "text": "少侠八卦秘阵可不是什么好玩的地方.",
+      "img": "head\\天宫\\063.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

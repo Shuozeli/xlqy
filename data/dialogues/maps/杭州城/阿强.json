@@ -1,0 +1,27 @@
+{
+  "npc_name": "阿强",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "阿强",
+      "text": "做跟班是一项很有前途的职业,只要够机灵,工钱赏钱一样都不会少,跟着主子混,风吹不着雨淋不着,日子逍遥自在.",
+      "img": "\\head\\城镇\\路人\\014.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "软骨头!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

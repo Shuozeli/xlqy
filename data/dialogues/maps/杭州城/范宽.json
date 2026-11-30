@@ -1,0 +1,173 @@
+{
+  "npc_name": "范宽",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "范宽",
+      "text": "不炼金丹不坐禅,不为商贾不耕田.闲来写得青山卖,不使人间造孽钱.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "范宽",
+      "text": "不炼金丹不坐禅,不为商贾不耕田.闲来写得青山卖,不使人间造孽钱.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_10",
+      "speaker": "范宽",
+      "text": "哈哈哈,我这幅画原本平常,盛名之下,其实难副.王公贵胄,神仙精怪,求者甚众,我不与之,因为他们只是附庸风雅罢了.今日既然能成就一桩姻缘,我当以画相赠.但需要你为我寻来<color=10,250,200>1颗龙珠</color>.我要为内子治病,龙珠需为药引.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_11",
+      "speaker": "主角",
+      "text": "谢谢范先生成全,我马上去寻那龙珠.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\范宽的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 3)",
+          "GetItem(\"龙珠\",1,$lz)",
+          "If($lz << 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_18",
+      "speaker": "范宽",
+      "text": "<color=10,250,200>1颗龙珠</color>真的不好找,难为少侠了!",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "范宽",
+      "text": "我不求此画能传后世,但求能成人之美.希望这幅拙作能成就裴秀才和小龙女的姻缘.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "主角",
+      "text": "谢谢范先生,以范先生之德才,必当名传青史.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\范宽的奖励.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 4)",
+          "GetItem(\"溪山行旅图\",1,$xsxl)",
+          "If($xsxl >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_29",
+      "speaker": "范宽",
+      "text": "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_32",
+      "speaker": "范宽",
+      "text": "怎么?忘了拿画?赶快拿去成全裴秀才和小龙女吧!不要在我这里耽搁.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补溪山行旅图.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 == 5)",
+          "GetItem(\"溪山行旅图\",1,$xsxl)",
+          "If($xsxl >> 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "范宽",
+      "text": "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_42",
+      "speaker": "范宽",
+      "text": "怎么?忘了拿画?赶快拿去成全裴秀才和小龙女吧!不要在我这里耽搁.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\补溪山行旅图.txt\")",
+          "Return",
+          "EndIf",
+          "If($龙女奇缘 >> 5)"
+        ]
+      }
+    },
+    {
+      "id": "Main_47",
+      "speaker": "范宽",
+      "text": "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.",
+      "img": "\\Head\\城镇\\老爷\\008.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

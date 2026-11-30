@@ -1,0 +1,43 @@
+{
+  "npc_name": "叶秋寒",
+  "map_name": "武陵源",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_0",
+      "speaker": "叶秋寒",
+      "text": "这位少侠，看你似乎身怀绝技，最近村庄经常有马贼前来骚扰，你何不帮助村民剿灭马贼呢？",
+      "img": "\\head\\城镇\\公子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_1",
+      "speaker": "主角",
+      "text": "好啊，看这位大哥也是习武之人，为何不一起前往呢？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_2",
+      "speaker": "叶秋寒",
+      "text": "我又不傻，那么多的马贼怎么可能打的过。",
+      "img": "\\head\\城镇\\公子\\006.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_3",
+      "speaker": "主角",
+      "text": "。。。。。。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

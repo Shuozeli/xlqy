@@ -1,0 +1,52 @@
+{
+  "npc_name": "钟步庭",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_4",
+      "speaker": "钟步庭",
+      "text": "我是钟步庭，负责杭州城的循环任务。在仙侣世界里，存在着大量的任务，只要有足够的能力，就可以接到相应难度的任务，当然，这里还有可能会出现一些希奇古怪的特殊任务，而这些任务的奖励是很丰厚的。",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_5",
+      "speaker": "钟步庭",
+      "text": "循环任务在每天中午12点前后各可交三次，合计每天最多可交六次循环任务。如果前一天提交次数不足6次,后一天将会只能补足6次的任务数量.不想被别人落下每天要记得做满任务哦.如果你准备好，我们就进入下一步.",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [
+        {
+          "text": "开始下一步",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "不，我还没准备好",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_9",
+      "speaker": "钟步庭",
+      "text": "请稍等……",
+      "img": "\\head\\主角\\男主角\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\task\\特殊任务\\循环\\循环控制.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

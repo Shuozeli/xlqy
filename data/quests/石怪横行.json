@@ -1,0 +1,68 @@
+{
+  "id": "石怪横行",
+  "name": "石怪横行",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "李道长"
+      ],
+      "task_text": "前往仙霞岭密道为李道长筹备三元日庆典所需的青灯、古卷、黄纸等物品.",
+      "description": "三元日就要到了，可是李道长还没有准备好庆祝三元日的物品。前往仙霞岭密道找金匙盗贼和独眼盗贼,可能会有意想不到的发现哦。",
+      "required_items": [
+        {
+          "item_name": "青灯",
+          "count": 1
+        },
+        {
+          "item_name": "古卷",
+          "count": 1
+        },
+        {
+          "item_name": "黄纸",
+          "count": 1
+        },
+        {
+          "item_name": "朱砂",
+          "count": 1
+        }
+      ],
+      "kill_targets": [
+        {
+          "npc_name": "青灯",
+          "count": 1
+        },
+        {
+          "npc_name": "古卷",
+          "count": 1
+        },
+        {
+          "npc_name": "黄纸",
+          "count": 1
+        },
+        {
+          "npc_name": "朱砂",
+          "count": 1
+        }
+      ],
+      "reward": {
+        "exp": 5300,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "22级中品凡器帽子",
+            "count": 1
+          }
+        ]
+      },
+      "req_kind": 4
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,50 @@
+{
+  "format": "xlqy-test-world",
+  "id": "vending/two-party",
+  "random_seed": 250825,
+  "clock": { "kind": "controlled", "unix_ms": 1787623200000 },
+  "accounts": [
+    {
+      "id": "vending-account-seller",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "vending-seller",
+          "name": "摊主甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "male",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 10000 },
+          "location": { "map": "杭州城", "x": 7900, "y": 7600 },
+          "bag": [
+            { "slot": 0, "item": "馒头", "quantity": 3 },
+            { "slot": 1, "item": "金鳞刀", "quantity": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vending-account-buyer",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "vending-buyer",
+          "name": "买家乙",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "currencies": { "gold": 50000 },
+          "location": { "map": "杭州城", "x": 8200, "y": 7600 },
+          "bag": [
+            { "slot": 3, "item": "止血散", "quantity": 2 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

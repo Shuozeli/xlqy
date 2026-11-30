@@ -1,0 +1,35 @@
+{
+  "id": "夺取火狼髓",
+  "name": "夺取火狼髓",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "沈三万",
+        "行货商",
+        "贩夫"
+      ],
+      "task_text": "帮助沈三万说服行货商和贩夫加入行会.",
+      "description": "市场混乱，商业不景气，大商人沈三万想成立一个行会，集中散乱的商贩，统一市场。无奈城中的行货商和贩夫不同意这种做法，让沈三万很苦恼.发挥你的才能去说服两个顽固的小商人吧！",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {
+        "exp": 4200,
+        "reputation": 1,
+        "gold": 0,
+        "items": [
+          {
+            "item_name": "灵花酒4个",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "_source": "merged"
+}

@@ -1,0 +1,427 @@
+/* Page layout (mobile first): sticky status bar, content, fixed bottom tabs;
+   from 48em a sidebar replaces the bottom tabs. Plain CSS, no inline styles. */
+:root {
+  --xl-tabbar-h: 3.75rem;
+  --xl-sidebar-w: 11rem;
+  --xl-content-max: 46rem;
+}
+
+body {
+  background: var(--mantine-color-body);
+  overscroll-behavior-y: none;
+}
+
+.xl-shell {
+  min-height: 100dvh;
+}
+
+.xl-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  padding: 0.5rem 0.75rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.xl-header-inner,
+.xl-main-inner {
+  max-width: var(--xl-content-max);
+  margin: 0 auto;
+}
+
+.xl-main {
+  padding: 0.75rem 0.75rem calc(var(--xl-tabbar-h) + env(safe-area-inset-bottom) + 1rem);
+}
+
+.xl-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  height: calc(var(--xl-tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.xl-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  position: relative;
+}
+
+.xl-tab[data-active] {
+  color: var(--mantine-primary-color-filled);
+  font-weight: 600;
+}
+
+.xl-tab-dot {
+  position: absolute;
+  top: 0.4rem;
+  right: calc(50% - 1rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--mantine-color-red-filled);
+}
+
+.xl-sidebar {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  .xl-tabbar {
+    display: none;
+  }
+  .xl-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--xl-sidebar-w);
+    padding: 1rem 0.5rem;
+    border-right: 1px solid var(--mantine-color-default-border);
+    background: var(--mantine-color-body);
+    z-index: 101;
+  }
+  .xl-sidebar .xl-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--mantine-radius-md);
+    font-size: var(--mantine-font-size-sm);
+  }
+  .xl-sidebar .xl-tab[data-active] {
+    background: var(--mantine-primary-color-light);
+  }
+  .xl-sidebar .xl-tab-dot {
+    position: static;
+  }
+  .xl-header,
+  .xl-main {
+    margin-left: var(--xl-sidebar-w);
+  }
+  .xl-main {
+    padding-bottom: 2rem;
+  }
+}
+
+/* Status bar gauges */
+.xl-gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+/* Header 活动 shortcuts: one row, scrolls sideways on narrow phones */
+.xl-activity-bar {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.xl-activity-bar > * {
+  flex: 0 0 auto;
+}
+
+/* Item grid: square tiles, icon + count */
+.xl-item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.5rem;
+}
+
+.xl-item-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem 0.375rem;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+  min-width: 0;
+}
+
+.xl-item-tile[data-quality='1'] {
+  border-color: var(--mantine-color-green-filled);
+}
+.xl-item-tile[data-quality='2'] {
+  border-color: var(--mantine-color-blue-filled);
+}
+.xl-item-tile[data-quality='3'] {
+  border-color: var(--mantine-color-grape-filled);
+}
+
+.xl-item-name {
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xl-item-count {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.xl-icon {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.xl-icon-missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  font-size: 0.875rem;
+}
+
+.xl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xl-rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.xl-rows > li:last-child {
+  border-bottom: 0;
+}
+
+.xl-row-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.xl-chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.xl-chat-log > li {
+  padding: 0.125rem 0;
+}
+
+.xl-chat-log > li[data-kind='private'] {
+  color: var(--mantine-color-grape-text);
+}
+.xl-chat-log > li[data-kind='system'] {
+  color: var(--mantine-color-orange-text);
+}
+
+/* 日志: in page flow (never an inner scroller), so phones scroll the page. */
+.xl-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xl-log-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.xl-log-text {
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.xl-log-dot {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xl-log-dot::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--mantine-color-dimmed);
+}
+
+.xl-log-row[data-category='战斗'] .xl-log-dot::before,
+.xl-log-row[data-category='死亡'] .xl-log-dot::before {
+  background: var(--mantine-color-red-filled);
+}
+.xl-log-row[data-category='强化'] .xl-log-dot::before,
+.xl-log-row[data-category='升级'] .xl-log-dot::before {
+  background: var(--mantine-color-grape-filled);
+}
+.xl-log-row[data-category='金钱'] .xl-log-dot::before,
+.xl-log-row[data-category='交易'] .xl-log-dot::before {
+  background: var(--mantine-color-yellow-filled);
+}
+
+.xl-log-end {
+  text-align: center;
+}
+
+.xl-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.xl-sticky-bottom {
+  position: sticky;
+  bottom: calc(var(--xl-tabbar-h) + env(safe-area-inset-bottom) + 0.5rem);
+  z-index: 5;
+}
+
+.xl-chat-composer {
+  position: sticky;
+  bottom: calc(var(--xl-tabbar-h) + env(safe-area-inset-bottom));
+  background: var(--mantine-color-body);
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+@media (min-width: 48em) {
+  .xl-chat-composer {
+    bottom: 0;
+  }
+  .xl-sticky-bottom {
+    bottom: 0.5rem;
+  }
+}
+
+.xl-center {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.xl-narrow {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.xl-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.xl-choice {
+  height: auto;
+  min-height: 2.25rem;
+  padding-block: 0.375rem;
+}
+
+.xl-choice .mantine-Button-label {
+  white-space: normal;
+  text-align: left;
+}
+
+.xl-drawer-body {
+  max-height: 75dvh;
+  overflow-y: auto;
+}
+
+/* Scroll lock while a modal or drawer is open (replaces the injected
+   react-remove-scroll-bar style, which the CSP blocks). Closed modals and
+   drawers leave an empty root element mounted, so only a root with content
+   counts as open; matching the bare root locked the page for good. */
+html:has(.mantine-Modal-root:not(:empty), .mantine-Drawer-root:not(:empty)) {
+  overflow: hidden;
+}
+
+/* 福利: point sources, chest rows, the 签到 month grid (Monday first). */
+.xl-welfare-sources,
+.xl-welfare-chests {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.xl-welfare-sources > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--mantine-font-size-sm);
+  padding: 0.125rem 0;
+}
+
+.xl-welfare-chests > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.xl-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.xl-calendar-head {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.xl-calendar-day {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 2rem;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid transparent;
+}
+
+.xl-calendar-day[data-signed] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+  font-weight: 600;
+}
+
+.xl-calendar-day[data-today] {
+  border-color: var(--mantine-primary-color-filled);
+}

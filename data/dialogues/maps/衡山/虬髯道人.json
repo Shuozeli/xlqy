@@ -1,0 +1,240 @@
+{
+  "npc_name": "虬髯道人",
+  "map_name": "衡山",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "虬髯道人",
+      "text": "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($往日重现==2)",
+          "GetItem(\"流光石\",1,$lgs)",
+          "If($lgs<<1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_8",
+      "speaker": "虬髯道人",
+      "text": "——",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_11",
+      "speaker": "虬髯道人",
+      "text": "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\烟花\\010.txt\");"
+        ]
+      }
+    },
+    {
+      "id": "Main_13",
+      "speaker": "虬髯道人",
+      "text": "什么人暗算我？",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_14",
+      "speaker": "李旺年",
+      "text": "哈哈哈，中了老子的赤蝎粉，你们都去死吧！",
+      "img": "\\head\\邪派\\弟子\\020.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\");",
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_17",
+      "speaker": "孙大贵",
+      "text": "哇——",
+      "img": "\\head\\城镇\\路人\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "程富远",
+      "text": "救命——",
+      "img": "\\head\\城镇\\路人\\005.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "卢小根",
+      "text": "你——啊——",
+      "img": "\\head\\城镇\\路人\\012.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeIn()"
+        ]
+      }
+    },
+    {
+      "id": "Main_21",
+      "speaker": "虬髯道人",
+      "text": "这是魔界的寒冰白骨手！你是魔界的人？",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "李旺年",
+      "text": "老东西，你知道的太晚了！只有把五色仙石献给魔主，你们这些凡胎才能安分！",
+      "img": "\\head\\邪派\\弟子\\020.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "住手！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "ResetKillNum($李旺年)",
+          "NpcAttack(\"李旺年\")",
+          "RunTask(\"\\Task\\主线任务\\往日重现.txt\")",
+          "Return",
+          "EndIf",
+          "If($往日重现==4)",
+          "If($无头战魔<<4)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "虬髯道人",
+      "text": "——",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\往日一.txt\")",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_35",
+      "speaker": "主角",
+      "text": "还是被他逃走了！道长，你的伤势怎么样了？我这有金疮药。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_36",
+      "speaker": "虬髯道人",
+      "text": "我……",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_37",
+      "speaker": "主角",
+      "text": "道长！你振作些！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_38",
+      "speaker": "虬髯道人",
+      "text": "没用了，这块石头你拿好！仙——",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_39",
+      "speaker": "主角",
+      "text": "道长！道长！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "FadeOut()"
+        ]
+      }
+    },
+    {
+      "id": "Main_41",
+      "speaker": "飞飞仙女",
+      "text": "流光石已经失效了，你快出来！",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_42",
+      "speaker": "主角",
+      "text": "你再给我一块石头，我要救道长！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_43",
+      "speaker": "飞飞仙女",
+      "text": "时间的逆转不能挽回已死的人，你现在能做的就是不要让虬髯道长他们白白流血。",
+      "img": "",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_44",
+      "speaker": "主角",
+      "text": "我……",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\主线任务\\往日重现.txt\")",
+          "FadeIn()",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_49",
+      "speaker": "虬髯道人",
+      "text": "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！",
+      "img": "\\head\\正派\\弟子\\003.img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

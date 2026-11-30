@@ -1,0 +1,221 @@
+{
+  "npc_name": "赤魔侯",
+  "map_name": "江陵府",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_1",
+      "speaker": "赤魔侯",
+      "text": "别跟别人说见过我，要不然我杀了你！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($清理门户==3)",
+          "If($赤魔侯==0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "赤魔侯",
+      "text": "你是师兄派来杀我的？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "你现在是魔界的叛逆，我只好杀了你来请功！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "赤魔侯",
+      "text": "就凭你！以为我是人人能捏的软柿子吗！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "NpcAttack(\"赤魔侯\")",
+          "Return",
+          "EndIf",
+          "If($赤魔侯>=1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_14",
+      "speaker": "赤魔侯",
+      "text": "罢了，现在新秀频出，我真的是没用了。要杀就动手吧！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_15",
+      "speaker": "主角",
+      "text": "我有件事不太明白。那些马贼我也领教过，以你的功夫杀他们费不了什么劲，怎么会弄到损兵折将的地步？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_16",
+      "speaker": "赤魔侯",
+      "text": "哼！我们根本没有遇到马贼，去的时候药材已经被劫了。白跑一趟的兄弟们正要拿那几个伙计出气，不知从哪杀出一个什么仙女，一众弟兄全被打死，我中了一招全身都麻痹了，幸亏我拽住一个弟兄帮我挡了一招才有命逃出来！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_17",
+      "speaker": "主角",
+      "text": "（看来局势混乱的很，那个什么仙女恐怕是仙界派来的人物，还是不要搅进去的好！这个赤魔侯也不是善茬，五损魔君更加不是东西，要在魔界立足只能靠我自己了！就这么办！）你拿一件信物给我，好让我去找你师兄复命。你马上去巫山的秘道里躲躲！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_18",
+      "speaker": "赤魔侯",
+      "text": "为什么？你为什么不杀我？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_19",
+      "speaker": "主角",
+      "text": "你的功夫不错，本不是该死的人！我们有机会联手做大事。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_20",
+      "speaker": "赤魔侯",
+      "text": "你想利用我？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_21",
+      "speaker": "主角",
+      "text": "是合作！你自己考虑清楚，现在就死还是跟我联手？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_22",
+      "speaker": "赤魔侯",
+      "text": "我还有别的选择吗？这件赤魔牙是我随身佩带的，你拿去吧！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_23",
+      "speaker": "主角",
+      "text": "很好！",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "Main_25",
+      "speaker": "赤魔侯",
+      "text": "啊！你这是——",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_26",
+      "speaker": "主角",
+      "text": "歃血为盟！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "赤魔侯",
+      "text": "你在我身上做了什么？",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_28",
+      "speaker": "主角",
+      "text": "听说过蜈炎蛊吗？我偶然从一个前辈那偷到的。如果你敢对我耍花招，那么全身上下都会有如蜈蚣噬咬般疼痛，又如千道烈炎灼烧肺腑……",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_29",
+      "speaker": "赤魔侯",
+      "text": "不要说了！我听你的便是！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_30",
+      "speaker": "主角",
+      "text": "很好，你去巫山秘道躲起来，时机到了我自然去通知你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_31",
+      "speaker": "赤魔侯",
+      "text": "是！",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\")",
+          "RunTask(\"\\Task\\主线任务\\清理门户.txt\")",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($清理门户>=3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_39",
+      "speaker": "赤魔侯",
+      "text": "我马上就去密道躲起来。",
+      "img": "\\head\\邪派\\掌门\\003.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

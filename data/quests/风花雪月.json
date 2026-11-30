@@ -1,0 +1,34 @@
+{
+  "id": "风花雪月",
+  "name": "风花雪月",
+  "type": "QUEST_TYPE_LEVEL",
+  "raw_type": "等级任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 1,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "裴母"
+      ],
+      "task_text": "帮太湖的裴母杀死太湖湖底的龙女,取回龙珠为证.",
+      "description": "裴母要我去太湖湖底杀了龙女为他的儿子报仇,为民除害的事怎能推托?但是,事情真的这么简单吗?",
+      "required_items": [
+        {
+          "item_name": "龙珠",
+          "count": 1
+        }
+      ],
+      "kill_targets": [],
+      "reward": {
+        "exp": 16500,
+        "reputation": 1,
+        "gold": 0,
+        "items": []
+      },
+      "req_kind": 1
+    }
+  ],
+  "_source": "merged"
+}

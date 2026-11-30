@@ -1,0 +1,184 @@
+{
+  "npc_name": "薛公子",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Main_2",
+      "speaker": "薛公子",
+      "text": "我已经改邪归正了,英雄您大人有大量宰相肚子能撑船,放过我吧!",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($行侠仗义 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "Main_6",
+      "speaker": "薛公子",
+      "text": "<color=255,128,0>大盗无影</color>偷了我好多东西,还企图调戏我家丫鬟小翠,我保护小翠却被他打破了头,真是太可恨了.",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_7",
+      "speaker": "主角",
+      "text": "为什么不报官呢?不能让坏人逍遥法外.",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_8",
+      "speaker": "薛公子",
+      "text": "呃……官府的弟兄们也很辛苦,就不麻烦他们了,我看你武功不弱,能不能帮我除掉他?",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [
+        {
+          "text": "惩奸除恶,这个忙我帮定了.",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
+          "text": "另请高明吧,我不屑跟小贼过招.",
+          "goto_node": "",
+          "condition": ""
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "Main_12",
+      "speaker": "薛公子",
+      "text": "英雄果然豪爽,据说无影经常在<color=255,128,0>杭州城西郊出现</color>,麻烦你多多费心了.",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_13",
+      "speaker": "主角",
+      "text": "我现在就去会一会他!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "SetTaskVar($行侠仗义,1)",
+          "AddTaskLog(\"【启缘篇】行侠仗义\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "Return",
+          "EndIf",
+          "If($行侠仗义 == 1)"
+        ]
+      }
+    },
+    {
+      "id": "Main_22",
+      "speaker": "薛公子",
+      "text": "英雄你还没找到无影?听说他在<color=255,128,0>杭州城郊</color>出现过,对待恶人千万不要手软啊.",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($行侠仗义 == 2)"
+        ]
+      }
+    },
+    {
+      "id": "Main_26",
+      "speaker": "薛公子",
+      "text": "英雄把无影杀掉了?",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_27",
+      "speaker": "主角",
+      "text": "还没有,我有一些事情还没办完!需要先找小翠问几个问题.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($行侠仗义 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_31",
+      "speaker": "薛公子",
+      "text": "如果你不能杀掉无影,我只有再找其他人了!",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_32",
+      "speaker": "主角",
+      "text": "我已经找到了无影,也问过了小翠,真正为富不仁,祸害居民,意图欺负小翠的人是你,我现在就替天行道!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_33",
+      "speaker": "薛公子",
+      "text": "英雄饶命,我一时色迷心窍做了错事,我明天就散尽家财造福杭州,以后再也不敢作恶了!",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Main_34",
+      "speaker": "主角",
+      "text": "暂且饶你一命,若再被我听到你做坏事,就算你逃到海角天涯,我也会取下你的人头.",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\行侠仗义.txt\")",
+          "SetTaskVar($行侠仗义,4)",
+          "Return",
+          "EndIf",
+          "If ($行侠仗义 >> 3)"
+        ]
+      }
+    },
+    {
+      "id": "Main_40",
+      "speaker": "薛公子",
+      "text": "我已经改邪归正了,英雄您大人有大量宰相肚子能撑船,放过我吧!",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "Main_43",
+      "speaker": "薛公子",
+      "text": "不能让坏人逍遥法外.",
+      "img": "\\head\\城镇\\公子\\015.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main"
+  ],
+  "_source": "kmscript"
+}

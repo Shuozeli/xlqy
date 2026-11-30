@@ -1,0 +1,95 @@
+{
+  "id": "效果/界面/001",
+  "name": "鼠标点击效果",
+  "description": "",
+  "profession": "效果",
+  "school": "界面",
+  "func": "3",
+  "func_name": "ATTACK",
+  "kind": 0,
+  "target": "SELF_OR_CASTER_AREA",
+  "target_code": "",
+  "move_code": 16,
+  "move_type": "FIXED_REGION",
+  "wu_xing": "NONE",
+  "school_id": "",
+  "req_profession": "",
+  "max_level": 0,
+  "damage_cap": 0,
+  "damage_hits": 1,
+  "attack_range": 64,
+  "direction": 1,
+  "position": 1,
+  "follow": 0,
+  "appendable": 0,
+  "cast_action": 0,
+  "unlock": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_numen": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": ""
+  },
+  "runtime_base": {
+    "req_level": 0,
+    "fight_point_cost": 0,
+    "req_skill": "",
+    "req_skill_level": 0,
+    "req_item": "",
+    "req_numen": 0,
+    "percent": 0,
+    "wu_xing_code": 0,
+    "summon": 0,
+    "appendable": 0,
+    "costs": {
+      "mana": 0,
+      "thew": 0,
+      "life": 0,
+      "dander": 0,
+      "numen": 0
+    },
+    "timing": {
+      "projectile_speed": 16
+    }
+  },
+  "levels": [],
+  "numbered_sections": [],
+  "anim_timing": {
+    "cast_time": "0",
+    "fly_time": "0",
+    "explode_time": "0"
+  },
+  "assets": {
+    "icon": "",
+    "img_cast": "\\Face\\目标选定1.Img",
+    "img_fly": "",
+    "img_explode": "",
+    "sound_cast": "",
+    "sound_fly": "",
+    "sound_explode": ""
+  },
+  "asset_refs": [
+    {
+      "section": "图像",
+      "key": "发出",
+      "virtual_path": "\\Face\\目标选定1.Img",
+      "status": "resolved-identical-overlay",
+      "candidates": [
+        {
+          "source": "originalxlqy2/extracted_big/face/face/目标选定1.Img",
+          "sha256": "32d48eaffa5072106314cfaaeb0ba734d8d05e937e1a82ff7b2ba97ffa76dbaa"
+        },
+        {
+          "source": "originalxlqy2/extracted_big/face2/face/目标选定1.Img",
+          "sha256": "32d48eaffa5072106314cfaaeb0ba734d8d05e937e1a82ff7b2ba97ffa76dbaa"
+        }
+      ]
+    }
+  ],
+  "visual_effect": {},
+  "unresolved_fields": [],
+  "duplicate_source_keys": [],
+  "_source": "originalxlqy2/extracted_big/skill/Skill/效果/界面/001.txt",
+  "_source_sha256": "b3d6e2b74bccb433d928e899f11568efbf6c68f4c769b4e3a3ced9c8af5f30e0"
+}

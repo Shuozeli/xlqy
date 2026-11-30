@@ -1,0 +1,25 @@
+{
+  "id": "惑虎一族",
+  "name": "惑虎一族",
+  "type": "QUEST_TYPE_NEWBIE",
+  "raw_type": "新手任务",
+  "category": "",
+  "chapter": "",
+  "completion_count": 99,
+  "steps": [
+    {
+      "step_num": 0,
+      "npc_names": [
+        "新手指导员",
+        "旅行商人",
+        "生活技能商人"
+      ],
+      "task_text": "",
+      "description": "欢迎来到<仙侣奇缘II>!从现在起,您将伴随着我们最真诚的祝福,开始愉快的仙侣之行!\n为了让您能够更轻松的游戏，前10级的玩家可以免费找新手指导员领取双倍经验。",
+      "required_items": [],
+      "kill_targets": [],
+      "reward": {}
+    }
+  ],
+  "_source": "merged"
+}

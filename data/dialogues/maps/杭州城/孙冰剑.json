@@ -1,0 +1,52 @@
+{
+  "npc_name": "孙冰剑",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "Intro_0",
+      "speaker": "孙冰剑",
+      "text": "气死我了，我这个妹妹实在太不争气了",
+      "img": "\\head\\城镇\\公子\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_1",
+      "speaker": "主角",
+      "text": "这位兄台，你在找人吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_2",
+      "speaker": "孙冰剑",
+      "text": "是啊，你有看到一对男女吗，女的长得很漂亮，一身长裙，男的长得很对不起世人，一张猪腰脸、半截黄瓜眉、一个塌沟鼻，一张血盆口，怎么看怎么想揍他!如果你看到的话，麻烦你告诉我他们到哪儿去了。",
+      "img": "\\head\\城镇\\公子\\020.Img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_3",
+      "speaker": "主角",
+      "text": "（晕，哪有这么形容人的）哦，你说的人我没见过，不过我可以帮你留意一下。",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "Intro_4",
+      "speaker": "孙冰剑",
+      "text": "我妹妹叫<color=255,128,0>孙冰雪</color>，跟她在一起的人就是刚才我说的那个混蛋了。如果你能见到我妹妹，麻烦你们将这封信转交给她，我再给她最后一次机会。",
+      "img": "\\head\\城镇\\公子\\020.Img",
+      "options": [],
+      "metadata": {}
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "Intro"
+  ],
+  "_source": "kmscript"
+}

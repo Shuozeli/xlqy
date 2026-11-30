@@ -1,0 +1,294 @@
+{
+  "npc_name": "金仆一",
+  "map_name": "杭州城",
+  "entry": "Main_0",
+  "nodes": [
+    {
+      "id": "A_2",
+      "speaker": "金仆一",
+      "text": "少侠给点儿吃的吧……",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 <= 2)"
+        ]
+      }
+    },
+    {
+      "id": "A_6",
+      "speaker": "金仆一",
+      "text": "少侠给点儿吃的吧……",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($手足情深 == 3)"
+        ]
+      }
+    },
+    {
+      "id": "A_10",
+      "speaker": "金仆一",
+      "text": "少侠给点儿银子吧……",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_11",
+      "speaker": "主角",
+      "text": "你是金仆一？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_12",
+      "speaker": "金仆一",
+      "text": "是的，我就是金仆一。",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_13",
+      "speaker": "主角",
+      "text": "你曾经在一个破庙里是不是卖过一个小孩子？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_14",
+      "speaker": "金仆一",
+      "text": "少侠，你说什么啊，我不懂？",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "//施放技能效果",
+          "AddEffect(\"\\Skill\\效果\\任务\\008.txt\");",
+          "//停滞3秒",
+          "Sleep(30)"
+        ]
+      }
+    },
+    {
+      "id": "A_19",
+      "speaker": "主角",
+      "text": "哼，不懂，现在懂了吗？",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_20",
+      "speaker": "金仆一",
+      "text": "少侠饶命啊！不要杀我，我说，我说。许多年前是有这么一次，在一个破庙里，我是遇上两个小孩子，其中一个看起来楞头楞脑的。我就在他们睡着了之后把他给抱走了，第二天告诉他,他哥哥已经把他给卖了！后来，那个小家伙趁我不注意跑了，我也没有追到……",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_21",
+      "speaker": "主角",
+      "text": "果然是你！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "A_22",
+      "speaker": "金仆一",
+      "text": "少侠饶命，少侠饶命！",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\手足情深的奖励.txt\")",
+          "//SetTaskVar($手足情深,4)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_1",
+      "speaker": "金仆一",
+      "text": "都是小人的罪过.......",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采和归元 == 0)"
+        ]
+      }
+    },
+    {
+      "id": "B_5",
+      "speaker": "金仆一",
+      "text": "啊，少侠，怎么又是你啊!我...我......我没干什么坏事儿啊!",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_6",
+      "speaker": "主角",
+      "text": "这次找你不是说你干什么坏事儿？我问你，你是不是有一个兰采和的在世元神!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_7",
+      "speaker": "金仆一",
+      "text": "什么在世元神，我不知道啊!",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_8",
+      "speaker": "主角",
+      "text": "......就是一种很特别的东西，你不知道他有什么用!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_9",
+      "speaker": "金仆一",
+      "text": "哦，你是不是说闪闪发光的一个说不明白的东西!",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_10",
+      "speaker": "主角",
+      "text": "嗯，对了，就是那个!",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_11",
+      "speaker": "金仆一",
+      "text": "有啊，有一次我睡觉，突然觉得一个发光的东西飞到我身体里，第二天我醒来就发现我手臂上出现一个圆滚滚的东西。可能就是你说的什么元神吧!",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_12",
+      "speaker": "主角",
+      "text": "啊，怎么跑到你身体里去了!看来得找那个<color=255,128,64>杭州城</color>里的<color=255,128,64>无名道士</color>帮忙把元神取出来!",
+      "img": "主角",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask(\"\\Task\\杭州城\\再找金仆一.txt\")",
+          "//SetTaskVar($采和归元,1)",
+          "AddTaskLog(\"【八仙】采和归元\")",
+          "AddEffect(\"\\Skill\\效果\\任务\\002.txt\");",
+          "Return",
+          "EndIf",
+          "If($采和归元 << 2)"
+        ]
+      }
+    },
+    {
+      "id": "B_20",
+      "speaker": "金仆一",
+      "text": "找到那个道士了么?",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf",
+          "If($采和归元 == 2)",
+          "GetItem(\"灵符\",10,$符)",
+          "GetItem(\"鸡蛋\",10,$蛋)",
+          "GetItem(\"雄黄\",10,$黄)",
+          "If($符 << 10)",
+          "Return",
+          "EndIf",
+          "If($蛋 << 10)",
+          "Return",
+          "EndIf",
+          "If($黄 << 10)",
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_36",
+      "speaker": "主角",
+      "text": "无名道士说用这些东西就可以取出你手臂上的元神！",
+      "img": "主角",
+      "options": [],
+      "metadata": {}
+    },
+    {
+      "id": "B_37",
+      "speaker": "金仆一",
+      "text": "好吧，能取出来就送给你了！",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "RunTask (\"\\Task\\杭州城\\金仆一的奖励.txt\")",
+          "//SetTaskVar($采和归元,3)",
+          "Return",
+          "EndIf",
+          "If($采和归元 >= 3)",
+          "GetItem(\"蓝采和元神\",1,$tmp)",
+          "If($tmp << 1)",
+          "RunTask(\"\\Task\\杭州城\\补蓝采和元神.txt\")"
+        ]
+      }
+    },
+    {
+      "id": "B_46",
+      "speaker": "金仆一",
+      "text": "应该是这个了吧，给你！",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    },
+    {
+      "id": "B_49",
+      "speaker": "金仆一",
+      "text": "真是个奇怪的东西...",
+      "img": "\\Head\\城镇\\老人\\008.img",
+      "options": [],
+      "metadata": {
+        "cmds": [
+          "Return",
+          "EndIf"
+        ]
+      }
+    }
+  ],
+  "proc_names": [
+    "Main",
+    "A",
+    "B"
+  ],
+  "_source": "kmscript"
+}
