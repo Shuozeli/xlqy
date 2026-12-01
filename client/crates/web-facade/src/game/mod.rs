@@ -8,6 +8,8 @@ mod assistant_config;
 mod assistant_pages;
 mod commands;
 mod dialogue;
+mod equipment;
+mod hero;
 mod inventory;
 mod items;
 mod log;
@@ -17,6 +19,7 @@ mod navigation;
 mod portals;
 mod receive;
 mod routes;
+mod scene_state;
 mod social;
 mod task_marks;
 mod welfare;
@@ -28,15 +31,22 @@ pub use assistant_pages::{
     MEDITATION_RESOURCES,
 };
 pub use dialogue::DialogueAction;
+pub use equipment::EquipmentAction;
+pub(crate) use hero::{quick_bar_refusal, tap_action};
+pub use hero::{
+    HeroNotice, HeroState, MotionOwner, NoticeKind, PressOutcome, PressResult, CAST_SWING_HOLD_MS,
+    HERO_NOTICE_LIMIT, HERO_PATH_REQUEST_BASE, QUICK_SLOTS,
+};
 pub use inventory::STATS;
 pub use items::{ItemAction, BAG_SLOTS, STORE_SLOTS};
 pub use log::LogAction;
-pub use map_files::map_asset_path;
+pub use map_files::{map_asset_path, map_bg_asset_path, map_fbs_asset_path};
 pub use model::{GameState, Panel, NOTICE_LIMIT};
 pub use navigation::{navigation_text, NavTarget, PORTAL_ENTRY_GRACE_MS};
 pub use portals::portal_graph;
 pub use social::{GuildAction, SocialAction, TradeAction, TRADE_SLOTS};
 pub use routes::{BrowsedMap, CrossMapRoute};
+pub use scene_state::{FxEvent, SceneState, FX_LIMIT};
 pub use welfare::{WelfareIntent, WelfareState};
 
 #[cfg(test)]

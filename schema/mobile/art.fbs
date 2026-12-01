@@ -1,0 +1,137 @@
+// Mobile art table (docs/mobile-redesign.md §6.2): the trimmed, mobile-scaled
+// atlas pages of the original art and where every frame sits on them.
+// Written by tools/mobile_atlas, read by mobile/src/render. Served as a static
+// binary file next to its pages; never JSON (xlqy-game/AGENTS.md).
+//
+// APPEND-ONLY: add new fields at the end of a table and new enum values at
+// the end of an enum. Never reorder, retype or remove a field; deprecate it.
+
+namespace xlqy3.mobile_art;
+
+enum PageFormat : ubyte {
+  WebP = 0,
+  Ktx2Etc2 = 1,
+  Ktx2Astc = 2
+}
+
+enum SpriteKind : ubyte {
+  Enemy = 0,
+  Npc = 1,
+  Pet = 2,
+  Summon = 3,
+  // One equipment layer (clothes, weapon, glow) of a player variant.
+  PlayerLayer = 4,
+  // The mount body of a mounted composite.
+  Mount = 5,
+  // A rider layer (clothes, weapon) of a mounted composite.
+  RiderLayer = 6,
+  SkillFx = 7,
+  // A map scene object (Y-sorted with the actors).
+  SceneObject = 8,
+  // A map ground object (drawn under everything; static ones are baked
+  // into ground chunks).
+  GroundObject = 9,
+  // A 128x64 ground tile image (baked into ground chunks).
+  Tile = 10
+}
+
+// One trimmed frame on an atlas page. `page == 0xFFFF` marks an empty
+// (fully transparent) source frame that draws nothing.
+struct AtlasFrame {
+  page:ushort;
+  // Texel rectangle on the page.
+  u:ushort;
+  v:ushort;
+  w:ushort;
+  h:ushort;
+  // Source pixels (= world pixels) from the sprite's anchor to the top-left
+  // of the trimmed box, and the box's source size. The renderer draws the
+  // texel rectangle into this world rectangle, so the atlas scale never
+  // changes where or how large a frame appears.
+  dx:short;
+  dy:short;
+  sw:ushort;
+  sh:ushort;
+}
+
+table AtlasPage {
+  // Path relative to the art table, e.g. "pages/p0003.webp".
+  file:string;
+  width:ushort;
+  height:ushort;
+  format:PageFormat = WebP;
+  bytes:uint;
+  sha256:[ubyte];
+}
+
+table AtlasAction {
+  // Source action name: 站立, 跑步, 攻击, 死亡, 骑站, 骑行, 攻01, static ...
+  name:string;
+  directions:ubyte = 1;
+  frames_per_direction:ushort = 1;
+  frame_ms:ushort;
+  // Direction-major: index = direction * frames_per_direction + frame.
+  frames:[AtlasFrame];
+  // Source `first_frame_offset_y_by_direction` (name/HP bar height), if any.
+  first_frame_offset_y_by_direction:[short];
+  // `assets/`-relative path of the source sheet (provenance only).
+  source:string;
+}
+
+table AtlasSprite {
+  // Stable lookup key, e.g. "enemies/01d700475be209c7069c",
+  // "player/warrior-male/站立/clothes-001", "img/华东/杭州城/0012_f000".
+  key:string (key);
+  kind:SpriteKind;
+  actions:[AtlasAction];
+}
+
+// Paint order of the layers of a composite actor (a player variant, or a
+// rider on a mount) for one action, per frame.
+table AtlasComposite {
+  // e.g. "player/warrior-male/站立" or "mount/武士-001-男/骑行".
+  key:string (key);
+  // AtlasSprite keys; a layer id in `orders` indexes this list.
+  layers:[string];
+  directions:ubyte = 8;
+  frames_per_direction:ushort = 10;
+  // Per frame (direction-major), `layers.length` layer ids in paint order;
+  // 0xFF pads an unused slot.
+  orders:[ubyte];
+}
+
+table GroundChunk {
+  // World pixels of the chunk's top-left corner.
+  x:int;
+  y:int;
+  // The baked chunk (tiles plus static ground objects); dx/dy are relative
+  // to (x, y).
+  frame:AtlasFrame;
+}
+
+table GroundMap {
+  map:string (key);
+  world_width:uint;
+  world_height:uint;
+  // World pixels per chunk.
+  chunk_width:ushort;
+  chunk_height:ushort;
+  chunks:[GroundChunk];
+}
+
+table ArtTable {
+  schema_version:uint;
+  // Atlas texels per source pixel (0.84 for DPR <= 2, docs §6.2).
+  scale:float;
+  pages:[AtlasPage];
+  // Sorted by key.
+  sprites:[AtlasSprite];
+  // Sorted by key.
+  composites:[AtlasComposite];
+  // Sorted by map.
+  grounds:[GroundMap];
+}
+
+root_type ArtTable;
+file_identifier "XLMA";
+file_extension "xlart";

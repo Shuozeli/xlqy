@@ -148,14 +148,17 @@ fn smooth_scroll_snaps_when_the_hero_is_off_the_zoomed_plane() {
 #[test]
 fn display_position_finishes_final_arrival_tick_without_stop_snap() {
     let walker = crate::Walker {
-        moving: true,
-        tick_interpolating: true,
-        prev_tick_pos: Vec2::new(1_000.0, 500.0),
-        pos: Vec2::new(1_008.0, 504.0),
+        motion: xlqy_movement::Walker {
+            moving: true,
+            tick_interpolating: true,
+            prev_tick_pos: Vec2::new(1_000.0, 500.0),
+            pos: Vec2::new(1_008.0, 504.0),
+            tick_carry: 0.02, // halfway through a 40 ms source tick
+            ..Default::default()
+        },
         camera: Vec2::new(1_008.0, 504.0),
         smooth_camera: Vec2::new(1_004.0, 502.0),
         smooth_camera_ready: true,
-        tick_carry: 0.02, // halfway through a 40 ms source tick
         ..Default::default()
     };
 
@@ -166,7 +169,10 @@ fn display_position_finishes_final_arrival_tick_without_stop_snap() {
     // stays true until the next whole tick so the hero glides cleanly into the
     // destination instead of snapping forward on arrival.
     let arriving = crate::Walker {
-        moving: false,
+        motion: xlqy_movement::Walker {
+            moving: false,
+            ..walker.motion
+        },
         ..walker
     };
     assert_eq!(arriving.display_pos(), Vec2::new(1_004.0, 502.0));
@@ -174,7 +180,10 @@ fn display_position_finishes_final_arrival_tick_without_stop_snap() {
     // Once the next whole tick clears `tick_interpolating`, `display_pos()`
     // rests at the exact destination.
     let settled = crate::Walker {
-        tick_interpolating: false,
+        motion: xlqy_movement::Walker {
+            tick_interpolating: false,
+            ..arriving.motion
+        },
         ..arriving
     };
     assert_eq!(settled.display_pos(), Vec2::new(1_008.0, 504.0));
@@ -183,14 +192,14 @@ fn display_position_finishes_final_arrival_tick_without_stop_snap() {
 #[test]
 fn multi_tick_frame_records_only_the_last_tick_for_subtick_interpolation() {
     // Arrange: a 90 ms frame covers 2 source ticks at foot speed 4 (8 px/tick).
-    let mut walker = crate::Walker {
+    let mut walker = crate::Walker::from(xlqy_movement::Walker {
         pos: Vec2::new(1_000.0, 500.0),
         prev_tick_pos: Vec2::new(1_000.0, 500.0),
         last_server: Vec2::new(1_000.0, 500.0),
         target: Some(Vec2::new(1_064.0, 500.0)),
         have_pos: true,
         ..Default::default()
-    };
+    });
     let mut actions = crate::Actions::default();
     let grid = crate::MapGrid::default();
 

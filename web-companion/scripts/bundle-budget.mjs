@@ -7,7 +7,10 @@ import { gzipSync } from 'node:zlib';
 
 // 176_000 (2026-11-20): the branch already measured 175.1 kB before the
 // 切磋/仇杀 PK panel and exit countdown on 人物 (about 0.3 kB more).
-export const JS_GZIP_BUDGET = 176_000;
+// 183_000 (2026-11-30): the shared facade now also exports the mobile
+// client's API (stick/tap/press, scene projection, equipment windows, quick
+// items); its wasm-bindgen glue in the page chunk measured 181.0 kB.
+export const JS_GZIP_BUDGET = 183_000;
 export const CSS_GZIP_BUDGET = 20_000;
 // The error-report SDK chunks (vite.config.ts `sentry` group and the
 // lazily imported error_reports_sdk): built only with a DSN and loaded after

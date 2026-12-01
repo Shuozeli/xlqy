@@ -1,0 +1,22 @@
+[package]
+name = "xlqy-movement"
+version = "0.1.0"
+edition = "2021"
+
+# The local hero's movement and cast rules, shared by every client: the Bevy
+# desktop/web client and the web facade (网页端, phone, Android) drive the
+# same walker, local source FindPath, source DoRun retarget, checkpoint and
+# confirmation-leash cadence, MoveResult reconcile, quick-skill press
+# decision and cast gate. Sans-IO: every packet leaves as a typed
+# `MoveCommand` the caller sends, so `cargo test` covers it natively.
+[lib]
+name = "xlqy_movement"
+path = "src/lib.rs"
+
+# glam is the math library Bevy re-exports as `bevy::math::Vec2`; sharing the
+# exact type keeps the desktop's f32 arithmetic bit-identical and lets the
+# Bevy resource embed this state without conversions. No Bevy, egui, browser
+# API, JSON or generated FlatBuffers types here.
+[dependencies]
+xlqy-core = { path = "../core" }
+glam = { version = "0.32", default-features = false, features = ["std"] }

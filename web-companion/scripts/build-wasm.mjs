@@ -71,7 +71,9 @@ if (!facadeOut || !existsSync(path.join(facadeOut, 'nav'))) {
 }
 rmSync(navDir, { recursive: true, force: true });
 cpSync(path.join(facadeOut, 'nav'), navDir, { recursive: true });
-const wasm = path.join(client, 'target', 'wasm32-unknown-unknown', 'release', 'xlqy_web_facade.wasm');
+// A shared warm build directory (CARGO_TARGET_DIR) holds the artifact too.
+const targetDir = process.env.CARGO_TARGET_DIR ? path.resolve(process.env.CARGO_TARGET_DIR) : path.join(client, 'target');
+const wasm = path.join(targetDir, 'wasm32-unknown-unknown', 'release', 'xlqy_web_facade.wasm');
 
 const version = lockedBindgenVersion();
 const bindgen = tool('wasm-bindgen', 'WASM_BINDGEN', [`wasm-bindgen-${version}`]);

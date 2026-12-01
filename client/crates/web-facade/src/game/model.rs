@@ -21,6 +21,10 @@ pub enum Panel {
 #[derive(Debug, Default)]
 pub struct GameState {
     pub(crate) navigator: Navigator,
+    /// Facade API v2: the touch hero on the shared walker and cast rules.
+    pub(crate) hero: super::HeroState,
+    /// The touch renderer's map frame and effect cues.
+    pub(crate) scene: super::SceneState,
     /// Navigation table of the current map (NPC placements, obstacle grid).
     pub(crate) map: Option<MapNavDigest>,
     pub(crate) last_tick_ms: Option<u64>,
@@ -75,6 +79,14 @@ impl GameState {
 
     pub fn navigator(&self) -> &Navigator {
         &self.navigator
+    }
+
+    pub fn hero(&self) -> &super::HeroState {
+        &self.hero
+    }
+
+    pub fn scene(&self) -> &super::SceneState {
+        &self.scene
     }
 
     pub fn assistant_editor(&self) -> &xlqy_wire::assistant_editor::AssistantConfigEditor {

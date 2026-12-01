@@ -282,6 +282,7 @@ client/crates/core/src/view.rs	1	镶嵌
 client/crates/core/src/view.rs	1	驯化
 client/crates/core/src/view.rs	1	魂
 client/crates/core/src/view/friend.rs	1	好友
+client/crates/movement/src/lifecycle.rs	1	打坐
 client/crates/web-facade/src/game/assistant_config.rs	1	体力
 client/crates/web-facade/src/game/assistant_config.rs	1	宠物生命
 client/crates/web-facade/src/game/assistant_config.rs	1	法力
@@ -333,6 +334,18 @@ client/crates/web-facade/src/projection/items.rs	1	武器
 client/crates/web-facade/src/projection/items.rs	1	衣服
 client/crates/web-facade/src/projection/items.rs	1	鞋子
 client/crates/web-facade/src/projection/play.rs	1	死亡
+client/crates/web-facade/src/projection/scene/sprite.rs	1	攻01
+client/crates/web-facade/src/projection/scene/sprite.rs	1	攻02
+client/crates/web-facade/src/projection/scene/sprite.rs	1	攻击
+client/crates/web-facade/src/projection/scene/sprite.rs	1	攻击1
+client/crates/web-facade/src/projection/scene/sprite.rs	1	法术
+client/crates/web-facade/src/projection/scene/sprite.rs	1	站立
+client/crates/web-facade/src/projection/scene/sprite.rs	1	行走
+client/crates/web-facade/src/projection/scene/sprite.rs	1	走
+client/crates/web-facade/src/projection/scene/sprite.rs	2	跑
+client/crates/web-facade/src/projection/scene/sprite.rs	2	跑步
+client/crates/web-facade/src/projection/scene/sprite.rs	1	骑站
+client/crates/web-facade/src/projection/scene/sprite.rs	1	骑行
 client/crates/web-facade/src/projection/tasks.rs	1	已完成
 client/crates/web-facade/src/testing/assistant_frames.rs	1	山贼
 client/crates/web-facade/src/testing/frames.rs	2	杭州城
@@ -617,7 +630,6 @@ client/src/main.rs	1	杭州城盗匪，七彩锦鸡
 client/src/main.rs	1	法术
 client/src/main.rs	1	背包
 client/src/main.rs	1	角色
-client/src/movement_sync/local_pose/transition.rs	1	打坐
 client/src/platform/assistant_window/adapter.rs	1	连接已断开
 client/src/platform/assistant_window/apply.rs	1	正在等待服务端确认
 client/src/platform/assistant_window/config_file.rs	1	保存设置仅在 Web 游戏中可用

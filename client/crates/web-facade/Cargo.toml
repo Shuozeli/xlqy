@@ -16,6 +16,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 xlqy-app = { path = "../app" }
 xlqy-core = { path = "../core" }
+# The desktop's local-hero movement and cast rules (facade API v2).
+xlqy-movement = { path = "../movement" }
 xlqy-wire = { path = "../wire" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

@@ -17,10 +17,10 @@ fn stunned(seconds: i32) -> ControlTimers {
 }
 
 fn walker_with(timers: ControlTimers) -> Walker {
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "定身测试地图".into(),
-        ..Walker::default()
-    };
+        ..Default::default()
+    });
     walker.control.observe(timers, 10.0);
     walker
 }

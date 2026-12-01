@@ -96,11 +96,14 @@ impl Harness {
             ..Default::default()
         });
         world.insert_resource(Walker {
-            pos: start,
-            have_pos: true,
-            last_sent: start,
-            last_server: start,
-            last_map: MAP.into(),
+            motion: xlqy_movement::Walker {
+                pos: start,
+                have_pos: true,
+                last_sent: start,
+                last_server: start,
+                last_map: MAP.into(),
+                ..Default::default()
+            },
             camera_focus: start,
             ..Default::default()
         });

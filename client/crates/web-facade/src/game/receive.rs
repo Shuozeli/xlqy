@@ -15,6 +15,21 @@ impl WebClient {
         match kind {
             S2cKind::CorrelatedPathResponse {
                 request_id, path, ..
+            } if self.hero_path_reply(request_id, Some(&path)) => {}
+            S2cKind::ResourceError { request_id, .. }
+                if self.hero_path_reply(request_id, None) => {}
+            S2cKind::MoveResult { x, y, accepted }
+                if self.game.hero.owner() == super::MotionOwner::Hero =>
+            {
+                self.hero_move_result(x, y, accepted);
+                return Some(S2cKind::MoveResult { x, y, accepted });
+            }
+            S2cKind::ActionResult(outcome) => {
+                self.hero_action_outcome(&outcome);
+                return Some(S2cKind::ActionResult(outcome));
+            }
+            S2cKind::CorrelatedPathResponse {
+                request_id, path, ..
             } => {
                 let map = self.game.map.as_ref();
                 let cell = map.map_or((64.0, 32.0), |map| (map.cell_width, map.cell_height));
@@ -81,6 +96,7 @@ impl WebClient {
                     self.game.last_firework_cast = event.cast_id.clone();
                     self.game.notice(text);
                 }
+                self.record_fx(&event);
                 return Some(S2cKind::SkillPresentation(event));
             }
             other => return Some(other),
@@ -140,6 +156,7 @@ impl WebClient {
         let commands = self.game.navigator.observe_placement(&map, position);
         self.send_navigation(commands);
         if changed {
+            self.scene_observe_map(&map);
             self.game.panel = Panel::None;
             self.game.talk_on_arrival = None;
             // The rejected portal step was the map change: never 被打断.
@@ -155,6 +172,7 @@ impl WebClient {
             }
         }
         self.after_navigation(before);
+        self.hero_observe_world();
         if changed && placed_before {
             self.continue_route();
         }

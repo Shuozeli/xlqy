@@ -7665,6 +7665,7 @@ mod tests {
     mod debug_combat_showcase;
     mod debug_preview_position;
     mod debug_resource_showcase;
+    mod hangzhou_relocation;
     mod hangzhou_talk_approach;
     mod npc_motion;
     mod npc_wander;

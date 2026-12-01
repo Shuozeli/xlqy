@@ -1,3 +1,6 @@
+# Never publish original art (assets/); mobile keeps its own art outputs ignored (mobile/.gitignore).
+/assets/
+
 # Rust and generated web builds
 target/
 # Static login catalogue assets (server --export-catalogue, build step)

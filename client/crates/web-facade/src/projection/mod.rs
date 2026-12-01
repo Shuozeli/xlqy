@@ -7,12 +7,14 @@
 mod afk;
 mod assistant_config;
 mod assistant_pages;
+mod combat;
 mod create;
 mod items;
 mod log;
 mod model;
 mod play;
 mod play_model;
+mod scene;
 mod session;
 mod sheet;
 mod social;
@@ -30,6 +32,7 @@ pub use assistant_pages::{
     project_assistant_pages, AssistantPagesView, FilterGroupView, LegacyFilterView,
     ThresholdRowView,
 };
+pub use combat::{project_combat, ActorView, CombatView, HeroNoticeView, QuickSlotView};
 pub use create::{project_character_create, CharacterCreateView, ChoiceView};
 pub use afk::{project_afk, AfkView};
 pub use log::{project_log, LogEntryView, LogView};
@@ -38,7 +41,18 @@ pub use play::project_play;
 pub use play_model::{
     AssistantView, DialogueView, NavTargetView, NavigationView, PlayView, ShopRowView, ShopView,
 };
+pub use scene::{
+    project_map_grid, project_map_resource, project_scene, SceneBuffView, SceneEntityView,
+    SceneFxView, SceneInlayRowView, SceneInlayView, SceneMapGridView, SceneMapObjectView,
+    SceneMapResourceView, ScenePlayerView, ScenePortalView, SceneQuickItemView, SceneRecycleView,
+    SceneRefineView, SceneSkillView, SceneUpgradeView, SceneView,
+};
 pub use session::project_app;
+
+/// The item icon id a visual names (shared by the bag and the scene).
+pub(crate) fn item_icon_id(visual: &str) -> String {
+    items::icon_id(visual)
+}
 pub use social::project_social;
 pub use social_model::{
     GuildView, PersonRowView, SocialView, TeamView, TradeSideView, TradeView,

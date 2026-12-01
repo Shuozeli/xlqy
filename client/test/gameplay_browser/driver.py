@@ -127,6 +127,17 @@ FORGET_REMEMBERED_LOGIN_JS = (
 )
 
 
+# Diagnostics for a timed-out wait: the page, the session screen, the map
+# and HUD the render report holds, and the visible text.
+PAGE_STATE_JS = (
+    "(()=>{const o={href:location.href,ready:document.readyState};"
+    "try{o.session=JSON.parse(window.xlqy_session_state())}catch(e){o.session=String(e)}"
+    "try{const r=JSON.parse(window.xlqy_render());o.hud=r.hud&&r.hud.name;"
+    "o.map=r.map&&{name:r.map.name,ready:r.map.ready}}catch(e){o.render=String(e)}"
+    "o.text=(document.body&&document.body.innerText||'').slice(0,400);return o;})()"
+)
+
+
 class GameBrowser:
     def __init__(self, work_dir, cdp=DEFAULT_CDP_ENDPOINT):
         self.work_dir = work_dir
@@ -162,7 +173,17 @@ class GameBrowser:
         return json.loads(self.pw('eval', expression))
 
     def wait(self, expression):
-        self.pw('wait-until', expression, '--timeout', '45000')
+        try:
+            self.pw('wait-until', expression, '--timeout', '45000')
+        except RuntimeError as error:
+            raise RuntimeError(f"{error}\npage state: {self.page_state()!r}") from error
+
+    def page_state(self):
+        """What the page shows when a wait times out (diagnostics only)."""
+        try:
+            return self.ev(PAGE_STATE_JS)
+        except RuntimeError as error:  # the page itself may be gone
+            return {"error": str(error)[:400]}
 
     def settle_paint(self):
         """Report whether two frames painted; never treat a fallback as paint."""

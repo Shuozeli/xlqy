@@ -27,12 +27,12 @@ fn assistant_route() -> ActorMotionTrack {
 }
 
 fn seated() -> Walker {
-    Walker {
+    Walker::from(xlqy_movement::Walker {
         act: "打坐".into(),
         act_started_at: 4.0,
         act_until: f64::INFINITY,
         ..Default::default()
-    }
+    })
 }
 
 #[test]
@@ -74,12 +74,12 @@ fn server_authored_moving_track_also_cancels_sitting() {
 #[test]
 fn unrelated_attack_policy_is_not_replaced_by_sitting_fix() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         act: "攻01".into(),
         act_until: 10.0,
         run_active: true,
         ..Default::default()
-    };
+    });
     // Act
     reconcile_run_pose(&mut walker);
     // Assert
@@ -118,7 +118,7 @@ fn intermediate_waypoint_keeps_run_pose_and_faces_the_next_segment() {
     timeline.delta = std::time::Duration::from_millis(40);
     let mut app = App::new();
     app.insert_resource(timeline)
-        .insert_resource(Walker {
+        .insert_resource(Walker::from(xlqy_movement::Walker {
             pos: Vec2::ZERO,
             target: Some(Vec2::new(1.0, 0.0)),
             waypoints: vec![Vec2::new(1.0, 10.0)],
@@ -129,7 +129,7 @@ fn intermediate_waypoint_keeps_run_pose_and_faces_the_next_segment() {
             moving: true,
             run_active: true,
             ..Default::default()
-        })
+        }))
         .init_resource::<Actions>()
         .init_resource::<MapGrid>()
         .add_systems(Update, crate::walk_system);
@@ -151,13 +151,13 @@ fn intermediate_waypoint_keeps_run_pose_and_faces_the_next_segment() {
 fn ground_click_during_assistant_run_keeps_the_current_motion_until_server_replans() {
     // Arrange: the visible assistant route has passed its first sampled point.
     let old_route = assistant_route();
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         pos: Vec2::new(200.0, 100.0),
         last_map: "test-map".into(),
         moving: true,
         server_motion: Some(old_route.clone()),
         ..Default::default()
-    };
+    });
 
     // Act: source DoRun changes its destination without ending NPC_RUN.
     crate::request_walk_path(&mut walker, Vec2::new(300.0, 300.0));
@@ -183,13 +183,13 @@ fn ground_click_does_not_freeze_the_assistant_motion_sample() {
     timeline.delta = std::time::Duration::from_millis(250);
     let mut app = App::new();
     app.insert_resource(timeline)
-        .insert_resource(Walker {
+        .insert_resource(Walker::from(xlqy_movement::Walker {
             pos: Vec2::new(200.0, 100.0),
             last_map: "test-map".into(),
             moving: true,
             server_motion: Some(assistant_route()),
             ..Default::default()
-        })
+        }))
         .init_resource::<Actions>()
         .init_resource::<MapGrid>()
         .add_systems(Update, crate::walk_system);
@@ -213,7 +213,7 @@ fn repeated_ground_dorun_keeps_an_unowned_local_path_until_its_waypoint() {
     // Arrange: the Assistant is running, but this particular source Run was
     // started locally rather than through an ActorMotionPlan. Its next point
     // and old path must survive a later ground click or sampled callback.
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         pos: Vec2::new(50.0, 100.0),
         target: Some(Vec2::new(100.0, 100.0)),
         waypoints: vec![Vec2::new(200.0, 100.0)],
@@ -223,7 +223,7 @@ fn repeated_ground_dorun_keeps_an_unowned_local_path_until_its_waypoint() {
         last_map: "test-map".into(),
         last_sent: Vec2::new(50.0, 100.0),
         ..Default::default()
-    };
+    });
 
     // Act
     crate::request_walk_path(&mut walker, Vec2::new(300.0, 100.0));
@@ -242,7 +242,7 @@ fn sampled_owner_dorun_repaths_only_after_nonterminal_local_waypoint() {
     timeline.delta = std::time::Duration::from_millis(40);
     let mut app = App::new();
     app.insert_resource(timeline)
-        .insert_resource(Walker {
+        .insert_resource(Walker::from(xlqy_movement::Walker {
             pos: Vec2::ZERO,
             target: Some(Vec2::new(1.0, 0.0)),
             waypoints: vec![Vec2::new(10.0, 0.0)],
@@ -254,7 +254,7 @@ fn sampled_owner_dorun_repaths_only_after_nonterminal_local_waypoint() {
             run_active: true,
             moving: true,
             ..Default::default()
-        })
+        }))
         .init_resource::<Actions>()
         .init_resource::<MapGrid>()
         .add_systems(Update, crate::walk_system);
@@ -280,7 +280,7 @@ fn terminal_local_waypoint_finishes_run_even_if_callback_arrived_late() {
     timeline.delta = std::time::Duration::from_millis(40);
     let mut app = App::new();
     app.insert_resource(timeline)
-        .insert_resource(Walker {
+        .insert_resource(Walker::from(xlqy_movement::Walker {
             pos: Vec2::ZERO,
             target: Some(Vec2::new(1.0, 0.0)),
             route_destination: Some(Vec2::new(1.0, 0.0)),
@@ -290,7 +290,7 @@ fn terminal_local_waypoint_finishes_run_even_if_callback_arrived_late() {
             run_active: true,
             moving: true,
             ..Default::default()
-        })
+        }))
         .init_resource::<Actions>()
         .init_resource::<MapGrid>()
         .add_systems(Update, crate::walk_system);

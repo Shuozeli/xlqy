@@ -18,22 +18,84 @@ pub(super) fn restored_assistant_runtime(player: &PlayerState) -> crate::assista
     runtime
 }
 
+/// A repaired position must leave the walker this many reachable cells: a
+/// passable cell sealed in by walls and a standing NPC is not a place to put
+/// a player (the 杭州城 fallback (6500,8400) once repaired to (6496,8432),
+/// a two-cell pocket whose only exit is 铁铺掌柜's cell).
+pub(crate) const RELOCATION_MIN_OPEN_CELLS: usize = 24;
+
+/// Standing fixed NPCs (friendly NPCs and task objects) the source FindPath
+/// routes around (`NPC_OBST`). Players, enemies, pets and summons are left
+/// out on purpose: they move away, so a player who logs in beside a crowd or
+/// a monster pack must not be relocated for it.
+fn relocation_occupancy(
+    world: &crate::world::World,
+    player: &PlayerState,
+) -> crate::passability::SourceNpcOccupancy {
+    let mut occupancy = crate::passability::SourceNpcOccupancy::default();
+    if player.is_mounted() {
+        return occupancy;
+    }
+    if let Some(map) = world.maps.get(&player.map) {
+        for npc in &map.npcs {
+            let fixed = matches!(
+                npc.entity_kind,
+                xlqy3_shared::models::EntityKind::FriendlyNpc
+                    | xlqy3_shared::models::EntityKind::TaskObject
+            );
+            if fixed && npc.state == EntityState::Stand && npc.relive_timer == 0 {
+                occupancy.mark(npc.x, npc.y);
+            }
+        }
+    }
+    occupancy
+}
+
+/// Move a saved, revived or reconnecting player off a blocked cell, or out
+/// of a sealed pocket, to the nearest open point (see
+/// `RELOCATION_MIN_OPEN_CELLS`).
 pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut PlayerState) {
     let mounted = player.is_mounted();
-    if world
+    let passable = world
         .passability
-        .is_passable(&player.map, player.x, player.y, mounted)
+        .is_passable(&player.map, player.x, player.y, mounted);
+    let occupancy = relocation_occupancy(world, player);
+    if passable
+        && world.passability.is_open_point(
+            &player.map,
+            player.x,
+            player.y,
+            mounted,
+            &occupancy,
+            RELOCATION_MIN_OPEN_CELLS,
+        )
     {
         return;
     }
-    if let Some((x, y)) =
-        world
-            .passability
-            .nearest_passable_point(&player.map, player.x, player.y, mounted)
-    {
+    let open = world.passability.nearest_open_point(
+        &player.map,
+        player.x,
+        player.y,
+        mounted,
+        &occupancy,
+        RELOCATION_MIN_OPEN_CELLS,
+    );
+    // No open region at all (a reduced test grid): only a blocked cell moves,
+    // to the nearest passable one as before.
+    let destination = open.or_else(|| {
+        (!passable)
+            .then(|| {
+                world
+                    .passability
+                    .nearest_passable_point(&player.map, player.x, player.y, mounted)
+            })
+            .flatten()
+    });
+    if let Some((x, y)) = destination {
         tracing::warn!(
-            "Relocating '{}' from blocked '{}' position ({},{}) to ({},{})",
+            "Relocating '{}' from {} '{}' position ({},{}) to ({},{})",
             player.name,
+            if passable { "enclosed" } else { "blocked" },
             player.map,
             player.x,
             player.y,

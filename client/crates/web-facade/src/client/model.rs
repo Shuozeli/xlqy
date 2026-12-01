@@ -163,6 +163,7 @@ impl WebClient {
         self.now_ms = now_ms;
         if self.socket_open && self.session.in_game_world() {
             self.tick_navigation(now_ms);
+            self.tick_hero(now_ms);
             self.tick_logout(now_ms);
         }
         if self.reconnect_due_ms.is_some_and(|due| now_ms >= due) {

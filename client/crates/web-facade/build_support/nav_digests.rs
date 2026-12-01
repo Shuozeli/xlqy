@@ -30,6 +30,8 @@ pub fn write(maps_dir: &Path, nav_dir: &Path, table: &Path) -> Result<()> {
     let _ = std::fs::remove_dir_all(nav_dir);
     std::fs::create_dir_all(nav_dir).map_err(|error| format!("{}: {error}", nav_dir.display()))?;
     let mut index = BTreeMap::new();
+    let mut bg_index = BTreeMap::new();
+    let mut fbs_index = BTreeMap::new();
     for path in &frames {
         let frame = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
         let S2cKind::MapResource(resource) = xlqy_wire::decode_s2c(&frame) else {
@@ -50,11 +52,19 @@ pub fn write(maps_dir: &Path, nav_dir: &Path, table: &Path) -> Result<()> {
         if index.insert(digest.map.clone(), format!("nav/{file}")).is_some() {
             return Err(format!("duplicate typed map name {:?}", digest.map));
         }
+        // The full typed map frame (tiles, ground and scene objects) the
+        // touch renderer loads, and the mobile backdrop when one exists.
+        if let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) {
+            fbs_index.insert(digest.map.clone(), format!("static/maps/{stem}.fbs"));
+            if maps_dir.join(format!("{stem}.jpg")).is_file() {
+                bg_index.insert(digest.map.clone(), format!("art/m/{stem}.webp"));
+            }
+        }
     }
     if index.is_empty() {
         return Err(format!("no typed maps in {}", maps_dir.display()));
     }
-    write_table(&index, table)
+    write_table(&index, &bg_index, &fbs_index, table)
 }
 
 /// Fallback for open-source checkouts without `assets/maps/`: verify and copy
@@ -87,14 +97,26 @@ pub fn write_prebuilt(prebuilt_dir: &Path, nav_dir: &Path, table: &Path) -> Resu
     if index.is_empty() {
         return Err(format!("no prebuilt nav digests in {}", prebuilt_dir.display()));
     }
-    write_table(&index, table)
+    write_table(&index, &BTreeMap::new(), &BTreeMap::new(), table)
 }
 
-fn write_table(index: &BTreeMap<String, String>, table: &Path) -> Result<()> {
-    let mut source = String::from("pub const PACKAGE_MAP_FILES: &[(&str, &str)] = &[\n");
-    for (name, file) in index {
-        writeln!(source, "    ({name:?}, {file:?}),").expect("write to string");
+fn write_table(
+    index: &BTreeMap<String, String>,
+    bg_index: &BTreeMap<String, String>,
+    fbs_index: &BTreeMap<String, String>,
+    table: &Path,
+) -> Result<()> {
+    let mut source = String::new();
+    for (name, rows) in [
+        ("PACKAGE_MAP_FILES", index),
+        ("PACKAGE_MAP_BG_FILES", bg_index),
+        ("PACKAGE_MAP_FBS_FILES", fbs_index),
+    ] {
+        writeln!(source, "pub const {name}: &[(&str, &str)] = &[").expect("write to string");
+        for (map, file) in rows {
+            writeln!(source, "    ({map:?}, {file:?}),").expect("write to string");
+        }
+        source.push_str("];\n");
     }
-    source.push_str("];\n");
     std::fs::write(table, source).map_err(|error| format!("{}: {error}", table.display()))
 }

@@ -19,7 +19,7 @@ fn walk_app(walker: Walker) -> App {
 }
 
 fn mid_segment_talk(pos: Vec2) -> Walker {
-    Walker {
+    Walker::from(xlqy_movement::Walker {
         pos,
         target: Some(Vec2::new(500.0, 0.0)),
         route_destination: Some(Vec2::new(500.0, 0.0)),
@@ -31,7 +31,7 @@ fn mid_segment_talk(pos: Vec2) -> Walker {
         moving: true,
         run_active: true,
         ..Default::default()
-    }
+    })
 }
 
 #[test]

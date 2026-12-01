@@ -313,7 +313,7 @@ fn owner_raw_run_defers_unowned_local_route_without_echoing_or_ending_it() {
     // Arrange: the owner is in a locally predicted source Run, not a typed
     // Assistant route. The callback sends its sampled destination to the owner.
     let world = world();
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         pos: Vec2::new(50.0, 0.0),
         have_pos: true,
         target: Some(Vec2::new(100.0, 0.0)),
@@ -323,7 +323,7 @@ fn owner_raw_run_defers_unowned_local_route_without_echoing_or_ending_it() {
         run_active: true,
         moving: true,
         ..Default::default()
-    };
+    });
     let mut remote = RemoteMotions::default();
     let timeline = ServerTimeline::default();
     let mut actions = Actions::default();

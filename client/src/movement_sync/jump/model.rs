@@ -1,19 +1,11 @@
 //! Owner flight state and the input/render/action policies around it.
 
 use bevy::prelude::*;
-use xlqy_core::jump::JumpFlight;
 
 use super::super::Walker;
 
-/// The owner's `NPC_JUMP` flight. `applied` is the position this module
-/// last wrote: anything else moving the walker (a rejected checkpoint, a
-/// teleport or a resync) ends the flight where it was put.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct LocalJump {
-    pub(crate) flight: JumpFlight,
-    pub(crate) tick_carry: f32,
-    pub(crate) applied: Vec2,
-}
+/// The owner's `NPC_JUMP` flight (shared walker state).
+pub(crate) use xlqy_movement::LocalJump;
 
 /// `GetKeyState(VK_MENU)` after the `VK_CONTROL` force-attack branch.
 pub(crate) fn wants_jump(keys: &ButtonInput<KeyCode>) -> bool {

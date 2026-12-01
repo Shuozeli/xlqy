@@ -31,7 +31,7 @@ const ROOT: &str = "<root>";
 const BASELINE: &[(&str, &str, usize)] = &[
     // Crate-root references by layer.
     ("assistant", ROOT, 21),
-    ("control_state", ROOT, 5),
+    ("control_state", ROOT, 4),
     ("game_render", ROOT, 140),
     ("game_ui", ROOT, 2),
     ("movement_sync", ROOT, 7),

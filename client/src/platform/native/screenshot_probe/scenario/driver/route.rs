@@ -162,10 +162,10 @@ mod tests {
             world_h: 2_000.0,
             ..Default::default()
         };
-        let walker = crate::Walker {
+        let walker = crate::Walker::from(xlqy_movement::Walker {
             pos: Vec2::new(1_000.0, 1_000.0),
             ..Default::default()
-        };
+        });
         let window = Window {
             resolution: (800, 600).into(),
             ..Default::default()

@@ -1,0 +1,37 @@
+{
+  "name": "xlqy-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "仙侣奇缘2 mobile client (browser + Android shell): shared Rust game logic (web-facade WASM), WebGL2 sprite batcher over trimmed mobile atlases (original art) or procedural art, Preact UI. Design: ../docs/mobile-redesign.md.",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "wasm": "node scripts/build-wasm.mjs",
+    "schema": "node scripts/gen-art-schema.mjs",
+    "icons": "uv run python ../tools/mobile_atlas/build_icons.py --assets ../assets --out public/static/icons --ts src/generated/skill_icons.ts",
+    "art": "uv run --with pillow python ../tools/procedural_art/build_phone_tables.py public/art",
+    "atlas": "uv run --with pillow --with numpy --with flatbuffers python ../tools/mobile_atlas/build_atlas.py --out public/atlas",
+    "dev": "pnpm run wasm && pnpm run schema && pnpm run icons && node scripts/dev.mjs",
+    "build": "pnpm run wasm && pnpm run schema && pnpm run icons && pnpm run typecheck && vite build && node scripts/bundle-budget.mjs dist && node scripts/copy-maps.mjs dist && node scripts/copy-map-frames.mjs dist && node scripts/no-json-gate.mjs dist && node scripts/size-report.mjs dist",
+    "test": "vitest run",
+    "review:android": "test/review/run-android.sh",
+    "build:e2e-apk": "sh scripts/build-e2e-apk.sh",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pack:apk": "node scripts/pack-apk.mjs --dist dist --atlas atlas-out/full-084 --audio ../assets/audio --out android/app/src/main/assets",
+    "atlas:full": "uv run --with pillow --with numpy --with flatbuffers python ../tools/mobile_atlas/build_atlas.py --set full --scale 0.84 --out atlas-out/full-084"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "flatbuffers": "25.9.23",
+    "preact": "10.27.2"
+  }
+}

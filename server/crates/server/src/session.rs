@@ -87,7 +87,7 @@ mod debug_fixture;
 mod item_binding_tests;
 mod item_preparation;
 mod level_effect;
-mod lifecycle;
+pub(crate) mod lifecycle;
 #[cfg(test)]
 mod main_story_driver_tests;
 pub(crate) mod new_character;

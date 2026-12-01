@@ -13,12 +13,12 @@ fn rendered_location(snapshot: (i64, i64), visible: (f32, f32)) -> String {
     world.char.map = "试炼幻境".into();
     world.char.x = snapshot.0;
     world.char.y = snapshot.1;
-    let walker = crate::Walker {
+    let walker = crate::Walker::from(xlqy_movement::Walker {
         have_pos: true,
         last_map: world.char.map.clone(),
         pos: Vec2::new(visible.0, visible.1),
         ..Default::default()
-    };
+    });
     let location = location::project(&world, &walker, 0);
     let mut trace = UiRenderTree::default();
     let _ = context.run_ui(Default::default(), |ui| {

@@ -12,6 +12,7 @@ mod connection_resilience;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/divine_pet_regen.rs"]
 mod divine_pet_regen;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/fuzhi_daoren.rs"]
 mod fuzhi_daoren;
 #[path = "production_e2e/inlay_and_recycle.rs"]

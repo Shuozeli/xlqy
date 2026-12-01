@@ -16,45 +16,12 @@
 //! interrupt the server's repeating basic attack (the server owns that).
 
 use bevy::prelude::Vec2;
+pub(crate) use xlqy_movement::cast::{
+    decide, stop_at_next_point, QuickSkillPress, QuickSkillState,
+};
 
 use crate::movement_sync::Walker;
 use crate::runtime::inbox;
-
-/// What the press does locally.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum QuickSkillPress {
-    /// Send the cast; `predict` starts the local 法术 opening.
-    Cast { predict: bool },
-    /// NPC_RUN: the Run ends at its next path point, nothing is sent.
-    StopRun,
-    /// Not NPC_STAND (jump, magic): nothing happens.
-    Ignored,
-}
-
-/// The local state a quick-skill press is decided from.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct QuickSkillState {
-    pub running: bool,
-    pub jumping: bool,
-    pub casting: bool,
-    pub server_route: bool,
-    pub mounted: bool,
-    pub cooling: bool,
-    pub swinging: bool,
-}
-
-pub(crate) fn decide(state: QuickSkillState) -> QuickSkillPress {
-    if state.jumping || state.casting {
-        return QuickSkillPress::Ignored;
-    }
-    // A server-owned (assistant/script) route is the server's to stop.
-    if state.running && !state.server_route {
-        return QuickSkillPress::StopRun;
-    }
-    QuickSkillPress::Cast {
-        predict: !state.running && !state.mounted && !state.cooling && !state.swinging,
-    }
-}
 
 fn state(
     walker: &Walker,
@@ -62,38 +29,11 @@ fn state(
     casting: bool,
     skill_id: &str,
 ) -> QuickSkillState {
-    QuickSkillState {
-        running: walker.run_active
-            || walker.moving
-            || walker.target.is_some()
-            || walker.path_waiting
-            || walker.server_motion.is_some(),
-        jumping: walker.jump.is_some(),
-        casting,
-        server_route: walker.server_motion.is_some(),
-        mounted: world.char.mount,
-        cooling: world
-            .skills
-            .iter()
-            .any(|skill| skill.skill_id == skill_id && skill.cooldown > 0),
-        swinging: !walker.act.is_empty(),
-    }
-}
-
-/// Source `m_Path.m_Length = m_Index + 1`: keep the current path point as
-/// the last one, so the Run stands there.
-fn stop_at_next_point(walker: &mut Walker) {
-    walker.waypoints.clear();
-    walker.pending_source_destination = None;
-    walker.pending = None;
-    walker.pending_target = None;
-    walker.pending_unrouted = false;
-    if walker.target.is_none() {
-        // Still waiting for its path: the Run never left this point.
-        walker.path_waiting = false;
-        walker.route_destination = None;
-        walker.route_request = None;
-    }
+    let cooling = world
+        .skills
+        .iter()
+        .any(|skill| skill.skill_id == skill_id && skill.cooldown > 0);
+    QuickSkillState::of(walker, world.char.mount, cooling, casting)
 }
 
 /// Decide whether a queued skill cast is sent, and start its local 法术.
@@ -107,7 +47,9 @@ pub(crate) fn route_quick_skill(
 ) -> bool {
     match decide(state(walker, world, casting, skill_id)) {
         QuickSkillPress::Ignored => false,
-        QuickSkillPress::StopRun => {
+        // The desktop keeps the source two-press rule
+        // (`RunningPress::Source`): the stop alone, no queued cast.
+        QuickSkillPress::StopThenCast => {
             stop_at_next_point(walker);
             false
         }
