@@ -151,7 +151,19 @@ impl WebClient {
                 });
             }
             TaskPanelKind::Store => self.game.panel = Panel::Warehouse { npc_id },
-            _ => {}
+            // Panels this client does not draw yet must not fail silently.
+            other => {
+                let label = match other {
+                    TaskPanelKind::TopTen => xlqy_core::tr!("排行榜"),
+                    TaskPanelKind::Equipment => xlqy_core::tr!("装备"),
+                    TaskPanelKind::Help => xlqy_core::tr!("帮助"),
+                    TaskPanelKind::Revive => xlqy_core::tr!("复活"),
+                    TaskPanelKind::RevivePet => xlqy_core::tr!("宠物复活"),
+                    TaskPanelKind::TamePet => xlqy_core::tr!("驯服宠物"),
+                    _ => xlqy_core::tr!("该功能"),
+                };
+                self.game.notice(xlqy_core::tr!(fmt "{label}界面暂未开放"));
+            }
         }
     }
 
