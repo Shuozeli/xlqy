@@ -69,7 +69,16 @@ impl WebClient {
                 config_revision,
                 config_version,
                 validated_config,
-            } => self.receive_assistant_config(config_version, config_revision, validated_config),
+            } => {
+                // An idle server answers a save with this frame only: the
+                // next 开始挂机 must name the saved revision, not a stale one.
+                if let Some(state) = self.game.assistant.as_mut() {
+                    state.config_revision = config_revision;
+                    state.config_version = config_version;
+                    state.validated_config = Some(validated_config.clone());
+                }
+                self.receive_assistant_config(config_version, config_revision, validated_config)
+            }
             S2cKind::AssistantControlResult(result) => {
                 self.game.assistant_editor.apply_control_result(
                     result.client_request_id,

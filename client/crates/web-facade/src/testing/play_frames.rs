@@ -267,6 +267,26 @@ pub(crate) fn assistant_snapshot(running: bool) -> Vec<u8> {
     finish(b, p::AnyS2c::S2cAssistantSnapshot, msg.as_union_value())
 }
 
+/// A saved assistant configuration at `config_revision`.
+pub(crate) fn assistant_config_changed(config_revision: u64) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let config = p::AssistantConfig::create(&mut b, &p::AssistantConfigArgs::default());
+    let msg = p::S2cAssistantConfigChanged::create(
+        &mut b,
+        &p::S2cAssistantConfigChangedArgs {
+            config_version: xlqy_core::assistant::CONFIG_SCHEMA_VERSION,
+            config_revision,
+            validated_config: Some(config),
+            ..Default::default()
+        },
+    );
+    finish(
+        b,
+        p::AnyS2c::S2cAssistantConfigChanged,
+        msg.as_union_value(),
+    )
+}
+
 pub(crate) fn chat(channel: p::Channel, from: &str, text: &str) -> Vec<u8> {
     tagged_chat(channel, from, text, false)
 }
