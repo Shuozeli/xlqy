@@ -2528,6 +2528,16 @@
       "checks": []
     },
     {
+      "key": "仓库银两已更新：{}两",
+      "source": "仓库银两已更新：{}两",
+      "source_sha256": "f7539c7d313e97804db8f7ae3dac82577174c08c9a0e7e05708200f2dd516c96",
+      "target": "Storage Money updated: {}",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "仙",
       "source": "仙",
       "source_sha256": "c244cee31c26414f69e9a4e19426946daae206d0f6a8291274ae70d306a34d69",
@@ -6913,6 +6923,16 @@
       "target": "Staged",
       "status": "reviewed",
       "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "已丢弃银两：{}两",
+      "source": "已丢弃银两：{}两",
+      "source_sha256": "005a1d6bc7e091bc38abc4009332d64bf68792262a5e89d25b84166f42480e50",
+      "target": "Dropped {} Money.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },

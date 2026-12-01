@@ -92,6 +92,10 @@ impl WebClient {
             S2cKind::ShopResult(result) => {
                 let text = if !result.reason.is_empty() {
                     xlqy_core::action_feedback::rejection_message(&result.reason)
+                } else if result.ok && result.item_name == "store-gold" {
+                    xlqy_core::tr!("仓库银两已更新：{}两", result.store_gold)
+                } else if result.ok && result.item_name == "discard-gold" {
+                    xlqy_core::tr!("已丢弃银两：{}两", result.total_price)
                 } else if result.ok {
                     xlqy_core::tr!("交易成功：{}×{}", self.display_names.display(&result.item_name), result.quantity)
                 } else {

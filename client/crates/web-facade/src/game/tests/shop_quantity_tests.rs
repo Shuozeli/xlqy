@@ -176,3 +176,29 @@ fn shop_refusal_notice_uses_the_source_wording_not_the_reason_code() {
         .iter()
         .any(|notice| notice.contains("item-not-sellable")));
 }
+
+#[test]
+fn storing_gold_says_the_new_balance_not_an_operation_code() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    client.on_message(&crate::testing::currency_result("store-gold", 5, 120));
+
+    // Assert
+    let last = notices(&client).last().cloned().unwrap_or_default();
+    assert_eq!(last, "仓库银两已更新：120两");
+}
+
+#[test]
+fn discarding_gold_says_the_amount_not_an_operation_code() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    client.on_message(&crate::testing::currency_result("discard-gold", 35, 120));
+
+    // Assert
+    let last = notices(&client).last().cloned().unwrap_or_default();
+    assert_eq!(last, "已丢弃银两：35两");
+}
