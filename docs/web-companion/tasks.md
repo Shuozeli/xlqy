@@ -32,7 +32,7 @@ separate idle mechanics) is **superseded** and removed.
       shared 2–14 GBK-byte rule; GB2312 byte classes are checked by the server (「角色名称不合法」);
       success enters the world. `SourceArchetype::from_source_values` moved into `xlqy_app`.
 - [x] Tests: facade `client/pregame_tests.rs`, TS `test/pregame.test.ts`, `production_e2e/web_register.rs`,
-      `scripts/browser-register-smoke.sh` (pwright via chrome-cdp).
+      `scripts/browser-register-smoke.sh` (pwright via the headless E2E Chromium).
 - [ ] 删除角色: the desktop button is disabled and the server has no delete message; not offered.
 - [x] React 19 + Mantine 9 rewrite of the page (2026-11-17, design W7): sticky status bar, bottom tabs /
       sidebar, confirm modals, item drawer, toasts, dialogue/shop/invitation pop-ups, navigation progress,

@@ -10,7 +10,7 @@ use tokio::process::Command;
 /// Real browser proof that the source 打坐 hotkey (Z) keeps the character
 /// sitting on the server and the HUD life rises by `m_Body / 5` per second.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_sit_hotkey_recovers_hud_life_browser_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/sit-recovery.world.json");

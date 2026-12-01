@@ -36,6 +36,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 HERE = Path(__file__).parent
 
@@ -432,7 +433,7 @@ def main() -> None:
     options.out = options.out.resolve()
     options.out.mkdir(parents=True, exist_ok=True)
     options.work_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     US.ER.CHARACTER = CHARACTER
     US.ER.ENHANCE_ITEM = US.BLADE
     browser = GameBrowser(options.work_dir)

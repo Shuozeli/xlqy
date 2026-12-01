@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -310,9 +311,9 @@ def main() -> None:
     try:
         report["backend"] = validate_isolated_backend(args.url, args.backend_url, args.server_pid)
         report["geometry"] = validate_geometry()
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
         report["chrome"] = subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True
         ).stdout.strip()
         report["accounts"] = accounts
         report["names"] = names

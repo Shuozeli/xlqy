@@ -1,5 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 
 if (( $# < 3 )); then
   print -u2 "usage: $0 <player-a-url> <player-b-url> <output-directory>"
@@ -13,13 +16,13 @@ state_root="$output_dir/pwright-state-$$"
 script_dir=${0:A:h}
 mkdir -p "$output_dir" "$state_root/alpha"
 
-chrome-cdp start >/dev/null
-chrome-cdp status
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status
 
 pwright_for() {
   local role=$1
   shift
-  (cd "$state_root/$role" && pwright --cdp http://127.0.0.1:9222 "$@")
+  (cd "$state_root/$role" && pwright --cdp "$xlqy_cdp_url" "$@")
 }
 
 eval_for() {
@@ -117,7 +120,7 @@ wait_for alpha "(() => { const nodes=JSON.parse(window.xlqy_render()).ui_trace.n
 peer_recipe="${0:A:h}/chat-social-menu-peer.yaml"
 PWRIGHT_EPHEMERAL_PROXY_SERVER=http://127.0.0.1:9 \
 PWRIGHT_EPHEMERAL_PROXY_BYPASS_LIST='*' \
-  pwright --cdp http://127.0.0.1:9222 script run "$peer_recipe" \
+  pwright --cdp "$xlqy_cdp_url" script run "$peer_recipe" \
     --param "player_url=${player_b_url}" \
     --param "player_name=${beta_name}" \
     --param "peer_name=${alpha_name}" \

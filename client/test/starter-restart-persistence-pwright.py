@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 def observe(browser: GameBrowser) -> dict:
@@ -30,8 +31,8 @@ def main() -> None:
     options = parser.parse_args()
     assert not options.out.exists(), "preserve prior evidence"
     options.work_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
 
     baseline_report = json.loads(options.baseline.read_text())
     expected = baseline_report["cases"][0]["reloaded"]

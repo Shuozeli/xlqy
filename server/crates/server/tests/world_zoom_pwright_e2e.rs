@@ -19,7 +19,7 @@ use tokio::process::Command;
 /// camera clamped, 边缘远 (a second browser) and every other actor in the far
 /// strip beyond the player-centred 1024 x 768 box are drawn.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_world_zoom_pwright_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =

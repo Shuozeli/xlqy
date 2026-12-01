@@ -24,6 +24,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 UI = "JSON.parse(window.xlqy_ui_state())"
@@ -96,8 +97,8 @@ def main() -> None:
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     options.work_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     url = build_url(options.base_url, options.ws_url, options.backend_url, options.asset_base)
     browser = GameBrowser(options.work_dir)
     report: dict[str, object] = {"status": "running", "scenario": "cash-shop", "url": url}

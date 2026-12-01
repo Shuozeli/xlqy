@@ -67,7 +67,7 @@ fn finish(output: std::process::Output, phase: &str, label: &str) -> Result<Stri
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a served web client"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a served web client"]
 async fn browser_page_reconnects_into_the_game_without_the_login_screen() -> Result<()> {
     // Arrange: the page talks to the server through a relay that can make
     // its link half-open; the server and relay listen on the Tailscale IP.

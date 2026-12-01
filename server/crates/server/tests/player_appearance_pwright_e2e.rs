@@ -90,7 +90,7 @@ async fn production_player_stand_expression_reaches_nearby_peer() -> Result<()> 
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_player_appearance_source_parity_pwright_e2e() -> Result<()> {
     // Arrange
     browser_bind_ip(std::env::var("XLQY_E2E_BIND_IP").ok().as_deref())?;
@@ -106,10 +106,14 @@ async fn production_player_appearance_source_parity_pwright_e2e() -> Result<()> 
         .context("XLQY_REVIEW_URL is required for player appearance E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/player-appearance/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/player-appearance/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "player-appearance",
+        "artifacts/pwright/player-appearance/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "player-appearance",
+        "artifacts/pwright/player-appearance/work",
+    );
     let backend_url = format!("http://{public_host}:{}", server.ws_plain_addr.port());
     let ws_url = format!("ws://{public_host}:{}/ws", server.ws_plain_addr.port());
 

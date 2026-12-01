@@ -31,6 +31,7 @@ from gameplay_browser import GameBrowser
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 from original_art import OPAQUE_FROM, Img, Resolver  # noqa: E402
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 DIVINE = ("effects-divine-account", "神兵者")
@@ -269,8 +270,8 @@ def main() -> None:
     options.work_dir, options.out = options.work_dir.resolve(), options.out.resolve()
     assert not options.work_dir.exists() and not options.out.exists(), "preserve previous evidence"
     options.out.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    chrome = subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    chrome = subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True).stdout.strip()
     resolver = Resolver(options.source, only={"char", "char2", "hero3", "hero4", "hero5", "hero6",
                                               "face2", "item2", "item3", "talk2", "item4", "map1", "2012"})
     browsers = {}

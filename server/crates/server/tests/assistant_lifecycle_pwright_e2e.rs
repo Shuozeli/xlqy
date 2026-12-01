@@ -19,7 +19,7 @@ fn browser_url(review_url: &str, public_host: &str, port: u16) -> String {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_start_stop_dismount_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -34,10 +34,14 @@ async fn production_assistant_start_stop_dismount_pwright_flatbuffers_e2e() -> R
         .context("XLQY_REVIEW_URL is required for Assistant lifecycle E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-lifecycle/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-lifecycle/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-lifecycle",
+        "artifacts/pwright/assistant-lifecycle/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-lifecycle",
+        "artifacts/pwright/assistant-lifecycle/work",
+    );
     let url = format!(
         "{}&account=assistant-control-account&password=dev&char=%E5%8A%A9%E6%89%8B%E6%8E%A7%E5%88%B6%E7%94%B2",
         browser_url(&review_url, &public_host, server.ws_plain_addr.port())
@@ -79,7 +83,7 @@ async fn production_assistant_start_stop_dismount_pwright_flatbuffers_e2e() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_medicine_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -94,10 +98,14 @@ async fn production_assistant_medicine_pwright_flatbuffers_e2e() -> Result<()> {
         .context("XLQY_REVIEW_URL is required for Assistant medicine E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-medicine/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-medicine/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-medicine",
+        "artifacts/pwright/assistant-medicine/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-medicine",
+        "artifacts/pwright/assistant-medicine/work",
+    );
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
     let url = format!(
@@ -139,7 +147,7 @@ async fn production_assistant_medicine_pwright_flatbuffers_e2e() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_protection_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -154,10 +162,14 @@ async fn production_assistant_protection_pwright_flatbuffers_e2e() -> Result<()>
         .context("XLQY_REVIEW_URL is required for Assistant protection E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-protection/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-protection/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-protection",
+        "artifacts/pwright/assistant-protection/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-protection",
+        "artifacts/pwright/assistant-protection/work",
+    );
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
     let url = format!(
@@ -199,7 +211,7 @@ async fn production_assistant_protection_pwright_flatbuffers_e2e() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_config_file_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -213,10 +225,14 @@ async fn production_assistant_config_file_pwright_flatbuffers_e2e() -> Result<()
         .context("XLQY_REVIEW_URL is required for Assistant config-file E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-config-file/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-config-file/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-config-file",
+        "artifacts/pwright/assistant-config-file/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-config-file",
+        "artifacts/pwright/assistant-config-file/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -251,7 +267,7 @@ async fn production_assistant_config_file_pwright_flatbuffers_e2e() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_manual_override_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -265,10 +281,14 @@ async fn production_assistant_manual_override_pwright_flatbuffers_e2e() -> Resul
         .context("XLQY_REVIEW_URL is required for Assistant manual-override E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-manual-override/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-manual-override/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-manual-override",
+        "artifacts/pwright/assistant-manual-override/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-manual-override",
+        "artifacts/pwright/assistant-manual-override/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -303,7 +323,7 @@ async fn production_assistant_manual_override_pwright_flatbuffers_e2e() -> Resul
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_config_conflict_reload_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -317,10 +337,14 @@ async fn production_assistant_config_conflict_reload_pwright_flatbuffers_e2e() -
         .context("XLQY_REVIEW_URL is required for Assistant config-conflict E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-config-conflict/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-config-conflict/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-config-conflict",
+        "artifacts/pwright/assistant-config-conflict/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-config-conflict",
+        "artifacts/pwright/assistant-config-conflict/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -355,7 +379,7 @@ async fn production_assistant_config_conflict_reload_pwright_flatbuffers_e2e() -
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_filter_groups_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -369,10 +393,14 @@ async fn production_assistant_filter_groups_pwright_flatbuffers_e2e() -> Result<
         .context("XLQY_REVIEW_URL is required for Assistant filter-groups E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-filter-groups/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-filter-groups/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-filter-groups",
+        "artifacts/pwright/assistant-filter-groups/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-filter-groups",
+        "artifacts/pwright/assistant-filter-groups/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -407,7 +435,7 @@ async fn production_assistant_filter_groups_pwright_flatbuffers_e2e() -> Result<
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_chat_cycle_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -421,10 +449,14 @@ async fn production_assistant_chat_cycle_pwright_flatbuffers_e2e() -> Result<()>
         .context("XLQY_REVIEW_URL is required for Assistant chat-cycle E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-chat-cycle/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-chat-cycle/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-chat-cycle",
+        "artifacts/pwright/assistant-chat-cycle/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-chat-cycle",
+        "artifacts/pwright/assistant-chat-cycle/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -459,7 +491,7 @@ async fn production_assistant_chat_cycle_pwright_flatbuffers_e2e() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_statistics_controls_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");
@@ -473,10 +505,14 @@ async fn production_assistant_statistics_controls_pwright_flatbuffers_e2e() -> R
         .context("XLQY_REVIEW_URL is required for Assistant statistics-control E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-statistics-controls/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-statistics-controls/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-statistics-controls",
+        "artifacts/pwright/assistant-statistics-controls/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-statistics-controls",
+        "artifacts/pwright/assistant-statistics-controls/work",
+    );
     let url = browser_url(&review_url, &public_host, server.ws_plain_addr.port());
 
     // Act
@@ -511,7 +547,7 @@ async fn production_assistant_statistics_controls_pwright_flatbuffers_e2e() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_efficiency_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -526,8 +562,10 @@ async fn production_assistant_efficiency_pwright_flatbuffers_e2e() -> Result<()>
         .context("XLQY_REVIEW_URL is required for Assistant efficiency E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-efficiency/latest".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-efficiency",
+        "artifacts/pwright/assistant-efficiency/latest",
+    );
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
     let url = format!(
@@ -562,7 +600,7 @@ async fn production_assistant_efficiency_pwright_flatbuffers_e2e() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_roaming_city_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -577,10 +615,14 @@ async fn production_assistant_roaming_city_pwright_flatbuffers_e2e() -> Result<(
         .context("XLQY_REVIEW_URL is required for Assistant city-roaming E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-roaming-city/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-roaming-city/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-roaming-city",
+        "artifacts/pwright/assistant-roaming-city/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-roaming-city",
+        "artifacts/pwright/assistant-roaming-city/work",
+    );
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
     let url = format!(
@@ -624,7 +666,7 @@ async fn production_assistant_roaming_city_pwright_flatbuffers_e2e() -> Result<(
 /// The hero stays centred at 70% world zoom while it walks a server-authored
 /// assistant Plan (design decision 39, faf2b9cb3), sampled every frame.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_roam_follow_zoom_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -639,10 +681,14 @@ async fn production_assistant_roam_follow_zoom_pwright_flatbuffers_e2e() -> Resu
         .context("XLQY_REVIEW_URL is required for Assistant roam camera-follow E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-roam-follow-zoom/latest".into());
-    let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-roam-follow-zoom/work".into());
+    let output_dir = support::browser_env::output_dir(
+        "assistant-roam-follow-zoom",
+        "artifacts/pwright/assistant-roam-follow-zoom/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "assistant-roam-follow-zoom",
+        "artifacts/pwright/assistant-roam-follow-zoom/work",
+    );
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
     let url = format!(

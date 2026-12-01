@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 
 : "${XLQY_PLAYER_URL:?set XLQY_PLAYER_URL to an authenticated Web client URL}"
 
@@ -11,7 +14,7 @@ state_root="$output_dir/pwright-state-$$"
 mkdir -p "$state_root"
 
 pw() {
-  (cd "$state_root" && pwright --cdp http://127.0.0.1:9222 "$@")
+  (cd "$state_root" && pwright --cdp "$xlqy_cdp_url" "$@")
 }
 
 value() {
@@ -94,8 +97,8 @@ restore_original() {
   wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.server_revision > ${revision} && c.saving === false && c.dirty === false && c.saved_efficiency.enabled === ${original_enabled} && c.saved_efficiency.interval_seconds === ${original_interval}; })()"
 }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 pw open "$XLQY_PLAYER_URL" >/dev/null
 trap 'pw close >/dev/null 2>&1 || true' EXIT
 

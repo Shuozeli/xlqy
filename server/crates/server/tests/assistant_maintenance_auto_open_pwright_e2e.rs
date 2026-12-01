@@ -100,7 +100,7 @@ async fn run_shell(
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_maintenance_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     require_tailscale_bind()?;
@@ -124,8 +124,7 @@ async fn production_assistant_maintenance_pwright_flatbuffers_e2e() -> Result<()
         PASSWORD,
         "%E7%BB%B4%E6%8A%A4%E5%8A%A9%E6%89%8B%E7%94%B2",
     );
-    let output = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-maintenance/latest".into());
+    let output = support::browser_env::output_dir("assistant-maintenance", "artifacts/pwright/assistant-maintenance/latest");
 
     // Act / Assert
     run_shell(
@@ -142,7 +141,7 @@ async fn production_assistant_maintenance_pwright_flatbuffers_e2e() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_auto_open_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     require_tailscale_bind()?;
@@ -166,8 +165,7 @@ async fn production_assistant_auto_open_pwright_flatbuffers_e2e() -> Result<()> 
         PASSWORD,
         "%E5%BC%80%E5%8C%85%E5%8A%A9%E6%89%8B%E7%94%B2",
     );
-    let output = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-auto-open/latest".into());
+    let output = support::browser_env::output_dir("assistant-auto-open", "artifacts/pwright/assistant-auto-open/latest");
 
     // Act / Assert
     run_shell(
@@ -184,7 +182,7 @@ async fn production_assistant_auto_open_pwright_flatbuffers_e2e() -> Result<()> 
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_auto_open_matrix_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     require_tailscale_bind()?;
@@ -200,8 +198,7 @@ async fn production_assistant_auto_open_matrix_pwright_flatbuffers_e2e() -> Resu
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
-    let output = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/pwright/assistant-auto-open-matrix/latest".into());
+    let output = support::browser_env::output_dir("assistant-auto-open-matrix", "artifacts/pwright/assistant-auto-open-matrix/latest");
 
     // Act / Assert
     run_shell(

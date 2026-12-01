@@ -9,7 +9,7 @@ use tokio::process::Command;
 use xlqy3_shared::models::{S2cMsg, StoredAssistantActivityKind};
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_assistant_activity_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/assistant-hud.world.json");

@@ -8,8 +8,14 @@ use support::{ProductionServer, TestWorldCredentials};
 use tokio::process::Command;
 use xlqy3_shared::models::S2cMsg;
 
+/// The Docker headless Chromium from `tools/e2e/headless-chrome.sh start`,
+/// unless `XLQY_CDP_URL` names another loopback DevTools endpoint.
+fn cdp_url() -> String {
+    std::env::var("XLQY_CDP_URL").unwrap_or_else(|_| "http://127.0.0.1:9223".into())
+}
+
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_three_ascension_trial_afk_browser_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -45,8 +51,7 @@ async fn production_three_ascension_trial_afk_browser_e2e() -> Result<()> {
     let script = browser_test_dir.join("afk-e2e/browser-e2e.mjs");
     let review_url = std::env::var("XLQY_REVIEW_URL")
         .context("XLQY_REVIEW_URL is required for AFK browser E2E")?;
-    let output_dir =
-        std::env::var("XLQY_BROWSER_OUTPUT").unwrap_or_else(|_| "artifacts/afk-e2e/latest".into());
+    let output_dir = support::browser_env::output_dir("afk-e2e", "artifacts/afk-e2e/latest");
     let pnpm = std::env::var("XLQY_PNPM").unwrap_or_else(|_| "pnpm".into());
 
     // Act
@@ -68,7 +73,7 @@ async fn production_three_ascension_trial_afk_browser_e2e() -> Result<()> {
         .env("XLQY_ACCOUNT", "afk-trial-account")
         .env("XLQY_PASSWORD", password)
         .env("XLQY_CHARACTER", "试炼挂机甲")
-        .env("XLQY_CDP_URL", "http://127.0.0.1:9222")
+        .env("XLQY_CDP_URL", cdp_url())
         .output()
         .await?;
     if !process.status.success() {
@@ -125,7 +130,7 @@ async fn production_three_ascension_trial_afk_browser_e2e() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_three_ascension_full_combat_matrix_browser_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -157,8 +162,8 @@ async fn production_three_ascension_full_combat_matrix_browser_e2e() -> Result<(
     let script = browser_test_dir.join("afk-e2e/combat-matrix-browser-e2e.mjs");
     let review_url = std::env::var("XLQY_REVIEW_URL")
         .context("XLQY_REVIEW_URL is required for the combat matrix browser E2E")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/afk-combat-matrix/latest".into());
+    let output_dir =
+        support::browser_env::output_dir("afk-combat-matrix", "artifacts/afk-combat-matrix/latest");
     let pnpm = std::env::var("XLQY_PNPM").unwrap_or_else(|_| "pnpm".into());
 
     // Act
@@ -178,7 +183,7 @@ async fn production_three_ascension_full_combat_matrix_browser_e2e() -> Result<(
         )
         .env("XLQY_BROWSER_OUTPUT", &output_dir)
         .env("XLQY_PASSWORD", password)
-        .env("XLQY_CDP_URL", "http://127.0.0.1:9222")
+        .env("XLQY_CDP_URL", cdp_url())
         .output()
         .await?;
 
@@ -216,7 +221,7 @@ async fn production_three_ascension_full_combat_matrix_browser_e2e() -> Result<(
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_afk_reward_kill_and_pickup_browser_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -249,8 +254,8 @@ async fn production_afk_reward_kill_and_pickup_browser_e2e() -> Result<()> {
     let script = browser_test_dir.join("afk-e2e/reward-browser-e2e.mjs");
     let review_url = std::env::var("XLQY_REVIEW_URL")
         .context("XLQY_REVIEW_URL is required for the reward browser E2E")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")
-        .unwrap_or_else(|_| "artifacts/afk-rewards/latest".into());
+    let output_dir =
+        support::browser_env::output_dir("afk-rewards", "artifacts/afk-rewards/latest");
     let pnpm = std::env::var("XLQY_PNPM").unwrap_or_else(|_| "pnpm".into());
 
     // Act
@@ -270,7 +275,7 @@ async fn production_afk_reward_kill_and_pickup_browser_e2e() -> Result<()> {
         )
         .env("XLQY_BROWSER_OUTPUT", &output_dir)
         .env("XLQY_PASSWORD", password)
-        .env("XLQY_CDP_URL", "http://127.0.0.1:9222")
+        .env("XLQY_CDP_URL", cdp_url())
         .output()
         .await?;
 

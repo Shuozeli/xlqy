@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -472,9 +473,9 @@ def main() -> None:
     owner.work_dir.mkdir()
     peer.work_dir.mkdir()
     try:
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
         report["chrome"] = subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True
         ).stdout.strip()
         run(owner, peer, args, report)
         report.update(status="passed", browser_e2e=True)

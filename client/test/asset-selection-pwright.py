@@ -11,7 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import urlopen
 
 from gameplay_browser import GameBrowser
-from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT
+from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT, E2E_CHROME
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tools"))
 from check_trunk_mount import audit_served_dist
@@ -1722,10 +1722,10 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.cdp.rstrip("/") == DEFAULT_CDP_ENDPOINT:
         subprocess.run(
-            ["chrome-cdp", "start"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "start"], check=True, capture_output=True, text=True
         )
         subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True
         )
     else:
         with urlopen(args.cdp.rstrip("/") + "/json/version", timeout=5) as response:

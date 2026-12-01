@@ -18,7 +18,7 @@ use tokio::process::Command;
 const WORLD: &str = include_str!("../../test-world/tests/fixtures/ui-scale.world.json");
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_ui_scale_pwright_e2e() -> Result<()> {
     // Arrange
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")

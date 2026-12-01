@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { installCdpTargetFilter } from './scenario-review/cdp-target-filter.mjs';
@@ -17,7 +18,8 @@ const serverBase = process.env.XLQY_SCENARIO_SERVER_HTTP_BASE;
 const account = process.env.XLQY_ACCOUNT;
 const password = process.env.XLQY_PASSWORD;
 const character = process.env.XLQY_CHARACTER;
-const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9222';
+const e2eChrome = fileURLToPath(new URL('../../tools/e2e/headless-chrome.sh', import.meta.url));
+const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
 if (![reviewUrl, wsUrl, serverBase, account, password, character].every(Boolean)) {
   throw new Error('player-action browser fixture environment is incomplete');
 }
@@ -38,8 +40,8 @@ for (const [key, value] of [
 ]) url.searchParams.set(key, value);
 
 const execFileAsync = promisify(execFile);
-await execFileAsync('chrome-cdp', ['start']);
-await execFileAsync('chrome-cdp', ['status']);
+await execFileAsync(e2eChrome, ['start']);
+await execFileAsync(e2eChrome, ['status']);
 await execFileAsync('pwright', ['--cdp', cdpUrl, 'open', url.toString()], {
   cwd: pwrightDir,
 });

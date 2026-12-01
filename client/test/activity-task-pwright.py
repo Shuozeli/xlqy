@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 DAILY_PATH = Path(__file__).with_name("daily-loop-first-pwright.py")
 DAILY_SPEC = importlib.util.spec_from_file_location("daily_loop_pwright", DAILY_PATH)
@@ -172,9 +173,9 @@ def main() -> None:
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
     url = build_url(options.base_url, options.ws_url, options.backend_url, options.asset_base)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(options.work_dir)
     report: dict[str, object] = {

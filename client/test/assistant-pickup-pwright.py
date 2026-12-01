@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 R = "JSON.parse(window.xlqy_render())"
@@ -360,8 +361,8 @@ def main() -> None:
     ):
         raise ValueError("client URL is not bound to the isolated debug backend")
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = GameBrowser(args.work_dir)
     account = "ap" + uuid.uuid4().hex[:8]
     report = {

@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 # The original C++ client source is not part of this repository; point
 # XLQY_ORIGINAL_SOURCE at a local checkout to run the source gates.
@@ -610,10 +611,10 @@ def main() -> None:
     browser = GameBrowser(args.work_dir)
     try:
         report["chrome_start"] = subprocess.run(
-            ["chrome-cdp", "start"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "start"], check=True, capture_output=True, text=True
         ).stdout.strip()
         report["chrome_status"] = subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True
         ).stdout.strip()
         run(browser, args, report)
         report.update(status="passed", browser_e2e=True)

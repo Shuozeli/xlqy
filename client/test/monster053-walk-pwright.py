@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 from gameplay_browser import GameBrowser
-from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT
+from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT, E2E_CHROME
 
 SOURCE_TEMPLATES = Path(__file__).resolve().parents[2] / "data/monsters/templates.json"
 SOURCE_CHR_CONSUMERS = (
@@ -198,8 +198,8 @@ def main() -> None:
     args.work_dir.mkdir(parents=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.cdp.rstrip("/") == DEFAULT_CDP_ENDPOINT:
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-        subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     else:
         with urlopen(args.cdp.rstrip("/") + "/json/version", timeout=5) as response:
             if response.status != 200:

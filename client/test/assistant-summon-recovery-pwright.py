@@ -16,6 +16,7 @@ import uuid
 from itertools import pairwise
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 def load_sibling(name: str, filename: str):
@@ -292,8 +293,8 @@ def main() -> None:
         raise ValueError("preserve task-specific browser state")
     options.out.mkdir(parents=True)
     options.work_dir.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = SUPPORT.GameBrowser(options.work_dir)
     report = {
         "status": "running",

@@ -110,7 +110,7 @@ env -u NO_COLOR CARGO_INCREMENTAL=0 trunk build --release \
 生产浏览器验收由 `server/crates/server/tests/production_e2e.rs` 中的
 `production_hotkeys_chat_browser_flatbuffers_e2e` 驱动
 `client/test/hotkeys-chat-pwright.sh`。测试只连接 loopback CDP
-`http://127.0.0.1:9222`，游戏页面和临时服务仍通过 Tailscale 地址访问。
+`http://127.0.0.1:9223`（Docker 无头 Chromium，`tools/e2e/headless-chrome.sh`），游戏页面和临时服务仍通过 Tailscale 地址访问。
 
 双用户社交验收由同文件的
 `production_chat_social_menu_two_browser_flatbuffers_e2e` 驱动

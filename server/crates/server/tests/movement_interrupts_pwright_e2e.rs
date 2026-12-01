@@ -15,7 +15,7 @@ use tokio::process::Command;
 /// server position in agreement. Also opens the 角色 window (Alt+A and the
 /// `window 角色` command) after switching characters in the same page.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_movement_interrupts_pwright_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =

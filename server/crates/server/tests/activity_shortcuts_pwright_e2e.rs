@@ -10,7 +10,7 @@ use tokio::process::Command;
 /// HUD 活动 shortcuts open the standalone activity hub without walking to
 /// the 活动大使. The world is the 活动大使 fixture: the character starts by 欧冶子.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_activity_shortcuts_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =

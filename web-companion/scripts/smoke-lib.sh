@@ -1,7 +1,10 @@
-# Shared helpers for the browser smoke scripts (sourced). Drives the dedicated
-# CDP Chrome (~/AGENTS.md: chrome-cdp start → pwright --cdp http://127.0.0.1:9222).
+# Shared helpers for the browser smoke scripts (sourced). Drives the headless
+# E2E Chromium (tools/e2e/headless-chrome.sh start → pwright --cdp "$xlqy_cdp_url").
 # Each tab/state dir keeps its own .pwright/ state.
-P=(pwright --cdp http://127.0.0.1:9222)
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
+P=(pwright --cdp "$xlqy_cdp_url")
 
 in_tab() { # <state dir> <pwright args…>
   local dir="$1"; shift

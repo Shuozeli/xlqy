@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 STEM = "00baff85d5a8acab5b70"
@@ -86,9 +87,9 @@ def main() -> None:
     )
     assert pet_sheet["sha256"] != enemy_sheet["sha256"], "collision fixture lost"
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome_status = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(work_dir)
     shop_test = load_module("assistant-item-operations-pwright.py", "pet_shop_flow")

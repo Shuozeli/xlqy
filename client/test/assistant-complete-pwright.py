@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 
 from assistant_source_form import validate_footer_geometry
 from gameplay_browser import GameBrowser, static_asset_base
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 ACCOUNT = "browser-hud-account"
 CHARACTER = "助手甲"
@@ -374,9 +375,9 @@ def main() -> None:
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(options.work_dir)
     url = build_url(options.base_url, options.backend_url, options.ws_url)

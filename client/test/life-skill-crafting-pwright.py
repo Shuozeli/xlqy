@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser, static_asset_base
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 ACCOUNT = "crafting-account"
 PASSWORD = "crafting-browser-password"
@@ -300,9 +301,9 @@ def main() -> None:
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(options.work_dir)
     evidence: dict[str, object] = {

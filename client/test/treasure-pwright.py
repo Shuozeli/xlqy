@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 def observe(b):
@@ -171,8 +172,8 @@ def main():
     # cannot abort an otherwise valid chest sequence halfway through.
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.work_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     b = GameBrowser(args.work_dir)
     report = {'account': args.account, 'status': 'running', 'cases': []}
     try:

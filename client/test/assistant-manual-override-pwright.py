@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 UI = "JSON.parse(window.xlqy_ui_state())"
@@ -109,9 +110,9 @@ def main() -> None:
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(options.work_dir)
     browser.url = options.url

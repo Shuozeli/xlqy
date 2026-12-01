@@ -1,7 +1,7 @@
 // Record one Chrome tab's HTTP traffic through CDP Network events.
 //
 // Attaches to the exact page target (the task-owned Pwright tab) on the
-// dedicated chrome-cdp browser, enables the Network domain and writes one
+// headless E2E Chromium (tools/e2e/headless-chrome.sh), enables the Network domain and writes one
 // JSONL line when a request starts ({"kind":"start","t","id","url"}) and when
 // it finishes or fails:
 //   {"kind":"done","t":<ms epoch>,"id":..,"url":..,"status":..,"type":..,
@@ -9,7 +9,7 @@
 // The first line is {"ready":true}. SIGTERM/SIGINT flushes and exits.
 //
 // Usage: node cdp-network-recorder.mjs --target <id> --out <file.jsonl>
-//          [--cdp http://127.0.0.1:9222] [--disable-cache] [--clear-origin <origin>]
+//          [--cdp http://127.0.0.1:9223] [--disable-cache] [--clear-origin <origin>]
 import { createWriteStream } from "node:fs";
 
 function option(name, fallback) {
@@ -17,7 +17,7 @@ function option(name, fallback) {
   return index > 0 ? process.argv[index + 1] : fallback;
 }
 
-const cdp = option("--cdp", "http://127.0.0.1:9222").replace(/\/$/, "");
+const cdp = option("--cdp", process.env.XLQY_CDP_URL ?? "http://127.0.0.1:9223").replace(/\/$/, "");
 const target = option("--target");
 const outPath = option("--out");
 const disableCache = process.argv.includes("--disable-cache");

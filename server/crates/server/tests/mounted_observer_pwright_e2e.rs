@@ -13,7 +13,7 @@ use tokio::process::Command;
 /// KmGame::RecvSpcChange), with the name and 帮派[称号] rows inside the
 /// viewport above the rider (KmObj::DrawName / KmMpc::DrawMenpai).
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_observer_sees_nearby_rider_mount_and_dismount_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/mount-observer.world.json");

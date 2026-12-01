@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 # The original C++ client source is not part of this repository; point
 # XLQY_ORIGINAL_SOURCE at a local checkout to run the source gates.
@@ -275,8 +276,8 @@ def main() -> None:
     opened = paused = False
     cleanup_errors: list[str] = []
     try:
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-        chrome = subprocess.run(["chrome-cdp", "status"], check=True,
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+        chrome = subprocess.run([E2E_CHROME, "status"], check=True,
                                 capture_output=True, text=True)
         report["chrome"] = chrome.stdout.strip()
         browser.pw("open", args.url)

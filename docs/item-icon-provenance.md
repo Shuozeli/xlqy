@@ -86,7 +86,7 @@ uv run --with pillow==12.3.0 python \
 
 The `item-icons.yml` workflow performs these checks, the Python fault-injection
 tests, and the Rust fail-closed reader tests. `client/test/session-pwright.sh`
-runs the fast all-item audit before opening the dedicated Chrome CDP profile,
+runs the fast all-item audit before opening the headless E2E Chromium,
 then verifies that the live newcomer inventory renders decoded images from the
 matching asset IDs.
 

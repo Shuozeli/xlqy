@@ -9,14 +9,17 @@
 # server whose XLQY_WEB_ORIGINS contains the page origin and whose storage
 # holds a smoke-only account (codelabs). Never a real account.
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 URL=${1:?page url}
 STATE=${2:-$(mktemp -d)}
 ACCOUNT=${SMOKE_ACCOUNT:?smoke account}
 PASSWORD=${SMOKE_PASSWORD:?smoke password}
 source "$(dirname "$0")/smoke-lib.sh"
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 login "$STATE" "$URL" "$ACCOUNT" "$PASSWORD"
 echo "PASS: web login entered the world (status bar shows 网页端在线)"
 tab "$STATE" nav

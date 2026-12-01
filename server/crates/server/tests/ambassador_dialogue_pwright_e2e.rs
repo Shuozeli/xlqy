@@ -8,7 +8,7 @@ use support::{ProductionServer, TestWorldCredentials};
 use tokio::process::Command;
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_ambassador_dialogue_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =

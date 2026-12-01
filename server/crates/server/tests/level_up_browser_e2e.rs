@@ -50,7 +50,7 @@ fn static_asset_base(server_authority: &str) -> String {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_kill_level_up_refills_all_resources_browser_e2e() -> Result<()> {
     // Arrange
     browser_bind_ip(std::env::var("XLQY_E2E_BIND_IP").ok().as_deref())?;

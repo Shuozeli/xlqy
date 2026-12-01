@@ -41,9 +41,10 @@ async fn run_daily_loop_scenario(
         .context("XLQY_REVIEW_URL is required for daily-loop Pwright E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
-    let output_dir = std::env::var("XLQY_BROWSER_OUTPUT").unwrap_or_else(|_| default_output.into());
-    let work_dir =
-        std::env::var("XLQY_PWRIGHT_WORK_DIR").unwrap_or_else(|_| default_work_dir.into());
+    // Each scenario gets its own evidence and Pwright directories under the
+    // shared roots, so the six tests of this binary can run in one go.
+    let output_dir = support::browser_env::output_dir(scenario, default_output);
+    let work_dir = support::browser_env::work_dir(scenario, default_work_dir);
     let backend_url = format!("http://{public_host}:{}", server.ws_plain_addr.port());
     let ws_url = format!("ws://{public_host}:{}/ws", server.ws_plain_addr.port());
 
@@ -100,7 +101,7 @@ fn browser_e2e_accepts_a_reachable_bind_address() {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_first_task_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(
@@ -121,7 +122,7 @@ async fn production_daily_loop_first_task_pwright_flatbuffers_e2e() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_flower_demons_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(
@@ -142,7 +143,7 @@ async fn production_daily_loop_flower_demons_pwright_flatbuffers_e2e() -> Result
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_evil_bees_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(
@@ -163,7 +164,7 @@ async fn production_daily_loop_evil_bees_pwright_flatbuffers_e2e() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_ant_infestation_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(
@@ -184,7 +185,7 @@ async fn production_daily_loop_ant_infestation_pwright_flatbuffers_e2e() -> Resu
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_ecological_balance_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(
@@ -205,7 +206,7 @@ async fn production_daily_loop_ecological_balance_pwright_flatbuffers_e2e() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_daily_loop_bandit_eradication_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_scenario(

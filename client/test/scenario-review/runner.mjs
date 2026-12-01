@@ -8125,7 +8125,7 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
     await session.context.close().catch(() => {});
     if (partnerSession) await partnerSession.browser.close().catch(() => {});
     // connectOverCDP owns only this transport. Browser.close disconnects the
-    // harness while keeping the chrome-cdp managed Chrome process running.
+    // harness while keeping the headless E2E Chromium container running.
     await browser.close();
   }
   const final = frames.at(-1);

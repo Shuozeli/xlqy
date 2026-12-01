@@ -1,5 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 
 if (( $# < 2 )); then
   print -u2 "usage: $0 <game-url> <output-directory>"
@@ -11,9 +14,9 @@ output_dir=${2:A}
 mkdir -p "$output_dir/pwright-state"
 cd "$output_dir/pwright-state"
 
-chrome-cdp start >/dev/null
-chrome-cdp status
-pw=(pwright --cdp http://127.0.0.1:9222)
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status
+pw=(pwright --cdp "$xlqy_cdp_url")
 
 # Arrange: load the production WASM inside the dedicated Chrome profile.
 "${pw[@]}" open "$game_url"
