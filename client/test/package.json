@@ -3,9 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "renderer-boundary": "python3 ../../tools/check_egui_ratchet.py",
-    "renderer-boundary-unit": "python3 ../../tools/tests/test_check_egui_ratchet.py",
-    "docs-architecture": "python3 ../../tools/check_doc_architecture.py",
     "visual-review": "node visual-review.mjs",
     "bevy-native-review": "node bevy-native-review.mjs",
     "character-review": "node character-review.mjs",

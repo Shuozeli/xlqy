@@ -11,7 +11,7 @@
     "populations": "data/monsters/populations.json",
     "populations_sha256": "be604ba2138b38ff90e87d3993ca80a4da8e94ad06c954a329cb10cd0b3cf542",
     "fixed_npcs": "data/monsters/by_map.json",
-    "fixed_npcs_sha256": "ba7aa88b677de997c0d769f26ee5687442490bbbb460931354f36ce33d1c461e",
+    "fixed_npcs_sha256": "4b993f616223dd1b1dede051f53b5fc410ab8e010fcf0ea562b778f96f3c3e56",
     "crafting": "data/items/crafting.json",
     "crafting_sha256": "6e226bf53c586acc5937ffda37aa191ab949398b32c4506b163586d573841290",
     "gathering": "data/gathering/catalogue.json",
