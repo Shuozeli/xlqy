@@ -33,6 +33,7 @@ impl WebClient {
             GameEvent::Social(action) => self.social_action(action),
             GameEvent::Log(action) => self.log_action(action),
             GameEvent::Welfare(intent) => self.welfare_action(intent),
+            GameEvent::Mailbox(action) => self.mailbox_action(action),
             GameEvent::Afk(intent) => self.afk_action(intent),
             GameEvent::SetPkMode(mode) => self.set_pk_mode(mode),
             GameEvent::CancelLogout => self.cancel_logout(),

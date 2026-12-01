@@ -64,8 +64,9 @@ try {
       `(${from.x}, ${from.y}) -> (${to.x}, ${to.y}) in 2.5 s`);
   }
 
-  // Every menu button, tapped where it is drawn, opens its panel.
-  const menu = [['bag', 'bag'], ['character', 'character'], ['tasks', 'tasks'], ['social', 'social'], ['daily', 'daily'], ['settings', 'settings'], ['afk', 'afk']];
+  // Every menu button, tapped where it is drawn, opens its panel (邮箱 last,
+  // so the earlier screenshot numbers stay).
+  const menu = [['bag', 'bag'], ['character', 'character'], ['tasks', 'tasks'], ['social', 'social'], ['daily', 'daily'], ['settings', 'settings'], ['afk', 'afk'], ['mailbox', 'mailbox']];
   for (const [i, [button, panel]] of menu.entries()) {
     const box = await tap(`[data-menu="${button}"]`);
     check(`${button} button is at least 44 px`, box.w >= 44 && box.h >= 44, `${box.w}x${box.h}`);

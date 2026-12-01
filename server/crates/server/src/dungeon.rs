@@ -401,6 +401,19 @@ pub enum DungeonSessionEvent {
     /// A 灵兽谷 / 御风台 run was finished: grade and rewards are applied by
     /// the owning session (daily reward runs, ledger).
     TrialCleared(crate::pet_mount::trials::TrialClear),
+    /// 邮箱: mail rewards to the character (debug simulation route; any
+    /// world-side system that rewards an online character can use it).
+    Mail(MailOrder),
+}
+
+/// A reward mail for [`DungeonSessionEvent::Mail`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailOrder {
+    pub title: String,
+    pub body: String,
+    /// Reward-ledger source of the attachments.
+    pub source: String,
+    pub rewards: Vec<crate::reward_grant::RewardEntry>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

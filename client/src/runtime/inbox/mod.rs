@@ -3,6 +3,7 @@
 //! existing `crate::NAME` call sites keep compiling.
 
 pub(crate) mod afk;
+pub(crate) mod mailbox;
 pub(crate) mod welfare;
 mod assistant_view;
 mod connection;
@@ -23,6 +24,7 @@ mod player_log_tests;
 #[cfg(test)]
 mod pending_action_tests;
 pub(crate) mod player_log;
+pub(crate) mod stage_clear;
 mod queues;
 mod world_store;
 
@@ -36,12 +38,26 @@ pub(crate) use placement::begin_placement;
 pub(crate) use queues::*;
 pub(crate) use world_store::*;
 
-/// `S2cKind::Other` frames with a typed screen inbox (日志, 挂机).
+/// `S2cKind::Other` frames with a typed screen inbox (日志, 挂机, 福利, 邮箱,
+/// 过关特效).
 /// Returns whether one of them took the frame.
 pub(crate) fn receive_other(kind: u8, frame: &[u8]) -> bool {
     crate::runtime::reconnect::receive_token(frame)
         || player_log::receive(kind, frame)
         || afk::receive(kind, frame)
         || welfare::receive(kind, frame)
+        || mailbox::receive(kind, frame)
+        || stage_clear::receive(kind, frame)
         || npc_task_marks::receive(kind, frame)
+}
+
+/// A new session: drop what the typed screen inboxes queued for the previous
+/// one (each also forgets that session's state, e.g. its 邮箱 or fireworks).
+pub(crate) fn reset_screen_inboxes() {
+    player_log::reset();
+    afk::reset();
+    welfare::reset();
+    mailbox::reset();
+    stage_clear::reset();
+    npc_task_marks::reset();
 }

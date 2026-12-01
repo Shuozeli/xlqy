@@ -161,6 +161,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             return crate::activity_hub::open_shortcut(model, shortcut);
         }
         UiEvent::ActivityHub(event) => return crate::activity_hub::reduce_event(model, event),
+        UiEvent::Mailbox(event) => return crate::mailbox_window::reduce_event(model, event),
         UiEvent::EquipmentUpgrade(event) => {
             return vec![ServerAction::EquipmentUpgrade(event.request())]
         }
@@ -190,6 +191,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             if id == WindowId::PlayerLog {
                 crate::player_log::opened(model, &mut out);
             }
+            crate::mailbox_window::opened(model, id, &mut out);
         }
         UiEvent::OpenWindow(id) => {
             model.hud_popup = None;
@@ -206,6 +208,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             if id == WindowId::PlayerLog {
                 crate::player_log::opened(model, &mut out);
             }
+            crate::mailbox_window::opened(model, id, &mut out);
         }
         UiEvent::CloseWindow(id) => {
             model.item_menu = None;

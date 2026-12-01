@@ -25,6 +25,7 @@ pub struct ScreenUiRuntime {
     /// world renderer draws with the source selection highlight.
     pub selected_object: Option<String>,
     craft_effect: super::life_skill::window::CraftEffectClock,
+    fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
     /// The source cursor image is drawn this frame, so the OS cursor must be
     /// hidden (`cursor::system_cursor`).
     pub hide_system_cursor: bool,
@@ -129,6 +130,7 @@ pub fn screen_frame(
         location.search = minimap_search
             .visible(route)
             .map(|point| (point.x, point.y));
+        super::hud::fireworks::play(context, source_plane, &mut runtime.fireworks, timeline.now_seconds(), &mut trace.0);
         super::hud::draw(
             context,
             source_plane,
@@ -295,6 +297,14 @@ pub fn screen_frame(
                     source_plane,
                     assets.as_ref(),
                     view.player_log.as_ref(),
+                    &mut runtime.interactive_rects,
+                    &mut events.0,
+                    &mut trace.0,
+                ),
+                crate::ui::WindowId::Mailbox => super::mailbox::draw(
+                    context,
+                    source_plane,
+                    view.mailbox.as_ref(),
                     &mut runtime.interactive_rects,
                     &mut events.0,
                     &mut trace.0,

@@ -1,5 +1,6 @@
 // In-world screen: the WebGL2 world renderer over the mobile atlas, the 2D
-// overlay (names, HP bars, target ring), the landscape touch HUD (stick,
+// overlay (names, HP bars, target ring), the 过关特效 fireworks layer
+// (Fireworks.tsx, between the world and the HUD), the landscape touch HUD (stick,
 // 攻击, F1..F10), taps on the world, and the dialogue, shop and revive
 // sheets, the menu row and its panels (Panels.tsx). Every action goes
 // through facade API v2 (docs/mobile-redesign.md §6.3-§6.4); the page only
@@ -18,6 +19,7 @@ import { DialogueSheet } from './Sheets';
 import { ShopSheet, Toasts } from './Services';
 import { ActionCluster, Buffs, MapPill, QuickItems, StatusCard, Stick, TargetCard, useCombat, useHeroNotices } from './TouchHud';
 import { MenuBar, PanelHost, QuickModes, closeTopSheet, useBackHandler, type PanelKey } from './Panels';
+import { Fireworks } from './Fireworks';
 import '../hud.css';
 import '../touch.css';
 
@@ -139,6 +141,7 @@ export function World({ driver }: { driver: GameDriver }) {
         onPointerUp={onUp}
         onPointerCancel={() => { press.current = null; }}
       />
+      <Fireworks celebration={play?.celebration} />
       <div class="hud touch">
         {error && <div class="toast" data-hud="art-error">{error}</div>}
         {scene && <StatusCard scene={scene} sheet={sheet} onOpen={() => setPanel('character')} />}
@@ -149,7 +152,7 @@ export function World({ driver }: { driver: GameDriver }) {
         <Stick driver={driver} />
         <ActionCluster driver={driver} combat={combat} />
         {scene && <QuickItems driver={driver} scene={scene} />}
-        <MenuBar onOpen={setPanel} />
+        <MenuBar onOpen={setPanel} mailbox={play?.mailbox} />
         {scene && (
           <QuickModes
             afkOn={play?.assistant.running ?? false}

@@ -13800,6 +13800,16 @@ async fn handle_authenticated_input(
         return Err(error);
     }
 
+    // 邮箱: a reward mail arrived during this command (通天塔 floor, 扫荡 or
+    // weekly settlement): push the status so the HUD button starts blinking.
+    if player.mailbox.next_id != before.mailbox.next_id {
+        response.extend_from_slice(&crate::mailbox::status_frame(
+            player,
+            xlqy3_shared::mailbox::MailboxResult::Ok,
+            String::new(),
+        ));
+    }
+
     let mut restore_names = Vec::new();
     let mut rename_targets = Vec::new();
     for action in task_database_actions.drain(..) {
@@ -23265,6 +23275,10 @@ async fn handle_msg_inner(
         }
         C2sMsg::AfkRequest { request } => {
             afk_requests::request(player, world, writer, request).await?;
+        }
+        C2sMsg::MailboxRequest { action, mail_id } => {
+            let outcome = crate::mailbox::request(player, world, action, mail_id).await;
+            write_welfare_outcome(player, world, writer, outcome).await?;
         }
 
         C2sMsg::Quit => return Err(crate::ws::disconnect::ClientQuit.into()),

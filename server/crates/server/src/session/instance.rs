@@ -16,7 +16,7 @@ use super::{
     TeleportPublication,
 };
 use crate::dungeon::{self, DungeonSessionEvent, DungeonTransfer, PortalOutcome, RewardBundle};
-use crate::reward_grant::{grant_reward, RewardSource};
+use crate::reward_grant::RewardSource;
 use crate::world::{SessionVisibility, SharedWorld};
 use anyhow::Result;
 use xlqy3_shared::map_key::is_instance_key;
@@ -51,30 +51,29 @@ fn ledger_day(world: &crate::world::World) -> i32 {
     crate::inventory::source_local_day_at(now_ms(world))
 }
 
-/// Grant every bundle through the single reward helper (ledger rows and the
-/// weekly 元宝 cap included). Returns chat lines of what was granted.
-fn grant_bundles(
+/// Mail every bundle (邮箱, 2026-11-30): the rewards wait in the mailbox
+/// and are granted, ledgered as `mail:<bundle source>`, when claimed.
+/// Returns chat lines that say where they went.
+fn mail_bundles(
     player: &mut PlayerState,
-    items: &crate::items::ItemCatalogue,
-    day: i32,
+    now_ms: i64,
     bundles: &[RewardBundle],
     heading: impl Fn(&RewardBundle) -> String,
-) -> Result<Vec<S2cMsg>> {
-    let mut messages = Vec::new();
-    for bundle in bundles {
-        let source = RewardSource {
-            kind: bundle.source,
-            detail: bundle.detail.clone(),
-            day,
-        };
-        let outcome = grant_reward(player, items, &source, &bundle.rewards)?;
-        messages.push(system_text(format!(
-            "{}：{}",
-            heading(bundle),
-            outcome.describe()
-        )));
-    }
-    Ok(messages)
+) -> Vec<S2cMsg> {
+    bundles
+        .iter()
+        .filter_map(|bundle| {
+            let title = heading(bundle);
+            let source = RewardSource {
+                kind: bundle.source,
+                detail: bundle.detail.clone(),
+                day: 0,
+            }
+            .ledger_source();
+            crate::mailbox::send_rewards(player, title, String::new(), source, &bundle.rewards, now_ms)
+        })
+        .map(system_text)
+        .collect()
 }
 
 /// What a tower request did: chat/state messages for the caller, and the
@@ -164,13 +163,13 @@ pub(crate) async fn refresh_tower_progress(
             .map(|index| index + 1);
         let (bundles, title) = dungeon::settlement_bundles(tower, &record, rank);
         let day = ledger_day(&w);
-        messages.extend(grant_bundles(player, &w.items, day, &bundles, |bundle| {
+        messages.extend(mail_bundles(player, now_ms(&w) as i64, &bundles, |bundle| {
             if bundle.source == "tower.leaderboard" {
                 xlqy3_shared::tr!("通天塔周排行第{}名奖励", rank.unwrap_or(0))
             } else {
                 xlqy3_shared::tr!("通天塔周结算（最高第{}层）", record.best_floor)
             }
-        })?);
+        }));
         if let Some(title) = title {
             player
                 .welfare
@@ -260,10 +259,9 @@ pub(crate) async fn sweep_tower(
             Ok((reached, bundles)) => {
                 let mut granted = player.clone();
                 granted.tower = next;
-                let lines =
-                    grant_bundles(&mut granted, &w.items, ledger_day(&w), &bundles, |bundle| {
-                        xlqy3_shared::tr!("扫荡奖励（{}）", bundle.detail)
-                    })?;
+                let lines = mail_bundles(&mut granted, now as i64, &bundles, |bundle| {
+                    xlqy3_shared::tr!("扫荡奖励（{}）", bundle.detail)
+                });
                 *player = granted;
                 messages.extend(lines);
                 messages.push(inventory_message(player));
@@ -463,20 +461,62 @@ pub(super) async fn deliver_dungeon_event(
             floor,
             elapsed_ms,
         } => {
+            let mailed = player.mailbox.next_id;
             let messages =
                 apply_floor_clear(account, revision, player, world, &key, floor, elapsed_ms)
                     .await?;
-            super::write_s2c_messages(writer, &messages).await
+            super::write_s2c_messages(writer, &messages).await?;
+            push_mailbox_if_mailed(player, mailed, writer).await
+        }
+        DungeonSessionEvent::Mail(order) => {
+            let mailed = player.mailbox.next_id;
+            let line = {
+                let w = world.lock().await;
+                let now = w.simulation_clock.unix_time_ms() as i64;
+                let line = crate::mailbox::send_rewards(
+                    player,
+                    order.title,
+                    order.body,
+                    order.source,
+                    &order.rewards,
+                    now,
+                );
+                w.snapshot_player_nonblocking(account, revision, player);
+                line
+            };
+            if let Some(line) = line {
+                super::write_s2c_messages(writer, &[system_text(line)]).await?;
+            }
+            push_mailbox_if_mailed(player, mailed, writer).await
         }
         DungeonSessionEvent::TrialCleared(clear) => {
+            let mailed = player.mailbox.next_id;
             let messages =
                 super::trials::apply_trial_clear(account, revision, player, world, &clear).await?;
-            super::write_s2c_messages(writer, &messages).await
+            super::write_s2c_messages(writer, &messages).await?;
+            push_mailbox_if_mailed(player, mailed, writer).await
         }
     }
 }
 
-/// Record a cleared floor on this character and grant its rewards.
+/// 邮箱: push the status when a reward mail arrived (the HUD button blinks).
+async fn push_mailbox_if_mailed(
+    player: &PlayerState,
+    next_id_before: u64,
+    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+) -> Result<()> {
+    if player.mailbox.next_id == next_id_before {
+        return Ok(());
+    }
+    let frame = crate::mailbox::status_frame(
+        player,
+        xlqy3_shared::mailbox::MailboxResult::Ok,
+        String::new(),
+    );
+    super::write_frame(writer, &frame).await
+}
+
+/// Record a cleared floor on this character and mail its rewards.
 pub(super) async fn apply_floor_clear(
     account: &str,
     revision: &mut i64,
@@ -515,20 +555,24 @@ pub(super) async fn apply_floor_clear(
     {
         crate::goals::credit_tower_first_clear(&mut next, day);
     }
-    let granted = grant_bundles(&mut next, &w.items, day, &bundles, |bundle| {
-        match bundle.source {
-            "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
-            _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
-        }
+    let lines = mail_bundles(&mut next, now, &bundles, |bundle| match bundle.source {
+        "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
+        _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
     });
-    let lines = match granted {
-        Ok(lines) => lines,
-        Err(error) => {
-            *player = before;
-            return Err(error);
-        }
-    };
     *player = next;
+    // 过关特效: fireworks and a banner; the top floor is the finale.
+    let top = tower.top_floor();
+    messages.push(S2cMsg::StageCleared {
+        activity: xlqy3_shared::stage_clear::TOWER,
+        stage: u16::from(floor),
+        stages: u16::from(top),
+        finished: floor >= top,
+        title: if floor >= top {
+            xlqy3_shared::tr!("通天塔登顶！").to_owned()
+        } else {
+            xlqy3_shared::tr!(fmt "通天塔第{floor}层通关")
+        },
+    });
     messages.push(system_text(xlqy3_shared::tr!(
         "通天塔第{floor}层通关，用时{}秒",
         elapsed_ms / 1_000
@@ -744,7 +788,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn floor_clear_grants_weekly_and_lifetime_rewards_once() {
+    async fn floor_clear_mails_weekly_and_lifetime_rewards_once() {
         // Arrange
         let (world, mut player, entry) = shared_with_entry();
         player.map = entry.key.clone();
@@ -769,6 +813,7 @@ mod tests {
         )
         .await
         .expect("first clear");
+        let mails_after_first = player.mailbox.mails.len();
         let numen_after_first = player.numen;
         let second = apply_floor_clear(
             "account",
@@ -781,14 +826,29 @@ mod tests {
         )
         .await
         .expect("repeat clear");
+        let claimed = {
+            let w = world.lock().await;
+            let now = super::now_ms(&w);
+            crate::mailbox::perform(
+                &mut player,
+                &w.items,
+                xlqy3_shared::mailbox::MailboxAction::ClaimAll,
+                0,
+                crate::inventory::source_local_day_at(now),
+                now as i64,
+            )
+        };
 
-        // Assert
-        assert_eq!(numen_after_first - numen_before, 100);
+        // Assert: the rewards wait in the mailbox (one mail per bundle), a
+        // re-clear mails nothing, and claiming grants them once.
+        assert_eq!(numen_after_first, numen_before, "mailed, not granted");
+        assert_eq!((mails_after_first, player.mailbox.mails.len()), (2, 2));
+        assert_eq!(claimed.result, xlqy3_shared::mailbox::MailboxResult::Claimed);
+        assert_eq!(player.numen - numen_before, 100);
         assert_eq!(player.gold - gold_before, 20_000);
         assert_eq!(player.item_gold - yuanbao_before, 2);
         assert_eq!(player.tower.week.best_floor, 1);
         assert_eq!(player.tower.all_time_best_floor, 1);
-        assert_eq!(player.numen, numen_after_first, "a re-clear earns nothing");
         assert!(first.len() > second.len());
         assert_eq!(revision, 3);
     }

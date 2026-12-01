@@ -55,6 +55,7 @@ impl TryFrom<ServerAction> for ClientCommand {
             ServerAction::Afk(request) => return Ok(ClientCommand::Afk(request)),
             ServerAction::SetLocale(locale) => return Ok(ClientCommand::SetLocale(locale)),
             ServerAction::Welfare(action) => return Ok(ClientCommand::Welfare(action)),
+            ServerAction::Mailbox(action) => return Ok(ClientCommand::Mailbox(action)),
             ServerAction::EquipmentUpgrade(request) => {
                 return Ok(ClientCommand::EquipmentUpgrade(request))
             }

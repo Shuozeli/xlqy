@@ -28,6 +28,7 @@ impl WindowId {
             WindowId::System => "System",
             WindowId::PlayerLog => "PlayerLog",
             WindowId::ActivityHub => "ActivityHub",
+            WindowId::Mailbox => "Mailbox",
         }
     }
     pub fn title(self) -> &'static str {
@@ -55,6 +56,7 @@ impl WindowId {
             WindowId::System => "系统",
             WindowId::PlayerLog => "日志",
             WindowId::ActivityHub => crate::tr!("日常活动"),
+            WindowId::Mailbox => crate::tr!("邮箱"),
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -82,6 +84,7 @@ impl WindowId {
             "TopTen" | "仙侣风云榜" => WindowId::TopTen,
             "PlayerLog" | "日志" => WindowId::PlayerLog,
             "ActivityHub" => WindowId::ActivityHub,
+            "Mailbox" => WindowId::Mailbox,
             _ => return None,
         })
     }

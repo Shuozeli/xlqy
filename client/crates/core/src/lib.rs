@@ -74,6 +74,10 @@ pub mod team_hud;
 pub mod team_modes;
 pub mod text;
 pub mod view;
+pub mod mailbox;
+pub mod mailbox_window;
+pub mod stage_clear;
+pub mod fireworks;
 pub mod welfare;
 pub mod world;
 

@@ -215,7 +215,9 @@ fn app_with_desktop_drain(
             .route(
                 "/debug/simulation/dialogue/showcase",
                 post(debug_dialogue_showcase),
-            );
+            )
+            .route("/debug/simulation/mailbox/send", post(debug_mailbox_send))
+            .route("/debug/simulation/stage/clear", post(debug_stage_clear));
     }
     Ok(router
         .layer(middleware::from_fn(
@@ -369,6 +371,89 @@ async fn debug_combat_showcase(
         query.reset,
     );
     debug_control_response(result.map(|_| ()))
+}
+
+#[derive(serde::Deserialize)]
+struct DebugStageClearQuery {
+    /// The map (or instance key) whose players see the fireworks.
+    map: String,
+    /// `stage_clear::{TOWER, BEAST_VALLEY, WIND_TERRACE}`.
+    #[serde(default)]
+    activity: u8,
+    stage: u16,
+    #[serde(default)]
+    stages: u16,
+    #[serde(default)]
+    finished: bool,
+    title: String,
+}
+
+/// Broadcast a 过关特效 to a map (`--debug-simulation` only), so browser and
+/// device E2E can see the fireworks without finishing a dungeon stage.
+async fn debug_stage_clear(
+    State(state): State<AppState>,
+    Query(query): Query<DebugStageClearQuery>,
+) -> impl IntoResponse {
+    let world = state.world.lock().await;
+    let result = match world.maps.get(&query.map) {
+        Some(map) => {
+            map.broadcast(xlqy3_shared::models::S2cMsg::StageCleared {
+                activity: query.activity,
+                stage: query.stage,
+                stages: query.stages,
+                finished: query.finished,
+                title: query.title,
+            });
+            Ok(())
+        }
+        None => Err(anyhow::anyhow!("no map '{}'", query.map)),
+    };
+    debug_control_response(result)
+}
+
+#[derive(serde::Deserialize)]
+struct DebugMailboxSendQuery {
+    /// The online character to mail.
+    name: String,
+    #[serde(default)]
+    title: Option<String>,
+    /// The item attachment (a catalogue name) and its count (2 by default).
+    item: String,
+    #[serde(default)]
+    count: Option<u32>,
+    /// 仙币 attachment (10000 by default; 0 for none).
+    #[serde(default)]
+    gold: Option<u64>,
+}
+
+/// Mail a reward to an online character (`--debug-simulation` only), so
+/// browser and device E2E can drive the 邮箱 without finishing a dungeon.
+async fn debug_mailbox_send(
+    State(state): State<AppState>,
+    Query(query): Query<DebugMailboxSendQuery>,
+) -> impl IntoResponse {
+    use crate::reward_grant::RewardEntry;
+    let mut rewards = vec![RewardEntry::Item {
+        name: query.item,
+        count: query.count.unwrap_or(2).max(1),
+    }];
+    let gold = query.gold.unwrap_or(10_000);
+    if gold > 0 {
+        rewards.push(RewardEntry::Gold { amount: gold });
+    }
+    let order = crate::dungeon::MailOrder {
+        title: query.title.unwrap_or_else(|| xlqy3_shared::tr!("测试奖励").into()),
+        body: xlqy3_shared::tr!("调试模拟发出的测试邮件。").into(),
+        source: "debug.mail".into(),
+        rewards,
+    };
+    let world = state.world.lock().await;
+    let sent = crate::dungeon::dispatch(&world, &query.name, crate::dungeon::DungeonSessionEvent::Mail(order));
+    debug_control_response(if sent {
+        Ok(())
+    } else {
+        Err(anyhow::anyhow!("character '{}' has no session", query.name))
+    })
 }
 
 #[derive(serde::Deserialize)]
@@ -1286,6 +1371,17 @@ where
             &mut player,
             &world,
             &mut send,
+        )
+        .await?;
+        // 邮箱: the full status, so the HUD button blinks for waiting rewards.
+        player.mailbox.prune(world.lock().await.simulation_clock.unix_time_ms() as i64);
+        write_frame(
+            &mut send,
+            &crate::mailbox::status_frame(
+                &player,
+                xlqy3_shared::mailbox::MailboxResult::Ok,
+                String::new(),
+            ),
         )
         .await?;
         let mut visibility = SessionVisibility::new_with_items(

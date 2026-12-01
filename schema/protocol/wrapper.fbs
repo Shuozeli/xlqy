@@ -29,6 +29,8 @@ include "equipment_recycle.fbs"; // batch recycle for above-mortal equipment
 include "afk.fbs"; // 每日委托, 离线挂机结算 (任务挂机 slots deprecated)
 include "npc_task_mark.fbs"; // ! / ? marks over task NPC heads
 include "resume.fbs"; // automatic reconnect without the password
+include "mailbox.fbs"; // 邮箱: system mails whose rewards wait to be claimed
+include "stage_clear.fbs"; // 过关特效: fireworks when a dungeon stage is cleared
 
 namespace xlqy3.proto;
 
@@ -145,6 +147,7 @@ union AnyC2s {
   C2sEquipmentRecycle,
   C2sResume, // automatic reconnect with the in-memory resume token
   C2sRevokeResume, // forget a remembered login (resume.fbs)
+  C2sMailboxRequest, // 邮箱 status / read / claim / delete (mailbox.fbs)
 }
 
 /// Single root table for all client-to-server messages.
@@ -255,6 +258,8 @@ union AnyS2c {
   S2cEquipmentInlayState,
   S2cEquipmentRecycleState,
   S2cResumeToken, // issued after a password login (resume.fbs)
+  S2cMailboxStatus, // complete 邮箱 status (mailbox.fbs)
+  S2cStageCleared, // a dungeon stage was cleared: fireworks (stage_clear.fbs)
 }
 
 /// Single root table for all server-to-client messages.

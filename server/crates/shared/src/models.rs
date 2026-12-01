@@ -3285,6 +3285,11 @@ pub struct PlayerState {
     /// before 2026-11-19, which start from the default (empty) state.
     #[serde(default)]
     pub welfare: crate::welfare::WelfareState,
+    /// 邮箱: system mails whose attachments wait to be claimed
+    /// (`crate::mailbox`, schema 1). Missing only in saves made before
+    /// 2026-11-30, which start from the default (empty) mailbox.
+    #[serde(default)]
+    pub mailbox: crate::mailbox::MailboxState,
     /// 挂机 batch 3: 每日委托, 活动任务 and 离线挂机 (`crate::afk`, schema 3;
     /// schemas 1-2 also held the removed 任务挂机 settings and migrate on
     /// load). Missing only in saves made before batch 3.
@@ -3472,6 +3477,7 @@ impl Default for PlayerState {
             jump: Box::default(),
             event_log: Default::default(),
             welfare: Default::default(),
+            mailbox: Default::default(),
             afk: Default::default(),
             goals: Default::default(),
             equipment_progress: Default::default(),
@@ -4113,6 +4119,12 @@ pub enum C2sMsg {
         /// Batch 4: the 成就 id of `ClaimAchievement` (empty otherwise).
         key: String,
     },
+    /// 邮箱 status, read, claim or delete (`C2sMailboxRequest`), answered
+    /// with a complete `S2cMailboxStatus` frame.
+    MailboxRequest {
+        action: crate::mailbox::MailboxAction,
+        mail_id: u64,
+    },
     /// 挂机 status or setting (`C2sAfkRequest`: 离线挂机; the removed 任务挂机
     /// actions are refused), answered with a complete `S2cAfkStatus` frame.
     AfkRequest {
@@ -4745,6 +4757,19 @@ pub enum S2cMsg {
         dest_x: u16,
         dest_y: u16,
         speed: u8,
+    },
+    /// 过关特效: a 通天塔 floor, 灵兽谷 wave or 御风台 checkpoint was cleared
+    /// (`S2cStageCleared`, `crate::stage_clear`); clients play fireworks.
+    StageCleared {
+        /// `crate::stage_clear::{TOWER, BEAST_VALLEY, WIND_TERRACE}`.
+        activity: u8,
+        /// The cleared stage, 1-based (通天塔: the floor).
+        stage: u16,
+        /// Stages of the run; 0 when open-ended.
+        stages: u16,
+        /// The whole run was cleared.
+        finished: bool,
+        title: String,
     },
     /// Windows `NM_SPC_JUMP` rebroadcast: nearby clients play the jump arc
     /// from the server-authoritative start to the requested landing point.

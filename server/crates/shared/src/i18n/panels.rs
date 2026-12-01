@@ -1,6 +1,6 @@
 //! Panel frames with server-built display text, localized per recipient at
 //! the send boundary: the 日志 page (`S2cPlayerLogPage` / `Append`), 福利
-//! (`S2cWelfareStatus`), 挂机 (`S2cAfkStatus`) and the equipment
+//! (`S2cWelfareStatus`), 邮箱 (`S2cMailboxStatus`), 挂机 (`S2cAfkStatus`) and the equipment
 //! upgrade / refine windows.
 //!
 //! Like [`super::dialogue`], only an English session's outbound copy is
@@ -27,6 +27,7 @@ pub const PANEL_FRAMES: &[AnyS2c] = &[
     AnyS2c::S2cPlayerLogPage,
     AnyS2c::S2cPlayerLogAppend,
     AnyS2c::S2cWelfareStatus,
+    AnyS2c::S2cMailboxStatus,
     AnyS2c::S2cAfkStatus,
     AnyS2c::S2cEquipmentUpgradePreview,
     AnyS2c::S2cEquipmentUpgradeResult,
@@ -51,6 +52,11 @@ pub fn localize_panel_frame(locale: Locale, kind: AnyS2c, frame: &[u8]) -> Optio
             let mut status = crate::welfare::codec::decode_status_frame(frame)?;
             localize_welfare(locale, &mut status)
                 .then(|| crate::welfare::codec::status_frame(&status))
+        }
+        AnyS2c::S2cMailboxStatus => {
+            let mut status = crate::mailbox::codec::decode_status_frame(frame)?;
+            localize_mailbox(locale, &mut status)
+                .then(|| crate::mailbox::codec::status_frame(&status))
         }
         AnyS2c::S2cAfkStatus => {
             let mut status = crate::afk::codec::decode_status_frame(frame)?;
@@ -110,6 +116,19 @@ fn reward_list(locale: Locale, source: &str) -> Option<String> {
         })
         .collect();
     any.then(|| parts.join(", "))
+}
+
+fn localize_mailbox(locale: Locale, status: &mut crate::mailbox::MailboxStatus) -> bool {
+    let mut changed = text_field(locale, &mut status.message);
+    for mail in &mut status.mails {
+        changed |= text_field(locale, &mut mail.title);
+        changed |= text_field(locale, &mut mail.body);
+        changed |= name_field(locale, &mut mail.sender);
+        for reward in &mut mail.rewards {
+            changed |= name_field(locale, &mut reward.name);
+        }
+    }
+    changed
 }
 
 fn localize_welfare(locale: Locale, status: &mut WelfareStatus) -> bool {

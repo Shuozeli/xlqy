@@ -59,6 +59,8 @@ pub enum ClientCommand {
     SetLocale(xlqy_core::i18n::Locale),
     /// 福利 / 活动大使 request (`C2sWelfareRequest`, HUD 活动 shortcuts).
     Welfare(xlqy_core::welfare::WelfareAction),
+    /// 邮箱 request (`C2sMailboxRequest`, HUD 邮箱 window).
+    Mailbox(xlqy_core::mailbox::MailboxAction),
     EquipmentUpgrade(xlqy_core::equipment_upgrade::EquipmentUpgradeRequest),
     EquipmentRefine(xlqy_core::equipment_refine::EquipmentRefineRequest),
     EquipmentInlay(xlqy_core::equipment_inlay::EquipmentInlayRequest),

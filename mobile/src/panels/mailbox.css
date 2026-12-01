@@ -1,0 +1,45 @@
+/* 邮箱 panel (MailboxPanel.tsx): mail list left, the open mail right, the
+   result line and 删除已读 / 一键领取 at the bottom. Titanium primitives come
+   from titanium.css. */
+
+.mailbox .mail-counts { font-size: 11.5px; color: var(--accent-sand); }
+
+.mail-list { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.mail-empty { padding: 14px; color: var(--ink-muted); font-size: 12px; }
+.mail-row {
+  display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; text-align: left; cursor: pointer;
+  color: var(--ink-primary);
+}
+.mail-row.selected { border-color: var(--border-specular); background: var(--bg-card-hover); }
+.mail-row.read .mail-row-title { color: var(--ink-secondary); font-weight: 600; }
+.mail-row-title {
+  display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mail-row-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--ink-muted); }
+.mail-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #e04848; }
+.mail-tag {
+  padding: 0 6px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
+  font-size: 10.5px; font-style: normal; color: var(--ink-muted);
+}
+.mail-tag.gift { color: #e4ca98; background: var(--accent-sand-bg); border-color: rgba(202, 170, 114, 0.38); }
+
+.mail-detail { flex: 1; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mail-detail-title { font-size: 14px; font-weight: 700; }
+.mail-detail-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-secondary); }
+.mail-detail-body { flex: 1; min-height: 0; font-size: 12.5px; line-height: 1.6; white-space: pre-line; color: var(--ink-primary); }
+.mail-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mail-rewards-label { font-size: 11.5px; color: var(--ink-secondary); }
+.mail-chip {
+  padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11.5px;
+  color: #e4ca98; background: var(--accent-sand-bg); border: 1px solid rgba(202, 170, 114, 0.38);
+}
+.mail-chip.claimed { color: var(--ink-muted); background: transparent; border-color: var(--border-subtle); text-decoration: line-through; }
+.mail-claim { align-self: flex-end; min-width: 88px; }
+.mail-hint { margin: auto; color: var(--ink-muted); font-size: 12px; }
+
+.mail-footer {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.mail-message { flex: 1; min-width: 0; max-height: 2.7em; overflow: hidden; font-size: 11.5px; line-height: 1.35; color: var(--accent-sand); }

@@ -32,6 +32,7 @@ mod item_services;
 mod items;
 mod login_catalogue;
 mod loot;
+mod mailbox;
 mod map_transport;
 mod marriage;
 mod mount_render;

@@ -5,8 +5,11 @@
 //! * 灵兽谷 on 天乾: waves of beasts, then a 兽王. The grade is the pets'
 //!   share of all damage dealt to the instance's monsters.
 //! * 御风台 on 地兑: a route of checkpoints with guards. A checkpoint is
-//!   passed once its guards are dead *and* a party member reaches it while
-//!   riding; the grade is the elapsed time.
+//!   passed once its guards are dead; the next one's guards then appear at
+//!   its spot (the message names the direction). The grade is the elapsed
+//!   time. Riding is not required: hits knock riders off (source rule), and
+//!   a "ride back into the circle" condition used to leave parties stuck
+//!   after the last guard fell (2026-11-30 owner report).
 //!
 //! 普通/困难/噩梦 are gated by the equipped pet's 资质 (灵兽谷) or the
 //! equipped mount's 阶 (御风台). Runs last at most the declared time limit;
@@ -52,8 +55,6 @@ pub struct TrialRun {
     /// Damage dealt to this instance's monsters by pets, and in total.
     pub pet_damage: u64,
     pub total_damage: u64,
-    /// The "ride to the checkpoint" hint was shown for the current stage.
-    pub hinted: bool,
 }
 
 /// What the owning session applies when a run is finished.
@@ -127,9 +128,6 @@ pub(crate) fn gate_refusal(
             }
         }
         Trial::WindTerrace => {
-            if !player.is_mounted() {
-                return Some(xlqy3_shared::tr!("御风台需要骑乘坐骑才能进入").into());
-            }
             if item.mount_tier < rule.min_progress {
                 return Some(xlqy3_shared::tr!(
                     "御风台{}需要坐骑达到{}阶",
@@ -249,7 +247,6 @@ pub(crate) fn enter_trial(
         phase: TrialPhase::Fighting,
         pet_damage: 0,
         total_damage: 0,
-        hinted: false,
     };
     match spawn_stage(world, &key, &decl, &run, boss_bonus) {
         Ok(alive) => run.alive = alive,
@@ -270,10 +267,18 @@ pub(crate) fn enter_trial(
             x,
             y,
             revive: false,
-            notice: xlqy3_shared::tr!(
-                "进入{label}（{difficulty_name}），限时{}分钟",
-                time_limit.as_secs() / 60
-            ),
+            notice: match decl.checkpoints.first() {
+                Some(first) if trial == Trial::WindTerrace => xlqy3_shared::tr!(
+                    "进入{label}（{difficulty_name}），限时{}分钟。依次击败{}个检查点的守卫，第1个在{}方",
+                    time_limit.as_secs() / 60,
+                    decl.checkpoints.len(),
+                    compass_word(decl.entry, first.spot)
+                ),
+                _ => xlqy3_shared::tr!(
+                    "进入{label}（{difficulty_name}），限时{}分钟",
+                    time_limit.as_secs() / 60
+                ),
+            },
         },
         participants,
     })
@@ -419,30 +424,6 @@ fn stage_alive(world: &World, key: &str, run: &TrialRun) -> bool {
     })
 }
 
-/// Whether an owner-allowed, riding participant stands within the
-/// checkpoint's radius (source cells are 64×32: the vertical reach halves).
-fn checkpoint_reached(
-    world: &World,
-    key: &str,
-    owner: &InstanceOwner,
-    decl: &TrialDecl,
-    stage: usize,
-) -> bool {
-    let Some(checkpoint) = decl.checkpoints.get(stage) else {
-        return false;
-    };
-    let (cx, cy) = near_passable(world, key, checkpoint.spot.x, checkpoint.spot.y);
-    let reach = i64::from(checkpoint.radius);
-    players_inside(world, key).into_iter().any(|player| {
-        let dx = i64::from(player.x) - i64::from(cx);
-        let dy = (i64::from(player.y) - i64::from(cy)) * 2;
-        !player.dead
-            && player.is_mounted()
-            && owner_allows(world, owner, &player.name)
-            && dx * dx + dy * dy <= reach * reach
-    })
-}
-
 /// One-second pass over every trial instance (after `dungeon::tick`, with
 /// the world lock held): stage progress, finish and grading, timeouts and
 /// the closing grace period.
@@ -515,22 +496,6 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
             if stage_alive(world, key, &run) {
                 return;
             }
-            if run.trial == Trial::WindTerrace
-                && !checkpoint_reached(world, key, &record.owner, decl, run.stage)
-            {
-                if !run.hinted {
-                    if let Some(map) = world.maps.get(key) {
-                        map.broadcast(system(xlqy3_shared::tr!(
-                            "守卫已被击败，骑乘坐骑到达第{}个检查点即可通过",
-                            run.stage + 1
-                        )));
-                    }
-                    if let Some(run) = trial_mut(world, key) {
-                        run.hinted = true;
-                    }
-                }
-                return;
-            }
             let next = run.stage + 1;
             if next < decl.stage_count() {
                 advance_stage(world, catalogue, decl, key, &run, next);
@@ -539,6 +504,27 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
             }
         }
     }
+}
+
+/// Map direction from `from` to `to` (screen up is 北), for the next
+/// checkpoint's message.
+pub(crate) fn compass_word(from: dungeon::Point, to: dungeon::Point) -> &'static str {
+    let dx = i64::from(to.x) - i64::from(from.x);
+    // Source cells are 64×32: a world y step is twice as far on the ground.
+    let dy = (i64::from(to.y) - i64::from(from.y)) * 2;
+    let angle = (dy as f64).atan2(dx as f64).to_degrees();
+    // 0° east, 90° south (y grows down), in octants.
+    let octant = ((angle + 22.5).rem_euclid(360.0) / 45.0) as usize % 8;
+    [
+        xlqy3_shared::tr!("东"),
+        xlqy3_shared::tr!("东南"),
+        xlqy3_shared::tr!("南"),
+        xlqy3_shared::tr!("西南"),
+        xlqy3_shared::tr!("西"),
+        xlqy3_shared::tr!("西北"),
+        xlqy3_shared::tr!("北"),
+        xlqy3_shared::tr!("东北"),
+    ][octant]
 }
 
 fn trial_mut<'a>(world: &'a mut World, key: &str) -> Option<&'a mut TrialRun> {
@@ -575,15 +561,50 @@ fn advance_stage(
     if let Some(run) = trial_mut(world, key) {
         run.stage = next;
         run.alive = alive;
-        run.hinted = false;
     }
     let text = match run.trial {
         Trial::BeastValley if next == decl.waves.len() => xlqy3_shared::tr!("兽王出现了！").to_owned(),
         Trial::BeastValley => xlqy3_shared::tr!("第{}波灵兽来袭", next + 1),
-        Trial::WindTerrace => xlqy3_shared::tr!("通过第{}个检查点，前往第{}个检查点", next, next + 1),
+        Trial::WindTerrace => {
+            let compass = decl
+                .checkpoints
+                .get(run.stage)
+                .zip(decl.checkpoints.get(next))
+                .map_or("", |(from, to)| compass_word(from.spot, to.spot));
+            xlqy3_shared::tr!(
+                "通过第{}个检查点（{}/{}），第{}个检查点的守卫出现在{}方",
+                next,
+                next,
+                decl.checkpoints.len(),
+                next + 1,
+                compass
+            )
+        }
+    };
+    // 过关特效: fireworks and a banner for everyone inside.
+    let title = match run.trial {
+        Trial::BeastValley => xlqy3_shared::tr!("击退第{}波灵兽", next),
+        Trial::WindTerrace => {
+            xlqy3_shared::tr!("通过第{}个检查点（{}/{}）", next, next, decl.checkpoints.len())
+        }
     };
     if let Some(map) = world.maps.get(key) {
+        map.broadcast(stage_cleared(run.trial, next, decl.stage_count(), false, title));
         map.broadcast(system(text));
+    }
+}
+
+/// `S2cStageCleared` for the clients' fireworks.
+fn stage_cleared(trial: Trial, stage: usize, stages: usize, finished: bool, title: String) -> S2cMsg {
+    S2cMsg::StageCleared {
+        activity: match trial {
+            Trial::BeastValley => xlqy3_shared::stage_clear::BEAST_VALLEY,
+            Trial::WindTerrace => xlqy3_shared::stage_clear::WIND_TERRACE,
+        },
+        stage: u16::try_from(stage).unwrap_or(u16::MAX),
+        stages: u16::try_from(stages).unwrap_or(u16::MAX),
+        finished,
+        title,
     }
 }
 
@@ -614,6 +635,13 @@ fn finish(
         Trial::WindTerrace => xlqy3_shared::tr!(fmt "用时{value}秒"),
     };
     if let Some(map) = world.maps.get(key) {
+        map.broadcast(stage_cleared(
+            run.trial,
+            decl.stage_count(),
+            decl.stage_count(),
+            true,
+            xlqy3_shared::tr!("{}通关！评分{}", run.trial.label(), grade.label()),
+        ));
         map.broadcast(system(xlqy3_shared::tr!(
             "{}通关！{detail}，评分{}。{}秒后返回杭州城",
             run.trial.label(),

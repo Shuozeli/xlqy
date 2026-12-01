@@ -130,6 +130,7 @@ CREATE TABLE reward_ledger (
 | `tower.weekly_chest:week=<周> floor=<层>` | 通天塔周结算宝箱 |
 | `tower.leaderboard:week=<周> rank=<名次>` | 周排行前十 |
 | `<上面的来源种类>.title:<称号>`、`tower.weekly_title:week=<周> <称号>` | 获得称号（没有数量） |
+| `mail:<上面的来源>` | 从邮箱领取的奖励（2026-11-30 起通天塔、灵兽谷、御风台的奖励先发到邮箱，领取时记这一行；见 `docs/mailbox.md`） |
 | `refine_roll:<装备>` | 洗练一次的消耗：物品列是用掉的洗练石 |
 | `refine_keep:<装备>` | 保留洗练结果（没有数量） |
 | `beast_valley.clear:difficulty=<难度> grade=<评分>`、`wind_terrace.clear:…` | 灵兽谷 / 御风台通关奖励 |

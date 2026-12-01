@@ -52,6 +52,8 @@ pub enum GameEvent {
     Log(crate::game::LogAction),
     /// 福利 page.
     Welfare(crate::game::WelfareIntent),
+    /// 邮箱 (查看, 已读, 领取, 一键领取, 删除已读).
+    Mailbox(xlqy_core::mailbox::MailboxAction),
     /// 挂机 page (每日委托 / 离线挂机).
     Afk(crate::game::AfkIntent),
     /// HUD PK menu: 0 和平, 1 切磋, 2 仇杀 (`C2sSetPkMode` after the client checks).

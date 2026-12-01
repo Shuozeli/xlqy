@@ -25,6 +25,7 @@ fn verb(action: &ServerAction) -> &str {
         ServerAction::Afk(_) => "afk",
         ServerAction::SetLocale(_) => "set-locale",
         ServerAction::Welfare(_) => "welfare",
+        ServerAction::Mailbox(_) => "mailbox",
         ServerAction::EquipmentUpgrade(_) => "equipment-upgrade",
         ServerAction::EquipmentRefine(_) => "equipment-refine",
         ServerAction::AssistantWindow(_) => "assistant-window",
@@ -84,6 +85,7 @@ fn every_window_identity_round_trips_and_has_copy() {
         (WindowId::System, "System", "系统"),
         (WindowId::PlayerLog, "PlayerLog", "日志"),
         (WindowId::ActivityHub, "ActivityHub", "日常活动"),
+        (WindowId::Mailbox, "Mailbox", "邮箱"),
     ];
     assert_eq!(windows.len(), WindowId::ALL.len());
     for (window, name, title) in windows {

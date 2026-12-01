@@ -472,10 +472,7 @@ fn session_state_system(
                 | xlqy_app::SessionEvent::LoginSucceeded(_)
         ) {
             ranking_inbox::reset();
-            runtime::inbox::player_log::reset();
-            runtime::inbox::afk::reset();
-            runtime::inbox::welfare::reset();
-            runtime::inbox::npc_task_marks::reset();
+            runtime::inbox::reset_screen_inboxes();
             assistant_window::reset();
         }
         runtime::reconnect::observe_event(&event);
@@ -485,10 +482,7 @@ fn session_state_system(
                     account, password, remember_account, resume_token,
                 } => {
                     ranking_inbox::reset();
-                    runtime::inbox::player_log::reset();
-                    runtime::inbox::afk::reset();
-                    runtime::inbox::welfare::reset();
-                    runtime::inbox::npc_task_marks::reset();
+                    runtime::inbox::reset_screen_inboxes();
                     assistant_window::reset();
                     assistant_window::clear_session(&mut ASSISTANT_SERVER_VIEW.lock().unwrap());
                     net::set_remembered_account(remember_account.then_some(account.as_str()));
@@ -638,6 +632,7 @@ fn ui_state_system(
         .chain(runtime::inbox::player_log::drain())
         .chain(runtime::inbox::afk::drain())
         .chain(runtime::inbox::welfare::drain())
+        .chain(runtime::inbox::mailbox::drain())
         .chain(assistant_window::drain());
     for event in screen_events {
         apply_ui_event(model, event, &mut actions);
@@ -746,7 +741,7 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             | ui::ServerAction::RequestRanking(_)
             | ui::ServerAction::RequestPlayerLog(_)
             | ui::ServerAction::Afk(_)
-            | ui::ServerAction::Welfare(_)
+            | ui::ServerAction::Welfare(_) | ui::ServerAction::Mailbox(_)
             | ui::ServerAction::BuyItem { .. }
             | ui::ServerAction::SellItem { .. }
             | ui::ServerAction::InventoryItem { .. }
