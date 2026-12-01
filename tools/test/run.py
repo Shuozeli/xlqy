@@ -190,9 +190,9 @@ def missing_need(need: str, env: dict[str, str]) -> str | None:
     if need == "redis":
         return None if env.get("XLQY_REDIS_URL") or shutil.which("redis-server") else "no XLQY_REDIS_URL and no redis-server"
     if need == "chrome-cdp":
-        url = env.get("XLQY_CDP_URL")
-        if not url:
-            return "XLQY_CDP_URL is not set"
+        # The browser suites default to the headless E2E Chrome
+        # (tools/e2e/headless-chrome.sh); XLQY_CDP_URL names another one.
+        url = env.get("XLQY_CDP_URL") or "http://127.0.0.1:9223"
         try:
             with urllib.request.urlopen(url.rstrip("/") + "/json/version", timeout=3):
                 return None

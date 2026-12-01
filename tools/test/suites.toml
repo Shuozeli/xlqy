@@ -13,7 +13,8 @@
 #
 # Needs: cargo, node, pnpm, uv, wasm-bindgen (tools on PATH); redis (uses
 # XLQY_REDIS_URL, else starts a throwaway redis-server: never the developer's
-# own Redis); chrome-cdp (XLQY_CDP_URL answers); assets (XLQY_TEST_ASSETS or
+# own Redis); chrome-cdp (a CDP browser answers: XLQY_CDP_URL, default the
+# headless E2E Chrome of tools/e2e/headless-chrome.sh on 127.0.0.1:9223); assets (XLQY_TEST_ASSETS or
 # the private assets/ checkout); client-fonts (client/assets/fonts);
 # original-sources (the original server and
 # client sources beside the checkout); windows-host, phone (a person sets
@@ -257,7 +258,7 @@ category = "platform"
 title = "Login, snapshot and asset loading over a throttled, lossy link"
 needs = ["chrome-cdp"]
 minutes = 10
-how = "Not a gate yet: client/test/lossy-loader-cdp.mjs covers asset loading only."
+how = "Not one command yet: client/test/lossy-loader-cdp.mjs (asset loading under a lossy link) and the throttled reconnect at the end of mailbox_fireworks_pwright_e2e (the login sequence on 300 ms / 32 KB/s)."
 
 # --- manual -----------------------------------------------------------------
 
