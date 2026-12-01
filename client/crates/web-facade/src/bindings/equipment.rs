@@ -99,6 +99,13 @@ impl WebFacade {
             .equipment_action(EquipmentAction::UpgradeConfirm);
     }
 
+    /// 装备升级 ⇄ 锻造神器: ask for the other operation's preview
+    /// (`scene_view().upgrade.switch_label`).
+    pub fn upgrade_switch_mode(&mut self) {
+        self.client
+            .equipment_action(EquipmentAction::UpgradeSwitchMode);
+    }
+
     pub fn upgrade_close(&mut self) {
         self.client.equipment_action(EquipmentAction::UpgradeClose);
     }

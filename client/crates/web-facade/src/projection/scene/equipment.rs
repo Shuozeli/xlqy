@@ -94,10 +94,18 @@ pub(super) fn refine(world: &WorldSnapshot, names: &DisplayNames) -> SceneRefine
 }
 
 pub(super) fn upgrade(world: &WorldSnapshot, names: &DisplayNames) -> SceneUpgradeView {
+    use xlqy_core::equipment_upgrade::{self as upgrade, EquipmentUpgradeMode};
+
     let state = &world.equipment_upgrade;
     let mut view = SceneUpgradeView {
         open: state.open,
         mode_title: state.mode.title().to_owned(),
+        mode_is_forge: state.mode == EquipmentUpgradeMode::ForgeArtifact,
+        switch_label: crate::game::other_upgrade_mode(state.mode)
+            .title()
+            .to_owned(),
+        // The desktop window's 确定 rule.
+        confirm_enabled: upgrade::view(state).is_some_and(|desktop| desktop.confirm_enabled),
         ..SceneUpgradeView::default()
     };
     if let Some(p) = state.preview.as_ref() {
@@ -109,6 +117,7 @@ pub(super) fn upgrade(world: &WorldSnapshot, names: &DisplayNames) -> SceneUpgra
         view.target_name = name(&p.target);
         view.gem = names.display(&p.gem).to_owned();
         view.gem_count = u32::from(p.gem_count);
+        view.cost_lines = upgrade::cost_lines(p, state.mode, |name| names.display(name).to_owned());
         view.message = p.message.clone();
         view.stats = p
             .stats

@@ -284,3 +284,61 @@ fn an_inventory_change_without_an_open_window_sends_nothing() {
     // Assert
     assert!(drain(&mut client).is_empty());
 }
+
+#[test]
+fn the_upgrade_view_lists_the_desktop_cost_lines() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    client.receive_frame(upgrade_preview("坐骑灵羽"));
+
+    // Assert
+    let upgrade = project_scene(&client).unwrap().upgrade;
+    assert_eq!(
+        upgrade.cost_lines,
+        [
+            "升级宝石：完美升级宝石×5（现有6个）",
+            "坐骑材料：坐骑灵羽×20（现有7个）",
+            "金钱：1200（现有5000）",
+            "元神：30（现有100）",
+        ]
+    );
+    assert!(upgrade.confirm_enabled && !upgrade.mode_is_forge);
+    assert_eq!(upgrade.switch_label, "锻造神器");
+}
+
+#[test]
+fn the_upgrade_switch_asks_for_the_forge_preview() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+    client.receive_frame(upgrade_preview(""));
+    drain(&mut client);
+
+    // Act
+    client.equipment_action(EquipmentAction::UpgradeSwitchMode);
+
+    // Assert
+    assert_eq!(
+        drain(&mut client),
+        [upgrade_preview_request(EquipmentUpgradeMode::ForgeArtifact)]
+    );
+    let upgrade = project_scene(&client).unwrap().upgrade;
+    assert!(upgrade.mode_is_forge);
+    assert_eq!(
+        (upgrade.mode_title.as_str(), upgrade.switch_label.as_str()),
+        ("锻造神器", "装备升级")
+    );
+}
+
+#[test]
+fn the_upgrade_switch_without_an_open_window_sends_nothing() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    client.equipment_action(EquipmentAction::UpgradeSwitchMode);
+
+    // Assert
+    assert!(drain(&mut client).is_empty());
+}

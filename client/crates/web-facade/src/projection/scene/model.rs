@@ -293,10 +293,19 @@ pub struct SceneRefineView {
 pub struct SceneUpgradeView {
     pub open: bool,
     pub mode_title: String,
+    /// The window shows 锻造神器 (else 装备升级).
+    pub mode_is_forge: bool,
+    /// Label of the 升级 ⇄ 锻造神器 switch: the other operation's title.
+    pub switch_label: String,
     pub current_name: String,
     pub target_name: String,
     pub gem: String,
     pub gem_count: u32,
+    /// The desktop window's cost lines (升级宝石 or 神器碎片, 坐骑灵羽 for a
+    /// mount, 金钱, 元神), each with what the player has; empty without a plan.
+    pub cost_lines: Vec<String>,
+    /// 确定 is allowed: an upgradable plan and no confirm in flight.
+    pub confirm_enabled: bool,
     pub message: String,
     pub stats: Vec<String>,
 }

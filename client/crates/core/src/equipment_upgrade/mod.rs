@@ -18,4 +18,4 @@ pub use model::{
     EquipmentUpgradeRequest, EquipmentUpgradeResult, EquipmentUpgradeStat,
     EquipmentUpgradeStatChange, EquipmentUpgradeState,
 };
-pub use projection::{view, EquipmentUpgradeStatRow, EquipmentUpgradeView};
+pub use projection::{cost_lines, view, EquipmentUpgradeStatRow, EquipmentUpgradeView};

@@ -199,6 +199,55 @@ describe('quick-bar editor (装配)', () => {
   });
 });
 
+describe('upgrade window (装备升级 / 锻造神器)', () => {
+  const upgrade = (over: Record<string, unknown> = {}) => ({
+    open: true, mode_title: '装备升级', mode_is_forge: false, switch_label: '锻造神器',
+    current_name: '霜冥刃', target_name: '古锭刀', gem: '完美升级宝石', gem_count: 5,
+    cost_lines: ['升级宝石：完美升级宝石×5（现有6个）', '坐骑材料：坐骑灵羽×20（现有7个）', '金钱：1200（现有5000）', '元神：30（现有100）'],
+    confirm_enabled: true, message: '', stats: [], ...over,
+  });
+
+  it('lists the cost lines the facade projects', () => {
+    // Arrange
+    const { driver } = fakeDriver(snapshot({ scene: { upgrade: upgrade() } }));
+
+    // Act
+    mount(<PanelHost driver={driver} open={null} onClose={() => {}} readStatus={noStatus} />);
+
+    // Assert
+    expect([...root.querySelectorAll('[data-testid="upgrade-cost-line"]')].map((line) => line.textContent)).toEqual([
+      '升级宝石：完美升级宝石×5（现有6个）',
+      '坐骑材料：坐骑灵羽×20（现有7个）',
+      '金钱：1200（现有5000）',
+      '元神：30（现有100）',
+    ]);
+  });
+
+  it('switches to 锻造神器 through the facade', () => {
+    // Arrange
+    const { driver, calls } = fakeDriver(snapshot({ scene: { upgrade: upgrade() } }));
+    mount(<PanelHost driver={driver} open={null} onClose={() => {}} readStatus={noStatus} />);
+
+    // Act
+    click('[data-testid="upgrade-switch-mode-btn"]');
+
+    // Assert
+    expect(root.querySelector('[data-testid="upgrade-switch-mode-btn"]')?.textContent).toBe('锻造神器');
+    expect(calls).toEqual(['upgrade_switch_mode()']);
+  });
+
+  it('disables 确定 when the facade says the plan cannot be confirmed', () => {
+    // Arrange
+    const { driver } = fakeDriver(snapshot({ scene: { upgrade: upgrade({ confirm_enabled: false }) } }));
+
+    // Act
+    mount(<PanelHost driver={driver} open={null} onClose={() => {}} readStatus={noStatus} />);
+
+    // Assert
+    expect(root.querySelector<HTMLButtonElement>('[data-testid="upgrade-confirm-btn"]')?.disabled).toBe(true);
+  });
+});
+
 describe('back (Android back / Escape)', () => {
   it('closes an equipment window before the open panel', () => {
     // Arrange

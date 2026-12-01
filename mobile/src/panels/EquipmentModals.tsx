@@ -379,9 +379,18 @@ export function EquipmentModals({ driver, snap }: EquipmentModalsProps) {
                 </div>
               )}
               <div className="ti-card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 12, fontWeight: 700 }}>
-                  材料消耗：{upgrade.gem || '升级宝石'} ×{upgrade.gem_count}
-                </div>
+                {upgrade.cost_lines.length > 0 ? (
+                  // The desktop window's cost lines: 升级宝石/神器碎片, 坐骑灵羽, 金钱, 元神 (with what you have).
+                  upgrade.cost_lines.map((line, i) => (
+                    <div key={`cost-${i}`} data-testid="upgrade-cost-line" style={{ fontSize: 12, fontWeight: 700 }}>
+                      {line}
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ fontSize: 12, fontWeight: 700 }}>
+                    材料消耗：{upgrade.gem || '升级宝石'} ×{upgrade.gem_count}
+                  </div>
+                )}
                 {upgrade.stats.map((s, i) => (
                   <div key={i} style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
                     {s}
@@ -390,7 +399,14 @@ export function EquipmentModals({ driver, snap }: EquipmentModalsProps) {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  {/* M3: 锻造神器 / 切换装备升级 needs a facade upgrade mode switch (v0814 upgrade_switch_mode). */}
+                  <button
+                    type="button"
+                    data-testid="upgrade-switch-mode-btn"
+                    className="ti-btn ti-btn-sand"
+                    onClick={() => driver.act((f) => f.upgrade_switch_mode())}
+                  >
+                    {upgrade.switch_label || '锻造神器'}
+                  </button>
                   <button
                     type="button"
                     data-testid="upgrade-open-refine-btn"
@@ -408,10 +424,10 @@ export function EquipmentModals({ driver, snap }: EquipmentModalsProps) {
                     type="button"
                     data-testid="upgrade-confirm-btn"
                     className="ti-btn ti-btn-primary"
-                    disabled={!upgrade.current_name}
+                    disabled={!upgrade.confirm_enabled}
                     onClick={() => driver.act((f) => f.upgrade_confirm())}
                   >
-                    确认升级
+                    {upgrade.mode_is_forge ? '确认锻造' : '确认升级'}
                   </button>
                 </div>
               </div>
