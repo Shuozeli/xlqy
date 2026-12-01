@@ -1,0 +1,272 @@
+# Every test suite of the repository: what it checks, how to run it, what it
+# needs, and which tier runs it. `tools/test/run.py` reads this file
+# (`uv run tools/test/run.py list`); docs/architecture/testing-and-verification.md
+# explains the categories and tiers.
+#
+# Tiers are cumulative: `--tier nightly` also runs every `pr` suite, and
+# `--tier release` runs `pr` + `nightly` + `release`. `manual` suites run only
+# by name. Every `pr` suite names the CI job that runs it (`ci_job`), and
+# `run.py check` fails when .github/workflows/ci.yml does not run it.
+#
+# A suite without `run` is listed for the inventory and points at `how`; it
+# is not automated yet.
+#
+# Needs: cargo, node, pnpm, uv, wasm-bindgen (tools on PATH); redis (uses
+# XLQY_REDIS_URL, else starts a throwaway redis-server: never the developer's
+# own Redis); chrome-cdp (XLQY_CDP_URL answers); assets (XLQY_TEST_ASSETS or
+# the private assets/ checkout); client-fonts (client/assets/fonts);
+# original-sources (the original server and
+# client sources beside the checkout); windows-host, phone (a person sets
+# them up).
+
+version = 1
+
+[tiers]
+pr = "Every pull request and push to main (CI): offline, minutes, no private inputs."
+nightly = "Unattended on a test machine: live servers, Redis, a CDP browser."
+release = "Before every release: nightly plus private inputs, Windows and the slow link."
+manual = "Only by name: needs a person, a device or a long run."
+
+[categories]
+rules = "Game rules and logic: server rules, shared crates, the Bevy client."
+dist = "Distribution and launcher: signing, rollback, mirrors, resume."
+frontend = "Front-end units: Electron shell, web companion, web loader."
+tools = "Tools, parity audits against the original, and the E2E scripts' own logic."
+server-e2e = "A real server with a binary FlatBuffers client."
+browser-e2e = "The real client in a browser against a live server."
+platform = "Packaging, launcher, Windows and network conditions end to end."
+
+# --- pr: run by CI ----------------------------------------------------------
+
+[[suite]]
+id = "server"
+tier = "pr"
+category = "rules"
+title = "Server workspace: rules, shared crate, test world, compilers, ratchets, protocol E2E"
+cwd = "server"
+run = [["cargo", "test", "--release", "--workspace", "--features", "xlqy3-server/test-world-harness"]]
+needs = ["cargo", "redis"]
+minutes = 8
+ci_job = "rust-server"
+
+[[suite]]
+id = "client-shared"
+tier = "pr"
+category = "rules"
+title = "Client shared crates: core, app, wire, web-facade, testkit"
+cwd = "client"
+run = [["cargo", "test", "--release", "--workspace", "--exclude", "xlqy-bevy"]]
+needs = ["cargo"]
+minutes = 6
+ci_job = "rust-dist-launcher-client"
+
+[[suite]]
+id = "dist"
+tier = "pr"
+category = "dist"
+title = "Distribution: signed envelopes, key rotation, anti-rollback, channel codec"
+cwd = "dist"
+run = [["cargo", "test", "--release"]]
+needs = ["cargo"]
+minutes = 3
+ci_job = "rust-dist-launcher-client"
+
+[[suite]]
+id = "launcher-core"
+tier = "pr"
+category = "dist"
+title = "Launcher core: mirrors, journaled recovery, diagnostics redaction"
+cwd = "launcher"
+run = [["cargo", "test", "--release", "-p", "xlqy-launcher-core"]]
+needs = ["cargo"]
+minutes = 3
+ci_job = "rust-dist-launcher-client"
+
+[[suite]]
+id = "desktop-electron"
+tier = "pr"
+category = "frontend"
+title = "Electron shell: play modes, locale, server child, remote assets, logs"
+cwd = "desktop/electron"
+run = [["node", "--test", "*.test.js"]]
+needs = ["node"]
+minutes = 1
+ci_job = "javascript"
+
+[[suite]]
+id = "client-web"
+tier = "pr"
+category = "frontend"
+title = "Web loader of the Bevy WASM client"
+cwd = "client/web"
+run = [["node", "--test", "loading.test.mjs"]]
+needs = ["node"]
+minutes = 1
+ci_job = "javascript"
+
+[[suite]]
+id = "web-companion"
+tier = "pr"
+category = "frontend"
+title = "Web companion: WASM facade build, typecheck, lint, vitest, production build"
+cwd = "web-companion"
+run = [
+  ["pnpm", "install", "--frozen-lockfile"],
+  ["pnpm", "run", "check"],
+  ["pnpm", "run", "build"],
+]
+needs = ["pnpm", "node", "cargo", "wasm-bindgen"]
+minutes = 6
+ci_job = "web-companion"
+
+[[suite]]
+id = "e2e-script-units"
+tier = "pr"
+category = "tools"
+title = "Browser E2E scripts' own logic (node): scenario review, asset gate, AFK, skill matrix"
+cwd = "client/test"
+env = { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1" }
+run = [
+  ["pnpm", "install", "--frozen-lockfile"],
+  ["node", "--test", "**/*.test.mjs"],
+]
+needs = ["pnpm", "node"]
+minutes = 1
+ci_job = "javascript"
+
+[[suite]]
+id = "python-tools"
+tier = "pr"
+category = "tools"
+title = "Tools: parity audits, icon provenance, i18n, web asset tree, release gate helpers"
+cwd = "."
+run = [[
+  "uv", "run", "--with", "pytest", "--with", "numpy", "--with", "pillow",
+  "--with", "opencv-python-headless", "python", "-m", "pytest", "-q",
+  "--import-mode=importlib",
+  "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
+]]
+needs = ["uv"]
+minutes = 1
+ci_job = "python"
+
+[[suite]]
+id = "python-e2e-script-units"
+tier = "pr"
+category = "tools"
+title = "Browser E2E scripts' own logic (pytest): assessors and predicates of the pwright scripts"
+cwd = "client/test"
+run = [["uv", "run", "--with", "pytest", "--with", "numpy", "--with", "pillow", "python", "-m", "pytest", "-q", "."]]
+needs = ["uv"]
+minutes = 1
+ci_job = "python"
+
+# --- nightly: unattended, live services --------------------------------------
+
+[[suite]]
+id = "server-production-e2e"
+tier = "nightly"
+category = "server-e2e"
+title = "Production server E2E on isolated Redis (login, snapshot, social, combat; some cases drive the web client)"
+cwd = "server"
+run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "production_e2e", "--", "--ignored", "--test-threads=1"]]
+needs = ["cargo", "redis", "chrome-cdp"]
+minutes = 20
+how = "docs/web-companion/codelabs.md"
+
+[[suite]]
+id = "server-browser-e2e"
+tier = "nightly"
+category = "browser-e2e"
+title = "The *_pwright_e2e / *_browser_e2e server tests: real client, real server, 30+ targets"
+needs = ["cargo", "redis", "chrome-cdp", "uv", "pnpm"]
+minutes = 90
+how = "docs/visual-e2e-harness.md; one `cargo test --features test-world-harness --test <target> -- --ignored` per target. Their ignore reasons still ask for the dedicated Chrome CDP profile, so they are not unattended yet."
+
+# --- release: before every release -------------------------------------------
+
+# The Bevy client needs the original art (assets/, read by build.rs) and
+# embeds the CJK fonts of client/assets/fonts; neither is in the public tree.
+[[suite]]
+id = "client-bevy"
+tier = "release"
+category = "rules"
+title = "Bevy client: screen UI, render plans, movement sync, platform glue"
+cwd = "client"
+run = [["cargo", "test", "--release", "-p", "xlqy-bevy"]]
+needs = ["cargo", "assets", "client-fonts"]
+minutes = 15
+
+[[suite]]
+id = "web-release-regressions"
+tier = "release"
+category = "platform"
+title = "Native release gate for one asset package: every typed map and referenced PNG"
+cwd = "."
+run = [["sh", "-c", "bash tools/check-web-release-regressions.sh \"$XLQY_TEST_ASSETS\""]]
+needs = ["cargo", "assets"]
+minutes = 10
+
+[[suite]]
+id = "parity-private"
+tier = "release"
+category = "tools"
+title = "Python parity audits with the private inputs required (no skips)"
+cwd = "."
+env = { XLQY_REQUIRE_PRIVATE_INPUTS = "1" }
+run = [[
+  "uv", "run", "--with", "pytest", "--with", "numpy", "--with", "pillow",
+  "--with", "opencv-python-headless", "python", "-m", "pytest", "-q",
+  "--import-mode=importlib",
+  "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
+]]
+needs = ["uv", "assets", "original-sources"]
+minutes = 2
+
+[[suite]]
+id = "launcher-e2e-macos"
+tier = "release"
+category = "platform"
+title = "Launcher: publish, fresh install, interrupted resume, differential update, self-update, rollback refusal, offline bundle"
+needs = ["cargo", "node"]
+minutes = 15
+how = "launcher/e2e/run_e2e.sh, run_e2e_phase3.sh, run_e2e_offline.sh (headers list the throwaway keys and builds they need)"
+
+[[suite]]
+id = "launcher-e2e-windows"
+tier = "release"
+category = "platform"
+title = "The launcher flows on the Windows test host"
+needs = ["windows-host"]
+minutes = 25
+how = "launcher/e2e/run_e2e_windows.sh, run_e2e_phase3_windows.sh, run_e2e_offline_windows.sh"
+
+[[suite]]
+id = "windows-client"
+tier = "release"
+category = "platform"
+title = "The packaged game on Windows: install, login, play"
+needs = ["windows-host"]
+minutes = 20
+how = "Not scripted yet: run by hand on the Windows test host."
+
+[[suite]]
+id = "slow-link"
+tier = "release"
+category = "platform"
+title = "Login, snapshot and asset loading over a throttled, lossy link"
+needs = ["chrome-cdp"]
+minutes = 10
+how = "Not a gate yet: client/test/lossy-loader-cdp.mjs covers asset loading only."
+
+# --- manual -----------------------------------------------------------------
+
+[[suite]]
+id = "server-soak"
+tier = "manual"
+category = "server-e2e"
+title = "Long multi-client load soak"
+cwd = "server"
+run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "long_play_load_soak_e2e", "--", "--ignored", "--nocapture"]]
+needs = ["cargo", "redis"]
+minutes = 60

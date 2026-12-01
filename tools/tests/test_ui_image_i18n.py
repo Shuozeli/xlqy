@@ -5,10 +5,12 @@
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/i18n/images"))
@@ -96,6 +98,8 @@ def test_map_name_shortens_glossary_names_to_the_budget():
 
 def test_every_curated_image_exists_and_boxes_fit():
     # Arrange
+    if not (ROOT / "assets").exists() and os.environ.get("XLQY_REQUIRE_PRIVATE_INPUTS") != "1":
+        pytest.skip("private input not checked out: assets/ui")
     items = spec.IMAGES.items()
 
     # Act

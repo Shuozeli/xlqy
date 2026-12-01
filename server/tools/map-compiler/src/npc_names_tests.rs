@@ -64,17 +64,30 @@ fn a_placement_at_another_position_is_not_renamed() {
     assert!(wanted.is_none());
 }
 
+/// The typed maps under test: `XLQY_TEST_ASSETS` when set, else the
+/// repository's `assets/`; `None` when that is not checked out (the
+/// open-source tree has no original art), as in the server's
+/// `map_transport/test_assets.rs`, unless `XLQY_REQUIRE_PRIVATE_INPUTS=1`.
+fn optional_assets(root: &Path) -> Option<std::path::PathBuf> {
+    let required = std::env::var("XLQY_REQUIRE_PRIVATE_INPUTS").as_deref() == Ok("1");
+    match std::env::var_os("XLQY_TEST_ASSETS") {
+        Some(explicit) => Some(std::path::PathBuf::from(explicit)),
+        None => Some(root.join("assets")).filter(|assets| required || assets.exists()),
+    }
+}
+
 #[test]
 fn production_typed_maps_carry_the_declared_npc_names() {
     // Arrange
     let root = repository();
+    let Some(assets) = optional_assets(&root) else {
+        eprintln!("skipped: assets/ is not checked out");
+        return;
+    };
 
     // Act
-    let drift = mismatches(
-        &root.join("assets"),
-        &root.join("data/monsters/by_map.json"),
-    )
-    .expect("compare typed maps with by_map.json");
+    let drift = mismatches(&assets, &root.join("data/monsters/by_map.json"))
+        .expect("compare typed maps with by_map.json");
 
     // Assert: e.g. 杭州城 must list 活动大使, not the source 游戏推广员.
     assert!(drift.is_empty(), "{drift:#?}");
