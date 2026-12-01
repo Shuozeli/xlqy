@@ -21,7 +21,8 @@ const STAT_BTNS = [
   { idx: 3, label: '灵力' },
 ];
 
-const QUICK_SLOTS = 10;
+// The touch HUD shows F1..F4, and 攻击 cycles them (the facade's auto attack).
+const QUICK_SLOTS = 4;
 
 export function CharacterSkillsPanel({ driver, snap, onClose }: CharacterSkillsPanelProps) {
   const sheet = snap.view.sheet;
@@ -92,7 +93,7 @@ export function CharacterSkillsPanel({ driver, snap, onClose }: CharacterSkillsP
                     取消
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
                   {Array.from({ length: QUICK_SLOTS }, (_, slot) => {
                     const bound = quick[slot] ?? '';
                     return (

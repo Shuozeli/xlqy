@@ -134,6 +134,23 @@ pub struct HeroState {
     pub(crate) deferred_tap: Option<Vec2>,
     /// Page time of the last 定身/眩晕 movement notice.
     pub(crate) locked_notice_ms: Option<u64>,
+    /// 攻击 keeps fighting this target (the touch HUD's auto attack).
+    pub(crate) auto_attack: Option<AutoAttack>,
+}
+
+/// The touch HUD's auto attack: one 攻击 press fights the target to the end,
+/// casting the attack order's skills in turn as each is ready and swinging
+/// while none is. The stick, a ground tap, a tap on another entity, the
+/// target's death or the hero's ends it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct AutoAttack {
+    pub(crate) target: String,
+    /// Index into the attack order of the next skill to try.
+    pub(crate) next: usize,
+    /// Page time of the last step.
+    pub(crate) last_ms: u64,
+    /// A basic attack is running since the last cast (the server repeats it).
+    pub(crate) swinging: bool,
 }
 
 impl HeroState {

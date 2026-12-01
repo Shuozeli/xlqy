@@ -190,8 +190,11 @@ function SkillSlot({ slot, queued, onPress }: { slot: QuickSlotView; queued: boo
   );
 }
 
+/** F1..F4: the skills on the HUD, which 攻击 also cycles in turn. */
+export const HUD_SKILL_SLOTS = 4;
+
 export function ActionCluster({ driver, combat }: { driver: GameDriver; combat: CombatView | null }) {
-  const slots = combat?.slots ?? [];
+  const slots = (combat?.slots ?? []).slice(0, HUD_SKILL_SLOTS);
   const queued = combat?.queued_skill ?? '';
   return (
     <div class="t-actions" data-hud="actions">
@@ -207,9 +210,12 @@ export function ActionCluster({ driver, combat }: { driver: GameDriver; combat: 
           />
         ))}
       </div>
+      {/* One press fights the target to the end: F1..F4 in turn as each is
+          ready, a swing while none is (the facade's auto attack). */}
       <button
-        class="t-attack"
+        class={combat?.auto_attack ? 't-attack on' : 't-attack'}
         data-hud="attack"
+        data-auto-attack={combat?.auto_attack ? '1' : undefined}
         onPointerDown={(e) => {
           e.preventDefault();
           driver.act((f) => {

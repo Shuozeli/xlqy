@@ -40,12 +40,13 @@
   color: #2a1606; font-weight: 700; font-size: 18px; touch-action: none;
 }
 .t-attack:active { filter: brightness(1.15); }
+.t-attack.on { box-shadow: 0 0 0 3px var(--jade), 0 0 18px rgba(80, 200, 150, 0.6); }
 .t-skills {
   position: absolute; right: 124px; bottom: calc(14px + var(--safe-bottom)); display: grid;
-  grid-template-columns: repeat(5, 50px); grid-auto-rows: 50px; gap: 6px;
+  grid-template-columns: repeat(4, 60px); grid-auto-rows: 60px; gap: 8px;
 }
 .t-slot {
-  position: relative; width: 50px; height: 50px; border-radius: 12px; border: 1px solid var(--line);
+  position: relative; width: 60px; height: 60px; border-radius: 14px; border: 1px solid var(--line);
   background: rgba(16, 24, 32, 0.8); padding: 0; overflow: hidden; touch-action: none;
 }
 .t-slot .key { position: absolute; left: 4px; top: 2px; font-size: 9px; color: var(--muted); }
@@ -176,4 +177,27 @@
 @keyframes fx-fade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .fx-banner { animation-name: fx-fade; }
+}
+
+/* 小地图 (Minimap.tsx): top right under the menu row, as the desktop's. */
+.t-minimap {
+  position: absolute; top: calc(58px + var(--safe-top)); right: calc(10px + var(--safe-right));
+  width: 160px; height: 120px; padding: 0; border-radius: 8px; border: 1px solid var(--line);
+  overflow: hidden; background: #0b0f14; touch-action: manipulation;
+}
+.t-minimap canvas { display: block; }
+
+/* 对话 (Talk.tsx): above 攻击; ⇄ above its left edge steps to the next NPC. */
+.t-talk { position: absolute; right: calc(18px + var(--safe-right)); bottom: calc(120px + var(--safe-bottom)); width: 92px; height: 56px; }
+.t-talk-btn {
+  width: 92px; height: 56px; border-radius: 16px; border: 2px solid var(--gold); padding: 2px 4px;
+  background: rgba(40, 30, 12, 0.88); color: #ffe6a6; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px; touch-action: none; overflow: hidden;
+}
+.t-talk-btn b { font-size: 16px; }
+.t-talk-btn small { font-size: 11px; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff3cf; }
+.t-talk-btn:active { filter: brightness(1.2); }
+.t-talk-next {
+  position: absolute; left: -6px; top: -42px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--gold); background: rgba(40, 30, 12, 0.88); color: #ffe6a6; font-size: 18px; touch-action: none;
 }

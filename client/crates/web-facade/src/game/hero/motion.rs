@@ -99,6 +99,7 @@ impl WebClient {
         self.send_motion(out);
         self.report_unreachable_route(now_ms);
         self.advance_cast_intent(now_ms);
+        self.advance_auto_attack(now_ms);
         self.run_deferred_tap(now_ms);
         let shown = self.game.hero.walker.display_pos();
         if shown.distance(self.game.hero.shown) > 0.5 {

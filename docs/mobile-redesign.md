@@ -1457,3 +1457,79 @@ action, and the panels are reviewed in a phone viewport.
   an APK upgrade install.
 - Skill FX, weather, attack poses, mount looks, music and the 3 s cold
   start remain as in §9.7.
+
+## 11. The owner's first play on the phone (2026-11-30)
+
+The owner played the M3 test APK against production and reported eight
+problems. The phone draws with its own WebGL2 renderer and atlas pipeline,
+not the desktop's Bevy renderer, so looks, facing and the ground were
+reimplemented and drifted from the desktop's rules. Each fix below is
+pinned by a test.
+
+### 11.1 Causes and fixes
+
+| Report | Cause | Fix |
+| --- | --- | --- |
+| A mage looks like a warrior | `playerVariant` matched 法/道 in the 门派 label, but the server sends 释家/道家/儒家, so every 儒家 (mage) fell through to the warrior body | Other players use the facade's own sheet (`orig_sheet` `player/mage-female`, what the desktop draws); otherwise 释家 → warrior, 道家 → taoist, 儒家 → mage |
+| Unarmed players hold a sword | `equipmentLooks` turned weapon 0 into 1 | Weapon 0 draws no weapon layer; clothes stay at least 1 (as `frames/player/render.rs`) |
+| Walking facing is wrong | The facade sends a remote actor's last stop facing (the desktop projects facing from its motion track), and the hero's direction under 前往 is stale | While an actor runs, it faces its own travel, measured over at least 32 px (positions step on the 64x32 cell grid), with the source tangent bands (`sourceDirectionFromVector`) |
+| Black lines on the map | The ground bake sampled tiles to the edge of their atlas frame. The atlas pads frames with a transparent texel, and the 860x430 chunk grid puts tile edges on half and quarter texels, so linear filtering pulled 25-50% transparency in and the black clear showed through. Measured on the phone in a 杭州城 field: dark lines every 430 px (0.51-0.66 of the neighbouring columns); none after the fix | Tiles sample half a texel inside their frame (`TILE_INSET`); no atlas rebuild |
+| Ten skills on the bar | | The HUD shows F1..F4 (60 px); the 装配 picker offers F1..F4 |
+| 攻击 is a plain attack | The facade cast "the first ready skill" of F1..F10, one press per action | One 攻击 press starts the facade's auto attack: F1..F4 (or the 挂机助手 order) in turn as each is ready, a basic attack while none is (the server repeats the swing), until the target dies or the stick, a ground tap or a tap elsewhere ends it; the button lights while it runs |
+| A dialogue from the bag hides behind it (土地卷轴) | The bag panel stayed open over the dialogue sheet | A dialogue that opens closes the open panel |
+| No minimap | | 小地图 as the desktop draws it: the map's own minimap image (world / 16, shipped beside the map frame, about 27 MB), a 160x120 window around the hero, hero, NPC and player dots; a tap opens 寻路 |
+| No monsters outside 杭州城 | Not reproduced: in a 杭州城 field on the test phone with the full atlas every monster draws (17 of 17), and production runs the same server data | A page whose fetch or decode failed (out of memory on a busy phone) was never retried, hiding every sprite on it for the session: now retried with backoff. Chests and resource nodes with only a 死亡 action now draw it. 设置 shows 等贴图 / 无图 / 加载失败 counts |
+
+### 11.2 Tests
+
+- **Facade:**
+  - auto attack: F1..F4 in turn and never F5, one swing that the server repeats, the stick ends it, the target's death ends it;
+  - relocation tests skip without the original map.
+- **Mobile units:**
+  - looks from the 门派 label and from the facade's sheet;
+  - bare hands;
+  - the 8-direction facing bands;
+  - the minimap window and image path;
+  - a failed page retried once due.
+- **Reviews (browser and device):**
+  - the HUD shows F1..F4;
+  - the minimap draws the map image;
+  - in a 杭州城 field (the flows review moves the hero there), the drawn screen has no column or row darker than 0.8 of its neighbours, and on the phone every monster around the hero is drawn (11 of 11);
+  - a dialogue from the bag comes to the front;
+  - another 儒家 player (driven from Node next to the hero) draws with the mage body and faces where it runs (within one octant of its own facing);
+  - one 攻击 press lights the button and fights the monster to its death.
+
+### 11.3 Still open
+
+- **Remote motion:** the facade keeps no remote presentation. Monsters and other players jump between the positions the server reports instead of moving along their plans, and facing is read from that travel. The desktop's `RemotePresentation` should move into the shared core.
+- **尺素仙笺:** using it from the bag does nothing on the phone, with no window and no notice.
+- **Field monsters on production:** the cause is not confirmed. The 设置 counts say which of these it is:
+  - art never resolved (无图);
+  - pages still loading (等贴图);
+  - pages failing (加载失败).
+
+### 11.4 Talking to NPCs on touch (对话)
+
+Picking a small NPC out of a crowd with a finger is unreliable, so the HUD
+offers the NPCs instead (`ui/world/Talk.tsx`). The owner asked for this on
+2026-11-30.
+
+- **Button:** 对话 sits above 攻击 and names the chosen NPC, with its task
+  mark (？/！). A press walks the hero there and opens the dialogue
+  (`tap_entity`, the source DoWithObject talk).
+- **Reach:** the talkable NPCs (the facade's `tap` `talk`, not dead) within
+  640x320 world px of the hero, about one screen, nearest first.
+- **Choice:** the nearest NPC by default. It stays chosen while in reach, so
+  it does not jump around as the hero moves.
+  - ⇄ (above 对话's left edge, shown with two or more NPCs in reach) steps to
+    the next by distance and wraps round.
+  - A tap on an NPC in the world also chooses it, and talks as before.
+- **Marking:** a dashed gold ring marks the chosen NPC in the world. The red
+  ring stays the locked enemy's.
+- **When hidden:** with no NPC in reach, while a dialogue or shop sheet is open
+  (it covers that corner), and while the hero is dead.
+- **Tests:**
+  - units: reach, order, keeping the choice, cycling, the press and ⇄;
+  - the flows review reaches 新手指导员 through ⇄ and opens its dialogue
+    with 对话;
+  - the panels review keeps both buttons clear of every other HUD control.

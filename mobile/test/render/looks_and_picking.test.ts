@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { equipmentLooks, playerVariant, sheetKey } from '../../src/render/facade_source';
+import { equipmentLooks, playerVariant, sheetKey, sourceDirectionFromVector } from '../../src/render/facade_source';
 import { ActorAction, type Actor } from '../../src/render/frame_source';
 import { nameColor, pickActor } from '../../src/render/overlay';
 import { mountPrefix } from '../../src/render/world_renderer';
@@ -13,26 +13,48 @@ function actor(over: Partial<Actor>): Actor {
 }
 
 describe('player looks', () => {
-  it('maps a profession text and gender to the atlas variant', () => {
-    // Arrange
-    const cases: [string, number][] = [['武士', 0], ['法师', 1], ['道士', 0], ['', 1]];
+  it('maps the 门派 the server sends (释家/道家/儒家) and gender to the atlas variant', () => {
+    // Arrange: 儒家 is the mage (it used to fall through to the warrior).
+    const cases: [string, number][] = [['儒家', 0], ['儒家', 1], ['道家', 0], ['释家', 1], ['', 0]];
 
     // Act
-    const variants = cases.map(([p, g]) => playerVariant(p, g));
+    const variants = cases.map(([p, g]) => playerVariant('', p, g));
 
     // Assert
-    expect(variants).toEqual(['player/warrior-male', 'player/mage-female', 'player/taoist-male', 'player/warrior-female']);
+    expect(variants).toEqual(['player/mage-male', 'player/mage-female', 'player/taoist-male', 'player/warrior-female', 'player/warrior-male']);
   });
 
-  it('reads the clothes and weapon looks of a sprite extra, defaulting to 1', () => {
+  it("takes another player's exact sheet from the facade first", () => {
     // Arrange
-    const extras = ['cloth=3&weapon=9&cloth_class=2', 'weapon=12', ''];
+    const sheet = 'player/mage-female';
+
+    // Act
+    const variant = playerVariant(sheet, '释家', 0);
+
+    // Assert
+    expect(variant).toBe('player/mage-female');
+  });
+
+  it('reads clothes (at least 1) and weapon (0 = bare hands) looks of a sprite extra', () => {
+    // Arrange
+    const extras = ['cloth=3&weapon=9&cloth_class=2', 'weapon=12', '', 'cloth=2&weapon=0'];
 
     // Act
     const looks = extras.map(equipmentLooks);
 
     // Assert
-    expect(looks).toEqual([{ cloth: 3, weapon: 9 }, { cloth: 1, weapon: 1 }, { cloth: 1, weapon: 1 }]);
+    expect(looks).toEqual([{ cloth: 3, weapon: 9 }, { cloth: 1, weapon: 0 }, { cloth: 1, weapon: 0 }, { cloth: 2, weapon: 0 }]);
+  });
+
+  it('faces a move the way the source does (8 directions, KmNpc tangent bands)', () => {
+    // Arrange
+    const moves: [number, number][] = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [2, 1], [1, 3]];
+
+    // Act
+    const facing = moves.map(([dx, dy]) => sourceDirectionFromVector(dx, dy));
+
+    // Assert
+    expect(facing).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 7, 0]);
   });
 
   it('names the rider composite of a player variant', () => {

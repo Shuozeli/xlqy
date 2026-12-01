@@ -40,7 +40,8 @@ try {
     const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect();
       return b.width && b.height ? { sel, l: b.left, t: b.top, r: b.right, b: b.bottom } : null; };
     const parts = ['[data-hud="status"]', '[data-hud="map"]', '[data-hud="menu"]', '[data-hud="modes"]', '[data-hud="stick"]',
-      '[data-hud="skills"]', '[data-hud="attack"]', '[data-hud="chat-log"]', '[data-hud="items"]', '[data-hud="buffs"]'].map(box).filter(Boolean);
+      '[data-hud="skills"]', '[data-hud="attack"]', '[data-hud="chat-log"]', '[data-hud="items"]', '[data-hud="buffs"]',
+      '[data-hud="minimap"]', '[data-hud="talk"]', '[data-action="talk-next"]'].map(box).filter(Boolean);
     return { parts, w: innerWidth, h: innerHeight };
   })()`);
   const overlaps = [];
@@ -51,6 +52,14 @@ try {
     }
   }
   check('HUD controls fit the screen without overlapping', overlaps.length === 0, overlaps.join('; ') || `${hud.parts.length} controls`);
+  // 小地图: the map's own minimap image is drawn (not just the dark backing).
+  await until(`(() => { const c = document.querySelector('[data-hud="minimap"] canvas'); if (!c) return false;
+    const g = c.getContext('2d'); const d = g.getImageData(0, 0, c.width, c.height).data; let lit = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) lit += 1;
+    return lit > d.length / 4 / 4; })()`, 10_000, 'minimap image').then(
+    () => check('the minimap draws the map image around the hero', true),
+    (e) => check('the minimap draws the map image around the hero', false, e.message),
+  );
 
   if (device) {
     // On the phone: frame pacing in the world, and a real finger on the stick.
@@ -146,6 +155,33 @@ try {
     await shot('11-quick-item-used');
   }
 
+  // A dialogue that opens while the bag is up (土地卷轴's destination menu,
+  // an NPC) comes to the front: the bag closes and the dialogue is on top.
+  // The starter bag has no 土地卷轴, so 新手指导员 (placed beside the hero by
+  // the debug showcase) opens the dialogue while the bag is open.
+  {
+    const at = await evaluate('({ x: window.xlqyPhone.snapshot.scene.player.x, y: window.xlqyPhone.snapshot.scene.player.y, map: window.xlqyPhone.snapshot.view.sheet.map })');
+    const q = new URLSearchParams({ source_map: at.map, map: at.map, name: '新手指导员', x: String(at.x - 40), y: String(at.y) });
+    await fetch(`${process.env.XLQY_E2E_HTTP}/debug/simulation/dialogue/showcase?${q}`, { method: 'POST' });
+    await until(`window.xlqyPhone.snapshot.scene.entities.some((e) => e.name === '新手指导员' && Math.abs(e.x - ${at.x}) < 100)`, 5000, 'the NPC beside the hero');
+    await tap('[data-menu="bag"]');
+    await sleep(400);
+    await evaluate(`(() => { const d = window.xlqyPhone.snapshot; const e = d.scene.entities.filter((e) => e.name === '新手指导员')
+      .sort((a, b) => Math.abs(a.x - ${at.x}) - Math.abs(b.x - ${at.x}))[0]; window.xlqyPhone.act((f) => f.tap_entity(e.id)); })()`);
+    await until('Boolean(window.xlqyPhone.snapshot.view.play?.dialogue)', 8000, 'the dialogue').catch(() => {});
+    await sleep(500);
+    const front = await evaluate(`(() => { const s = document.querySelector('[data-sheet="dialogue"]'); if (!s) return 'no dialogue sheet';
+      const b = s.getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + 20);
+      return document.querySelectorAll('[data-panel]').length ? 'the bag is still open' : s.contains(top) ? '' : 'the dialogue is covered'; })()`);
+    check('a dialogue that opens while the bag is up comes to the front (the bag closes)', front === '', front);
+    await shot('12-dialogue-over-bag');
+    for (let i = 0; i < 6 && (await evaluate('Boolean(window.xlqyPhone.snapshot.view.play?.dialogue)')); i++) {
+      await tap('[data-action="close-dialogue"]');
+      await sleep(600);
+    }
+    if (await evaluate(`document.querySelectorAll('[data-panel]').length > 0`)) await evaluate('window.__xlqyHandleBack()');
+  }
+
   // 装配: bind the first active skill to F5 and read the server's quick bar back.
   await tap('[data-menu="character"]');
   // A life skill answers 装配 with the skill window's notice (toast), as the source does.
@@ -161,14 +197,16 @@ try {
     await evaluate(`document.querySelector('[data-skill="${skillId}"]').scrollIntoView({ block: 'center' })`);
     await tap(`[data-skill="${skillId}"] [data-action="assign-quick"]`);
     await shot('09-quick-bar-picker');
-    await tap('[data-pick-slot="4"]');
-    await until(`window.xlqyPhone.snapshot.scene.quick_skills[4] === ${JSON.stringify(skillId)}`, 5000, 'quick bar F5').then(
-      () => check('装配 binds the skill to F5 on the server', true, skillId),
-      () => check('装配 binds the skill to F5 on the server', false, JSON.stringify(skillId)),
+    await tap('[data-pick-slot="3"]');
+    await until(`window.xlqyPhone.snapshot.scene.quick_skills[3] === ${JSON.stringify(skillId)}`, 5000, 'quick bar F4').then(
+      () => check('装配 binds the skill to F4 on the server', true, skillId),
+      () => check('装配 binds the skill to F4 on the server', false, JSON.stringify(skillId)),
     );
     await sleep(300);
-    const hudF5 = await evaluate(`document.querySelector('[data-skill-slot="4"] img.icon')?.getAttribute('src') ?? ''`);
-    check('the F5 HUD slot shows the skill icon', hudF5.startsWith('/static/icons/skills/'), hudF5);
+    const hudF4 = await evaluate(`document.querySelector('[data-skill-slot="3"] img.icon')?.getAttribute('src') ?? ''`);
+    check('the F4 HUD slot shows the skill icon', hudF4.startsWith('/static/icons/skills/'), hudF4);
+    const shown = await evaluate(`[...document.querySelectorAll('[data-skill-slot]')].map((s) => s.dataset.skillSlot).join(',')`);
+    check('the HUD shows F1..F4 only', shown === '0,1,2,3', shown);
     await evaluate('window.__xlqyHandleBack()');
   } else {
     check('the hero has an active skill to bind', false);

@@ -1,3 +1,4 @@
+mod attack_tests;
 mod cast_tests;
 mod relocation_tests;
 mod stick_tests;

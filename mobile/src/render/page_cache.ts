@@ -24,10 +24,16 @@ export interface PageCacheStats {
   overflow: number;
   /** Requests dropped because no frame wanted the page any more. */
   dropped: number;
+  /** Page loads that failed (each retried later). */
+  failures: number;
   decodeMs: number;
   uploadMs: number;
   pending: number;
 }
+
+/** First retry of a page that failed to load, doubling up to RETRY_MAX_MS. */
+export const RETRY_MS = 1_000;
+export const RETRY_MAX_MS = 30_000;
 
 /** A queued page nobody asked for in this many frames is dropped. */
 const STALE_FRAMES = 30;
@@ -45,7 +51,8 @@ export class PageCache {
   private readonly wanted: Float64Array;
   /** Queued, in flight or decoded-and-waiting. */
   private readonly loading = new Set<number>();
-  private readonly failed = new Set<number>();
+  /** Pages whose last fetch or decode failed, and when to try again. */
+  private readonly failed = new Map<number, { tries: number; retryAt: number }>();
   private readonly queue: number[] = [];
   private readonly ready: { page: number; bitmap: ImageBitmap }[] = [];
   private inflight = 0;
@@ -76,6 +83,7 @@ export class PageCache {
       evictions: 0,
       overflow: 0,
       dropped: 0,
+      failures: 0,
       decodeMs: 0,
       uploadMs: 0,
       pending: 0,
@@ -110,11 +118,17 @@ export class PageCache {
       this.lastUse[slot] = this.frame;
       return slot;
     }
-    if (!this.loading.has(page) && !this.failed.has(page)) {
+    if (!this.loading.has(page) && this.retryDue(page)) {
       this.loading.add(page);
       this.queue.push(page);
     }
     return -1;
+  }
+
+  /** Whether `page` may be requested now (never failed, or its retry is due). */
+  private retryDue(page: number): boolean {
+    const failure = this.failed.get(page);
+    return !failure || performance.now() >= failure.retryAt;
   }
 
   isResident(page: number): boolean {
@@ -162,7 +176,12 @@ export class PageCache {
       this.stats.decodeMs += performance.now() - t0;
       this.ready.push({ page, bitmap });
     } catch {
-      this.failed.add(page);
+      // A failed fetch or decode (out of memory on a busy phone) is retried
+      // later, never given up for the session: every sprite on it would stay
+      // invisible (monsters on a field page, found on the device).
+      const tries = (this.failed.get(page)?.tries ?? 0) + 1;
+      this.failed.set(page, { tries, retryAt: performance.now() + Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** (tries - 1)) });
+      this.stats.failures += 1;
       this.loading.delete(page);
     }
   }
@@ -180,6 +199,7 @@ export class PageCache {
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot, bitmap.width, bitmap.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
     this.stats.uploadMs += performance.now() - t1;
     bitmap.close();
+    this.failed.delete(page);
     this.pageOfSlot[slot] = page;
     this.slotOfPage[page] = slot;
     this.lastUse[slot] = this.frame;

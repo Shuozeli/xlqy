@@ -164,7 +164,7 @@ describe('quick-bar editor (装配)', () => {
     const labels = [...root.querySelectorAll('[data-pick-slot]')].map((b) => b.textContent);
     expect(labels[0]).toBe('F1烈焰');
     expect(labels[1]).toBe('F2空');
-    expect(labels).toHaveLength(10);
+    expect(labels).toHaveLength(4);
   });
 
   it('clears a bound skill with 卸下', () => {
