@@ -172,6 +172,68 @@ fn eight_direction_single_flight_follows_the_owner_facing_with_circle_halving() 
 }
 
 #[test]
+fn eight_direction_single_flight_retires_on_its_first_animation_wrap() {
+    // Arrange: KmMagic.cpp:344-353 deletes an eight-direction MOVE object
+    // when NextFrame() wraps to frame 0; a 4-frame fly clip wraps at
+    // activation 4 + 3, before the 15-activation cap.
+    let mut declaration = projectile();
+    declaration.move_code = 1;
+    declaration.source_directions = 8;
+
+    // Act
+    let last = placed(
+        source_move_motion(&declaration, &event(SkillPresentationKind::Released)).unwrap(),
+        10_000,
+    );
+
+    // Assert: 3 steps past the entry, (79 + 3 * 20) / 2 south.
+    assert_eq!(last, at(100, 269, 0));
+}
+
+#[test]
+fn eight_direction_single_flight_with_a_long_clip_keeps_the_15_activation_cap() {
+    // Arrange: a 16-frame clip wraps after activation 19, past the cap.
+    let mut declaration = projectile();
+    declaration.move_code = 1;
+    declaration.source_directions = 8;
+    declaration.fly = clip(16);
+
+    // Act
+    let last = placed(
+        source_move_motion(&declaration, &event(SkillPresentationKind::Released)).unwrap(),
+        10_000,
+    );
+
+    // Assert: 11 steps past the entry, (79 + 11 * 20) / 2 south.
+    assert_eq!(last, at(100, 349, 0));
+}
+
+#[test]
+fn parallel_line_flights_spread_their_origins_across_the_ray() {
+    // Arrange: OnFlyParallelLine (KmMagicList.cpp:246-247) starts object
+    // i = phase - 3 at (X + i * 32 * CosY / 1024, Y - i * 16 * CosX / 1024);
+    // this ray points due east, so the seven lines stack 16 px apart in Y.
+    let declaration = source_move(2, true);
+    let phase = |geometry_phase| SkillPresentation {
+        geometry_phase,
+        ..event(SkillPresentationKind::Released)
+    };
+
+    // Act
+    let [first, centre, last] = [0, 3, 6].map(|geometry_phase| {
+        placed(
+            source_move_motion(&declaration, &phase(geometry_phase)).unwrap(),
+            0,
+        )
+    });
+
+    // Assert
+    assert_eq!(centre, at(179, 200, 0));
+    assert_eq!(first, at(179, 248, 0));
+    assert_eq!(last, at(179, 152, 0));
+}
+
+#[test]
 fn flight_stops_advancing_at_the_source_distance_limit() {
     // Arrange: 距离 200 / 速度 20 deletes after m_Action 10.
     let mut declaration = projectile();
@@ -192,19 +254,25 @@ fn falls_start_350_above_the_offset_landing_and_slope_falls_shift_x() {
     // Arrange: OnVerticalFall/OnSlopFall (KmMagic.cpp:382-417).
     let released = event(SkillPresentationKind::Released);
 
-    // Act
+    // Act: on the SEND->MOVE transition tick (elapsed=0), m_Z is still 350;
+    // the first FallDown() step occurs 1 tick (40 ms) later.
     let vertical_send = placed(source_send_motion(&source_move(20, true), &released), 0);
-    let vertical_first = placed(
+    let vertical_entry = placed(
         source_move_motion(&source_move(20, true), &released).unwrap(),
         0,
     );
+    let vertical_first = placed(
+        source_move_motion(&source_move(20, true), &released).unwrap(),
+        40,
+    );
     let slope_first = placed(
         source_move_motion(&source_move(21, true), &released).unwrap(),
-        0,
+        40,
     );
 
     // Assert
     assert_eq!(vertical_send, at(300, 216, 350));
+    assert_eq!(vertical_entry, at(300, 216, 350));
     assert_eq!(vertical_first, at(300, 216, 330));
     assert_eq!(slope_first, at(630, 216, 330));
 }
