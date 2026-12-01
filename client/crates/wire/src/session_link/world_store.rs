@@ -98,6 +98,18 @@ impl WorldStore {
         false
     }
 
+    /// Apply a window button's local half before its command is sent (the
+    /// graphical client's `apply_optimistic_world_event`: equipment
+    /// recycle/inlay/refine/upgrade windows, …). Returns whether a world
+    /// was there to update.
+    pub fn apply_optimistic(&mut self, event: &xlqy_core::UiEvent) -> bool {
+        let Some(world) = self.world.as_mut() else {
+            return false;
+        };
+        xlqy_core::reduce::apply_optimistic_world_event(world, event);
+        true
+    }
+
     /// Apply one decoded frame. Returns `Some(placement_baseline)` when it
     /// was a login/resync baseline, `None` otherwise.
     pub fn receive(&mut self, kind: S2cKind) -> Option<bool> {

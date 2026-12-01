@@ -77,14 +77,14 @@ fn received_stop_then_sit_survives_frame_order_and_fresh_run_cancels_it() {
         let mut server = ServerTimeline::default();
         server.0.observe(1500, 1500);
         let mut app = App::new();
-        app.insert_resource(Walker {
+        app.insert_resource(Walker::from(xlqy_movement::Walker {
             have_pos: true,
             last_map: "trial".into(),
             applied_placement_revision: 1,
             moving: true,
             server_motion: xlqy_core::ActorMotionTrack::new(plan(89), 1000),
             ..Default::default()
-        })
+        }))
         .insert_resource(timeline)
         .insert_resource(server)
         .init_resource::<Actions>()

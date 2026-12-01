@@ -49,6 +49,8 @@ pub struct DialogueView {
     pub awaiting_reply: bool,
     pub wants_input: bool,
     pub can_cancel: bool,
+    /// The server-resolved bust portrait (`head/.../*.img`), empty if none.
+    pub portrait: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

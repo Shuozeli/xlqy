@@ -54,11 +54,11 @@ fn frame(walker: &mut Walker, world: &WorldSnapshot, revision: u64, events: Vec<
 #[test]
 fn map_entry_and_local_plan_in_one_frame_preserve_the_new_route() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "old-map".into(),
         have_pos: true,
         ..Default::default()
-    };
+    });
     let world = world();
     // Act
     frame(
@@ -80,11 +80,11 @@ fn map_entry_and_local_plan_in_one_frame_preserve_the_new_route() {
 #[test]
 fn same_map_teleport_baseline_must_not_overwrite_a_new_plan_sample() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "new-map".into(),
         have_pos: true,
         ..Default::default()
-    };
+    });
     let world = world();
     // Act
     frame(
@@ -105,7 +105,7 @@ fn same_map_teleport_baseline_must_not_overwrite_a_new_plan_sample() {
 #[test]
 fn ordinary_business_snapshot_preserves_prediction_and_pending_interaction() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "new-map".into(),
         have_pos: true,
         applied_placement_revision: 2,
@@ -113,7 +113,7 @@ fn ordinary_business_snapshot_preserves_prediction_and_pending_interaction() {
         pending: Some(("talk".into(), "npc".into(), 0)),
         pending_target: Some(Vec2::new(300.0, 100.0)),
         ..Default::default()
-    };
+    });
     let world = world();
     // Act
     frame(&mut walker, &world, 2, vec![]);
@@ -126,13 +126,13 @@ fn ordinary_business_snapshot_preserves_prediction_and_pending_interaction() {
 #[test]
 fn new_placement_without_another_plan_clears_the_previous_map_route() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "old-map".into(),
         have_pos: true,
         moving: true,
         server_motion: xlqy_core::ActorMotionTrack::new(plan(), 1000),
         ..Default::default()
-    };
+    });
     let world = world();
     // Act
     frame(&mut walker, &world, 2, vec![]);
@@ -147,12 +147,12 @@ fn placement_baselines_apply_all_eight_source_facings() {
     for direction in 0..8 {
         // Arrange: cover both cross-map and same-map teleport baselines.
         for prior_map in ["old-map", "new-map"] {
-            let mut walker = Walker {
+            let mut walker = Walker::from(xlqy_movement::Walker {
                 last_map: prior_map.into(),
                 have_pos: true,
                 facing: Vec2::new(0.0, 1.0),
                 ..Default::default()
-            };
+            });
             let mut world = world();
             world.char.direction = Some(direction);
             // Act
@@ -168,13 +168,13 @@ fn business_snapshots_and_legacy_placements_do_not_invent_a_facing() {
     for (revision, direction) in [(2, Some(5)), (3, None)] {
         // Arrange
         let facing = crate::source_direction_vector(3);
-        let mut walker = Walker {
+        let mut walker = Walker::from(xlqy_movement::Walker {
             last_map: "new-map".into(),
             have_pos: true,
             applied_placement_revision: 2,
             facing,
             ..Default::default()
-        };
+        });
         let mut world = world();
         world.char.direction = direction;
         // Act
@@ -187,14 +187,14 @@ fn business_snapshots_and_legacy_placements_do_not_invent_a_facing() {
 #[test]
 fn business_snapshot_and_plan_keep_the_pending_npc_interaction() {
     // Arrange
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "new-map".into(),
         have_pos: true,
         applied_placement_revision: 2,
         pending: Some(("talk".into(), "npc".into(), 0)),
         pending_target: Some(Vec2::new(300.0, 100.0)),
         ..Default::default()
-    };
+    });
     let world = world();
     // Act
     frame(&mut walker, &world, 2, vec![ActorMotionEvent::Plan(plan())]);
@@ -210,13 +210,13 @@ fn accepted_reaffirm_updates_the_local_active_track_without_restarting_it() {
     // Arrange: the local owner has reached x=150 at speed 2 on movement 2.
     let mut slower = plan();
     slower.speed = 2;
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "new-map".into(),
         have_pos: true,
         applied_placement_revision: 2,
         server_motion: xlqy_core::ActorMotionTrack::new(slower.clone(), 1_000),
         ..Default::default()
-    };
+    });
     let event = ActorRunReaffirmed {
         movement_id: slower.movement_id,
         reaffirm_seq: 1,

@@ -29,6 +29,9 @@ pub struct MapNavDigest {
     pub blocked_bits: Vec<u8>,
     /// Friendly placements in source order, first per name (查找NPC rows).
     pub npc_placements: Vec<MapNpcPlacement>,
+    /// The map's static source obstacle grid (client-side `FindPath`);
+    /// `None` for files compiled before it was carried.
+    pub obstacles: Option<crate::navigation::source_path::SourceObstacleGrid>,
 }
 
 impl MapNavDigest {
@@ -71,6 +74,7 @@ impl MapNavDigest {
             rows,
             blocked_bits,
             npc_placements,
+            obstacles: resource.obstacles.clone(),
         })
     }
 

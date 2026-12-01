@@ -5788,6 +5788,7 @@ dependencies = [
  "web-sys",
  "xlqy-app",
  "xlqy-core",
+ "xlqy-movement",
  "xlqy-testkit",
  "xlqy-wire",
 ]
@@ -5797,6 +5798,14 @@ name = "xlqy-core"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "xlqy-movement"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "xlqy-core",
 ]
 
 [[package]]
@@ -5817,6 +5826,7 @@ dependencies = [
  "wasm-bindgen",
  "xlqy-app",
  "xlqy-core",
+ "xlqy-movement",
  "xlqy-wire",
 ]
 

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Official XLQY2 emblem (matches site/static/img/favicon.svg) scaled inside Android adaptive icon safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Gold circular seal -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C9A55C"
+        android:strokeWidth="3.2"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z" />
+    <!-- Sweeping mountain silhouette -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C9A55C"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M36.4,60.4 C44.4,57.2 47.6,47.6 54,47.6 C60.4,47.6 63.6,55.6 71.6,52.4" />
+    <!-- Crimson sun -->
+    <path
+        android:fillColor="#A8382C"
+        android:pathData="M65.2,38 A4.8,4.8 0 1,1 65.19,38 Z" />
+</vector>

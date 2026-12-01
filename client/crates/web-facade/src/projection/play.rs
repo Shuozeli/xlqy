@@ -100,6 +100,7 @@ fn dialogue(world: &WorldSnapshot) -> Option<DialogueView> {
                 convo.kind,
                 DialogueNodeKind::ChoiceTable | DialogueNodeKind::Input
             ),
+        portrait: convo.presentation.resolved_portrait.clone(),
     })
 }
 

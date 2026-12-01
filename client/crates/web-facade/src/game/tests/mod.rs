@@ -7,6 +7,7 @@ mod afk_tests;
 mod assistant_config_tests;
 mod assistant_pages_tests;
 mod dialogue_tests;
+mod equipment_tests;
 mod firework_tests;
 mod i18n_tests;
 mod inventory_tests;

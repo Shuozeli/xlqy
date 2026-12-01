@@ -37,14 +37,14 @@ fn request(start: Vec2, end: Vec2) -> RouteRequest {
 }
 
 fn walker_at(pos: Vec2) -> Walker {
-    Walker {
+    Walker::from(xlqy_movement::Walker {
         pos,
         have_pos: true,
         last_sent: pos,
         last_server: pos,
         last_map: MAP.into(),
         ..Default::default()
-    }
+    })
 }
 
 #[test]

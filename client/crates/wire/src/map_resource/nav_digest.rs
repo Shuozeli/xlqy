@@ -2,6 +2,7 @@
 //! static per-map navigation file (`nav/<hash>.fbs`, size-prefixed root).
 
 use flatbuffers::FlatBufferBuilder;
+use xlqy_core::navigation::source_path::SourceObstacleGrid;
 use xlqy_core::{MapNavDigest, MapNpcBehavior, MapNpcPlacement};
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -38,6 +39,8 @@ pub fn encode_map_nav_digest(digest: &MapNavDigest) -> Vec<u8> {
         .collect();
     let rows = b.create_vector(&rows);
     let bits = b.create_vector(&digest.blocked_bits);
+    let obstacles = digest.obstacles.as_ref();
+    let obstacle_classes = obstacles.map(|grid| b.create_vector(&grid.pack()));
     let map = b.create_string(&digest.map);
     let root = p::WebMapNavDigest::create(
         &mut b,
@@ -50,6 +53,9 @@ pub fn encode_map_nav_digest(digest: &MapNavDigest) -> Vec<u8> {
             grid_rows: digest.rows,
             blocked_bits: Some(bits),
             npc_placements: Some(rows),
+            obstacle_columns: obstacles.map_or(0, |grid| grid.cols() as u32),
+            obstacle_rows: obstacles.map_or(0, |grid| grid.rows() as u32),
+            obstacle_classes,
         },
     );
     b.finish_size_prefixed(root, None);
@@ -96,8 +102,17 @@ pub fn decode_map_nav_digest(bytes: &[u8]) -> Option<MapNavDigest> {
             .map(|bits| bits.bytes().to_vec())
             .unwrap_or_default(),
         npc_placements,
+        obstacles: obstacles(&root),
     };
     digest.is_well_formed().then_some(digest)
+}
+
+/// The packed static obstacle grid; any inconsistency drops only the grid.
+fn obstacles(root: &p::WebMapNavDigest<'_>) -> Option<SourceObstacleGrid> {
+    let packed = root.obstacle_classes()?;
+    let cols = usize::try_from(root.obstacle_columns()).ok()?;
+    let rows = usize::try_from(root.obstacle_rows()).ok()?;
+    SourceObstacleGrid::from_packed(cols, rows, packed.bytes()).ok()
 }
 
 #[cfg(test)]

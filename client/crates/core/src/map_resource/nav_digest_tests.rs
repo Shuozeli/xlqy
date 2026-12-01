@@ -110,3 +110,28 @@ fn oversized_grids_and_short_bit_vectors_are_rejected() {
     assert!(!short.is_well_formed());
     assert!(!short.is_blocked_cell(7, 7));
 }
+
+#[test]
+fn digest_carries_the_static_source_obstacle_grid_for_local_find_path() {
+    // Arrange
+    use crate::navigation::source_path::{ObstacleClass, SourceObstacleGrid};
+    let grid = SourceObstacleGrid::from_classes(
+        2,
+        2,
+        vec![
+            ObstacleClass::Passable,
+            ObstacleClass::LowObstacle,
+            ObstacleClass::MapObstacle,
+            ObstacleClass::Passable,
+        ],
+    )
+    .unwrap();
+    let mut full = resource(&[(1, 0)]);
+    full.obstacles = Some(grid.clone());
+
+    // Act
+    let digest = MapNavDigest::from_resource(&full).unwrap();
+
+    // Assert
+    assert_eq!(digest.obstacles, Some(grid));
+}

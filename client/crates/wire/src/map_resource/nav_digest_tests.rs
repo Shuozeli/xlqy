@@ -92,3 +92,49 @@ fn every_behavior_survives_and_other_versions_fail_closed() {
     assert_eq!(round_trip, Some(all));
     assert_eq!(future, None);
 }
+
+fn obstacle_grid() -> xlqy_core::navigation::source_path::SourceObstacleGrid {
+    use xlqy_core::navigation::source_path::{ObstacleClass, SourceObstacleGrid};
+    SourceObstacleGrid::from_classes(
+        3,
+        2,
+        vec![
+            ObstacleClass::Passable,
+            ObstacleClass::LowObstacle,
+            ObstacleClass::MapObstacle,
+            ObstacleClass::Passable,
+            ObstacleClass::Passable,
+            ObstacleClass::MapObstacle,
+        ],
+    )
+    .unwrap()
+}
+
+#[test]
+fn the_static_obstacle_grid_round_trips_through_the_static_file() {
+    // Arrange
+    let mut original = digest();
+    original.obstacles = Some(obstacle_grid());
+
+    // Act
+    let decoded = decode_map_nav_digest(&encode_map_nav_digest(&original));
+
+    // Assert
+    assert_eq!(
+        decoded.and_then(|digest| digest.obstacles),
+        Some(obstacle_grid())
+    );
+}
+
+#[test]
+fn a_digest_without_the_grid_still_decodes_without_one() {
+    // Arrange: files compiled before the grid was appended.
+    let original = digest();
+
+    // Act
+    let decoded = decode_map_nav_digest(&encode_map_nav_digest(&original)).unwrap();
+
+    // Assert
+    assert_eq!(decoded.obstacles, None);
+    assert_eq!(decoded.npc_placements, original.npc_placements);
+}

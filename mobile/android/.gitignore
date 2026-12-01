@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+# Built by M4 packaging from mobile/dist and the atlas tool; never committed.
+app/src/main/assets/

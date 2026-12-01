@@ -1,0 +1,1459 @@
+# XLQY mobile client: diagnosis and redesign
+
+Status: approved by the owner on 2026-11-29 (option A, all defaults; see
+§0). The app under study is the untracked Android client `android/`
+(WebView shell + React UI + `web-facade` WASM, branch
+`feat/android-mobile-v0814` at 1dda3681d, never merged). It was only read
+and copied into measurements; it was not edited. The new client lives in
+`mobile/` (milestone M0, branch `feat/mobile-m0`).
+
+Owner report: 完全不work，很卡，技能释放不了，走路也走不了 (doesn't work at all,
+very laggy, skills won't cast, can't walk).
+
+## 0. Decisions (2026-11-29)
+
+The owner answered §6.9 with "Yes, use defaults":
+
+1. **Option A.** One mobile web client (`mobile/`: the `phone/` architecture
+   plus a thin Android shell) on the shared Rust core. Option B (Bevy native
+   for Android) is only the fallback at the M2 renderer go/no-go on the
+   Pixel 10a.
+2. **Art.** Original art in trimmed mobile atlases by default; the
+   procedural art from `phone/` stays selectable per device. The renderer
+   takes both through the same atlas interface.
+3. **Stick plus cast.** A skill press while running is one press: the hero
+   stops at the next point and then casts automatically. The rule lives in
+   Rust (M1).
+4. **Distribution (revised by the owner the same day).** One complete
+   APK only (完整版): every resource — atlases, map packs, map frames, nav
+   digests, audio, WASM, code — is bundled in the APK. The app never
+   downloads a resource at runtime, because dynamic resource loading does
+   not work reliably from mainland China. Its only network connection is
+   the game server's binary WebSocket. There is no base APK and no
+   streamed map pack; a resource or client change ships as a new APK
+   (QQ group). Default atlas scale 0.84 (APK about 650 MB, §8.2); 0.6
+   (about 430 MB) only if the device gate's GPU memory forces it.
+5. **Origin.** The app origin `https://appassets.androidplatform.net` may be
+   added to the production `XLQY_WEB_ORIGINS` through the ops config (never
+   through code), so the base64 native socket bridge is removed in M4.
+
+The M0 results (atlas sizes, renderer spike) are recorded in §8.
+
+---
+
+## 1. Summary
+
+The three symptoms have separate, reproducible causes. None of them is
+protocol drift.
+
+| Symptom | Main cause | Where | Evidence |
+| --- | --- | --- | --- |
+| 很卡 (lag) | Every world `drawImage` uses `imageSmoothingQuality = 'high'` at scale 0.84. The sources are huge original sprite sheets (median enemy sheet 3200×1920, up to 8000×4800) drawn into a 1830×824 canvas | `WorldCanvas.tsx:67-73`, `:399-407`, `:521`; `asset_url.ts:13,81-112` | Emulated phone in desktop Chrome, **no CPU throttling**: 19 fps (p50 50 ms). Forcing `'low'` and changing nothing else: 60 fps (p50 16.7 ms). The first cold run was 10 fps, with a 100 ms main-thread long task every frame. 224 `drawImage` calls and about 200 MP of source pixels per frame. |
+| 走路也走不了 (can't walk) | (a) A cast while running desyncs the server, and the hero then freezes. (b) The joystick starts a brand-new trip every 420 ms (Stand, then server PathRequest, then Run). (c) The joystick aims at a fixed point 320×220 px ahead; when that point is blocked the path request fails and nothing moves. | `LandscapeHud.tsx:206-273`, `VirtualJoystick.tsx:11,45`, `mobile_actions.rs:118-127,161-178`, core `navigator/reply.rs` `travel()` | (a) A tap-walk of 1100 px with 攻击 tapped mid-walk froze after 280–410 px in "正在前往…", and the next walk was "被打断". (b) At 150 ms RTT: 107 px/s and moving 51% of the time, against 168–210 px/s for one tap. (c) Real touch on the joystick: 0 px moved in 6 s, notice "无法到达". |
+| 技能释放不了 (skills won't cast) | The HUD sends `use_skill` with no source cast gate. Casts go out while running or mounted, for skills not on the quick bar, for skills still cooling down (the projected `cooldown` is always 0), and for skills that need 体力/怒气 (only `mana_cost` is checked). Every refusal reason goes to a chat line nobody sees. | `skill_rotation.ts:97-106,131,167`, `LandscapeHud.tsx:206-222`, `CharacterSkillsPanel.tsx:158`, facade `MobileAction::UseSkill` | Server replies captured: 请先把技能放到快捷栏, 重复使用该技能需要一定时间间隔, 法力、体力、生命或怒气不足，无法使用该技能, 当前状态无法执行此操作. A standing cast in range with a quick-bar skill does work: target HP 84→79→73. |
+
+Secondary costs, measured but not dominant:
+- Every server frame rebuilds the snapshot and re-renders the whole React app.
+- `facade.view()` runs on every 50 ms tick (about 1.1 ms per call at 4× CPU throttle).
+- Each WebSocket frame is base64-encoded and delivered through `evaluateJavascript` (about 2.5 ms per frame at 4× during combat).
+- Every getter on the wasm-bindgen projection deep-clones its data (`getter_with_clone`).
+- The hero position reaches the UI only on server frames, about 4 per second, in 64–72 px jumps.
+
+**Recommendation (details in §5): option A.** Keep a thin Android shell, but
+rebuild it as *one* mobile web client shared with `phone/`, in this order:
+
+1. Move the desktop's correct movement and cast rules (`client/src/movement_sync`
+   and `game_render/local_swing/quick_skill.rs`) into a shared crate that the
+   facade uses.
+2. Replace the Canvas2D original-sheet renderer with a WebGL2 sprite batcher
+   over trimmed, mobile-scaled atlases.
+3. Use a binary WebSocket path with no base64 and no `eval`.
+
+Option B (Bevy native for Android) is the fallback if the M2 renderer spike
+misses its frame budget on the Pixel 10a.
+
+---
+
+## 2. What was measured, and how
+
+There was no password authentication anywhere and no production traffic.
+
+- **Server:** the existing release binary `server/target/release/server`
+  of the integration branch (0.8.22; nothing was rebuilt). It was bound to
+  the development host's private tailnet address with `--debug-simulation`,
+  on a throwaway Redis (`--save "" --appendonly no`).
+- **Accounts:** two throwaway accounts with *resume tokens only*. The Redis
+  keys `account`, `resume_token:<sha256>` and `resume_account` were written
+  directly, and the client entered through the facade's
+  `restore_login("xlqy-login-v1\n…")`. Each account's password field is a
+  random value nobody knows.
+- **Enemies:** `/debug/simulation/combat/showcase` placed 山鸡 in 杭州城.
+- **Facade tier (Node 24):** the APK's exact WASM
+  (`android/web/src/generated/facade`) over a real WebSocket. It replays the
+  HUD's call patterns and classifies every C2S/S2C frame by its FlatBuffers
+  union type. An optional added one-way latency (`LAT=75` gives 150 ms RTT)
+  stands in for China→Tokyo.
+- **Render tier (dedicated Chrome over CDP :9222):**
+  - The APK's built `assets/web` bundle was served unmodified by `serve-lib`.
+  - Every `/static/*` and `/nav/*` request was fulfilled from the APK's own
+    `xlqy-assets.idx`/`.pack` shards through CDP `Fetch`, the same lookup as
+    `XlqyAssetPack.intercept()`.
+  - A JS shim reproduced `NativeWebSocketBridge` (base64 plus a string `eval`
+    per frame).
+  - The browser context was in-memory, with the cache disabled.
+  - Emulation: 915×412 landscape, DPR 2.625 (the Pixel 10a's real metrics:
+    1080×2424 px at 420 dpi), touch, Android UA, and CPU throttle ×1, ×4 or ×6.
+- **Real device, read-only:** the test Pixel 10a is connected over adb. It
+  runs **GrapheneOS** (Android 17) with the **Vanadium WebView 152**. The app
+  was cached/frozen in the background; its last foreground RSS was 512 MB.
+  Nothing was tapped or installed. The WebView devtools socket did not answer
+  because the process was frozen.
+- **Not done:**
+  - The running `emulator-5554` belongs to another session. It did not answer
+    adb within 120 s, and it was left alone.
+  - No APK was built or installed. The disk fell to 0 bytes free during the
+    session, so the emulator tier was skipped.
+- **Cleanup:** the server, Redis, the `serve-lib` route, the Chrome lock, the
+  CDP targets and the adb forward are all stopped or removed. The probe
+  scripts (~100 KB) were kept outside the repository (§7).
+
+### 2.1 Measurements
+
+**Rendering.** Emulated Pixel 10a in desktop Chrome on an M-series Mac, so
+the GPU is far stronger than the phone's:
+
+| Condition | fps | p50 / p90 frame | Notes |
+| --- | --- | --- | --- |
+| As shipped (smoothing `'high'`), first cold run | 10 | 100 / 117 ms | 60 long tasks totalling 5.6 s in 6 s |
+| As shipped, warm, three repeats | 19.0–19.1 | 50 / 67 ms | No long tasks, so the cost is GPU/raster |
+| Same, `imageSmoothingQuality` forced `'low'` | **60.0** | 16.7 / 18.2 ms | Only change |
+| Back to `'high'` | 19.0 | 50 / 67 ms | Reproducible toggle |
+| `'high'`, sheets over 1 MP not drawn | 25 | 34 / 50 ms | The filter cost is spread over tiles, scenery and actors |
+| `'low'`, CPU ×4 | 57–60 | 16.7 / 18.4 ms | Main thread is fine on M-series ×4 |
+| `'low'`, CPU ×6 | 46–48 | 17 / 33 ms | 12–14% of frames over 33 ms |
+
+Per frame: **224 `drawImage` calls**, about **193–215 MP** of source image
+area. In 3.6 s, 2196 draws came from 1–8 MP sheets, 5304 from images under
+1 MP, and 7480 from 128×64 tiles. The canvas backing store is 1830×824
+(the DPR is capped at 2).
+
+**Assets.** From the APK pack index:
+- 30,120 entries totalling 856 MB in 5 shards. The debug APK is 864,855,790 bytes.
+- Enemy stand sheets: median 3200×1920 (**24.6 MB RGBA decoded**); the largest,
+  万年树妖, is 8000×4800 (**153.6 MB**). 49 of the 300 sampled are over 4096 px
+  on a side, beyond many mobile GPUs' texture limit.
+- Player layer sheets: median 640×832, up to 2440×1808 (17.6 MB).
+- The image cache is **count-bounded** (1600 entries) and not byte-bounded.
+  Run and attack sheets load on top of stand sheets.
+- 16 `.json` entries (1.7 MB) are served to the page with MIME
+  `application/json` and parsed with `res.json()` (`sprite_meta.ts:118-150`).
+  That conflicts with the repo's no-JSON-serving rule.
+
+**Walking.** Facade tier, as Android calls it:
+
+| Pattern | RTT | Net / path in 4 s | Moving samples | C2S in 4 s |
+| --- | --- | --- | --- | --- |
+| One tap-to-walk | LAN | 819 / 838 px (210 px/s) | 76/77 | 1 PathRequest, 1 Run, 12 Move |
+| Joystick hold (re-target every 420 ms) | LAN | 645 / 708 px (177 px/s) | 64/77 | 10 PathRequest, 10 Run, 9 **Stand**, 13 Move |
+| One tap-to-walk | 150 ms | 653 / 670 px (168 px/s) | 62/78 | — |
+| Joystick hold | 150 ms | 429 / 429 px (**107 px/s**) | **40/78** | 10 PathRequest, 8 Run, 8 Stand, plus 2× ResourceError **无法到达** |
+| Joystick, real touch in Chrome (CPU ×1, ×4, ×6) | LAN | **0 px** in 6 s | — | Each re-target got "无法到达 (53,131)" |
+
+The C2S timeline of a held joystick repeats every ~417 ms as
+`Move, Stand, PathRequest, (RTT), Run`. During a tap-walk the driver
+rebuilds the snapshot 4.3 times per second. The hero position the UI sees
+jumps 64–72 px per snapshot, because the navigator's per-tick movement does
+not bump the facade revision (`web-facade/src/client/receive.rs:92` bumps
+only on frames).
+
+**Cast while walking.** A second client observed the actor, as
+`LandscapeHud` lets 攻击 fire mid-walk:
+- Tap-walk 1100 px, then 攻击 at 600 ms: the hero walked 280–410 px and froze
+  in phase Walking ("正在前往…"). Only 1 MoveResult came back for 5–6
+  checkpoints.
+- The next tap-walk moved about 200 px and then reported "前往 … 被打断".
+- Joystick held plus 攻击 every second: frozen from 2.0 s to the end of the
+  5 s window. Each new re-target failed with 无法到达.
+
+This is the desync `ea6c38ca3` already fixed in the Bevy client: the server
+stands the hero at its last checkpoint and drops later positions. The
+Android/phone facade path never received that fix.
+
+**Skills.** Server answers to the HUD's paths, captured from chat lines and
+frames:
+
+| HUD path | Result |
+| --- | --- |
+| F1 or F2 standing, in range, skill on quick bar | Works: target HP 84→79→73 |
+| Cast mid-walk | Walk freezes (above). A repeat press gets 重复使用该技能需要一定时间间隔 (the projected `cooldown` is 0 for all 64 skills) |
+| Skill learned but not on the quick bar (`buildAssistantSkillOrder` fallback 3, `resolveF1F2Slots` fallback) | **请先把技能放到快捷栏** |
+| 攻击 rotation picking a skill that costs 体力/怒气 (only `mana_cost` is checked) | **法力、体力、生命或怒气不足，无法使用该技能** |
+| 攻击 after a failed joystick move | **当前状态无法执行此操作** |
+| Mounted: `set_mount(false)` and `use_skill` in the same tap | Not reproducible with a new character (no mount). Same unacknowledged ordering problem |
+
+A new character gets a default quick bar (`server/default_quick_bar`), but
+existing characters keep the original **empty** `m_QuickSkill` (no backfill).
+The only way to bind a skill in the app is "装配", which always writes slot
+index 1 (`CharacterSkillsPanel.tsx:158`). So an older character's 攻击 falls
+through to non-quick-bar skills, and every cast is refused.
+
+**Main thread and WASM boundary.** Chrome with CPU ×4, `'low'` smoothing (to
+take the GPU out of the picture):
+- `facade.view()` ran 132 times in 6 s idle, about 1.1 ms each (once per
+  tick, from `syncRememberedAccount`, even when nothing changed).
+- `scene_view()` costs 0.2–0.4 ms.
+- `driver.run` costs 1.3–1.6 ms per call.
+- React re-renders: 6 per 6 s idle, 35 while joysticking, 13 while tapping.
+- The bridge shim spent 221 ms of `eval` on 87 frames (49 k base64 chars)
+  during combat at ×4.
+- About 20 `S2cStateUpdate` frames per second follow a cast. Each one is a full
+  snapshot rebuild plus an app re-render.
+- In Node on an M-series Mac, one snapshot plus one frame's facade reads
+  sustain only 1444 iterations in 3 s (about 2.1 ms each, mostly GC and
+  finalizer pressure from the getter clones). The JS heap grew 6.7 MB.
+
+**Protocol.** No drift that matters.
+- `LOGIN_VERSION` is 1 on both sides.
+- `schema/` is unchanged from 1dda3681d to 0.8.22.
+- The Android worktree's local, uncommitted additions (`immunity_seconds`
+  appended to `S2cStateUpdate`, plus 70 modified client/server files) are
+  backward-compatible FlatBuffers appends.
+- The facade decoded every frame from the 0.8.22 server.
+- Caveat: the APK's WASM was built from that dirty tree, not from 0.8.14.
+
+---
+
+## 3. Root causes in detail
+
+### 3.1 Lag
+
+1. **High-quality resampling of huge sources on every draw**
+   (`applySpriteSmoothing`, `WorldCanvas.tsx:67-73`). At the fixed scale
+   `0.84 × zoom` (`:521`), smoothing is on with quality `'high'` for every
+   tile, scene object and sprite layer. That is the single biggest cost,
+   measured at 19 fps against 60 fps on a desktop GPU. On a phone GPU, and
+   with the frozen-texture eviction a 512 MB process suffers, it is worse.
+2. **Whole sheets as textures.** A frame of a 320×240-cell 8-direction sheet
+   forces the full 3200×1920 sheet, or larger, into a GPU texture.
+   - A field with five monster kinds holds over 120 MB of decoded stand
+     sheets, before run and attack sheets.
+   - Sheets wider than the GPU's maximum texture size go to slow paths.
+   - `drawImage` on a not-yet-decoded `HTMLImageElement` decodes synchronously
+     on the main thread. `decoding = 'async'` does not apply to canvas, which
+     explains the 100 ms long tasks on the cold run.
+   - The LRU (`asset_url.ts:13`) counts entries, not bytes.
+3. **Too many draws.** About 90–120 ground tiles are drawn one by one as
+   128×64 images, scaled by +1 px to hide seams. Ground objects and scene
+   objects come on top, then 2–4 layers per actor. That makes 224 draws per
+   frame with no batching.
+4. **Facade access in the hot path.**
+   - Every projection struct is `#[wasm_bindgen(getter_with_clone)]`
+     (51 structs), so each property read clones in Rust and allocates a new
+     wrapper, which is freed later by a `FinalizationRegistry`.
+   - The render loop maps about 30 getters per entity per frame
+     (`WorldCanvas.tsx:423-474`). `snap.view.sheet?.profession` clones the
+     whole sheet, bag included.
+   - `buildSnapshot()` plus `syncRememberedAccount()` call `view()` twice per
+     tick or message (`driver.ts:1107-1148`).
+5. **Re-render granularity.** `useSyncExternalStore` at the `App` root
+   (`App.tsx:39`) re-renders the HUD, dialogue, modals and the open panel on
+   every revision, about 20 times per second after a cast.
+6. **The bridge** (`NativeWebSocketBridge.kt:72-80,297-300`):
+   - Each frame is base64-encoded and wrapped in a JS source string.
+   - The string is posted to the UI thread, then sent by `evaluateJavascript`
+     (IPC to the renderer, which parses and compiles the string), then
+     decoded with `atob`, then given to WASM. There is no batching.
+   - Sends go `btoa` → `@JavascriptInterface` (a synchronous binder call).
+7. **Possible device factor, not verified:** GrapheneOS has a per-app
+   **WebView JIT** restriction. With JIT off, V8 runs JS in Ignition only and
+   WASM through the DrumBrake interpreter, which is several times to an order
+   of magnitude slower. Check *Settings › Apps › 仙侣奇缘 › Exploit protection*
+   (WebView JIT) on the Pixel. It does not explain the GPU-bound 19 fps, but
+   it would multiply every main-thread number above.
+
+### 3.2 Walking
+
+1. **The joystick is a fresh trip every 420 ms.**
+   - `VirtualJoystick` emits at most every 420 ms, through a 120 ms
+     `setInterval`.
+   - `handleJoystick` calls `walkTo(player + (dx·320, dy·220))`, then
+     `walk_to_pos`, then `MobileAction::WalkTo`, then `travel()`.
+   - `Navigator::travel()` always runs `finish_run` (Move + **Stand**), then
+     `clear_route`, then `request_path` (server `C2sPathRequest`). Only after
+     the RTT does it send `Run`.
+   - The Bevy walker implements source `DoRun` re-targeting instead.
+     `client/src/movement_sync/path_request.rs:31-56`: "a retarget never
+     passes through DoStand / a stand frame"; it sends a new `Run` and keeps
+     the path. It also finds paths locally on the static grid
+     (`movement_sync/local_route.rs`), so the first step happens in the same
+     frame.
+   - The facade navigator has neither (the phone design doc lists this as
+     M5, still open).
+2. **Fixed-distance aim into walls.** A point 320 px ahead that falls in a
+   blocked cell yields `NoPath`, and the hero does not move at all. The PC
+   touch pad aims 192 px ahead through `request_walk_path` (source `DoRun`).
+   The source clamps to the reachable end; a stick needs a
+   walkable-point-along-ray search.
+3. **Cast while running** (§2.1): freeze at the confirmation leash, then
+   `被打断` on the next walk.
+4. **Other blockers inside `walk_to`.**
+   - `navigation.rs` refuses every walk while 挂机 runs (挂机中，请先停止挂机再前往).
+     The HUD shows this only as a toast.
+   - `walk_to` also resets the open panel on every joystick emission.
+5. **Choppy hero.** The navigator moves every tick, but the revision bumps
+   only on server frames, so the canvas sees about 4 position updates per
+   second and smooths them with an 18/s exponential follow. The result is
+   lag and visible speed pulsing.
+
+### 3.3 Skills
+
+The HUD goes straight to `ClientCommand::UseSkill` (`mobile_actions.rs:161-178`).
+None of the source `KmGame::UseQuickSkill` / `KmSpc::UseSkill` rules run on
+this path:
+- standing only; a press while running only shortens the path;
+- not while casting;
+- not while cooling down;
+- face the aim point;
+- target resolution through `source_quick_skill_aim`.
+
+In the desktop client those rules live in **Bevy-only** code
+(`client/src/game_render/local_swing/quick_skill.rs`), so the facade cannot
+reuse them. On top of that:
+- the projection has no live cooldown and no non-mana costs;
+- `skill_rotation.ts` falls back to skills that are not on the quick bar;
+- 攻击 targets the nearest enemy at any distance and does not approach it;
+- the dismount and the cast are sent in the same tick;
+- refusals land in `play.chat`, and the HUD shows only `play.notices`.
+
+### 3.4 Other findings worth fixing in any option
+
+- `DEFAULT_WS_URL` (the production game socket) and `APP_HOST` (the
+  production web host) are hard-coded: the WebView pretends to be the
+  production web origin. That conflicts with the open-source ops-config rule
+  (production domains belong in `~/.config/xlqy-ops/`).
+- The bridge comment and the asset-loader comment contradict each other
+  about which Origin the server accepts.
+- There is no 记住登录状态 or resume-token storage (`take_login_store` is never
+  drained).
+- There is no foreground/background lifecycle handling. Android freezes the
+  cached process, so the socket dies silently.
+- The test suites are not gates. `testkit/e2e436` reports 436/436 PASS, yet
+  E2E-057 "摇杆持续拖动移动" passes with netDist = 36 px and asserts only the
+  absence of 无法到达. Most cases drive `f.walk_to_pos(...)` directly rather
+  than touches, and the snapshot suite runs the TypeScript preview sandbox,
+  which simulates combat, AFK, potions and shops in TS (`driver.ts:441-1099`),
+  not the real rules.
+
+---
+
+## 4. How the three clients compare
+
+| | Android app (this) | `phone/` (web, Preact + Canvas2D, procedural) | Desktop / Bevy |
+| --- | --- | --- | --- |
+| Game rules | Facade (good). A 650-line TS preview sandbox re-implements combat, AFK and items for demos (bad) | Facade. Small TS heuristics (`world/pursuit.ts` re-attack loop) | Shared crates plus Bevy-only movement and cast rules |
+| Movement | Navigator `travel()` per 420 ms; Stand plus server path each time | Same facade path, re-aim every 240 ms, so the same stop-start | Correct: local FindPath, source `DoRun` retarget without Stand, cast gate |
+| Casting | No gate, no cooldown, falls back to non-quick-bar skills | Direct `use_skill` too (`ui/world/World.tsx:71`), same gaps | Correct (`local_swing/quick_skill.rs`, ea6c38ca3) |
+| Rendering | Canvas2D, original full sheets, `'high'` smoothing, 224 draws | Canvas2D, cached procedural tiles and actors, byte-budgeted LRU | wgpu, GPU atlases, native |
+| Size | 865 MB APK (all 30,120 originals, uncompressed) | About 600 KB brotli first play (dist 31 MB including map frames) | Native client plus package. Bevy web WASM is 52.8 MB / 11 MB brotli |
+| UI | React, landscape, many panels (good coverage) | Preact, portrait-first, panels M1–M4 | PC source UI (800×600) |
+| Network | Native socket, base64 plus `eval` per frame | Browser WebSocket, binary | Native |
+| Tests | Many cases, weak assertions, preview-based | Real-server review runs and snapshot sheets | Cast and movement harnesses (cast_motion_tests) |
+
+In short:
+- `phone/` got the architecture right: logic in the facade, a small download,
+  a binary socket, a byte-budgeted cache.
+- The Android app got coverage right: panels, landscape HUD, original art
+  that the owner may want.
+- Both inherit the same facade movement and cast gaps.
+- The desktop already has the right movement and cast semantics, but they sit
+  in Bevy code that neither web client can use.
+
+---
+
+## 5. Redesign options
+
+### Option A: one mobile web client (`phone/` + Android shell) on the shared Rust core *(recommended)*
+
+```
+ FlatBuffers WS ──► web-facade WASM ──► xlqy-movement (new shared crate: walker,
+                    (xlqy-app/core/wire)   local FindPath, DoRun retarget, cast gate)
+        ▲                │  render_frame(): packed Float32Array per frame
+        │                │  section revisions: scene / sheet / play / panels
+ binary socket           ▼
+ (no base64)     TS: WebGL2 sprite batcher  +  Preact UI (HUD, panels)
+ Android shell: WebViewAssetLoader, lifecycle/resume, back, safe area, asset packs
+```
+
+- **Pros:**
+  - One client for browser and APK; the PWA and the APK share all code.
+  - Rules stay in Rust and are *moved out of* Bevy, which fixes `phone/`,
+    Android and any future client at once.
+  - Fast iteration (Vite).
+  - A small base install.
+  - Reuses the facade, the Android panels and the `phone/` work.
+- **Cons:**
+  - WebView GPU performance is less predictable than native.
+  - The WebGL2 renderer and the atlas pipeline are new code.
+  - Some WebView-specific behaviour: frozen background, input latency.
+- **Risk gate:** the M2 renderer spike must reach the frame budget on the
+  Pixel 10a (and on a low-end reference device) before the UI is rebuilt.
+
+### Option B: Bevy native for Android (desktop client + mobile layer)
+
+The desktop Bevy client is built for `aarch64-linux-android` (cargo-apk or
+xbuild, wgpu on Vulkan or GLES). It reuses `game_render`, `movement_sync`,
+`local_swing`, the touch pad and the `world_view` / `mobile_hud` work from
+the earlier mobile layer.
+
+- **Pros:**
+  - Movement, casting and rendering are already correct and GPU-batched.
+  - No WebView, no JS boundary.
+  - The same code as the desktop release.
+- **Cons:**
+  - The UI is the PC source UI, and the owner rejected the PC login/HUD on
+    phones. A mobile-native UI in `bevy_ui` costs more than DOM/CSS.
+  - Android IME for Chinese chat and names is weak in Bevy/winit.
+  - Lifecycle issues: surface loss, suspend.
+  - Large native `.so`; new toolchain (NDK and the Rust Android target are
+    not installed, about 2 GB).
+  - The mobile web/PWA remains a separate client.
+- **When to choose it:** if WebGL2 in the WebView cannot hold 50 fps on the
+  target phones after M2, or if the owner wants exact PC visuals on phones.
+
+### Option C: TWA/PWA of the existing Bevy web client
+
+- **Pros:** almost no new code.
+- **Cons:**
+  - The 52.8 MB WASM (11 MB brotli) is exactly what the owner already
+    rejected for phones.
+  - Single-threaded Bevy WASM on mobile WebGL2.
+  - The PC UI.
+- Not recommended.
+
+*(Kotlin UI plus Rust over JNI was considered and dropped. It moves the UI
+and renderer into a third stack with no reuse, and raises the risk that
+rules leak into Kotlin.)*
+
+### Recommendation
+
+**Option A**, built in the order of §6, with **Option B as the fallback at the
+M2 gate**. The first milestone (shared movement and casting in Rust) is
+needed by every option, and it fixes walking and skills even before any new
+renderer exists.
+
+---
+
+## 6. Option A in detail
+
+### 6.1 Architecture and code ownership
+
+- **New shared crate `client/crates/movement`**, or a module in `xlqy-core`,
+  ported from `client/src/movement_sync` and
+  `client/src/game_render/local_swing/quick_skill.rs`:
+  - walker state, local route (`source_path` FindPath on the map's static
+    grid from the nav digest or map frame);
+  - `DoRun` retarget without Stand;
+  - checkpoint cadence and the confirmation leash;
+  - `MoveResult` handling;
+  - the quick-skill press decision (Cast, StopRun or Ignored), the cast
+    cooldown and in-flight state;
+  - mount handling (dismount, then wait for the ack, then cast).
+
+  Bevy and the facade both depend on it; Bevy keeps only the ECS glue. That
+  is the M5 the phone design already called for.
+- **Facade API v2.** All of it is Rust; TS only forwards input.
+  - `stick(dx, dy, now)` / `stick_release()`: aim along the direction,
+    clamped to the farthest walkable point on that ray (from the obstacle
+    grid), retargeting the live Run.
+  - `tap_world(x, y)`, `tap_entity(id)`: approach-and-act per source
+    `DoWithObject` (talk, pick up, attack lock).
+  - `press_skill(slot)`: the source `UseQuickSkill`.
+    - Target is the locked target, else the nearest hostile inside
+      400×300, else the hero.
+    - The skill must be on the quick bar; the press is refused locally
+      otherwise.
+    - While running, the press stops at the next point, then casts. Whether
+      the second step is automatic is an owner decision; the rule is coded
+      in Rust.
+    - Cooldown, cost (mana/体力/怒气) and mounted checks come with typed
+      refusal reasons.
+  - `press_attack()`: the HUD's single big button. It runs the 挂机助手
+    `attack_slots` order, but inside Rust, against the server's quick bar.
+  - `quick_bar_assign(skill, slot)` with a free-slot helper.
+  - `render_frame(now) -> Float32Array`: hero and entities as id-hash, x, y,
+    dir, action, frame, sprite-key and hp-ratio, plus FX. One call per frame,
+    with no getters.
+  - Section revisions (scene, sheet, play, per panel), so the UI re-renders
+    only what changed; the snapshot is built from plain data with no
+    `getter_with_clone` in hot paths.
+  - Feedback: every server refusal line becomes a typed `notice` with a kind
+    (rejected cast, path, state), and the HUD shows it as a toast.
+- **Delete** the TS preview sandbox. Offline demos use a recorded FlatBuffers
+  session replayed through the real facade, which the facade tests already
+  build frames for.
+
+### 6.2 Rendering pipeline
+
+**Engine.** WebGL2 (`OffscreenCanvas` in a worker where available),
+instanced quads, one draw call per atlas page per layer. Canvas2D stays only
+as a fallback, with `imageSmoothingQuality` at `'low'` and per-frame atlas
+crops, never whole sheets.
+
+**Ground.**
+- Prebake 1024×512 ground chunks per map: offline in the asset tool, or once
+  at map load into GPU textures from the 128×64 tiles.
+- Use about 6–12 quads per frame instead of about 120 draws. Animated tiles
+  stay as their own small atlas.
+
+**Actors and scenery.**
+- An offline tool, `tools/mobile_atlas`, trims every frame of every action
+  sheet to its opaque box. It keeps the anchor and per-frame offsets from the
+  existing meta (player, mount, NPC, enemy, skill FX).
+- It downscales the frames to the mobile render scale (0.84 at DPR ≤ 2, so
+  about 1.0–1.25× of the on-screen size) and packs them into 2048×2048 atlas
+  pages.
+- Page format: WebP, plus KTX2 (ETC2/ASTC) once measured.
+- Metadata is a FlatBuffers art table (as `phone/` does with `.bin`), not
+  JSON.
+
+**Budgets.**
+- Byte-budgeted texture cache, starting at about 192 MB on a 4–8 GB phone.
+- Decode through `createImageBitmap` in a worker; never draw a source that is
+  not decoded yet.
+- Prefetch the atlas pages of entities inside the server's ±512×±384
+  coverage.
+
+**Resolution.** Cap DPR at 2. Add a dynamic resolution scale from 1.0 down
+to 0.75 when p90 exceeds 20 ms.
+
+**Y-sort.** The existing single queue (scene objects and entities by sort-Y)
+moves to a typed-array sort on the frame data.
+
+**Art source, an owner decision.**
+- (i) Original art via the mobile atlases (default; faithful).
+- (ii) The procedural art from `phone/` (tiny, already chosen for the
+  browser).
+
+The renderer takes both through the same atlas interface.
+
+### 6.3 Input model (landscape)
+
+**Movement.**
+- A floating joystick appears where the left thumb lands in the left 40% of
+  the screen.
+- The stick goes through `stick()` (Rust); continuous, no Stand between aims.
+- Tap on the ground walks there.
+- Tap on an NPC or a drop approaches and acts.
+- Tap on an enemy locks the target (ring) and starts attacking.
+- Long-press on an enemy opens its info.
+
+**Combat cluster (bottom right).**
+- One large 攻击 button calls `press_attack()`.
+- F1–F4 sit in an arc; a page toggle shows F5–F8. A slide-up opens F9 and
+  F10.
+- Each slot shows a cooldown ring and a cost-shortfall tint from the
+  projected skill state.
+
+**Targeting.**
+- The locked target is shown in the top-center target pill. Tap the pill or
+  the empty ground to clear it.
+- Auto-target is `source_quick_skill_aim` in Rust.
+
+**Quick bar sync.**
+- The slots *are* the server's `m_QuickSkill` F1–F10.
+- The skill panel's "装配" asks which slot (a drag or a slot picker), calling
+  `assign_quick_skill(skill, slot)`.
+- An existing character whose quick bar is empty gets a one-time prompt to
+  fill it from the default declaration's order, as a server command.
+
+**Quick items.** Five slots (`use_quick_item`) above the combat cluster, plus
+travel items.
+
+### 6.4 HUD and UI layout (915×411 CSS px on the Pixel 10a)
+
+```
+┌───────────────────────────────────────────────────────────────────────┐
+│ [头像 Lv HP/MP/EXP]  [buffs]      [target pill]          [minimap][≡] │
+│ [task chip]                       [toast: refusal / notice]           │
+│                                                                       │
+│                          world (full screen)                          │
+│                                                                       │
+│  (floating stick)                              [qi1..qi5]  F3  F4     │
+│  [挂机][坐骑][打坐]        [chat strip 1 line]         F2  ( 攻击 )   │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+- Safe-area insets come from the shell. Every hit target is at least 44 px.
+  The HUD covers at most about 18% of the world area.
+- Panels (bag, character and skills, tasks, shop, warehouse, map, social,
+  AFK, settings) are side sheets, reusing the Android app's panels ported to
+  the `phone/` Preact component set. Back closes the top sheet.
+- Updates are selector-based: HUD numbers re-render at most 10 times per
+  second from section revisions, panels only when their section changes,
+  and the world never re-renders through Preact.
+
+### 6.5 Assets: size and loading
+
+> **Superseded (2026-11-29, decision 4 revised):** there is no base APK and
+> nothing is streamed. Every pack below is bundled in the one complete APK;
+> the proposal is kept only as the record of what was considered.
+
+Today the debug APK is 865 MB, holding all 30,120 originals uncompressed,
+including 40 MB of audio and the 201 MB of enemy sheets.
+
+**Proposal: a base APK of at most 40 MB.** It holds:
+- the shell, the web bundle, the WASM (1.9 MB raw);
+- the art table;
+- the atlases for login, 杭州城 and the starter fields;
+- the UI.
+
+**Map packs.** Per-region atlas packs (`.pack` with a FlatBuffers index, as
+now), either:
+- bundled in the APK for the offline/QQ-group build, the "完整版" with an
+  estimated 150–250 MB of mobile atlases; or
+- streamed on first entry from the static download host (binary only; no
+  JSON on any serving path).
+
+**Integrity.** Each pack is verified by its digest (the XLPK index gains a
+SHA-256 per pack). Packs live in app storage.
+
+**First-load target:** under 3 s to interactive on the Pixel 10a with the
+base APK. Every first map-pack fetch shows its progress.
+
+The atlas tool's output size is the M2 measurement, so the 150–250 MB
+estimate must be confirmed there.
+
+### 6.6 Networking
+
+- **No base64 or `eval` bridge.** Prefer the WebView's own `WebSocket` with
+  `binaryType = 'arraybuffer'` from a `WebViewAssetLoader` origin
+  (`https://appassets.androidplatform.net`). That origin is added to the
+  server's `XLQY_WEB_ORIGINS` through the ops config, not through code and
+  not by spoofing the production web host.
+- If a native socket is still needed (proxies, TLS pinning), deliver frames
+  through `WebViewCompat.postWebMessage` / `WebMessagePortCompat` with
+  `ArrayBuffer` payloads (androidx.webkit `WEB_MESSAGE_ARRAY_BUFFER`),
+  batched once per animation frame.
+- **Reconnect and lifecycle.**
+  - Implement 记住登录状态 through `take_login_store` and the resume token
+    (`restore_login`); the facade and server already support it.
+  - On `onStop`, keep the socket for N seconds, then close it cleanly.
+  - On `onStart`, resume: `C2sResume`, then a fresh world snapshot, then the
+    navigator re-placed.
+  - Show the facade's reconnect state in the HUD.
+- **Server URL** comes from build configuration or ops config, never a
+  hard-coded production URL in the repo.
+
+### 6.7 Testing: E2E-first, the same gate as the desktop release
+
+1. **Facade tier (Node, CI, minutes).** These are the probes of this
+   diagnosis turned into tests:
+   - Real server, throwaway Redis, token-seeded accounts.
+   - Assertions:
+     - Joystick hold for 4 s at 150 ms RTT keeps at least 90% of samples
+       moving and sends no `C2sStand` between aims.
+     - Cast while running sends no `UseSkill` until the hero stands, and the
+       server and client positions stay within one cell (observer client).
+     - Non-quick-bar, cooling and short-on-cost presses are refused locally
+       with a typed reason.
+     - Blocked-direction stick moves to the reachable point.
+2. **Browser tier (dedicated Chrome, emulated phone).**
+   - The real bundle, with assets fulfilled from the packs.
+   - Touch input only.
+   - Frame gate at CPU ×4: p90 ≤ 20 ms and fewer than 2% of frames over
+     33 ms, idle, joystick and combat.
+   - Long tasks under 50 ms.
+   - Texture cache within budget.
+3. **Emulator tier (AVD arm64, headless, `-no-snapshot-save`).**
+   - Install the APK and drive the same scenarios with
+     `adb shell input` / WebView CDP touches.
+   - `dumpsys gfxinfo` / `meminfo` gates.
+   - Assertions against server truth from an observer client, not against
+     the client's own state.
+4. **Device pass (Pixel 10a, GrapheneOS, WebView JIT on and off) and the slow
+   link** before release. These join the existing browser, Windows and
+   slow-link E2E gate.
+
+A pass requires movement and HP changes confirmed by the server. "No error
+notice" is not a pass.
+
+### 6.8 Milestones
+
+| # | Content | Done when |
+| --- | --- | --- |
+| **M0** (spike, 2–3 days) | Measure on the Pixel 10a with throwaway changes in a copy: `'low'` smoothing, DPR 2, no per-frame `view()`. Check the GrapheneOS WebView JIT setting. Atlas-tool prototype on 3 enemies and 1 player variant: real sizes. | Device fps and memory numbers; the atlas size estimate replaces the 150–250 MB guess |
+| **M1** | Shared movement and cast crate (ported from Bevy, Bevy switched to it); facade `stick` / `tap_*` / `press_skill` / `press_attack` / quick-bar assign; typed refusals; live skill cooldown and costs in the projection | Facade-tier gate green; desktop cast and motion tests still green |
+| **M2** | WebGL2 batcher, ground chunks, atlas tool plus FlatBuffers art table, byte-budgeted cache, `render_frame()` | Browser-tier frame gate; **go/no-go for option A against B on the Pixel 10a** |
+| **M3** | Landscape HUD and UI on Preact (ported panels, quick-bar editor, toasts); section revisions | Every HUD control maps to a facade action; panels reviewed on device |
+| **M4** | Android shell v2: `WebViewAssetLoader`, binary socket, lifecycle and resume, back, safe area, every pack bundled, client-version gate | One complete APK; zero runtime resource downloads (build fails on an off-origin asset URL); an outdated APK is told to install the new one, never downloads it; reconnect survives a background freeze |
+| **M5** | Emulator and device E2E gates in the release checklist; first release | All four test tiers green, plus the slow-link pass |
+
+### 6.9 Decisions for the owner
+
+1. Option A, with B as the fallback at the M2 gate?
+2. Phone art: original art in mobile atlases by default, or procedural as in
+   `phone/`, or both, selectable per device?
+3. Stick plus cast: should a skill press while running auto-cast after the
+   stop (one press), or follow the source exactly (the first press stops,
+   the second casts)?
+4. Distribution: a complete offline APK (about 150–250 MB, estimated) for the
+   QQ group, a base APK with streamed map packs, or both?
+5. May the app origin (`https://appassets.androidplatform.net`) be added to
+   the production `XLQY_WEB_ORIGINS` through the ops config, so the native
+   socket bridge can be removed?
+
+---
+
+## 7. Evidence index
+
+**Android app** (the untracked `android/` of `feat/android-mobile-v0814`):
+- `web/src/world/WorldCanvas.tsx`:
+  - 67-73: `'high'` smoothing;
+  - 399-407: DPR, `getBoundingClientRect` per frame;
+  - 423-474: per-frame getters;
+  - 521: scale 0.84;
+  - 997-1039: tap handling.
+- `web/src/core/asset_url.ts`: 13 (count-bounded LRU of 1600), 81-112 (lazy
+  `Image`, drawn before decode).
+- `web/src/core/driver.ts`:
+  - 20: hard-coded production WS;
+  - 441-1099: TS preview sandbox;
+  - 1107-1148: `run`, `buildSnapshot`, `view()` per tick.
+- `web/src/App.tsx`: 39 (root `useSyncExternalStore`), 62-65 (20 Hz tick).
+- `web/src/hud/VirtualJoystick.tsx`: 11, 23-49 (420 ms emit).
+- `web/src/hud/LandscapeHud.tsx`: 206-222 (dismount and cast in one tick),
+  224-254 (nearest enemy at any range), 256-260 (fixed 320×220 aim),
+  262-273.
+- `web/src/core/skill_rotation.ts`: 97-106 (non-quick-bar fallback), 131
+  (mana-only check), 167-168.
+- `web/src/panels/CharacterSkillsPanel.tsx:158`: "装配" always slot 1.
+- `app/src/main/java/com/xlqy/mobile/NativeWebSocketBridge.kt`: 72-80, 297-300
+  (per-frame base64 and `evaluateJavascript`).
+- `XlqyAssetPack.kt:169,186`: production host, JSON MIME.
+- `app/build.gradle.kts`: `noCompress` on every asset type.
+- `testkit/e2e436/suite_01_04.mjs:741-753`: weak joystick assertion.
+
+**Facade and core** (same worktree):
+- `client/crates/web-facade/src/game/mobile_actions.rs`: 118-127 (WalkTo
+  goes through `travel`), 161-178 (raw UseSkill).
+- `client/crates/web-facade/src/game/navigation.rs`: `walk_to` (refused
+  during 挂机, panel reset).
+- `client/crates/core/src/navigation/navigator/reply.rs`: `travel()` (Stand
+  and server path every time).
+- `client/crates/web-facade/src/projection/scene.rs`: 493-498 (navigator
+  position), 711 (cooldown is a static field).
+- `client/crates/web-facade/src/client/receive.rs:92`: revision bumps only on
+  frames.
+- `getter_with_clone` on 51 projection structs.
+
+**Desktop references:**
+- `client/src/movement_sync/path_request.rs:10-56` (retarget without Stand)
+  and `local_route.rs` (local FindPath).
+- `client/src/game_render/local_swing/quick_skill.rs` (cast gate; commit
+  ea6c38ca3).
+- `client/crates/core/src/skill_targeting/quick.rs` (shared aim).
+- Server quick-bar rule: 25a3e1911 / 541c885b4.
+
+**Probe scripts** (kept outside the repository, in the diagnosis session's
+scratch directory `android-diag/`):
+- `harness.mjs`, `probe1..6.mjs`: facade tier.
+- `cdp.mjs`, `run_live*.mjs`, `run_render*.mjs`: browser tier.
+- `pack.mjs`, `packstats.mjs`: asset pack analysis.
+
+They need a server, a Redis and seeded tokens, which were all removed.
+
+---
+
+## 8. M0 results (2026-11-29)
+
+Branch `feat/mobile-m0`, based on `integration/parity-1122` at e57a95605
+(0.8.23). Everything below was measured; nothing is extrapolated unless it
+says so.
+
+### 8.1 The `mobile/` project
+
+```
+mobile/
+├── index.html, spike.html        app shell; M0 renderer spike page
+├── package.json, vite.config.ts  pnpm, Vite 8, TypeScript 6, Preact 10, flatbuffers
+├── scripts/                      build-wasm (facade -> src/generated, gitignored),
+│                                 gen-art-schema (flatc-rs TS readers), dev (Tailscale bind),
+│                                 csp, no-json-gate, copy-maps, copy-map-frames, budgets
+├── src/
+│   ├── app/                      facade driver, config (server URL = build config), storage   <- phone/
+│   ├── art/                      procedural-art plumbing and painters                         <- phone/
+│   ├── ui/                       Preact component set (pregame screens, sheets, toasts)       <- phone/
+│   ├── world/                    camera, Y-queue, quests, procedural painter glue             <- phone/
+│   ├── panels/                   landscape panels ported to Preact, live facade only          <- v0814 android/web
+│   └── render/                   NEW: WebGL2 batcher, page cache, ground chunks, art table,
+│                                 facade frame source; art_fbs/ = generated readers
+├── spike/                        renderer spike entry (measurement hooks on window.__m0)
+├── test/                         vitest: procedural art (phone/), art table round trip,
+│   └── perf/frame-gate.mjs       browser-tier frame gate (CDP, emulated Pixel 10a)
+└── android/                      Kotlin shell for M4                                          <- v0814 android/
+schema/mobile/art.fbs             append-only FlatBuffers art table
+tools/mobile_atlas/               atlas tool (uv; Pillow, NumPy, flatbuffers) + pytest
+tools/procedural_art/             phone art-table builder (copied; `pnpm run art`)
+```
+
+What was deliberately not copied: the TS game-rule sandbox
+(`driver.ts:441-1099`), every `.json` asset and loader (`sprite_meta.ts`,
+`asset_url.ts`), the hard-coded production socket and web host, the base64
+`NativeWebSocketBridge`, `LandscapeHud`/`VirtualJoystick` (input is M1),
+and `AfkPanel` (sandbox-driven; the facade AFK settings sheet from `phone/`
+is kept). The Android shell now serves from
+`https://appassets.androidplatform.net` (decision 5) and 404s JSON.
+
+**Facade dependency (blocker for M1).** The committed `web-facade` on the
+integration branch has no scene projection: `scene_view`, `map_scene`,
+`map_grid`, `on_map_resource`, `walk_to_pos`, `attack_entity`, `use_skill`,
+`assign_quick_skill` and the `Scene*View` classes exist only as uncommitted
+work behind `phone/`. `mobile/` typechecks and runs against that projection;
+M0 built it from a scratch copy of the integration tree with that work
+applied (`XLQY_FACADE_CLIENT=<client dir> pnpm run wasm`). Facade API v2
+(M1) must land the projection (or `render_frame()`); `src/render` already
+reads only through the `FrameSource` interface.
+
+**flatc-rs bug found.** The TypeScript output for a vector of strings wraps
+the element in an extra `__indirect` (`ByteBuffer.__string` already follows
+the offset), so `AtlasComposite.layers(i)` returns garbage.
+`art_table.ts` reads that vector directly; fix it upstream and drop the
+workaround. The Python output of flatc-rs is model classes only (no
+builder), so the atlas tool writes with the `flatbuffers` runtime and takes
+every field slot from the `.fbs` (`fbs_slots.py`, unions = two slots).
+
+### 8.2 Atlas tool and art table
+
+`tools/mobile_atlas/build_atlas.py` reads only the existing sprite meta:
+`data/sprites/actor_sprites.json` (enemy/NPC/pet/summon grids and anchors),
+the player manifest's packed cells (`[w, h, left, top]` on the 320x240
+canvas), `data/items/mounts.json` (mount bodies, rider layers and
+`layer_orders`), `assets/skills/manifest.json` (FX frames and centres) and
+the typed map frames (tiles, ground and scene objects). Every frame is
+trimmed to its opaque box, box-filtered to 0.84 texels per source pixel,
+deduplicated by content and packed (skyline, 1 px transparent border) into
+2048x2048 WebP pages (colour q84, alpha lossless). A frame records its page
+rectangle and its box in source pixels relative to the anchor, so the
+renderer's world rectangles never depend on the atlas scale. Map scenery is
+ordered by where it is first used, so neighbouring objects share pages.
+
+Resampling matters: Lanczos rings at alpha edges and costs 39–45% more bytes
+than the box filter (enemies 11.3 MB against 6.9 MB, player 4.9 against
+2.7 MB) for no visible gain at 0.84.
+
+**Prototype set (q84, scale 0.84):**
+
+| Group | Source PNG | Source decoded RGBA | Atlas texels | Pages (packing) | WebP | Lossless ref |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 enemies | 12.8 MB | 783 MB | 26.9 M | 8 (0.82) | **6.9 MB** | 19.5 MB |
+| — 万年树妖 (8000x4800, 800x600 cells) | | | 24.6 M | | ~6.3 MB | |
+| — 蝙蝠 (240x180 cells, 4 sheet sizes) | | | 1.4 M | | ~0.35 MB | |
+| — 山鸡 (median 3200x1920) | | | 1.0 M | | ~0.25 MB | |
+| warrior-male, look 1, all 26 actions (clothes, weapon, shadow) | 3.2 MB | 111 MB | 7.4 M | 2 (0.94) | **2.7 MB** | 5.5 MB |
+| mount 武士/001 + rider 武士/男 (骑站, 骑行) | 1.0 MB | 295 MB | 2.5 M | 1 (0.63) | **0.9 MB** | 2.0 MB |
+| 杭州城 ground: 191 tiles + 202 ground objects | 9.6 MB | 135 MB | 19.4 M | 6 (0.78) | **3.5 MB** | 17.1 MB |
+| 杭州城 scene objects (392 sprites, 1406 frames) | 21.2 MB | 742 MB | 48.4 M | 14 (0.84) | 11.0 MB | 33.9 MB |
+| 杭州城 NPCs (61 sheets seen in the session) | 4.4 MB | 1.4 GB | 12.7 M | 5 | 4.7 MB | |
+
+The art table for all of it is 320 KB. On the GPU the prototype set is 7x
+smaller than the source sheets (3.4 GB of decoded sheets against 0.47 GB of
+atlas texels: 7x for the enemies, 29x for the mount, 1.7x for the ground
+tiles). The download shrinks less (WebP of trimmed frames against PNG of
+whole sheets: 0.54x for the enemies, 0.84x for the player).
+
+**Ground chunks are baked at runtime.** Baking 杭州城 offline into 1064
+chunks of 1024x512 world px is 393 Mtexel and **136 MB** of WebP
+(128 KB/chunk), against 3.5 MB for its tile and ground-object atlas. The
+renderer bakes chunks from the atlas instead (§8.3).
+
+**Full package, measured** (every frame trimmed, packed and encoded in
+memory; `--set full --measure-only`):
+
+| Group | Source PNG | Source decoded | Atlas texels | Pages | WebP at 0.84 | WebP at 0.6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| enemies (201 sprites, 62,004 frames) | 201 MB | 27.9 GB | 551 M | 153 | 157 MB | 102 MB |
+| NPCs (701) | 112 MB | 20.1 GB | 149 M | 43 | 47 MB | 30 MB |
+| pets (123) | 69 MB | 13.2 GB | 203 M | 56 | 61 MB | 41 MB |
+| summons (7) | 9 MB | 0.7 GB | 23 M | 7 | 7.5 MB | 5.0 MB |
+| player (6 variants x 11 looks x 26 actions + glows) | 172 MB | 4.5 GB | 348 M | 93 | 157 MB | 102 MB |
+| mounts and riders (30 mounts, 11 looks) | 62 MB | 10.0 GB | 147 M | 42 | 57 MB | 37 MB |
+| skill FX (274) | 29 MB | 2.4 GB | 99 M | 29 | 27 MB | 18 MB |
+| maps (92: tiles, ground and scene objects) | 228 MB | 4.3 GB | 407 M | 116 | 96 MB | 54 MB |
+| **total** | **883 MB** | **83 GB** | **1,927 M** | **539** | **609 MB** | **389 MB** |
+
+**This replaces the 150–250 MB estimate of §6.5: the complete offline set
+of mobile atlases is 609 MB at scale 0.84 (389 MB at 0.6),** plus about
+40 MB of audio and 3 MB of code, so a 完整版 APK is about 650 MB (today's
+debug APK is 865 MB). Trimming saves GPU memory and decode time far more
+than download bytes, because PNG and WebP already compress empty cells well.
+The 40 MB base APK (WASM 1.9 MB, code 0.2 MB, art table 0.3 MB, 杭州城
+14.5 MB, its NPCs 4.7 MB, six player variants at look 1 about 16 MB, the
+starter mounts about 6 MB, UI) is about 45–50 MB at 0.84. At 0.6 the
+same content is about 30 MB (estimated from the measured per-group 0.6/0.84
+ratios, 0.56–0.68), so the base APK needs either scale 0.6 for its content
+or a base subset (core actions only; other looks and actions streamed).
+KTX2 (ETC2/ASTC) pages are not measured yet.
+(Decision 4 was revised after these measurements: no base APK, the complete
+APK only, so the base-subset figures above are no longer a target.)
+
+### 8.3 Renderer spike
+
+`src/render`: WebGL2 instanced quads (one instance = world rectangle, texel
+rectangle, array layer, alpha; `gl_VertexID` corners). Atlas pages live in
+the slots of one `TEXTURE_2D_ARRAY` sized to the byte budget (192 MB = 12
+slots of 2048x2048); a page is fetched, decoded with
+`createImageBitmap(premultiply)`, uploaded with `texSubImage3D` into a free
+or least-recently-used slot, and only then drawn. Ground chunks (1024x512
+world px, 860x430 texels) are baked from the tile and ground-object atlas
+into layers of a second array texture (48 MB LRU, at most 2 bakes a frame).
+Scene objects and actor layers are Y-sorted as `Uint32` keys
+(`sortY << 16 | instance`) with the native typed-array sort. A frame is
+**2 draw calls** (ground chunks; Y-sorted layer) plus one for animated
+ground objects when any are visible. The facade is read once per revision
+(`FacadeFrameSource`), never per frame.
+
+**Conditions.** The dedicated Chrome 158 (CDP), emulated Pixel 10a:
+915x412 CSS px, DPR 2.625 (backing store capped at DPR 2: 1830x824), touch,
+Android WebView UA, in-memory context, cache disabled. Live local server
+0.8.23 with `--debug-simulation` on a throwaway Redis, resume-token
+accounts. 8 s windows of rAF intervals after an 8 s warm-up. The old APK
+bundle ran unmodified with `/static` and `/nav` served from its own packs
+and the base64 bridge reproduced, as in §2.
+
+**Scene A, crowd** (50 entities: 20 山鸡, 12 蝙蝠, 4 万年树妖 from the combat
+showcase, plus NPCs; 18 scene objects in view):
+
+| Client | CPU | fps | p50 / p90 / p99 ms | > 33 ms | Long tasks |
+| --- | --- | --- | --- | --- | --- |
+| **spike** | x1 | 60.0 | 16.7 / 18.1 / 18.6 | 0% | 0 |
+| **spike** | x4 | 59.9 | 16.6 / 18.4 / 18.7 | **0%** | 0 |
+| **spike** | x6 | 60.0 | 16.7 / 18.2 / 18.7 | 0% | 0 |
+| old APK, `'high'` | x1 | 4.5–16.8 | 65–250 / 67–267 / – | 86–100% | up to 31 (7.6 s) |
+| old APK, `'high'` | x4 | 0.9 | 1149 / 1170 / – | 100% | 8 (8.8 s) |
+| old APK, `'high'` | x6 | 0.6 | 1620 / 1787 / – | 100% | 6 (9.2 s) |
+| old APK, `'low'` | x4 | 0.9 | 1118 / 1186 / – | 100% | 8 (8.5 s) |
+
+With 万年树妖 in view the old bundle is main-thread bound (synchronous
+decodes of the 8000x4800 sheets, long tasks of 0.25–1.8 s): `'low'`
+smoothing no longer helps.
+
+**Scene D, the diagnosis scene** (24 山鸡, same spot), reproducing §2.1:
+
+| Client | x1 | x4 | x6 |
+| --- | --- | --- | --- |
+| **spike** | 59.9 fps, p90 18.1, 0% | 59.9 fps, p90 18.5, 0% | 59.9 fps, p90 18.5, 0% |
+| old APK `'high'` | 18.4 fps, p50 50, p90 67 | 18.4 fps, p90 67, 98% | 18.4 fps, p90 67, 100% |
+| old APK `'low'` | 60.0 fps, p90 17.9, 0% | 59.9 fps, p90 18.4, 0% | 47.1 fps, p90 33.4, 14% |
+
+**Scene B, the densest view of 杭州城** (spike only; (16800, 18000): 97
+scene objects + 39 actors = 141 quads):
+
+| CPU | fps | p50 / p90 / p99 ms | > 33 ms | Render JS p90 |
+| --- | --- | --- | --- | --- |
+| x1 | 60.0 | 16.7 / 17.9 / 18.6 | 0% | 0.7 ms |
+| x4 | 59.9 | 16.7 / 18.2 / 18.7 | **0%** | 0.7 ms |
+| x6 | 60.0 | 16.7 / 18.1 / 18.6 | 0% | 0.9 ms |
+| x6, walking | 57.4 | 16.7 / 18.5 / 34.3 | 2.4% | — |
+
+While walking, the 12-slot page budget thrashed (46 page loads and 34
+evictions in 8 s, 20 refused slots, 0.79 s of `texSubImage3D`): the scenery
+pages of a dense block do not fit next to the actor pages.
+
+**Memory.** Spike: JS heap 3.4–4.0 MB; textures allocated 192 MB (pages)
++ 48 MB (chunks); Chrome GPU process RSS 160–175 MB, footprint
+407–462 MB. Old APK: JS heap 11–23 MB; GPU process RSS 572–872 MB,
+footprint 826–1358 MB.
+
+**Gate (x4: p90 ≤ 20 ms, < 2% over 33 ms): PASS** in every scene (p90
+18.2–18.5 ms, 0%). The old bundle fails it (crowd 0.9 fps; diagnosis scene
+`'high'` p90 67 ms).
+
+**Not measured.** The desktop GPU is far stronger than a phone GPU and is
+not throttled; the arm64 AVD tier did not run (the only AVD,
+`medium_phone`, is the emulator another session owns) and the test
+Pixel 10a was not touched. The GrapheneOS WebView JIT setting is unchecked.
+
+### 8.4 Recommendation
+
+**Go for option A**, on to M1. On the browser tier the batcher is
+vsync-bound with a wide margin: under 1 ms of main-thread work and 2–3
+draw calls per frame, where the old renderer spent 50–1800 ms. The B fallback stays open until
+the same spike runs on the Pixel 10a WebView (with JIT on and off) and an
+arm64 AVD, which is the M2 go/no-go as planned.
+
+### 8.5 What remains for M2
+
+Status after the first complete APK (§9): item 1 ran on the Pixel 10a
+(no AVD); item 5 is done except skill FX and weather (names, HP bars and
+the target ring are drawn); item 9 is done (the panel methods are in the
+committed facade); item 2 is partly done (page budget by device memory, no
+decode loop on overflow).
+
+1. Device and emulator gate: the spike on the Pixel 10a
+   and a free arm64 AVD, with `dumpsys gfxinfo`/`meminfo`; the WebView JIT
+   check.
+2. Page streaming (from the packs bundled in the APK into GPU memory;
+   never over the network): per-region scenery page sets (or 1024x1024 scenery
+   pages), uploads split across frames, prefetch of the ±512x±384 coverage,
+   a device-memory budget, and a walking frame gate (scene B at x6 is
+   at 2.4%).
+3. Atlas size: choose the scale and quality per tier (609 MB at 0.84,
+   389 MB at 0.6), measure KTX2 ETC2/ASTC (also 4–8x less GPU memory).
+   No base-APK subset: decision 4 (revised) ships everything in one
+   complete APK; 0.84 by default, 0.6 only if GPU memory forces it.
+4. `render_frame()` from facade API v2 in place of `FacadeFrameSource`:
+   the sprite key, profession, gender, equipment looks, mount id and
+   action of every actor decided in Rust; verify direction rows against the
+   source.
+5. Missing draw layers: skill FX, names and HP bars, the target ring,
+   weather; animated ground objects are drawn over the baked chunks rather
+   than in map order.
+6. Procedural art through the same atlas interface (paint `phone/`
+   figures into runtime pages), selectable per device (decision 2).
+7. Dynamic resolution (1.0 down to 0.75 when p90 > 20 ms), WebGL context
+   loss, and the OffscreenCanvas worker where available.
+8. Fix the flatc-rs string-vector reader. (The facade scene projection —
+   `scene_view`, `map_scene`, `map_grid`, `on_map_resource` — landed in M1,
+   `b13baaf87`; field names match `FacadeFrameSource`.)
+9. Facade panel methods for M3: `mobile/` typechecks only in `src/render`,
+   `src/app` and `src/world` today. `src/panels` still calls methods that
+   exist only in the uncommitted pre-M1 facade — equipment v2 (inlay,
+   recycle, refine, upgrade, the bag/craft moves), `allocate_stat`, and
+   `DialogueView.portrait` — so `pnpm run typecheck` reports 42 errors in
+   `BagEquipPanel`, `EquipmentModals`, `CharacterSkillsPanel` and
+   `DialogueSheet` until M3 lands them (the 284 vitest tests pass).
+
+---
+
+## 9. First complete APK on the Pixel 10a (2026-11-29)
+
+Branch `feat/mobile-apk` on `integration/parity-1122` at 9e1af679c. One
+complete APK (decision 4), installed beside the old app as the test build
+`com.xlqy.mobile.v2test` (「仙侣奇缘2 测试版」, debug build type). The phone:
+Pixel 10a, Android 17, GrapheneOS, Vanadium WebView 152, Mali-G715
+(`MAX_ARRAY_TEXTURE_LAYERS` 4096), `navigator.deviceMemory` 8, 8 cores. A
+throwaway local server and Redis on the Mac (test accounts seeded as resume
+tokens, `--debug-simulation`), reached from the phone through `adb reverse`;
+the server's `XLQY_WEB_ORIGINS` held the app origin. Every number below was
+measured on the device: in-page rAF and `performance.now()` marks read over
+WebView CDP, `dumpsys gfxinfo`/`meminfo`, real touches through
+`adb shell input` (and CDP `Input.dispatchTouchEvent` for two fingers), and an
+observer client for the server's view of the hero.
+
+### 9.1 What the build adds
+
+- **Facade.** The equipment v2 panel methods (`recycle_*`, `inlay_*`,
+  `refine_*`, `upgrade_confirm/close`, `move_bag_to_craft`,
+  `move_craft_to_bag`) as thin wrappers: each applies the graphical client's
+  optimistic half (`apply_optimistic_world_event`, through the new
+  `WorldStore::apply_optimistic`) and sends the same typed command; the
+  views (`SceneView.recycle/inlay/refine/upgrade/craft`) read the shared
+  world states the server's snapshots fill. `DialogueView.portrait`. The
+  panels call the existing `allocate_points` (it checks the free points).
+  `pnpm run typecheck` is clean (was 42 errors).
+- **Cast swing (found on the device).** A held stick re-aimed while a
+  one-press cast was queued (dropping it) or right after the cast left, and
+  the server refused that Run (移动被打断): it keeps the actor in its magic
+  state for three source frames after the release. The stick now waits
+  while a cast is queued and for `CAST_SWING_HOLD_MS` (320 ms: 240 ms plus
+  one source frame) after a cast leaves; a tap in that window walks when it
+  ends. A refused move under 定身/眩晕 now says why (`movement-locked`,
+  定身或眩晕中，无法移动) instead of doing nothing.
+- **Touch HUD and world input** (`ui/world/TouchHud.tsx`, `World.tsx`):
+  the virtual stick (re-sent every 50 ms while held), 攻击, F1..F10 with the
+  live cooldown sweep and seconds and the local verdict, status and target
+  cards, 上马/下马, taps on the world (`tap_entity` on the front-most actor
+  under the finger, else `tap_world`), toasts for every typed hero notice,
+  and the dialogue, shop and revive sheets as a landscape panel that leaves
+  the stick and the skill buttons usable.
+- **Renderer.** Names, HP bars, the locked-target ring and the tap marker
+  on a 2D overlay with cached label bitmaps (`render/overlay.ts`). Player
+  composites take the actor's profession, gender and clothes/weapon looks
+  (the atlas holds every look; the renderer swaps the layer sprites). No
+  random stand-in sprite for an actor missing from the atlas.
+- **Page cache (found on the device).** With the full atlas the 杭州城
+  spawn view needs 22 pages; the 12-slot budget re-queued a decoded page
+  that found no slot and dropped it from the in-flight set, so the queue
+  filled with duplicates (530 pending) and the same pages were decoded again
+  and again (582 decodes, 120 s of decode time). Now a page is fetched only
+  when a slot can take it, a decoded page waits for a slot, stale requests
+  are dropped, and the budget follows device memory (32 slots at 8 GB, 20 at
+  4 GB, else 12; `?pages=N` overrides). Four decodes in flight.
+- **Packaging.** `pnpm run atlas:full` (the full set at 0.84, gitignored
+  `atlas-out/`), `scripts/pack-apk.mjs` (`pnpm run pack:apk`): the web bundle
+  into `assets/web/`, everything else (art table and atlas pages under
+  `static/atlas/`, typed map frames, navigation digests, music) into XLPK v1
+  shards for `XlqyAssetPack.kt`. It fails on a JSON file or an off-origin
+  URL in the bundle. Build with `VITE_XLQY_WS_URL` (the game server) and
+  `VITE_XLQY_ATLAS_URL=/static/atlas`. 记住登录状态 (`take_login_store`,
+  `restore_login` at start). Start-up marks (`[xlqy-mark]` in logcat) and
+  `window.__xlqy` measurement hooks.
+
+Tests: facade 176 unit tests (equipment windows, the cast swing, the
+rooted stick), the facade-tier E2E against the real server (5 of 5;
+one earlier run failed in setup when no observer spawned near the actor),
+302 vitest tests (page cache residency, tap picking, looks, budgets, the
+pack index), the client i18n literal ratchet, and `pnpm run typecheck`.
+
+### 9.2 Size, install, cold start
+
+| | |
+| --- | --- |
+| APK | **697.9 MB** (665.6 MiB): 4 uncompressed shards of 658.1 MiB (atlas 590.0 MiB: 539 pages and the 9.3 MB art table; music 37.7 MiB; map frames 27.8 MiB; navigation digests 2.6 MiB), web bundle 2.5 MiB (WASM 1.97 MB), dex 7.9 MB |
+| Full atlas build | 278 s on the Mac (6 workers), 609 MB of WebP at 0.84 |
+| Install | 12.7 s (`adb install`, USB) |
+
+Cold start: force-stop, launch, the remembered login, until 杭州城 is
+interactive (the view's ground chunks fully baked and no visible sprite
+waiting for its page), three runs each, both at the 杭州城 creation spawn
+(the 12-slot build never got there: see the page cache in §9.1):
+
+| Build | Activity drawn | Page start | WASM ready | In world | Art table | First frame | **Interactive** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| before (24 slots, 2 decodes in flight) | 1.23–1.33 s | 1.35–1.43 s | 2.30–2.41 s | 2.83–2.93 s | 3.49–3.64 s | 3.94–4.12 s | 7.41–7.52 s |
+| after (32 slots, 4 in flight) | 1.06–1.10 s | 1.20–1.23 s | 2.12–2.20 s | 2.66–2.69 s | 3.31–3.43 s | 3.82–3.94 s | **5.72–5.93 s** |
+
+About 2 s of the gap from first frame to interactive is decoding the
+19–22 WebP pages of the view (290 ms each on the phone). The art table
+(9.3 MB) costs about 0.7 s to fetch and decode.
+
+### 9.3 Walking, taps, skills
+
+**Stick** (4.5 s holds; device and observer agree on every final
+position):
+
+| Direction | Moving | Speed | Note |
+| --- | --- | --- | --- |
+| E | 100% | 209 px/s | |
+| W | 100% | 215 px/s | |
+| SW | 100% | 230 px/s | |
+| N | 100% | 127 px/s | y covers half the px (64x32 cells) |
+| S | 77% | 100 px/s while moving | reached a wall after 352 px, then stood (no jitter) |
+| NE (into the city wall) | 12% | — | walked 96 px up to the wall, then stood |
+
+No Stand between aims and no stutter on open ground (largest stall 0 ms);
+the hero stops 51–263 ms after the finger lifts.
+
+**Taps.** Ground taps stop 10 and 27 px from the tapped point. A tap on
+天一居士 walks into talk range (184 px) and opens the dialogue 0.9 s after
+the tap; the header ✕ closes it.
+
+**Skills and attack** (a level-1 武士 against 山鸡):
+- Tapping a 山鸡 locks it (target card and ring) and starts the basic
+  attack: its server HP falls 84 → 82 → 81 (and 84 → 77 in the fight
+  scene of §9.4).
+- F1 standing: cast at once, the cooldown sweep and seconds show 0.34 s
+  after the press.
+- One press while running: (a) after a ground tap, F3 queues, the hero
+  stops 0.41 s later and casts; (b) holding the stick (two fingers over
+  CDP), F4 queues, the hero stops (0.76 s, at the next path point), casts
+  and walks on 0.74 s later with the stick still held, no 移动被打断. Before
+  the swing fix the same press drew 移动被打断.
+- Refusals show their reason as a toast: 怒气不足，无法使用该技能 (斗神附体),
+  重复使用该技能需要一定时间间隔 (a second press while cooling), 需要施法目标.
+  A press during the cast's own server round trip is ignored, as in the
+  source.
+- 攻击 swings at the locked target (HP 76 → 75).
+
+### 9.4 Frame rate
+
+In-page rAF intervals over 10 s per scene, plus `dumpsys gfxinfo` (HWUI
+frame time of the app window). Gate: p90 ≤ 20 ms and < 2% of frames over
+33 ms.
+
+| Scene | fps | p50 / p90 / p99 ms | > 33 ms | Long tasks | Render JS p90 | gfxinfo p90 / janky | Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 杭州城 idle (20 actors) | 59.4 | 16.7 / 16.7 / 16.8 | 0.34% | 0 | 2.2 ms | 9 ms / 0.17% | **PASS** |
+| walking (stick, 4 legs) | 59.8 | 16.7 / 16.7 / 16.8 | 0.15% | 0 | 1.8 ms | 10 ms / 0.15% | **PASS** |
+| fight (3 山鸡, taps, 攻击, F1..F4) | 58.9 | 16.7 / 16.7 / 16.8 | 0.17% | 0 | 1.9 ms | 19 ms / 1.53% | **PASS** |
+| crowd (54 actors: M0 scene A spawn) | 58.9 | 16.7 / 16.7 / 16.8 | 0.68% | 3 (max 63 ms) | 2.0 ms | 13 ms / 0.33% | **PASS** |
+
+With 24 page slots the crowd thrashed (77 evictions in 10 s): 57.1 fps,
+p99 33.4 ms, 1.4% over 33 ms (still inside the gate). The old APK measured
+19 fps (p50 50 ms) in the diagnosis scene on an emulated phone (§2.1).
+
+**WebView JIT: on.** A 2×10⁷-iteration integer loop takes 79 ms and a
+10⁷-element typed-array pass 55 ms (an interpreter-only V8 is 10–20x
+slower); WebAssembly is available. No phone setting was changed.
+
+### 9.5 Memory
+
+An 11-minute play soak with a fresh character: stick walks along open
+directions (60% of the time), ground taps, and fights against two 山鸡 with
+taps, 攻击 and F1..F4 while the hero had more than 120 HP; the hero crossed
+杭州城 from (8142, 7777) to (14880, 8304) and back, 95 page loads and 63
+evictions. `dumpsys meminfo` of the app (the WebView's GPU work is in the app
+process) and of its WebView renderer process, the JS heap over CDP, and the
+frames of each minute:
+
+| Minute | App PSS | Graphics | Java heap | Renderer PSS | JS heap | fps | p90 ms | > 33 ms | Long tasks | Pages (loads, evictions) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1133 MB | 916 MB | 34.1 MB | 212 MB | 13.8 MB | 59.9 | 16.7 | 0% | 0 | 18/32 loads 18 evict 0 |
+| 1 | 1040 MB | 837 MB | 28.2 MB | 218 MB | 12.3 MB | 59.8 | 16.7 | 0.08% | 0 | 30/32 loads 30 evict 0 |
+| 2 | 1022 MB | 817 MB | 27.9 MB | 239 MB | 13.8 MB | 60 | 16.7 | 0% | 0 | 32/32 loads 32 evict 0 |
+| 3 | 1040 MB | 837 MB | 27.9 MB | 222 MB | 11.3 MB | 60 | 16.7 | 0% | 0 | 32/32 loads 36 evict 4 |
+| 4 | 1020 MB | 818 MB | 27.9 MB | 231 MB | 10.9 MB | 59.8 | 16.7 | 0.08% | 1 | 32/32 loads 42 evict 10 |
+| 5 | 1019 MB | 817 MB | 27.9 MB | 233 MB | 13.4 MB | 59.9 | 16.7 | 0% | 0 | 32/32 loads 46 evict 14 |
+| 6 | 992 MB | 790 MB | 28.0 MB | 224 MB | 11.4 MB | 59.9 | 16.7 | 0.06% | 0 | 32/32 loads 53 evict 21 |
+| 7 | 996 MB | 794 MB | 28.0 MB | 228 MB | 11 MB | 59.6 | 16.7 | 0.2% | 2 | 32/32 loads 64 evict 32 |
+| 8 | 995 MB | 793 MB | 27.9 MB | 227 MB | 10.7 MB | 59.9 | 16.7 | 0.03% | 0 | 32/32 loads 68 evict 36 |
+| 9 | 993 MB | 791 MB | 27.9 MB | 234 MB | 13.2 MB | 59.8 | 16.7 | 0.06% | 0 | 32/32 loads 77 evict 45 |
+| 10 | 998 MB | 796 MB | 28.0 MB | 231 MB | 10.7 MB | 59.9 | 16.7 | 0% | 0 | 32/32 loads 85 evict 53 |
+| 11 | 992 MB | 790 MB | 28.0 MB | 234 MB | 12.1 MB | 59.8 | 16.7 | 0.06% | 0 | 32/32 loads 95 evict 63 |
+
+**No growth.** The app's PSS falls from 1133 MB to 990–1000 MB after the
+first minutes and stays there (Graphics 790–837 MB: the 32-slot page array
+is 512 MB, the chunk array 48 MB, plus the window and canvas buffers); the
+renderer process holds 222–239 MB from minute 2; the JS heap stays at
+10.7–13.8 MB; Java heap 28 MB. 39,501 frames: 59.6–60 fps every minute, at
+most 0.2% over 33 ms, 3 long tasks in 11 minutes.
+
+With 24 slots the app's PSS was 896 MB (Graphics 686 MB).
+
+### 9.6 Network
+
+Recorded over CDP from a reload through the remembered login, the world and
+three stick walks: **31 requests, every one from
+`https://appassets.androidplatform.net`, all 200** (index.html, 4 bundle
+files, 4 procedural-art tables, 1 navigation digest, 1 map frame, the art
+table, 19 atlas pages), and one connection elsewhere: the game server's
+binary WebSocket. Zero downloads leave the app.
+
+### 9.7 Known gaps
+
+- **Fixed after the first report: a hero that could not move, silently.**
+  The 杭州城 fallback and 回城复活 point (6500,8400) — used for a dead
+  character's save, 回城复活 without a return point, and old rows — is a wall
+  cell. The server repaired it to the nearest passable cell, (6496,8432): a
+  two-cell pocket walled on three sides whose only on-foot exit is the cell
+  铁铺掌柜 (6587,8428) stands on. The source FindPath (client and server)
+  treats a standing actor's cell as an obstacle, so every route out failed
+  and the walker stood without a word; desktop players hit the same pocket.
+  Reproduced against a fresh local server by saving a character at
+  (6500,8400) (`Relocating … to (6496,8432)`, then no packet for the stick or
+  a tap) and in Rust from the recorded frames. Fixes: the server repairs a
+  blocked or sealed position to the nearest *open* point (passable and
+  reaching at least 24 cells on foot past standing actors), also for saves
+  already in a pocket; `xlqy-movement` flags a route with no way
+  (`take_route_unreachable`, at most once per 2 s) and both clients report it
+  (touch HUD 无法到达, desktop chat 无法到达目标位置). Tests: real-grid server
+  tests, movement and facade tests on the real 杭州城 grid, a desktop
+  walk-system test, and a facade-tier E2E that saves a character at the
+  fallback and walks it.
+- Skill FX, weather and the attack/cast pose of the hero (fx actor ids are
+  matched against `''`) are not drawn; mounts always use mount look 001.
+- Music is bundled but not played; the procedural-art option is not
+  selectable in the UI.
+- The equipment and character panels (`src/panels`) typecheck and call the
+  facade but are not wired into the HUD (M3); 背包, 技能, 任务 and 聊天 have
+  no HUD buttons yet.
+- Cold start is 5.7–5.9 s to an interactive 杭州城 (target 3 s): page
+  decodes dominate; KTX2 (ETC2/ASTC) pages would skip the decode and cut GPU
+  memory 4–8x.
+- GPU memory: 32 page slots are 512 MB of textures (Graphics 871 MB in the
+  app's PSS). Scale 0.6 was not needed on this phone.
+
+---
+
+## 10. M3: HUD menu and panels (2026-11-30)
+
+Branch `feat/mobile-m3` on `integration/parity-1122` at f0b1df98d (the
+commit production runs). M3's bar (§6.8): every HUD control maps to a facade
+action, and the panels are reviewed in a phone viewport.
+
+### 10.1 What the build adds
+
+- **Menu row and quick modes** (`ui/world/Panels.tsx`): 背包, 角色, 任务,
+  社交, 日常 and 设置 in a row at the top right; 挂机 and 上马/下马 above the
+  stick. Every button is 44x44 CSS px. The status card opens 角色, the map pill
+  opens the region map (寻路), and the chat strip opens 社交.
+- **Panels** (`src/panels`, seeded from the v0814 app in M0): one modal panel
+  at a time. Windows the server opens (宝石镶嵌, 回收, 洗练, 升级, the
+  warehouse) show by themselves. 挂机 is a panel around the source assistant's
+  settings (`AssistantPanel.tsx`), with 开始/停止挂机 and its statistics.
+- **Redraw rate:** panels re-render at most every 100 ms
+  (`useThrottledSnapshot`) instead of on every server frame. This stands in
+  for the per-section revisions of §6.4, which the facade does not expose.
+  The first change after a quiet spell, such as a tap's answer, shows at
+  once.
+- **Back:** `window.__xlqyHandleBack`, which the shell already called, and
+  Escape in a browser. Each press closes the top sheet in this order: an
+  equipment window, the open panel, the warehouse or shop, then the dialogue.
+  When nothing is open it returns false, so the shell says 再按一次退出.
+- **Quick-bar editor (装配):** asks which of F1..F10, showing what each key
+  holds, then calls `quick_bar_assign(skill, slot)`. 卸下 clears a bound
+  skill. (v0814 always wrote F1.)
+- **Pick rule (found in review):** the server drops life and passive skills
+  from the quick bar without an answer (`life-skill-requires-operation`).
+  The facade now applies the skill window's own rule,
+  `xlqy_core::skill_view::pick_refusal`, the one the desktop skill window
+  uses (Skill.cpp:135-157).
+  - `SceneSkillView.pick_refusal` carries the notice, and `quick_bar_assign`
+    refuses with it (`quick-bar-pick-refused`) without sending anything.
+  - 装配 on 采集 or 剥取 shows 此技能无需拿起，在生活技能窗口中可以直接使用.
+- **Quick items:**
+  - Five slots above the skill grid. A tap calls the new facade
+    `use_quick_item(slot)` (`C2sUseItem` on the Quick container).
+  - 背包's 快捷栏 button puts a usable item in the first free slot with
+    `move_bag_to_quick` (`MoveItem` Bag -> Quick). The server keeps only
+    usable kinds and answers anything else with 快捷栏只能放入可使用的物品.
+  - `move_quick_to_bag` is the way back.
+- **Original icons:** `tools/mobile_atlas/build_icons.py` (`pnpm run icons`)
+  copies the 1145 item icons and the 166 learnable-skill icons (2.2 MB of
+  PNG) to `public/static/icons`.
+  - `vite build` copies them to `dist/static`, and `pack-apk` packs them, so
+    nothing is downloaded.
+  - The skill id -> file table is a generated TypeScript module, never JSON.
+  - Bag, equipment, shop, warehouse, the skill list and the F1..F10 slots
+    draw them. The procedural `IconCanvas` is gone from the HUD.
+- **HUD additions:**
+  - an EXP bar on the status card;
+  - a buff strip, where a tap shows the hint;
+  - the chat strip narrowed so it no longer runs under the skill grid.
+- **Settings:** no view zoom. The atlas is drawn 1:1 at the 0.84 render
+  scale, and a wider view would raise the page working set past the device
+  budget. The panel shows the frame rate, the resident atlas pages and
+  退出登录.
+- **Clean-up:**
+  - `titanium.css` lost its global `*`, `html/body/#root` and safe-area rules,
+    which overrode `theme.css`, and the old app's unused HUD classes.
+  - The portrait-era sheets `Hud`, `Quests`, `Skills` and `MapSheet`, the
+    unused `ShopPanel`, panel `DialogueSheet` and `Minimap`, and the
+    `WarehouseSheet` were removed.
+
+### 10.2 Tests
+
+- **Facade:** 182 unit tests.
+  - New: a life skill and a passive skill are refused with the skill window's
+    notice and send nothing.
+  - New: an attack skill binds.
+  - New: the scene rows carry `pick_refusal`.
+- **Mobile:** 324 vitest tests. New in `test/ui`:
+  - the menu row;
+  - which panel shows;
+  - a server window without a panel;
+  - item icons;
+  - the F1..F10 picker and 卸下;
+  - 装配 on a life skill;
+  - back order and the shell hook;
+  - the 100 ms redraw coalescing;
+  - icon paths;
+  - quick-item use, the empty-slot hint and 快捷栏;
+  - the EXP bar.
+- `tools/mobile_atlas/test_build_icons.py`: 3 tests.
+- **Browser-tier review (39 of 39):** `test/review/panels-review.mjs` drives
+  the built page, emulating a Pixel 10a (915x412, DPR 2.625, touch), in the
+  headless E2E Chrome. It runs against a throwaway server and Redis through
+  the facade-tier harness (`run.sh`, a resume-token account) and checks:
+  - every menu button is 44 px, is tapped at its drawn position (a real mouse
+    event that hit-tests the layout), opens its panel, and back closes it;
+  - every panel fits the screen without sideways overflow;
+  - the HUD's nine controls do not overlap and stay on screen;
+  - the status card, map pill and chat strip open their panels;
+  - item icons load;
+  - 装配 on 剥取 shows the notice;
+  - 装配 binds 捕捉宠物 to F5, the server's quick bar agrees, and the HUD F5
+    shows its icon;
+  - 快捷栏 puts 新手大礼包 in a quick slot on the server, and a touch on that
+    slot uses it.
+- **Device tier (43 of 43, Pixel 10a).** The same review on the phone
+  (§6.7 tier 4), run by `test/review/run-android.sh` (`pnpm run
+  review:android`):
+  - `scripts/build-e2e-apk.sh` builds the E2E APK, `com.xlqy.mobile.v2e2e`
+    (「仙侣奇缘2 E2E」, `-PxlqyE2e=true`). It is the complete APK with a CSP
+    that admits a local test socket, and it keeps its own storage beside the
+    test build. It is never handed to players.
+  - The phone reaches the throwaway server through `adb reverse`. The server
+    allows the app origin, and the app is started with the `ws` extra.
+  - `test/review/android.mjs` clears the E2E app's own data, attaches to its
+    WebView over the DevTools socket, and taps with `adb shell input`. Real
+    touches go through Android's input pipeline into the WebView.
+  - Two probe touches, swallowed by the page, fit CSS to screen pixels: the
+    WebView fills the 2424x1080 screen at 923x411 CSS, DPR 2.625, scale
+    2.626, offset under 1 px.
+  - The 39 browser checks all pass with real touches.
+  - Device-only checks:
+    - frame pacing in the world while idle, and again with the bag panel
+      open (60 fps, p90 16.7 ms, max 17 ms, no frame over 33 ms; gate p90
+      ≤ 20 ms and under 2% over 33 ms);
+    - a 2.5 s finger drag east on the stick walks the hero 402 px east. This
+      is the app's own position, not an observer's.
+  - About 40 s a run, plus about 20 s to install the APK.
+
+- **Flows review (18 of 18 on the phone, 12 of 12 in the desktop Chrome).**
+  `test/review/flows-review.mjs` covers gameplay flows end to end with real
+  taps. Pass or fail reads only what the server sent back. `run-android.sh`
+  runs it after the panels review, each against its own throwaway server.
+  `XLQY_FLOW_PARTS` picks parts; without `account` the hero enters with the
+  seeded token.
+  - **Account:** through the screens: 注册新账号 with an account and password
+    made up for the run, 创建角色 (门派 and 性别 chips, a Chinese name),
+    进入游戏, 退出登录, then 登录 with the password. The server's character
+    list keeps the character and the second entry works.
+  - **Fight:** `/debug/simulation/combat/showcase` puts a 红蝴蝶 next to the
+    hero. A real tap where the monster is drawn locks it (target card) and
+    the server's HP falls (50 → 43). F1 (鸠摩罗什刃, no mana cost at level 1)
+    takes it 43 → 21. 攻击 finishes it: the server removes the monster and
+    the experience rises (0 → 21).
+  - **Task:** `/debug/simulation/dialogue/showcase` puts 新手指导员 next to
+    the hero.
+    - A tap walks the hero to the NPC and opens its dialogue.
+    - Answering it puts 【启缘篇】 in the server's task list, and the 任务
+      panel shows it.
+    - 结束对话 closes the dialogue in three presses: two pages, then the
+      游戏帮助 menu, which takes it as 取消.
+  - **Device only:**
+    - After 10 s in the background (HOME, then a launch without extras) the
+      page is the same one: no reload, still connected, and a ground tap
+      walks.
+    - The Android back key closes an open panel.
+    - One back with nothing open stays in the game (the page's hook answers
+      `false`), and a second back within 2 s closes the app.
+  - **Kit:** the CDP, device and check plumbing is shared in
+    `test/review/kit.mjs`. On the device, text entry is a real tap on the
+    field, the soft keyboard, `adb shell input text` for ASCII, DevTools
+    insertion for Chinese, and back to close the keyboard. Screenshots are
+    `adb screencap`, because the WebView's own capture waits for a new
+    compositor frame and can hang on a still screen. Every DevTools call
+    times out after 20 s.
+
+### 10.3 Found by the device E2E (fixed)
+
+- **The NPC dialogue could not be closed.** On 新手指导员's 游戏帮助 menu (a
+  cancellable table), ✕, 结束对话 and the Android back key all sent a generic
+  Close. The server's table and input capabilities accept only
+  Choose/SubmitInput or Cancel (`task_ir.rs`), so it answered 对话响应无效 and
+  the dialogue stayed open. The back hook therefore always claimed the
+  press: after talking to that NPC, the back key could never leave the
+  game.
+  - Fix: in the shared `xlqy_app::dialogue_response`, 结束对话 on a table or
+    input that allows 取消 is Cancel (two new tests). The desktop and the web
+    companion share that builder; the fix is on this branch only.
+- **结束对话 was off screen on a long menu.** In landscape the dialogue sheet
+  scrolls (content 356 px in a 220 px sheet), and the 取消/结束对话 row sat
+  below the fold under the 攻击 button. The row is now pinned to the
+  sheet's bottom, as the header is pinned to its top.
+- **Seen once, not reproduced:**
+  - After 注册新账号 on the first launch after an install, the page sent
+    nothing on its new socket for 5 minutes, until the server dropped the
+    idle connection; the reconnect then registered.
+  - Four later runs registered in under 0.1 s.
+  - The review now saves the phone's log on any failed part, so a repeat
+    leaves evidence.
+
+### 10.4 Known gaps
+
+- The task chip and the minimap of §6.4 are not built, and 打坐 has no
+  facade action. The region map (寻路) is reached from the map pill.
+- Screenshots of the review are kept with the run but were not inspected by
+  eye in this session. The geometry checks and the device tier stand in for
+  that; the panels still need a human look on the phone.
+- The facade-tier E2E (stick, cast while running, refusals) still runs in
+  Node, not in the APK's WebView. On the device, the stick is covered by one
+  drag and casting by one F-key press on a standing hero.
+- Not covered on the phone yet: death and revive, shop, warehouse, the
+  equipment windows, trade, team, guild and sending chat, 寻路 to a target,
+  上马/下马, starting 挂机 on the server, a slow link, long-play memory, and
+  an APK upgrade install.
+- Skill FX, weather, attack poses, mount looks, music and the 3 s cold
+  start remain as in §9.7.

@@ -324,6 +324,126 @@ impl PassGrid {
             .map(|(_, x, y)| (x, y))
     }
 
+    /// Whether a walker at (`world_x`, `world_y`) can go anywhere: the cell
+    /// is passable and the source FindPath's 8-neighbour expansion over
+    /// passable cells not held by a standing actor (`occupancy`, on foot
+    /// only) reaches at least `min_cells` cells. A two-cell pocket whose only
+    /// exit is a shopkeeper's cell is passable but not open.
+    pub(crate) fn is_open_point(
+        &self,
+        world_x: u16,
+        world_y: u16,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+        min_cells: usize,
+    ) -> bool {
+        let col = usize::from(world_x / CELL_WIDTH);
+        let row = usize::from(world_y / CELL_HEIGHT);
+        self.open_region_at_least(col, row, mounted, occupancy, min_cells)
+    }
+
+    fn walkable_cell(
+        &self,
+        col: isize,
+        row: isize,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+    ) -> bool {
+        self.collision_cell(col, row)
+            .is_some_and(|class| class.is_passable(mounted))
+            && (mounted || !occupancy.contains(PathCell { col, row }))
+    }
+
+    fn open_region_at_least(
+        &self,
+        col: usize,
+        row: usize,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+        min_cells: usize,
+    ) -> bool {
+        let (col, row) = (col as isize, row as isize);
+        if !self
+            .collision_cell(col, row)
+            .is_some_and(|class| class.is_passable(mounted))
+        {
+            return false;
+        }
+        let mut seen = HashSet::from([(col, row)]);
+        let mut frontier = vec![(col, row)];
+        while let Some((c, r)) = frontier.pop() {
+            if seen.len() >= min_cells {
+                return true;
+            }
+            for (dc, dr) in [
+                (0, -1),
+                (0, 1),
+                (-1, 0),
+                (1, 0),
+                (-1, -1),
+                (1, 1),
+                (1, -1),
+                (-1, 1),
+            ] {
+                let next = (c + dc, r + dr);
+                if !seen.contains(&next) && self.walkable_cell(next.0, next.1, mounted, occupancy) {
+                    seen.insert(next);
+                    frontier.push(next);
+                }
+            }
+        }
+        seen.len() >= min_cells
+    }
+
+    /// The nearest cell centre that is passable and open (`is_open_point`),
+    /// for repairing a saved or revived position; `None` when the grid has
+    /// no open region of that size (tiny test grids).
+    pub(crate) fn nearest_open_point(
+        &self,
+        world_x: u16,
+        world_y: u16,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+        min_cells: usize,
+    ) -> Option<(u16, u16)> {
+        let mut candidates: Vec<(i64, usize, usize)> = self
+            .values
+            .iter()
+            .enumerate()
+            .filter_map(|(index, value)| {
+                let class = CollisionClass::from_source(*value).ok()?;
+                if !class.is_passable(mounted) {
+                    return None;
+                }
+                let (col, row) = (index % self.cols, index / self.cols);
+                let (x, y) = Self::cell_centre(col, row)?;
+                let dx = i64::from(x) - i64::from(world_x);
+                let dy = i64::from(y) - i64::from(world_y);
+                Some((dx * dx + dy * dy, col, row))
+            })
+            .collect();
+        candidates.sort_unstable();
+        candidates
+            .iter()
+            .find(|(_, col, row)| {
+                !occupancy.contains(PathCell {
+                    col: *col as isize,
+                    row: *row as isize,
+                }) && self.open_region_at_least(*col, *row, mounted, occupancy, min_cells)
+            })
+            .and_then(|(_, col, row)| Self::cell_centre(*col, *row))
+    }
+
+    fn cell_centre(col: usize, row: usize) -> Option<(u16, u16)> {
+        let x = col
+            .checked_mul(usize::from(CELL_WIDTH))?
+            .checked_add(usize::from(CELL_WIDTH / 2))?;
+        let y = row
+            .checked_mul(usize::from(CELL_HEIGHT))?
+            .checked_add(usize::from(CELL_HEIGHT / 2))?;
+        Some((u16::try_from(x).ok()?, u16::try_from(y).ok()?))
+    }
+
     /// Test every obstacle cell crossed by a straight movement segment.
     ///
     /// This grid traversal prevents a forged large movement step from jumping
@@ -1028,6 +1148,35 @@ impl PassabilityMap {
         mounted: bool,
     ) -> Option<(u16, u16)> {
         self.grid(map_name)?.nearest_passable_point(x, y, mounted)
+    }
+
+    /// `PassGrid::is_open_point` on `map_name`; a map without a grid counts
+    /// as open (nothing to repair against).
+    pub(crate) fn is_open_point(
+        &self,
+        map_name: &str,
+        x: u16,
+        y: u16,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+        min_cells: usize,
+    ) -> bool {
+        self.grid(map_name)
+            .is_none_or(|grid| grid.is_open_point(x, y, mounted, occupancy, min_cells))
+    }
+
+    /// `PassGrid::nearest_open_point` on `map_name`.
+    pub(crate) fn nearest_open_point(
+        &self,
+        map_name: &str,
+        x: u16,
+        y: u16,
+        mounted: bool,
+        occupancy: &SourceNpcOccupancy,
+        min_cells: usize,
+    ) -> Option<(u16, u16)> {
+        self.grid(map_name)?
+            .nearest_open_point(x, y, mounted, occupancy, min_cells)
     }
 
     pub(crate) fn is_source_route_step_passable(

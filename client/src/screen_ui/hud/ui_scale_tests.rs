@@ -31,7 +31,11 @@ fn render(
     input: Vec<egui::Event>,
 ) -> (UiRenderTree, Vec<crate::ui::UiEvent>) {
     let (world, model) = (world(), model(scale));
-    let walker = crate::Walker { have_pos: true, last_map: world.char.map.clone(), ..Default::default() };
+    let walker = crate::Walker::from(xlqy_movement::Walker {
+        have_pos: true,
+        last_map: world.char.map.clone(),
+        ..Default::default()
+    });
     let location = super::location::project(&world, &walker, 0);
     let (_, trace, events) = renderer.render_frame(input, None, |ctx, plane, events, trace| {
         super::draw(

@@ -408,6 +408,9 @@ def stored_zoom_cases(options, main: GameBrowser, evidence: dict, checks: dict) 
         ("legacy_v1_ninety", "opt.3=1\nscreen_mode=windowed\nworld_zoom=90\n", 0.9),
     ]
     main.pw("open", page_url(options, ACCOUNT, MAIN, debug=False))
+    # `open` can return while the new tab still shows its initial blank
+    # document, whose opaque origin refuses localStorage (SecurityError).
+    main.wait("location.protocol.startsWith('http')&&document.readyState!=='loading'")
     for name, stored, expected in cases:
         if stored is None:
             main.ev("localStorage.removeItem('xlqy.options');true")

@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "check": "pnpm run wasm && pnpm run typecheck && pnpm run lint && vitest run",
-    "budget": "node scripts/bundle-budget.mjs dist"
+    "budget": "node scripts/bundle-budget.mjs dist",
+    "e2e:facade": "bash test/e2e/facade/run.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -104,6 +104,7 @@ impl WebClient {
             self.game.notice(xlqy_core::tr!("挂机中，请先停止挂机再前往"));
             return;
         }
+        self.claim_navigator();
         let before = self.game.navigator.phase();
         let pending = talk
             .then(|| target.entity_id.clone())
@@ -125,6 +126,8 @@ impl WebClient {
     }
 
     pub(crate) fn stop_travel(&mut self) {
+        // 停止 also stands a touch-input Run.
+        self.claim_navigator();
         let before = self.game.navigator.phase();
         self.game.talk_on_arrival = None;
         self.game.route = None;

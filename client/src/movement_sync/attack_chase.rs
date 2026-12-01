@@ -1,12 +1,5 @@
-//! Source player AI after a refused basic-attack repeat.
-//!
-//! The original `TYPE_SPC` loop (blade2/src/KmNpc.cpp:1050-1086) keeps
-//! `m_Object` after a swing: inside the strict 64x32 box it attacks again,
-//! otherwise it re-runs `DoRun(m_Object)` once a second (and a refused
-//! `FindPath` there attacks from where it stands). The server owns the
-//! repeat and refuses it as `out-of-range` when an open route could still
-//! approach (a monster stopping at dy 32 beside the player); the client then
-//! performs that `DoRun` itself, through the same entity approach as a click.
+//! Source player AI after a refused basic-attack repeat
+//! (`xlqy_movement::refused_repeat_target`): this client's outcome inbox.
 
 use bevy::prelude::Vec2;
 
@@ -14,48 +7,26 @@ use super::Walker;
 use crate::entity_interaction::world_entity_interaction;
 use crate::runtime::inbox::{FBS_WORLD, LAST_ACTION_OUTCOME, LAST_ACTION_OUTCOME_SEQ};
 
-/// Source tracking stops beyond 400x300 (`X > 400 || Y > 300`).
-const SOURCE_TRACK_X: f32 = 400.0;
-const SOURCE_TRACK_Y: f32 = 300.0;
-const BASIC_ATTACK_KIND: u8 = 1;
-const REJECTED_RESULT: u8 = 2;
+#[cfg(test)]
+use xlqy_movement::{BASIC_ATTACK_KIND, REJECTED_RESULT};
 
 /// The live target to approach again after `outcome`, if the source AI
-/// would: the local player's basic attack was refused as out of range, the
-/// actor has no other movement or interaction in hand, and the target is
-/// still an attackable, living entity inside the tracking window.
+/// would (see `xlqy_movement::refused_repeat_target`).
 pub(crate) fn refused_repeat_target(
     outcome: &xlqy_wire::ActionOutcome,
     walker: &Walker,
     world: &xlqy_core::WorldSnapshot,
 ) -> Option<(String, Vec2)> {
-    if outcome.kind != BASIC_ATTACK_KIND
-        || outcome.result != REJECTED_RESULT
-        || outcome.reason != "out-of-range"
-        || outcome.actor_id != format!("entity/player/{}", world.char.name)
-    {
-        return None;
-    }
-    if walker.pending.is_some()
-        || walker.target.is_some()
-        || walker.path_waiting
-        || walker.run_active
-        || walker.server_motion.is_some()
-        || walker.jump.is_some()
-    {
-        return None;
-    }
-    let entity = world
-        .entities
-        .iter()
-        .find(|entity| entity.id == outcome.target_id && entity.hp > 0 && entity.state != 8)?;
-    if world_entity_interaction(world, entity) != Some("attack") {
-        return None;
-    }
-    let target = Vec2::new(entity.x as f32, entity.y as f32);
-    let offset = target - walker.pos;
-    (offset.x.abs() <= SOURCE_TRACK_X && offset.y.abs() <= SOURCE_TRACK_Y)
-        .then(|| (entity.id.clone(), target))
+    let refused = xlqy_movement::RefusedAction {
+        kind: outcome.kind,
+        result: outcome.result,
+        reason: &outcome.reason,
+        actor_id: &outcome.actor_id,
+        target_id: &outcome.target_id,
+    };
+    xlqy_movement::refused_repeat_target(refused, walker, world, |world, entity| {
+        world_entity_interaction(world, entity) == Some("attack")
+    })
 }
 
 /// Consume a new local action outcome once; the refused repeat's target to
@@ -113,11 +84,11 @@ mod tests {
     }
 
     fn standing_at(pos: Vec2) -> Walker {
-        Walker {
+        Walker::from(xlqy_movement::Walker {
             pos,
             have_pos: true,
             ..Default::default()
-        }
+        })
     }
 
     #[test]

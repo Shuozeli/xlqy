@@ -9,8 +9,11 @@ use crate::{projection, AppView, GameEvent, TransportAction, WebClient, WebUiEve
 
 mod assistant_config;
 mod assistant_pages;
+mod equipment;
 mod game;
+mod hero;
 mod pregame;
+mod scene;
 mod social;
 
 #[wasm_bindgen]

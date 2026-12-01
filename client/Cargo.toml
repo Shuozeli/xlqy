@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [workspace]
-members = ["crates/app", "crates/core", "crates/testkit", "crates/web-facade", "crates/wire"]
+members = ["crates/app", "crates/core", "crates/movement", "crates/testkit", "crates/web-facade", "crates/wire"]
 
 [features]
 default = []
@@ -12,6 +12,7 @@ default = []
 [dependencies]
 xlqy-app = { path = "crates/app" }
 xlqy-core = { path = "crates/core" }
+xlqy-movement = { path = "crates/movement" }
 xlqy-wire = { path = "crates/wire" }
 xlqy-testkit = { path = "crates/testkit" }
 # Assistant 保存设置 writes the original ANSI/GBK config file bytes.

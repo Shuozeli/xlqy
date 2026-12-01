@@ -160,6 +160,15 @@ impl Navigator {
         Vec::new()
     }
 
+    /// Another local engine (the touch walker) moved and stood the hero:
+    /// adopt its standing point, which the server confirmed, unless this
+    /// navigator is itself routing.
+    pub fn adopt_position(&mut self, position: NavPoint) {
+        if self.have_position && !self.is_active() {
+            self.place(position);
+        }
+    }
+
     /// The next frame is an explicit placement boundary (world baseline,
     /// EnterMap / teleport): adopt its position even when it equals the
     /// last observed one, which accepted checkpoints left behind.

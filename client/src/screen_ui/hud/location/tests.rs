@@ -7,13 +7,13 @@ fn scene() -> (WorldSnapshot, Walker) {
     world.char.map = "试炼幻境".into();
     world.char.x = 6090;
     world.char.y = 7145;
-    let walker = Walker {
+    let walker = Walker::from(xlqy_movement::Walker {
         have_pos: true,
         last_map: world.char.map.clone(),
         applied_placement_revision: 2,
         pos: Vec2::new(2272.0, 4528.0),
         ..Default::default()
-    };
+    });
     (world, walker)
 }
 

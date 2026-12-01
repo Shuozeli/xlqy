@@ -95,12 +95,14 @@ impl WebClient {
         // or teleport must still be adopted when it lands on that point.
         if matches!(kind, S2cKind::EnterMap { .. }) {
             self.game.navigator.expect_placement();
+            self.hero_expect_placement();
         }
         let Some(kind) = self.receive_game_frame(kind) else {
             return;
         };
         let baseline = self.store.receive(kind).is_some();
         if baseline {
+            self.hero_expect_placement();
             self.apply(SessionEvent::EnteredGame);
         }
         self.observe_world();

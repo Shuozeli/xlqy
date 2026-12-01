@@ -21,7 +21,7 @@ fn walk_app(walker: Walker) -> App {
 #[test]
 fn deferred_retarget_at_waypoint_keeps_the_run_pose_while_the_path_is_pending() {
     // Arrange: a re-click was deferred to the next nonterminal waypoint.
-    let mut app = walk_app(Walker {
+    let mut app = walk_app(Walker::from(xlqy_movement::Walker {
         pos: Vec2::ZERO,
         target: Some(Vec2::new(1.0, 0.0)),
         waypoints: vec![Vec2::new(10.0, 0.0)],
@@ -33,7 +33,7 @@ fn deferred_retarget_at_waypoint_keeps_the_run_pose_while_the_path_is_pending() 
         run_active: true,
         moving: true,
         ..Default::default()
-    });
+    }));
 
     // Act: reach the waypoint (issues the re-path) and hold for the reply.
     app.update();
@@ -49,7 +49,7 @@ fn deferred_retarget_at_waypoint_keeps_the_run_pose_while_the_path_is_pending() 
 #[test]
 fn reclick_while_waiting_for_a_path_retargets_without_a_stand() {
     // Arrange: running, held at a waypoint for the asynchronous path reply.
-    let mut walker = Walker {
+    let mut walker = Walker::from(xlqy_movement::Walker {
         pos: Vec2::new(64.0, 48.0),
         route_destination: Some(Vec2::new(320.0, 48.0)),
         path_waiting: true,
@@ -57,7 +57,7 @@ fn reclick_while_waiting_for_a_path_retargets_without_a_stand() {
         run_active: true,
         moving: true,
         ..Default::default()
-    };
+    });
 
     // Act: a second ground click (or a held-button follow repeat).
     crate::request_walk_path(&mut walker, Vec2::new(480.0, 240.0));

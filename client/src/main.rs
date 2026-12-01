@@ -63,8 +63,8 @@ pub(crate) use game_render::scene_order::*;
 #[cfg(test)]
 pub(crate) use movement_sync::walk_system;
 pub(crate) use movement_sync::{
-    defer_local_run_destination, finish_source_run, interact_or_request_approach,
-    request_walk_path, source_direction_vector, MapGrid, Walker,
+    defer_local_run_destination, interact_or_request_approach, request_walk_path,
+    source_direction_vector, MapGrid, Walker,
 };
 pub(crate) use runtime::inbox::*;
 use console_commands::{typed_console_equipment, typed_console_item_use};

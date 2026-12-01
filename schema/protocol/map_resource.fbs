@@ -133,4 +133,11 @@ table WebMapNavDigest {
   // Row-major obstacle bits, least-significant bit first; 1 = blocked.
   blocked_bits:[ubyte];
   npc_placements:[MapNpcPlacement];
+  // Appended 2026-11-29 (still version 1): the static source obstacle grid
+  // of the map frame, packed exactly as S2cMapResource.obstacle_classes, so
+  // the web facade runs `KmMapPath::FindPath` locally like the desktop.
+  // Absent in older files; an inconsistent grid drops only the grid.
+  obstacle_columns:uint;
+  obstacle_rows:uint;
+  obstacle_classes:[ubyte];
 }

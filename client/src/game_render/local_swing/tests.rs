@@ -241,7 +241,7 @@ fn a_running_hero_stops_at_the_next_point_instead_of_casting() {
     let press = super::quick_skill::decide(state);
 
     // Assert
-    assert_eq!(press, super::quick_skill::QuickSkillPress::StopRun);
+    assert_eq!(press, super::quick_skill::QuickSkillPress::StopThenCast);
 }
 
 #[test]

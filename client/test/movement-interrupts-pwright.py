@@ -60,9 +60,17 @@ SECOND_AMBASSADOR = (10139, 10201)
 OUYEZI = "欧冶子"
 OUYEZI_AT = (9579, 10951)
 OUYEZI_OPTIONS_PREFIX = "强化装备"
+# Since 2026-11-28 a click on 欧冶子 opens the 神兵工坊 window at once (the
+# client bridges the old 强化装备 dialogue); it captures the pointer until it
+# is closed with its own button.
+WORKSHOP = "equipment-workshop"
+WORKSHOP_CLOSE = "workshop.close"
 # Ground points. The observer stands at (10144,10420); points 4-6 are in its
 # view so it can report the server position of 移动甲.
-FAR_SOUTH_EAST = (10144, 10900)
+# (10144, 10900) now lies in an obstacle cell of 杭州城's static grid: source
+# FindPath falls back to the nearest reachable centre, (10144, 10672), and a
+# walk from that centre finds no path at all (server and client agree).
+FAR_SOUTH_EAST = (10144, 10672)
 NEAR_OBSERVER = [(10144, 10480), (10000, 10460), (10260, 10380)]
 PORTAL_AT = (385, 314)
 ARRIVAL_BUDGET_S = 40.0
@@ -294,6 +302,32 @@ def is_ouyezi(dialogue) -> bool:
     return bool(dialogue and (dialogue.get("options") or [""])[0].startswith(OUYEZI_OPTIONS_PREFIX))
 
 
+def workshop_open(view: dict) -> bool:
+    return any(node.get("id") == WORKSHOP for node in (view.get("ui_trace") or {}).get("nodes", []))
+
+
+def wait_ouyezi(browser: GameBrowser, motion: Motion) -> dict:
+    """欧冶子 answers with its 神兵工坊 window (or, before 2026-11-28, its
+    强化装备 menu)."""
+    started = time.monotonic()
+    view: dict = {}
+    while time.monotonic() - started < DIALOGUE_BUDGET_S:
+        motion.sample(browser)
+        view = render(browser)
+        if workshop_open(view) or is_ouyezi(view.get("dialogue")):
+            break
+        time.sleep(0.2)
+    dialogue = view.get("dialogue") or {}
+    return {
+        "opened": workshop_open(view) or is_ouyezi(view.get("dialogue")),
+        "workshop": workshop_open(view),
+        "speaker": dialogue.get("speaker"),
+        "options": dialogue.get("options"),
+        "elapsed_s": round(time.monotonic() - started, 2),
+        "player": motion.samples[-1],
+    }
+
+
 def close_dialogue(browser: GameBrowser, actions: list[dict]) -> None:
     """Leave any dialogue the way a player does (real pointer clicks)."""
     for _ in range(40):
@@ -311,7 +345,17 @@ def close_dialogue(browser: GameBrowser, actions: list[dict]) -> None:
     # 强化装备 opens the upgrade window: close every window.
     browser.ev("window.xlqy_cmd('close');true")
     time.sleep(0.25)
+    # The 神兵工坊 is the server's upgrade window, not a UI window: a player
+    # closes it with its own button.
+    if workshop_open(render(browser)):
+        browser.click(WORKSHOP_CLOSE)
+        actions.append({"closed": WORKSHOP})
+        for _ in range(40):
+            if not workshop_open(render(browser)):
+                break
+            time.sleep(0.25)
     assert render(browser).get("dialogue") is None, render(browser).get("dialogue")
+    assert not workshop_open(render(browser)), "神兵工坊 still open"
 
 
 def observed(observer: GameBrowser, main: GameBrowser, name: str) -> dict:
@@ -392,7 +436,7 @@ def run(options, main: GameBrowser, observer: GameBrowser, far: GameBrowser, evi
     time.sleep(0.7)
     motion.sample(main)
     s["click"] = click_npc(main, OUYEZI, OUYEZI_AT)
-    s["dialogue"] = wait_dialogue(main, motion, is_ouyezi)
+    s["dialogue"] = wait_ouyezi(main, motion)
     close_dialogue(main, actions)
     s["walk_away"] = walk_and_arrive(main, NEAR_OBSERVER[0], motion)
     s["agreement"] = agreement(main, observer, MAIN)

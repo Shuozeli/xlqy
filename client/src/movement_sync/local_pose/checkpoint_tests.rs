@@ -19,7 +19,7 @@ fn walk_app(walker: Walker) -> App {
 #[test]
 fn mid_segment_run_sends_no_checkpoint_even_after_a_long_interval() {
     // Arrange
-    let mut app = walk_app(Walker {
+    let mut app = walk_app(Walker::from(xlqy_movement::Walker {
         pos: Vec2::ZERO,
         target: Some(Vec2::new(200.0, 0.0)),
         route_destination: Some(Vec2::new(200.0, 0.0)),
@@ -30,7 +30,7 @@ fn mid_segment_run_sends_no_checkpoint_even_after_a_long_interval() {
         run_active: true,
         checkpoint_elapsed: 5.0,
         ..Default::default()
-    });
+    }));
 
     // Act
     app.update();
@@ -45,7 +45,7 @@ fn mid_segment_run_sends_no_checkpoint_even_after_a_long_interval() {
 #[test]
 fn reaching_an_intermediate_waypoint_sends_its_checkpoint() {
     // Arrange
-    let mut app = walk_app(Walker {
+    let mut app = walk_app(Walker::from(xlqy_movement::Walker {
         pos: Vec2::ZERO,
         target: Some(Vec2::new(1.0, 0.0)),
         waypoints: vec![Vec2::new(1.0, 10.0)],
@@ -57,7 +57,7 @@ fn reaching_an_intermediate_waypoint_sends_its_checkpoint() {
         run_active: true,
         checkpoint_elapsed: 5.0,
         ..Default::default()
-    });
+    }));
 
     // Act
     app.update();
