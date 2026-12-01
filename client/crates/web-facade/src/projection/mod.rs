@@ -7,10 +7,12 @@
 mod afk;
 mod assistant_config;
 mod assistant_pages;
+mod celebration;
 mod combat;
 mod create;
 mod items;
 mod log;
+mod mailbox;
 mod model;
 mod play;
 mod play_model;
@@ -32,10 +34,12 @@ pub use assistant_pages::{
     project_assistant_pages, AssistantPagesView, FilterGroupView, LegacyFilterView,
     ThresholdRowView,
 };
+pub use celebration::{project_celebration, CelebrationView};
 pub use combat::{project_combat, ActorView, CombatView, HeroNoticeView, QuickSlotView};
 pub use create::{project_character_create, CharacterCreateView, ChoiceView};
 pub use afk::{project_afk, AfkView};
 pub use log::{project_log, LogEntryView, LogView};
+pub use mailbox::{project_mailbox, MailboxView, REWARD_SEPARATOR};
 pub use welfare::{project_welfare, WelfareView, CHEST_CLAIMABLE, CHEST_CLAIMED, CHEST_LOCKED};
 pub use play::project_play;
 pub use play_model::{

@@ -50,6 +50,10 @@ pub struct GameState {
     pub(crate) log: xlqy_core::player_log::PlayerLog,
     /// 福利 (活跃度, 宝箱, 签到): the newest server status.
     pub(crate) welfare: super::WelfareState,
+    /// 邮箱: the newest server status (answers and pushes alike).
+    pub(crate) mailbox: super::MailboxState,
+    /// 过关特效: the last stage clear and how many arrived.
+    pub(crate) celebration: super::CelebrationState,
     /// 每日委托 / 离线挂机: the newest server 挂机 status.
     pub(crate) afk: super::AfkState,
     /// ! / ? over task NPCs of the current map (server `S2cNpcTaskMarks`).
@@ -103,6 +107,14 @@ impl GameState {
 
     pub fn welfare(&self) -> &super::WelfareState {
         &self.welfare
+    }
+
+    pub fn mailbox(&self) -> &super::MailboxState {
+        &self.mailbox
+    }
+
+    pub fn celebration(&self) -> &super::CelebrationState {
+        &self.celebration
     }
 
     pub fn afk(&self) -> &super::AfkState {

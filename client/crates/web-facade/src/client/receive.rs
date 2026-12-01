@@ -64,6 +64,12 @@ impl WebClient {
                 S2cKind::Other(kind) if xlqy_wire::is_welfare_kind(kind) => {
                     self.receive_welfare_frame(&frame);
                 }
+                S2cKind::Other(kind) if xlqy_wire::is_mailbox_kind(kind) => {
+                    self.receive_mailbox_frame(&frame);
+                }
+                S2cKind::Other(kind) if xlqy_wire::is_stage_clear_kind(kind) => {
+                    self.receive_stage_clear_frame(&frame);
+                }
                 S2cKind::Other(kind) if xlqy_wire::is_afk_kind(kind) => {
                     self.receive_afk_frame(&frame);
                 }

@@ -330,13 +330,25 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
         }
     }
     let cleared = scene.deliver().await;
+    let in_bag_before_claim = bag_count(&scene.player, "灵泉露");
+    scene
+        .send(C2sMsg::MailboxRequest {
+            action: xlqy3_shared::mailbox::MailboxAction::ClaimAll,
+            mail_id: 0,
+        })
+        .await;
     crate::rewards::session::flush_pending_grants(&mut scene.player, &scene.world).await;
 
-    // Assert
+    // Assert: graded, mailed (not straight into the bag), then claimed.
     assert!(cleared.iter().any(|message| matches!(
         message,
         S2cMsg::Chat { text, .. } if text.contains("灵兽谷（普通）评分S")
     )));
+    assert!(cleared.iter().any(|message| matches!(
+        message,
+        S2cMsg::Chat { text, .. } if text.contains("灵兽谷（普通）通关奖励已发到邮箱")
+    )));
+    assert_eq!(in_bag_before_claim, 0);
     assert_eq!(bag_count(&scene.player, "灵泉露"), 3);
     let today = crate::rewards::session::today(&*scene.world.lock().await);
     assert_eq!(scene.player.trials.runs_on(Trial::BeastValley, today), 1);
@@ -344,9 +356,55 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
     let world = scene.world.lock().await;
     assert!(world.reward_ledger_recent.iter().any(|row| {
         row.account == ACCOUNT
-            && row.source == "beast_valley.clear:difficulty=普通 grade=S"
+            && row.source == "mail:beast_valley.clear:difficulty=普通 grade=S"
             && row.numen == 300
     }));
+}
+
+#[tokio::test]
+async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward() {
+    // Arrange: the owner's 2026-11-30 report — riders are knocked off by
+    // hits, and the run used to stop after the guards fell. Enter on foot.
+    let mut scene = Scene::new().await;
+    scene.player.mount_active = false;
+    let (interaction, _) = scene.open("trials").await;
+    scene
+        .send(choose(&interaction, "ambassador/trials", "trial:wind_terrace:0"))
+        .await;
+    scene.deliver().await;
+    let key = scene.player.map.clone();
+    assert!(xlqy3_shared::map_key::is_instance_key(&key), "entered on foot");
+
+    // Act: every checkpoint's guards fall while nobody rides.
+    let mut stages = Vec::new();
+    {
+        let mut world = scene.world.lock().await;
+        world.online.insert(NAME.into(), scene.player.clone());
+        let now = world.simulation_clock.now();
+        for second in 1..=2 {
+            crate::pet_mount::trials::kill_stage(&mut world, &key);
+            crate::pet_mount::trials::tick(&mut world, now + std::time::Duration::from_secs(second));
+            stages.push(world.dungeons.instances[&key].trial.as_ref().map(|run| run.stage));
+        }
+    }
+    let cleared = scene.deliver().await;
+    let feathers_before_claim = bag_count(&scene.player, "坐骑灵羽");
+    scene
+        .send(C2sMsg::MailboxRequest {
+            action: xlqy3_shared::mailbox::MailboxAction::ClaimAll,
+            mail_id: 0,
+        })
+        .await;
+
+    // Assert
+    let text = |messages: &[S2cMsg], needle: &str| {
+        messages.iter().any(|message| matches!(message, S2cMsg::Chat { text, .. } if text.contains(needle)))
+    };
+    assert_eq!(stages[0], Some(1), "the first checkpoint passed on foot");
+    assert!(text(&cleared, "御风台（普通）通关奖励已发到邮箱"), "{cleared:?}");
+    assert_eq!(feathers_before_claim, 0, "mailed, not dropped into the bag");
+    assert_eq!(bag_count(&scene.player, "坐骑灵羽"), 4);
+    assert_eq!(scene.player.mailbox.unclaimed(), 0);
 }
 
 #[tokio::test]

@@ -138,6 +138,10 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // the FlatBuffers map frames and live NPC events.
         "server/src/world/quest_target_spawns.rs",
         "server/src/world.rs",
+        // Test-only (`#[cfg(test)] mod tests` of the 邮箱, 2026-11-30):
+        // round-trips the versioned mailbox save record through serde_json
+        // and proves unknown fields fail closed.
+        "shared/src/mailbox/tests.rs",
     ]
     .into_iter()
     .map(std::path::PathBuf::from)
@@ -164,7 +168,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // v11 -> v12 durable-save migration over `serde_json::Value`; + 1 in
         // task_objectives.rs (a doc reference to task_presentation.json);
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
-        occurrences <= 165,
+        // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
+        occurrences <= 168,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }

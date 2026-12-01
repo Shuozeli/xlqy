@@ -1,8 +1,9 @@
 //! Session half of 灵兽谷 / 御风台 (pet/mount progression): entry from the
 //! 活动大使 and the rewards of a finished run. The world tick decides when a
 //! run is finished (`pet_mount::trials::tick`); the owning session counts
-//! the daily reward run, grants through `reward_grant::grant_reward` (ledger
-//! source `<trial>.clear`), credits 活跃度 and persists the row.
+//! the daily reward run, mails the rewards to the 邮箱 (granted on claim
+//! through `reward_grant::grant_reward`, ledger source
+//! `mail:<trial>.clear:…`), credits 活跃度 and persists the row.
 use anyhow::Result;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 use xlqy3_shared::pet_mount::Trial;
@@ -11,7 +12,7 @@ use super::instance::TowerAttempt;
 use super::state_update;
 use crate::dungeon::{self, DungeonSessionEvent};
 use crate::pet_mount::trials::{self, TrialClear};
-use crate::reward_grant::{grant_reward, RewardSource};
+use crate::reward_grant::RewardSource;
 use crate::world::SharedWorld;
 
 fn system_text(text: impl Into<String>) -> S2cMsg {
@@ -120,15 +121,26 @@ pub(crate) async fn apply_trial_clear(
         detail: format!("difficulty={difficulty} grade={}", clear.grade.label()),
         day,
     };
-    let outcome = grant_reward(&mut next, &w.items, &source, &rewards)?;
+    // 邮箱 (2026-11-30): the rewards wait in the mailbox until claimed.
+    let detail = match clear.trial {
+        Trial::BeastValley => xlqy3_shared::tr!("宠物伤害占比{}%", clear.value),
+        Trial::WindTerrace => xlqy3_shared::tr!("用时{}秒", clear.value),
+    };
+    let mailed = crate::mailbox::send_rewards(
+        &mut next,
+        xlqy3_shared::tr!(fmt "{label}（{difficulty}）通关奖励"),
+        xlqy3_shared::tr!("{label}（{difficulty}）通关，评分{}，{detail}。", clear.grade.label()),
+        source.ledger_source(),
+        &rewards,
+        w.simulation_clock.unix_time_ms() as i64,
+    );
     *player = next;
     let left = catalogue
         .daily_reward_runs
         .saturating_sub(player.trials.runs_on(clear.trial, day));
-    messages.push(system_text(xlqy3_shared::tr!(
-        "{label}奖励：{}（今日还剩{left}次奖励）",
-        outcome.describe()
-    )));
+    if let Some(line) = mailed {
+        messages.push(system_text(xlqy3_shared::tr!(fmt "{line}（今日还剩{left}次奖励）")));
+    }
     messages.extend(activity_texts.into_iter().map(system_text));
     let task_log_changed = player.task_state.transition_seq != task_before;
     w.snapshot_player_nonblocking(account, revision, player);

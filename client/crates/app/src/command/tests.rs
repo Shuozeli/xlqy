@@ -338,6 +338,18 @@ fn activity_shortcut_requests_stay_typed_through_the_app_boundary() {
 }
 
 #[test]
+fn mailbox_requests_stay_typed_through_the_app_boundary() {
+    // Arrange
+    let request = xlqy_core::mailbox::MailboxAction::Claim(7);
+
+    // Act
+    let command = ClientCommand::try_from(ServerAction::Mailbox(request));
+
+    // Assert
+    assert_eq!(command, Ok(ClientCommand::Mailbox(request)));
+}
+
+#[test]
 fn afk_requests_stay_typed_through_the_app_boundary() {
     // Arrange
     let request = xlqy_core::afk::AfkRequest::offline(true);

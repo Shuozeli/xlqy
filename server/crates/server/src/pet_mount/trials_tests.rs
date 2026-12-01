@@ -324,20 +324,31 @@ fn harder_beast_valley_difficulties_are_gated_by_pet_aptitude() {
 }
 
 #[test]
-fn wind_terrace_needs_a_ridden_mount_of_the_difficulty_tier() {
+fn wind_terrace_needs_an_equipped_mount_of_the_difficulty_tier_ridden_or_not() {
     // Arrange
     let mut world = world();
     let _inbox = join(&mut world, "甲", 0, 3);
     world.online.get_mut("甲").unwrap().mount_active = false;
     let _other = join(&mut world, "乙", 0, 3);
+    let _none = join(&mut world, "丙", 0, 3);
+    world.online.get_mut("丙").unwrap().inventory.equip[MOUNT_SLOT] = None;
 
     // Act
-    let walking = refusal(&mut world, "甲", Trial::WindTerrace, 0);
+    let walking = {
+        let player = world.online["甲"].clone();
+        enter_trial(&mut world, &player, Trial::WindTerrace, 0, DAY, Instant::now()).map(|entry| entry.transfer.notice)
+    };
     let nightmare = refusal(&mut world, "乙", Trial::WindTerrace, 2);
+    let without = refusal(&mut world, "丙", Trial::WindTerrace, 0);
 
-    // Assert
-    assert_eq!(walking, "御风台需要骑乘坐骑才能进入");
+    // Assert: on foot is fine (2026-11-30 owner request); the notice names
+    // the first checkpoint's direction.
+    assert_eq!(
+        walking.as_deref(),
+        Ok("进入御风台（普通），限时10分钟。依次击败2个检查点的守卫，第1个在东北方")
+    );
     assert_eq!(nightmare, "御风台噩梦需要坐骑达到6阶");
+    assert_eq!(without, "需要装备坐骑才能进入御风台");
 }
 
 #[test]
@@ -478,34 +489,77 @@ fn damage_after_the_run_or_outside_instances_is_not_counted() {
 }
 
 #[test]
-fn wind_terrace_checkpoints_need_a_mounted_rider_at_the_spot() {
-    // Arrange
+fn wind_terrace_checkpoints_pass_when_their_guards_fall_ridden_or_not() {
+    // Arrange: knocked off the mount and still at the entry when the last
+    // guard falls (the owner's 2026-11-30 report: the run never advanced).
     let mut world = world();
     let mut inbox = join(&mut world, "甲", 0, 0);
     let now = Instant::now();
     let key = enter(&mut world, "甲", Trial::WindTerrace, 0, now);
+    world.online.get_mut("甲").unwrap().mount_active = false;
+    let before = run(&world, &key).stage;
     kill_stage(&mut world, &key);
 
-    // Act: guards dead, but the rider is still at the entry.
+    // Act
     tick(&mut world, now + Duration::from_secs(1));
-    let waiting = run(&world, &key).stage;
-    // Walking (not riding) to the spot does not count either.
-    place(&mut world, "甲", &key, 1_750, 480);
-    world.online.get_mut("甲").unwrap().mount_active = false;
-    tick(&mut world, now + Duration::from_secs(2));
-    let walking = run(&world, &key).stage;
-    world.online.get_mut("甲").unwrap().mount_active = true;
-    tick(&mut world, now + Duration::from_secs(3));
-    let riding = run(&world, &key).stage;
+    let after = run(&world, &key);
     kill_stage(&mut world, &key);
-    place(&mut world, "甲", &key, 2_900, 960);
     tick(&mut world, now + Duration::from_secs(200));
 
     // Assert
-    assert_eq!((waiting, walking, riding), (0, 0, 1));
+    assert_eq!((before, after.stage), (0, 1));
+    assert!(!after.alive.is_empty(), "the next checkpoint's guards appeared");
     let cleared = clears(&drain(&mut inbox));
     assert_eq!(cleared.len(), 1);
     assert_eq!((cleared[0].grade, cleared[0].value), (Grade::S, 200));
+}
+
+#[test]
+fn every_cleared_checkpoint_and_the_finish_send_fireworks_to_the_instance() {
+    // Arrange
+    let mut world = world();
+    let _inbox = join(&mut world, "甲", 0, 0);
+    let now = Instant::now();
+    let key = enter(&mut world, "甲", Trial::WindTerrace, 0, now);
+    let mut events = world.maps[&key].subscribe();
+
+    // Act
+    kill_stage(&mut world, &key);
+    tick(&mut world, now + Duration::from_secs(1));
+    kill_stage(&mut world, &key);
+    tick(&mut world, now + Duration::from_secs(2));
+
+    // Assert
+    let mut fireworks = Vec::new();
+    while let Ok(event) = events.try_recv() {
+        if let xlqy3_shared::models::S2cMsg::StageCleared { activity, stage, stages, finished, title } = event {
+            fireworks.push((activity, stage, stages, finished, title));
+        }
+    }
+    let wind = xlqy3_shared::stage_clear::WIND_TERRACE;
+    assert_eq!(
+        fireworks,
+        [
+            (wind, 1, 2, false, "通过第1个检查点（1/2）".to_owned()),
+            (wind, 2, 2, true, "御风台通关！评分S".to_owned()),
+        ]
+    );
+}
+
+#[test]
+fn checkpoint_directions_follow_the_map_compass() {
+    // Arrange
+    let p = |x, y| crate::dungeon::Point { x, y };
+    let from = p(1_000, 1_000);
+
+    // Act
+    let words: Vec<&str> = [p(2_000, 1_000), p(1_000, 600), p(1_600, 700), p(400, 1_300), p(1_000, 1_400)]
+        .into_iter()
+        .map(|to| super::trials::compass_word(from, to))
+        .collect();
+
+    // Assert
+    assert_eq!(words, ["东", "北", "东北", "西南", "南"]);
 }
 
 #[test]

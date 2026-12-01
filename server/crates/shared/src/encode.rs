@@ -2142,6 +2142,13 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
             to_x,
             to_y,
         } => crate::jump::encode_s2c(fbb, entity_id, (*from_x, *from_y), (*to_x, *to_y)),
+        S2cMsg::StageCleared {
+            activity,
+            stage,
+            stages,
+            finished,
+            title,
+        } => crate::stage_clear::encode_s2c(fbb, *activity, *stage, *stages, *finished, title),
         S2cMsg::PlayerStand {
             id,
             x,
@@ -3771,6 +3778,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
         AnyC2s::C2sRevokeResume => crate::resume::decode_revoke(wrapper),
         AnyC2s::C2sPlayerLogRequest => crate::player_log::codec::decode_c2s(wrapper),
         AnyC2s::C2sWelfareRequest => crate::welfare::codec::decode_c2s(wrapper),
+        AnyC2s::C2sMailboxRequest => crate::mailbox::codec::decode_c2s(wrapper),
         AnyC2s::C2sAfkRequest => crate::afk::codec::decode_c2s(wrapper),
         AnyC2s::C2sJump => crate::jump::decode_c2s(wrapper),
         AnyC2s::C2sLogin => {
@@ -5175,6 +5183,9 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             crate::welfare::codec::encode_c2s(fbb, *action, *tier, key)
         }
         C2sMsg::AfkRequest { request } => crate::afk::codec::encode_c2s(fbb, request),
+        C2sMsg::MailboxRequest { action, mail_id } => {
+            crate::mailbox::codec::encode_c2s(fbb, *action, *mail_id)
+        }
         C2sMsg::SetLocale { locale } => {
             let inner = assistant_gen::C2sSetLocale::create(
                 fbb,
@@ -6676,6 +6687,7 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
             })
         }
         AnyS2c::S2cPlayerJump => crate::jump::decode_s2c(wrapper),
+        AnyS2c::S2cStageCleared => crate::stage_clear::decode_s2c(wrapper),
         AnyS2c::S2cPlayerStand => {
             let m = wrapper
                 .msg_as_s2c_player_stand()
@@ -7900,7 +7912,8 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
 /// True if `buf` is a size-prefixed `S2cWrapper` carrying an fbs-client-only frame
 /// (`S2cWorldSnapshot` initial/resync baseline, `S2cCatalogue` static defs, or
 /// `S2cHeartbeat` liveness, `S2cPong` latency echo, a `player_log.fbs`
-/// 日志 page/append, a `welfare.fbs` 福利 status, an `afk.fbs` 挂机 status, or an
+/// 日志 page/append, a `welfare.fbs` 福利 status, a `mailbox.fbs` 邮箱 status,
+/// an `afk.fbs` 挂机 status, or an
 /// `npc_task_mark.fbs` NPC mark list). S2cMsg-oriented
 /// consumers should SKIP such frames.
 pub fn is_world_snapshot_frame(buf: &[u8]) -> bool {
@@ -7916,6 +7929,7 @@ pub fn is_world_snapshot_frame(buf: &[u8]) -> bool {
                     | AnyS2c::S2cPlayerLogPage
                     | AnyS2c::S2cPlayerLogAppend
                     | AnyS2c::S2cWelfareStatus
+                    | AnyS2c::S2cMailboxStatus
                     | AnyS2c::S2cAfkStatus
                     | AnyS2c::S2cNpcTaskMarks
             )

@@ -88,8 +88,9 @@ pub struct AssistantView {
     pub config: super::AssistantConfigView,
 }
 
-/// Everything in-world beside the character sheet.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// Everything in-world beside the character sheet (`PartialEq` only: the
+/// 邮箱 view carries mail ids and times as JS numbers).
+#[derive(Clone, Debug, Default, PartialEq)]
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen(getter_with_clone))]
 pub struct PlayView {
     pub navigation: NavigationView,
@@ -111,6 +112,10 @@ pub struct PlayView {
     pub welfare: super::WelfareView,
     /// 每日委托, 离线挂机.
     pub afk: super::AfkView,
+    /// 邮箱 (HUD button state and the mail list).
+    pub mailbox: super::MailboxView,
+    /// 过关特效: the last stage clear (`seq` 0 = none yet).
+    pub celebration: super::CelebrationView,
     /// 任务 log and 任务查询.
     pub tasks: super::TaskLogView,
 }

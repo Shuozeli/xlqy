@@ -1,0 +1,70 @@
+// 邮箱 (mailbox), 2026-11-30: a per-character inbox of system mails. Rewards
+// of the activity dungeons (通天塔, 灵兽谷, 御风台) arrive as mail attachments
+// and wait there until the player claims them (one mail or 一键领取).
+//
+// Server-authoritative: the client sends one request and always gets one
+// complete S2cMailboxStatus back. The status is also pushed on login and
+// whenever a mail arrives, so the HUD can blink without opening the panel.
+// Append-only: older field slots and enum values are a wire ABI.
+namespace xlqy3.proto;
+
+enum MailboxAction : uint8 {
+  Status = 0,     // just answer with the current status
+  Read = 1,       // mark `mail_id` as read
+  Claim = 2,      // claim the attachments of `mail_id` (also marks it read)
+  ClaimAll = 3,   // 一键领取: claim every mail that still has attachments
+  DeleteRead = 4, // 删除已读: delete every read mail with nothing left to claim
+}
+
+enum MailboxResult : uint8 {
+  Ok = 0,             // status answer, nothing changed
+  Claimed = 1,        // attachments granted; `message` lists them
+  NothingToClaim = 2,
+  UnknownMail = 3,
+  Failed = 4,         // the grant failed; nothing changed (`message` says why)
+  Deleted = 5,
+}
+
+enum MailRewardKind : uint8 {
+  Item = 0,      // `name` × `count`
+  Gold = 1,      // 仙币 `count`
+  Numen = 2,     // 元神 `count`
+  Yuanbao = 3,   // 仙侣元宝 `count`
+  RandomGem = 4, // `count` random inlay gems
+  Title = 5,     // the title `name`
+}
+
+table MailReward {
+  kind:MailRewardKind;
+  name:string;
+  count:uint64;
+}
+
+table MailRow {
+  id:uint64;
+  title:string;
+  body:string;
+  sender:string;
+  /// Unix milliseconds when the mail arrived.
+  sent_ms:int64;
+  read:bool;
+  /// The attachments were claimed (or there never were any).
+  claimed:bool;
+  rewards:[MailReward];
+}
+
+table C2sMailboxRequest {
+  action:MailboxAction;
+  mail_id:uint64;
+}
+
+table S2cMailboxStatus {
+  result:MailboxResult;
+  message:string;
+  /// Mails whose attachments wait to be claimed (the HUD blinks while > 0).
+  unclaimed:uint16;
+  /// Mails not opened yet.
+  unread:uint16;
+  /// Newest first.
+  mails:[MailRow];
+}

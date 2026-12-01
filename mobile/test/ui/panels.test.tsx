@@ -51,8 +51,8 @@ describe('menu row', () => {
     for (const m of MENU) click(`[data-menu="${m.key}"]`);
 
     // Assert
-    expect(opened).toEqual(['bag', 'character', 'tasks', 'social', 'daily', 'settings']);
-    expect([...root.querySelectorAll('[data-menu]')].map((b) => b.textContent)).toEqual(['背包', '角色', '任务', '社交', '日常', '设置']);
+    expect(opened).toEqual(['bag', 'character', 'tasks', 'social', 'daily', 'mailbox', 'settings']);
+    expect([...root.querySelectorAll('[data-menu]')].map((b) => b.textContent)).toEqual(['背包', '角色', '任务', '社交', '日常', '邮箱', '设置']);
   });
 });
 
@@ -60,7 +60,7 @@ describe('panel host', () => {
   it('shows the open panel only', () => {
     // Arrange
     const { driver } = fakeDriver();
-    const panels: PanelKey[] = ['bag', 'character', 'tasks', 'social', 'map', 'daily', 'afk', 'settings'];
+    const panels: PanelKey[] = ['bag', 'character', 'tasks', 'social', 'map', 'daily', 'mailbox', 'afk', 'settings'];
 
     // Act
     const shown = panels.map((open) => {

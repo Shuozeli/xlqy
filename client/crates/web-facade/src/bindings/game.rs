@@ -4,7 +4,9 @@
 use wasm_bindgen::prelude::wasm_bindgen;
 
 use super::{DialogueAction, GameEvent, ItemAction, WebFacade, WebUiEvent};
-use crate::game::{AfkIntent, LogAction, WelfareIntent};
+use xlqy_core::mailbox::MailboxAction;
+
+use crate::game::{mail_id_from_js, AfkIntent, LogAction, WelfareIntent};
 
 impl WebFacade {
     fn game(&mut self, event: GameEvent) {
@@ -17,6 +19,18 @@ impl WebFacade {
 
     fn dialogue(&mut self, action: DialogueAction) {
         self.game(GameEvent::Dialogue(action));
+    }
+
+    fn mailbox(&mut self, action: MailboxAction) {
+        self.game(GameEvent::Mailbox(action));
+    }
+
+    /// A per-mail action; an id that is not a whole number in 1..=2^53
+    /// sends nothing.
+    fn mailbox_with_id(&mut self, id: f64, action: fn(u64) -> MailboxAction) {
+        if let Some(id) = mail_id_from_js(id) {
+            self.mailbox(action(id));
+        }
     }
 }
 
@@ -92,6 +106,32 @@ impl WebFacade {
     /// welfare, weekly, tower, calendar) without walking to the NPC.
     pub fn welfare_open_ambassador(&mut self, page: String) {
         self.game(GameEvent::Welfare(WelfareIntent::OpenAmbassador(page)));
+    }
+
+    /// 邮箱 shown: ask for the current status (the server also pushes it on
+    /// login and whenever a mail arrives).
+    pub fn mailbox_open(&mut self) {
+        self.mailbox(MailboxAction::Status);
+    }
+
+    /// Mark the mail `id` (`view().play.mailbox.mail_ids`) read.
+    pub fn mailbox_read(&mut self, id: f64) {
+        self.mailbox_with_id(id, MailboxAction::Read);
+    }
+
+    /// 领取 the attachments of the mail `id`.
+    pub fn mailbox_claim(&mut self, id: f64) {
+        self.mailbox_with_id(id, MailboxAction::Claim);
+    }
+
+    /// 一键领取: claim every mail that still has attachments.
+    pub fn mailbox_claim_all(&mut self) {
+        self.mailbox(MailboxAction::ClaimAll);
+    }
+
+    /// 删除已读: delete every read mail with nothing left to claim.
+    pub fn mailbox_delete_read(&mut self) {
+        self.mailbox(MailboxAction::DeleteRead);
     }
 
     /// 挂机 page shown: ask for the current 挂机 status.

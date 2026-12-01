@@ -6,6 +6,7 @@
 mod afk;
 mod assistant_config;
 mod assistant_pages;
+mod celebration;
 mod commands;
 mod dialogue;
 mod equipment;
@@ -13,6 +14,7 @@ mod hero;
 mod inventory;
 mod items;
 mod log;
+mod mailbox;
 mod map_files;
 mod model;
 mod navigation;
@@ -30,6 +32,7 @@ pub use assistant_pages::{
     AssistantPageEdit, CHAT_CHANNELS, EFFICIENCY_INTERVALS, ESCAPE_COLORS, FILTER_GROUPS,
     MEDITATION_RESOURCES,
 };
+pub use celebration::CelebrationState;
 pub use dialogue::DialogueAction;
 pub use equipment::EquipmentAction;
 pub(crate) use hero::{quick_bar_refusal, tap_action};
@@ -40,6 +43,7 @@ pub use hero::{
 pub use inventory::STATS;
 pub use items::{ItemAction, BAG_SLOTS, STORE_SLOTS};
 pub use log::LogAction;
+pub use mailbox::{mail_id_from_js, MailboxState};
 pub use map_files::{map_asset_path, map_bg_asset_path, map_fbs_asset_path};
 pub use model::{GameState, Panel, NOTICE_LIMIT};
 pub use navigation::{navigation_text, NavTarget, PORTAL_ENTRY_GRACE_MS};

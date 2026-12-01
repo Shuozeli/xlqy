@@ -64,6 +64,7 @@ pub enum WindowId {
     System,          // 系统设置
     PlayerLog,       // 日志 (server-kept event log; no source window)
     ActivityHub,     // 现代日常活动中心 (standalone daily/welfare/weekly/dungeon/calendar)
+    Mailbox,         // 邮箱 (server-kept reward mails; no source window)
 }
 mod window_names;
 impl WindowId {
@@ -96,11 +97,12 @@ impl WindowId {
             | Self::Assistant
             | Self::TopTen
             | Self::PlayerLog
-            | Self::ActivityHub => None,
+            | Self::ActivityHub
+            | Self::Mailbox => None,
         }
     }
 
-    pub const ALL: [Self; 23] = [
+    pub const ALL: [Self; 24] = [
         Self::Character,
         Self::Inventory,
         Self::Skill,
@@ -124,6 +126,7 @@ impl WindowId {
         Self::System,
         Self::PlayerLog,
         Self::ActivityHub,
+        Self::Mailbox,
     ];
 }
 
@@ -486,6 +489,7 @@ pub struct UiModel {
     pub ranking: crate::ranking::RankingState,
     pub player_log: crate::player_log::PlayerLogWindow,
     pub activity_hub: crate::activity_hub::ActivityHubState,
+    pub mailbox: crate::mailbox_window::MailboxState, // 邮箱 status, selection, page
 }
 impl Default for UiModel {
     fn default() -> Self {
@@ -553,6 +557,7 @@ impl Default for UiModel {
             ranking: Default::default(),
             player_log: Default::default(),
             activity_hub: Default::default(),
+            mailbox: Default::default(),
         }
     }
 }

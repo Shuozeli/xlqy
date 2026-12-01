@@ -212,6 +212,8 @@ pub fn project_play(client: &WebClient, world: &WorldSnapshot) -> PlayView {
         log: super::project_log(client.game().log(), world),
         welfare: super::project_welfare(client.game().welfare()),
         afk: super::project_afk(client.game().afk()),
+        mailbox: super::project_mailbox(client.game().mailbox()),
+        celebration: super::project_celebration(client.game().celebration()),
         tasks: super::project_tasks(world, client.display_names()),
     }
 }

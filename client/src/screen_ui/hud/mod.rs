@@ -6,7 +6,9 @@ mod cast;
 mod chat;
 pub(crate) mod cooldown_clock;
 pub(crate) mod daily_tracker;
+pub(crate) mod fireworks;
 pub(crate) mod location;
+pub(crate) mod mailbox_button;
 pub(crate) mod minimap;
 pub mod model;
 mod player_menu;
@@ -115,17 +117,14 @@ pub fn draw(
                     );
                 }
                 let badges = xlqy_core::activity_hub::badges(model, world);
-                activity_shortcuts::draw(
-                    ui,
-                    frame,
-                    activity_shortcuts::anchor_left(activity_shortcuts::minimap_width(
-                        minimap_visible,
-                        minimap_height,
-                        model.minimap_state,
-                    )),
-                    &badges,
-                    now,
-                );
+                let shortcuts_left = activity_shortcuts::anchor_left(activity_shortcuts::minimap_width(
+                    minimap_visible,
+                    minimap_height,
+                    model.minimap_state,
+                ));
+                activity_shortcuts::draw(ui, frame, shortcuts_left, &badges, now);
+                let mailbox = xlqy_core::mailbox_window::hud_button(model);
+                mailbox_button::draw(ui, frame, shortcuts_left, &mailbox, now);
                 let team_top = team_list::top(minimap_visible, minimap_height, model.minimap_state);
                 team_list::draw(ui, frame, world, team_top);
                 if world.team.members.is_empty() {

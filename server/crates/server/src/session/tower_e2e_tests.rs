@@ -284,6 +284,14 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     };
     scene.step_next_to(&portal).await;
     scene.send(C2sMsg::TalkToNpc { npc_id: portal }).await;
+    // 邮箱: the floor rewards wait in the mailbox until claimed.
+    let mailed = scene.player.mailbox.unclaimed();
+    scene
+        .send(C2sMsg::MailboxRequest {
+            action: xlqy3_shared::mailbox::MailboxAction::ClaimAll,
+            mail_id: 0,
+        })
+        .await;
     crate::rewards::session::flush_pending_grants(&mut scene.player, &scene.world).await;
 
     // Assert
@@ -312,14 +320,21 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
             )
         })
         .collect();
+    assert!(cleared.iter().any(|message| matches!(
+        message,
+        S2cMsg::StageCleared { activity: xlqy3_shared::stage_clear::TOWER, stage: 1, finished: false, title, .. }
+            if title == "通天塔第1层通关"
+    )), "floor fireworks");
+    assert_eq!(mailed, 2, "first clear and all-time first, one mail each");
+    assert_eq!(scene.player.mailbox.unclaimed(), 0);
     let first_clear = rows
         .iter()
-        .find(|(_, source, _, _)| source.starts_with("tower.first_clear:"))
+        .find(|(_, source, _, _)| source.starts_with("mail:tower.first_clear:"))
         .expect("first-clear ledger row");
     assert_eq!((first_clear.0, first_clear.2), (ACCOUNT, 100));
     assert!(first_clear.1.ends_with("floor=1"), "{}", first_clear.1);
     assert!(rows.iter().any(
-        |(_, source, _, item_gold)| *source == "tower.all_time_first:floor=1" && *item_gold == 2
+        |(_, source, _, item_gold)| *source == "mail:tower.all_time_first:floor=1" && *item_gold == 2
     ));
 }
 

@@ -92,6 +92,7 @@ impl Sim {
                 ServerAction::Afk(_) => "afk",
                 ServerAction::SetLocale(_) => "set-locale",
                 ServerAction::Welfare(_) => "welfare",
+                ServerAction::Mailbox(_) => "mailbox",
                 ServerAction::EquipmentUpgrade(_) => "equipment-upgrade",
                 ServerAction::EquipmentRefine(_) => "equipment-refine",
                 ServerAction::EquipmentInlay(_) => "equipment-inlay",

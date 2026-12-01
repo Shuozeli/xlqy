@@ -1266,6 +1266,7 @@ pub struct ViewState {
     pub system: Option<SystemView>,
     pub player_log: Option<crate::player_log::PlayerLogView>,
     pub activity_hub: Option<crate::activity_hub::ActivityHubView>,
+    pub mailbox: Option<crate::mailbox_window::MailboxView>,
 }
 
 /// Build the full [`ViewState`] from the interaction model + server snapshot.
@@ -1431,5 +1432,6 @@ pub fn build_view(model: &UiModel, w: &WorldSnapshot) -> ViewState {
         player_log: is(WindowId::PlayerLog).then(|| model.player_log.view()),
         activity_hub: is(WindowId::ActivityHub)
             .then(|| crate::activity_hub::project_hub(model, w)),
+        mailbox: is(WindowId::Mailbox).then(|| crate::mailbox_window::project(model)),
     }
 }

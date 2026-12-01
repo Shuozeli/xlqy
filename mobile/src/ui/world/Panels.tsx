@@ -14,22 +14,30 @@ import { BagEquipPanel } from '../../panels/BagEquipPanel';
 import { CharacterSkillsPanel } from '../../panels/CharacterSkillsPanel';
 import { DailyHubPanel } from '../../panels/DailyHubPanel';
 import { EquipmentModals } from '../../panels/EquipmentModals';
+import { MailboxPanel } from '../../panels/MailboxPanel';
 import { SettingsPanel, SocialChatPanel } from '../../panels/SocialSettingsPanels';
 import { TaskLogPanel } from '../../panels/TaskLogPanel';
 import { WarehousePanel } from '../../panels/WarehousePanel';
 import { WorldMapPanel } from '../../panels/WorldMapPanel';
 import '../../panels/titanium.css';
 import { AssistantPanel } from './AssistantPanel';
+import { MailboxButton, type MailboxBadge } from './MailboxButton';
 
-export type PanelKey = 'bag' | 'character' | 'tasks' | 'social' | 'map' | 'daily' | 'afk' | 'settings';
+export type PanelKey = 'bag' | 'character' | 'tasks' | 'social' | 'map' | 'daily' | 'mailbox' | 'afk' | 'settings';
 
-/** The top-right menu row, in order. 地图 opens from the map pill, 挂机 from its own button. */
+/**
+ * The top-right menu row, in order. 地图 opens from the map pill, 挂机 from
+ * its own button. 邮箱 is an icon button (MailboxButton) that blinks while
+ * rewards wait; seven 44 px buttons fit beside the centred map pill at
+ * 915-923 CSS px landscape.
+ */
 export const MENU: readonly { key: PanelKey; label: string }[] = [
   { key: 'bag', label: '背包' },
   { key: 'character', label: '角色' },
   { key: 'tasks', label: '任务' },
   { key: 'social', label: '社交' },
   { key: 'daily', label: '日常' },
+  { key: 'mailbox', label: '邮箱' },
   { key: 'settings', label: '设置' },
 ];
 
@@ -60,14 +68,18 @@ export function useThrottledSnapshot(driver: GameDriver, frameMs = PANEL_FRAME_M
   return snap;
 }
 
-export function MenuBar({ onOpen }: { onOpen: (key: PanelKey) => void }) {
+export function MenuBar({ onOpen, mailbox }: { onOpen: (key: PanelKey) => void; mailbox?: MailboxBadge }) {
   return (
     <nav class="t-menu" data-hud="menu">
-      {MENU.map((m) => (
-        <button key={m.key} type="button" data-menu={m.key} onClick={() => onOpen(m.key)}>
-          {m.label}
-        </button>
-      ))}
+      {MENU.map((m) =>
+        m.key === 'mailbox' ? (
+          <MailboxButton key={m.key} mailbox={mailbox} onOpen={() => onOpen(m.key)} />
+        ) : (
+          <button key={m.key} type="button" data-menu={m.key} onClick={() => onOpen(m.key)}>
+            {m.label}
+          </button>
+        ),
+      )}
     </nav>
   );
 }
@@ -109,6 +121,7 @@ export const PanelHost = memo(function PanelHost({ driver, open, onClose, readSt
       {open === 'social' && <SocialChatPanel {...props} />}
       {open === 'map' && <WorldMapPanel {...props} />}
       {open === 'daily' && <DailyHubPanel {...props} />}
+      {open === 'mailbox' && <MailboxPanel {...props} />}
       {open === 'afk' && <AssistantPanel {...props} />}
       {open === 'settings' && <SettingsPanel driver={driver} readStatus={readStatus} onClose={onClose} />}
       {warehouse && <WarehousePanel driver={driver} snap={snap} onClose={() => {}} />}
