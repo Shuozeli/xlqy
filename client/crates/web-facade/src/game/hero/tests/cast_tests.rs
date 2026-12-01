@@ -317,3 +317,37 @@ fn press_attack_casts_the_first_ready_attack_or_swings() {
     assert_eq!(kinds(&drain(&mut client)), [p::AnyC2s::C2sAttack]);
     assert_eq!(client.game().hero().locked_target(), Some("m1"));
 }
+
+/// An `S2cStateUpdate` with 免疫 (`immunity_seconds`) on the hero.
+fn immune_update(seconds: i32) -> Vec<u8> {
+    let mut b = flatbuffers::FlatBufferBuilder::new();
+    let msg = p::S2cStateUpdate::create(
+        &mut b,
+        &p::S2cStateUpdateArgs {
+            life: 100,
+            life_max: 100,
+            immunity_seconds: seconds,
+            ..Default::default()
+        },
+    );
+    crate::testing::finish(b, p::AnyS2c::S2cStateUpdate, msg.as_union_value())
+}
+
+#[test]
+fn an_immune_hero_still_runs_but_its_skill_press_is_refused() {
+    // Arrange: KmNpc::DoMagic refuses while EFFECT_IMMUNITY is active; the
+    // run stays free, so the stick still moves the hero.
+    let mut client = hero_world(&combat(&[("m1", 1_100, 1_000)], &["s1"]));
+    client.on_map_digest(&grid_digest(80, 120, &[]));
+    client.on_message(&immune_update(30));
+    let moved = hold(&mut client, 300, |_| (1.0, 0.0));
+
+    // Act
+    let press = client.press_skill(0);
+    let frames = drain(&mut client);
+
+    // Assert
+    assert!(kinds(&moved).contains(&p::AnyC2s::C2sRun), "{:?}", kinds(&moved));
+    assert_eq!(press.refusal, Some(CastRefusal::Controlled));
+    assert!(!kinds(&frames).contains(&p::AnyC2s::C2sUseSkill));
+}

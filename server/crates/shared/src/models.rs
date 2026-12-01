@@ -2410,8 +2410,8 @@ pub struct ActiveStatusEffect {
 
 /// Owner-visible `m_StateEffect` countdowns carried by `NM_SPC_STATEEFFECT`
 /// (`Effect[EFFECT_SPEEDTIME]`, `[EFFECT_FIXUP]`, `[EFFECT_FAINT]`,
-/// `[EFFECT_HIDE]`, `[EFFECT_FIND_HIDE]`), in whole source seconds. Zero means
-/// inactive.
+/// `[EFFECT_HIDE]`, `[EFFECT_FIND_HIDE]`, `[EFFECT_IMMUNITY]`), in whole
+/// source seconds. Zero means inactive.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ControlTimers {
     pub speed_seconds: i32,
@@ -2421,6 +2421,8 @@ pub struct ControlTimers {
     pub hide_seconds: i32,
     #[serde(default)]
     pub find_hide_seconds: i32,
+    #[serde(default)]
+    pub immunity_seconds: i32,
 }
 
 /// Client-only `m_BeSkillList` identity retained by the authoritative

@@ -3303,10 +3303,10 @@ async fn begin_attack_cycle(
         );
         return Ok(false);
     }
-    // `KmNpc::DoAttack`: no swing while stunned or immune.
-    if forced_point.is_some()
-        && (player.effects.timers[crate::effects::TIMER_FAINT] > 0
-            || player.effects.timers[crate::effects::TIMER_IMMUNITY] > 0)
+    // `KmNpc::DoAttack`: no swing while stunned or immune (applies to both
+    // targeted basic attacks and forced-point swings).
+    if player.effects.timers[crate::effects::TIMER_FAINT] > 0
+        || player.effects.timers[crate::effects::TIMER_IMMUNITY] > 0
     {
         send!(
             writer,

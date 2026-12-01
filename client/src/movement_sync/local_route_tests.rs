@@ -315,3 +315,33 @@ fn an_in_range_attack_while_fainted_stays_pending_for_the_release() {
         Some(("attack".into(), "entity/npc/corpse-walker".into(), 0))
     );
 }
+
+#[test]
+fn an_in_range_attack_while_immune_stays_pending_for_the_release() {
+    // Arrange: 免疫 refuses DoAttack like 眩晕, and the source keeps m_Object.
+    let mut walker = walker_at(centre(0, 0));
+    walker.control.observe(
+        xlqy_core::ControlTimers {
+            immunity_seconds: 2,
+            ..Default::default()
+        },
+        0.0,
+    );
+    let mut actions = Actions::default();
+
+    // Act
+    crate::movement_sync::interact_or_request_approach(
+        &mut walker,
+        &mut actions,
+        "attack",
+        "entity/npc/corpse-walker",
+        centre(0, 0) + Vec2::new(0.0, 24.0),
+    );
+
+    // Assert
+    assert!(actions.0.is_empty());
+    assert_eq!(
+        walker.pending,
+        Some(("attack".into(), "entity/npc/corpse-walker".into(), 0))
+    );
+}

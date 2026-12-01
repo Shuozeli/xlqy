@@ -239,6 +239,25 @@ fn negative_source_slots_are_clamped_like_recv_spc_state_effect() {
 }
 
 #[test]
+fn immunity_projects_as_the_sixth_state_effect_slot() {
+    // Arrange: NM_SPC_STATEEFFECT Effect[6] is m_StateEffect[EFFECT_IMMUNITY].
+    let mut player = player();
+    player.effects.timers[crate::effects::TIMER_IMMUNITY] = 4;
+
+    // Act
+    let control = project(&player);
+
+    // Assert
+    assert_eq!(
+        control,
+        ControlTimers {
+            immunity_seconds: 4,
+            ..ControlTimers::default()
+        }
+    );
+}
+
+#[test]
 fn stealth_and_anti_stealth_timers_project_into_control_and_player_view() {
     // Arrange
     let mut player = player();

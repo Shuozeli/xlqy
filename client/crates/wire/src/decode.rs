@@ -15,6 +15,7 @@ use xlqy_core::{
     SkillPresentationKind, TeamExpMode, TeamItemMode, VendingCommand,
 };
 
+mod control_timers;
 mod item_instance;
 mod player_overlay;
 mod shop_entry;
@@ -4282,13 +4283,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                             .collect()
                     })
                     .unwrap_or_default(),
-                control: xlqy_core::ControlTimers {
-                    speed_seconds: state.speed_seconds().max(0),
-                    fixup_seconds: state.fixup_seconds().max(0),
-                    faint_seconds: state.faint_seconds().max(0),
-                    hide_seconds: state.hide_seconds().max(0),
-                    find_hide_seconds: state.find_hide_seconds().max(0),
-                },
+                control: control_timers::control_timers(&state),
             },
             None => S2cKind::Other(message_kind),
         },

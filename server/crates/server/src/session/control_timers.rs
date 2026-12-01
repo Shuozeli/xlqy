@@ -8,20 +8,23 @@
 //!
 //! That client copy is what actually enforces the states: `KmNpc::DoRun`
 //! returns while `EFFECT_FIXUP` or `EFFECT_FAINT` is positive, `OnRun` calls
-//! `DoStand` when either becomes active mid-run, and `DoAttack`/`DoMagic`/
-//! `UseSkill`/`DoSit` return while `EFFECT_FAINT` is positive. `RecvSpcRun`
+//! `DoStand` when either becomes active mid-run, `DoAttack`/`DoMagic`/
+//! `UseSkill`/`DoSit` return while `EFFECT_FAINT` is positive, and
+//! `DoAttack`/`DoMagic`/`UseSkill` also while `EFFECT_IMMUNITY` is. `RecvSpcRun`
 //! on the server does not look at either timer, so this server keeps
 //! accepting the owner's Run/Pos packets exactly as before.
 //!
-//! In this remake every `S2cStateUpdate` carries the three countdowns, and
+//! In this remake every `S2cStateUpdate` carries these countdowns, and
 //! the per-second effect tick already sends one whenever a timer changes,
 //! so apply, refresh, countdown, expiry and death all reach the client.
 
 use xlqy3_shared::models::{ControlTimers, PlayerState};
 
-use crate::effects::{TIMER_FAINT, TIMER_FIND_HIDE, TIMER_FIXUP, TIMER_HIDE, TIMER_SPEED_TIME};
+use crate::effects::{
+    TIMER_FAINT, TIMER_FIND_HIDE, TIMER_FIXUP, TIMER_HIDE, TIMER_IMMUNITY, TIMER_SPEED_TIME,
+};
 
-/// The `Effect[1..=5]` slots the client reads, clamped like
+/// The `Effect[1..=6]` slots the client reads, clamped like
 /// `RecvSpcStateEffect` (`if (p->Effect[i] < 0) p->Effect[i] = 0`).
 pub(crate) fn project(player: &PlayerState) -> ControlTimers {
     let timers = &player.effects.timers;
@@ -36,6 +39,7 @@ pub(crate) fn project(player: &PlayerState) -> ControlTimers {
         faint_seconds: timers[TIMER_FAINT].max(0),
         hide_seconds,
         find_hide_seconds: timers[TIMER_FIND_HIDE].max(0),
+        immunity_seconds: timers[TIMER_IMMUNITY].max(0),
     }
 }
 

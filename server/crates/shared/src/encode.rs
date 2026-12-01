@@ -1839,6 +1839,7 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                     faint_seconds: control.faint_seconds,
                     hide_seconds: control.hide_seconds,
                     find_hide_seconds: control.find_hide_seconds,
+                    immunity_seconds: control.immunity_seconds,
                 },
             );
             (AnyS2c::S2cStateUpdate, inner.as_union_value())
@@ -6537,6 +6538,7 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                     faint_seconds: m.faint_seconds().max(0),
                     hide_seconds: m.hide_seconds().max(0),
                     find_hide_seconds: m.find_hide_seconds().max(0),
+                    immunity_seconds: m.immunity_seconds().max(0),
                 },
             })
         }
@@ -10496,6 +10498,7 @@ mod tests {
                 faint_seconds: 2,
                 hide_seconds: 12,
                 find_hide_seconds: 9,
+                immunity_seconds: 5,
             },
         }))
         .expect("decode typed mounted state update");
@@ -10522,6 +10525,7 @@ mod tests {
                     faint_seconds: 2,
                     hide_seconds: 12,
                     find_hide_seconds: 9,
+                    immunity_seconds: 5,
                 },
                 ref status_effects,
                 ref sale_ad,

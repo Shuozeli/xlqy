@@ -146,9 +146,9 @@ pub fn interact_or_request_approach(
 ) {
     if pending_action_in_range(action, reported_position(walker.pos), (target.x, target.y)) {
         stop_for_action(walker, out);
-        if action == "attack" && walker.control.actions_locked() {
-            // Source DoAttack refuses while 眩晕 but m_Object survives, and
-            // the AI loop attacks once the faint ends: keep the attack
+        if action == "attack" && walker.control.combat_actions_locked() {
+            // Source DoAttack refuses while 眩晕 or 免疫 but m_Object survives,
+            // and the AI loop attacks once the lock ends: keep the attack
             // pending; the control observer resumes it on release instead
             // of the transport silently dropping it.
             walker.pending = Some((action.into(), target_id.into(), 0));

@@ -1,18 +1,24 @@
-//! Owner 定身/眩晕 enforcement on the walker (see `xlqy_core::control_state`).
+//! Owner 定身/眩晕/免疫 enforcement on the walker (see `xlqy_core::control_state`).
 //!
-//! The Windows client is the side that enforces both states: `KmNpc::DoRun`
-//! refuses every run and `KmNpc::OnRun` stands the actor mid-run. Every
-//! refusal is silent.
+//! The Windows client is the side that enforces these states: `KmNpc::DoRun`
+//! refuses every run and `KmNpc::OnRun` stands the actor mid-run under
+//! 定身/眩晕, and `DoAttack` refuses under 眩晕/免疫. Every refusal is silent.
 
 use crate::{finish_source_run, Outbox, Walker};
 
-/// Observe `timers` at `now`; true when this frame ended a movement lock
-/// while an entity interaction (`m_Object`) is still pending. The source AI
-/// keeps retrying `DoRun(m_Object)` once per second, so the chase resumes.
+/// Observe `timers` at `now`; true when this frame ended a movement or combat
+/// action lock while an entity interaction (`m_Object`) is still pending. The
+/// source AI keeps retrying `DoRun(m_Object)` / `DoAttack` once per second, so
+/// the chase/swing resumes.
 pub fn observe_control(walker: &mut Walker, timers: xlqy_core::ControlTimers, now: f64) -> bool {
-    let was_locked = walker.control.movement_locked();
+    let was_locked = locks_pending_interaction(&walker.control);
     walker.control.observe(timers, now);
-    was_locked && !walker.control.movement_locked() && walker.pending.is_some()
+    was_locked && !locks_pending_interaction(&walker.control) && walker.pending.is_some()
+}
+
+/// 定身/眩晕 hold the run; 眩晕/免疫 hold the swing (`DoRun` / `DoAttack`).
+fn locks_pending_interaction(control: &xlqy_core::ControlClock) -> bool {
+    control.movement_locked() || control.combat_actions_locked()
 }
 
 /// `KmNpc::DoRun`: a rooted or fainted owner neither finds a path nor sends

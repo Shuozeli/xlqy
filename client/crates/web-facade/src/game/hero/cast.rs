@@ -53,7 +53,7 @@ impl WebClient {
                 skill_id,
                 clock: &hero.clock,
                 now_ms: self.now_ms,
-                actions_locked: hero.walker.control.actions_locked(),
+                actions_locked: hero.walker.control.combat_actions_locked(),
                 hero: (
                     hero.walker.pos.x.round() as i64,
                     hero.walker.pos.y.round() as i64,
