@@ -110,6 +110,38 @@ impl WorldStore {
         true
     }
 
+    /// Take the equipment windows' pending refreshes: an inventory frame
+    /// while 装备升级 / 洗练 / 镶嵌 / 回收 is open flags a fresh preview
+    /// request, which the graphical client sends after every frame. Each
+    /// flag is taken once.
+    pub fn take_equipment_refreshes(&mut self) -> Vec<xlqy_app::ClientCommand> {
+        use xlqy_app::ClientCommand;
+        let Some(world) = self.world.as_mut() else {
+            return Vec::new();
+        };
+        [
+            world
+                .equipment_upgrade
+                .take_refresh()
+                .map(ClientCommand::EquipmentUpgrade),
+            world
+                .equipment_refine
+                .take_refresh()
+                .map(ClientCommand::EquipmentRefine),
+            world
+                .equipment_inlay
+                .take_refresh()
+                .map(ClientCommand::EquipmentInlay),
+            world
+                .equipment_recycle
+                .take_refresh()
+                .map(ClientCommand::EquipmentRecycle),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    }
+
     /// Apply one decoded frame. Returns `Some(placement_baseline)` when it
     /// was a login/resync baseline, `None` otherwise.
     pub fn receive(&mut self, kind: S2cKind) -> Option<bool> {

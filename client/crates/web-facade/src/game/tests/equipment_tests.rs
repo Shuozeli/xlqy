@@ -7,10 +7,69 @@ use xlqy_core::equipment_inlay::EquipmentInlayRequest;
 use xlqy_core::equipment_progression::InlayStat;
 use xlqy_core::equipment_recycle::{EquipmentRecycleRequest, EquipmentRecycleUiEvent};
 use xlqy_core::equipment_refine::{EquipmentRefineRequest, EquipmentRefineUiEvent};
+use xlqy_core::equipment_upgrade::{
+    EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReply,
+    EquipmentUpgradeRequest,
+};
+use xlqy_wire::S2cKind;
 
 use super::*;
 use crate::game::EquipmentAction;
 use crate::projection::project_scene;
+
+fn upgrade_item(name: &str, tier: u8) -> EquipmentUpgradeItem {
+    EquipmentUpgradeItem {
+        template_id: format!("item/{name}"),
+        name: name.into(),
+        tier,
+        item_class: 3,
+        ..EquipmentUpgradeItem::default()
+    }
+}
+
+/// The server's 欧冶子 preview: an upgradable 古锭刀, plus 坐骑灵羽 when
+/// `material` names one (a mount upgrade).
+fn upgrade_preview(material: &str) -> S2cKind {
+    S2cKind::EquipmentUpgrade(EquipmentUpgradeReply::Preview(EquipmentUpgradePreview {
+        current: Some(upgrade_item("霜冥刃", 60)),
+        target: Some(upgrade_item("古锭刀", 70)),
+        gem: "完美升级宝石".into(),
+        gem_count: 5,
+        gem_available: 6,
+        gold_cost: 1_200,
+        gold_available: 5_000,
+        numen_cost: 30,
+        numen_available: 100,
+        material: material.into(),
+        material_count: 20,
+        material_available: 7,
+        ..EquipmentUpgradePreview::default()
+    }))
+}
+
+/// An authoritative inventory frame (bag, 合成栏, gold, …).
+fn inventory_frame() -> S2cKind {
+    S2cKind::Inventory {
+        bag: Vec::new(),
+        quick_items: Vec::new(),
+        equip: Vec::new(),
+        craft: Vec::new(),
+        store: Vec::new(),
+        sale: Vec::new(),
+        cursor: None,
+        gold: 5_000,
+        store_gold: 0,
+        item_gold: 0,
+        cloth_appearance: 0,
+        weapon_appearance: 0,
+    }
+}
+
+fn upgrade_preview_request(mode: EquipmentUpgradeMode) -> Vec<u8> {
+    command(ClientCommand::EquipmentUpgrade(
+        EquipmentUpgradeRequest::Preview { mode },
+    ))
+}
 
 fn recycle_state(class_mask: u8, preview_items: u16, gold: u64) -> Vec<u8> {
     let mut b = flatbuffers::FlatBufferBuilder::new();
@@ -195,4 +254,33 @@ fn upgrade_confirm_without_a_preview_is_refused_locally() {
     // Assert
     assert!(drain(&mut client).is_empty());
     assert_eq!(notices(&client), ["请先放入装备或坐骑"]);
+}
+
+#[test]
+fn an_inventory_change_refreshes_the_open_upgrade_preview() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+    client.receive_frame(upgrade_preview(""));
+    drain(&mut client);
+
+    // Act
+    client.receive_frame(inventory_frame());
+
+    // Assert
+    assert_eq!(
+        drain(&mut client),
+        [upgrade_preview_request(EquipmentUpgradeMode::Upgrade)]
+    );
+}
+
+#[test]
+fn an_inventory_change_without_an_open_window_sends_nothing() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    client.receive_frame(inventory_frame());
+
+    // Assert
+    assert!(drain(&mut client).is_empty());
 }

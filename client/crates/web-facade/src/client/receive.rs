@@ -112,5 +112,11 @@ impl WebClient {
             self.apply(SessionEvent::EnteredGame);
         }
         self.observe_world();
+        // An inventory frame while an equipment window is open asks the
+        // server for a fresh preview, like the graphical client's
+        // `send_refresh` after every frame.
+        for command in self.store.take_equipment_refreshes() {
+            self.send_command(&command);
+        }
     }
 }
