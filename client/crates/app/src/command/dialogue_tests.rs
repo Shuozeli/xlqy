@@ -82,6 +82,53 @@ fn endtalk_on_a_choice_still_sends_close() {
 }
 
 #[test]
+fn endtalk_on_a_cancellable_table_or_input_cancels_it() {
+    // Arrange
+    let mut table = node(DialogueNodeKind::ChoiceTable, &["help", "task"]);
+    table.allow_cancel = true;
+    let mut input = node(DialogueNodeKind::Input, &[]);
+    input.allow_cancel = true;
+
+    // Act
+    let replies = [
+        dialogue_response(Some(&table), "endtalk", "", 0),
+        dialogue_response(Some(&input), "endtalk", "", 0),
+    ];
+
+    // Assert: the server's table and input capabilities refuse a generic Close.
+    for reply in replies {
+        assert_eq!(
+            reply,
+            Ok(ClientCommand::DialogueResponse {
+                interaction_id: "talk-1".into(),
+                node_id: "node-2".into(),
+                kind: DialogueResponseKind::Cancel,
+                choice_id: String::new(),
+                input_value: String::new(),
+            })
+        );
+    }
+}
+
+#[test]
+fn endtalk_on_a_table_without_cancel_still_sends_close() {
+    // Arrange
+    let table = node(DialogueNodeKind::ChoiceTable, &["help"]);
+
+    // Act
+    let reply = dialogue_response(Some(&table), "endtalk", "", 0);
+
+    // Assert
+    assert!(matches!(
+        reply,
+        Ok(ClientCommand::DialogueResponse {
+            kind: DialogueResponseKind::Close,
+            ..
+        })
+    ));
+}
+
+#[test]
 fn input_is_only_accepted_by_an_input_node() {
     // Arrange
     let input = node(DialogueNodeKind::Input, &[]);

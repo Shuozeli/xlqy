@@ -15,6 +15,11 @@ use super::{ClientCommand, CommandError, DialogueResponseKind};
 /// line capability accepts nothing but Continue (it refuses a generic
 /// Close). Its reply is the next node or the End node that clears the
 /// dialogue — what the graphical client sends when its panel is clicked.
+///
+/// `endtalk` on a table or an input that allows 取消 is that Cancel: the
+/// server's table and input capabilities accept only Choose/SubmitInput or
+/// Cancel, so a generic Close was refused (对话响应无效) and the dialogue
+/// could never be closed (新手指导员's 游戏帮助 menu, found by the device E2E).
 pub fn dialogue_response(
     convo: Option<&Convo>,
     verb: &str,
@@ -35,6 +40,15 @@ pub fn dialogue_response(
     let (kind, choice_id, input_value) = match verb {
         "endtalk" if dialogue.kind == DialogueNodeKind::Line => {
             (DialogueResponseKind::Continue, String::new(), String::new())
+        }
+        "endtalk"
+            if dialogue.allow_cancel
+                && matches!(
+                    dialogue.kind,
+                    DialogueNodeKind::ChoiceTable | DialogueNodeKind::Input
+                ) =>
+        {
+            (DialogueResponseKind::Cancel, String::new(), String::new())
         }
         "endtalk" => (DialogueResponseKind::Close, String::new(), String::new()),
         "dialogue-cancel" => {
