@@ -1673,6 +1673,7 @@ fn state_update_decodes_and_replaces_typed_status_effects() {
             speed_seconds: 7,
             hide_seconds: 12,
             find_hide_seconds: 9,
+            immunity_seconds: 5,
             ..Default::default()
         },
     );
@@ -1726,6 +1727,7 @@ fn state_update_decodes_and_replaces_typed_status_effects() {
             faint_seconds: 2,
             hide_seconds: 12,
             find_hide_seconds: 9,
+            immunity_seconds: 5,
         }
     );
 

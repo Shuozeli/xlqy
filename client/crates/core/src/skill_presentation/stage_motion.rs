@@ -2,7 +2,8 @@
 
 use super::geometry::{
     source_fall_blow_height, source_fall_steps, source_flight_ray, source_flight_steps,
-    source_move_cosines, source_move_kind, SourceMoveKind, SOURCE_COS, SOURCE_FLY_DIR, SOURCE_SIN,
+    source_move_cosines, source_move_kind, source_parallel_origin, SourceMoveKind, SOURCE_COS,
+    SOURCE_FLY_DIR, SOURCE_SIN,
 };
 use super::{SkillPresentation, SkillVisualDeclaration, SkillVisualMotion, SkillVisualPoint};
 
@@ -88,9 +89,14 @@ pub fn source_send_motion(
         )),
         SourceMoveKind::Flight => {
             let (ray_x, ray_y, half_y) = source_flight_ray(declaration, event);
+            let origin = if declaration.move_code == 2 {
+                source_parallel_origin(actor_point(event), ray_x, ray_y, event.geometry_phase)
+            } else {
+                actor_point(event)
+            };
             if matches!(declaration.move_code, 10 | 11) && !event.target_id.is_empty() {
                 (
-                    actor_point(event),
+                    origin,
                     SkillVisualMotion::TraceFlight {
                         target_id: event.target_id.clone(),
                         fallback_ray_x: ray_x,
@@ -102,7 +108,7 @@ pub fn source_send_motion(
                 )
             } else {
                 (
-                    actor_point(event),
+                    origin,
                     SkillVisualMotion::Flight {
                         ray_x,
                         ray_y,
@@ -139,10 +145,15 @@ pub fn source_move_motion(
         _ if !kind.has_move_stage() => return None,
         SourceMoveKind::Flight => {
             let (ray_x, ray_y, half_y) = source_flight_ray(declaration, event);
+            let origin = if declaration.move_code == 2 {
+                source_parallel_origin(actor_point(event), ray_x, ray_y, event.geometry_phase)
+            } else {
+                actor_point(event)
+            };
             let steps = source_flight_steps(declaration);
             if matches!(declaration.move_code, 10 | 11) && !event.target_id.is_empty() {
                 (
-                    actor_point(event),
+                    origin,
                     SkillVisualMotion::TraceFlight {
                         target_id: event.target_id.clone(),
                         fallback_ray_x: ray_x,
@@ -154,7 +165,7 @@ pub fn source_move_motion(
                 )
             } else {
                 (
-                    actor_point(event),
+                    origin,
                     SkillVisualMotion::Flight {
                         ray_x,
                         ray_y,
@@ -175,7 +186,10 @@ pub fn source_move_motion(
             SkillVisualMotion::Fall {
                 slope: kind == SourceMoveKind::SlopeFall,
                 speed,
-                start: 1,
+                // `KmMagic::OnVerticalFall`/`OnSlopFall` set `m_Z = 350` and
+                // `ChangeState(MAGIC_MOVE)` then `break;` — `FallDown()` first
+                // decrements `m_Z` on the next activation (`ticks = 1`).
+                start: 0,
                 steps: source_fall_steps(speed),
             },
         ),

@@ -32,7 +32,7 @@ pub enum CastRefusal {
     /// Passive and life skills are never cast.
     NotCastable,
     Dead,
-    /// 定身/眩晕 (`DoMagic` refuses while fainted).
+    /// 眩晕/免疫 (`DoMagic` refuses while fainted or immune).
     Controlled,
     /// The previous cast has no answer yet, or a cast is preparing.
     Casting,
@@ -72,7 +72,7 @@ impl CastRefusal {
             Self::NotLearned => xlqy_core::tr!("还没有学会这个技能").into(),
             Self::NotCastable => xlqy_core::tr!("这个技能不能主动使用").into(),
             Self::Dead => xlqy_core::tr!("死亡状态无法施法").into(),
-            Self::Controlled => xlqy_core::tr!("定身或眩晕中，无法施法").into(),
+            Self::Controlled => xlqy_core::tr!("眩晕或免疫中，无法施法").into(),
             Self::Casting => xlqy_core::tr!("正在施法").into(),
             Self::CoolingDown { .. } => xlqy_core::tr!("重复使用该技能需要一定时间间隔").into(),
             Self::ShortOf(CastResource::Mana) => xlqy_core::tr!("法力不足，无法使用该技能").into(),
@@ -139,7 +139,7 @@ pub struct GateInput<'a> {
     pub skill_id: &'a str,
     pub clock: &'a CastClock,
     pub now_ms: u64,
-    /// 定身/眩晕 locks actions now.
+    /// 眩晕/免疫 lock combat actions now (`ControlClock::combat_actions_locked`).
     pub actions_locked: bool,
     /// The hero's position now (the walker's; the world's placement point
     /// lags behind accepted checkpoints).

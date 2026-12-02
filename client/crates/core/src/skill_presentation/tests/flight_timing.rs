@@ -1,5 +1,7 @@
 //! A flying object's image reaches each server collision slice at the same
 //! activation, and its BLOW replaces the fly image when that ray retires.
+//! A falling object keeps `m_Z = 350` on its MOVE entry and descends one
+//! `速度` per activation until the step before `MagicBlow`.
 
 use super::*;
 
@@ -102,4 +104,28 @@ fn a_ray_that_reaches_its_distance_vanishes_without_a_blow() {
 
     // Assert
     assert!(machine.active().is_empty());
+}
+
+#[test]
+fn a_fall_descends_one_speed_per_activation_until_the_step_above_its_blow() {
+    // Arrange: 速度 20; OnVerticalFall enters MAGIC_MOVE at m_Z = 350 and
+    // FallDown() first runs on the next activation, so 349 / 20 = 17 steps
+    // are drawn before m_Z < 1 blows at -10.
+    let declaration = source_move(20, true);
+    let mut machine = SkillVfxMachine::default();
+    machine.apply(&ray(0), &declaration, 0);
+    let fall = machine
+        .active()
+        .iter()
+        .find(|visual| visual.stage == SkillVisualStage::Fly)
+        .unwrap();
+    let start = fall.started_at_ms;
+
+    // Act
+    let lift_at = |elapsed: u64| fall.placement_at(start + elapsed, no_actor).lift;
+    let lifts = [lift_at(0), lift_at(40), lift_at(16 * 40), lift_at(17 * 40), lift_at(10_000)];
+
+    // Assert
+    assert_eq!(lifts, [350, 330, 30, 10, 10]);
+    assert_eq!(source_fall_blow_height(20), 10 - 20);
 }

@@ -1,6 +1,7 @@
 //! Ctrl+left-click forced attack (WORLD-03): the swing cycle the server runs
 //! for `C2sMsg::ForcedAttack` (GameClient GameMain.cpp:736-744,
-//! blade2/src/KmNpc.cpp:319-370).
+//! blade2/src/KmNpc.cpp:319-370), and the 眩晕/免疫 gate `KmNpc::DoAttack`
+//! applies to it and to targeted basic attacks alike.
 
 use super::*;
 use crate::world::{MapInstance, World};
@@ -247,4 +248,67 @@ async fn a_stunned_player_cannot_force_attack() {
     let results = basic_results(&decode_frames(&writer));
     assert!(!started);
     assert_eq!(results[0].0, ActionResultKind::Rejected);
+}
+
+async fn targeted_attack_with_timer(timer: Option<usize>) -> (bool, Vec<ActionResultKind>) {
+    let world = shared_world(vec![monster("近身怪", 1_032, 1_000)]);
+    let mut player = hero();
+    if let Some(timer) = timer {
+        player.effects.timers[timer] = 3;
+    }
+    let mut writer = Vec::new();
+    let started = begin_basic_attack_cycle(
+        "近身怪",
+        false,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+    let results = basic_results(&decode_frames(&writer))
+        .into_iter()
+        .map(|(result, ..)| result)
+        .collect();
+    (started, results)
+}
+
+#[tokio::test]
+async fn an_immune_player_cannot_start_a_targeted_basic_attack() {
+    // Arrange
+    let immunity = Some(crate::effects::TIMER_IMMUNITY);
+
+    // Act
+    let (started, results) = targeted_attack_with_timer(immunity).await;
+
+    // Assert
+    assert!(!started);
+    assert_eq!(results, [ActionResultKind::Rejected]);
+}
+
+#[tokio::test]
+async fn a_stunned_player_cannot_start_a_targeted_basic_attack() {
+    // Arrange
+    let faint = Some(crate::effects::TIMER_FAINT);
+
+    // Act
+    let (started, results) = targeted_attack_with_timer(faint).await;
+
+    // Assert
+    assert!(!started);
+    assert_eq!(results, [ActionResultKind::Rejected]);
+}
+
+#[tokio::test]
+async fn a_free_player_starts_a_targeted_basic_attack() {
+    // Arrange
+    let no_control = None;
+
+    // Act
+    let (started, results) = targeted_attack_with_timer(no_control).await;
+
+    // Assert
+    assert!(started);
+    assert_eq!(results, [ActionResultKind::Accepted]);
 }

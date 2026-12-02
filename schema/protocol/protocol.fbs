@@ -657,14 +657,15 @@ table S2cStateUpdate {
   dander_max:     int32; // source m_DanderMax
   status_effects: [ActiveStatusEffect];
   manage_time_seconds: int32; // source m_ManageTime; process-local for now
-  // Source NM_SPC_STATEEFFECT Effect[1..5] for the owner: whole seconds left
-  // on m_StateEffect[EFFECT_SPEEDTIME/FIXUP/FAINT/HIDE/FIND_HIDE]. The client
+  // Source NM_SPC_STATEEFFECT Effect[1..6] for the owner: whole seconds left
+  // on m_StateEffect[EFFECT_SPEEDTIME/FIXUP/FAINT/HIDE/FIND_HIDE/IMMUNITY]. The client
   // multiplies by 25 frames and counts down locally (GameMain.cpp RecvSpcStateEffect).
   speed_seconds: int32;
   fixup_seconds: int32;
   faint_seconds: int32;
   hide_seconds: int32;
   find_hide_seconds: int32;
+  immunity_seconds: int32;
 }
 
 enum MoveResultKind:ubyte {

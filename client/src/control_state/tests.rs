@@ -16,6 +16,13 @@ fn stunned(seconds: i32) -> ControlTimers {
     }
 }
 
+fn immune(seconds: i32) -> ControlTimers {
+    ControlTimers {
+        immunity_seconds: seconds,
+        ..ControlTimers::default()
+    }
+}
+
 fn walker_with(timers: ControlTimers) -> Walker {
     let mut walker = Walker::from(xlqy_movement::Walker {
         last_map: "定身测试地图".into(),
@@ -151,6 +158,54 @@ fn stun_refuses_attacks_skills_and_sitting_but_not_items() {
     // Assert
     assert_eq!(decisions, [true; 5]);
     assert!(!refuses_action(&walker.control, &allowed));
+}
+
+#[test]
+fn immunity_refuses_attacks_and_skills_but_not_sitting_or_items() {
+    // Arrange: KmNpc::DoAttack / DoMagic check EFFECT_IMMUNITY; DoSit does not.
+    let walker = walker_with(immune(3));
+    let refused = [
+        QueuedAction::Routed("attack".into(), "npc-1".into(), 0),
+        QueuedAction::Routed("cast".into(), "道家/剑术/001".into(), 0),
+        QueuedAction::Routed("quickskill".into(), String::new(), 1),
+        QueuedAction::Typed(xlqy_app::ClientCommand::Attack {
+            target_id: "npc-1".into(),
+        }),
+        QueuedAction::Typed(xlqy_app::ClientCommand::ForcedAttack { x: 120, y: 80 }),
+    ];
+    let allowed = [
+        QueuedAction::Typed(xlqy_app::ClientCommand::Sit),
+        QueuedAction::Routed("quickitem".into(), String::new(), 0),
+    ];
+
+    // Act
+    let refused_decisions = refused
+        .iter()
+        .map(|action| refuses_action(&walker.control, action))
+        .collect::<Vec<_>>();
+    let allowed_decisions = allowed
+        .iter()
+        .map(|action| refuses_action(&walker.control, action))
+        .collect::<Vec<_>>();
+
+    // Assert
+    assert_eq!(refused_decisions, [true; 5]);
+    assert_eq!(allowed_decisions, [false; 2]);
+}
+
+#[test]
+fn immunity_expiry_releases_a_retained_attack() {
+    // Arrange: immunity holds the swing, not the run.
+    let mut walker = walker_with(immune(2));
+    walker.pending = Some(("attack".into(), "npc-1".into(), 0));
+    walker.pending_target = Some(Vec2::new(228.0, 100.0));
+
+    // Act
+    let resumed = released(&mut walker, immune(2), 12.0);
+
+    // Assert
+    assert!(resumed);
+    assert!(!walker.control.combat_actions_locked());
 }
 
 #[test]

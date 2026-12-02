@@ -123,6 +123,24 @@ pub fn source_flight_ray(
     }
 }
 
+/// Lateral origin offset for `KmMagicList::OnFlyParallelLine` (`move_code = 2`,
+/// `KmMagicList.cpp:246-247`): `OrgX = X + i*32*CosY/1024`, `OrgY = Y - i*16*CosX/1024`.
+pub(super) fn source_parallel_origin(
+    actor: SkillVisualPoint,
+    cos_x: i32,
+    cos_y: i32,
+    phase: u16,
+) -> SkillVisualPoint {
+    let i = i32::from(phase.min(6)) - 3;
+    let dx = i * 32 * cos_y / 1024;
+    let dy = -(i * 16 * cos_x / 1024);
+    let clamp = |v: i32| v.clamp(0, i32::from(u16::MAX)) as u16;
+    SkillVisualPoint {
+        x: clamp(i32::from(actor.x) + dx),
+        y: clamp(i32::from(actor.y) + dy),
+    }
+}
+
 /// Activations a MOVE image is drawn after entering MAGIC_MOVE at action 4:
 /// `OnMove` deletes in the activation whose `m_Action` passes the limit, so
 /// the last drawn sample is `limit * 速度 - 1`.
@@ -135,6 +153,14 @@ pub(super) fn source_flight_steps(declaration: &SkillVisualDeclaration) -> u16 {
     };
     if declaration.move_code == 1 && declaration.source_directions == 8 {
         limit = limit.min(15);
+        // `KmMagic.cpp:344-353`: 8-dir flights also delete on the first
+        // animation frame wrap (`NextFrame() && m_Frame == 0`).
+        if let Some(fly) = declaration.fly {
+            let loop_ticks = u32::try_from(fly.duration_ms() / 40).unwrap_or(u32::MAX);
+            if loop_ticks > 0 {
+                limit = limit.min(4 + loop_ticks.saturating_sub(1));
+            }
+        }
     }
     u16::try_from(limit.saturating_sub(4)).unwrap_or(u16::MAX)
 }
@@ -147,5 +173,5 @@ pub fn source_fall_blow_height(speed: u16) -> i32 {
 
 pub(super) fn source_fall_steps(speed: u16) -> u16 {
     let speed = i32::from(speed.max(1));
-    u16::try_from(((SOURCE_FALL_HEIGHT - 1) / speed - 1).max(0)).unwrap_or(0)
+    u16::try_from(((SOURCE_FALL_HEIGHT - 1) / speed).max(0)).unwrap_or(0)
 }
