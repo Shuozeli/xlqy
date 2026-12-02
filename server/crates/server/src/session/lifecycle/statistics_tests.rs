@@ -3,6 +3,7 @@ use crate::assistant::{Phase, Runtime};
 use crate::world::{ActiveCharacterSession, World};
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::Mutex;
 use xlqy3_shared::models::AssistantNamedCount;
 
@@ -124,15 +125,8 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
         world
             .assistant_runtimes
             .insert(player.name.clone(), current);
-        // Act: invalid URI makes accidental database access detectable.
-        let result = save_connected_player_on_disconnect(
-            &mut world,
-            "not-a-storage-uri",
-            account,
-            token,
-            0,
-            &player,
-        );
+        // Act: the owner check runs before any save image (or write) exists.
+        let result = prepare_connected_disconnect_save(&mut world, account, token, &player);
         // Assert
         assert_eq!(
             result.unwrap_err().to_string(),
@@ -282,4 +276,114 @@ fn login_keeps_positive_life_unchanged() {
 
     // Assert
     assert_eq!(hurt.life, 1);
+}
+
+/// A throwaway SQLite save in its own temp directory, removed on drop.
+struct TempSave {
+    directory: std::path::PathBuf,
+    url: String,
+}
+
+impl TempSave {
+    fn new() -> Self {
+        let directory =
+            std::env::temp_dir().join(format!("xlqy3-disconnect-save-{}", uuid::Uuid::new_v4()));
+        let url = format!("sqlite://{}", directory.join("save.sqlite3").display());
+        Self { directory, url }
+    }
+
+    fn file(&self) -> std::path::PathBuf {
+        self.directory.join("save.sqlite3")
+    }
+}
+
+impl Drop for TempSave {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.directory);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_write() {
+    // Arrange: a stored character, its live session, and another connection
+    // holding SQLite's write lock so the disconnect write has to wait.
+    let save = TempSave::new();
+    let player = player();
+    crate::db::init_schema(&save.url).unwrap();
+    crate::db::register_account(&save.url, "owner", "pass")
+        .unwrap()
+        .unwrap();
+    crate::db::save_player(&save.url, "owner", &player).unwrap();
+    let world = Arc::new(Mutex::new(world()));
+    let token = crate::session::register_online_player(&world, "owner", &player)
+        .await
+        .unwrap();
+    let blocker = rusqlite::Connection::open(save.file()).unwrap();
+    blocker.execute_batch("BEGIN IMMEDIATE").unwrap();
+
+    // Act
+    let saving = tokio::spawn({
+        let (world, url, token, player) = (
+            world.clone(),
+            save.url.clone(),
+            token.clone(),
+            player.clone(),
+        );
+        async move {
+            crate::session::save_and_unregister_online_player(
+                &world, &url, "owner", &token, 0, &player,
+            )
+            .await
+        }
+    });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let during = tokio::time::timeout(Duration::from_secs(1), world.lock())
+        .await
+        .map(|locked| {
+            (
+                locked.character_sessions.contains_key(&player.name),
+                locked.disconnect_saves_in_flight.contains(&player.name),
+            )
+        });
+    blocker.execute_batch("COMMIT").unwrap();
+    drop(blocker);
+    let saved = saving.await.unwrap();
+
+    // Assert
+    assert_eq!(
+        during.expect("the world lock is free while the write waits"),
+        (true, true),
+        "the character stays registered and marked as saving until the write ends"
+    );
+    assert!(saved.unwrap() > 0);
+    let world = world.lock().await;
+    assert!(!world.character_sessions.contains_key(&player.name));
+    assert!(world.disconnect_saves_in_flight.is_empty());
+}
+
+#[tokio::test]
+async fn failed_disconnect_write_clears_the_in_flight_mark() {
+    // Arrange: a relative storage path is refused, so the write fails.
+    let world = Arc::new(Mutex::new(world()));
+    let player = player();
+    let token = crate::session::register_online_player(&world, "owner", &player)
+        .await
+        .unwrap();
+
+    // Act
+    let result = crate::session::save_and_unregister_online_player(
+        &world,
+        "sqlite:relative/save.sqlite3",
+        "owner",
+        &token,
+        0,
+        &player,
+    )
+    .await;
+
+    // Assert
+    assert!(result.is_err());
+    let world = world.lock().await;
+    assert!(world.disconnect_saves_in_flight.is_empty());
+    assert!(!world.character_sessions.contains_key(&player.name));
 }

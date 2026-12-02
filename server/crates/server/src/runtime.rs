@@ -15,14 +15,15 @@ use crate::{
 mod lock_watchdog;
 mod panic_log;
 
-/// Runs blocking storage work without stalling an async worker: on the
-/// multi-threaded server runtime the worker hands its other tasks off first.
-/// Used where the call must stay inside a held world lock.
-pub(crate) fn blocking_section<T>(work: impl FnOnce() -> T) -> T {
-    match tokio::runtime::Handle::try_current().map(|handle| handle.runtime_flavor()) {
-        Ok(tokio::runtime::RuntimeFlavor::MultiThread) => tokio::task::block_in_place(work),
-        _ => work(),
-    }
+/// Runs blocking storage work (SQLite, password hashing) on the blocking
+/// thread pool so it never stalls an async worker. Use it for every storage
+/// call made while no world lock is held.
+pub(crate) async fn storage_blocking<T: Send + 'static>(
+    work: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
+) -> anyhow::Result<T> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|error| anyhow::anyhow!("storage task failed: {error}"))?
 }
 
 pub struct ServerConfig {

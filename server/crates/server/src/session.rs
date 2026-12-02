@@ -124,7 +124,7 @@ mod welfare_tests;
 mod ambassador_remote_tests;
 
 pub(crate) use lifecycle::{
-    player_for_disconnect_save, prepare_player_for_session, save_connected_player_on_disconnect,
+    player_for_disconnect_save, prepare_connected_disconnect_save, prepare_player_for_session,
 };
 use lifecycle::{relocate_blocked_player, source_return_destination};
 pub(crate) use projection::attr_update;
@@ -1211,7 +1211,11 @@ pub(crate) async fn admit_character_session(
     crate::social::reset_pk_mode_on_login(&mut player);
     player.online_client = client_kind.presented();
 
-    let account_runtime = { db::load_account_runtime(storage_url, account)? };
+    let account_runtime = {
+        let (storage_url, account) = (storage_url.to_owned(), account.to_owned());
+        crate::runtime::storage_blocking(move || db::load_account_runtime(&storage_url, &account))
+            .await?
+    };
     player.account_kind = account_runtime.kind;
     player.member_remaining_seconds = account_runtime.member_remaining_seconds;
     prepare_player_for_session(world, storage_url, account, &mut player, &mut revision, now)
@@ -1368,10 +1372,16 @@ fn unregister_online_player_locked(
 
 /// Persist and release one connected character as a single admission boundary.
 ///
-/// A replacement connection must not observe the old session after its durable
-/// save has completed but before transient ownership is removed. Keeping both
-/// operations under the same world lock closes that refresh/reconnect race for
-/// every transport.
+/// A replacement connection must not load the character before the old
+/// session's durable save has landed. The owner check and the save image are
+/// built under the world lock, but the write runs after the lock is released,
+/// so a slow SQLite write (up to its busy timeout) never stalls every other
+/// session. Until the write has ended the character stays registered in
+/// `character_sessions`, which keeps admission waiting, and it is listed in
+/// `disconnect_saves_in_flight`, which a forced takeover release respects.
+///
+/// The write and the release run in their own task: if this session task is
+/// aborted while it waits, the character is still released.
 pub(crate) async fn save_and_unregister_online_player(
     world: &SharedWorld,
     storage_url: &str,
@@ -1380,20 +1390,44 @@ pub(crate) async fn save_and_unregister_online_player(
     revision: i64,
     player: &PlayerState,
 ) -> Result<i64> {
-    let mut world = world.lock().await;
-    // The write stays under the lock (see above) but off the async worker.
-    let save_result = crate::runtime::blocking_section(|| {
-        save_connected_player_on_disconnect(
-            &mut world,
-            storage_url,
-            account,
-            session_token,
-            revision,
-            player,
-        )
-    });
-    unregister_online_player_locked(&mut world, account, player, session_token);
-    save_result
+    let persisted = {
+        let mut locked = world.lock().await;
+        match prepare_connected_disconnect_save(&mut locked, account, session_token, player) {
+            Ok(persisted) => {
+                locked
+                    .disconnect_saves_in_flight
+                    .insert(player.name.clone());
+                persisted
+            }
+            Err(error) => {
+                unregister_online_player_locked(&mut locked, account, player, session_token);
+                return Err(error);
+            }
+        }
+    };
+    let release = {
+        let world = world.clone();
+        let storage_url = storage_url.to_owned();
+        let account = account.to_owned();
+        let session_token = session_token.to_owned();
+        let player = player.clone();
+        async move {
+            let saved = {
+                let (storage_url, account) = (storage_url.clone(), account.clone());
+                crate::runtime::storage_blocking(move || {
+                    db::save_player_if_revision(&storage_url, &account, revision, &persisted)
+                })
+                .await
+            };
+            let mut locked = world.lock().await;
+            locked.disconnect_saves_in_flight.remove(&player.name);
+            unregister_online_player_locked(&mut locked, &account, &player, &session_token);
+            saved
+        }
+    };
+    tokio::spawn(release)
+        .await
+        .map_err(|error| anyhow::anyhow!("disconnect release task failed: {error}"))?
 }
 
 pub(crate) async fn transition_connected_to_managed(
@@ -1825,10 +1859,14 @@ async fn wait_for_connected_selection_release(
     grace: Duration,
 ) -> Result<()> {
     let deadline = tokio::time::Instant::now() + grace;
+    // A disconnect save being written (outside the world lock) is waited for
+    // past `grace`, up to the storage busy timeout plus a margin.
+    let saving_deadline = tokio::time::Instant::now() + DISCONNECT_SAVE_WAIT_LIMIT;
     loop {
-        let waiting_for_same_owner = {
+        let (waiting_for_same_owner, saving) = {
             let world = world.lock().await;
-            match world.character_sessions.get(character) {
+            let saving = world.disconnect_saves_in_flight.contains(character);
+            let waiting = match world.character_sessions.get(character) {
                 Some(active) if active.account == account => true,
                 // Source RecvPlayerGet: player owned by another account.
                 Some(_) => anyhow::bail!("角色帐号不对应"),
@@ -1842,17 +1880,23 @@ async fn wait_for_connected_selection_release(
                     }
                     false
                 }
-            }
+            };
+            (waiting, saving)
         };
         if !waiting_for_same_owner {
             return Ok(());
         }
-        if tokio::time::Instant::now() >= deadline {
+        let now = tokio::time::Instant::now();
+        if now >= deadline && !(saving && now < saving_deadline) {
             anyhow::bail!("角色已经在线");
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
 }
+
+/// How long a selection waits for a disconnect save that is still being
+/// written: the SQLite busy timeout (10 s) plus a margin.
+const DISCONNECT_SAVE_WAIT_LIMIT: Duration = Duration::from_secs(15);
 
 #[cfg(test)]
 #[tokio::test]
@@ -2364,7 +2408,13 @@ pub(crate) async fn create_authenticated_character(
             new_character::onboard(&world, player)
         })?
     };
-    let creation = db::insert_prepared_source_character(storage_url, account, prepared)?;
+    let creation = {
+        let (storage_url, account) = (storage_url.to_owned(), account.to_owned());
+        crate::runtime::storage_blocking(move || {
+            db::insert_prepared_source_character(&storage_url, &account, prepared)
+        })
+        .await?
+    };
     match creation {
         db::SourceCharacterCreationOutcome::Created(loaded) => {
             let character = source_character_brief(&loaded.player);
@@ -2416,7 +2466,7 @@ pub(crate) async fn delete_authenticated_character(
     if world.lock().await.managed_characters.contains_key(&name) {
         return Ok(refused(xlqy3_shared::tr!("角色正在离线托管，不能删除")));
     }
-    let Some(loaded) = db::load_player_record(storage_url, account, &name)? else {
+    let Some(loaded) = load_player_record_blocking(storage_url, account, &name).await? else {
         return Ok(refused(xlqy3_shared::tr!("角色名不存在")));
     };
     if !loaded.player.guild_name.is_empty() {
@@ -2425,23 +2475,44 @@ pub(crate) async fn delete_authenticated_character(
     if loaded.player.married || !loaded.player.partner.is_empty() {
         return Ok(refused(xlqy3_shared::tr!("请先解除婚姻再删除角色")));
     }
-    Ok(
-        match db::soft_delete_character(storage_url, account, &name, loaded.revision)? {
-            db::CharacterDeleteOutcome::Deleted => S2cMsg::DeleteCharResult {
-                ok: true,
-                reason: String::new(),
-                name,
-            },
-            db::CharacterDeleteOutcome::Missing => refused(xlqy3_shared::tr!("角色名不存在")),
-            db::CharacterDeleteOutcome::Stale => {
-                refused(xlqy3_shared::tr!("角色数据正在保存，请稍后再试"))
-            }
+    let deleted = {
+        let (storage_url, account, name, revision) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            name.clone(),
+            loaded.revision,
+        );
+        crate::runtime::storage_blocking(move || {
+            db::soft_delete_character(&storage_url, &account, &name, revision)
+        })
+        .await?
+    };
+    Ok(match deleted {
+        db::CharacterDeleteOutcome::Deleted => S2cMsg::DeleteCharResult {
+            ok: true,
+            reason: String::new(),
+            name,
         },
-    )
+        db::CharacterDeleteOutcome::Missing => refused(xlqy3_shared::tr!("角色名不存在")),
+        db::CharacterDeleteOutcome::Stale => {
+            refused(xlqy3_shared::tr!("角色数据正在保存，请稍后再试"))
+        }
+    })
 }
 
 /// Process one message after LoginOk and before world admission. Selection is
 /// strictly an owned-row lookup; only the explicit CreateChar path can insert.
+/// `db::load_player_record` on the blocking thread pool.
+async fn load_player_record_blocking(
+    storage_url: &str,
+    account: &str,
+    name: &str,
+) -> Result<Option<db::LoadedPlayer>> {
+    let (storage_url, account, name) = (storage_url.to_owned(), account.to_owned(), name.to_owned());
+    crate::runtime::storage_blocking(move || db::load_player_record(&storage_url, &account, &name))
+        .await
+}
+
 pub(crate) async fn handle_authenticated_lobby(
     world: &SharedWorld,
     storage_url: &str,
@@ -2467,7 +2538,8 @@ pub(crate) async fn handle_authenticated_lobby(
             // Load only after the previous connected owner has durably saved
             // and released its admission. Loading before the wait can revive a
             // stale pre-disconnect snapshot even when admission later succeeds.
-            let Some(loaded) = db::load_player_record(storage_url, account, &name)? else {
+            let Some(loaded) = load_player_record_blocking(storage_url, account, &name).await?
+            else {
                 return Ok(lobby_result(S2cMsg::SelectCharFail {
                     reason: xlqy3_shared::tr!("角色不存在或不属于此帐号").into(),
                 }));
@@ -2610,14 +2682,28 @@ pub(crate) async fn login_step(
         return Ok(refused(xlqy3_shared::tr!("您要登录的帐号已经在线")));
     }
     if register {
-        return Ok(
-            match db::register_account(storage_url, &account, &password)? {
-                Ok(()) => authenticated(account),
-                Err(refusal) => refused(refusal.message()),
-            },
-        );
+        let registered = {
+            let (storage_url, account, password) =
+                (storage_url.to_owned(), account.clone(), password.clone());
+            crate::runtime::storage_blocking(move || {
+                db::register_account(&storage_url, &account, &password)
+            })
+            .await?
+        };
+        return Ok(match registered {
+            Ok(()) => authenticated(account),
+            Err(refusal) => refused(refusal.message()),
+        });
     }
-    if !db::verify_account(storage_url, &account, &password)? {
+    let verified = {
+        let (storage_url, account, password) =
+            (storage_url.to_owned(), account.clone(), password.clone());
+        crate::runtime::storage_blocking(move || {
+            db::verify_account(&storage_url, &account, &password)
+        })
+        .await?
+    };
+    if !verified {
         tracing::info!(account = %account, "login refused: wrong password");
         return Ok(refused(xlqy3_shared::tr!("你要登录的帐号密码有误")));
     }

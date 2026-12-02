@@ -225,7 +225,16 @@ pub(crate) async fn prepare_player_for_session(
     };
     let migrated = recovered_cursor || migrated_skills;
     if migrated {
-        *revision = db::save_player_if_revision(storage_url, account, *revision, player)?;
+        let (storage_url, account, expected, migrated_player) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            player.clone(),
+        );
+        *revision = crate::runtime::storage_blocking(move || {
+            db::save_player_if_revision(&storage_url, &account, expected, &migrated_player)
+        })
+        .await?;
     }
     {
         let world = world.lock().await;
@@ -295,17 +304,18 @@ pub(crate) fn player_for_disconnect_save(
     persisted
 }
 
-/// Keep the owner check and synchronous durable write under the caller's world
-/// lock. A stale transport must not snapshot the replacement session's runtime
-/// or overwrite its storage; the durable writer itself is intentionally not CAS.
-pub(crate) fn save_connected_player_on_disconnect(
+/// Under the caller's world lock: check that this transport still owns the
+/// character and build the image its disconnect save writes. A stale
+/// transport must not snapshot the replacement session's runtime or
+/// overwrite its storage. The write itself happens after the lock is
+/// released (`session::save_and_unregister_online_player`); the durable
+/// writer is intentionally not CAS.
+pub(crate) fn prepare_connected_disconnect_save(
     world: &mut crate::world::World,
-    storage_url: &str,
     account: &str,
     session_token: &str,
-    revision: i64,
     player: &PlayerState,
-) -> Result<i64> {
+) -> Result<PlayerState> {
     anyhow::ensure!(
         world
             .character_sessions
@@ -324,5 +334,5 @@ pub(crate) fn save_connected_player_on_disconnect(
         now_ms,
         crate::inventory::source_local_day_at(now_ms),
     );
-    db::save_player_if_revision(storage_url, account, revision, &persisted)
+    Ok(persisted)
 }
