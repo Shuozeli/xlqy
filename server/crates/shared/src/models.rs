@@ -4604,6 +4604,11 @@ pub enum C2sMsg {
         portrait: u16,
         profession: u16,
     },
+    /// 删除角色 from the character lobby: soft-delete the named character of
+    /// the authenticated account (source CharSelect.cpp:296-311).
+    DeleteChar {
+        name: String,
+    },
 }
 
 /// Server → Client messages.
@@ -5232,6 +5237,12 @@ pub enum S2cMsg {
     },
     SelectCharFail {
         reason: String,
+    },
+    /// Outcome of `C2sMsg::DeleteChar`; `name` is the character it concerns.
+    DeleteCharResult {
+        ok: bool,
+        reason: String,
+        name: String,
     },
 }
 

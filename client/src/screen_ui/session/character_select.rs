@@ -130,6 +130,10 @@ pub fn draw(
             bottom_buttons(ui, &mut frame, state);
             page_buttons(ui, &mut frame, state);
             paint_status(ui, &mut frame, state);
+            if let Some(draft) = state.delete_prompt.as_deref() {
+                super::delete_prompt::draw(ui, &mut frame, draft);
+                return;
+            }
             let already_submitted = frame
                 .events
                 .iter()
@@ -246,9 +250,9 @@ fn bottom_buttons(ui: &mut egui::Ui, frame: &mut SessionFrame<'_>, state: &xlqy_
         "session.character-select",
         (335.0, 557.0, 98.0, 20.0),
         xlqy_core::tr!("删除角色"),
+        state.selected_character().is_some(),
         false,
-        false,
-        xlqy_app::SessionEvent::SelectCharacter(state.selected),
+        xlqy_app::SessionEvent::OpenCharacterDelete,
     );
     frame.button(
         ui,

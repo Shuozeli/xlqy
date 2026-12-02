@@ -25,6 +25,17 @@ pub enum SessionEvent {
     SubmitCharacterCreate,
     CharacterCreateFailed(String),
     CharacterCreateSucceeded(LobbyCharacter),
+    /// 删除角色: open the 「输入删除角色名称：」 InputBox for the selected
+    /// character (CharSelect.cpp:39-43).
+    OpenCharacterDelete,
+    EditDeleteCharacterName(String),
+    /// 确定 in the InputBox: the typed name must match the selected row
+    /// (CharSelect.cpp:296-311).
+    SubmitCharacterDelete,
+    CancelCharacterDelete,
+    /// The server soft-deleted this character.
+    CharacterDeleteSucceeded(String),
+    CharacterDeleteFailed(String),
     BackToCharacterSelect,
     BackToLogin,
     EnteredGame,
@@ -71,6 +82,8 @@ pub enum SessionEffect {
     },
     Disconnect,
     SelectCharacter(String),
+    /// Send 删除角色 for this character of the logged-in account.
+    DeleteCharacter(String),
     CreateCharacter {
         name: String,
         gender: u16,

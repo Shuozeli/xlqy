@@ -125,6 +125,9 @@ pub struct SessionState {
     pub selected: usize,
     pub new_character_name: String,
     pub archetype: SourceArchetype,
+    /// The 删除角色 InputBox text while it is open on the character-select
+    /// screen; `None` when it is closed.
+    pub delete_prompt: Option<String>,
     pub status: String,
     /// Character the player entered the game with; reused by the automatic
     /// reconnect so it can select the same character again.
@@ -163,6 +166,7 @@ impl Default for SessionState {
             selected: 0,
             new_character_name: String::new(),
             archetype: SourceArchetype::WarriorMale,
+            delete_prompt: None,
             status: String::new(),
             active_character: None,
             reconnect_attempts: 0,

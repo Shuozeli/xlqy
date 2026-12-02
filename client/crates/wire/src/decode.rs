@@ -1481,14 +1481,6 @@ pub fn encode_login(
     finish_c2s(b, p::AnyC2s::C2sLogin, m.as_union_value())
 }
 
-/// C2s `SelectChar` by name.
-pub fn encode_select_char(name: &str) -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let nm = b.create_string(name);
-    let m = p::C2sSelectChar::create(&mut b, &p::C2sSelectCharArgs { name: Some(nm) });
-    finish_c2s(b, p::AnyC2s::C2sSelectChar, m.as_union_value())
-}
-
 /// Fetch one authoritative map over the game transport. IDs are connection-
 /// global and nonzero; the server validates the map against its catalogue.
 pub fn encode_map_request(request_id: u64, map: &str) -> Vec<u8> {
@@ -1531,22 +1523,6 @@ pub fn encode_path_request(
         },
     );
     finish_c2s(b, p::AnyC2s::C2sPathRequest, m.as_union_value())
-}
-
-/// C2s `CreateChar` (name + gender/portrait/profession indices).
-pub fn encode_create_char(name: &str, gender: u16, portrait: u16, profession: u16) -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let nm = b.create_string(name);
-    let m = p::C2sCreateChar::create(
-        &mut b,
-        &p::C2sCreateCharArgs {
-            name: Some(nm),
-            gender,
-            portrait,
-            profession,
-        },
-    );
-    finish_c2s(b, p::AnyC2s::C2sCreateChar, m.as_union_value())
 }
 
 /// C2s `Move` (walk to tile).
@@ -3720,6 +3696,12 @@ pub enum S2cKind {
         character: Option<LobbyCharacter>,
     },
     SelectCharFail(String),
+    /// `S2cDeleteCharResult`: the outcome of 删除角色 for `name`.
+    DeleteCharResult {
+        ok: bool,
+        reason: String,
+        name: String,
+    },
     Catalogue(
         Vec<ItemDef>,
         Vec<SkillDef>,
@@ -4168,6 +4150,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                 character,
             }
         }
+        p::AnyS2c::S2cDeleteCharResult => crate::lobby_link::delete_char_result(&w),
         p::AnyS2c::S2cSelectCharFail => S2cKind::SelectCharFail(
             w.msg_as_s2c_select_char_fail()
                 .and_then(|o| o.reason())

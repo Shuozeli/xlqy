@@ -41,7 +41,7 @@ pub use jump::encode_jump;
 mod latency;
 mod lobby_link;
 pub use latency::encode_ping;
-pub use lobby_link::encode_register;
+pub use lobby_link::{encode_create_char, encode_delete_char, encode_register, encode_select_char};
 
 /// Login protocol version sent in `C2sLogin`; must equal the server's
 /// `xlqy3_shared::LOGIN_VERSION` (source `m_CheckCode`).
@@ -77,11 +77,11 @@ pub use decode::{
     decode_world_snapshot, encode_alloc_stat, encode_assign_quick_skill,
     encode_assistant_combat_config, encode_assistant_config, encode_assistant_exchange,
     encode_assistant_start, encode_assistant_stop, encode_attack, encode_client_command, encode_forced_attack,
-    encode_create_char, encode_debug_actor_bars, encode_debug_engage_existing_actor,
+    encode_debug_actor_bars, encode_debug_engage_existing_actor,
     encode_debug_skill_fixture, encode_debug_skill_state_fixture, encode_dialogue_response,
     encode_equip, encode_friend_add, encode_friend_remove, encode_login, encode_map_request,
     encode_move, encode_move_bag_item, encode_move_command, encode_path_request,
-    encode_resource_action, encode_run, encode_screen_fade_complete, encode_select_char,
+    encode_resource_action, encode_run, encode_screen_fade_complete,
     encode_set_portrait, encode_stand, encode_talk_to_npc, encode_team_command,
     encode_trade_action, encode_trade_invitation_decision, encode_trade_request, encode_ui_action,
     encode_unequip, encode_upgrade_skill, encode_use_bag_item, encode_use_portal,

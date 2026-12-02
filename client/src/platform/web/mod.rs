@@ -843,10 +843,11 @@ fn dispatch_s2c(payload: &[u8]) {
             }
             set_conn(ConnStatus::Live);
         }
-        event @ (xlqy_wire::S2cKind::LoginFail(_) | xlqy_wire::S2cKind::SelectCharFail(_)) => {
-            // Source RecvPlayerGetFail only shows the message; the player
-            // stays on character select (Main.cpp:387-391).
-            clog("[fbs] session refusal (login or character select)");
+        event @ (xlqy_wire::S2cKind::LoginFail(_)
+        | xlqy_wire::S2cKind::SelectCharFail(_)
+        | xlqy_wire::S2cKind::DeleteCharResult { .. }) => {
+            // Source RecvPlayerGetFail keeps character select (Main.cpp:387-391).
+            clog("[fbs] lobby reply (login or select refusal, character delete)");
             push_session_event(&event);
         }
         xlqy_wire::S2cKind::Invalid(error) => {

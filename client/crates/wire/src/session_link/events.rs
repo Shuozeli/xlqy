@@ -35,6 +35,12 @@ pub fn session_event(kind: &S2cKind) -> Option<SessionEvent> {
         S2cKind::CreateCharResult {
             ok: false, reason, ..
         } => Some(SessionEvent::CharacterCreateFailed(reason.clone())),
+        S2cKind::DeleteCharResult { ok: true, name, .. } => {
+            Some(SessionEvent::CharacterDeleteSucceeded(name.clone()))
+        }
+        S2cKind::DeleteCharResult {
+            ok: false, reason, ..
+        } => Some(SessionEvent::CharacterDeleteFailed(reason.clone())),
         S2cKind::Kick(reason) => Some(SessionEvent::Kicked(reason.clone())),
         // The server refused 离线托管 and kept the link (typed rejection).
         S2cKind::ActionResult(outcome)

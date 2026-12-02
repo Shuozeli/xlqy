@@ -1761,3 +1761,17 @@ table S2cCreateCharResult {
 table S2cSelectCharFail {
   reason:string;
 }
+
+// 删除角色 (source CharSelect.cpp:39-43, 296-311; GameServer GameMain.cpp
+// 1575-1606). The lobby is already authenticated, so the client confirms by
+// typing the character name and no password travels again. The character is
+// soft-deleted and its name stays reserved, as in the source chat server.
+table C2sDeleteChar {
+  name:string;
+}
+
+table S2cDeleteCharResult {
+  ok:bool;
+  reason:string;
+  name:string;
+}

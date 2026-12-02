@@ -638,3 +638,80 @@ fn local_sqlite_migrates_a_version_one_store_to_the_reward_ledger() {
     assert_eq!((version, accounts), (2, 1));
     assert_eq!(crate::db::reward_ledger(&db.url, "", 10).unwrap().len(), 1);
 }
+
+#[test]
+fn local_sqlite_soft_delete_hides_the_character_and_keeps_its_name_reserved() {
+    // Arrange
+    let db = TestDatabase::new();
+    verify_account(&db.url, "account", "password").unwrap();
+    save_player(&db.url, "account", &player("hero", 3)).unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+
+    // Act
+    let outcome = soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
+
+    // Assert
+    assert_eq!(outcome, CharacterDeleteOutcome::Deleted);
+    assert!(list_chars(&db.url, "account").unwrap().is_empty());
+    assert!(load_player_record(&db.url, "account", "hero").unwrap().is_none());
+    assert_eq!(deleted_character_counts(&db.url).unwrap().get("hero"), Some(&1));
+    verify_account(&db.url, "other", "password").unwrap();
+    let spec = SourceCharacterCreationSpec {
+        name: "hero".into(),
+        source_gender: 0,
+        source_portrait: 0,
+        source_profession: 0,
+        spawn_index: 0,
+    };
+    assert!(matches!(
+        create_source_character(&db.url, "other", &spec).unwrap(),
+        SourceCharacterCreationOutcome::RejectedNameOccupied
+    ));
+}
+
+#[test]
+fn local_sqlite_soft_delete_refuses_a_stale_revision() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 3)).unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    save_player_if_revision(&db.url, "account", loaded.revision, &player("hero", 4)).unwrap();
+
+    // Act
+    let outcome = soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
+
+    // Assert
+    assert_eq!(outcome, CharacterDeleteOutcome::Stale);
+    assert_eq!(list_chars(&db.url, "account").unwrap().len(), 1);
+}
+
+#[test]
+fn local_sqlite_soft_delete_of_an_unknown_name_reports_missing() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 3)).unwrap();
+
+    // Act
+    let outcome = soft_delete_character(&db.url, "other-account", "hero", 0).unwrap();
+
+    // Assert
+    assert_eq!(outcome, CharacterDeleteOutcome::Missing);
+    assert_eq!(list_chars(&db.url, "account").unwrap().len(), 1);
+}
+
+#[test]
+fn local_sqlite_restore_queue_brings_back_a_soft_deleted_character() {
+    // Arrange
+    let db = TestDatabase::new();
+    save_player(&db.url, "account", &player("hero", 3)).unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
+    enqueue_restores(&db.url, &["hero".to_string()]).unwrap();
+
+    // Act
+    let drained = drain_character_commands(&db.url).unwrap();
+
+    // Assert
+    assert_eq!(drained.completed, 1);
+    assert_eq!(list_chars(&db.url, "account").unwrap()[0].name, "hero");
+}

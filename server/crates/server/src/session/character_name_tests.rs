@@ -10,13 +10,13 @@ use std::{path::Path, sync::Arc};
 use tokio::sync::Mutex;
 use xlqy3_shared::encode::{decode_s2c, encode_s2c};
 
-struct SqliteSave {
+pub(super) struct SqliteSave {
     directory: std::path::PathBuf,
-    url: String,
+    pub(super) url: String,
 }
 
 impl SqliteSave {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let directory = std::env::temp_dir().join(format!(
             "xlqy3-character-name-test-{}",
             uuid::Uuid::new_v4()
@@ -32,7 +32,7 @@ impl Drop for SqliteSave {
     }
 }
 
-fn creation_world() -> SharedWorld {
+pub(super) fn creation_world() -> SharedWorld {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let skills = crate::skills::SkillCatalogue::load_required(&data).expect("skills");
     let mounts = crate::mounts::MountCatalogue::load(&data).expect("mounts");
@@ -56,7 +56,7 @@ fn creation_world() -> SharedWorld {
     Arc::new(Mutex::new(world))
 }
 
-async fn create(world: &SharedWorld, url: &str, account: &str, name: &str) -> S2cMsg {
+pub(super) async fn create(world: &SharedWorld, url: &str, account: &str, name: &str) -> S2cMsg {
     let result = create_authenticated_character(world, url, account, name.into(), 1, 0, 2)
         .await
         .expect("create request handled");

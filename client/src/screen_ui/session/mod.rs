@@ -2,6 +2,7 @@ mod assets;
 mod character_animation;
 mod character_create;
 mod character_select;
+mod delete_prompt;
 mod frame;
 mod login;
 mod play_mode;

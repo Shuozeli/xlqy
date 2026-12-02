@@ -61,6 +61,8 @@ mod repeat_attack_tests;
 #[cfg(test)]
 mod character_name_tests;
 #[cfg(test)]
+mod character_delete_tests;
+#[cfg(test)]
 mod harmless_skill_target_tests;
 #[cfg(test)]
 mod point_blank_skill_tests;
@@ -2385,6 +2387,59 @@ pub(crate) async fn create_authenticated_character(
     }
 }
 
+/// 删除角色 in the lobby (source CharSelect.cpp:296-311, GameServer
+/// GameMain.cpp:1575-1606, ChatMain.cpp:382-409). The account is already
+/// authenticated and the client has confirmed the typed name, so no password
+/// is checked again. The source skipped online characters; this also refuses
+/// 托管 characters and, so no guild or marriage points at a missing member,
+/// a character still in a guild or married (remake decision).
+pub(crate) async fn delete_authenticated_character(
+    world: &SharedWorld,
+    storage_url: &str,
+    account: &str,
+    name: String,
+) -> Result<S2cMsg> {
+    let refused = |reason: &str| S2cMsg::DeleteCharResult {
+        ok: false,
+        reason: reason.into(),
+        name: name.clone(),
+    };
+    if name.trim().is_empty() {
+        return Ok(refused(xlqy3_shared::tr!("角色名不存在")));
+    }
+    if let Err(error) =
+        wait_for_connected_selection_release(world, account, &name, SOURCE_RECONNECT_RELEASE_GRACE)
+            .await
+    {
+        return Ok(refused(&error.to_string()));
+    }
+    if world.lock().await.managed_characters.contains_key(&name) {
+        return Ok(refused(xlqy3_shared::tr!("角色正在离线托管，不能删除")));
+    }
+    let Some(loaded) = db::load_player_record(storage_url, account, &name)? else {
+        return Ok(refused(xlqy3_shared::tr!("角色名不存在")));
+    };
+    if !loaded.player.guild_name.is_empty() {
+        return Ok(refused(xlqy3_shared::tr!("请先退出帮派再删除角色")));
+    }
+    if loaded.player.married || !loaded.player.partner.is_empty() {
+        return Ok(refused(xlqy3_shared::tr!("请先解除婚姻再删除角色")));
+    }
+    Ok(
+        match db::soft_delete_character(storage_url, account, &name, loaded.revision)? {
+            db::CharacterDeleteOutcome::Deleted => S2cMsg::DeleteCharResult {
+                ok: true,
+                reason: String::new(),
+                name,
+            },
+            db::CharacterDeleteOutcome::Missing => refused(xlqy3_shared::tr!("角色名不存在")),
+            db::CharacterDeleteOutcome::Stale => {
+                refused(xlqy3_shared::tr!("角色数据正在保存，请稍后再试"))
+            }
+        },
+    )
+}
+
 /// Process one message after LoginOk and before world admission. Selection is
 /// strictly an owned-row lookup; only the explicit CreateChar path can insert.
 pub(crate) async fn handle_authenticated_lobby(
@@ -2443,6 +2498,10 @@ pub(crate) async fn handle_authenticated_lobby(
                 profession,
             )
             .await
+        }
+        C2sMsg::DeleteChar { name } => {
+            let reply = delete_authenticated_character(world, storage_url, account, name).await?;
+            Ok(lobby_result(reply))
         }
         _ => Ok(AuthenticatedLobbyResult {
             replies: Vec::new(),

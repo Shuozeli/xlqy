@@ -1,4 +1,5 @@
 use super::*;
+use crate::{encode_create_char, encode_select_char};
 use flatbuffers::FlatBufferBuilder as Fbb;
 
 #[test]

@@ -13124,6 +13124,56 @@
    "model": "claude-opus-5-5",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "角色名不存在",
+   "source": "角色名不存在",
+   "source_sha256": "89adedd4d53864384b59b90e1ba7cb4d469e57c08568daefc59d3225ad339e07",
+   "target": "No character with that name.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "角色正在离线托管，不能删除",
+   "source": "角色正在离线托管，不能删除",
+   "source_sha256": "53433afb271e8ad0abe7631b9d97d6d4a4e839e4b54628a3dcbe39c6390843ec",
+   "target": "This character is in offline trust and cannot be deleted.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "请先退出帮派再删除角色",
+   "source": "请先退出帮派再删除角色",
+   "source_sha256": "81dbcf99366775c98a6d928e4fda4a5c785b78ba74e2a5b62fd27b855c26fa06",
+   "target": "Leave your guild before deleting this character.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "请先解除婚姻再删除角色",
+   "source": "请先解除婚姻再删除角色",
+   "source_sha256": "7b0b346978d05203b292be4b25bbcc3d29e3ea6f64f428235b85c45e329ecdc0",
+   "target": "Divorce before deleting this character.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "角色数据正在保存，请稍后再试",
+   "source": "角色数据正在保存，请稍后再试",
+   "source_sha256": "a0fabf4c5907398990ed8a53beb21fea2767cd711d6fd5461e4d23d407fff9a8",
+   "target": "Character data is being saved. Please try again shortly.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
   }
  ]
 }

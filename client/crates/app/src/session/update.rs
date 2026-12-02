@@ -34,6 +34,15 @@ pub fn source_failure_message(reason: &str) -> String {
 }
 
 pub fn update_session(state: &mut SessionState, event: SessionEvent) -> Vec<SessionEffect> {
+    let effects = update_session_screen(state, event);
+    // The 删除角色 InputBox belongs to the character-select screen.
+    if state.screen != SessionScreen::CharacterSelect {
+        state.delete_prompt = None;
+    }
+    effects
+}
+
+fn update_session_screen(state: &mut SessionState, event: SessionEvent) -> Vec<SessionEffect> {
     if matches!(
         event,
         SessionEvent::ConnectionLost | SessionEvent::ConnectionInterrupted
@@ -206,7 +215,9 @@ pub fn update_session(state: &mut SessionState, event: SessionEvent) -> Vec<Sess
             if state.screen != SessionScreen::CharacterCreate {
                 return Vec::new();
             }
-            let name = state.new_character_name.trim();
+            // CharCreate.cpp:189-203 checks the name as typed, in this
+            // order; a space or symbol is an illegal character, not trimmed.
+            let name = state.new_character_name.as_str();
             let bytes = xlqy_core::source_byte_len(name);
             if bytes < CHARACTER_NAME_MIN_BYTES {
                 state.status = xlqy_core::tr!("角色名称太短").into();
@@ -214,6 +225,10 @@ pub fn update_session(state: &mut SessionState, event: SessionEvent) -> Vec<Sess
             }
             if bytes > CHARACTER_NAME_MAX_BYTES {
                 state.status = xlqy_core::tr!("角色名称太长").into();
+                return Vec::new();
+            }
+            if !super::lobby::source_legal_name_characters(name) {
+                state.status = xlqy_core::tr!("角色名称包含非法字符").into();
                 return Vec::new();
             }
             let (gender, profession) = state.archetype.source_values();
@@ -243,6 +258,12 @@ pub fn update_session(state: &mut SessionState, event: SessionEvent) -> Vec<Sess
             }
             state.screen = SessionScreen::EnteringGame;
         }
+        event @ (SessionEvent::OpenCharacterDelete
+        | SessionEvent::EditDeleteCharacterName(_)
+        | SessionEvent::CancelCharacterDelete
+        | SessionEvent::SubmitCharacterDelete
+        | SessionEvent::CharacterDeleteSucceeded(_)
+        | SessionEvent::CharacterDeleteFailed(_)) => return super::lobby::delete(state, event),
         SessionEvent::BackToCharacterSelect => {
             state.screen = SessionScreen::CharacterSelect;
             state.status.clear();

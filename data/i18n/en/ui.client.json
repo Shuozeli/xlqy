@@ -6152,6 +6152,16 @@
       "checks": []
     },
     {
+      "key": "姓名：",
+      "source": "姓名：",
+      "source_sha256": "8e2a70dcf9036abccf7447eccc9cbb6549f7ce8764428837e8765adc216a25ca",
+      "target": "Name:",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "字体颜色",
       "source": "字体颜色",
       "source_sha256": "fcaea50f314c1baa4354938424c56a5f70f9809fe5884760520a08724e40d3a4",
@@ -10556,6 +10566,16 @@
       "target": "Creating new character, please wait...",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "正在删除角色，请稍等……",
+      "source": "正在删除角色，请稍等……",
+      "source_sha256": "9a31074ec2abfe66a1218a25dee4208a3d1c774e5f7ec89a6cb83872c3a95f5b",
+      "target": "Deleting the character, please wait...",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -15687,12 +15707,32 @@
       "checks": []
     },
     {
+      "key": "要删除的角色名称输入错误",
+      "source": "要删除的角色名称输入错误",
+      "source_sha256": "fbaf02c0ecc1b0ffcabb00f99fc1a9105f186bf6a99d38a1821843cc29348c24",
+      "target": "The name does not match the character to delete.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "角色",
       "source": "角色",
       "source_sha256": "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77",
       "target": "Character",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "角色名称包含非法字符",
+      "source": "角色名称包含非法字符",
+      "source_sha256": "eb69798362688b182ac67efd30f0267f3877bce1a98f5834ec2f664d04b9650b",
+      "target": "The character name contains invalid characters.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -16588,6 +16628,16 @@
       "checks": []
     },
     {
+      "key": "输入删除角色名称：",
+      "source": "输入删除角色名称：",
+      "source_sha256": "50442f19f06e0262cd6bd3e330119f972c5844b057ea0e5f9dc1cd178d8fb629",
+      "target": "Name of the character to delete:",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "输入制造数量：",
       "source": "输入制造数量：",
       "source_sha256": "c2ac55f05f98b8d90816076cf90794c87cc89eee03935dc88b3cdcddc8dce577",
@@ -16971,6 +17021,16 @@
       "target": "Connection lost, reconnecting...",
       "status": "reviewed",
       "note": "automatic reconnect and remembered login (2026-11-23)"
+    },
+    {
+      "key": "连接失败，这个服务器可能正在维护中，请稍后再试。",
+      "source": "连接失败，这个服务器可能正在维护中，请稍后再试。",
+      "source_sha256": "d10c57fb2642fc0318d2c76366e4d34f3883665cc0ff6e65b5c72821090944ed",
+      "target": "Connection failed. The server may be under maintenance; please try again later.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "连接已断开",

@@ -10,7 +10,7 @@ mod lobby;
 mod world_store;
 
 pub use events::{session_event, ACTION_KIND_TRUST_MANAGE};
-pub use lobby::app_lobby_character;
+pub use lobby::{app_lobby_character, lobby_frame};
 pub use world_store::{hydrate_from_catalogue, merge_baseline, CatalogueParts, WorldStore};
 
 #[cfg(test)]

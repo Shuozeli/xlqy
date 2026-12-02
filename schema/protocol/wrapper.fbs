@@ -148,6 +148,7 @@ union AnyC2s {
   C2sResume, // automatic reconnect with the in-memory resume token
   C2sRevokeResume, // forget a remembered login (resume.fbs)
   C2sMailboxRequest, // 邮箱 status / read / claim / delete (mailbox.fbs)
+  C2sDeleteChar, // 删除角色 in the character lobby (protocol.fbs)
 }
 
 /// Single root table for all client-to-server messages.
@@ -260,6 +261,7 @@ union AnyS2c {
   S2cResumeToken, // issued after a password login (resume.fbs)
   S2cMailboxStatus, // complete 邮箱 status (mailbox.fbs)
   S2cStageCleared, // a dungeon stage was cleared: fireworks (stage_clear.fbs)
+  S2cDeleteCharResult, // 删除角色 outcome (protocol.fbs)
 }
 
 /// Single root table for all server-to-client messages.

@@ -147,6 +147,7 @@ pub fn reason_of(msg: &mut S2cMsg) -> Option<&mut String> {
         | S2cMsg::MarryResult { reason, .. }
         | S2cMsg::AscendResult { reason, .. }
         | S2cMsg::CreateCharResult { reason, .. }
+        | S2cMsg::DeleteCharResult { reason, .. }
         | S2cMsg::SelectCharFail { reason, .. } => Some(reason),
         _ => None,
     }

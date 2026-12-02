@@ -16,6 +16,7 @@ pub(super) fn dispatch_s2c(frame: &[u8]) {
         | xlqy_wire::S2cKind::CreateCharResult { .. }
         | xlqy_wire::S2cKind::LoginFail(_)
         | xlqy_wire::S2cKind::SelectCharFail(_)
+        | xlqy_wire::S2cKind::DeleteCharResult { .. }
         | xlqy_wire::S2cKind::Kick(_)) => session::dispatch(&event),
         xlqy_wire::S2cKind::ActionResult(ref outcome)
             if outcome.kind == xlqy_wire::session_link::ACTION_KIND_TRUST_MANAGE =>

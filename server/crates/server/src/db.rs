@@ -78,6 +78,16 @@ pub enum SourceCharacterCreationOutcome {
     RejectedNameOccupied,
 }
 
+/// Outcome of a 删除角色 soft delete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CharacterDeleteOutcome {
+    Deleted,
+    /// No active row of this account has that name.
+    Missing,
+    /// The row was saved after it was loaded; nothing was changed.
+    Stale,
+}
+
 #[derive(Debug)]
 pub struct LoadedPlayer {
     pub player: PlayerState,
@@ -1380,6 +1390,48 @@ pub fn save_player_and_enqueue_restores_if_revision(
         );
     }
     Ok(updated)
+}
+
+/// 删除角色: mark the account's character deleted, like the source chat
+/// server (`删除=1`, ChatMain.cpp:382-409). The row, its account membership
+/// and the reserved name all stay, so the name cannot be taken again and the
+/// restore queue (`enqueue_restores`) can bring the character back. The
+/// revision guard refuses a row that was saved after `expected_revision` was
+/// read, and the bumped revision makes any older snapshot mirror a no-op.
+pub fn soft_delete_character(
+    storage_url: &str,
+    account: &str,
+    name: &str,
+    expected_revision: i64,
+) -> Result<CharacterDeleteOutcome> {
+    if account.trim().is_empty() {
+        bail!("refusing to delete a character without an account");
+    }
+    if name.trim().is_empty() {
+        bail!("refusing to delete an unnamed character");
+    }
+    if local_sqlite::handles(storage_url) {
+        return local_sqlite::soft_delete_character(storage_url, account, name, expected_revision);
+    }
+    let (spec, mut c) = conn(storage_url)?;
+    let outcome: i64 = Script::new(
+        r#"
+        if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
+        if tonumber(redis.call('HGET', KEYS[1], 'deleted') or '0') ~= 0 then return 0 end
+        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
+        if current ~= tonumber(ARGV[1]) then return -1 end
+        redis.call('HSET', KEYS[1], 'deleted', 1, 'revision', current + 1)
+        return 1
+        "#,
+    )
+    .key(spec.char_key(account, name))
+    .arg(expected_revision)
+    .invoke(&mut c)?;
+    Ok(match outcome {
+        1 => CharacterDeleteOutcome::Deleted,
+        0 => CharacterDeleteOutcome::Missing,
+        _ => CharacterDeleteOutcome::Stale,
+    })
 }
 
 pub fn drain_character_commands(storage_url: &str) -> Result<CharacterCommandDrain> {

@@ -477,6 +477,10 @@ fn session_state_system(
         }
         runtime::reconnect::observe_event(&event);
         for effect in xlqy_app::update_session(&mut session.0, event) {
+            if let Some(frame) = xlqy_wire::session_link::lobby_frame(&effect) {
+                net::send_bytes(&frame);
+                continue;
+            }
             match effect {
                 xlqy_app::SessionEffect::Connect {
                     account, password, remember_account, resume_token,
@@ -496,17 +500,6 @@ fn session_state_system(
                         app_exit.write(AppExit::Success);
                     }
                 }
-                xlqy_app::SessionEffect::SelectCharacter(name) => {
-                    net::send_bytes(&xlqy_wire::encode_select_char(&name));
-                }
-                xlqy_app::SessionEffect::CreateCharacter {
-                    name,
-                    gender,
-                    portrait,
-                    profession,
-                } => net::send_bytes(&xlqy_wire::encode_create_char(
-                    &name, gender, portrait, profession,
-                )),
                 effect => runtime::reconnect::apply(effect, time.elapsed()),
             }
         }
@@ -522,6 +515,7 @@ fn session_state_system(
         "page": session.0.page,
         "selected": session.0.selected,
         "new_character_name": session.0.new_character_name,
+        "delete_prompt": session.0.delete_prompt,
         "archetype": session.0.archetype.asset_key(),
         "characters": session.0.characters.iter().map(|character| serde_json::json!({
             "name": character.name,

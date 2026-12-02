@@ -101,6 +101,8 @@ Read-only audit, 2026-11-22. Nothing in the repository was edited.
 - Remake: the button is hard-disabled (`client/src/screen_ui/session/character_select.rs:158-167`, enabled=`false`). There is no DeleteChar message in `schema/protocol/protocol.fbs` or shared models, and `handle_authenticated_lobby` drops any other message (`server/crates/server/src/session.rs:2348-2351`). The web companion has no delete either (`web-companion/src/ui/characters/CharacterSelect.tsx`). With the 4-character cap (update.rs:141-149), a full account can never make a new character.
 - Fix: add `C2sDeleteChar{name,password}` and `S2cDeleteCharResult` FlatBuffers. Add a lobby arm in `session.rs` `handle_authenticated_lobby` with the GS:1575-1606 checks and messages. Soft-delete through `db.rs` (the `deleted` flag already exists: `db.rs:762,823`; `local_sqlite.rs:254`), keep the name reserved, and refuse while the character is online or 托管. On the client, enable the button and open the InputBox modal (18 chars) with the name-match check, then remove the row on success (`client/crates/app/src/session/update.rs`, `character_select.rs`).
 
+**状态：已修复（2026-12-01）**：新增 `C2sDeleteChar{name}` / `S2cDeleteCharResult`；角色选择的「删除角色」按原版弹出「输入删除角色名称：」（18 字节），名字不符显示「要删除的角色名称输入错误」；服务器软删除（`deleted=1`，名字保留，可用恢复队列找回）。决定：大厅已登录，不再发送密码；在线、离线托管、仍在帮派或已婚的角色不能删除（避免帮派、婚姻指向不存在的角色）。
+
 **SYS-03 · S2 · The help window has no help.ini topics**
 - Original: under the four fixed rows, the list holds every help.ini section as a tree node, with one child per key (GameHelp.cpp:81-104). Clicking a child shows that key's text, with `<color>` and `<BR>` (GameHelp.cpp:133-142). help.ini has 22 sections, each with several keys: 新手指南 (including 快捷键一览), NPC介绍, 情侣, 结婚, 镜花缘, 好友, 师徒, 飞升, 技能, 聊天, 组队, 战斗, 升级, 摆摊, 五行, 帮派, 坐骑, 宠物, 怒气, 召唤, 特色动作, 表情动作 (`~/projects/xlqy/仙侣奇缘2/help.ini`, 127 lines). The text pane is empty until a topic is chosen.
 - Remake: only the 4 rows (`client/src/screen_ui/hud/popups.rs:21,272-305`). The right pane always shows 7 invented lines (popups.rs:307-326). No help.ini data exists in `data/` or `assets/`.
@@ -117,6 +119,8 @@ Read-only audit, 2026-11-22. Nothing in the repository was edited.
 - Original: `RecvPlayerNewOk` enters the game, then loads and runs `\talk\主角\新手帮助.txt` `Main` on the client (Main.cpp:393-399). It is a dialogue explaining the hotkeys (A/E/R/S/Z/W/P/F/D/T/L/B/Tab/`/O/H), with a "do you want to learn more" choice.
 - Remake: the script exists as data (`data/dialogues/maps/主角/新手帮助.json`; `data/tasks/task_ir.json`), but no server or client code starts it. A grep for `新手帮助` in `server/crates/server/src`, `client/src` and `client/crates/*/src` finds nothing. The server runs only the server-side `新人出生.txt` (session.rs:1900-1904).
 - Fix: after `CreateCharResult{ok}` and the first world entry, open the 新手帮助 dialogue once. For example, the server can push its entry node from `create_authenticated_character` (session.rs:2209-2280) through the existing dialogue channel. Alternatively, the client starts it on the first `EnteredGame` that follows `CharacterCreateSucceeded` (update.rs:183-192, 207-210).
+
+**状态：未做（推迟到单独的 PR）**：新角色第一次进入后自动打开的新手帮助对话会挡住约 30 个浏览器 E2E 的第一次 NPC 对话（它们都新建角色）。要先让这些 E2E 进入后关掉这段对话，再打开它。
 
 ### S3
 
@@ -141,13 +145,23 @@ Read-only audit, 2026-11-22. Nothing in the repository was edited.
 
 **SYS-11 · S3 · 退出游戏 quits the desktop app instead of returning to the title or login screen.** Original: after logout, `OnSocketClose` → `LeaveGame` shows the title screen; the player can log in again or pick another character (Main.cpp:436-443, 530-538). Remake: `LogoutKind::Quit` → `SessionEffect::CloseApp` (update.rs:255-266; Electron `desktop/electron/main.js:310-311`). On web it stays at login. Changing character on desktop means relaunching. Fix: return to the login screen; keep 离开游戏 / window close for quitting.
 
+**状态：保留（决定）**：原版退出面板只有「系统选项 / 离线托管 / 退出游戏 / 返回游戏」（Exit.cpp:54-76），所以「退出游戏」之后回到标题。重制版另加了「返回登录」，「退出游戏」就按字面关闭程序，不改。
+
 **SYS-12 · S3 · No client-side name character check.** Original: "角色名称包含非法字符" for any byte that is not a digit, a letter, or 0xA1-0xFE, so spaces and symbols count (CharCreate.cpp:199-203, 231-246). Remake: the client checks only the length, and also trims whitespace silently (update.rs:155-165). The server returns "角色名称不合法" after a round trip (session.rs:1867-1872). Fix: in `update.rs` `SubmitCharacterCreate`, GBK-encode the untrimmed name and apply the CharCreate.cpp byte rule with the original message before sending.
+
+**状态：已修复（2026-12-01）**：按原版顺序检查（太短、太长、非法字符），不再悄悄去掉空格；ASCII 空格和符号显示「角色名称包含非法字符」，双字节字符仍由服务器检查。
 
 **SYS-13 · S3 · The "姓名：" label is missing on the create screen.** Original: label at (180,566) 36x13 (CharCreate.cpp:128-131). Remake: the frame and edit box are drawn but there is no label (character_create.rs:148-155, 237-262). Fix: paint `tr!("姓名：")` at (180,566) in `character_create.rs`.
 
+**状态：已修复（2026-12-01）**：在 (180,566) 画出「姓名：」。
+
 **SYS-14 · S3 · Connect-failure wording.** Original: "连接失败，这个服务器可能正在维护中，请选择连接其它的服务器。" (Main.cpp:540-542). Remake: a failed first connect goes `ConnectionInterrupted` → `lose_connection` → "连接已断开，请重新登录" (reconnect.rs:32-39; update.rs:10, 268-274). Fix: when `screen == Connecting` and not reconnecting, show the original text. "请选择连接其它的服务器" could become "请稍后再试", recorded as a decision.
 
+**状态：已修复（2026-12-01）**：登录时连接失败显示「连接失败，这个服务器可能正在维护中，请稍后再试。」（重制版只有一个服务器，所以「请选择连接其它的服务器」改为「请稍后再试」）。
+
 **SYS-29 · S3 · Facing rotation and screenshot keys are missing.** Original: mouse wheel (standing or sitting) and PageUp/PageDown rotate the character and send `SendSpcDir` (Main.cpp:772-787; GameMain.cpp VK_PRIOR/VK_NEXT). Scroll Lock saves `\Snap\yy-mm-dd hh-nn-ss.jpg` and logs "%s 保存成功" (Main.cpp:450-452, 697-711). help.ini 快捷键一览 documents both. Remake: no rotate input and no facing message in `schema/protocol`; no screenshot key. Fix: add `C2sSpcDir` plus a broadcast, a wheel/PageUp/PageDown handler in `client/src/game_render/input/`, and a Scroll Lock canvas capture in Electron. This may overlap the hotkey auditor.
+
+**状态：不做（决定）**：用户 2026-11-22 决定不加 PageUp/PageDown 转向；截图用系统自带的截图功能。
 
 ### S4
 

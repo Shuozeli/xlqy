@@ -70,7 +70,15 @@ pub(super) fn interrupt(state: &mut SessionState) -> Vec<SessionEffect> {
         && in_session
         && (state.active_character.is_some() || state.resume_token.is_some());
     if !eligible {
+        // Main.cpp:540-542: a login whose connection fails reports the
+        // server as unreachable. The remake has one server, so "请选择连接
+        // 其它的服务器" becomes "请稍后再试" (docs/parity-audit SYS-14).
+        let login_failed = state.screen == SessionScreen::Connecting && !state.reconnecting();
         super::update::lose_connection(state);
+        if login_failed {
+            state.status =
+                xlqy_core::tr!("连接失败，这个服务器可能正在维护中，请稍后再试。").into();
+        }
         return Vec::new();
     }
     if state.screen == SessionScreen::Game {

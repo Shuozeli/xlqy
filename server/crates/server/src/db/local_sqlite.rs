@@ -361,6 +361,40 @@ pub(super) fn load_player_record(
     Ok(Some(LoadedPlayer { player, revision }))
 }
 
+pub(super) fn soft_delete_character(
+    storage_url: &str,
+    account: &str,
+    name: &str,
+    expected_revision: i64,
+) -> Result<super::CharacterDeleteOutcome> {
+    let mut connection = connect(storage_url)?;
+    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let row: Option<(i64, i64)> = tx
+        .query_row(
+            "SELECT revision, deleted FROM characters WHERE account = ?1 AND name = ?2",
+            params![account, name],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let outcome = match row {
+        None => super::CharacterDeleteOutcome::Missing,
+        Some((_, deleted)) if deleted != 0 => super::CharacterDeleteOutcome::Missing,
+        Some((revision, _)) if revision != expected_revision => {
+            super::CharacterDeleteOutcome::Stale
+        }
+        Some((revision, _)) => {
+            let next = revision.checked_add(1).context("player revision overflow")?;
+            tx.execute(
+                "UPDATE characters SET deleted = 1, revision = ?3 WHERE account = ?1 AND name = ?2",
+                params![account, name, next],
+            )?;
+            super::CharacterDeleteOutcome::Deleted
+        }
+    };
+    tx.commit()?;
+    Ok(outcome)
+}
+
 fn current_revision(connection: &Connection, account: &str, name: &str) -> Result<i64> {
     Ok(connection
         .query_row(

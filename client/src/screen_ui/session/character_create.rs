@@ -235,6 +235,29 @@ fn play_archetype_action(
 }
 
 fn name_input(ui: &mut egui::Ui, frame: &mut SessionFrame<'_>, state: &xlqy_app::SessionState) {
+    // CharCreate.cpp:128-131: the 「姓名：」 label left of the edit box.
+    let label_rect = (180.0, 566.0, 36.0, 13.0);
+    let label = xlqy_core::tr!("姓名：");
+    ui.painter().text(
+        frame.rect(label_rect).left_center(),
+        egui::Align2::LEFT_CENTER,
+        label,
+        crate::screen_ui::fonts::source(frame.plane.scale),
+        egui::Color32::WHITE,
+    );
+    frame.record(
+        "session.character-create.name-label",
+        "session.character-create.name-frame",
+        UiNodeKind::Text,
+        label_rect,
+        vec![UiPaintTrace::Text {
+            value: label.into(),
+            role: "session.label".into(),
+            font_size_centi: 1200,
+            color: "ui.text".into(),
+        }],
+        None,
+    );
     let rect = (223.0, 562.0, 202.0, 20.0);
     let screen_rect = frame.rect(rect);
     frame.interactive.push(screen_rect);

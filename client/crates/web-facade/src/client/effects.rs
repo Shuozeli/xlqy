@@ -23,6 +23,10 @@ impl WebClient {
     }
 
     pub(super) fn perform(&mut self, effect: SessionEffect) {
+        if let Some(frame) = xlqy_wire::session_link::lobby_frame(&effect) {
+            self.outbox.push_back(frame);
+            return;
+        }
         match effect {
             SessionEffect::Connect { .. } => {
                 self.reset_connection();
@@ -32,17 +36,10 @@ impl WebClient {
                 self.reset_connection();
                 self.transport.push_back(TransportAction::Close);
             }
-            SessionEffect::SelectCharacter(name) => {
-                self.outbox.push_back(xlqy_wire::encode_select_char(&name));
-            }
-            SessionEffect::CreateCharacter {
-                name,
-                gender,
-                portrait,
-                profession,
-            } => self.outbox.push_back(xlqy_wire::encode_create_char(
-                &name, gender, portrait, profession,
-            )),
+            // Sent above as lobby frames.
+            SessionEffect::SelectCharacter(_)
+            | SessionEffect::DeleteCharacter(_)
+            | SessionEffect::CreateCharacter { .. } => {}
             // 记住登录状态: the page stores the text; a revoke goes out on
             // its own short-lived socket (the game socket may be closing).
             SessionEffect::PersistLogin {

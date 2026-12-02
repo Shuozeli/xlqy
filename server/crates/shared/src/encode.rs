@@ -80,6 +80,8 @@ use crate::proto::wrapper::xlqy3::proto::{
     C2sCraftArgs,
     C2sCreateChar,
     C2sCreateCharArgs,
+    C2sDeleteChar,
+    C2sDeleteCharArgs,
     C2sDebugActorBars,
     C2sDebugActorBarsArgs,
     C2sDebugSkillFixture,
@@ -268,6 +270,8 @@ use crate::proto::wrapper::xlqy3::proto::{
     S2cCraftResultArgs,
     S2cCreateCharResult,
     S2cCreateCharResultArgs,
+    S2cDeleteCharResult,
+    S2cDeleteCharResultArgs,
     S2cDialogueNode,
     S2cDialogueNodeArgs,
     S2cDuelResult,
@@ -3457,6 +3461,19 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
             );
             (AnyS2c::S2cCreateCharResult, inner.as_union_value())
         }
+        S2cMsg::DeleteCharResult { ok, reason, name } => {
+            let reason = fbb.create_string(reason);
+            let name = fbb.create_string(name);
+            let inner = S2cDeleteCharResult::create(
+                fbb,
+                &S2cDeleteCharResultArgs {
+                    ok: *ok,
+                    reason: Some(reason),
+                    name: Some(name),
+                },
+            );
+            (AnyS2c::S2cDeleteCharResult, inner.as_union_value())
+        }
         S2cMsg::SelectCharFail { reason } => {
             let reason = fbb.create_string(reason);
             let inner = S2cSelectCharFail::create(
@@ -4676,6 +4693,14 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 gender: m.gender(),
                 portrait: m.portrait(),
                 profession: m.profession(),
+            })
+        }
+        AnyC2s::C2sDeleteChar => {
+            let m = wrapper
+                .msg_as_c2s_delete_char()
+                .ok_or_else(|| anyhow!("missing C2sDeleteChar"))?;
+            Ok(C2sMsg::DeleteChar {
+                name: m.name().unwrap_or("").to_string(),
             })
         }
         AnyC2s::C2sQuit => Ok(C2sMsg::Quit),
@@ -6285,6 +6310,11 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             );
             (AnyC2s::C2sCreateChar, inner.as_union_value())
         }
+        C2sMsg::DeleteChar { name } => {
+            let name = fbb.create_string(name);
+            let inner = C2sDeleteChar::create(fbb, &C2sDeleteCharArgs { name: Some(name) });
+            (AnyC2s::C2sDeleteChar, inner.as_union_value())
+        }
     };
     let wrapper = C2sWrapper::create(
         fbb,
@@ -7822,6 +7852,16 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                 character: message.character().map(model_char_brief),
             })
         }
+        AnyS2c::S2cDeleteCharResult => {
+            let message = wrapper
+                .msg_as_s2c_delete_char_result()
+                .ok_or_else(|| anyhow!("missing S2cDeleteCharResult"))?;
+            Ok(S2cMsg::DeleteCharResult {
+                ok: message.ok(),
+                reason: message.reason().unwrap_or("").to_string(),
+                name: message.name().unwrap_or("").to_string(),
+            })
+        }
         AnyS2c::S2cSelectCharFail => {
             let message = wrapper
                 .msg_as_s2c_select_char_fail()
@@ -8529,6 +8569,40 @@ mod tests {
         assert!(matches!(
             decoded,
             S2cMsg::SelectCharFail { ref reason } if reason == "character-not-found"
+        ));
+    }
+
+    #[test]
+    fn delete_character_request_is_a_typed_round_trip() {
+        // Arrange
+        let request = C2sMsg::DeleteChar {
+            name: "旧角色".into(),
+        };
+
+        // Act
+        let decoded = decode_c2s(&encode_c2s(&request)).expect("decode delete-character request");
+
+        // Assert
+        assert!(matches!(decoded, C2sMsg::DeleteChar { ref name } if name == "旧角色"));
+    }
+
+    #[test]
+    fn delete_character_result_is_a_typed_round_trip() {
+        // Arrange
+        let result = S2cMsg::DeleteCharResult {
+            ok: false,
+            reason: "请先退出帮派再删除角色".into(),
+            name: "旧角色".into(),
+        };
+
+        // Act
+        let decoded = decode_s2c(&encode_s2c(&result)).expect("decode delete-character result");
+
+        // Assert
+        assert!(matches!(
+            decoded,
+            S2cMsg::DeleteCharResult { ok: false, ref reason, ref name }
+                if reason == "请先退出帮派再删除角色" && name == "旧角色"
         ));
     }
 
