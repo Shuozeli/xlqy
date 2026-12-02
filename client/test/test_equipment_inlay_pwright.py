@@ -25,6 +25,7 @@ def evidence() -> dict:
     both = ["Inventory", "LifeSkill"]
     return {
         "paths": {
+            "cursor": {"visible": True},
             "title_close": closed("inlay.title-close", both, both),
             "after_inlay": {**closed("inlay.title-close", both, both), "gems_before": 20, "gems_after": 19},
             "close_button": closed("inlay.close", both, both),
@@ -56,6 +57,7 @@ def test_complete_evidence_passes() -> None:
 @pytest.mark.parametrize(
     ("mutation", "failed"),
     [
+        ("cursor-hidden", "a_cursor_is_visible_over_the_panel"),
         ("no-bag", "header_x_closes_over_the_bag"),
         ("no-inlay", "x_closes_after_an_inlay"),
         ("fire-enabled", "gem_short_row_is_disabled"),
@@ -69,7 +71,9 @@ def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> N
     # Arrange
     proof = copy.deepcopy(evidence())
     paths = proof["paths"]
-    if mutation == "no-bag":
+    if mutation == "cursor-hidden":
+        paths["cursor"]["visible"] = False
+    elif mutation == "no-bag":
         paths["title_close"]["windows_before"] = ["LifeSkill"]
     elif mutation == "no-inlay":
         paths["after_inlay"]["gems_after"] = 20

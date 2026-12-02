@@ -1,5 +1,9 @@
 name: CI
 
+# Every job runs the `pr` suites of tools/test/suites.toml that name it
+# (`ci_job`), through tools/test/run.py; `run.py check` (in the python job)
+# fails when a pr suite is not run here. --strict: a missing need fails.
+
 on:
   push:
     branches: [main]
@@ -10,8 +14,8 @@ env:
   CARGO_INCREMENTAL: 0
 
 jobs:
-  rust-dist-launcher-client-crates:
-    name: Rust (dist, launcher-core, client crates)
+  rust-dist-launcher-client:
+    name: Rust (dist, launcher-core, client shared crates)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,18 +26,11 @@ jobs:
             dist -> target
             launcher -> target
             client -> target
-      - name: Test dist workspace
-        working-directory: dist
-        run: cargo test --release
-      - name: Test launcher-core
-        working-directory: launcher
-        run: cargo test --release -p xlqy-launcher-core
-      - name: Test client shared crates (core, app, wire, web-facade, testkit)
-        working-directory: client
-        run: cargo test --release --workspace --exclude xlqy-bevy
+      - name: Run suites
+        run: python3 tools/test/run.py run --ci-job rust-dist-launcher-client --strict
 
   rust-server:
-    name: Rust (server)
+    name: Rust (server workspace)
     runs-on: ubuntu-latest
     services:
       redis:
@@ -45,6 +42,8 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 5
+    env:
+      XLQY_REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -52,21 +51,22 @@ jobs:
         with:
           workspaces: |
             server -> target
-      - name: Test server library
-        working-directory: server
-        run: cargo test --release -p xlqy3-server --lib
+      - name: Run suites
+        run: python3 tools/test/run.py run --ci-job rust-server --strict
 
-  desktop-electron:
-    name: Electron shell tests
+  javascript:
+    name: JavaScript units (Electron shell, web loader, E2E script logic)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run Electron shell unit tests
-        working-directory: desktop/electron
-        run: node --test *.test.js
+      - name: Run suites
+        run: python3 tools/test/run.py run --ci-job javascript --strict
 
   web-companion:
     name: Web Companion (WASM + TypeScript + Vitest)
@@ -86,11 +86,16 @@ jobs:
         run: |
           VER=$(python3 -c 'import re; m=re.search(r"name = \"wasm-bindgen\"\nversion = \"([^\"]+)\"", open("client/Cargo.lock").read()); print(m.group(1))')
           cargo install --locked wasm-bindgen-cli --version "$VER"
-      - name: Install pnpm dependencies
-        working-directory: web-companion
-        run: pnpm install --frozen-lockfile
-      - name: Build WASM facade, typecheck, lint, test, and build production bundle
-        working-directory: web-companion
-        run: |
-          pnpm run check
-          pnpm run build
+      - name: Run suites
+        run: python3 tools/test/run.py run --ci-job web-companion --strict
+
+  python:
+    name: Python (tools, parity audits, E2E script logic, test manifest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - name: Check the test manifest against this workflow
+        run: python3 tools/test/run.py check
+      - name: Run suites
+        run: python3 tools/test/run.py run --ci-job python --strict

@@ -776,8 +776,16 @@ mod tests {
         );
 
         let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-        let source = std::fs::read_to_string(repository.join("Usr/GameServer/GameServer.inc"))
-            .expect("selected GameServer.inc");
+        let selected = repository.join("Usr/GameServer/GameServer.inc");
+        // The original server sources sit beside a private checkout only: the
+        // open-source tree checks the declared table above and skips the
+        // comparison; XLQY_REQUIRE_PRIVATE_INPUTS=1 makes a missing file fail.
+        if !selected.exists() && std::env::var("XLQY_REQUIRE_PRIVATE_INPUTS").as_deref() != Ok("1")
+        {
+            eprintln!("skipped the source comparison: Usr/GameServer is not checked out");
+            return;
+        }
+        let source = std::fs::read_to_string(selected).expect("selected GameServer.inc");
         let section = source
             .split("[升级经验]")
             .nth(1)

@@ -224,7 +224,14 @@ fn production_maps_are_flatbuffers_only() {
     assert!(!source.contains("serde_json"));
     assert!(!source.contains(".json"));
 
-    let maps = package.join("../../../assets/maps");
+    // The open-source tree has no original art (assets/): the source check
+    // above still runs; XLQY_REQUIRE_PRIVATE_INPUTS=1 makes a missing package fail.
+    let assets = package.join("../../../assets");
+    if !assets.exists() && std::env::var("XLQY_REQUIRE_PRIVATE_INPUTS").as_deref() != Ok("1") {
+        eprintln!("skipped the map package half: assets/ is not checked out");
+        return;
+    }
+    let maps = assets.join("maps");
     let mut typed_count = 0;
     for entry in fs::read_dir(&maps).expect("read production map assets") {
         let path = entry.expect("map asset entry").path();

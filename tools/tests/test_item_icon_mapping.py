@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -43,9 +44,12 @@ class ItemIconMappingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         if not CATALOGUE_PATH.is_file():
-            raise RuntimeError(
-                "xlqy3/data/items/catalogue.json must be checked out for item-icon tests"
-            )
+            message = "xlqy3/data/items/catalogue.json must be checked out for item-icon tests"
+            # The public checkout has no sibling xlqy3/; the release gate
+            # (XLQY_REQUIRE_PRIVATE_INPUTS=1) runs with it and fails without it.
+            if os.environ.get("XLQY_REQUIRE_PRIVATE_INPUTS") == "1":
+                raise RuntimeError(message)
+            raise unittest.SkipTest(message)
         cls.catalogue_bytes = CATALOGUE_PATH.read_bytes()
         cls.source_lock_bytes = SOURCE_LOCK_PATH.read_bytes()
         cls.catalogue = CHECKER.strict_json_loads(

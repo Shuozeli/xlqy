@@ -25,6 +25,8 @@ def evidence() -> dict:
             "dialogue_after": None,
         },
         "cancel": {"gems_before": 60, "gems_after": 60, "star": 0},
+        "cursor_auto_enhance": {"visible": True},
+        "cursor_recycle": {"visible": True},
         "cast_rows": [],
         "auto_to_one": {
             "summary": "自动强化结束（达到目标）：共强化1次，成功1次，消耗强化宝石1颗，金鳞刀 +0 → +1",
@@ -71,6 +73,7 @@ def test_complete_evidence_passes() -> None:
 @pytest.mark.parametrize(
     ("mutation", "failed"),
     [
+        ("cursor-hidden", "a_cursor_is_visible_over_auto_enhance_and_recycle"),
         ("two-answers", "one_answer_reaches_the_cost_prompt"),
         ("cast-bar", "no_enhance_cast_bar"),
         ("stopped-short", "auto_enhance_ends_itself_at_plus_one"),
@@ -83,7 +86,9 @@ def test_complete_evidence_passes() -> None:
 def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> None:
     # Arrange
     proof = copy.deepcopy(evidence())
-    if mutation == "two-answers":
+    if mutation == "cursor-hidden":
+        proof["cursor_recycle"]["visible"] = False
+    elif mutation == "two-answers":
         proof["ouyezi"]["answers"] = 2
     elif mutation == "cast-bar":
         proof["auto_to_one"]["cast_samples"] = 3

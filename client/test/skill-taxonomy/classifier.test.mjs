@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 
 import { classifySkill, summarize } from './classifier.mjs';
 
 const root = new URL('../../../', import.meta.url);
-const manifest = JSON.parse(await readFile(new URL('assets/skills/manifest.json', root), 'utf8'));
+// The skill manifest is original art (assets/), which the open-source tree
+// does not contain: without it every case is skipped, unless
+// XLQY_REQUIRE_PRIVATE_INPUTS=1 (the release gate) makes that a failure.
+const manifestUrl = new URL('assets/skills/manifest.json', root);
+const skip = !existsSync(manifestUrl) && process.env.XLQY_REQUIRE_PRIVATE_INPUTS !== '1'
+  && 'private input not checked out: assets/skills/manifest.json';
+const manifest = skip ? { skills: [] } : JSON.parse(await readFile(manifestUrl, 'utf8'));
+const check = (name, fn) => test(name, { skip }, fn);
 const declarations = new Map();
 for (const profession of ['儒家', '道家', '释家']) {
   const directory = new URL(`data/skills/${profession}/`, root);
@@ -20,7 +28,7 @@ const rows = manifest.skills.map((visual) => classifySkill({
   images: visual.images,
 }));
 
-test('all 166 player skills have function and delivery classifications', () => {
+check('all 166 player skills have function and delivery classifications', () => {
   const summary = summarize(rows);
   assert.equal(summary.total, 166);
   assert.equal(summary.active, 136);
@@ -28,7 +36,7 @@ test('all 166 player skills have function and delivery classifications', () => {
   assert.deepEqual(summary.unknownDeliveries, []);
 });
 
-test('classification is compositional for representative skills', () => {
+check('classification is compositional for representative skills', () => {
   const melee = rows.find((row) => row.id === '释家/武道/015');
   assert.equal(melee.rangeClass, 'melee');
   assert(melee.roles.includes('damage'));
@@ -48,7 +56,7 @@ test('classification is compositional for representative skills', () => {
   assert(!immunity.atoms.includes('attack-up:phys'));
 });
 
-test('every row produces outcome-specific contracts', () => {
+check('every row produces outcome-specific contracts', () => {
   assert(rows.every((row) => row.contracts.some((contract) => contract.startsWith('outcome:'))));
   assert(rows.filter((row) => row.castable)
     .every((row) => row.contracts.includes(`delivery:${row.delivery}`)));

@@ -16,11 +16,73 @@ flowchart TB
     Guards -.-> L4
 ```
 
+## Test suites, tiers and CI
+
+Every suite is listed once in [`tools/test/suites.toml`](../../tools/test/suites.toml)
+with its category, tier, command, needs and rough duration, and
+[`tools/test/run.py`](../../tools/test/run.py) runs them:
+
+```bash
+uv run tools/test/run.py list                  # every suite, and whether this machine can run it
+uv run tools/test/run.py run                   # the pr tier: what CI runs
+uv run tools/test/run.py run --tier release    # pr + nightly + release
+uv run tools/test/run.py run server python-tools
+uv run tools/test/run.py check                 # the manifest is valid and ci.yml runs every pr suite
+```
+
+| Category | What it holds |
+| --- | --- |
+| `rules` | Server rules, shared crates, the Bevy client |
+| `dist` | Signing, key rotation, anti-rollback, mirrors, resume |
+| `frontend` | Electron shell, web companion, web loader |
+| `tools` | Parity audits against the original, icon provenance, i18n, and the browser E2E scripts' own logic |
+| `server-e2e` | A real server with a binary FlatBuffers client |
+| `browser-e2e` | The real client in a browser against a live server |
+| `platform` | Packaging, launcher, Windows and network conditions end to end |
+
+| Tier | When | Rule |
+| --- | --- | --- |
+| `pr` | Every pull request and push to `main` | Offline, minutes, no private inputs; each suite names its CI job |
+| `nightly` | Unattended on a test machine | Live servers, Redis, a CDP browser |
+| `release` | Before every release | Nightly plus the private inputs, Windows and the slow link |
+| `manual` | Only by name | Needs a person, a device or a long run |
+
+Tiers are cumulative (`--tier release` also runs `pr` and `nightly`).
+
+- **CI.** Each job in `.github/workflows/ci.yml` runs
+  `run.py run --ci-job <job> --strict`, so a missing tool fails instead of
+  skipping. `run.py check` (in the python job) and
+  `tools/tests/test_test_suites.py` fail when a `pr` suite is not run by its
+  job, or a job runs suites that are not in the manifest.
+- **Redis.** A suite that needs Redis uses `XLQY_REDIS_URL`, else a throwaway
+  `redis-server` that the runner starts on a free loopback port. Several
+  tests default to `redis://127.0.0.1:6379/0`, so a plain `cargo test` would
+  write into a developer's own Redis.
+- **Private inputs.** The public tree has no original art (`assets/`) and no
+  original sources beside it (`../Usr`, `../xlqy3`). A test that reads them
+  skips when that input is absent, and fails when it is present but wrong:
+  - pytest: the repository `conftest.py` reports a `FileNotFoundError` under
+    an absent private root as a skip with the missing path;
+  - Rust and node tests check for the input and skip that part;
+  - `XLQY_REQUIRE_PRIVATE_INPUTS=1` turns every such skip into a failure. The
+    `parity-private` release suite runs that way.
+
+  The Bevy client cannot build without `assets/` (its `build.rs` reads
+  `assets/asset-registry.json`) and the CJK fonts it embeds from
+  `client/assets/fonts`, so `client-bevy` is a release suite.
+- **Not automated yet.** These are listed with `how` and the runner reports
+  them as not automated:
+  - the `*_pwright_e2e` / `*_browser_e2e` server tests (their ignore reasons
+    still ask for the dedicated Chrome CDP profile);
+  - the launcher E2E (throwaway keys and builds);
+  - the Windows client and the slow link (no scripts).
+
 ## Verification Layers
 
 ### 1. Fast Unit & Crate Tests
-- **Server (`cd server && cargo test --release`)**: Combat math, skill taxonomy, potion scaling, PvP rules, Task IR execution, assistant slot timers, SQLite persistence, Origin allowlist, and the no-JSON-serving contract (`serving_contract.rs`).
+- **Server (`cd server && cargo test --release --workspace --features xlqy3-server/test-world-harness`)**: Combat math, skill taxonomy, potion scaling, PvP rules, Task IR execution, assistant slot timers, SQLite persistence, Origin allowlist, and the no-JSON-serving contract (`serving_contract.rs`).
 - **Client logic (`cd client && cargo test --release --workspace --exclude xlqy-bevy`)**: FlatBuffers wire round-trips, `core` reducers and projections, i18n lookups, movement/navigation, and `web-facade`.
+- **Bevy client (`cd client && cargo test --release -p xlqy-bevy`, needs `assets/` and `client/assets/fonts`)**: screen UI, render plans, movement sync and platform glue.
 - **Distribution & Launcher (`cd dist && cargo test --release`, `cd launcher && cargo test --release -p xlqy-launcher-core`)**: Ed25519 envelope signing/rejection, keyset rotation, anti-rollback/expiry, vtable backward compatibility (`channel_codec.rs`), tiered mirror cooldown/fallback, journaled recovery, and secret redaction in diagnostics.
 - **Desktop shell (`cd desktop/electron && node --test *.test.js`)**: Play-mode parsing, locale handling, local server child lifecycle, remote asset resolution, and log rotation.
 - **Web companion (`cd web-companion && pnpm test`)**: CSP generation, no-JSON build gate, and UI component tests.
