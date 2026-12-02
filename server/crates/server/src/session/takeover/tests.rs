@@ -345,3 +345,22 @@ async fn reconnect_guard_expires_after_the_legacy_retry_sequence() {
     // Assert
     assert!(!guarded, "a deliberate later login works again");
 }
+
+#[tokio::test]
+async fn forced_release_leaves_a_character_whose_disconnect_save_is_being_written() {
+    // Arrange: the session already started its disconnect write.
+    let world = shared_world();
+    let _takeover = claim(&world, "owner", "存档中").await;
+    world
+        .lock()
+        .await
+        .disconnect_saves_in_flight
+        .insert("存档中".into());
+
+    // Act
+    release_without_save(&world, "owner").await;
+
+    // Assert: its own release task unregisters it once the write ends.
+    let world = world.lock().await;
+    assert_eq!(world.character_sessions["存档中"].token, "存档中-token");
+}

@@ -3624,6 +3624,10 @@ pub struct World {
     pub character_sessions: HashMap<String, ActiveCharacterSession>,
     /// Recent account takeovers (guards against legacy auto-reconnect).
     pub(crate) recent_takeovers: crate::session::takeover::RecentTakeovers,
+    /// Characters whose disconnect save is being written outside the world
+    /// lock. They stay in `character_sessions` (so admission keeps waiting)
+    /// until the write has ended; a forced takeover release skips them.
+    pub(crate) disconnect_saves_in_flight: HashSet<String>,
     /// Characters still owned by this server process after their explicit
     /// offline-trust connection handoff. They remain in `online`, maps,
     /// parties, stalls, and owned-entity projections.
@@ -3816,6 +3820,7 @@ impl World {
             pending_friend_invites: HashMap::new(),
             character_sessions: HashMap::new(),
             recent_takeovers: Default::default(),
+            disconnect_saves_in_flight: HashSet::new(),
             managed_characters: HashMap::new(),
             parties: PartyList::new(),
             source_drops: SourceDropCatalogue::default(),

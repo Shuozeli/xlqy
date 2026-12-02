@@ -143,8 +143,29 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
 /// Last resort: abort the sessions of `account` that ignored a forced
 /// release and drop their ownership. A stale task that wakes later can no
 /// longer save or unregister: both check the session token.
+///
+/// A character whose disconnect save is being written is not stuck: its
+/// release task unregisters it as soon as the write ends (bounded by the
+/// storage busy timeout). Dropping it earlier would let the new login load
+/// the save before that write lands, so it is left alone.
 async fn release_without_save(world: &SharedWorld, account: &str) {
-    let stuck = account_sessions(&*world.lock().await, account);
+    let stuck = {
+        let world = world.lock().await;
+        account_sessions(&world, account)
+            .into_iter()
+            .filter(|(character, _, _)| {
+                let saving = world.disconnect_saves_in_flight.contains(character);
+                if saving {
+                    tracing::warn!(
+                        account = %account,
+                        character = %character,
+                        "takeover: previous session is still writing its disconnect save; it releases when the write ends"
+                    );
+                }
+                !saving
+            })
+            .collect::<Vec<_>>()
+    };
     for (character, token, takeover) in stuck {
         takeover.abort_task();
         let player = world
