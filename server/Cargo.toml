@@ -4,6 +4,7 @@ members = [
     "engine/clock",
     "engine/net",
     "engine/persist",
+    "engine/session",
     "crates/shared",
     "crates/server",
     "crates/test-world",

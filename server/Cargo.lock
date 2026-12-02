@@ -440,6 +440,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine-session"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "engine-clock",
+ "tokio",
+]
+
+[[package]]
 name = "errno"
 version = "0.3.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1800,6 +1809,7 @@ dependencies = [
  "engine-clock",
  "engine-net",
  "engine-persist",
+ "engine-session",
  "flatbuffers",
  "futures-util",
  "image",

@@ -1,0 +1,399 @@
+//! XLQY's side of the engine session loop ([`engine_session::drive`]).
+//!
+//! Each method is one former arm of the `tokio::select!` in
+//! `ws::game_loop`, moved verbatim: the engine now owns the waiting (and
+//! its priority order), this module owns what happens. The timer order of
+//! [`XlqySession::timers`] is the former arm order and must not change.
+
+use std::time::{Duration, Instant};
+
+use engine_clock::SharedSimulationClock;
+use engine_session::{EventSource, Flow, Io, SessionHandler, Signal, Timer};
+use xlqy3_shared::encode::{decode_c2s, encode_s2c};
+use xlqy3_shared::models::{PlayerState, S2cMsg};
+
+use super::{latency_probe, resource_requests, set_locale, write_frame};
+use crate::session::takeover::SessionTakeover;
+use crate::session::{SessionChannelEvent, SessionChannels};
+use crate::world::{SessionVisibility, SharedWorld};
+
+type MapIo<'a, S> = Io<'a, S, S2cMsg>;
+
+/// One connected player's state as the handlers see it.
+pub(super) struct XlqySession<'a> {
+    pub world: &'a SharedWorld,
+    pub storage_url: &'a str,
+    pub account: &'a str,
+    pub session_token: &'a str,
+    pub session_locale: &'a xlqy3_shared::i18n::SessionLocale,
+    pub takeover: &'a SessionTakeover,
+    pub player: &'a mut PlayerState,
+    pub revision: &'a mut i64,
+    pub visibility: &'a mut SessionVisibility,
+    pub loop_hooks: &'a mut crate::session::loop_hooks::SessionLoopHooks,
+    /// Set when the client asked to log out (退出游戏).
+    pub logged_out: &'a mut bool,
+    pub resource_limiter: resource_requests::ResourceRequestLimiter,
+    pub ping_limiter: latency_probe::PingLimiter,
+    pub simulation_clock: SharedSimulationClock,
+    pub debug_simulation: bool,
+    pub assistant_tick_deadline: Instant,
+    pub effect_tick_deadline: Instant,
+}
+
+/// Timer indices, in priority order.
+const ATTACK: usize = 0;
+const SKILL: usize = 1;
+const SOURCE_SLEEP: usize = 2;
+const SCREEN_FADE: usize = 3;
+const ASSISTANT: usize = 4;
+const EFFECT: usize = 5;
+
+impl EventSource for SessionChannels {
+    type Event = SessionChannelEvent;
+
+    async fn recv(&mut self) -> Option<SessionChannelEvent> {
+        SessionChannels::recv(self).await
+    }
+}
+
+impl Signal for SessionTakeover {
+    async fn wait(&self) {
+        self.requested().await
+    }
+}
+
+impl<S> SessionHandler<S> for XlqySession<'_>
+where
+    S: tokio::io::AsyncWriteExt + Unpin + Send,
+{
+    type MapEvent = S2cMsg;
+    type Event = SessionChannelEvent;
+
+    async fn before_event(&mut self, io: &mut MapIo<'_, S>) -> anyhow::Result<()> {
+        #[cfg(test)]
+        super::session_guard::test_hooks::panic_if_armed(&self.player.name);
+        // Shared hooks: speed, 聚气 preparation, receipt context.
+        self.loop_hooks
+            .before_event(self.world, self.player, &mut *io.send)
+            .await
+    }
+
+    async fn timers(&mut self) -> Vec<Timer> {
+        let mut timers = vec![Timer::simulation(None); 6];
+        timers[ATTACK] = Timer::simulation(crate::session::next_basic_attack_deadline(self.player));
+        timers[SKILL] = Timer::simulation(crate::session::next_skill_deadline(self.player));
+        timers[SOURCE_SLEEP] = Timer::wall(
+            crate::session::next_source_sleep_deadline(self.world, &self.player.name).await,
+        );
+        timers[SCREEN_FADE] = Timer::wall(
+            crate::session::next_screen_fade_deadline(self.world, &self.player.name).await,
+        );
+        timers[ASSISTANT] = Timer::simulation(Some(self.assistant_tick_deadline));
+        timers[EFFECT] = Timer::simulation(Some(self.effect_tick_deadline));
+        timers
+    }
+
+    async fn on_takeover(&mut self, io: &mut MapIo<'_, S>) -> Flow {
+        if self.takeover_is_restart() {
+            // Server restart: save and leave; the close frame tells the
+            // client to reconnect quietly.
+            tracing::info!("[ws] '{}' saving for a server restart", self.player.name);
+            return Flow::Leave;
+        }
+        // A newer login of this account took over: tell this client why,
+        // then leave through the normal save path.
+        tracing::info!("[ws] '{}' taken over by a newer login", self.player.name);
+        let kick = S2cMsg::Kick {
+            reason: crate::session::takeover::TAKEN_OVER.into(),
+        };
+        if let Err(error) = write_frame(&mut *io.send, &encode_s2c(&kick)).await {
+            tracing::warn!("[ws] takeover kick: {error}");
+        }
+        Flow::Leave
+    }
+
+    async fn on_frame(&mut self, io: &mut MapIo<'_, S>, buf: Vec<u8>) -> Flow {
+        let msg = match decode_c2s(&buf) {
+            Err(e) => {
+                tracing::warn!("[ws] decode: {e}");
+                return Flow::Leave;
+            }
+            Ok(msg) => msg,
+        };
+        match latency_probe::consume(&mut *io.send, &msg, &mut self.ping_limiter).await {
+            Ok(true) => return Flow::Continue,
+            Ok(false) => {}
+            Err(e) => {
+                tracing::warn!("[ws] pong: {e}");
+                return Flow::Leave;
+            }
+        }
+        match self
+            .loop_hooks
+            .consume_log_request(&msg, self.player, &mut *io.send)
+            .await
+        {
+            Ok(true) => return Flow::Continue,
+            Ok(false) => {}
+            Err(e) => {
+                tracing::warn!("[ws] player log page: {e}");
+                return Flow::Leave;
+            }
+        }
+        match set_locale::respond(
+            &msg,
+            xlqy3_shared::catalogue_asset::requested_hash(&buf),
+            &mut *io.send,
+            self.session_locale,
+            self.world,
+            self.player,
+            self.simulation_clock.as_ref(),
+        )
+        .await
+        {
+            Ok(true) => return Flow::Continue,
+            Ok(false) => {}
+            Err(e) => {
+                tracing::warn!("[ws] set locale: {e}");
+                return Flow::Leave;
+            }
+        }
+        if let Some(frame) = resource_requests::respond(
+            &msg,
+            &self.player.map,
+            self.world,
+            &mut self.resource_limiter,
+        )
+        .await
+        {
+            if let Err(e) = write_frame(&mut *io.send, &frame).await {
+                tracing::warn!("[ws] resource response: {e}");
+                return Flow::Leave;
+            }
+            return Flow::Continue;
+        }
+        if let Err(e) = crate::session::handle_authenticated_msg(
+            msg,
+            self.account,
+            self.revision,
+            self.player,
+            self.world,
+            self.storage_url,
+            &mut *io.send,
+            io.map_events,
+            self.visibility,
+        )
+        .await
+        {
+            *self.logged_out |= e.is::<engine_net::disconnect::ClientQuit>();
+            if engine_net::disconnect::is_expected_close(&e) {
+                tracing::info!("[ws] '{}' left: {e}", self.player.name);
+            } else {
+                tracing::warn!("[ws] handler: {e}");
+            }
+            return Flow::Leave;
+        }
+        if self.player.trust_manage_requested {
+            return Flow::Leave;
+        }
+        Flow::Continue
+    }
+
+    async fn on_event(&mut self, io: &mut MapIo<'_, S>, event: SessionChannelEvent) -> Flow {
+        if let Err(error) = crate::session::deliver_session_channel_event(
+            event,
+            self.account,
+            self.revision,
+            self.player,
+            self.world,
+            self.storage_url,
+            &mut *io.send,
+            io.map_events,
+            self.visibility,
+        )
+        .await
+        {
+            tracing::warn!("[ws] session channel: {error:#}");
+            return Flow::Leave;
+        }
+        Flow::Continue
+    }
+
+    async fn on_map_event(&mut self, io: &mut MapIo<'_, S>, ev: S2cMsg) -> Flow {
+        if let S2cMsg::NpcChanged { npc } = &ev {
+            tracing::debug!(
+                viewer = %self.player.name,
+                actor = %npc.name,
+                on_sale = npc.on_sale,
+                "WebSocket received map player projection"
+            );
+        }
+        crate::session::loop_hooks::forward_map_event(
+            self.world,
+            self.player,
+            self.visibility,
+            &mut *io.send,
+            ev,
+        )
+        .await;
+        Flow::Continue
+    }
+
+    async fn on_timer(&mut self, io: &mut MapIo<'_, S>, index: usize) -> Flow {
+        match index {
+            ATTACK => {
+                if let Err(error) = crate::session::advance_basic_attack(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] attack timer: {error}");
+                    return Flow::Leave;
+                }
+            }
+            SKILL => {
+                if let Err(error) = crate::session::advance_skill_deadline(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                    io.map_events,
+                    self.visibility,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] skill timer: {error}");
+                    return Flow::Leave;
+                }
+            }
+            SOURCE_SLEEP => {
+                if let Err(error) = crate::session::handle_source_sleep_timer(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                    io.map_events,
+                    self.visibility,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] source Sleep timer: {error}");
+                    tokio::time::sleep(Duration::from_millis(40)).await;
+                }
+            }
+            SCREEN_FADE => {
+                if let Err(error) = crate::session::handle_screen_fade_timer(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                    io.map_events,
+                    self.visibility,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] source screen-fade timer: {error}");
+                    tokio::time::sleep(Duration::from_millis(40)).await;
+                }
+            }
+            ASSISTANT => {
+                self.assistant_tick_deadline += Duration::from_millis(100);
+                let assistant_poll_ms = self
+                    .debug_simulation
+                    .then(|| self.simulation_clock.unix_time_ms());
+                if let Err(error) = crate::session::handle_assistant_tick(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                    io.map_events,
+                    self.visibility,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] assistant tick: {error}");
+                    return Flow::Leave;
+                }
+                if let Some(assistant_poll_ms) = assistant_poll_ms {
+                    let mut world = self.world.lock().await;
+                    if let Some(poll) = world
+                        .debug_assistant_poll_phase
+                        .get_mut(&self.player.name)
+                        .filter(|poll| poll.session_token == self.session_token)
+                    {
+                        poll.last_poll_ms = Some(assistant_poll_ms);
+                        poll.next_deadline = self.assistant_tick_deadline;
+                    }
+                }
+            }
+            EFFECT => {
+                self.effect_tick_deadline += Duration::from_secs(1);
+                self.loop_hooks.effect_tick_ran();
+                if let Err(error) = crate::session::advance_effect_tick(
+                    self.account,
+                    self.revision,
+                    self.player,
+                    self.world,
+                    self.storage_url,
+                    &mut *io.send,
+                    io.map_events,
+                    self.visibility,
+                )
+                .await
+                {
+                    tracing::warn!("[ws] effect timer: {error}");
+                    return Flow::Leave;
+                }
+            }
+            _ => {}
+        }
+        Flow::Continue
+    }
+
+    fn on_idle(&mut self, idle: Duration) {
+        tracing::info!(
+            "[ws] '{}' sent nothing for {} s; closing the idle connection",
+            self.player.name,
+            idle.as_secs()
+        );
+    }
+
+    async fn on_heartbeat(&mut self, io: &mut MapIo<'_, S>, sequence: u32) -> Flow {
+        // Transport liveness is wall-clock infrastructure, not game
+        // simulation. It must continue while debug time is paused.
+        if let Err(error) = write_frame(
+            &mut *io.send,
+            &crate::snapshot::encode_heartbeat_at(
+                sequence,
+                (*self.revision).max(0) as u64,
+                self.simulation_clock.unix_time_ms(),
+            ),
+        )
+        .await
+        {
+            tracing::warn!("[ws] heartbeat push: {error}");
+            return Flow::Leave;
+        }
+        Flow::Continue
+    }
+}
+
+impl XlqySession<'_> {
+    fn takeover_is_restart(&self) -> bool {
+        self.takeover.is_restart()
+    }
+}

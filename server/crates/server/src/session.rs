@@ -3609,23 +3609,6 @@ pub(crate) fn next_basic_attack_deadline(player: &PlayerState) -> Option<Instant
     player.basic_attack_deadline
 }
 
-pub(crate) async fn wait_for_optional_deadline(
-    clock: &dyn SimulationClock,
-    deadline: Option<Instant>,
-) {
-    match deadline {
-        Some(deadline) => clock.sleep_until(deadline).await,
-        None => std::future::pending::<()>().await,
-    }
-}
-
-pub(crate) async fn wait_for_wall_deadline(deadline: Option<Instant>) {
-    match deadline {
-        Some(deadline) => tokio::time::sleep_until(tokio::time::Instant::from_std(deadline)).await,
-        None => std::future::pending::<()>().await,
-    }
-}
-
 pub(crate) fn next_skill_deadline(player: &PlayerState) -> Option<Instant> {
     player
         .pending_skill_cast

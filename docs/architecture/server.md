@@ -9,6 +9,7 @@ The game server is a self-contained Rust workspace under [`server/`](../../serve
 | `engine-clock` | `server/engine/clock` | Engine (game-agnostic): deterministic simulation clock and fixed-frame tick pacing. |
 | `engine-net` | `server/engine/net` | Engine: WebSocket link liveness and write pacing, disconnect reasons, browser Origin allowlist, no-JSON serving contract. |
 | `engine-persist` | `server/engine/persist` | Engine: one SQLite file with ordered migrations, Argon2 password hashing, resume tokens. |
+| `engine-session` | `server/engine/session` | Engine: the event loop of one connected player (`drive` + `SessionHandler`): takeover, client frames, mailbox, map events, game timers, idle limit, heartbeat, in a fixed priority order. |
 | `xlqy3-server` | `server/crates/server` | Main authoritative server binary (`src/main.rs`) and library (`src/lib.rs`). WebSocket transport, world simulation, persistence, gameplay systems, snapshot encoding. |
 | `xlqy3-shared` | `server/crates/shared` | FlatBuffers-generated protocol bindings (`schema/protocol/*.fbs`), shared value types, map/catalogue binary decoders. |
 | `xlqy3-test-world` | `server/crates/test-world` | Declarative JSON world fixtures, account/character validators, and deterministic scenario seeding for tests (never served in production). |

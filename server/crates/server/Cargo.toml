@@ -24,6 +24,7 @@ xlqy3-shared = { path = "../shared" }
 engine-clock = { path = "../../engine/clock" }
 engine-net   = { path = "../../engine/net" }
 engine-persist = { path = "../../engine/persist" }
+engine-session = { path = "../../engine/session" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }
