@@ -1,17 +1,16 @@
 // Facade-tier E2E gate of the touch API v2 (android redesign §6.7 tier 1).
-// Run through run.sh, which starts the real server on a throwaway Redis
+// Run through run.sh, which starts the real server on a throwaway SQLite file
 // and seeds resume-token accounts. The actor runs over an added one-way
 // latency (default 75 ms, 150 ms RTT); an observer client sees the actor
 // as other players do, i.e. the server's own position.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { after, before, test } from 'node:test';
 
-import { debugPost, enter, loadFacade, sampleMotion, sleep, unionNames } from './harness.mjs';
+import { debugPost, enter, loadFacade, moveSavedCharacter, sampleMotion, sleep, unionNames } from './harness.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const web = path.resolve(here, '..', '..', '..');
@@ -340,17 +339,6 @@ test('the scene projection draws the real map frame, the hero and the actors', a
   assert.ok(other, 'the observer is drawn');
   assert.ok(drawn.entities.some((entity) => entity.tap === 'attack' && entity.orig_sheet.startsWith('static/')));
 });
-
-/** Rewrite the saved position of `account`'s `character` in the throwaway Redis. */
-function moveSavedCharacter(account, character, x, y) {
-  const port = process.env.XLQY_E2E_REDIS_PORT;
-  const key = `xlqy3:char:${account}:${character}`;
-  const redis = (...args) => execFileSync('redis-cli', ['-p', port, ...args], { encoding: 'utf8' });
-  const record = JSON.parse(redis('HGET', key, 'data'));
-  record.player.x = x;
-  record.player.y = y;
-  redis('HSET', key, 'data', JSON.stringify(record));
-}
 
 test('a character saved at the blocked 杭州城 fallback logs in where it can walk', async () => {
   // Arrange: (6500,8400) is the 杭州城 fallback / 回城复活 point and a wall

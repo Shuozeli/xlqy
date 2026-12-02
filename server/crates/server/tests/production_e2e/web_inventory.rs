@@ -40,7 +40,7 @@ async fn web_login(server: &ProductionServer) -> Result<ProductionClient> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_split_moves_part_of_a_stack_to_an_empty_slot() -> Result<()> {
     // Arrange
     let server =
@@ -75,7 +75,7 @@ async fn production_web_split_moves_part_of_a_stack_to_an_empty_slot() -> Result
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_allocates_attribute_points() -> Result<()> {
     // Arrange
     let server =

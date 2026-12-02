@@ -374,7 +374,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("url", "backend-url", "expected-route", "expected-server-sha256",
-                 "redis-namespace"):
+                 "storage-namespace"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--natural-phase-fixture", action="store_true", required=True)
@@ -397,7 +397,7 @@ def main() -> None:
         "source": source_gate(),
         "server": ROAM.checked_server(args),
         "fixture": PEER.checked_fixture(
-            args.fixture, args.fixture_provenance, args.redis_namespace),
+            args.fixture, args.fixture_provenance, args.storage_namespace),
         "limitations": [
             "Transport history records received S2C packets, not C2sMove or C2sStand.",
             "The movement sample uses owner and peer typed-render positions, not a raw C2sMove checkpoint.",

@@ -70,7 +70,7 @@ async fn expect_taken_over(client: &mut ProductionClient) -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_login_enters_the_world_as_a_normal_client() -> Result<()> {
     // Arrange
     let server =
@@ -93,7 +93,7 @@ async fn production_web_login_enters_the_world_as_a_normal_client() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_desktop_web_desktop_takeover_updates_the_presence_indicator() -> Result<()> {
     // Arrange
     let server =
@@ -139,7 +139,7 @@ async fn production_desktop_web_desktop_takeover_updates_the_presence_indicator(
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_legacy_client_takes_over_and_its_kicked_reconnect_is_refused() -> Result<()> {
     // Arrange: a live web session, then a shipped 0.3.0-style login.
     let server =
@@ -193,7 +193,7 @@ fn in_talk_range(at: (i32, i32), npc: (i32, i32)) -> bool {
 /// web session, the Run / per-waypoint Move checkpoints at the published
 /// speed, Stand, then `C2sTalkToNpc` answered by the NPC's dialogue.
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_client_walks_an_in_band_path_and_talks_to_an_npc() -> Result<()> {
     use xlqy3_shared::models::EntityInteraction;
 

@@ -26,7 +26,7 @@ File size is a symptom. The architectural problems are:
    testing without a fake writer.
 4. Domain modules call back into `session`, and `world` also calls `session`,
    creating inverted dependencies.
-5. Redis persistence, in-memory commit, public world publication and private
+5. Durable persistence, in-memory commit, public world publication and private
    response construction are interleaved in one transaction function.
 6. Splitting only by line count would preserve all of these problems.
 
@@ -48,7 +48,7 @@ gameplay/task domain services
         ↓
 world state ports + snapshot ports
         ↓
-in-memory World + Redis adapters
+in-memory World + SQLite storage adapters
 ```
 
 Rules:
@@ -58,10 +58,11 @@ Rules:
 - A connected character has exactly one `SessionDriver`, which is the only
   writer of that character's live `PlayerState`.
 - Domain services accept typed inputs and return typed outcomes. They do not
-  know about TCP writers, FlatBuffers frames, Redis or Tokio channels.
+  know about TCP writers, FlatBuffers frames, storage or Tokio channels.
 - The application layer coordinates transactions, cross-owner operations,
   world publications and snapshots.
-- Redis remains a recovery mirror. Domain behavior never waits for Redis.
+- Durable storage (SQLite) remains a recovery mirror. Domain behavior never
+  waits for storage.
 - Map/world publication happens only after the in-memory command commit.
 - `mod.rs` files export components; they do not become new large
   implementations.
@@ -77,7 +78,7 @@ Rules:
 | Maps, NPCs and floor items | `WorldState` | Currently process memory | Mutated through typed world commands |
 | Party, trade invitation and proposals | Respective process service | Usually none | Service owns its invariants |
 | Cross-player durable changes | Application coordinator | Explicit multi-owner commit where required | Prepare all owners, then commit or reject all |
-| Redis player snapshot | `SnapshotSink` adapter | Redis | Latest-wins mirror; never authoritative during a live session |
+| Stored player snapshot | `SnapshotSink` adapter | SQLite | Latest-wins mirror; never authoritative during a live session |
 | Static catalogues | `GameCatalogues` | Files loaded at boot | Immutable after startup except explicitly documented source-order tables |
 
 ## 4. Target component layout
@@ -177,7 +178,7 @@ crates/server/src/
 └── storage/
     ├── mod.rs
     ├── player_store.rs          # explicit synchronous boundary operations
-    ├── redis.rs
+    ├── sqlite.rs
     └── snapshot.rs              # nonblocking latest-wins worker
 ```
 
@@ -269,7 +270,7 @@ Handlers may stage effects but cannot publish them directly.
 3. Materialize task/objective changes.
 4. Prepare cross-owner proposals and validate expected revisions.
 5. Commit the authoritative in-memory actor and other prepared owners.
-6. Enqueue ordinary Redis snapshots or run an explicit multi-owner storage
+6. Enqueue ordinary storage snapshots or run an explicit multi-owner storage
    boundary where still required.
 7. Publish map/world effects.
 8. Send private typed responses.
@@ -391,7 +392,7 @@ touch nearly every gameplay subsystem.
 - Continue using the real compiled server harness.
 - One transport parity suite should run the same scenario against TCP,
   WebSocket and gRPC adapters.
-- Redis recovery tests remain operation-specific.
+- Storage recovery tests remain operation-specific.
 
 ### Coverage targets
 
@@ -413,7 +414,7 @@ operation needs invariant, rollback and recovery assertions.
 - Exceptions require a clear cohesive reason, such as generated code or a
   table-driven parser.
 - No command handler may accept a transport writer.
-- No gameplay module may call Redis directly.
+- No gameplay module may call storage directly.
 - No transport module may mutate `PlayerState` or `WorldState` directly.
 - No wildcard arm is allowed in the exhaustive client command dispatcher.
 - Cross-player operations must document owner, prepare, commit and rollback
@@ -446,8 +447,9 @@ Started on 2026-08-16 as behavior-preserving Phase 1 extraction:
   facade is smaller, avoiding a large rename-only diff during extraction.
 - `cargo check -p xlqy3-server` passes with no new warnings.
 - All 584 server unit tests pass after the extraction.
-- The real production TCP/Redis E2E create → move → async snapshot → reconnect
-  scenario passes after the extraction.
+- The real production TCP E2E (on Redis at the time; storage is SQLite only
+  since 2026-12) create → move → async snapshot → reconnect scenario passes
+  after the extraction.
 
 The next mechanical slice is admission/registration/trust lifecycle, followed
 by publication prepare/commit/rollback types. Typed transaction behavior does

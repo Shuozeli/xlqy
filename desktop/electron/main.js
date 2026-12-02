@@ -327,7 +327,7 @@ function startGameServer(paths, port, saveFile) {
     args: ["--desktop-local", "--strict-accounts", "--ws-plain-bind", `127.0.0.1:${port}`, "--data", paths.data],
     env: {
       ...process.env,
-      XLQY_REDIS_URL: `sqlite:${saveFile}`,
+      XLQY_STORAGE_URL: `sqlite:${saveFile}`,
       XLQY_WEB_ORIGINS: ORIGIN,
     },
     echo: serverEcho(process.env),

@@ -10,7 +10,7 @@ use tokio::process::Command;
 /// focused source input box, presses Return, and sees the bag gain the keys
 /// and the drawn balance drop (ItemShop.cpp:74-82, GameMain.cpp:3460-3461).
 #[tokio::test]
-#[ignore = "requires headless E2E Chrome CDP, Pwright, Redis and a served Web build"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a served Web build"]
 async fn production_cash_shop_item_gold_and_quantity_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     let server = ProductionServer::spawn().await?;

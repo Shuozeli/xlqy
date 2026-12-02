@@ -12,7 +12,7 @@ User=xlqy
 Group=xlqy
 StateDirectory=xlqy
 EnvironmentFile=/etc/xlqy/server.env
-Environment=XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3
+Environment=XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3
 # Game clock: activity times, daily/weekly resets and source scripts use
 # local time, and the original game runs on Beijing time. The host stays UTC.
 Environment=TZ=Asia/Shanghai

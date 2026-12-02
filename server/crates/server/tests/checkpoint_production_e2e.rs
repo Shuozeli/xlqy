@@ -40,7 +40,7 @@ fn move_result(message: S2cMsg) -> Result<(u16, u16, bool)> {
 #[tokio::test]
 async fn production_websocket_clients_validate_source_checkpoints() -> Result<()> {
     // Arrange: the real production executable receives two seeded characters
-    // in a unique Redis namespace. The controlled clock makes the source timer
+    // in a throwaway SQLite save. The controlled clock makes the source timer
     // boundary deterministic; both sessions use real binary WebSocket frames
     // (the harness client and a hand-driven tungstenite socket).
     let server =
@@ -48,11 +48,8 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
     server.pause_clock().await?;
     let storage_url = server.storage_url.clone();
     let ws_addr = server.ws_plain_addr;
-    let namespace = storage_url
-        .split_once('#')
-        .map(|(_, prefix)| prefix)
-        .unwrap_or_default();
-    eprintln!("checkpoint E2E Redis namespace: {namespace}");
+    let namespace = server.provenance()?.storage_namespace.clone();
+    eprintln!("checkpoint E2E storage namespace: {namespace}");
 
     let mut first = server.login("social-a").await?;
     let speed = match first
@@ -192,7 +189,7 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
     server.shutdown().await?;
     assert!(storage_namespace_is_empty(&storage_url)?);
     assert!(tokio::net::TcpStream::connect(ws_addr).await.is_err());
-    eprintln!("checkpoint E2E passed: both binary WebSocket sessions accept valid checkpoints, reject X=129/Y=65 and exhausted speed budget, reopen at next second; Redis namespace removed and listeners closed");
+    eprintln!("checkpoint E2E passed: both binary WebSocket sessions accept valid checkpoints, reject X=129/Y=65 and exhausted speed budget, reopen at next second; storage removed and listeners closed");
     Ok(())
 }
 

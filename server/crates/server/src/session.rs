@@ -5005,7 +5005,7 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
 ///
 /// The world mutex keeps reward-key order, node life/reset, cursor/floor
 /// destination, and skill proficiency in one in-memory commit. The accepted
-/// player state is mirrored to Redis afterward without blocking gameplay.
+/// player state is mirrored to storage afterward without blocking gameplay.
 async fn complete_pending_resource_action(
     account: &str,
     revision: &mut i64,
@@ -13624,7 +13624,7 @@ async fn handle_authenticated_input(
     };
     // The selected reset catalogue and the selected hint script contain none
     // of FindPlayer/RenamePlayer/GetDelName/RestorePlayer. Do not perform two
-    // namespace-wide Redis scans for commands that cannot consume them.
+    // full character-table scans for commands that cannot consume them.
     let needs_character_catalogue = match &input {
         AuthenticatedInput::Client(xlqy3_shared::models::C2sMsg::DialogueResponse { .. }) => {
             dialogue_requires_character_catalogue
@@ -24336,7 +24336,7 @@ async fn complete_pending_item_use(
         }
     }
 
-    // The server-owned state is committed and its Redis snapshot is queued at
+    // The server-owned state is committed and its storage snapshot is queued at
     // this point. Publish world and interpreter state even if the connection
     // disappears while releasing the buffered response.
     let write_result = async {

@@ -1,8 +1,6 @@
 //! The durable reward ledger (design §2.6, §3.7): one row per grant of the
-//! rewards core. Local SQLite keeps it in the `reward_ledger` table (schema
-//! version 2); Redis in the list `<prefix>:reward_ledger`. Neither stores
-//! JSON: items are `name*quantity` joined by `|`, and a Redis row is the
-//! tab-separated field list of [`RewardLedgerEntry::to_redis_row`].
+//! rewards core, kept in the SQLite `reward_ledger` table (schema version 2).
+//! It stores no JSON: items are `name*quantity` joined by `|`.
 //!
 //! Sources: `activity_chest:<points>`, `sign_in`, `sign_in_milestone:<days>`,
 //! `exp_to_numen`; server rewards through `reward_grant::grant_reward` as
@@ -92,44 +90,5 @@ impl RewardLedgerEntry {
             }
         }
         Ok(())
-    }
-
-    pub fn to_redis_row(&self) -> String {
-        format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-            self.at_unix_ms,
-            self.account,
-            self.character,
-            self.source,
-            self.day,
-            self.gold,
-            self.numen,
-            self.item_gold,
-            self.items_text()
-        )
-    }
-
-    pub fn from_redis_row(id: i64, row: &str) -> Result<Self> {
-        let fields: Vec<&str> = row.split('\t').collect();
-        if fields.len() != 9 {
-            bail!("malformed reward ledger row ({} fields)", fields.len());
-        }
-        Ok(Self {
-            id,
-            at_unix_ms: fields[0].parse().context("ledger time")?,
-            account: fields[1].to_owned(),
-            character: fields[2].to_owned(),
-            source: fields[3].to_owned(),
-            day: fields[4].parse().context("ledger day")?,
-            gold: fields[5].parse().context("ledger gold")?,
-            numen: fields[6].parse().context("ledger numen")?,
-            item_gold: fields[7].parse().context("ledger item gold")?,
-            items: Self::parse_items(fields[8])?,
-        })
-    }
-
-    /// Whether this row is an 活跃度 chest claim.
-    pub fn is_chest_claim(&self) -> bool {
-        self.source.starts_with(super::SOURCE_CHEST)
     }
 }

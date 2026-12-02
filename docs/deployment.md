@@ -17,7 +17,7 @@ Edit `~/.config/xlqy-ops/deploy.env` with your own domains, build/deploy hosts, 
 
 ## 2. Online Game Server (`server/deploy/online/`)
 
-The dedicated server runs as a single Rust binary (`server`) backed by SQLite (or Redis) behind a TLS-terminating reverse proxy such as Caddy.
+The dedicated server runs as a single Rust binary (`server`) backed by one SQLite file behind a TLS-terminating reverse proxy such as Caddy. `xlqy-server.service` sets `XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`; the server refuses to start without a storage URL and creates the schema itself.
 
 1. Customize `server/deploy/online/server.env` (or point `XLQY_ONLINE_SERVER_ENV` to a private copy) with your `XLQY_BIND` address and exact-match `XLQY_WEB_ORIGINS` allowlist.
 2. Customize `server/deploy/online/Caddyfile` (or point `XLQY_ONLINE_CADDYFILE` to a private copy) with your game domain.
@@ -32,6 +32,8 @@ server/deploy/online/deploy-online.sh \
 ```
 
 Use `--force` to restart when players are connected; `activate.sh` backs up `/var/lib/xlqy/save.sqlite3` before switching `/opt/xlqy/current` and rolls back automatically if the health check fails.
+
+The unit file is installed only with `--setup`. A unit installed before the storage rename still sets `XLQY_REDIS_URL`, which the server accepts only as a temporary deprecated alias; deploy once with `--setup` to install the unit with `XLQY_STORAGE_URL`.
 
 ## 3. Web Graphical Client (`tools/web_assets/`)
 

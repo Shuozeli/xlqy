@@ -1166,7 +1166,7 @@ fn main_story_jade_fan_turn_in_checkpoint_world(source: &str) -> Result<String> 
             // z48 acquired 降魔扇 from the second production tree and entered
             // the exact 马致远 turn-in dialogue. This checkpoint isolates the
             // subsequent source reward, browser reconnect, process restart,
-            // and Redis reload without rerolling that already-proven drop.
+            // and storage reload without rerolling that already-proven drop.
             character["location"] = serde_json::json!({"map": "杭州城", "x": 27232, "y": 3249});
             if name != "主线仙甲" {
                 continue;
@@ -1556,7 +1556,7 @@ fn main_story_golden_box_checkpoint_world(source: &str) -> Result<String> {
                 continue;
             }
             // chapter20-golden-start-20260828z04 proved this exact task state
-            // through 风月婆婆's production dialogue and durable Redis restart.
+            // through 风月婆婆's production dialogue and durable storage restart.
             // This shard begins there so it can focus on the recovered source
             // box, both original scripted encounters, both real drops, and the
             // 慧明 turn-in. No required item is seeded into the bag.
@@ -2510,7 +2510,7 @@ async fn send_inventory_command(
 /// order: accepted use, consumed inventory, client dialogue, and dynamic NPC.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_liu_candle_consumes_and_spawns_ghost_over_flatbuffers() -> Result<()> {
     use xlqy3_shared::models::{ActionKind, ActionResultKind, DialogueNodeKind, ItemContainer};
 
@@ -2876,7 +2876,7 @@ async fn login_and_select_with_enter_map(
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_late_joiner_is_introduced_to_existing_player() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/social-two-nearby.world.json");
@@ -2912,11 +2912,11 @@ async fn production_late_joiner_is_introduced_to_existing_player() -> Result<()>
 
 /// The browser inventory review proves the original 8x5 page controls and
 /// cursor behavior. This adjacent production test proves that the same typed
-/// bag/equipment mutations are authoritative and survive a full Redis-backed
+/// bag/equipment mutations are authoritative and survive a full storage-backed
 /// server process restart, including slots outside the visible first page.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_inventory_operations_survive_restart() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/inventory-recovery.world.json");
@@ -3060,7 +3060,7 @@ async fn production_inventory_operations_survive_restart() -> Result<()> {
 /// rejection, and cancel path all cross the production FlatBuffers boundary.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
     use xlqy3_shared::models::{DialogueNodeKind, DialogueResponseKind, TaskPanelKind};
 
@@ -3317,10 +3317,10 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
 /// The source Combined lifecycle is server-authoritative: the UI submits one
 /// typed batch request, each item consumes a separate three-second logical
 /// interval, duplicate requests cannot unlock the active operation, and the
-/// final material mutation survives Redis-backed process recovery.
+/// final material mutation survives storage-backed process recovery.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/crafting-lifecycle.world.json");
@@ -3495,7 +3495,7 @@ struct OuyeziUpgradeCase {
 /// gems/gold/numen and survives restart.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_perfect_upgrade_gem_upgrades_artifact_and_survives_restart() -> Result<()> {
     ouyezi_upgrade_survives_restart(OuyeziUpgradeCase {
         world: "crafting/perfect-upgrade-gem",
@@ -3516,7 +3516,7 @@ async fn production_perfect_upgrade_gem_upgrades_artifact_and_survives_restart()
 /// 雪影剑 → 幽冥剑 spends four 无瑕升级宝石.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_declared_upgrade_tier_upgrades_and_survives_restart() -> Result<()> {
     ouyezi_upgrade_survives_restart(OuyeziUpgradeCase {
         world: "crafting/declared-upgrade-tier",
@@ -3937,7 +3937,7 @@ async fn assert_resource_gathering_gate(
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_gathering_accepts_exact_character_and_skill_level_boundary() -> Result<()> {
     assert_resource_gathering_gate(
         "gather-eligible-player",
@@ -3950,7 +3950,7 @@ async fn production_gathering_accepts_exact_character_and_skill_level_boundary()
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_gathering_accepts_source_lotus_resource() -> Result<()> {
     assert_resource_gathering_gate(
         "gather-lotus-player",
@@ -3963,7 +3963,7 @@ async fn production_gathering_accepts_source_lotus_resource() -> Result<()> {
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_gathering_rejects_character_one_level_below_boundary() -> Result<()> {
     assert_resource_gathering_gate(
         "gather-player-level-low-player",
@@ -3976,7 +3976,7 @@ async fn production_gathering_rejects_character_one_level_below_boundary() -> Re
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_gathering_rejects_life_skill_one_level_below_boundary() -> Result<()> {
     assert_resource_gathering_gate(
         "gather-skill-level-low-player",
@@ -3989,7 +3989,7 @@ async fn production_gathering_rejects_life_skill_one_level_below_boundary() -> R
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_gathering_rejects_unlearned_life_skill() -> Result<()> {
     assert_resource_gathering_gate(
         "gather-unlearned-player",
@@ -4533,7 +4533,7 @@ async fn production_resource_action_six_actor_eight_direction_browser_gifs() -> 
 /// accepted relationship and its later bilateral deletion survive restart.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_friend_relationship_is_bilateral_and_survives_restart() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/social-two-nearby.world.json");
@@ -4591,7 +4591,7 @@ async fn production_friend_relationship_is_bilateral_and_survives_restart() -> R
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_blocked_player_cannot_prompt_friend_team_or_trade() -> Result<()> {
     use xlqy3_shared::models::{FriendRelationKind, TradeCommand};
 
@@ -4679,8 +4679,8 @@ async fn assert_no_social_prompt(
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
-async fn production_direct_trade_is_atomic_and_survives_redis_recovery() -> Result<()> {
+#[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Result<()> {
     use xlqy3_shared::models::TradeCommand;
 
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/trade-two-party.world.json");
@@ -5014,7 +5014,7 @@ async fn production_direct_trade_is_atomic_and_survives_redis_recovery() -> Resu
 
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_direct_trade_negative_boundaries_and_disconnect_cleanup() -> Result<()> {
     use xlqy3_shared::models::TradeCommand;
 
@@ -5910,7 +5910,7 @@ async fn production_websocket_create_move_snapshot_and_reconnect() -> Result<()>
     server.shutdown().await
 }
 
-/// Party topology is process/session state, not Redis durability. The real
+/// Party topology is process/session state, not storage durability. The real
 /// server must publish member removal on disconnect and must not resurrect a
 /// party after a process restart, even though each character's durable row is
 /// recovered normally.
@@ -6073,7 +6073,7 @@ async fn production_guild_presence_tracks_two_clients_disconnect_reconnect_and_r
     create_character(&server, account_b, password, character_b).await?;
 
     // Stop all initial character sessions before changing the durable fixture.
-    // The replacement process subsequently loads the same isolated Redis data.
+    // The replacement process subsequently loads the same isolated SQLite save.
     let server = server.restart().await?;
     // Guild creation is free (user decision 2026-11-17); the gold only funds
     // the donation exercised below.
@@ -8188,7 +8188,7 @@ async fn production_chat_social_menu_two_browser_flatbuffers_e2e() -> Result<()>
 }
 
 /// One real browser drives the original TaskLog controls, then the production
-/// process is restarted to prove the confirmed reset reached Redis rather than
+/// process is restarted to prove the confirmed reset reached storage rather than
 /// only disappearing from the local egui model.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
@@ -8348,7 +8348,7 @@ async fn production_task_hud_browser_flatbuffers_e2e() -> Result<()> {
 /// reset matrix: it starts from an empty declarative character, accepts the
 /// task through both NPC dialogue trees, kills the production population,
 /// turns in once, rejects a duplicate turn-in, reconnects the browser, then
-/// restarts the process to prove the completed lifecycle reached Redis.
+/// restarts the process to prove the completed lifecycle reached storage.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
 #[ignore = "requires the Mac Playwright browser harness"]
@@ -8681,7 +8681,7 @@ async fn production_baxian_complete_browser_flatbuffers_e2e() -> Result<()> {
 /// dialogue rather than silently accepting an interaction with no response.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_main_story_consecutive_npc_talks_reopen_source_dialogue() -> Result<()> {
     use xlqy3_shared::models::{DialogueNodeKind, DialogueResponseKind};
 
@@ -10363,7 +10363,7 @@ async fn production_trade_two_browser_flatbuffers_e2e() -> Result<()> {
 /// FlatBuffers boundary.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_vending_start_publishes_the_public_stall_projection() -> Result<()> {
     use xlqy3_shared::models::{ItemContainer, VendingCommand};
 
@@ -10876,7 +10876,7 @@ async fn production_system_hud_cdp_playwright_flatbuffers_e2e() -> Result<()> {
 
 /// The HUD/inventory suite drives only the inventory and equipment surface
 /// through a real browser, reconnects to the same production process, and is
-/// then loaded again after a full Redis-backed restart.
+/// then loaded again after a full storage-backed restart.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
 #[ignore = "requires the Mac Playwright browser harness"]
@@ -11057,7 +11057,7 @@ async fn production_player_action_browser_flatbuffers_e2e() -> Result<()> {
 
 /// Drive the original Skill.cpp egui surface through upgrade rejection,
 /// accepted upgrade and a controlled self-buff cast. A fresh browser proves
-/// cast presentation is connection-local, while Redis and a full process
+/// cast presentation is connection-local, while storage and a full process
 /// restart prove learned levels and point consumption are durable.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
@@ -11188,7 +11188,7 @@ async fn production_skill_browser_flatbuffers_e2e() -> Result<()> {
 /// lifecycle and then audit every source page control against its DFM geometry.
 /// The real server owns configuration, target selection, motion, rejection
 /// results and manual takeover; a process restart then proves the acknowledged
-/// configuration was materialized to Redis.
+/// configuration was materialized to storage.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
 #[ignore = "requires the Mac Chrome CDP/Pwright browser harness"]
@@ -11361,7 +11361,7 @@ async fn production_assistant_browser_flatbuffers_e2e() -> Result<()> {
                 && activity.filter.boss_policy
                     == xlqy3_shared::models::StoredAssistantBossPolicy::Any
                 && activity.filter.preferences.is_empty(),
-            "assistant source filter changed during Redis recovery for {kind:?}: {:?}",
+            "assistant source filter changed during storage recovery for {kind:?}: {:?}",
             activity.filter
         );
     }

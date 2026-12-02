@@ -1,10 +1,4 @@
 services:
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - redis-data:/data
-
   server:
     build:
       context: .
@@ -13,10 +7,11 @@ services:
       - "7003:7003"
     environment:
       RUST_LOG: info
-      XLQY_REDIS_URL: redis://redis:6379/0#xlqy3
+      # Accounts and saves: one SQLite file on the named volume below.
+      XLQY_STORAGE_URL: sqlite:/data/save.sqlite3
       XLQY_WEB_ORIGINS: http://localhost:8893
-    depends_on:
-      - redis
+    volumes:
+      - save-data:/data
 
   # Requires supplying `assets/` in the repository root (not included in git).
   client:
@@ -33,4 +28,4 @@ services:
       - server
 
 volumes:
-  redis-data:
+  save-data:

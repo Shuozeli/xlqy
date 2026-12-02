@@ -1299,7 +1299,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--fixture", required=True, type=Path)
     parser.add_argument("--fixture-provenance", required=True, type=Path)
     parser.add_argument("--work-dir", required=True, type=Path)
@@ -1324,7 +1324,7 @@ def main() -> None:
                                "natural" if args.natural_ai_scheduler else "controlled"),
         "source": source_gate(), "server": ROAM.checked_server(args),
         "fixture": checked_fixture(args.fixture, args.fixture_provenance,
-                                   args.redis_namespace),
+                                   args.storage_namespace),
         "frontend": {
             "build": "immutable web-pair-proof-20261010m",
             "wasm_sha256": IMMUTABLE_M_WASM_SHA256,

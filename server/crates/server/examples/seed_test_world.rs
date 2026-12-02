@@ -12,7 +12,9 @@ fn main() -> Result<()> {
     let data = PathBuf::from(args.next().context("data directory")?);
     let declaration = PathBuf::from(args.next().context("world declaration")?);
     let output = PathBuf::from(args.next().context("new provenance output")?);
-    let storage = args.next().context("isolated Redis URL")?;
+    let storage = args
+        .next()
+        .context("isolated SQLite storage URL (sqlite:/absolute/path)")?;
     let password = args.next().context("test-default password")?;
     let build_identity = args.next().context("build identity")?;
     anyhow::ensure!(args.next().is_none(), "unexpected argument");

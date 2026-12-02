@@ -1,7 +1,7 @@
 """Two-player Chrome proof: a source skill refresh cannot revive a locally hidden drop.
 
-The only state staging is two newly created characters in the isolated Redis
-namespace. The drop, Assistant rejection, walk, source skill, visibility refresh,
+The only state staging is two newly created characters in the isolated SQLite
+save. The drop, Assistant rejection, walk, source skill, visibility refresh,
 and peer pickup all use the running game and ordinary binary gameplay paths.
 """
 
@@ -11,9 +11,12 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import shlex
+import sqlite3
 import subprocess
 import time
 import uuid
+from contextlib import closing
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -33,7 +36,8 @@ PEER_ORIGIN = (12_512, 10_608)
 WALK_MIDPOINT = (12_000, 10_736)
 SKILL_DESTINATION = (11_680, 10_640)
 SERVER_SHA256 = "f33984f55403f184354f7e1923e0d52970bbdc0e7b0d9be3cdff3fec75baec18"
-REDIS_NAMESPACE = "xlqy3_assistant_motion_20261010w"
+# The isolated save's file name (its test-world storage namespace).
+STORAGE_NAMESPACE = "xlqy3_assistant_motion_20261010w"
 
 
 def load_pickup_support():
@@ -115,36 +119,68 @@ def validate_isolated_backend(url: str, backend_url: str, pid: int) -> dict:
     ).stdout.strip()
     assert "./server/target/release/server" in process
     assert "--ws-plain-bind 100.64.0.42:14827" in process
-    assert f"#{REDIS_NAMESPACE}" in process
+    tokens = shlex.split(process)
+    assert "--storage-url" in tokens
+    storage = storage_file(tokens[tokens.index("--storage-url") + 1])
+    assert storage.stem == STORAGE_NAMESPACE, "wrong isolated save"
     assert "--debug-simulation" in process
     with urlopen(Request(backend_url.rstrip("/") + "/", method="HEAD"), timeout=10) as response:
         assert response.status == 200
-    return {"server_pid": pid, "server_sha256": digest, "server_command": process}
+    return {"server_pid": pid, "server_sha256": digest, "server_command": process,
+            "storage_file": str(storage)}
 
 
-def redis(*args: str, input_text: str | None = None) -> str:
-    command = ["redis-cli", "--raw", "-h", "127.0.0.1", "-p", "6379"]
-    if input_text is not None:
-        command.append("-x")
-    result = subprocess.run(
-        [*command, *args], input=input_text, capture_output=True, text=True, check=True,
-    )
-    return result.stdout.strip()
+def storage_file(storage_url: str) -> Path:
+    """The SQLite file of a `sqlite:/absolute/path` storage URL."""
+    for prefix in ("sqlite://", "sqlite:"):
+        if storage_url.startswith(prefix):
+            path = Path(storage_url[len(prefix):])
+            assert path.is_absolute(), "storage URL must name an absolute file"
+            return path
+    raise AssertionError("server does not use a local SQLite save")
 
 
-def stage_fresh_character(account: str, character: str, point: tuple[int, int]) -> dict:
-    """Position only a closed, test-created record in the verified isolated store."""
+def stored_record(storage: Path, account: str, character: str) -> tuple[int, str] | None:
+    """(revision, save envelope JSON) of one stored character, if any."""
+    with closing(sqlite3.connect(storage, timeout=10)) as connection:
+        row = connection.execute(
+            "SELECT revision, data FROM characters WHERE account = ? AND name = ?",
+            (account, character),
+        ).fetchone()
+    return None if row is None else (int(row[0]), row[1])
+
+
+def write_record(storage: Path, account: str, character: str, data: str) -> int:
+    """Replace one stored envelope, bump its revision and return the new one."""
+    with closing(sqlite3.connect(storage, timeout=10)) as connection, connection:
+        updated = connection.execute(
+            "UPDATE characters SET data = ?, revision = revision + 1 "
+            "WHERE account = ? AND name = ?",
+            (data, account, character),
+        ).rowcount
+        assert updated == 1, "staged character row vanished"
+        (revision,) = connection.execute(
+            "SELECT revision FROM characters WHERE account = ? AND name = ?",
+            (account, character),
+        ).fetchone()
+    return int(revision)
+
+
+def stage_fresh_character(
+    storage: Path, account: str, character: str, point: tuple[int, int],
+) -> dict:
+    """Position only a closed, test-created record in the verified isolated save."""
     assert account.startswith("sv") and len(account) == 10
     assert character == "Art" + account[-7:]
-    key = f"{REDIS_NAMESPACE}:char:{account}:{character}"
+    key = f"{account}/{character}"
     for _ in range(40):
-        revision_text = redis("HGET", key, "revision")
-        if revision_text and int(revision_text) >= 1:
+        record = stored_record(storage, account, character)
+        if record is not None and record[0] >= 1:
             break
         time.sleep(0.25)
     else:
         raise AssertionError(f"closed character was not durably saved: {key}")
-    before = redis("HGET", key, "data")
+    before = record[1]
     envelope = json.loads(before)
     assert envelope["format"] == "xlqy3-player" and envelope["version"] == 9
     player = envelope["player"]
@@ -158,9 +194,8 @@ def stage_fresh_character(account: str, character: str, point: tuple[int, int]) 
     original = (player["x"], player["y"])
     player["x"], player["y"] = point
     serialized = json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))
-    assert redis("HSET", key, "data", input_text=serialized) in ("0", "1")
-    revision = int(redis("HINCRBY", key, "revision", "1"))
-    verified = json.loads(redis("HGET", key, "data"))
+    revision = write_record(storage, account, character, serialized)
+    verified = json.loads(stored_record(storage, account, character)[1])
     assert verified["player"]["name"] == character
     assert (verified["player"]["x"], verified["player"]["y"]) == point
     return {
@@ -328,9 +363,10 @@ def main() -> None:
             browser.pw("open", args.url)
             assert create_character(browser, accounts[role], choice) == names[role]
             browser.pw("close")
+        storage = Path(report["backend"]["storage_file"])
         report["staging"] = {
-            "actor": stage_fresh_character(accounts["actor"], names["actor"], ACTOR_ORIGIN),
-            "peer": stage_fresh_character(accounts["peer"], names["peer"], PEER_ORIGIN),
+            "actor": stage_fresh_character(storage, accounts["actor"], names["actor"], ACTOR_ORIGIN),
+            "peer": stage_fresh_character(storage, accounts["peer"], names["peer"], PEER_ORIGIN),
         }
         for role in ("actor", "peer"):
             directory = work_dir / f"play-{role}"

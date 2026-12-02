@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Device tier (docs/mobile-redesign.md §6.7, tier 4): the panels and flows reviews on a
 # phone over adb, in the E2E APK (scripts/build-e2e-apk.sh), against a
-# throwaway local server and Redis that the phone reaches through
+# throwaway local server (own temp SQLite file) that the phone reaches through
 # `adb reverse` (web-companion/test/e2e/facade/run.sh). The panels review
 # resumes a seeded resume-token account; the flows review registers an
 # account it makes up on that throwaway server.
@@ -29,7 +29,7 @@ export XLQY_E2E_BIND=127.0.0.1                       # adb reverse ends on the h
 export XLQY_WEB_ORIGINS=https://appassets.androidplatform.net   # the app origin
 export XLQY_PAGE=https://appassets.androidplatform.net
 export XLQY_E2E_FACADE="$mobile/src/generated/facade"
-# Each review gets its own throwaway server and Redis. XLQY_REVIEWS picks them.
+# Each review gets its own throwaway server and SQLite file. XLQY_REVIEWS picks them.
 out="${XLQY_REVIEW_OUT:-$mobile/test-artifacts/android}"
 status=0
 for review in ${XLQY_REVIEWS:-panels flows}; do

@@ -1787,8 +1787,8 @@ impl TaskDialogueSession {
     }
 
     /// Whether continuing the pending dialogue can consume a global character
-    /// catalogue snapshot.  Loading that snapshot performs namespace-wide
-    /// Redis scans, so it must be capability-driven rather than attached to
+    /// catalogue snapshot.  Loading that snapshot scans every stored
+    /// character, so it must be capability-driven rather than attached to
     /// every dialogue response.  A server handoff remains conservative because
     /// the callee is resolved by the catalogue while the command is executing.
     pub(crate) fn requires_character_catalogue_on_response(&self) -> bool {
@@ -13469,7 +13469,7 @@ mod tests {
                 .expect("detached cash menu");
         assert!(
             !session.requires_character_catalogue_on_response(),
-            "pure selected-client cash menu must not trigger global Redis character scans"
+            "pure selected-client cash menu must not trigger global character scans"
         );
         let prompt = session.start(&mut player).expect("start cash menu");
         let (interaction_id, node_id, paper_choice) = match prompt.message {

@@ -23,7 +23,7 @@ flowchart TB
     subgraph Runtime["Authoritative Game Server (server/)"]
         WS["Axum Binary WebSocket (/ws)"]
         World["World & Session Simulation<br/>(Combat, Skills, Quests/Task IR,<br/>Assistant, AFK, Social, Economy)"]
-        Store["Persistence<br/>(SQLite local/online or Redis)"]
+        Store["Persistence<br/>(one SQLite file, local and online)"]
         Data["Typed Game Data (data/)"]
     end
 

@@ -24,6 +24,9 @@ RUN apt-get update \
 COPY --from=server-builder /workspace/server/target/release/server /usr/local/bin/xlqy3-server
 # The server reads only data/; clients render from their own asset package.
 COPY data ./data
+# Accounts and saves: one SQLite file. Mount a volume on /data to keep them.
+ENV XLQY_STORAGE_URL=sqlite:/data/save.sqlite3
+VOLUME ["/data"]
 EXPOSE 7003
 ENTRYPOINT ["xlqy3-server"]
 CMD ["--data", "/app/data", "--ws-plain-bind", "0.0.0.0:7003"]

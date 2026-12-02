@@ -7,19 +7,22 @@
    export TAILSCALE_IP=$(tailscale ip -4)
    export TAILSCALE_HOST=$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')
    ```
-2. A throwaway Redis and a seeded smoke world (never real accounts):
+2. A throwaway SQLite file in a temp directory and a seeded smoke world (never real
+   accounts). The seed example opens the file through the server's own storage code, which
+   creates the schema:
    ```bash
-   redis-server --port 6391 --bind 127.0.0.1 --save '' --daemonize yes
+   export XLQY_SMOKE_DIR="$(mktemp -d)"
+   export XLQY_STORAGE_URL="sqlite:$XLQY_SMOKE_DIR/save.sqlite3"
    cd server
    cargo run --features test-world-harness -p xlqy3-server --example seed_test_world -- \
-     ../data crates/test-world/tests/fixtures/social-two-nearby.world.json /tmp/prov.json \
-     "redis://127.0.0.1:6391/0#xlqy3_websmoke" web-smoke-pass local-smoke
+     ../data crates/test-world/tests/fixtures/social-two-nearby.world.json "$XLQY_SMOKE_DIR/prov.json" \
+     "$XLQY_STORAGE_URL" web-smoke-pass local-smoke
    ```
-3. Start the server bound to the Tailscale IP, allowing the page origin:
+3. Start the server bound to the Tailscale IP, allowing the page origin, on that file:
    ```bash
    XLQY_WEB_ORIGINS="http://$TAILSCALE_HOST:9447" ./target/debug/server \
      --ws-plain-bind $TAILSCALE_IP:7391 --data ../data \
-     --redis-url "redis://127.0.0.1:6391/0#xlqy3_websmoke"
+     --storage-url "$XLQY_STORAGE_URL"
    ```
 4. Build the page against it and serve `dist/` with `serve-lib`:
    ```bash
@@ -63,7 +66,7 @@
    node scripts/cdp-mobile-shot.mjs ":9447" /path/to/shot.png 375 812
    ```
 6. Clean up: `serve-lib deregister --route / --port 9447 --bind $TAILSCALE_IP`, stop the
-   server, `redis-cli -p 6391 shutdown nosave`.
+   server, `rm -rf "$XLQY_SMOKE_DIR"` (the save file with its `-wal`/`-shm`).
 
 ## Codelab 2 — Add a web action (e.g. 使用物品)
 
@@ -93,6 +96,7 @@
 cd server
 cargo test -p xlqy3-shared --test client_kind_wire
 RUST_MIN_STACK=16777216 cargo test -p xlqy3-server --lib -- takeover presence
-XLQY_REDIS_URL=redis://127.0.0.1:6391/0 RUST_MIN_STACK=16777216 \
+# Each test stores its saves in its own temporary SQLite file; no database service.
+RUST_MIN_STACK=16777216 \
   cargo test -p xlqy3-server --features test-world-harness --test production_e2e -- --ignored web_client
 ```

@@ -210,7 +210,7 @@ def test_q7_cli_synchrony_gate_is_explicitly_opted_in(opt_in: bool, expected: bo
         "--backend-url", "http://example.invalid:14994",
         "--expected-route", "/site/",
         "--expected-server-sha256", "a" * 64,
-        "--redis-namespace", "isolated-q7",
+        "--storage-namespace", "isolated-q7",
         "--server-pid", "1",
         "--natural-phase-fixture",
         "--server-binary", "/tmp/q7-server",

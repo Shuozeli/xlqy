@@ -14,7 +14,7 @@
 
 ## 浏览器步骤与硬门禁
 
-1. 在任何浏览器或 debug HTTP 修改之前，核验完整 MagicDNS 页面 URL、14827 后端、PID 的命令和 cwd、release SHA、Tailscale 监听以及专用 Redis namespace。为每次运行建立新的 Pwright 工作目录和报告目录。
+1. 在任何浏览器或 debug HTTP 修改之前，核验完整 MagicDNS 页面 URL、14827 后端、PID 的命令和 cwd、release SHA、Tailscale 监听以及服务进程命令行里的专用 SQLite 存储文件（`--storage-url sqlite:<绝对路径>`）。为每次运行建立新的 Pwright 工作目录和报告目录。
 2. 创建新角色，通过助手 UI 只启用本轮资源活动；Gather/Mine 启用精确名称过滤。暂停服务端和客户端模拟时钟，安排 index 0 夹具，并要求主角、地图、目标和所有 actor 图像都已加载、无失败。
 3. 通过助手 UI 启动，按 100 ms 推进到权威 `ActionResult(accepted, preparing)` 与客户端 5 秒读条。目标 ID、技能、角色动作和助手目标须对应同一 source 对象。读条 elapsed 必须小于 4 秒。
 4. 在时钟未前进时调用一次 `resources/clear`。等待目标从权威同步的实体列表消失，并确认同一 cast ID、读条和动作序列仍保持。只有随后的一次 1 秒推进可以产生 `interrupted-by-action` 拒绝回执与 Stand 姿态；回执必须引用原目标和技能，资源数量仍为零。
@@ -30,6 +30,6 @@
 uv run --offline --with pytest pytest -q client/test/test_assistant_resource_lost_target_pwright.py
 ```
 
-真实浏览器运行需要 `--url`、`--backend-url`、`--server-pid`、`--server-binary`、`--expected-server-sha256`、`--redis-namespace`、`--work-dir` 和 `--out`。`--url` 必须是 `http://dev.example.com:9391/xlqy-assistant-exchange-20261010a/`，带 `server-port=14827`、`debug-simulation=1` 和指向同一隔离后端的 `asset-base` 查询参数。后端 URL 必须是 `http://dev.example.com:14827`。每次使用全新的工作和报告目录，避免复用 `.pwright/state.json` 或覆盖旧证据。
+真实浏览器运行需要 `--url`、`--backend-url`、`--server-pid`、`--server-binary`、`--expected-server-sha256`、`--storage-namespace`、`--work-dir` 和 `--out`。`--url` 必须是 `http://dev.example.com:9391/xlqy-assistant-exchange-20261010a/`，带 `server-port=14827`、`debug-simulation=1` 和指向同一隔离后端的 `asset-base` 查询参数。后端 URL 必须是 `http://dev.example.com:14827`。每次使用全新的工作和报告目录，避免复用 `.pwright/state.json` 或覆盖旧证据。
 
 `report.json` 保存 source/二进制指纹、逐类夹具图像门禁、读条、清除前后状态、1 秒取消回执、原截止点之后的背包和完整动作历史。只在报告 `status=passed`、`browser_e2e=true`、全部 `checks=true` 时宣称通过。离线 AAA 故意污染 ID、图像、时钟、回执、姿态、攻击先后与奖励字段，以排除假绿报告。

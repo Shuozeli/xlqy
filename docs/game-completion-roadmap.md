@@ -24,8 +24,8 @@
 - Rust/Bevy/WASM 客户端能够加载 typed 地图、地形、建筑、玩家、NPC、怪物和 UI。
 - 地图、路径、物品目录、技能目录和 gameplay WebSocket 已使用 FlatBuffers serving。
 - 客户端不再使用旧 Canvas/JSON gameplay fallback。
-- Server 内存是在线权威状态；Redis 通过 nonblocking snapshot 接收可恢复副本。
-- 活动 Server/Client 路径没有 SQLite。
+- Server 内存是在线权威状态；存储通过 nonblocking snapshot 接收可恢复副本。存储在 2026-08 时是
+  Redis；2026-11-16 起线上和桌面版都用一个本地 SQLite 文件，2026-12 删除了 Redis 后端。
 - 登录/重连只发送 initial/resync world baseline；每秒只发不含玩法域的 heartbeat。
 - 34 个声明式场景全部通过，产生 534 张可审阅截图。
 - 166 个玩家技能都有 typed trace 和动画证据；当前合并结果 166/166。
@@ -45,7 +45,7 @@
 - [ ] 断言任务完成后的 EXP、金钱、物品和任务状态。
 - [ ] 定义并测试背包已满时的任务奖励策略。
 - [ ] 修复并钉住 `朱妮被劫` legacy catalogue 与 task IR 的数据冲突。
-- [ ] 增加完整主线任务的断线重连和 Redis recovery：步骤、变量、击杀、背包、奖励一致。
+- [ ] 增加完整主线任务的断线重连和存储 recovery：步骤、变量、击杀、背包、奖励一致。
 - [ ] 增加放弃、重新接取、失败、计时和分支/前置任务场景。
 
 完成标准：至少一条新手任务和一条主线任务从正式接取走到完成、交付、奖励和重连，
@@ -125,7 +125,7 @@ GIF 计算。
 - [ ] 为失败场景自动保存最后一帧、typed wire trace、Server state 和 UI/render projection。
 - [ ] 生成一个跨场景、技能、BOSS、UI 的顶层分类 Dashboard。
 - [ ] 报告记录 commit、schema version、WASM hash、浏览器、视口和运行时间。
-- [ ] 固化双 Mac shard 的隔离 Server、Redis prefix 和独立 simulation clock。
+- [ ] 固化双 Mac shard 的隔离 Server、各自的 SQLite 存储文件和独立 simulation clock。
 - [ ] 建立 smoke/nightly 分层执行策略；最终产物继续通过 Tailscale `serve-lib` 审阅。
 
 ## P1：核心玩家工作流
@@ -174,7 +174,7 @@ GIF 计算。
 - [ ] 对缺字段、未知 enum、溢出、重复 ID、无效引用和版本不兼容 fail closed。
 - [ ] 为 converter 建立 valid/invalid fixture、错误路径和确定性输出测试。
 - [ ] 网络发送前验证最终 FlatBuffers identifier、root type 和 required invariants。
-- [ ] Redis JSON 使用 versioned envelope、原子写入和加载验证；不再要求仅为格式统一而迁移成
+- [ ] SQLite 存储里的 JSON 使用 versioned envelope、原子写入和加载验证；不再要求仅为格式统一而迁移成
   FlatBuffers blob。
 - [ ] 为最后一个受支持旧版本保留显式 migration；不能静默解释未知版本。
 - [ ] 保持 executable no-JSON-serving guard：拒绝 `.json` route、JSON media type 和

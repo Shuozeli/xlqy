@@ -17,12 +17,11 @@ struct Args {
     ws_unix_socket: Option<PathBuf>,
     #[arg(long, default_value = "../../../data")]
     data: PathBuf,
-    #[arg(
-        long,
-        env = "XLQY_REDIS_URL",
-        default_value = "redis://127.0.0.1:6379/0#xlqy3"
-    )]
-    redis_url: String,
+    /// The save: one local SQLite file, `sqlite:/absolute/path/save.sqlite3`.
+    /// Required to run the server; when unset, the deprecated `XLQY_REDIS_URL`
+    /// is read (deployed units still set it, to a SQLite URL).
+    #[arg(long, env = "XLQY_STORAGE_URL")]
+    storage_url: Option<String>,
     /// Serve the complete game over one binary WebSocket/typed-resource port.
     /// The desktop launcher owns this child process and requests shutdown
     /// over stdin.
@@ -72,16 +71,19 @@ async fn async_main() -> Result<()> {
         .with_env_filter(std::env::var("RUST_LOG").unwrap_or_else(|_| "info".into()))
         .init();
     let args = Args::parse();
-    if args.backfill_starter_mount {
-        let summary =
-            xlqy3_server::backfill_starter_mount(&args.redis_url, &args.data, args.dry_run)?;
-        print!("{summary}");
-        return Ok(());
-    }
     if let Some(assets) = &args.export_catalogue {
         for (path, hash, bytes) in xlqy3_server::export_catalogue_assets(&args.data, assets)? {
             println!("{} {hash:016x} {bytes}", path.display());
         }
+        return Ok(());
+    }
+    let storage_url = resolve_storage_url(
+        args.storage_url.clone(),
+        std::env::var("XLQY_REDIS_URL").ok(),
+    )?;
+    if args.backfill_starter_mount {
+        let summary = xlqy3_server::backfill_starter_mount(&storage_url, &args.data, args.dry_run)?;
+        print!("{summary}");
         return Ok(());
     }
     xlqy3_server::set_strict_accounts(args.strict_accounts);
@@ -90,7 +92,7 @@ async fn async_main() -> Result<()> {
         #[cfg(unix)]
         ws_unix_socket: args.ws_unix_socket,
         data: args.data,
-        redis_url: args.redis_url,
+        storage_url,
         desktop_local: args.desktop_local,
         debug_simulation: args.debug_simulation,
         debug_clock_unix_ms: args.debug_clock_unix_ms,
@@ -100,9 +102,61 @@ async fn async_main() -> Result<()> {
     .await
 }
 
+/// `--storage-url` / `XLQY_STORAGE_URL`, else the deprecated `XLQY_REDIS_URL`.
+/// There is no default: a server without a save refuses to start.
+fn resolve_storage_url(explicit: Option<String>, legacy: Option<String>) -> Result<String> {
+    if let Some(url) = explicit.filter(|url| !url.trim().is_empty()) {
+        return Ok(url);
+    }
+    if let Some(url) = legacy.filter(|url| !url.trim().is_empty()) {
+        tracing::warn!("XLQY_REDIS_URL is deprecated; set XLQY_STORAGE_URL instead");
+        return Ok(url);
+    }
+    anyhow::bail!(
+        "no storage configured: pass --storage-url or set XLQY_STORAGE_URL to sqlite:/absolute/path/save.sqlite3"
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn storage_url_prefers_the_explicit_value_over_the_legacy_variable() {
+        // Arrange
+        let explicit = Some("sqlite:/srv/new.sqlite3".to_string());
+        let legacy = Some("sqlite:/srv/old.sqlite3".to_string());
+
+        // Act
+        let url = resolve_storage_url(explicit, legacy).unwrap();
+
+        // Assert
+        assert_eq!(url, "sqlite:/srv/new.sqlite3");
+    }
+
+    #[test]
+    fn storage_url_falls_back_to_the_legacy_variable() {
+        // Arrange
+        let legacy = Some("sqlite:/srv/save.sqlite3".to_string());
+
+        // Act
+        let url = resolve_storage_url(None, legacy).unwrap();
+
+        // Assert
+        assert_eq!(url, "sqlite:/srv/save.sqlite3");
+    }
+
+    #[test]
+    fn missing_storage_url_refuses_to_start() {
+        // Arrange
+        let explicit = Some("  ".to_string());
+
+        // Act
+        let error = resolve_storage_url(explicit, None).unwrap_err();
+
+        // Assert
+        assert!(error.to_string().contains("--storage-url"), "{error}");
+    }
 
     #[test]
     fn desktop_local_accepts_an_explicit_game_listener() {

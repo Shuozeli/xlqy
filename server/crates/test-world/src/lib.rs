@@ -1,6 +1,6 @@
 //! Strict, declarative preconditions for XLQY tests.
 //!
-//! This crate owns only the Arrange model. It does not write Redis, start a
+//! This crate owns only the Arrange model. It does not write storage, start a
 //! server, expose a network endpoint, or execute scenario actions.
 
 mod catalogue;

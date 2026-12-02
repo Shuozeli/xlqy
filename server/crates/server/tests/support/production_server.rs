@@ -1,7 +1,7 @@
 use anyhow::{anyhow, Context, Result};
 use axum::http::Uri;
 use futures_util::{SinkExt, StreamExt};
-use redis::Commands;
+use rusqlite::OptionalExtension;
 #[cfg(feature = "test-world-harness")]
 use std::collections::BTreeMap;
 use std::net::{SocketAddr, TcpListener as StdTcpListener};
@@ -78,21 +78,82 @@ fn unused_tcp_address() -> Result<SocketAddr> {
     Ok(listener.local_addr()?)
 }
 
-fn storage_parts(storage_url: &str) -> (&str, &str) {
-    storage_url
-        .split_once('#')
-        .unwrap_or((storage_url, "xlqy3-production-e2e"))
+/// Prefix of every throwaway storage directory; `clear_storage` refuses any
+/// other directory.
+const STORAGE_DIR_PREFIX: &str = "xlqy3-e2e-";
+
+/// The SQLite file behind a `sqlite:` storage URL.
+fn storage_file(storage_url: &str) -> PathBuf {
+    PathBuf::from(
+        storage_url
+            .strip_prefix("sqlite://")
+            .or_else(|| storage_url.strip_prefix("sqlite:"))
+            .unwrap_or(storage_url),
+    )
 }
 
-fn clear_storage(storage_url: &str) -> Result<()> {
-    let (redis_url, prefix) = storage_parts(storage_url);
-    let client = redis::Client::open(redis_url)?;
-    let mut connection = client.get_connection()?;
-    let keys: Vec<String> = connection.scan_match(format!("{prefix}:*"))?.collect();
-    if !keys.is_empty() {
-        let _: () = connection.del(keys)?;
+/// The test server's save, for evidence reads and fixture edits; `None`
+/// before the server (or the test-world seeder) has created it.
+fn open_storage(storage_url: &str) -> Result<Option<rusqlite::Connection>> {
+    let path = storage_file(storage_url);
+    if !path.exists() {
+        return Ok(None);
     }
-    Ok(())
+    let connection = rusqlite::Connection::open_with_flags(
+        &path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .with_context(|| format!("open test storage {}", path.display()))?;
+    connection.busy_timeout(Duration::from_secs(10))?;
+    Ok(Some(connection))
+}
+
+/// The stored save envelope (JSON) of one character.
+fn stored_character_data(storage_url: &str, account: &str, name: &str) -> Result<Option<String>> {
+    let Some(connection) = open_storage(storage_url)? else {
+        return Ok(None);
+    };
+    Ok(connection
+        .query_row(
+            "SELECT data FROM characters WHERE account = ?1 AND name = ?2",
+            [account, name],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+/// The stored guild registry envelope (JSON).
+fn stored_guild_registry_data(storage_url: &str) -> Result<Option<String>> {
+    let Some(connection) = open_storage(storage_url)? else {
+        return Ok(None);
+    };
+    Ok(connection
+        .query_row("SELECT data FROM guild_registry WHERE id = 1", [], |row| {
+            row.get(0)
+        })
+        .optional()?)
+}
+
+/// Delete the throwaway storage directory: the save and its side files.
+fn clear_storage(storage_url: &str) -> Result<()> {
+    let path = storage_file(storage_url);
+    let Some(directory) = path.parent() else {
+        return Ok(());
+    };
+    anyhow::ensure!(
+        directory
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with(STORAGE_DIR_PREFIX)),
+        "refusing to remove non-test storage directory {}",
+        directory.display()
+    );
+    match std::fs::remove_dir_all(directory) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => {
+            Err(error).with_context(|| format!("remove test storage {}", directory.display()))
+        }
+    }
 }
 
 struct StorageNamespaceGuard {
@@ -151,7 +212,7 @@ fn spawn_child(
         .arg(ws_plain_addr.to_string())
         .arg("--data")
         .arg(data_dir)
-        .arg("--redis-url")
+        .arg("--storage-url")
         .arg(storage_url)
         // The production binary and router remain under test, while the E2E
         // harness gains the same controllable clock used by deterministic
@@ -255,7 +316,7 @@ async fn wait_until_ready(child: &mut Child, ws_plain_addr: SocketAddr) -> Resul
     }
 }
 
-/// A real `xlqy3-server` child process with an isolated Redis namespace.
+/// A real `xlqy3-server` child process with its own throwaway SQLite save.
 ///
 /// This deliberately launches Cargo's compiled server binary. It must not
 /// depend on, or route through, the standalone `xlqy3-e2e` test server.
@@ -271,13 +332,16 @@ pub struct ProductionServer {
 }
 
 impl ProductionServer {
+    /// A new save in its own temp directory. The file name (at least 8
+    /// characters) is the test world's storage namespace in its provenance.
     fn isolated_storage_url(label: &str) -> String {
-        let redis_base =
-            std::env::var("XLQY_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/0".into());
-        let redis_base = redis_base.split('#').next().unwrap_or(&redis_base);
+        let id = uuid::Uuid::new_v4().simple();
+        let directory = std::env::temp_dir().join(format!("{STORAGE_DIR_PREFIX}{id}"));
         format!(
-            "{redis_base}#xlqy3_{label}_{}",
-            uuid::Uuid::new_v4().simple()
+            "sqlite://{}",
+            directory
+                .join(format!("xlqy3_{label}_{id}.sqlite3"))
+                .display()
         )
     }
 
@@ -286,8 +350,6 @@ impl ProductionServer {
         let ws_plain_addr = unused_tcp_address()?;
         let storage_url = Self::isolated_storage_url("production_e2e");
         let storage_guard = StorageNamespaceGuard::new(storage_url.clone());
-        clear_storage(&storage_url)
-            .context("production E2E requires a reachable Redis instance")?;
 
         let mut child = spawn_child(ws_plain_addr, &storage_url, None, None)?;
         if let Err(error) = wait_until_ready(&mut child, ws_plain_addr).await {
@@ -492,8 +554,8 @@ impl ProductionServer {
             .await
     }
 
-    /// Restart the real server process while preserving its isolated Redis
-    /// namespace. This exercises startup recovery rather than constructing a
+    /// Restart the real server process while preserving its isolated
+    /// storage. This exercises startup recovery rather than constructing a
     /// second in-memory test world.
     pub async fn restart(mut self) -> Result<Self> {
         if self.child.try_wait()?.is_none() {
@@ -615,7 +677,7 @@ impl ProductionServer {
             }
             if Instant::now() >= deadline {
                 return Err(anyhow!(
-                    "Redis player field {field} did not become {expected}; last value was {observed:?}"
+                    "stored player field {field} did not become {expected}; last value was {observed:?}"
                 ));
             }
             tokio::time::sleep(Duration::from_millis(25)).await;
@@ -623,12 +685,7 @@ impl ProductionServer {
     }
 
     fn player_field(&self, account: &str, name: &str, field: &str) -> Result<Option<u64>> {
-        let (redis_url, prefix) = storage_parts(&self.storage_url);
-        let client = redis::Client::open(redis_url)?;
-        let mut connection = client.get_connection()?;
-        let data: Option<String> =
-            connection.hget(format!("{prefix}:char:{account}:{name}"), "data")?;
-        let Some(data) = data else {
+        let Some(data) = stored_character_data(&self.storage_url, account, name)? else {
             return Ok(None);
         };
         let envelope: serde_json::Value = serde_json::from_str(&data)?;
@@ -649,12 +706,7 @@ impl ProductionServer {
         section: &str,
         key: &str,
     ) -> Result<Option<i64>> {
-        let (redis_url, prefix) = storage_parts(&self.storage_url);
-        let client = redis::Client::open(redis_url)?;
-        let mut connection = client.get_connection()?;
-        let data: Option<String> =
-            connection.hget(format!("{prefix}:char:{account}:{name}"), "data")?;
-        let Some(data) = data else {
+        let Some(data) = stored_character_data(&self.storage_url, account, name)? else {
             return Ok(None);
         };
         let envelope: serde_json::Value = serde_json::from_str(&data)?;
@@ -667,13 +719,48 @@ impl ProductionServer {
             .and_then(serde_json::Value::as_i64))
     }
 
+    /// The stored save envelope (JSON) of one character, as the server wrote it.
+    #[allow(dead_code)]
+    pub fn stored_player_envelope(
+        &self,
+        account: &str,
+        name: &str,
+    ) -> Result<Option<serde_json::Value>> {
+        stored_character_data(&self.storage_url, account, name)?
+            .map(|data| serde_json::from_str(&data).map_err(anyhow::Error::from))
+            .transpose()
+    }
+
+    /// Arrange-only: replace one offline character's stored save envelope.
+    #[allow(dead_code)]
+    pub fn replace_stored_player_envelope(
+        &self,
+        account: &str,
+        name: &str,
+        envelope: &serde_json::Value,
+    ) -> Result<()> {
+        let connection = open_storage(&self.storage_url)?.context("test storage missing")?;
+        let updated = connection.execute(
+            "UPDATE characters SET data = ?3 WHERE account = ?1 AND name = ?2",
+            [account, name, envelope.to_string().as_str()],
+        )?;
+        anyhow::ensure!(
+            updated == 1,
+            "player fixture {account}/{name} is not stored"
+        );
+        Ok(())
+    }
+
+    /// The stored guild registry envelope (JSON).
+    #[allow(dead_code)]
+    pub fn stored_guild_registry(&self) -> Result<Option<serde_json::Value>> {
+        stored_guild_registry_data(&self.storage_url)?
+            .map(|data| serde_json::from_str(&data).map_err(anyhow::Error::from))
+            .transpose()
+    }
+
     pub fn set_player_gold(&self, account: &str, name: &str, gold: u64) -> Result<()> {
-        let (redis_url, prefix) = storage_parts(&self.storage_url);
-        let client = redis::Client::open(redis_url)?;
-        let mut connection = client.get_connection()?;
-        let key = format!("{prefix}:char:{account}:{name}");
-        let data: String = connection
-            .hget(&key, "data")
+        let data = stored_character_data(&self.storage_url, account, name)?
             .with_context(|| format!("load player fixture {account}/{name}"))?;
         let mut envelope: serde_json::Value = serde_json::from_str(&data)?;
         let player = envelope
@@ -682,7 +769,15 @@ impl ProductionServer {
             .ok_or_else(|| anyhow!("player fixture has no typed player object"))?;
         player.insert("gold".to_string(), serde_json::Value::from(gold));
         let data = serde_json::to_string(&envelope)?;
-        let _: usize = connection.hset(key, "data", data)?;
+        let connection = open_storage(&self.storage_url)?.context("test storage missing")?;
+        let updated = connection.execute(
+            "UPDATE characters SET data = ?3 WHERE account = ?1 AND name = ?2",
+            [account, name, data.as_str()],
+        )?;
+        anyhow::ensure!(
+            updated == 1,
+            "player fixture {account}/{name} is not stored"
+        );
         Ok(())
     }
 
@@ -701,7 +796,7 @@ impl ProductionServer {
             }
             if Instant::now() >= deadline {
                 return Err(anyhow!(
-                    "Redis guild member {guild_name}/{member_name} did not become {expected}; last value was {observed:?}"
+                    "stored guild member {guild_name}/{member_name} did not become {expected}; last value was {observed:?}"
                 ));
             }
             tokio::time::sleep(Duration::from_millis(25)).await;
@@ -709,11 +804,7 @@ impl ProductionServer {
     }
 
     fn guild_member_presence(&self, guild_name: &str, member_name: &str) -> Result<Option<bool>> {
-        let (redis_url, prefix) = storage_parts(&self.storage_url);
-        let client = redis::Client::open(redis_url)?;
-        let mut connection = client.get_connection()?;
-        let data: Option<String> = connection.hget(format!("{prefix}:guild_registry"), "data")?;
-        let Some(data) = data else {
+        let Some(data) = stored_guild_registry_data(&self.storage_url)? else {
             return Ok(None);
         };
         let envelope: serde_json::Value = serde_json::from_str(&data)?;
@@ -731,11 +822,7 @@ impl ProductionServer {
     pub async fn wait_for_guild_absent(&self, guild_name: &str) -> Result<()> {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
-            let (redis_url, prefix) = storage_parts(&self.storage_url);
-            let client = redis::Client::open(redis_url)?;
-            let mut connection = client.get_connection()?;
-            let data: Option<String> =
-                connection.hget(format!("{prefix}:guild_registry"), "data")?;
+            let data = stored_guild_registry_data(&self.storage_url)?;
             let absent = data
                 .as_deref()
                 .map(serde_json::from_str::<serde_json::Value>)
@@ -752,7 +839,7 @@ impl ProductionServer {
                 return Ok(());
             }
             if Instant::now() >= deadline {
-                return Err(anyhow!("Redis guild {guild_name} was not removed"));
+                return Err(anyhow!("stored guild {guild_name} was not removed"));
             }
             tokio::time::sleep(Duration::from_millis(25)).await;
         }
@@ -836,11 +923,23 @@ impl Drop for ProductionClient {
 
 #[cfg(feature = "test-world-harness")]
 pub fn storage_namespace_is_empty(storage_url: &str) -> Result<bool> {
-    let (redis_url, prefix) = storage_parts(storage_url);
-    let client = redis::Client::open(redis_url)?;
-    let mut connection = client.get_connection()?;
-    let mut keys = connection.scan_match::<_, String>(format!("{prefix}:*"))?;
-    Ok(keys.next().is_none())
+    let Some(connection) = open_storage(storage_url)? else {
+        return Ok(true);
+    };
+    let mut total = 0_i64;
+    for table in [
+        "accounts",
+        "characters",
+        "active_names",
+        "restore_commands",
+        "guild_registry",
+        "reward_ledger",
+    ] {
+        total += connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
+            row.get::<_, i64>(0)
+        })?;
+    }
+    Ok(total == 0)
 }
 
 impl ProductionClient {

@@ -443,7 +443,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--fixture", required=True, type=Path)
     parser.add_argument("--fixture-provenance", required=True, type=Path)
     parser.add_argument("--work-dir", required=True, type=Path)
@@ -460,7 +460,7 @@ def main() -> None:
         "scope": "two authenticated nearby players observe assistant motion plan, blocked stop, new plan",
         "source": ROAM.source_gate(), "server": ROAM.checked_server(args),
         "fixture": checked_fixture(args.fixture, args.fixture_provenance,
-                                    args.redis_namespace),
+                                    args.storage_namespace),
         "limitations": [
             "Typed peer transport and visible sprite are proved; internal repeated DoRun/SendSpcRun receipts are not exposed by the browser.",
             "The blocked stop is the first route's terminal event; this test does not claim natural arrival of the second route.",

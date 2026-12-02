@@ -1,4 +1,4 @@
-//! Durable, process-local storage with the same revision rules as the Redis facade.
+//! Durable, process-local storage: the server's only storage backend.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -74,10 +74,14 @@ pub(super) fn handles(storage_url: &str) -> bool {
 }
 
 fn file_path(storage_url: &str) -> Result<PathBuf> {
+    // Never echo the URL: a leftover Redis URL may carry a password.
+    if storage_url.starts_with("redis://") || storage_url.starts_with("rediss://") {
+        bail!("Redis storage was removed; use a local SQLite storage URL (sqlite:/absolute/path/save.sqlite3)");
+    }
     let raw = storage_url
         .strip_prefix("sqlite://")
         .or_else(|| storage_url.strip_prefix("sqlite:"))
-        .context("not a local SQLite storage URL")?;
+        .context("unsupported storage URL; expected sqlite:/absolute/path/save.sqlite3")?;
     if raw.is_empty()
         || raw.starts_with("//")
         || raw.chars().any(|ch| matches!(ch, '?' | '#' | '%' | '\0'))
@@ -158,6 +162,25 @@ pub(super) fn connect(storage_url: &str) -> Result<Connection> {
         other => bail!("unsupported SQLite storage schema version {other}"),
     }
     Ok(connection)
+}
+
+#[cfg(any(test, feature = "test-world-harness"))]
+pub(super) fn stored_row_count(storage_url: &str) -> Result<i64> {
+    let connection = connect(storage_url)?;
+    let mut total = 0;
+    for table in [
+        "accounts",
+        "characters",
+        "active_names",
+        "restore_commands",
+        "guild_registry",
+        "reward_ledger",
+    ] {
+        total += connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
+            row.get::<_, i64>(0)
+        })?;
+    }
+    Ok(total)
 }
 
 pub(super) fn init_schema(storage_url: &str) -> Result<()> {
@@ -260,8 +283,8 @@ pub(super) fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBri
     names
         .into_iter()
         .filter_map(|name| {
-            // Keep list semantics aligned with Redis's load_player_record:
-            // migrated envelopes are rewritten before a character is shown.
+            // Same semantics as load_player_record: migrated envelopes are
+            // rewritten before a character is shown.
             match super::load_player_record(storage_url, account, &name) {
                 Ok(Some(record)) => Some(Ok(record.player)),
                 Ok(None) => None,
@@ -456,7 +479,7 @@ pub(super) fn save_player_if_revision(
     let json = encode_player(player)?;
     let mut connection = connect(storage_url)?;
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    // Redis's direct write is monotonic, not an equality-rejecting CAS: the
+    // The direct write is monotonic, not an equality-rejecting CAS: the
     // process-authoritative snapshot must advance past either revision.
     let revision = next_revision(
         current_revision(&tx, account, &player.name)?,

@@ -414,7 +414,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("url", "backend-url", "expected-route", "expected-server-sha256",
-                 "redis-namespace"):
+                 "storage-namespace"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--server-pid", required=True, type=int)
     for name in ("server-binary", "fixture", "fixture-provenance", "work-dir", "out"):
@@ -433,10 +433,10 @@ def main() -> None:
             "Mount and same-map team relay need separate scenarios.",
         ],
         "fixture": PEER.checked_fixture(args.fixture, args.fixture_provenance,
-                                        args.redis_namespace),
+                                        args.storage_namespace),
         "server": LIVE.validate_isolated_backend(
             args.url, args.backend_url, args.expected_route, args.server_pid,
-            args.server_binary, args.expected_server_sha256, args.redis_namespace),
+            args.server_binary, args.expected_server_sha256, args.storage_namespace),
     }
     args.work_dir.mkdir(parents=True)
     args.out.mkdir(parents=True)

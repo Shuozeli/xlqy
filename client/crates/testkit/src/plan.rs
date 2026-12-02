@@ -47,7 +47,7 @@ pub enum TestLayer {
     ComposedClient,
     /// WASM/browser adapter integration.
     BrowserIntegration,
-    /// Production client, server, Redis, and FlatBuffers path.
+    /// Production client, server, SQLite storage, and FlatBuffers path.
     RealE2e,
 }
 

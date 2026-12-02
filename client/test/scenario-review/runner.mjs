@@ -7060,7 +7060,7 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
       // before the next full task snapshot can expose its durable Completed
       // record. Only accept that transition after this controller invocation
       // personally observed the target task, then require the scenario's
-      // reconnect snapshot and the Rust post-restart Redis assertion to prove
+      // reconnect snapshot and the Rust post-restart storage assertion to prove
       // the final status. A task absent at controller start remains blocked.
       if (!targetTask && targetWasObserved) {
         let completedRender = null;

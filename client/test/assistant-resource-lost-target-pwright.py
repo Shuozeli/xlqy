@@ -74,7 +74,7 @@ def validate_source_cases() -> dict:
 
 def validate_isolated_backend(
     url: str, backend_url: str, pid: int, binary: Path,
-    expected_sha256: str, redis_namespace: str,
+    expected_sha256: str, storage_namespace: str,
 ) -> dict:
     """Fail before Chrome or HTTP mutation if the target is not our debug server."""
     page, backend = urlsplit(url), urlsplit(backend_url)
@@ -92,7 +92,7 @@ def validate_isolated_backend(
     assert pid > 1 and binary.is_file()
     assert re.fullmatch(r"[0-9a-f]{64}", expected_sha256)
     assert digest(binary) == expected_sha256, "wrong release binary"
-    assert re.fullmatch(r"[a-zA-Z0-9_]+", redis_namespace)
+    assert re.fullmatch(r"[a-zA-Z0-9_]+", storage_namespace)
 
     command = subprocess.run(
         ["ps", "-p", str(pid), "-o", "command="], check=True,
@@ -100,13 +100,14 @@ def validate_isolated_backend(
     ).stdout.strip()
     tokens = shlex.split(command)
     assert tokens and "--debug-simulation" in tokens
-    assert "--ws-plain-bind" in tokens and "--redis-url" in tokens
+    assert "--ws-plain-bind" in tokens and "--storage-url" in tokens
     bound = tokens[tokens.index("--ws-plain-bind") + 1]
     bound_ip, separator, bound_port = bound.rpartition(":")
     assert separator and int(bound_port) == BACKEND_PORT
     assert ipaddress.ip_address(bound_ip) in ipaddress.ip_network("100.64.0.0/10")
-    redis_url = tokens[tokens.index("--redis-url") + 1]
-    assert f"#{redis_namespace}" in redis_url, "wrong Redis namespace"
+    storage_url = tokens[tokens.index("--storage-url") + 1]
+    assert storage_url.startswith("sqlite:") and storage_url.endswith(f"/{storage_namespace}.sqlite3"), \
+        "wrong isolated save"
     cwd_lines = subprocess.run(
         ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
         check=True, capture_output=True, text=True,
@@ -124,7 +125,7 @@ def validate_isolated_backend(
             assert response.status == 200
     return {"server_pid": pid, "server_binary_sha256": expected_sha256,
             "backend_origin": origin, "backend_port": BACKEND_PORT,
-            "redis_namespace": redis_namespace, "isolated_listener_verified": True}
+            "storage_namespace": storage_namespace, "isolated_listener_verified": True}
 
 
 def control(backend: str, route: str, **query: object) -> None:
@@ -484,7 +485,7 @@ def main() -> None:
     parser.add_argument("--server-pid", type=int, required=True)
     parser.add_argument("--server-binary", type=Path, required=True)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -495,7 +496,7 @@ def main() -> None:
     source = validate_source_cases()
     attestation = validate_isolated_backend(
         args.url, args.backend_url, args.server_pid, args.server_binary,
-        args.expected_server_sha256, args.redis_namespace,
+        args.expected_server_sha256, args.storage_namespace,
     )
     args.work_dir.mkdir(parents=True)
     args.out.mkdir(parents=True)

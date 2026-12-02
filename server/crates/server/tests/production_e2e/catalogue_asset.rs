@@ -158,7 +158,7 @@ async fn step(client: &mut ProductionClient, frames: &[Vec<u8>]) -> Result<bool>
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_capable_client_enters_and_plays_without_the_in_band_catalogue() -> Result<()> {
     // Arrange
     let assets = exported()?;
@@ -180,7 +180,7 @@ async fn production_capable_client_enters_and_plays_without_the_in_band_catalogu
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_old_client_still_gets_the_catalogue_identical_to_the_asset() -> Result<()> {
     // Arrange
     let assets = exported()?;
@@ -203,7 +203,7 @@ async fn production_old_client_still_gets_the_catalogue_identical_to_the_asset()
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_stale_or_other_locale_asset_gets_the_in_band_catalogue() -> Result<()> {
     // Arrange
     let assets = exported()?;
@@ -223,7 +223,7 @@ async fn production_stale_or_other_locale_asset_gets_the_in_band_catalogue() -> 
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_language_switch_with_the_asset_skips_the_catalogue() -> Result<()> {
     // Arrange
     let assets = exported()?;

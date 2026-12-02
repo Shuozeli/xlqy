@@ -197,7 +197,7 @@ pub(super) fn materialize(
     crate::test_world_harness::materialize_scenario_character(world, &data_dir(), character)
 }
 
-/// The production catalogues `runtime::run_server` loads, minus Redis-backed
+/// The production catalogues `runtime::run_server` loads, minus storage-backed
 /// registries. Only the maps the scenario uses are instantiated, and they
 /// start without their source population so the declared state is the whole
 /// visible world.

@@ -73,7 +73,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--existing-account")
     parser.add_argument("--expected-character")
     parser.add_argument("--work-dir", required=True, type=Path)
@@ -84,7 +84,7 @@ def main() -> None:
     backend.validate_isolated_backend(
         args.url, args.backend_url, args.expected_route, args.server_pid,
         args.server_binary.resolve(), args.expected_server_sha256,
-        args.redis_namespace,
+        args.storage_namespace,
     )
     args.work_dir.mkdir(parents=True)
     browser = GameBrowser(args.work_dir)

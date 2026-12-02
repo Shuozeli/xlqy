@@ -6,8 +6,6 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("test_suite_runner", ROOT / "tools/test/run.py")
 assert SPEC is not None and SPEC.loader is not None
@@ -117,19 +115,6 @@ def test_selecting_a_ci_job_takes_only_its_suites() -> None:
 
     # Assert
     assert [s.id for s in chosen] == ["a"]
-
-
-def test_redis_need_is_met_by_an_explicit_url_only_when_no_server_binary(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Arrange
-    monkeypatch.setattr(RUNNER.shutil, "which", lambda _name: None)
-
-    # Act
-    without = RUNNER.missing_need("redis", {})
-    with_url = RUNNER.missing_need("redis", {"XLQY_REDIS_URL": "redis://127.0.0.1:6379/0"})
-
-    # Assert
-    assert without == "no XLQY_REDIS_URL and no redis-server"
-    assert with_url is None
 
 
 def test_people_needs_are_never_met_automatically() -> None:

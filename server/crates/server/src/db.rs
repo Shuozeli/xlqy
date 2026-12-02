@@ -1,17 +1,17 @@
-//! Redis-backed (default) or local SQLite player/account storage.
+//! Player/account storage: one local SQLite file (`sqlite:/absolute/path`).
 //!
-//! Gameplay state is authoritative in the server process. The selected backend
-//! stores a versioned `PlayerState` snapshot envelope for recovery; a storage
-//! failure must not invalidate state the server has already accepted. Some
-//! atomic storage call sites remain synchronous while they are migrated onto
-//! the snapshot boundary. Redis remains the default URL/backend.
+//! Gameplay state is authoritative in the server process. Storage keeps a
+//! versioned `PlayerState` snapshot envelope for recovery; a storage failure
+//! must not invalidate state the server has already accepted. Some atomic
+//! storage call sites remain synchronous while they are migrated onto the
+//! snapshot boundary. The Redis backend was removed on 2026-12-02; production
+//! had run on SQLite since 2026-11-16.
 
 use std::collections::{HashMap, HashSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{bail, Context, Result};
 use encoding_rs::GBK;
-use redis::{Commands, Script};
 use serde::{Deserialize, Serialize};
 use xlqy3_shared::models::{
     CharBrief, EntityState, Gender, PlayerState, Profession, StoredAssistantActivityConfig,
@@ -129,73 +129,6 @@ struct GuildSaveEnvelope {
     version: u32,
     saved_at_unix_ms: u64,
     registry: crate::guild::GuildRegistry,
-}
-
-#[derive(Debug, Clone)]
-struct StoreSpec {
-    redis_url: String,
-    prefix: String,
-}
-
-impl StoreSpec {
-    fn parse(input: &str) -> Self {
-        let (redis_url, prefix) = input
-            .split_once('#')
-            .map(|(url, prefix)| (url.to_string(), prefix.to_string()))
-            .unwrap_or_else(|| (input.to_string(), "xlqy3".to_string()));
-        let prefix = if prefix.trim().is_empty() {
-            "xlqy3".to_string()
-        } else {
-            prefix
-        };
-        Self { redis_url, prefix }
-    }
-
-    fn key(&self, suffix: impl AsRef<str>) -> String {
-        format!("{}:{}", self.prefix, suffix.as_ref())
-    }
-
-    fn account_key(&self, account: &str) -> String {
-        self.key(format!("account:{account}"))
-    }
-
-    fn account_chars_key(&self, account: &str) -> String {
-        self.key(format!("account_chars:{account}"))
-    }
-
-    fn char_key(&self, account: &str, name: &str) -> String {
-        self.key(format!("char:{account}:{name}"))
-    }
-
-    fn active_name_key(&self, folded_name: &str) -> String {
-        self.key(format!("active_name:{folded_name}"))
-    }
-
-    fn restore_queue_key(&self) -> String {
-        self.key("restore_commands")
-    }
-
-    fn reward_ledger_key(&self) -> String {
-        self.key("reward_ledger")
-    }
-
-    fn guild_registry_key(&self) -> String {
-        self.key("guild_registry")
-    }
-
-    fn char_scan_pattern(&self) -> String {
-        self.key("char:*")
-    }
-}
-
-fn conn(storage_url: &str) -> Result<(StoreSpec, redis::Connection)> {
-    let spec = StoreSpec::parse(storage_url);
-    let client = redis::Client::open(spec.redis_url.as_str())
-        .with_context(|| format!("open Redis storage at '{}'", spec.redis_url))?;
-    let connection = client
-        .get_connection()
-        .with_context(|| format!("connect Redis storage at '{}'", spec.redis_url))?;
-    Ok((spec, connection))
 }
 
 fn saved_at_unix_ms() -> u64 {
@@ -482,11 +415,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
 }
 
 pub fn init_schema(storage_url: &str) -> Result<()> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::init_schema(storage_url);
-    }
-    let _ = conn(storage_url)?;
-    Ok(())
+    local_sqlite::init_schema(storage_url)
 }
 
 /// Account rules for a standalone install (set once at startup by
@@ -563,24 +492,7 @@ pub fn register_account(
     if let Err(error) = validate_credentials(account, password) {
         return Ok(Err(error));
     }
-    let created = if local_sqlite::handles(storage_url) {
-        local_sqlite::register_account(storage_url, account, password)?
-    } else {
-        let (spec, mut c) = conn(storage_url)?;
-        let key = spec.account_key(account);
-        let created: bool = redis::cmd("HSETNX")
-            .arg(&key)
-            .arg("password")
-            .arg(password::hash(password)?)
-            .query(&mut c)?;
-        if created {
-            let _: () = redis::pipe()
-                .hset(&key, "account_kind", 0)
-                .hset(&key, "member_remaining_seconds", 0)
-                .query(&mut c)?;
-        }
-        created
-    };
+    let created = local_sqlite::register_account(storage_url, account, password)?;
     Ok(if created {
         Ok(())
     } else {
@@ -673,116 +585,29 @@ pub fn verify_account(storage_url: &str, account: &str, password: &str) -> Resul
     if validate_credentials(account, password).is_err() {
         return Ok(false);
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::verify_account(storage_url, account, password);
-    }
-    // Same rule as local saves: a new account name is created on first login
-    // (password hashed); an existing account needs its password, and a
-    // legacy plaintext password is accepted once and upgraded.
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.account_key(account);
-    let stored: Option<String> = c.hget(&key, "password")?;
-    let Some(stored) = stored else {
-        let created: bool = redis::cmd("HSETNX")
-            .arg(&key)
-            .arg("password")
-            .arg(password::hash(password)?)
-            .query(&mut c)?;
-        if created {
-            let _: () = redis::pipe()
-                .hset(&key, "account_kind", 0)
-                .hset(&key, "member_remaining_seconds", 0)
-                .query(&mut c)?;
-            return Ok(true);
-        }
-        return verify_account(storage_url, account, password);
-    };
-    Ok(match password::check(&stored, password) {
-        password::Check::Match => true,
-        password::Check::LegacyMatch => {
-            let _: () = c.hset(&key, "password", password::hash(password)?)?;
-            true
-        }
-        password::Check::Mismatch => false,
-    })
+    local_sqlite::verify_account(storage_url, account, password)
 }
 
 pub fn account_exists(storage_url: &str, account: &str) -> Result<bool> {
     if account.trim().is_empty() {
         return Ok(false);
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::account_exists(storage_url, account);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    Ok(c.exists(spec.account_key(account))?)
+    local_sqlite::account_exists(storage_url, account)
 }
 
 pub fn load_account_runtime(storage_url: &str, account: &str) -> Result<AccountRuntime> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::load_account_runtime(storage_url, account);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.account_key(account);
-    let values: HashMap<String, String> = c.hgetall(key)?;
-    Ok(AccountRuntime {
-        kind: values
-            .get("account_kind")
-            .and_then(|v| v.parse().ok())
-            .unwrap_or_default(),
-        member_remaining_seconds: values
-            .get("member_remaining_seconds")
-            .and_then(|v| v.parse().ok())
-            .unwrap_or_default(),
-    })
+    local_sqlite::load_account_runtime(storage_url, account)
 }
 
 pub fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBrief>> {
     if account.trim().is_empty() {
         bail!("refusing to list characters without an account");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::list_chars(storage_url, account);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let mut names: Vec<String> = c.smembers(spec.account_chars_key(account))?;
-    names.sort();
-    let mut out = Vec::new();
-    for name in names {
-        if let Some(record) = load_player_record(storage_url, account, &name)? {
-            let ps = record.player;
-            out.push(CharBrief {
-                name: ps.name.clone(),
-                level: ps.level,
-                profession: ps.profession,
-                gender: ps.gender,
-                map: ps.map.clone(),
-                portrait: ps.portrait,
-            });
-        }
-    }
-    Ok(out)
+    local_sqlite::list_chars(storage_url, account)
 }
 
 pub fn active_players(storage_url: &str) -> Result<Vec<PlayerState>> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::active_players(storage_url);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let keys: Vec<String> = c.scan_match(spec.char_scan_pattern())?.collect();
-    let mut players = Vec::new();
-    for key in keys {
-        let deleted: i32 = c.hget(&key, "deleted").unwrap_or(0);
-        if deleted != 0 {
-            continue;
-        }
-        let Some(json): Option<String> = c.hget(&key, "data").ok() else {
-            continue;
-        };
-        players.push(decode_player(&json)?.0);
-    }
-    players.sort_by(|left, right| left.name.cmp(&right.name));
-    Ok(players)
+    local_sqlite::active_players(storage_url)
 }
 
 /// Every active character with its account and revision, for offline
@@ -802,6 +627,12 @@ pub(crate) fn active_player_records(storage_url: &str) -> Result<Vec<(String, Lo
     local_sqlite::active_player_records(storage_url)
 }
 
+/// Rows of durable game data in the storage (the test-world isolation check).
+#[cfg(any(test, feature = "test-world-harness"))]
+pub(crate) fn stored_row_count(storage_url: &str) -> Result<i64> {
+    local_sqlite::stored_row_count(storage_url)
+}
+
 pub fn active_character_names(storage_url: &str) -> Result<HashSet<String>> {
     Ok(active_players(storage_url)?
         .into_iter()
@@ -810,24 +641,7 @@ pub fn active_character_names(storage_url: &str) -> Result<HashSet<String>> {
 }
 
 pub fn deleted_character_counts(storage_url: &str) -> Result<HashMap<String, u32>> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::deleted_character_counts(storage_url);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let keys: Vec<String> = c.scan_match(spec.char_scan_pattern())?.collect();
-    let mut counts = HashMap::new();
-    for key in keys {
-        let deleted: i32 = c.hget(&key, "deleted").unwrap_or(0);
-        if deleted == 0 {
-            continue;
-        }
-        let Some(json): Option<String> = c.hget(&key, "data").ok() else {
-            continue;
-        };
-        let player = decode_player(&json)?.0;
-        *counts.entry(player.name).or_insert(0) += 1;
-    }
-    Ok(counts)
+    local_sqlite::deleted_character_counts(storage_url)
 }
 
 pub fn load_player_record(
@@ -841,28 +655,7 @@ pub fn load_player_record(
     if name.trim().is_empty() {
         bail!("refusing to load an unnamed player");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::load_player_record(storage_url, account, name);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.char_key(account, name);
-    let exists: bool = c.exists(&key)?;
-    if !exists {
-        return Ok(None);
-    }
-    let deleted: i32 = c.hget(&key, "deleted").unwrap_or(0);
-    if deleted != 0 {
-        return Ok(None);
-    }
-    let json: String = c.hget(&key, "data")?;
-    let revision: i64 = c.hget(&key, "revision")?;
-    let (player, legacy) = decode_player(&json)?;
-    let revision = if legacy {
-        save_player_if_revision(storage_url, account, revision, &player)?
-    } else {
-        revision
-    };
-    Ok(Some(LoadedPlayer { player, revision }))
+    local_sqlite::load_player_record(storage_url, account, name)
 }
 
 #[cfg(test)]
@@ -881,25 +674,7 @@ pub fn save_player(storage_url: &str, account: &str, player: &PlayerState) -> Re
     if player.name.trim().is_empty() {
         bail!("refusing to save an unnamed player");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::save_player(storage_url, account, player);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let json = encode_player(player)?;
-    let key = spec.char_key(account, &player.name);
-    let current_revision: Option<i64> = c.hget(&key, "revision").ok();
-    let revision = current_revision.unwrap_or(-1).saturating_add(1);
-    let _: () = redis::pipe()
-        .hset(&key, "data", json)
-        .hset(&key, "revision", revision)
-        .hset(&key, "deleted", 0)
-        .sadd(spec.account_chars_key(account), &player.name)
-        .set(
-            spec.active_name_key(&player.name.to_ascii_lowercase()),
-            format!("{account}:{}", player.name),
-        )
-        .query(&mut c)?;
-    Ok(())
+    local_sqlite::save_player(storage_url, account, player)
 }
 
 pub fn save_player_if_revision(
@@ -920,45 +695,14 @@ pub fn save_player_if_revision(
     if expected_revision < 0 {
         bail!("invalid negative player revision {expected_revision}");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::save_player_if_revision(
-            storage_url,
-            account,
-            expected_revision,
-            player,
-        );
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.char_key(account, &player.name);
-    let json = encode_player(player)?;
-    let updated: i64 = Script::new(
-        r#"
-        local expected = tonumber(ARGV[1])
-        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if current < expected then current = expected end
-        local next = current + 1
-        redis.call('HSET', KEYS[1], 'data', ARGV[2], 'revision', next, 'deleted', 0)
-        redis.call('SADD', KEYS[2], ARGV[3])
-        redis.call('SET', KEYS[3], ARGV[4])
-        return next
-        "#,
-    )
-    .key(key)
-    .key(spec.account_chars_key(account))
-    .key(spec.active_name_key(&player.name.to_ascii_lowercase()))
-    .arg(expected_revision)
-    .arg(json)
-    .arg(&player.name)
-    .arg(format!("{account}:{}", player.name))
-    .invoke(&mut c)?;
-    Ok(updated)
+    local_sqlite::save_player_if_revision(storage_url, account, expected_revision, player)
 }
 
 /// Mirror one process-authoritative snapshot without allowing an older
-/// background write to replace a newer Redis record.
+/// background write to replace a newer stored record.
 ///
 /// Unlike `save_player_if_revision`, this is deliberately conditional: direct
-/// mutation/transaction writes remain authoritative even when Redis has a
+/// mutation/transaction writes remain authoritative even when storage has a
 /// surprising revision, while delayed mirror work must yield to any write that
 /// has already advanced beyond its revision hint.
 pub fn mirror_player_snapshot(
@@ -979,59 +723,14 @@ pub fn mirror_player_snapshot(
     if revision_hint < 0 {
         bail!("invalid negative player revision hint {revision_hint}");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::mirror_player_snapshot(storage_url, account, revision_hint, player);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.char_key(account, &player.name);
-    let json = encode_player(player)?;
-    let revision: i64 = Script::new(
-        r#"
-        local expected = tonumber(ARGV[1])
-        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if current > expected then return current end
-        local next = expected + 1
-        redis.call('HSET', KEYS[1], 'data', ARGV[2], 'revision', next, 'deleted', 0)
-        redis.call('SADD', KEYS[2], ARGV[3])
-        redis.call('SET', KEYS[3], ARGV[4])
-        return next
-        "#,
-    )
-    .key(key)
-    .key(spec.account_chars_key(account))
-    .key(spec.active_name_key(&player.name.to_ascii_lowercase()))
-    .arg(revision_hint)
-    .arg(json)
-    .arg(&player.name)
-    .arg(format!("{account}:{}", player.name))
-    .invoke(&mut c)?;
-    Ok(revision)
+    local_sqlite::mirror_player_snapshot(storage_url, account, revision_hint, player)
 }
 
 /// Recover the complete process-authoritative guild registry. A missing key is
 /// a clean first start. Persisted presence is reset offline because a new
 /// process has not admitted any character sessions yet.
 pub fn load_guild_registry(storage_url: &str) -> Result<LoadedGuildRegistry> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::load_guild_registry(storage_url);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.guild_registry_key();
-    if !c.exists(&key)? {
-        return Ok(LoadedGuildRegistry {
-            registry: crate::guild::GuildRegistry::new(),
-            revision: 0,
-        });
-    }
-    let json: String = c.hget(&key, "data")?;
-    let revision: i64 = c.hget(&key, "revision")?;
-    if revision < 0 {
-        bail!("invalid guild registry revision {revision}");
-    }
-    Ok(LoadedGuildRegistry {
-        registry: decode_guild_registry(&json)?,
-        revision,
-    })
+    local_sqlite::load_guild_registry(storage_url)
 }
 
 /// Mirror one server-authoritative guild snapshot without allowing delayed
@@ -1044,27 +743,7 @@ pub fn mirror_guild_registry_snapshot(
     if revision_hint < 0 {
         bail!("invalid guild registry revision hint {revision_hint}");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::mirror_guild_registry_snapshot(storage_url, revision_hint, registry);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.guild_registry_key();
-    let json = encode_guild_registry(registry)?;
-    let revision: i64 = Script::new(
-        r#"
-        local expected = tonumber(ARGV[1])
-        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if current > expected then return current end
-        local next = expected + 1
-        redis.call('HSET', KEYS[1], 'data', ARGV[2], 'revision', next)
-        return next
-        "#,
-    )
-    .key(key)
-    .arg(revision_hint)
-    .arg(json)
-    .invoke(&mut c)?;
-    Ok(revision)
+    local_sqlite::mirror_guild_registry_snapshot(storage_url, revision_hint, registry)
 }
 
 pub fn save_players_if_revisions(
@@ -1074,60 +753,7 @@ pub fn save_players_if_revisions(
     if players.is_empty() {
         bail!("atomic player save requires at least one character row");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::save_players_if_revisions(storage_url, players);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let mut identities = HashSet::with_capacity(players.len());
-    let script = Script::new(
-        r#"
-        local n = tonumber(ARGV[1])
-        local out = {}
-        for i = 1, n do
-          local key = KEYS[((i - 1) * 3) + 1]
-          local account_chars = KEYS[((i - 1) * 3) + 2]
-          local active_name = KEYS[((i - 1) * 3) + 3]
-          local expected = tonumber(ARGV[1 + ((i - 1) * 4) + 1])
-          local json = ARGV[1 + ((i - 1) * 4) + 2]
-          local name = ARGV[1 + ((i - 1) * 4) + 3]
-          local active_value = ARGV[1 + ((i - 1) * 4) + 4]
-          local current = tonumber(redis.call('HGET', key, 'revision') or '-1')
-          if current < expected then current = expected end
-          local next = current + 1
-          redis.call('HSET', key, 'data', json, 'revision', next, 'deleted', 0)
-          redis.call('SADD', account_chars, name)
-          redis.call('SET', active_name, active_value)
-          table.insert(out, next)
-        end
-        return out
-        "#,
-    );
-    let mut invocation = script.prepare_invoke();
-    invocation.arg(players.len() as i64);
-    for (account, revision, player) in players {
-        if account.trim().is_empty() || player.name.trim().is_empty() || *revision < 0 {
-            bail!("invalid atomic player save row");
-        }
-        if !identities.insert(((*account).to_string(), player.name.clone())) {
-            bail!(
-                "atomic player save contains duplicate account '{}' character '{}'",
-                account,
-                player.name
-            );
-        }
-        invocation.key(spec.char_key(account, &player.name));
-        invocation.key(spec.account_chars_key(account));
-        invocation.key(spec.active_name_key(&player.name.to_ascii_lowercase()));
-        invocation.arg(*revision);
-        invocation.arg(encode_player(player)?);
-        invocation.arg(&player.name);
-        invocation.arg(format!("{account}:{}", player.name));
-    }
-    let revisions: Vec<i64> = invocation.invoke(&mut c)?;
-    if revisions.len() != players.len() {
-        bail!("Redis player snapshot save returned an invalid revision count");
-    }
-    Ok(revisions)
+    local_sqlite::save_players_if_revisions(storage_url, players)
 }
 
 pub fn save_two_players_if_revisions(
@@ -1165,88 +791,18 @@ pub fn rename_player_and_partner_if_revisions(
     {
         bail!("invalid player rename request");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::rename_player_and_partner_if_revisions(
-            storage_url,
-            actor_account,
-            actor_old_name,
-            actor_expected_revision,
-            actor,
-            partner,
-        );
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let old_key = spec.char_key(actor_account, actor_old_name);
-    let new_key = spec.char_key(actor_account, &actor.name);
-    let active_new = spec.active_name_key(&actor.name.to_ascii_lowercase());
-    let active_old = spec.active_name_key(&actor_old_name.to_ascii_lowercase());
-    let actor_json = encode_player(actor)?;
-    let script = Script::new(
-        r#"
-        local has_partner = tonumber(ARGV[4])
-        local actor_expected = tonumber(ARGV[1])
-        local actor_current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if actor_current < actor_expected then actor_current = actor_expected end
-        local actor_next = actor_current + 1
-        if has_partner == 1 then
-          local partner_expected = tonumber(ARGV[5])
-          local partner_current = tonumber(redis.call('HGET', KEYS[5], 'revision') or '-1')
-          if partner_current < partner_expected then partner_current = partner_expected end
-          redis.call('HSET', KEYS[5], 'data', ARGV[8], 'revision', partner_current + 1, 'deleted', 0)
-        end
-        redis.call('HSET', KEYS[2], 'data', ARGV[2], 'revision', actor_next, 'deleted', 0)
-        redis.call('DEL', KEYS[1])
-        redis.call('SREM', KEYS[4], ARGV[3])
-        redis.call('SADD', KEYS[4], ARGV[6])
-        redis.call('DEL', KEYS[6])
-        redis.call('SET', KEYS[3], ARGV[7])
-        if has_partner == 1 then
-          local partner_next = tonumber(redis.call('HGET', KEYS[5], 'revision') or ARGV[5])
-          return {actor_next, partner_next}
-        end
-        return {actor_next}
-        "#,
-    );
-    script
-        .key(old_key)
-        .key(new_key)
-        .key(active_new)
-        .key(spec.account_chars_key(actor_account))
-        .key(
-            partner
-                .as_ref()
-                .map(|(account, _, player)| spec.char_key(account, &player.name))
-                .unwrap_or_else(|| spec.key("unused-partner-key")),
-        )
-        .key(active_old)
-        .arg(actor_expected_revision)
-        .arg(actor_json)
-        .arg(actor_old_name)
-        .arg(i32::from(partner.is_some()))
-        .arg(partner.as_ref().map(|(_, rev, _)| *rev).unwrap_or(0))
-        .arg(&actor.name)
-        .arg(format!("{actor_account}:{}", actor.name))
-        .arg(match partner {
-            Some((_, _, player)) => encode_player(player)?,
-            None => String::new(),
-        });
-    let revisions: Vec<i64> = script.invoke(&mut c)?;
-    if revisions.is_empty() || revisions[0] < 0 {
-        bail!("Redis player rename snapshot returned an invalid revision");
-    }
-    Ok((revisions[0], revisions.get(1).copied()))
+    local_sqlite::rename_player_and_partner_if_revisions(
+        storage_url,
+        actor_account,
+        actor_old_name,
+        actor_expected_revision,
+        actor,
+        partner,
+    )
 }
 
 pub fn enqueue_restores(storage_url: &str, names: &[String]) -> Result<()> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::enqueue_restores(storage_url, names);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    if names.is_empty() {
-        return Ok(());
-    }
-    let _: () = c.rpush(spec.restore_queue_key(), names)?;
-    Ok(())
+    local_sqlite::enqueue_restores(storage_url, names)
 }
 
 /// Append reward ledger rows (`crate::rewards::ledger`). Rows are written in
@@ -1258,16 +814,7 @@ pub fn append_reward_ledger(
     for entry in entries {
         entry.validate()?;
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::append_reward_ledger(storage_url, entries);
-    }
-    if entries.is_empty() {
-        return Ok(());
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let rows: Vec<String> = entries.iter().map(|entry| entry.to_redis_row()).collect();
-    let _: () = c.rpush(spec.reward_ledger_key(), rows)?;
-    Ok(())
+    local_sqlite::append_reward_ledger(storage_url, entries)
 }
 
 /// GM/test query: the newest `limit` ledger rows of `character` (every
@@ -1278,45 +825,13 @@ pub fn reward_ledger(
     character: &str,
     limit: usize,
 ) -> Result<Vec<crate::rewards::ledger::RewardLedgerEntry>> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::reward_ledger(storage_url, character, limit);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let rows: Vec<String> = c.lrange(spec.reward_ledger_key(), 0, -1)?;
-    let mut entries = Vec::new();
-    for (index, row) in rows.iter().enumerate().rev() {
-        let entry =
-            crate::rewards::ledger::RewardLedgerEntry::from_redis_row(index as i64 + 1, row)?;
-        if character.is_empty() || entry.character == character {
-            entries.push(entry);
-            if entries.len() >= limit {
-                break;
-            }
-        }
-    }
-    Ok(entries)
+    local_sqlite::reward_ledger(storage_url, character, limit)
 }
 
 /// `(account, character)` of every 活跃度 chest claim recorded for `day`;
 /// seeds the per-account daily claim limit at startup.
 pub fn reward_chest_claimers(storage_url: &str, day: i32) -> Result<Vec<(String, String)>> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::reward_chest_claimers(storage_url, day);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let rows: Vec<String> = c.lrange(spec.reward_ledger_key(), 0, -1)?;
-    let mut claimers = Vec::new();
-    for (index, row) in rows.iter().enumerate() {
-        let entry =
-            crate::rewards::ledger::RewardLedgerEntry::from_redis_row(index as i64 + 1, row)?;
-        if entry.day == day && entry.is_chest_claim() {
-            let pair = (entry.account, entry.character);
-            if !claimers.contains(&pair) {
-                claimers.push(pair);
-            }
-        }
-    }
-    Ok(claimers)
+    local_sqlite::reward_chest_claimers(storage_url, day)
 }
 
 pub fn save_player_and_enqueue_restores_if_revision(
@@ -1338,58 +853,13 @@ pub fn save_player_and_enqueue_restores_if_revision(
     if expected_revision < 0 {
         bail!("invalid negative player revision {expected_revision}");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::save_player_and_enqueue_restores_if_revision(
-            storage_url,
-            account,
-            expected_revision,
-            player,
-            names,
-        );
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.char_key(account, &player.name);
-    let json = encode_player(player)?;
-    let script = Script::new(
-        r#"
-        local expected = tonumber(ARGV[1])
-        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if current < expected then current = expected end
-        local next = current + 1
-        redis.call('HSET', KEYS[1], 'data', ARGV[2], 'revision', next, 'deleted', 0)
-        redis.call('SADD', KEYS[3], ARGV[4])
-        redis.call('SET', KEYS[4], ARGV[5])
-        local n = tonumber(ARGV[3])
-        for i = 1, n do
-          redis.call('RPUSH', KEYS[2], ARGV[5 + i])
-        end
-        return next
-        "#,
-    );
-    let mut invocation = script.prepare_invoke();
-    invocation
-        .key(key)
-        .key(spec.restore_queue_key())
-        .key(spec.account_chars_key(account))
-        .key(spec.active_name_key(&player.name.to_ascii_lowercase()))
-        .arg(expected_revision)
-        .arg(json)
-        .arg(names.len() as i64)
-        .arg(&player.name)
-        .arg(format!("{account}:{}", player.name));
-    for name in names {
-        invocation.arg(name);
-    }
-    let updated: i64 = invocation.invoke(&mut c)?;
-    if updated < 0 {
-        bail!(
-            "stale player save rejected for account '{}' character '{}' at revision {}",
-            account,
-            player.name,
-            expected_revision,
-        );
-    }
-    Ok(updated)
+    local_sqlite::save_player_and_enqueue_restores_if_revision(
+        storage_url,
+        account,
+        expected_revision,
+        player,
+        names,
+    )
 }
 
 /// 删除角色: mark the account's character deleted, like the source chat
@@ -1410,69 +880,11 @@ pub fn soft_delete_character(
     if name.trim().is_empty() {
         bail!("refusing to delete an unnamed character");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::soft_delete_character(storage_url, account, name, expected_revision);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let outcome: i64 = Script::new(
-        r#"
-        if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
-        if tonumber(redis.call('HGET', KEYS[1], 'deleted') or '0') ~= 0 then return 0 end
-        local current = tonumber(redis.call('HGET', KEYS[1], 'revision') or '-1')
-        if current ~= tonumber(ARGV[1]) then return -1 end
-        redis.call('HSET', KEYS[1], 'deleted', 1, 'revision', current + 1)
-        return 1
-        "#,
-    )
-    .key(spec.char_key(account, name))
-    .arg(expected_revision)
-    .invoke(&mut c)?;
-    Ok(match outcome {
-        1 => CharacterDeleteOutcome::Deleted,
-        0 => CharacterDeleteOutcome::Missing,
-        _ => CharacterDeleteOutcome::Stale,
-    })
+    local_sqlite::soft_delete_character(storage_url, account, name, expected_revision)
 }
 
 pub fn drain_character_commands(storage_url: &str) -> Result<CharacterCommandDrain> {
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::drain_character_commands(storage_url);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let queue = spec.restore_queue_key();
-    let names: Vec<String> = c.lrange(&queue, 0, -1)?;
-    let _: () = c.del(&queue)?;
-    let mut report = CharacterCommandDrain::default();
-    for name in names {
-        let keys: Vec<String> = c.scan_match(spec.char_scan_pattern())?.collect();
-        let mut deleted = Vec::new();
-        for key in keys {
-            let deleted_flag: i32 = c.hget(&key, "deleted").unwrap_or(0);
-            if deleted_flag == 0 {
-                continue;
-            }
-            let Some(json): Option<String> = c.hget(&key, "data").ok() else {
-                continue;
-            };
-            if decode_player(&json)?.0.name == name {
-                deleted.push(key);
-            }
-        }
-        if deleted.len() > 1 {
-            let _: () = c.rpush(&queue, &name)?;
-            report.ambiguous += 1;
-            continue;
-        }
-        if let Some(key) = deleted.first() {
-            let revision: i64 = c.hget(key, "revision").unwrap_or(0);
-            let _: () = c.hset_multiple(
-                key,
-                &[("deleted", "0"), ("revision", &(revision + 1).to_string())],
-            )?;
-        }
-        report.completed += 1;
-    }
-    Ok(report)
+    local_sqlite::drain_character_commands(storage_url)
 }
 
 fn source_valid_character_name_bytes(bytes: &[u8]) -> bool {
@@ -1640,38 +1052,7 @@ fn insert_source_character(
     if !account_exists(storage_url, account)? {
         bail!("refusing source character creation for unknown account '{account}'");
     }
-    if local_sqlite::handles(storage_url) {
-        return local_sqlite::insert_source_character(storage_url, account, player);
-    }
-    let (spec, mut c) = conn(storage_url)?;
-    let key = spec.char_key(account, &player.name);
-    let active_key = spec.active_name_key(&player.name.to_ascii_lowercase());
-    let json = encode_player(&player)?;
-    let created: i64 = Script::new(
-        r#"
-        if redis.call('EXISTS', KEYS[2]) ~= 0 then return 0 end
-        if redis.call('EXISTS', KEYS[1]) ~= 0 then return 0 end
-        redis.call('SET', KEYS[2], ARGV[3])
-        redis.call('HSET', KEYS[1], 'data', ARGV[1], 'revision', 0, 'deleted', 0)
-        redis.call('SADD', KEYS[3], ARGV[2])
-        return 1
-        "#,
-    )
-    .key(key)
-    .key(active_key)
-    .key(spec.account_chars_key(account))
-    .arg(json)
-    .arg(&player.name)
-    .arg(format!("{account}:{}", player.name))
-    .invoke(&mut c)?;
-    if created == 0 {
-        Ok(SourceCharacterCreationOutcome::RejectedNameOccupied)
-    } else {
-        Ok(SourceCharacterCreationOutcome::Created(LoadedPlayer {
-            player,
-            revision: 0,
-        }))
-    }
+    local_sqlite::insert_source_character(storage_url, account, player)
 }
 
 pub(crate) fn source_assistant_config() -> StoredAssistantConfig {
@@ -1758,23 +1139,34 @@ mod tests {
         wu_xing::WuXing,
     };
 
-    fn test_storage_url() -> String {
-        let redis_base =
-            std::env::var("XLQY_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/0".into());
-        format!(
-            "{}#xlqy3_storage_test_{}",
-            redis_base.split('#').next().unwrap_or(&redis_base),
-            uuid::Uuid::new_v4()
-        )
+    /// A throwaway SQLite save in its own temp directory, removed on drop.
+    struct TestStorage {
+        directory: std::path::PathBuf,
+        url: String,
     }
 
-    fn clear_prefix(storage_url: &str) -> Result<()> {
-        let (spec, mut c) = conn(storage_url)?;
-        let keys: Vec<String> = c.scan_match(spec.key("*"))?.collect();
-        if !keys.is_empty() {
-            let _: () = redis::cmd("DEL").arg(keys).query(&mut c)?;
+    impl TestStorage {
+        fn new() -> Self {
+            let directory =
+                std::env::temp_dir().join(format!("xlqy3-storage-test-{}", uuid::Uuid::new_v4()));
+            let url = format!("sqlite://{}", directory.join("save.sqlite3").display());
+            Self { directory, url }
         }
-        Ok(())
+    }
+
+    impl Drop for TestStorage {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.directory);
+        }
+    }
+
+    fn queued_restores(storage_url: &str) -> Result<Vec<String>> {
+        let connection = local_sqlite::connect(storage_url)?;
+        let mut statement = connection.prepare("SELECT name FROM restore_commands ORDER BY id")?;
+        let names = statement
+            .query_map([], |row| row.get(0))?
+            .collect::<std::result::Result<Vec<String>, _>>()?;
+        Ok(names)
     }
 
     #[test]
@@ -1791,13 +1183,9 @@ mod tests {
     }
 
     #[test]
-    fn server_snapshot_push_accepts_stale_redis_revision_and_enqueues_restore() -> Result<()> {
-        let storage_url = test_storage_url();
-        if conn(&storage_url).is_err() {
-            eprintln!("skipping Redis storage test because Redis is unavailable");
-            return Ok(());
-        }
-        clear_prefix(&storage_url)?;
+    fn server_snapshot_push_accepts_stale_revision_and_enqueues_restore() -> Result<()> {
+        let storage = TestStorage::new();
+        let storage_url = storage.url.clone();
 
         let account = "storage-atomic-account";
         let mut player = PlayerState {
@@ -1828,8 +1216,7 @@ mod tests {
             10
         );
 
-        let (spec, mut c) = conn(&storage_url)?;
-        let queued: Vec<String> = c.lrange(spec.restore_queue_key(), 0, -1)?;
+        let queued = queued_restores(&storage_url)?;
         assert_eq!(queued, restores);
 
         player.gold = 99;
@@ -1848,27 +1235,22 @@ mod tests {
                 .player
                 .gold,
             99,
-            "Redis must accept the server's authoritative snapshot"
+            "storage must accept the server's authoritative snapshot"
         );
-        let queued_after_stale: Vec<String> = c.lrange(spec.restore_queue_key(), 0, -1)?;
+        let queued_after_stale = queued_restores(&storage_url)?;
         assert_eq!(
             queued_after_stale,
             vec![restores[0].clone(), second_restore],
             "restore queue follows accepted server snapshots"
         );
 
-        clear_prefix(&storage_url)?;
         Ok(())
     }
 
     #[test]
     fn delayed_background_snapshot_cannot_replace_a_newer_direct_write() -> Result<()> {
-        let storage_url = test_storage_url();
-        if conn(&storage_url).is_err() {
-            eprintln!("skipping Redis storage test because Redis is unavailable");
-            return Ok(());
-        }
-        clear_prefix(&storage_url)?;
+        let storage = TestStorage::new();
+        let storage_url = storage.url.clone();
 
         let account = "storage-mirror-order-account";
         let mut player = PlayerState {
@@ -1891,18 +1273,13 @@ mod tests {
         assert_eq!(loaded.revision, direct_revision);
         assert_eq!(loaded.player.gold, 99);
 
-        clear_prefix(&storage_url)?;
         Ok(())
     }
 
     #[test]
     fn atomic_two_player_snapshot_updates_both_rows_and_returns_revisions() -> Result<()> {
-        let storage_url = test_storage_url();
-        if conn(&storage_url).is_err() {
-            eprintln!("skipping Redis storage test because Redis is unavailable");
-            return Ok(());
-        }
-        clear_prefix(&storage_url)?;
+        let storage = TestStorage::new();
+        let storage_url = storage.url.clone();
 
         let mut left = PlayerState {
             name: "AtomicTradeLeft".into(),
@@ -1946,18 +1323,13 @@ mod tests {
             1_750
         );
 
-        clear_prefix(&storage_url)?;
         Ok(())
     }
 
     #[test]
     fn full_player_snapshot_round_trip_recovers_every_persisted_domain() -> Result<()> {
-        let storage_url = test_storage_url();
-        if conn(&storage_url).is_err() {
-            eprintln!("skipping Redis storage test because Redis is unavailable");
-            return Ok(());
-        }
-        clear_prefix(&storage_url)?;
+        let storage = TestStorage::new();
+        let storage_url = storage.url.clone();
 
         fn item(id: u64, name: &str) -> ItemSlot {
             ItemSlot {
@@ -2207,7 +1579,7 @@ mod tests {
         let revision = mirror_player_snapshot(&storage_url, "full-snapshot-account", 0, &player)?;
         assert_eq!(revision, 1);
         let loaded = load_player_record(&storage_url, "full-snapshot-account", &player.name)?
-            .expect("full Redis snapshot should load");
+            .expect("full snapshot should load");
         assert_eq!(loaded.revision, revision);
         assert_eq!(serde_json::to_value(&loaded.player)?, expected);
 
@@ -2226,18 +1598,13 @@ mod tests {
             vec!["武夷山强盗"]
         );
 
-        clear_prefix(&storage_url)?;
         Ok(())
     }
 
     #[test]
     fn full_guild_registry_snapshot_recovers_and_resets_presence() -> Result<()> {
-        let storage_url = test_storage_url();
-        if conn(&storage_url).is_err() {
-            eprintln!("skipping Redis storage test because Redis is unavailable");
-            return Ok(());
-        }
-        clear_prefix(&storage_url)?;
+        let storage = TestStorage::new();
+        let storage_url = storage.url.clone();
 
         let mut registry = crate::guild::GuildRegistry::new();
         let mut leader = PlayerState {
@@ -2289,7 +1656,6 @@ mod tests {
             99_999
         );
 
-        clear_prefix(&storage_url)?;
         Ok(())
     }
 }

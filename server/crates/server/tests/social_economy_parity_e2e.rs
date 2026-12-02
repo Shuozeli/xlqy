@@ -8,12 +8,12 @@
 //!   permissions and messages, no sensitive-word filtering, retired auction
 //!   union slots that fail closed.
 //!
-//! Every test runs the real `server` binary on a declarative test world in an
-//! isolated Redis namespace and drives it with binary FlatBuffers WebSocket
+//! Every test runs the real `server` binary on a declarative test world in a
+//! throwaway SQLite save and drives it with binary FlatBuffers WebSocket
 //! clients. Run with:
 //!
 //! ```sh
-//! XLQY_REDIS_URL=redis://127.0.0.1:6391/0 cargo test --release -p xlqy3-server \
+//! cargo test --release -p xlqy3-server \
 //!   --features test-world-harness --test social_economy_parity_e2e -- --ignored
 //! ```
 #![cfg(feature = "test-world-harness")]
@@ -22,7 +22,6 @@ mod support;
 
 use anyhow::{anyhow, Context, Result};
 use futures_util::{SinkExt, StreamExt};
-use redis::Commands;
 use std::time::Duration;
 use support::{ProductionClient, ProductionServer, TestWorldCredentials};
 use tokio_tungstenite::tungstenite::Message;
@@ -128,24 +127,11 @@ async fn spawn(world: &str) -> Result<ProductionServer> {
 
 // ── Durable fixture access (Arrange-only mutation, evidence-only reads) ────
 
-fn redis_key(server: &ProductionServer, handle: &str, name: &str) -> (String, String) {
-    let (redis_url, prefix) = server
-        .storage_url
-        .split_once('#')
-        .expect("isolated storage URL has a namespace");
-    (
-        redis_url.to_string(),
-        format!("{prefix}:char:{}:{name}", account_of(handle)),
-    )
-}
-
 fn player_record(server: &ProductionServer, handle: &str, name: &str) -> Result<serde_json::Value> {
-    let (redis_url, key) = redis_key(server, handle, name);
-    let mut connection = redis::Client::open(redis_url)?.get_connection()?;
-    let data: String = connection
-        .hget(&key, "data")
-        .with_context(|| format!("load durable player {key}"))?;
-    Ok(serde_json::from_str(&data)?)
+    let account = account_of(handle);
+    server
+        .stored_player_envelope(&account, name)?
+        .with_context(|| format!("load durable player {account}/{name}"))
 }
 
 /// Arrange-only: edit one offline durable player before its first login,
@@ -162,10 +148,7 @@ fn patch_player(
             .get_mut("player")
             .ok_or_else(|| anyhow!("durable record has no player"))?,
     )?;
-    let (redis_url, key) = redis_key(server, handle, name);
-    let mut connection = redis::Client::open(redis_url)?.get_connection()?;
-    let _: usize = connection.hset(key, "data", envelope.to_string())?;
-    Ok(())
+    server.replace_stored_player_envelope(&account_of(handle), name, &envelope)
 }
 
 /// Wait for the nonblocking snapshot to mirror one durable player value.
@@ -201,23 +184,13 @@ async fn wait_for_guild_member(
     rank: &str,
     title: &str,
 ) -> Result<()> {
-    let (redis_url, prefix) = server
-        .storage_url
-        .split_once('#')
-        .expect("isolated storage URL has a namespace");
-    let mut connection = redis::Client::open(redis_url)?.get_connection()?;
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     loop {
-        let data: Option<String> = connection.hget(format!("{prefix}:guild_registry"), "data")?;
-        let observed = data
-            .as_deref()
-            .map(serde_json::from_str::<serde_json::Value>)
-            .transpose()?
-            .and_then(|envelope| {
-                envelope
-                    .pointer(&format!("/registry/guilds/{guild}/members/{member}"))
-                    .cloned()
-            });
+        let observed = server.stored_guild_registry()?.and_then(|envelope| {
+            envelope
+                .pointer(&format!("/registry/guilds/{guild}/members/{member}"))
+                .cloned()
+        });
         if observed
             .as_ref()
             .is_some_and(|entry| entry["rank"] == rank && entry["title"] == title)
@@ -595,7 +568,7 @@ fn guild_fixture_world(id: &str) -> String {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_direct_create_is_free_for_a_level_one_player_and_announced() -> Result<()> {
     // Arrange: a level-1 founder with no gold, fame or 奉天令牌.
     let server = spawn(&world(
@@ -639,7 +612,7 @@ async fn guild_direct_create_is_free_for_a_level_one_player_and_announced() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_create_rejects_an_existing_name_with_the_original_message() -> Result<()> {
     // Arrange
     let server = spawn(&guild_fixture_world("parity/guild-duplicate-name")).await?;
@@ -664,7 +637,7 @@ async fn guild_create_rejects_an_existing_name_with_the_original_message() -> Re
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_create_rejects_a_founder_already_in_a_guild() -> Result<()> {
     // Arrange
     let server = spawn(&guild_fixture_world("parity/guild-already-member")).await?;
@@ -689,7 +662,7 @@ async fn guild_create_rejects_a_founder_already_in_a_guild() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_sage_dialogue_founds_a_guild_for_free() -> Result<()> {
     // Arrange: level 1, 0 gold, 0 fame, no 奉天令牌, standing at 智者.
     let server = spawn(&world(
@@ -734,7 +707,7 @@ async fn guild_sage_dialogue_founds_a_guild_for_free() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_invitation_follows_the_original_map_and_rank_rules() -> Result<()> {
     // Arrange
     let server = spawn(&guild_fixture_world("parity/guild-invite")).await?;
@@ -803,7 +776,7 @@ async fn guild_invitation_follows_the_original_map_and_rank_rules() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_ranks_titles_and_kicks_follow_the_original_rules_and_survive_restart() -> Result<()>
 {
     // Arrange
@@ -916,7 +889,7 @@ async fn guild_ranks_titles_and_kicks_follow_the_original_rules_and_survive_rest
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_leave_transfer_and_dissolve_follow_the_original_rules() -> Result<()> {
     // Arrange
     let server = spawn(&guild_fixture_world("parity/guild-leave-transfer")).await?;
@@ -996,7 +969,7 @@ async fn guild_leave_transfer_and_dissolve_follow_the_original_rules() -> Result
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn guild_notices_are_master_only_with_original_length_messages_and_donations_count(
 ) -> Result<()> {
     // Arrange
@@ -1092,7 +1065,7 @@ async fn spawn_chat(
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn world_chat_charges_100_gold_and_reaches_other_players() -> Result<()> {
     // Arrange
     let (server, mut speaker, mut listener) = spawn_chat(
@@ -1115,7 +1088,7 @@ async fn world_chat_charges_100_gold_and_reaches_other_players() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn world_chat_is_free_with_a_carried_chat_token() -> Result<()> {
     // Arrange: no gold at all, one 公聊令牌 in the bag.
     let mut speaker = character("speaker", "喊话甲", 20, 0, hangzhou_start());
@@ -1140,7 +1113,7 @@ async fn world_chat_is_free_with_a_carried_chat_token() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn repeated_world_line_within_a_minute_is_refused_without_a_second_charge() -> Result<()> {
     // Arrange
     let (server, mut speaker, mut listener) = spawn_chat(
@@ -1162,7 +1135,7 @@ async fn repeated_world_line_within_a_minute_is_refused_without_a_second_charge(
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn map_chat_below_level_ten_is_refused() -> Result<()> {
     // Arrange
     let (server, mut speaker, mut listener) = spawn_chat(
@@ -1181,7 +1154,7 @@ async fn map_chat_below_level_ten_is_refused() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn world_chat_below_level_twenty_is_refused_without_a_charge() -> Result<()> {
     // Arrange
     let (server, mut speaker, mut listener) = spawn_chat(
@@ -1202,7 +1175,7 @@ async fn world_chat_below_level_twenty_is_refused_without_a_charge() -> Result<(
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn map_chat_with_a_former_abuse_word_is_delivered_unchanged() -> Result<()> {
     // Arrange
     let (server, mut speaker, mut listener) = spawn_chat(
@@ -1220,7 +1193,7 @@ async fn map_chat_with_a_former_abuse_word_is_delivered_unchanged() -> Result<()
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn stall_advertisement_with_a_former_abuse_word_is_accepted() -> Result<()> {
     // Arrange
     let server = spawn(&world(
@@ -1322,7 +1295,7 @@ async fn wait_for_enter_map(socket: &mut RawSocket) -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn retired_auction_frame_closes_only_the_sending_connection() -> Result<()> {
     // Arrange: one hand-driven socket (to send a frame the typed encoder can
     // no longer produce) and one ordinary client on the same map.
@@ -1448,7 +1421,7 @@ async fn equip_result(
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_above_the_owner_level_cannot_be_equipped() -> Result<()> {
     // Arrange: level 60 pet with 150 faith (no discount) for a level-50 owner.
     let (server, mut owner, inventory, _) = spawn_pet_owner("parity/pet-equip-high", |player| {
@@ -1466,7 +1439,7 @@ async fn pet_above_the_owner_level_cannot_be_equipped() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_whose_faith_discount_brings_it_to_the_owner_level_can_be_equipped() -> Result<()> {
     // Arrange: level 60, faith 160 → item level 60 - (160 - 150) = 50.
     let (server, mut owner, inventory, _) = spawn_pet_owner("parity/pet-equip-faith", |player| {
@@ -1491,7 +1464,7 @@ async fn pet_whose_faith_discount_brings_it_to_the_owner_level_can_be_equipped()
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_merchant_revive_restores_a_dead_bag_pet_for_the_original_cost() -> Result<()> {
     // Arrange: a dead level-30 shop pet (quality 0, class 0).
     let (server, mut owner, _, gold) = spawn_pet_owner("parity/pet-revive", |player| {
@@ -1516,7 +1489,7 @@ async fn pet_merchant_revive_restores_a_dead_bag_pet_for_the_original_cost() -> 
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_merchant_tame_raises_bag_pet_faith_for_the_original_cost() -> Result<()> {
     // Arrange: one carried pet at 60 faith; the other two are already at 100.
     let (server, mut owner, _, gold) = spawn_pet_owner("parity/pet-tame", |player| {
@@ -1586,7 +1559,7 @@ async fn equipped_pet_after_death(id: &str, carry_faith_scroll: bool) -> Result<
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_death_costs_one_faith() -> Result<()> {
     // Arrange / Act
     let pet = equipped_pet_after_death("parity/pet-death-faith", false).await?;
@@ -1597,7 +1570,7 @@ async fn pet_death_costs_one_faith() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_death_keeps_faith_while_a_loyalty_scroll_is_carried() -> Result<()> {
     // Arrange / Act
     let pet = equipped_pet_after_death("parity/pet-death-scroll", true).await?;
@@ -1610,7 +1583,7 @@ async fn pet_death_keeps_faith_while_a_loyalty_scroll_is_carried() -> Result<()>
 // ── 5. Economy ──────────────────────────────────────────────────────────────
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn npc_shop_weapon_purchase_has_no_wu_xing() -> Result<()> {
     // Arrange
     let server = spawn(&world(
@@ -1716,7 +1689,7 @@ async fn friend_request(requester_friends: usize, target_friends: usize) -> Resu
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn friend_request_to_a_player_with_60_friends_is_refused() -> Result<()> {
     // Arrange / Act
     let (reply, invited) = friend_request(0, 60).await?;
@@ -1728,7 +1701,7 @@ async fn friend_request_to_a_player_with_60_friends_is_refused() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn friend_request_from_a_player_with_60_friends_is_refused() -> Result<()> {
     // Arrange / Act
     let (reply, invited) = friend_request(60, 0).await?;
@@ -1740,7 +1713,7 @@ async fn friend_request_from_a_player_with_60_friends_is_refused() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn friend_request_between_players_with_59_friends_is_delivered() -> Result<()> {
     // Arrange / Act
     let (reply, invited) = friend_request(59, 59).await?;
@@ -1811,7 +1784,7 @@ async fn partner_life_gain(id: &str, flower_couple: bool) -> Result<i32> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn married_flower_couple_regains_ten_extra_life_per_second() -> Result<()> {
     // Arrange / Act
     let control = partner_life_gain("parity/flower-control", false).await?;
@@ -1827,7 +1800,7 @@ async fn married_flower_couple_regains_ten_extra_life_per_second() -> Result<()>
 // ── 7. Quests over the wire ─────────────────────────────────────────────────
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn second_chapter_thunder_pestle_chain_runs_over_websocket() -> Result<()> {
     // Arrange: 【错落江湖－仙】 霹雳黄雷 — 尽释前嫌 closed (黄雷子.txt:27),
     // immortal path, and the 雷电杵 the 魔猴崽 drop would give.
@@ -1873,7 +1846,7 @@ async fn second_chapter_thunder_pestle_chain_runs_over_websocket() -> Result<()>
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn baxian_hanzhongli_spirit_runs_over_websocket() -> Result<()> {
     // Arrange: 钟离后人 reached 3; every 断水流 material and the 火剑 carried.
     let mut hero = character(
@@ -1971,7 +1944,7 @@ fn monster_action(message: &S2cMsg, player: &str) -> Option<(u16, u16)> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_near_aggressive_monster_engages_within_one_second() -> Result<()> {
     // Arrange: the ten-second FindNpcAttackSpc scan (GameMain.cpp:12179-12183)
     // first fires ten online seconds after login.
@@ -1992,7 +1965,7 @@ async fn a_near_aggressive_monster_engages_within_one_second() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_stun_skill_freezes_the_struck_monster_for_its_faint_duration() -> Result<()> {
     // Arrange: the monster has already engaged the scholar.
     let server = spawn(&stun_scholar_world("parity/monster-stun-skill")).await?;

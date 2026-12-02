@@ -177,7 +177,7 @@ async fn walk(mut client: ProductionClient, x: u16, y: u16, speed: u8, until: In
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server; prints the payload tables"]
+#[ignore = "starts a real production server on a throwaway SQLite save; prints the payload tables"]
 async fn production_login_payload_is_measured_for_fresh_and_established_characters() -> Result<()> {
     // Arrange
     let server =

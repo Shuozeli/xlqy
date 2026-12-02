@@ -43,7 +43,7 @@ uv run tools/test/run.py check                 # the manifest is valid and ci.ym
 | Tier | When | Rule |
 | --- | --- | --- |
 | `pr` | Every pull request and push to `main` | Offline, minutes, no private inputs; each suite names its CI job |
-| `nightly` | Unattended on a test machine | Live servers, Redis, a CDP browser |
+| `nightly` | Unattended on a test machine | Live servers on throwaway SQLite files, a CDP browser |
 | `release` | Before every release | Nightly plus the private inputs, Windows and the slow link |
 | `manual` | Only by name | Needs a person, a device or a long run |
 
@@ -54,10 +54,11 @@ Tiers are cumulative (`--tier release` also runs `pr` and `nightly`).
   skipping. `run.py check` (in the python job) and
   `tools/tests/test_test_suites.py` fail when a `pr` suite is not run by its
   job, or a job runs suites that are not in the manifest.
-- **Redis.** A suite that needs Redis uses `XLQY_REDIS_URL`, else a throwaway
-  `redis-server` that the runner starts on a free loopback port. Several
-  tests default to `redis://127.0.0.1:6379/0`, so a plain `cargo test` would
-  write into a developer's own Redis.
+- **Storage.** No suite needs a database service. Every server test and
+  E2E harness run gives the server its own SQLite file in a temp directory
+  (`--storage-url sqlite:/absolute/path` or `XLQY_STORAGE_URL`) and deletes
+  it, with its `-wal`/`-shm`, afterwards. The server has no default storage,
+  so a plain `cargo test` never writes into a developer's own save.
 - **Private inputs.** The public tree has no original art (`assets/`) and no
   original sources beside it (`../Usr`, `../xlqy3`). A test that reads them
   skips when that input is absent, and fails when it is present but wrong:
