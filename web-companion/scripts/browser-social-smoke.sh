@@ -8,6 +8,9 @@
 # planner walks through the portal chain while the progress card shows it.
 # Smoke-only accounts on a local server (codelabs); never a real account.
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 URL=${1:?page url}
 STATE=${2:?state dir}
 DEST=${SMOKE_DEST:-天目山}
@@ -20,8 +23,8 @@ social_team() { # <state dir>: open 社交 · 队伍
   js "$1" "[...document.querySelectorAll('[data-social-sections] label')].find(l => l.textContent.trim() === '队伍').click(), 1"
 }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 login "$A" "$URL" "${SMOKE_A_ACCOUNT:?}" "${SMOKE_A_PASSWORD:?}"
 login "$B" "$URL" "${SMOKE_B_ACCOUNT:?}" "${SMOKE_B_PASSWORD:?}"
 echo "PASS: two web tabs in the world"

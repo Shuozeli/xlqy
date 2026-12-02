@@ -23,13 +23,15 @@ import subprocess
 import sys
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import websockets
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gameplay_browser import GameBrowser  # noqa: E402
+from gameplay_browser.driver import E2E_CHROME, DEFAULT_CDP_ENDPOINT  # noqa: E402
 
-CDP = "http://127.0.0.1:9222"
+CDP = DEFAULT_CDP_ENDPOINT
 SESSION = "JSON.parse(window.xlqy_session_state())"
 AGENT_FOCUSED = "document.activeElement?.id==='xlqy-ime-agent'"
 
@@ -39,7 +41,7 @@ class RawCdp:
 
     def __init__(self, work_dir: Path):
         state = json.loads((work_dir / ".pwright/state.json").read_text())
-        self.url = f"ws://127.0.0.1:9222/devtools/page/{state['target_id']}"
+        self.url = f"ws://{urlsplit(CDP).netloc}/devtools/page/{state['target_id']}"
         self.ids = itertools.count(1)
 
     async def _send(self, socket, method: str, params: dict) -> dict:
@@ -82,8 +84,8 @@ def main() -> None:
     assert not args.out.exists() and not args.work_dir.exists(), "preserve previous evidence"
     args.out.mkdir(parents=True)
     args.work_dir.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
 
     browser = GameBrowser(args.work_dir.resolve(), CDP)
     account = "ime" + uuid.uuid4().hex[:8]

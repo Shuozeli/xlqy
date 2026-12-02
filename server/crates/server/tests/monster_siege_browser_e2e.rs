@@ -44,7 +44,7 @@ fn browser_e2e_accepts_a_reachable_bind_address() {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_monster_siege_multiplayer_browser_e2e() -> Result<()> {
     // Arrange
     browser_bind_ip(std::env::var("XLQY_E2E_BIND_IP").ok().as_deref())?;

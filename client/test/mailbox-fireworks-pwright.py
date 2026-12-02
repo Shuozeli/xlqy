@@ -34,6 +34,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 DAILY_PATH = Path(__file__).with_name("daily-loop-first-pwright.py")
 DAILY_SPEC = importlib.util.spec_from_file_location("daily_loop_pwright", DAILY_PATH)
@@ -310,8 +311,17 @@ def main() -> None:
     options.out.mkdir(parents=True)
     backend = options.backend_url
     url = build_url(options.base_url, options.ws_url, backend, options.asset_base)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    chrome = subprocess.run(
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
+    ).stdout.strip()
     browser = GameBrowser(options.work_dir, cdp=options.cdp)
-    report: dict[str, object] = {"status": "running", "scenario": "mailbox-fireworks-pwright", "url": url}
+    report: dict[str, object] = {
+        "status": "running",
+        "scenario": "mailbox-fireworks-pwright",
+        "url": url,
+        "chrome": chrome,
+    }
     actions: list[dict] = []
     e: dict[str, object] = {"actions": actions}
     try:

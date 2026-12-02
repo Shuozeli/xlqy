@@ -12,7 +12,7 @@ use tokio::process::Command;
 /// scene renders (the script asserts byte/request thresholds from CDP
 /// Network events and the client's render report).
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_on_demand_assets_pwright_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/on-demand-assets.world.json");

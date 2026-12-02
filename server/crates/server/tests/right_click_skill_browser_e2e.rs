@@ -44,7 +44,7 @@ fn browser_e2e_accepts_a_reachable_bind_address() {
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_blank_world_right_click_casts_current_skill_browser_e2e() -> Result<()> {
     run_browser_e2e(
         "right-click-skill-pwright.py",
@@ -56,7 +56,7 @@ async fn production_blank_world_right_click_casts_current_skill_browser_e2e() ->
 }
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_entity_right_click_targets_and_faces_monster_browser_e2e() -> Result<()> {
     run_browser_e2e(
         "right-click-entity-pwright.py",
@@ -70,7 +70,7 @@ async fn production_entity_right_click_targets_and_faces_monster_browser_e2e() -
 /// WORLD-03: a held Ctrl plus a left click on empty ground swings at the
 /// monster standing on that line (GameClient GameMain.cpp:736-744).
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_ctrl_ground_click_forces_an_attack_browser_e2e() -> Result<()> {
     run_browser_e2e(
         "forced-attack-pwright.py",

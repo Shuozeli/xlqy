@@ -27,7 +27,7 @@ fn sha256(path: &Path) -> Result<String> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis, a fresh release server/WASM, and dedicated Chrome CDP"]
+#[ignore = "requires isolated Redis, a fresh release server/WASM, and headless E2E Chrome CDP"]
 async fn manual_skill_and_rejection_leave_assistant_running_through_natural_ticks() -> Result<()> {
     // Arrange: browser-visible traffic stays on Tailscale. The production
     // process and test-world seeder are the existing integration harness.

@@ -6363,7 +6363,7 @@ async fn run_daily_loop_browser_scenario_with_world(
 /// exact reward, shared daily counter, kill reset, and restart persistence.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_clear_blood_butterflies_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario("daily-loop-01-clear-blood-butterflies").await?;
@@ -6406,7 +6406,7 @@ async fn production_daily_loop_clear_blood_butterflies_browser_flatbuffers_e2e()
 /// before accepting the original cl=3 reward and clearing every counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_clear_flower_demons_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario("daily-loop-02-clear-flower-demons").await?;
@@ -6450,7 +6450,7 @@ async fn production_daily_loop_clear_flower_demons_browser_flatbuffers_e2e() -> 
 /// before accepting the original cl=3 reward and clearing every counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_eliminate_evil_bees_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario("daily-loop-03-eliminate-evil-bees").await?;
@@ -6494,7 +6494,7 @@ async fn production_daily_loop_eliminate_evil_bees_browser_flatbuffers_e2e() -> 
 /// the unmodified Hangzhou provider dialogue VM is mirrored onto Tianmu.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_ant_infestation_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6542,7 +6542,7 @@ async fn production_daily_loop_ant_infestation_browser_flatbuffers_e2e() -> Resu
 /// balance reward on a deterministic connected Yandang population region.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_ecological_balance_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6590,7 +6590,7 @@ async fn production_daily_loop_ecological_balance_browser_flatbuffers_e2e() -> R
 /// typo in the old client turn-in dialogue, before accepting the source reward.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_eliminate_thieves_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6638,7 +6638,7 @@ async fn production_daily_loop_eliminate_thieves_browser_flatbuffers_e2e() -> Re
 /// before clearing every selected-server counter across a process restart.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_bat_infestation_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6686,7 +6686,7 @@ async fn production_daily_loop_bat_infestation_browser_flatbuffers_e2e() -> Resu
 /// persistence clears the selected task and all four kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_herbalists_request_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6734,7 +6734,7 @@ async fn production_daily_loop_herbalists_request_browser_flatbuffers_e2e() -> R
 /// restart persistence clears the selected task and all four kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_stone_monsters_rampant_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6782,7 +6782,7 @@ async fn production_daily_loop_stone_monsters_rampant_browser_flatbuffers_e2e() 
 /// restart persistence clears the selected task and both kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_clear_poison_frogs_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6830,7 +6830,7 @@ async fn production_daily_loop_clear_poison_frogs_browser_flatbuffers_e2e() -> R
 /// persistence clears both the selected task and its kill counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_fishermens_hardship_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6876,7 +6876,7 @@ async fn production_daily_loop_fishermens_hardship_browser_flatbuffers_e2e() -> 
 /// restart persistence clears the selected task and every kill counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_snake_calamity_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6924,7 +6924,7 @@ async fn production_daily_loop_snake_calamity_browser_flatbuffers_e2e() -> Resul
 /// restart persistence clears the selected task and every kill counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_haunted_ruins_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -6972,7 +6972,7 @@ async fn production_daily_loop_haunted_ruins_browser_flatbuffers_e2e() -> Result
 /// persistence clears the selected task and its kill counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_dog_demons_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7018,7 +7018,7 @@ async fn production_daily_loop_dog_demons_browser_flatbuffers_e2e() -> Result<()
 /// persistence clears the selected task and its kill counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_scorpion_trouble_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7064,7 +7064,7 @@ async fn production_daily_loop_scorpion_trouble_browser_flatbuffers_e2e() -> Res
 /// persistence clears the selected task and all four kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_leopard_bandits_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7112,7 +7112,7 @@ async fn production_daily_loop_leopard_bandits_browser_flatbuffers_e2e() -> Resu
 /// persistence clears the selected task and all three kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_bear_trouble_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7160,7 +7160,7 @@ async fn production_daily_loop_bear_trouble_browser_flatbuffers_e2e() -> Result<
 /// restart persistence clears the selected task and all four kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_crocodile_plague_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7208,7 +7208,7 @@ async fn production_daily_loop_crocodile_plague_browser_flatbuffers_e2e() -> Res
 /// persistence clears the selected task and all four kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_wudang_weeding_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7256,7 +7256,7 @@ async fn production_daily_loop_wudang_weeding_browser_flatbuffers_e2e() -> Resul
 /// persistence clears the selected task and both kill counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_tiger_clan_confusion_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7304,7 +7304,7 @@ async fn production_daily_loop_tiger_clan_confusion_browser_flatbuffers_e2e() ->
 /// restart persistence clears the selected task and every declared counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_traveller_path_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7352,7 +7352,7 @@ async fn production_daily_loop_traveller_path_browser_flatbuffers_e2e() -> Resul
 /// restart persistence clears the selected task and both declared counters.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_wushan_elephant_extermination_browser_flatbuffers_e2e() -> Result<()>
 {
     // Arrange + Act
@@ -7401,7 +7401,7 @@ async fn production_daily_loop_wushan_elephant_extermination_browser_flatbuffers
 /// restart persistence clears the selected task and every declared counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_dongting_lake_monsters_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7449,7 +7449,7 @@ async fn production_daily_loop_dongting_lake_monsters_browser_flatbuffers_e2e() 
 /// restart persistence clears the selected task and every declared counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_release_the_dead_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7497,7 +7497,7 @@ async fn production_daily_loop_release_the_dead_browser_flatbuffers_e2e() -> Res
 /// restart persistence clears the selected task and every declared counter.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_temper_the_bones_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
     let server = run_daily_loop_browser_scenario_from_location(
@@ -7546,7 +7546,7 @@ async fn production_daily_loop_temper_the_bones_browser_flatbuffers_e2e() -> Res
 /// eleventh task, cross a controlled local calendar day, and accept again.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_shared_limit_special_reward_and_reset_browser_e2e() -> Result<()> {
     // Arrange + Act
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/daily-loop-limit.world.json");
@@ -8427,7 +8427,7 @@ async fn production_task_kill_lifecycle_browser_flatbuffers_e2e() -> Result<()> 
 /// production restart prove that none of those task states exist only in UI.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_baxian_first_slice_browser_flatbuffers_e2e() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/main-story-complete.world.json");
@@ -8538,7 +8538,7 @@ async fn production_baxian_first_slice_browser_flatbuffers_e2e() -> Result<()> {
 /// production restart must preserve the completed graph and ring.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires the dedicated Chrome CDP browser harness"]
+#[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_baxian_complete_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -8788,7 +8788,7 @@ async fn production_main_story_consecutive_npc_talks_reopen_source_dialogue() ->
     server.shutdown().await
 }
 
-/// One focused source-main-story slice uses the dedicated Chrome CDP profile
+/// One focused source-main-story slice uses the headless E2E Chrome CDP profile
 /// and Pwright to kill both production monsters, pick up both real floor
 /// drops, complete every 苦道人 dialogue, and unlock the next task. The
 /// authoritative task lifecycle is then re-read through FlatBuffers after a
@@ -8796,7 +8796,7 @@ async fn production_main_story_consecutive_npc_talks_reopen_source_dialogue() ->
 /// hide a persistence regression.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_main_story_subdue_flower_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =
@@ -10359,7 +10359,7 @@ async fn production_trade_two_browser_flatbuffers_e2e() -> Result<()> {
 }
 
 /// Two independent Pwright task directories exercise the original seller and
-/// buyer vending panels through dedicated Chrome CDP and the production binary
+/// buyer vending panels through headless E2E Chrome CDP and the production binary
 /// FlatBuffers boundary.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]

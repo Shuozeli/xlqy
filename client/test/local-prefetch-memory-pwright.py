@@ -9,6 +9,7 @@ import subprocess
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from gameplay_browser.driver import E2E_CHROME, DEFAULT_CDP_ENDPOINT  # noqa: E402
 
 PROFILE_MARKER = os.environ.get("XLQY_CHROME_PROFILE_MARKER", "Chrome CDP")
 MIB = 1024
@@ -53,7 +54,7 @@ def chrome_processes() -> dict[int, dict[str, int | str]]:
 
 def evaluate(work: Path, expression: str):
     output = command(
-        ["pwright", "--cdp", "http://127.0.0.1:9222", "eval", expression], work
+        ["pwright", "--cdp", DEFAULT_CDP_ENDPOINT, "eval", expression], work
     )
     return json.loads(output)
 
@@ -113,8 +114,8 @@ def run(args: argparse.Namespace) -> bool:
     args.out.mkdir(parents=True, exist_ok=False)
     work = args.out / "pwright"
     work.mkdir()
-    command(["chrome-cdp", "start"], work)
-    command(["chrome-cdp", "status"], work)
+    command([E2E_CHROME, "start"], work)
+    command([E2E_CHROME, "status"], work)
     baseline = chrome_processes()
     opened = False
     report = {
@@ -129,14 +130,14 @@ def run(args: argparse.Namespace) -> bool:
     started = time.monotonic()
     try:
         command(
-            ["pwright", "--cdp", "http://127.0.0.1:9222", "open", args.url], work
+            ["pwright", "--cdp", DEFAULT_CDP_ENDPOINT, "open", args.url], work
         )
         opened = True
         command(
             [
                 "pwright",
                 "--cdp",
-                "http://127.0.0.1:9222",
+                DEFAULT_CDP_ENDPOINT,
                 "wait-until",
                 "(()=>{const s=JSON.parse(window.xlqy_session_state());const r=JSON.parse(window.xlqy_render());return window.xlqy_ready===true&&s.screen==='Game'&&r.map.ready&&r.map.background.ready&&r.player.sprite_drawn&&r.actor_sprites.failed===0&&r.actor_sprites.loaded===r.actor_count;})()",
                 "--timeout",
@@ -144,12 +145,12 @@ def run(args: argparse.Namespace) -> bool:
             ],
             work,
         )
-        command(["pwright", "--cdp", "http://127.0.0.1:9222", "press", "z"], work)
+        command(["pwright", "--cdp", DEFAULT_CDP_ENDPOINT, "press", "z"], work)
         command(
             [
                 "pwright",
                 "--cdp",
-                "http://127.0.0.1:9222",
+                DEFAULT_CDP_ENDPOINT,
                 "wait-until",
                 "JSON.parse(window.xlqy_render()).player.action==='打坐'",
                 "--timeout",
@@ -167,7 +168,7 @@ def run(args: argparse.Namespace) -> bool:
             [
                 "pwright",
                 "--cdp",
-                "http://127.0.0.1:9222",
+                DEFAULT_CDP_ENDPOINT,
                 "screenshot",
                 "--filename",
                 str(args.out / "final.png"),
@@ -202,7 +203,7 @@ def run(args: argparse.Namespace) -> bool:
     finally:
         if opened:
             command(
-                ["pwright", "--cdp", "http://127.0.0.1:9222", "close"],
+                ["pwright", "--cdp", DEFAULT_CDP_ENDPOINT, "close"],
                 work,
                 check=False,
             )

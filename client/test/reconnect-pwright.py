@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 RECONNECTED = "断线重连成功……"
 RECONNECTING = "连接中断，正在重连…"
@@ -54,8 +55,8 @@ def sample(browser: GameBrowser) -> dict:
 
 
 def login(options, browser: GameBrowser) -> dict:
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser.pw("open", page_url(options.url, options.ws_url, options.server_http_base, options.asset_base))
     browser.activate()
     browser.websocket_preflight()

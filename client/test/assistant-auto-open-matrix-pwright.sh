@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 
 : "${XLQY_GAME_URL:?set XLQY_GAME_URL to the isolated auto-open matrix route}"
 : "${XLQY_SIMULATION_URL:?set XLQY_SIMULATION_URL to the debug simulation HTTP origin}"
@@ -16,7 +19,7 @@ state_root="$output_dir/pwright-state-$$"
 mkdir -p "$state_root"
 
 pw() {
-  (cd "$state_root" && pwright --cdp http://127.0.0.1:9222 "$@")
+  (cd "$state_root" && pwright --cdp "$xlqy_cdp_url" "$@")
 }
 
 value() {
@@ -225,8 +228,8 @@ cleanup() {
   return "$status"
 }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 trap cleanup EXIT
 
 characters=(小破包测 大破包测 小布包测 大布包测 小麻包测 大麻包测 初药包测 二药包测 三药包测 四药包测 五药包测)

@@ -10,7 +10,7 @@ if (!match || !out) {
   console.error('usage: cdp-mobile-shot.mjs <url substring> <out.png> [width] [height]');
   process.exit(2);
 }
-const CDP = 'http://127.0.0.1:9222';
+const CDP = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
 // CDP's own discovery endpoint (local dev tooling, never game data).
 const targets = await (await fetch(`${CDP}/json/list`)).json();
 const page = targets.find((target) => target.type === 'page' && target.url.includes(match));

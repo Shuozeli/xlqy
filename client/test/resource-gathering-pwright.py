@@ -6,6 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, urlunsplit
+from gameplay_browser.driver import E2E_CHROME, DEFAULT_CDP_ENDPOINT  # noqa: E402
 
 
 CASES = [
@@ -87,7 +88,7 @@ def main() -> None:
         ).stdout.strip()
 
     def pw(*command: str) -> str:
-        return run("pwright", "--cdp", "http://127.0.0.1:9222", *command)
+        return run("pwright", "--cdp", DEFAULT_CDP_ENDPOINT, *command)
 
     def evaluate(expression: str):
         return json.loads(pw("eval", expression))
@@ -181,8 +182,8 @@ def main() -> None:
         wait(f"Boolean({line})", "10000")
         return evaluate(line)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     report = {"status": "running", "suite": "resources/gathering-level-gates", "cases": []}
 
     try:

@@ -22,6 +22,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 def sibling(filename: str):
@@ -730,9 +731,9 @@ def main() -> None:
         browsers = {role: GameBrowser(args.work_dir / role) for role in ROLES}
         for browser in browsers.values():
             browser.work_dir.mkdir()
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
         report["chrome"] = subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True).stdout.strip()
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True).stdout.strip()
         run(args, report, browsers)
         report.update(status="focused-passed" if args.initial_frame_only else "passed",
                       browser_e2e=True)

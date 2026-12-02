@@ -25,6 +25,7 @@ from assistant_manual_run_peer_contract import (
     terminal_probe_step,
 )
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 # The original C++ client source is not part of this repository; point
 # XLQY_ORIGINAL_SOURCE at a local checkout to run the source gates.
@@ -414,9 +415,9 @@ def main() -> None:
     owner.work_dir.mkdir()
     peer.work_dir.mkdir()
     try:
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
         report["chrome"] = subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True).stdout.strip()
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True).stdout.strip()
         run(owner, peer, args, report)
         report.update(status="passed", browser_e2e=True)
     except Exception as error:

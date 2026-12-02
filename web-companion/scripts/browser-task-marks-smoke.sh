@@ -7,6 +7,9 @@
 # Same local setup as browser-smoke.sh (codelabs); run browser-register-smoke.sh
 # first for the account. A smoke-only account, never a real one.
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 URL=${1:?page url}
 STATE=${2:-$(mktemp -d)}
 ACCOUNT=${SMOKE_ACCOUNT:?smoke account}
@@ -17,8 +20,8 @@ mark_of() { # <npc name> → its mark in the 本地图NPC list (empty when none)
   in_tab "$STATE" eval "(() => { const row = [...document.querySelectorAll('[data-list=map-npcs] li')].find(li => li.querySelector('.xl-row-main').textContent.includes('$1')); if (!row) return 'missing'; const mark = row.querySelector('[aria-label=任务标志]'); return mark ? mark.textContent : 'none'; })()" 2>/dev/null | tail -1 | tr -d '"'
 }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 login "$STATE" "$URL" "$ACCOUNT" "$PASSWORD"
 echo "PASS: web login entered the world"
 tab "$STATE" nav

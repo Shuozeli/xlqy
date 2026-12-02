@@ -11,7 +11,7 @@ use tokio::process::Command;
 /// name and 帮派[称号] rows stay drawn inside the viewport above the rider
 /// (source KmObj::DrawName / KmMpc::DrawMenpai anchor them to m_Image[0]).
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP and Pwright"]
+#[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_mounted_name_and_guild_labels_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/mount-labels.world.json");

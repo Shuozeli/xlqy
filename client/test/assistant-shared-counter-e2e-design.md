@@ -52,7 +52,7 @@ ID/HP/仇恨并广播 `NpcChanged`（`world.rs:4754–4790`）。把它移至来
 ## 同一次运行的 Arrange / Act / Assert
 
 1. 独立服务二进制与前端 URL 绑定同一个 debug-simulation 后端，服务日志写入本次任务专用文件。
-   `chrome-cdp start/status` 后，在新的 Pwright 工作目录以 loopback CDP 打开该页面；
+   `tools/e2e/headless-chrome.sh start/status` 后，在新的 Pwright 工作目录以 loopback CDP 打开该页面；
    绝不使用 Codex 内置浏览器或正常 Chrome profile。新注册道家角色，检查主角、地图、宠物、
    NPC/资源所有贴图完全 loaded 且 0 failed。记录服务二进制 SHA、原版 SHA、客户端 bundle SHA、
    角色 ID、助手 run ID 与各日志文件偏移；不重启同一次助手运行。

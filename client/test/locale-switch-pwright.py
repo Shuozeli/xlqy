@@ -24,6 +24,7 @@ import subprocess
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 # 人物属性 and 系统设置 are open when the language button is pressed; 系统设置
 # holds the input, so it is closed with its own button before 任务 and 背包
@@ -152,8 +153,8 @@ def main() -> None:
     assert not options.out.exists(), "preserve prior locale-switch evidence"
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    chrome = subprocess.run(["chrome-cdp", "status"], check=True,
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    chrome = subprocess.run([E2E_CHROME, "status"], check=True,
                             capture_output=True, text=True).stdout.strip()
     browser = GameBrowser(options.work_dir)
     actions: list[str] = []

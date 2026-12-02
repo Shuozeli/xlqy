@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 from gameplay_browser import GameBrowser
-from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT
+from gameplay_browser.driver import DEFAULT_CDP_ENDPOINT, E2E_CHROME
 
 ATLAS_RELATIVE = "enemies/sheets/bc8eb3c721ee95cdacb2.png"
 ATLAS_SHA256 = "ddb815ad8716c1da8bf216fd5aa4e11ef3ae433a204068d2a9603b9a836c7e38"
@@ -137,10 +137,10 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.cdp.rstrip("/") == DEFAULT_CDP_ENDPOINT:
         subprocess.run(
-            ["chrome-cdp", "start"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "start"], check=True, capture_output=True, text=True
         )
         subprocess.run(
-            ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+            [E2E_CHROME, "status"], check=True, capture_output=True, text=True
         )
     else:
         with urlopen(args.cdp.rstrip("/") + "/json/version", timeout=5) as response:

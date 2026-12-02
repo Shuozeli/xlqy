@@ -19,8 +19,8 @@ for (const name of requiredEnvironment) {
   if (!process.env[name]) throw new Error(`missing browser E2E environment ${name}`);
 }
 
-const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9222';
-if (cdpUrl !== 'http://127.0.0.1:9222') {
+const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
+if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(cdpUrl)) {
   throw new Error(`AFK browser E2E requires loopback-only Chrome CDP, received ${cdpUrl}`);
 }
 const outputDir = resolve(process.env.XLQY_BROWSER_OUTPUT);

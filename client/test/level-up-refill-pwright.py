@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 TARGET_ID = "entity/npc-spawn/debug-preview/actor"
 TARGET_TEMPLATE = "npc-template/npc-list/山鸡"
@@ -86,8 +87,8 @@ def main() -> None:
     assert not options.out.exists(), "preserve prior level-up evidence"
     options.work_dir.mkdir(parents=True, exist_ok=False)
     options.out.mkdir(parents=True, exist_ok=False)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = GameBrowser(options.work_dir)
     url = scenario_url(
         options.url,

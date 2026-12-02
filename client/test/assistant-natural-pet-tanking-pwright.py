@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 C = R + ".assistant_config_ui"
@@ -241,8 +242,8 @@ def main() -> None:
     assert not options.work_dir.exists(), "preserve task-specific browser state"
     options.out.mkdir(parents=True)
     options.work_dir.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = GameBrowser(options.work_dir)
     report = {
         "status": "running",

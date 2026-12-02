@@ -9,6 +9,7 @@ from urllib.parse import unquote
 import uuid
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME
 
 
 # 新手大礼包 (docs/new-character-starter-pack.md): a new character is a
@@ -349,8 +350,8 @@ def main():
     assert not args.work_dir.exists(), 'task-specific Pwright directory already exists'
     args.work_dir.mkdir(parents=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['chrome-cdp', 'start'], check=True, capture_output=True, text=True)
-    subprocess.run(['chrome-cdp', 'status'], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, 'start'], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, 'status'], check=True, capture_output=True, text=True)
     browser = GameBrowser(args.work_dir)
     report = {'status': 'running', 'cases': []}
     try:

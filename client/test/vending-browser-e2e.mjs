@@ -17,7 +17,7 @@ for (const name of required) if (!process.env[name]) throw new Error(`missing ${
 
 const outputDir = resolve(process.env.XLQY_BROWSER_OUTPUT ?? 'artifacts/vending-browser-e2e/latest');
 const timeout = Number.parseInt(process.env.XLQY_READY_TIMEOUT_MS ?? '90000', 10);
-const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9222';
+const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 const browser = await chromium.connectOverCDP(cdpUrl);

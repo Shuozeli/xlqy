@@ -13,7 +13,7 @@ use tokio::process::Command;
 /// in-band `S2cCatalogue`, and a second login reads it from the persistent
 /// asset store (client/test/catalogue-asset-pwright.py asserts both).
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib web build with catalogue assets"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib web build with catalogue assets"]
 async fn production_catalogue_asset_pwright_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/on-demand-assets.world.json");

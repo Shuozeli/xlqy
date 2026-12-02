@@ -15,7 +15,7 @@ use tokio::process::Command;
 const WORLD: &str = include_str!("../../test-world/tests/fixtures/enhance-recycle.world.json");
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_enhance_auto_enhance_and_recycle_pwright_e2e() -> Result<()> {
     // Arrange
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")

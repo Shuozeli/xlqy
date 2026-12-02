@@ -20,7 +20,7 @@
 
 ## 1. 测量方法
 
-- 浏览器：专用 chrome-cdp（`127.0.0.1:9222`）+ pwright，只附着在本任务自己打开的标签页（按 target id）。
+- 浏览器：Docker 无头 Chromium（`tools/e2e/headless-chrome.sh start`，`127.0.0.1:9223`）+ pwright，只附着在本任务自己打开的标签页（按 target id）。
 - 网络数据来自 CDP `Network.*` 事件（`cdp-network-recorder.mjs`）：每个请求的开始/结束时间、状态码、
   `encodedDataLength`（实际网络字节）。整个过程 **关闭 HTTP 缓存**，开始前用 `Storage.clearDataForOrigin`
   清空该源的 IndexedDB，保证“冷启动”的每个字节都来自网络。
@@ -332,7 +332,7 @@ python3 tools/web_assets/export_web_assets.py --assets assets --out <dir>
 # 3. serve-lib 同端口提供两者（绑定 Tailscale IP），并用 curl -I 验证
 serve-lib register <web> --route /xlqy-bevy-native --port <p> --bind $TAILSCALE_IP
 serve-lib register <dir>/assets --route /assets --port <p> --bind $TAILSCALE_IP
-# 4. E2E（chrome-cdp start 之后）；XLQY_ASSET_E2E_MEASURE_ONLY=1 只测量不断言
+# 4. E2E（tools/e2e/headless-chrome.sh start 之后）；XLQY_ASSET_E2E_MEASURE_ONLY=1 只测量不断言
 XLQY_REVIEW_URL=http://$TAILSCALE_HOST:<p>/xlqy-bevy-native XLQY_STATIC_ASSET_BASE=http://$TAILSCALE_HOST:<p> \
 XLQY_E2E_BIND_IP=$TAILSCALE_IP XLQY_E2E_PUBLIC_HOST=$TAILSCALE_HOST \
 cargo test --release -p xlqy3-server --features test-world-harness --test on_demand_assets_pwright_e2e -- --ignored

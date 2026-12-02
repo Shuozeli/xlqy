@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 def load_city_support():
@@ -497,8 +498,8 @@ def main() -> None:
     assert not args.work_dir.exists() and not args.out.exists(), "preserve prior browser evidence"
     args.work_dir.mkdir(parents=True)
     args.out.mkdir(parents=True)
-    chrome_start = subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    chrome_status = subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    chrome_start = subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    chrome_status = subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = GameBrowser(args.work_dir)
     browser.url = args.url
     report: dict[str, object] = {

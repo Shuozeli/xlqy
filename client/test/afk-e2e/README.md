@@ -10,6 +10,6 @@
 
 成功后框架必须等到助手停止，再按场景要求重连并重新验证地图、角色、助手同步和停止状态，避免“浏览器里看起来打完了，但持久化/重连已坏”的假通过。
 
-`framework.mjs` 不启动浏览器。真实浏览器适配器必须附着到 `chrome-cdp` 管理的专用 Chrome，页面先由 Pwright 通过 `http://127.0.0.1:9222` 打开；禁止回退到 Playwright 自建浏览器或 Codex 内置浏览器。
+`framework.mjs` 不启动浏览器。真实浏览器适配器必须附着到 `tools/e2e/headless-chrome.sh` 管理的 Docker 无头 Chromium（见 `docs/e2e-headless-chrome.md`），页面先由 Pwright 通过 `http://127.0.0.1:9223` 打开；禁止回退到 Playwright 自建浏览器或 Codex 内置浏览器。
 
 当前第一条 oracle 是“三飞试炼幻境击杀神犬”：至少一击杀，经验增加至少 1000，元神增加至少 2，同时必须观察到助手拥有的移动和技能释放。七星洞二层、花雨洞二层会复用同一框架，各自增加入口、时段刷新、掉落和死亡恢复契约。

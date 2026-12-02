@@ -5,6 +5,9 @@
 # → 确定 → the server enters the world → 网页端在线.
 # Only against a local throwaway server (codelabs Codelab 1). Never a real server.
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 URL=${1:?page url}
 STATE=${2:-$(mktemp -d)}
 ACCOUNT=${SMOKE_ACCOUNT:?new smoke account}
@@ -12,8 +15,8 @@ PASSWORD=${SMOKE_PASSWORD:?smoke password}
 CHARACTER=${SMOKE_CHARACTER:-网页新人}
 source "$(dirname "$0")/smoke-lib.sh"
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 in_tab "$STATE" open "$URL" >/dev/null 2>&1
 wait_for "$STATE" '记住账号' '加载失败' 'login form'
 js "$STATE" "[...document.querySelectorAll('label')].find(l => l.textContent.trim() === '注册新账号').click(), 1"

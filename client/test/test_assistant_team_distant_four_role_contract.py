@@ -178,7 +178,7 @@ class FourRoleContractTests(unittest.TestCase):
         # Act
         preflight = source.index('report["origin_preflight"] = origin_preflight')
         require_upgrade = source.index('assert report["origin_preflight"]["http_status"] == 101')
-        chrome_start = source.index('subprocess.run(["chrome-cdp", "start"]')
+        chrome_start = source.index('subprocess.run([E2E_CHROME, "start"]')
         # Assert
         self.assertLess(preflight, require_upgrade)
         self.assertLess(require_upgrade, chrome_start)

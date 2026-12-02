@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 C = R + ".assistant_config_ui"
@@ -457,9 +458,9 @@ def main() -> None:
     args.out.mkdir(parents=True)
     url, backend = validate_urls(args.url, args.backend_url)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     browser = GameBrowser(args.work_dir)
     account = "ar" + uuid.uuid4().hex[:8]

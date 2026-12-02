@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 ACTIONS = ["抱拳", "跪拜", "睡觉", "吹笛子", "吹萧", "弹琴", "坐椅子", "打伞", "提灯笼"]
 R = "JSON.parse(window.xlqy_render())"
@@ -260,9 +261,9 @@ def main() -> None:
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
 
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     declared = [
         (options.actor_account, options.actor_character),

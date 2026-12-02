@@ -21,9 +21,9 @@ const timeout = Number.parseInt(process.env.XLQY_READY_TIMEOUT_MS ?? '90000', 10
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 
-// The dedicated Chrome over CDP (`chrome-cdp start`), never a bundled or
+// The dedicated Chrome over CDP (`tools/e2e/headless-chrome.sh start`), never a bundled or
 // headless browser; this run owns only its own isolated context.
-const cdpEndpoint = process.env.XLQY_CDP ?? 'http://127.0.0.1:9222';
+const cdpEndpoint = process.env.XLQY_CDP_URL ?? process.env.XLQY_CDP ?? 'http://127.0.0.1:9223';
 const browser = await chromium.connectOverCDP(cdpEndpoint);
 const context = await browser.newContext({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
 const page = await context.newPage();

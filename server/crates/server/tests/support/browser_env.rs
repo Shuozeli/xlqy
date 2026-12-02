@@ -9,7 +9,7 @@
 //! | `XLQY_REVIEW_URL` | yes | Page origin serving the built web client (for example a serve-lib route of a `build_web_client.sh` tree). |
 //! | `XLQY_E2E_PUBLIC_HOST` | yes (MagicDNS tests) | Host name the page uses to reach the throwaway test server; not `localhost` / `127.0.0.1`. |
 //! | `XLQY_E2E_BIND_IP` | yes (MagicDNS tests) | Non-loopback address the test server binds (the Tailscale IP). |
-//! | `XLQY_CDP_URL` | yes (Playwright tests) | Dedicated Chrome DevTools endpoint, `http://127.0.0.1:9222`. |
+//! | `XLQY_CDP_URL` | yes (Playwright tests) | Chrome DevTools endpoint: the Docker headless Chromium from `tools/e2e/headless-chrome.sh start`, `http://127.0.0.1:9223`. |
 //! | `XLQY_STATIC_ASSET_BASE` | recommended | Static origin of `assets/` (the same serve-lib tree). The game server serves no art since db643371b, so without it a test falls back to the server address and the map never loads. |
 //! | `XLQY_BROWSER_OUTPUT` | no | Evidence root; each test writes to `<root>/<test name>`. |
 //! | `XLQY_PWRIGHT_WORK_DIR` | no | Pwright state root; each test uses `<root>/<test name>`. |

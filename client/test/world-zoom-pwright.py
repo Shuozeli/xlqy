@@ -38,6 +38,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 PASSWORD = "dev"
 ACCOUNT = "movement-account"
@@ -554,7 +555,7 @@ def main() -> None:
     options.out.mkdir(parents=True, exist_ok=True)
     for name in ("main", "observer"):
         (options.work_dir / name).mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     main_browser = GameBrowser(options.work_dir / "main")
     observer = GameBrowser(options.work_dir / "observer")
     report: dict[str, object] = {"scenario": "world-zoom-pwright", "status": "running"}

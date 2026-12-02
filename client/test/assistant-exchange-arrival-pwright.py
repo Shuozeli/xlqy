@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -249,8 +250,8 @@ def main() -> None:
     opened = paused = False
     cleanup_errors: list[str] = []
     try:
-        subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-        chrome = subprocess.run(["chrome-cdp", "status"], check=True,
+        subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+        chrome = subprocess.run([E2E_CHROME, "status"], check=True,
                                 capture_output=True, text=True)
         report["chrome"] = chrome.stdout.strip()
         browser.pw("open", args.url)

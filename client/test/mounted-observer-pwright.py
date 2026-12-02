@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 PASSWORD = "dev"
 WATCHER = ("mount-observer-watcher", "观骑者甲")
@@ -161,8 +162,8 @@ def main() -> None:
     rider = GameBrowser(options.work_dir / "rider")
     for browser in (watcher, rider):
         Path(browser.work_dir).mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     report: dict[str, object] = {"status": "running", "scenario": "mounted-observer"}
     try:
         run(watcher, rider, options, report)

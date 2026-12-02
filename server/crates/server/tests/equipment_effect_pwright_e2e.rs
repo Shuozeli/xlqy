@@ -13,7 +13,7 @@ use tokio::process::Command;
 const WORLD: &str = include_str!("../../test-world/tests/fixtures/equipment-effects.world.json");
 
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and the original archives"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and the original archives"]
 async fn production_equipment_effects_pwright_e2e() -> Result<()> {
     // Arrange
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")

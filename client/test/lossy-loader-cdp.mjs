@@ -3,7 +3,7 @@
 // a finished deploy tree is served twice (a primary and a mirror origin,
 // e.g. two serve-lib routes; a same-origin mirror route needs no CORS), and
 // one task-owned tab on the dedicated
-// chrome-cdp browser opens the primary page with `?mirror-bases=<mirror>`
+// headless E2E Chromium opens the primary page with `?mirror-bases=<mirror>`
 // under a throttled link while the script injects failures into requests
 // to the PRIMARY origin only:
 //   * WASM parts: the 1st, 4th, 7th... request is reset (ConnectionReset),
@@ -21,7 +21,7 @@
 // on failure.
 //
 //   node lossy-loader-cdp.mjs --page http://host:p1/ --mirror http://host:p2 \
-//     [--cdp http://127.0.0.1:9222] [--download-kbps 4000] [--latency-ms 150] \
+//     [--cdp http://127.0.0.1:9223] [--download-kbps 4000] [--latency-ms 150] \
 //     [--asset-reset-every 5] [--timeout 300] [--keep-tab]
 
 function option(name, fallback) {
@@ -29,7 +29,7 @@ function option(name, fallback) {
   return index > 0 ? process.argv[index + 1] : fallback;
 }
 
-const cdp = option("--cdp", "http://127.0.0.1:9222").replace(/\/$/, "");
+const cdp = option("--cdp", process.env.XLQY_CDP_URL ?? "http://127.0.0.1:9223").replace(/\/$/, "");
 const page = option("--page");
 const mirror = option("--mirror");
 const downloadKbps = Number(option("--download-kbps", "4000"));

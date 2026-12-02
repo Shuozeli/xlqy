@@ -21,8 +21,8 @@ const required = [
   'XLQY_CHARACTER_A', 'XLQY_CHARACTER_B',
 ];
 for (const name of required) if (!process.env[name]) throw new Error(`missing ${name}`);
-const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9222';
-if (cdpUrl !== 'http://127.0.0.1:9222') {
+const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
+if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(cdpUrl)) {
   throw new Error(`CDP must remain loopback-only: ${cdpUrl}`);
 }
 

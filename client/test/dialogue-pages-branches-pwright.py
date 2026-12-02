@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 INVALID_MESSAGES = {
     "对话响应无效，请使用当前显示的选项",
@@ -132,8 +133,8 @@ def main() -> None:
     options = parser.parse_args()
     prepare_output(options.out)
     options.work_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
 
     browser = GameBrowser(options.work_dir)
     folder = options.out.parent

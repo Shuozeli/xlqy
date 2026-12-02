@@ -9,6 +9,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from gameplay_browser.driver import E2E_CHROME, DEFAULT_CDP_ENDPOINT  # noqa: E402
 
 
 def main() -> None:
@@ -36,7 +37,7 @@ def main() -> None:
         ).stdout.strip()
 
     def pw(*command: str) -> str:
-        return run("pwright", "--cdp", "http://127.0.0.1:9222", *command)
+        return run("pwright", "--cdp", DEFAULT_CDP_ENDPOINT, *command)
 
     def evaluate(expression: str):
         return json.loads(pw("eval", expression))
@@ -101,8 +102,8 @@ def main() -> None:
         "steps": [],
     }
 
-    run("chrome-cdp", "start")
-    run("chrome-cdp", "status")
+    run(E2E_CHROME, "start")
+    run(E2E_CHROME, "status")
     try:
         pw("open", options.url)
 

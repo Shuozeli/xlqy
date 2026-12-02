@@ -28,6 +28,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 DAILY_PATH = Path(__file__).with_name("daily-loop-first-pwright.py")
 DAILY_SPEC = importlib.util.spec_from_file_location("daily_loop_pwright", DAILY_PATH)
@@ -277,9 +278,9 @@ def main() -> None:
     roles = {name: GameBrowser(options.work_dir / name) for name in ("soul", "observer", "trial")}
     for browser in roles.values():
         Path(browser.work_dir).mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
     chrome = subprocess.run(
-        ["chrome-cdp", "status"], check=True, capture_output=True, text=True
+        [E2E_CHROME, "status"], check=True, capture_output=True, text=True
     ).stdout.strip()
     report: dict[str, object] = {"status": "running", "scenario": "exchange-fireworks",
                                  "chrome": chrome}

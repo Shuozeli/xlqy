@@ -7,6 +7,9 @@
 # still scrolls and no CSP violation fired. Same local setup as
 # browser-smoke.sh (codelabs); a smoke-only account, never a real one.
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 URL=${1:?page url}
 STATE=${2:-$(mktemp -d)}
 ACCOUNT=${SMOKE_ACCOUNT:?smoke account}
@@ -15,8 +18,8 @@ source "$(dirname "$0")/smoke-lib.sh"
 
 log_lines() { in_tab "$STATE" eval "[...document.querySelectorAll('.xl-log-text')].map(e => e.textContent).join('|')" 2>/dev/null | tail -1 | tr -d '"'; }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 login "$STATE" "$URL" "$ACCOUNT" "$PASSWORD"
 echo "PASS: web login entered the world"
 tab "$STATE" log

@@ -12,7 +12,7 @@ use tokio::process::Command;
 /// leaving fullscreen outside the game and a refused request keep the card
 /// on the real state; 恢复默认 (a click) returns to the default 全屏.
 #[tokio::test]
-#[ignore = "requires dedicated Chrome CDP, Pwright and a serve-lib asset origin"]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a serve-lib asset origin"]
 async fn production_screen_mode_pwright_e2e() -> Result<()> {
     // Arrange
     const WORLD: &str =

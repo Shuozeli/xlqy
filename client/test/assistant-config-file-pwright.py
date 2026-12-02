@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
+from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 CONFIG = "JSON.parse(window.xlqy_render()).assistant_config_ui"
 ASSISTANT = "JSON.parse(window.xlqy_render()).assistant_status_ui"
@@ -123,8 +124,8 @@ def main() -> None:
     assert not options.out.exists(), "preserve prior assistant config-file evidence"
     options.work_dir.mkdir(parents=True)
     options.out.mkdir(parents=True)
-    subprocess.run(["chrome-cdp", "start"], check=True, capture_output=True, text=True)
-    subprocess.run(["chrome-cdp", "status"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "start"], check=True, capture_output=True, text=True)
+    subprocess.run([E2E_CHROME, "status"], check=True, capture_output=True, text=True)
     browser = GameBrowser(options.work_dir)
     report: dict[str, object] = {
         "status": "running",

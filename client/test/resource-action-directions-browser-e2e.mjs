@@ -16,7 +16,7 @@ const reviewUrl = process.env.XLQY_REVIEW_URL;
 const wsUrl = process.env.XLQY_SCENARIO_WS_URL;
 const serverBase = process.env.XLQY_SCENARIO_SERVER_HTTP_BASE;
 const password = process.env.XLQY_PASSWORD;
-const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9222';
+const cdpUrl = process.env.XLQY_CDP_URL ?? 'http://127.0.0.1:9223';
 if (![reviewUrl, wsUrl, serverBase, password].every(Boolean)) {
   throw new Error('resource direction browser environment is incomplete');
 }

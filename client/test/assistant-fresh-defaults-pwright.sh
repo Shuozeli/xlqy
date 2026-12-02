@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Browser E2E: Docker headless Chromium (docs/e2e-headless-chrome.md).
+xlqy_e2e_chrome="$(cd "$(dirname "$0")/../.." && pwd)/tools/e2e/headless-chrome.sh"
+xlqy_cdp_url="${XLQY_CDP_URL:-http://127.0.0.1:9223}"
 
 : "${XLQY_GAME_URL:?set XLQY_GAME_URL to the fresh-defaults Web route}"
 : "${XLQY_ASSET_BASE:?set XLQY_ASSET_BASE to the isolated server HTTP origin}"
@@ -13,7 +16,7 @@ state_root="$output_dir/pwright-state-$$"
 mkdir -p "$state_root"
 
 pw() {
-  (cd "$state_root" && pwright --cdp http://127.0.0.1:9222 "$@")
+  (cd "$state_root" && pwright --cdp "$xlqy_cdp_url" "$@")
 }
 
 value() {
@@ -124,8 +127,8 @@ cleanup() {
   pw close >/dev/null 2>&1 || true
 }
 
-chrome-cdp start >/dev/null
-chrome-cdp status >/dev/null
+"$xlqy_e2e_chrome" start >/dev/null
+"$xlqy_e2e_chrome" status >/dev/null
 trap cleanup EXIT
 
 run_id="$(date +%s)-$$-$RANDOM"

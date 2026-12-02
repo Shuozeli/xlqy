@@ -199,7 +199,7 @@ the item name's first character. The build copies `assets/items/*.png` into `dis
 Server unit tests (takeover, presence projections, codec), `production_e2e` web tests (web
 login enters the world; desktop→web→desktop takeover updates the friend indicator; legacy
 clients cannot take over), facade native tests, TypeScript tests (driver, view model, real WASM
-in Node), WASM size budget, pwright smoke through `chrome-cdp`. Detail:
+in Node), WASM size budget, pwright smoke through the headless E2E Chromium. Detail:
 [architecture §8](architecture.md#8-testing).
 
 ## 10. Superseded (old companion design, kept for reference only)

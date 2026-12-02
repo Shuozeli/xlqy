@@ -52,7 +52,15 @@ new Promise((resolve) => {
 
 DEFAULT_PWRIGHT_COMMAND_TIMEOUT_SECONDS = 60.0
 PWRIGHT_TIMEOUT_GRACE_SECONDS = 15.0
-DEFAULT_CDP_ENDPOINT = 'http://127.0.0.1:9222'
+# Browser E2E drives the Docker headless Chromium managed by
+# tools/e2e/headless-chrome.sh (docs/e2e-headless-chrome.md). XLQY_CDP_URL
+# selects another DevTools endpoint; the launcher then only checks it.
+E2E_CHROME = str(
+    Path(__file__).resolve().parents[3] / 'tools' / 'e2e' / 'headless-chrome.sh'
+)
+DEFAULT_CDP_ENDPOINT = (
+    os.environ.get('XLQY_CDP_URL') or 'http://127.0.0.1:9223'
+).rstrip('/')
 PAINT_SETTLE_JS = r"""
 new Promise((resolve) => {
   let finished = false;
