@@ -1,5 +1,10 @@
 # XLQY server modularization design
 
+> **2026-12-02:** Phases 2–6 below are superseded by
+> [design/engine-framework.md](design/engine-framework.md), which keeps the
+> state-ownership and transaction-ordering rules of this document but targets
+> a reusable engine (`server/engine/*`) plus the XLQY game layer.
+
 Status: proposed
 
 Last updated: 2026-08-16
