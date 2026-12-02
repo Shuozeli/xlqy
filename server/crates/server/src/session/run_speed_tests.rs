@@ -35,7 +35,7 @@ fn starter_world() -> World {
     world.task_ir = Some(task_ir);
     world.task_objectives = task_objectives;
     crate::starter_pack::mount::install_test_rules(&mut world);
-    let clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().expect("pause clock");
     world.set_simulation_clock(clock);
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));

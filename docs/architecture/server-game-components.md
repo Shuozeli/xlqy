@@ -11,7 +11,7 @@ The server (`server/crates/server/src/`) is organized around **components**, not
 ```mermaid
 flowchart TB
     subgraph Edge["Network & Encoding Boundary"]
-        WS["ws/ + web_origin/ + serving_contract<br/>(Binary FlatBuffers /ws, Origin allowlist)"]
+        WS["ws/ + engine-net (origin, serving)<br/>(Binary FlatBuffers /ws, Origin allowlist)"]
         Snap["snapshot/<br/>(S2cWorldSnapshot, deltas, sprite_catalogue)"]
     end
 
@@ -87,7 +87,7 @@ flowchart TB
 - **Single task authority**: `task_ir::TaskIrCatalogue` + `task_objectives::TaskObjectiveCatalogue` are the sole quest/dialogue authority; historical `data/quests` exports are not loaded and unmapped NPCs fail closed to an ordinary greeting.
 - **Shared progression table**: `equipment_lines::EquipmentLineCatalogue` also installs mount 60→90 upgrade lines via `install_mount_lines(&pet_mount_rules, &items)`.
 - **AOI & broadcast bounds (`world.rs`)**: Entity introduction (`SendMapNpc`) uses `1024 × 768` (refreshed every `512 × 384`); player Run/Stand broadcast (`BroadCastMap`) uses `1280 × 960`.
-- **Non-blocking persistence & deterministic clock**: `runtime::blocking_section` uses `tokio::task::block_in_place` where storage touches a world lock, `storage_snapshot::SnapshotSink` flushes snapshots asynchronously, and all timers read `SharedSimulationClock` (`simulation_clock.rs`).
+- **Non-blocking persistence & deterministic clock**: storage calls made without a world lock run on the blocking pool (`runtime::storage_blocking`); the disconnect save writes after releasing the world lock (`session::save_and_unregister_online_player`); `storage_snapshot::SnapshotSink` flushes snapshots asynchronously; all timers read `SharedSimulationClock` (engine crate `engine-clock`).
 
 ---
 

@@ -5,11 +5,11 @@ use axum::http::HeaderValue;
 fn exact_public_origins_only() {
     // Arrange
     let policy =
-        Policy::parse("https://play.example.com,https://beta-20260910.xlqy-pages-deploy.pages.dev")
+        Policy::parse("https://play.example.com,https://beta-20260910.example-pages.pages.dev")
             .unwrap();
     for (origin, expected) in [
         ("https://play.example.com", true),
-        ("https://beta-20260910.xlqy-pages-deploy.pages.dev", true),
+        ("https://beta-20260910.example-pages.pages.dev", true),
         ("https://unlisted.invalid", false),
         ("https://play.example.com.evil.invalid", false),
     ] {

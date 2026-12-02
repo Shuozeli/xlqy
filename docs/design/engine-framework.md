@@ -199,14 +199,24 @@ pub enum Effect<G: Game> {
 搬迁已经不依赖游戏类型的代码，建立 workspace 结构和依赖检查：
 
 - `engine-clock`：`simulation_clock.rs`、`world/tick_pacing.rs`。
-- `engine-net`：`serving_contract.rs`、`web_origin/`、`ws/link_liveness.rs`、`ws/latency_probe.rs`、`ws/disconnect.rs`、`runtime/panic_log.rs`。
-- `engine-persist`：SQLite 连接与迁移机制、版本化信封编解码、账号与密码哈希、resume token。仙侣奇缘的表和 `PlayerState` 编解码留在游戏层，通过引擎提供的接口使用。
+- `engine-net`：`serving_contract.rs`、`web_origin/`、`ws/link_liveness.rs`、`ws/disconnect.rs`。`ws/latency_probe.rs` 直接解析仙侣奇缘的消息枚举，留到第 4 阶段协议分层；`runtime/panic_log.rs` 和运行时一起进第 2 阶段的 `engine` 门面 crate。
+- `engine-persist`：SQLite 连接与有序迁移（`sqlite::{connect, Schema}`）、密码哈希、resume token（接收游戏打开的连接）。仙侣奇缘的表定义、账号表的游戏字段和 `PlayerState` 编解码留在游戏层。版本化信封里的迁移和仙侣奇缘的存档历史绑在一起（版本 0 的旧档、必有字段的检查），要等第 2 阶段引入泛型 `G::Player` 后再抽。
 - 加 `tools/check_engine_boundary.py`（或等价的 Rust 测试）并接入 CI。
 - 完成标准：游戏层只通过 `engine_*` 路径使用这些功能，旧路径删除；边界检查在 CI 里运行。
 
 ### 第 2 阶段：会话 actor 与类型化命令
 
-- 定义 `Game` trait（先只含会话相关部分）、`CommandCtx`、`Effect`、命令注册表。
+现状（读 `ws.rs::game_loop` 得出）：一个约 700 行的 `tokio::select!`，事件源固定为：被顶号信号、客户端帧（带空闲超时）、会话通道、地图广播、6 个游戏计时器（普攻、技能、原版睡眠、屏幕淡入淡出、助手 tick、效果 tick，其中两个按墙钟、四个按模拟时钟）、心跳。每个分支直接调用 `crate::session::*`，处理函数拿 `(account, revision, player, world, storage, writer, …)`，自己写帧。
+
+拆成五步，每步一个或几个 PR：
+
+- **2a 会话驱动器**：新建 `engine-session`，提供通用的 `drive(link, handler)` 循环和 `SessionHandler` trait（`on_inbound`、`on_event`、`on_map_event`、`deadlines()` / `on_deadline(kind)`、`before_event`、`on_heartbeat`）。计时器统一成"各自声明时钟域（模拟 / 墙钟）和截止时间"，由驱动器按原来的优先顺序等待。仙侣奇缘的循环改写成 `XlqySession: SessionHandler`，行为不变。完成后 `ws.rs` 只剩握手、登录阶段和把连接交给驱动器。
+- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。
+- **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里；每个处理函数有进程内单测。
+- **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、上线/下线处理）。
+- **2e 单份玩家状态**：会话 actor 是 `Player` 的唯一写者，`World.online` 改为实体公开投影。
+
+原有的第 2 阶段要点：
 - 把 `handle_authenticated_input`（约 1100 行的分派）改成注册表：每个命令族一个处理模块，返回效果，不再直接写帧。
 - 引擎接管登录、重连、顶号、托管的生命周期；`ws.rs` 不再调用 `crate::session::`。
 - 玩家状态只有会话一份，`World.online` 改为实体公开投影。
@@ -254,13 +264,15 @@ pub enum Effect<G: Game> {
 - [x] 设计文档（本文）
 - [ ] 第 0 阶段：断线保存移出世界锁
 - [ ] 第 0 阶段：登录路径的存储与密码哈希放进 `spawn_blocking`
-- [ ] 第 1 阶段：workspace 加 `engine/` 成员与边界检查
-- [ ] 第 1 阶段：`engine-clock`
-- [ ] 第 1 阶段：`engine-net`
-- [ ] 第 1 阶段：`engine-persist`
-- [ ] 第 2 阶段：`Game` trait、`CommandCtx`、`Effect`、命令注册表
-- [ ] 第 2 阶段：命令族逐个迁移
-- [ ] 第 2 阶段：会话 actor 接管生命周期，单份玩家状态
+- [x] 第 1 阶段：workspace 加 `engine/` 成员与边界检查（`tools/check_engine_boundary.py`，CI 的 Python 任务里运行）
+- [x] 第 1 阶段：`engine-clock`
+- [x] 第 1 阶段：`engine-net`
+- [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
+- [ ] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`
+- [ ] 第 2b 阶段：`Outbox` 与类型化效果
+- [ ] 第 2c 阶段：命令注册表，命令族逐个迁移
+- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎
+- [ ] 第 2e 阶段：单份玩家状态
 - [ ] 第 3 阶段：World 三分、mailbox、OnceLock 并入 `G::Data`
 - [ ] 第 3 阶段：`engine-space`、`engine-sync`
 - [ ] 第 4 阶段：`engine.fbs` 与客户端同版切换
@@ -270,4 +282,6 @@ pub enum Effect<G: Game> {
 
 ## 9. 进展记录
 
-- 2026-12-02：本文完成。从 main `99ac7b3` 开始。
+- 2026-12-02：本文完成（#11）。从 main `99ac7b3` 开始。
+- 2026-12-02：第 0 阶段（#12）：断线保存在锁外写盘，登录路径的存储与密码哈希走 `spawn_blocking`。
+- 2026-12-02：第 1 阶段：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。

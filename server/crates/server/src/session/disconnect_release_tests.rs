@@ -19,7 +19,7 @@ fn world() -> SharedWorld {
     world
         .maps
         .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     Arc::new(tokio::sync::Mutex::new(world))
 }
 

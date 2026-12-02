@@ -32,7 +32,7 @@ fn local_ms(hour: u32, minute: u32) -> u64 {
 /// The activity world at `hour:minute` on 2026-11-19 with `calendar`.
 fn world_at(hour: u32, minute: u32, calendar: EventCalendar) -> World {
     let mut world = activity_world();
-    world.set_simulation_clock(crate::simulation_clock::controlled_clock_start_paused(
+    world.set_simulation_clock(engine_clock::controlled_clock_start_paused(
         Some(local_ms(hour, minute)),
     ));
     world.event_calendar = calendar;

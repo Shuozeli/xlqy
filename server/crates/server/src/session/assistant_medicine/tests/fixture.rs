@@ -59,7 +59,7 @@ impl Fixture {
             player.map.clone(),
             crate::world::MapInstance::new(player.map.clone()),
         );
-        world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+        world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
         world.simulation_clock.pause().unwrap();
         let world = Arc::new(tokio::sync::Mutex::new(world));
         let token = crate::session::register_online_player(&world, "medicine-test", &player)

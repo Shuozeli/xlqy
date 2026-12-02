@@ -1,11 +1,9 @@
 //! Durable, process-local storage: the server's only storage backend.
 
 use std::collections::{HashMap, HashSet};
-use std::fs;
-use std::path::{Component, Path, PathBuf};
-use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
+use engine_persist::sqlite::Schema;
 use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use xlqy3_shared::models::{CharBrief, PlayerState};
 
@@ -14,10 +12,9 @@ use super::{
     CharacterCommandDrain, LoadedGuildRegistry, LoadedPlayer, SourceCharacterCreationOutcome,
 };
 
-/// 1: accounts, characters, names, restore queue, guild registry.
-/// 2 (2026-11-19): `reward_ledger`, the durable record of every grant of the
-/// rewards core (活跃度 chests, 签到, 满级经验转元神).
-const SCHEMA_VERSION: i64 = 2;
+// Schema versions: 1 = accounts, characters, names, restore queue, guild
+// registry; 2 (2026-11-19) = `reward_ledger`, the durable record of every
+// grant of the rewards core (活跃度 chests, 签到, 满级经验转元神).
 
 pub(super) const SCHEMA_V1: &str = "CREATE TABLE IF NOT EXISTS accounts (
     account TEXT PRIMARY KEY NOT NULL,
@@ -69,99 +66,28 @@ CREATE INDEX IF NOT EXISTS reward_ledger_day_source
     ON reward_ledger (day, source);
 PRAGMA user_version = 2;";
 
+/// The game's schema: step 0 creates version 1, step 1 adds version 2.
+pub(super) const SCHEMA: Schema = Schema {
+    steps: &[SCHEMA_V1, SCHEMA_V2],
+};
+
 pub(super) fn handles(storage_url: &str) -> bool {
-    storage_url.starts_with("sqlite:")
+    engine_persist::sqlite::handles(storage_url)
 }
 
-fn file_path(storage_url: &str) -> Result<PathBuf> {
-    // Never echo the URL: a leftover Redis URL may carry a password.
+/// A storage URL left over from before Redis was removed is refused with a
+/// message that says so. The URL itself is never echoed: it may carry a
+/// password.
+fn refuse_redis(storage_url: &str) -> Result<()> {
     if storage_url.starts_with("redis://") || storage_url.starts_with("rediss://") {
         bail!("Redis storage was removed; use a local SQLite storage URL (sqlite:/absolute/path/save.sqlite3)");
     }
-    let raw = storage_url
-        .strip_prefix("sqlite://")
-        .or_else(|| storage_url.strip_prefix("sqlite:"))
-        .context("unsupported storage URL; expected sqlite:/absolute/path/save.sqlite3")?;
-    if raw.is_empty()
-        || raw.starts_with("//")
-        || raw.chars().any(|ch| matches!(ch, '?' | '#' | '%' | '\0'))
-        || !Path::new(raw).is_absolute()
-        || Path::new(raw).file_name().is_none()
-        || Path::new(raw)
-            .components()
-            .any(|component| component == Component::ParentDir)
-    {
-        bail!("SQLite storage URL must name an absolute local file without authority, query, fragment, escaping, or parent traversal");
-    }
-    Ok(PathBuf::from(raw))
+    Ok(())
 }
 
 pub(super) fn connect(storage_url: &str) -> Result<Connection> {
-    let path = file_path(storage_url)?;
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .with_context(|| format!("create SQLite storage directory '{}'", parent.display()))?;
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-
-        match fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&path)
-        {
-            Ok(file) => drop(file),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(error) => {
-                return Err(error)
-                    .with_context(|| format!("create SQLite storage '{}'", path.display()));
-            }
-        }
-    }
-    let mut connection = Connection::open(&path)
-        .with_context(|| format!("open SQLite storage '{}'", path.display()))?;
-    connection.busy_timeout(Duration::from_secs(10))?;
-    // Write-ahead logging: the background snapshot mirror and a session's
-    // save no longer block each other's readers, so a session waiting on
-    // storage (sometimes under the world lock) is not stalled behind it.
-    let _: String =
-        connection.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
-    let version: i64 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    match version {
-        0 | 1 => {
-            let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-            // Another opener may have initialized or migrated the file while
-            // we waited for the write lock. Recheck under that lock.
-            let mut locked_version: i64 =
-                tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
-            if locked_version == 0 {
-                let existing_objects: i64 = tx.query_row(
-                    "SELECT COUNT(*) FROM sqlite_master
-                     WHERE type IN ('table', 'view', 'trigger') AND name NOT LIKE 'sqlite_%'",
-                    [],
-                    |row| row.get(0),
-                )?;
-                if existing_objects != 0 {
-                    bail!("refusing unversioned nonempty SQLite storage");
-                }
-                tx.execute_batch(SCHEMA_V1)?;
-                locked_version = 1;
-            }
-            if locked_version == 1 {
-                tx.execute_batch(SCHEMA_V2)?;
-                locked_version = 2;
-            }
-            if locked_version != SCHEMA_VERSION {
-                bail!("unsupported SQLite storage schema version {locked_version}");
-            }
-            tx.commit()?;
-        }
-        SCHEMA_VERSION => {}
-        other => bail!("unsupported SQLite storage schema version {other}"),
-    }
-    Ok(connection)
+    refuse_redis(storage_url)?;
+    engine_persist::sqlite::connect(storage_url, &SCHEMA)
 }
 
 #[cfg(any(test, feature = "test-world-harness"))]
@@ -222,16 +148,16 @@ pub(super) fn verify_account_strict(
         }
         return verify_account_strict(storage_url, account, password);
     };
-    match super::password::check(&stored, password) {
-        super::password::Check::Match => Ok(true),
-        super::password::Check::LegacyMatch => {
+    match engine_persist::password::check(&stored, password) {
+        engine_persist::password::Check::Match => Ok(true),
+        engine_persist::password::Check::LegacyMatch => {
             connection.execute(
                 "UPDATE accounts SET password = ?2 WHERE account = ?1",
-                params![account, super::password::hash(password)?],
+                params![account, engine_persist::password::hash(password)?],
             )?;
             Ok(true)
         }
-        super::password::Check::Mismatch => Ok(false),
+        engine_persist::password::Check::Mismatch => Ok(false),
     }
 }
 
@@ -240,7 +166,7 @@ pub(super) fn register_account(storage_url: &str, account: &str, password: &str)
     let connection = connect(storage_url)?;
     let inserted = connection.execute(
         "INSERT OR IGNORE INTO accounts (account, password) VALUES (?1, ?2)",
-        params![account, super::password::hash(password)?],
+        params![account, engine_persist::password::hash(password)?],
     )?;
     Ok(inserted == 1)
 }

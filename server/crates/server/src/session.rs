@@ -151,10 +151,10 @@ use crate::{
     db, movement,
     party::{PartyExpMode, PartyItemMode},
     passability,
-    simulation_clock::SimulationClock,
     world::{EntityIntent, EntityTargetError, NpcAttackKind, SessionVisibility, SharedWorld},
 };
 use anyhow::{Context, Result};
+use engine_clock::SimulationClock;
 use rand::{Rng, SeedableRng};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
@@ -23426,7 +23426,7 @@ async fn handle_msg_inner(
             write_welfare_outcome(player, world, writer, outcome).await?;
         }
 
-        C2sMsg::Quit => return Err(crate::ws::disconnect::ClientQuit.into()),
+        C2sMsg::Quit => return Err(engine_net::disconnect::ClientQuit.into()),
         _ => {}
     }
     Ok(())

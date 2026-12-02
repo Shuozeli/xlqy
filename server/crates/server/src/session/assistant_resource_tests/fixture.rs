@@ -66,7 +66,7 @@ impl Fixture {
         let visible_npcs = world.maps[&player.map].visible_npcs_in(&crate::world::ClientView::player_centred(player.x, player.y));
         let visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &visible_npcs);
-        world.simulation_clock = crate::simulation_clock::controlled_clock_at(START);
+        world.simulation_clock = engine_clock::controlled_clock_at(START);
         world.simulation_clock.pause().unwrap();
         let mut runtime = Runtime::default();
         runtime

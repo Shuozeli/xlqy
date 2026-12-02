@@ -1,3 +1,8 @@
+//! Engine clock: a deterministic, controllable simulation clock and the
+//! fixed-frame pacing of the world tick.
+
+pub mod pacing;
+
 use anyhow::{bail, Result};
 use std::{
     future::Future,

@@ -200,7 +200,7 @@ pub(crate) async fn write_entry_motion_plans(
 /// clock rather than the wall clock.
 pub(crate) fn task_snapshot(
     player: &PlayerState,
-    clock: &dyn crate::simulation_clock::SimulationClock,
+    clock: &dyn engine_clock::SimulationClock,
 ) -> S2cMsg {
     crate::task_state::snapshot_at(
         player,

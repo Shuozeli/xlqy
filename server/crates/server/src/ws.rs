@@ -7,9 +7,7 @@
 //!
 //! Each binary WebSocket message carries one encoded C2s/S2c payload.
 
-pub(crate) mod disconnect;
 mod latency_probe;
-mod link_liveness;
 mod pickup_showcase;
 mod resource_requests;
 mod restart;
@@ -54,7 +52,7 @@ use xlqy3_shared::{
 pub struct AppState {
     pub world: SharedWorld,
     pub storage_url: String,
-    web_origins: crate::web_origin::Policy,
+    web_origins: engine_net::origin::Policy,
     desktop_drain: Option<Arc<DesktopDrain>>,
 }
 
@@ -152,13 +150,19 @@ fn app(world: SharedWorld, storage_url: String, debug_simulation: bool) -> Resul
     app_with_desktop_drain(world, storage_url, debug_simulation, None)
 }
 
+/// The browser origins this deployment accepts, from `XLQY_WEB_ORIGINS`
+/// (comma-separated exact origins; unset admits only non-browser clients).
+fn web_origin_policy() -> anyhow::Result<engine_net::origin::Policy> {
+    engine_net::origin::Policy::parse(&std::env::var("XLQY_WEB_ORIGINS").unwrap_or_default())
+}
+
 fn app_with_desktop_drain(
     world: SharedWorld,
     storage_url: String,
     debug_simulation: bool,
     desktop_drain: Option<Arc<DesktopDrain>>,
 ) -> Result<Router> {
-    let web_origins = crate::web_origin::Policy::from_env()?;
+    let web_origins = web_origin_policy()?;
     let mut router = Router::new()
         .route("/", get(index_handler))
         .route("/ws", get(ws_handler))
@@ -221,7 +225,7 @@ fn app_with_desktop_drain(
     }
     Ok(router
         .layer(middleware::from_fn(
-            crate::serving_contract::forbid_json_serving,
+            engine_net::serving::forbid_json_serving,
         ))
         .with_state(AppState {
             world,
@@ -783,12 +787,12 @@ async fn handle_ws(
 
     // Run the WebSocket I/O pump in a separate task. It is aborted whenever
     // this connection ends, also by a panic, so the socket never outlives
-    // its session. It also owns transport liveness (see `link_liveness`):
+    // its session. It also owns transport liveness (see `engine_net::liveness`):
     // a peer that stops reading or answering pings is dropped, which ends
     // the session through its normal save path.
     let (close_tx, close_rx) = tokio::sync::oneshot::channel::<CloseFrame>();
     let io_task = session_guard::AbortOnDrop(tokio::spawn(async move {
-        link_liveness::pump(socket, send_rx, recv_tx, close_rx).await;
+        engine_net::liveness::pump(socket, send_rx, recv_tx, close_rx).await;
     }));
 
     let world = state.world;
@@ -816,7 +820,7 @@ async fn handle_ws(
         let session_task = Arc::clone(&session_task_slot);
         async move {
             match login_phase(&mut ws_send, &mut ws_recv, &world, &storage_url).await {
-                Err(e) if disconnect::is_expected_close(&e) => {
+                Err(e) if engine_net::disconnect::is_expected_close(&e) => {
                     tracing::info!("[ws] closed before login: {e:#}")
                 }
                 Err(e) => tracing::warn!("[ws] login: {e:#}"),
@@ -841,7 +845,7 @@ async fn handle_ws(
                     )
                     .await
                     {
-                        if disconnect::is_expected_close(&e) {
+                        if engine_net::disconnect::is_expected_close(&e) {
                             tracing::info!("[ws] game loop ended: {e:#}");
                         } else {
                             tracing::warn!("[ws] game loop: {e:#}");
@@ -867,7 +871,7 @@ async fn handle_ws(
     // the close code; a restart uses 1012 so the client reconnects quietly.
     let frame = if restarting {
         CloseFrame {
-            code: link_liveness::RESTART_CLOSE_CODE,
+            code: engine_net::liveness::RESTART_CLOSE_CODE,
             reason: "restarting".into(),
         }
     } else {
@@ -1501,8 +1505,8 @@ where
                                     &mut map_rx,
                                     &mut visibility,
                                 ).await {
-                                    logged_out |= e.is::<disconnect::ClientQuit>();
-                                    if disconnect::is_expected_close(&e) {
+                                    logged_out |= e.is::<engine_net::disconnect::ClientQuit>();
+                                    if engine_net::disconnect::is_expected_close(&e) {
                                         tracing::info!("[ws] '{}' left: {e}", player.name);
                                     } else {
                                         tracing::warn!("[ws] handler: {e}");
@@ -1685,11 +1689,11 @@ where
     let session_result = tokio::select! {
         biased;
         result = session_body => result,
-        _ = takeover.forced() => Err(anyhow::Error::new(disconnect::ForcedRelease)),
+        _ = takeover.forced() => Err(anyhow::Error::new(engine_net::disconnect::ForcedRelease)),
     };
     if session_result
         .as_ref()
-        .is_err_and(|error| error.is::<disconnect::ForcedRelease>())
+        .is_err_and(|error| error.is::<engine_net::disconnect::ForcedRelease>())
     {
         tracing::warn!(
             "[ws] '{}' did not answer a takeover; cancelled its pending work to save it",
@@ -1904,7 +1908,7 @@ mod strict_source_path_tests {
         let state = AppState {
             world: Arc::new(Mutex::new(world)),
             storage_url: String::new(),
-            web_origins: crate::web_origin::Policy::from_env().expect("test origin policy"),
+            web_origins: super::web_origin_policy().expect("test origin policy"),
             desktop_drain: None,
         };
         // Source KmMapPath returns None for start==end, while the old

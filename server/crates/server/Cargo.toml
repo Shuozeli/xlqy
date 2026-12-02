@@ -21,6 +21,9 @@ required-features = ["test-world-harness"]
 
 [dependencies]
 xlqy3-shared = { path = "../shared" }
+engine-clock = { path = "../../engine/clock" }
+engine-net   = { path = "../../engine/net" }
+engine-persist = { path = "../../engine/persist" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }
@@ -33,7 +36,6 @@ encoding_rs  = { workspace = true }
 serde        = { workspace = true }
 serde_json   = { workspace = true }
 rusqlite     = { version = "=0.37.0", features = ["bundled"] }
-argon2       = "=0.6.0"
 chrono       = "0.4"
 image        = { version = "0.25", default-features = false, features = ["png"] }
 png          = "0.18"

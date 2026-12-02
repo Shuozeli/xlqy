@@ -31,7 +31,7 @@ fn production_world() -> World {
     runtime.items = items;
     crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
     crate::afk::load(&mut runtime, &data).expect("afk declaration and jobs");
-    runtime.simulation_clock = crate::simulation_clock::controlled_clock_at(1_800_000_000_000);
+    runtime.simulation_clock = engine_clock::controlled_clock_at(1_800_000_000_000);
     runtime.simulation_clock.pause().expect("pause clock");
     runtime
 }

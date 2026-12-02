@@ -110,7 +110,7 @@ where
 {
     tokio::time::timeout(INBOUND_IDLE_TIMEOUT, super::read_frame(recv))
         .await
-        .map_err(|_| super::disconnect::InboundIdle {
+        .map_err(|_| engine_net::disconnect::InboundIdle {
             seconds: INBOUND_IDLE_TIMEOUT.as_secs(),
         })?
 }

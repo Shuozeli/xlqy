@@ -62,7 +62,7 @@ fn world(victim: &PlayerState, others: &[PlayerState]) -> SharedWorld {
     );
     world.items = crate::items::ItemCatalogue::load(&data).unwrap();
     world.task_ir = Some(task_ir());
-    let clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
     world.npc_templates.insert(

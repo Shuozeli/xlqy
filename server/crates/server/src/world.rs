@@ -11,10 +11,10 @@ use crate::loot::SourceDropCatalogue;
 use crate::mounts::MountCatalogue;
 use crate::party::PartyList;
 use crate::passability::PassabilityMap;
-use crate::simulation_clock::{self, SharedSimulationClock};
 use crate::teleport::SourcePortalCatalogue;
 use anyhow::{bail, Result};
 use chrono::Datelike;
+use engine_clock::SharedSimulationClock;
 use rand::Rng;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -42,7 +42,6 @@ mod pickup_showcase;
 pub(crate) mod pvp_skill;
 pub(crate) mod quest_target_spawns;
 mod source_activity_minute;
-mod tick_pacing;
 #[cfg(test)]
 mod edge_visibility_tests;
 #[cfg(test)]
@@ -3766,7 +3765,7 @@ impl World {
             team_leaves_on_logout: Default::default(),
             debug_random_seed: None,
             debug_random_counter: 0,
-            simulation_clock: simulation_clock::system_clock(),
+            simulation_clock: engine_clock::system_clock(),
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
             maps: HashMap::new(),
@@ -14165,8 +14164,9 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
     loop {
         clock.sleep_until(deadline).await;
         // The controlled debug clock replays every frame of an advance; the
-        // system clock drops a backlog instead of replaying it (tick_pacing).
-        let (next, dropped) = tick_pacing::next_deadline(deadline, clock.now(), !debug_simulation);
+        // system clock drops a backlog instead of replaying it (engine_clock::pacing).
+        let (next, dropped) =
+            engine_clock::pacing::next_deadline(deadline, clock.now(), !debug_simulation);
         if dropped > 0 {
             tracing::warn!(
                 dropped_frames = dropped,

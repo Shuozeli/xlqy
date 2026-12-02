@@ -6,8 +6,8 @@ use tokio::sync::Mutex;
 
 use crate::{
     crafting, db, death_scripts, dungeon, equipment_lines, flowers, gathering, items, loot,
-    mount_render, mounts, passability, pets, shop, simulation_clock, skills, snapshot,
-    storage_snapshot, task_ir, task_objectives, teleport,
+    mount_render, mounts, passability, pets, shop, skills, snapshot, storage_snapshot, task_ir,
+    task_objectives, teleport,
     world::{self, SharedWorld, World},
     ws,
 };
@@ -49,11 +49,11 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     );
     let simulation_clock = if args.debug_simulation {
         if args.debug_start_paused {
-            simulation_clock::controlled_clock_start_paused(args.debug_clock_unix_ms)
+            engine_clock::controlled_clock_start_paused(args.debug_clock_unix_ms)
         } else {
             args.debug_clock_unix_ms.map_or_else(
-                simulation_clock::controlled_clock,
-                simulation_clock::controlled_clock_at,
+                engine_clock::controlled_clock,
+                engine_clock::controlled_clock_at,
             )
         }
     } else {
@@ -66,7 +66,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         if args.debug_random_seed.is_some() {
             anyhow::bail!("--debug-random-seed requires --debug-simulation");
         }
-        simulation_clock::system_clock()
+        engine_clock::system_clock()
     };
 
     let actor_sprites = snapshot::initialize_sprite_catalogue(&args.data)?;

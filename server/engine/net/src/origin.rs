@@ -1,18 +1,17 @@
-//! Public deployment boundary, restored from the accepted Pages server policy.
+//! Exact-match browser Origin allowlist for the WebSocket and HTTP edge.
+//! The game decides where the list comes from (an environment variable,
+//! a config file) and hands it to [`Policy::parse`].
 use anyhow::{ensure, Result};
 use axum::http::{header, HeaderMap, Uri};
 use std::collections::HashSet;
 
 #[derive(Clone)]
-pub(crate) struct Policy(HashSet<String>);
+pub struct Policy(HashSet<String>);
 
 impl Policy {
-    pub(crate) fn from_env() -> Result<Self> {
-        let configured = std::env::var("XLQY_WEB_ORIGINS").unwrap_or_default();
-        Self::parse(&configured)
-    }
-
-    fn parse(configured: &str) -> Result<Self> {
+    /// A comma-separated list of exact `scheme://host[:port]` origins; an
+    /// empty list admits only requests without an `Origin` header.
+    pub fn parse(configured: &str) -> Result<Self> {
         let mut allowed = HashSet::new();
         for origin in configured
             .split(',')
@@ -39,7 +38,7 @@ impl Policy {
         Ok(Self(allowed))
     }
 
-    pub(crate) fn allows(&self, headers: &HeaderMap) -> bool {
+    pub fn allows(&self, headers: &HeaderMap) -> bool {
         let mut values = headers.get_all(header::ORIGIN).iter();
         let Some(origin) = values.next() else {
             return true;

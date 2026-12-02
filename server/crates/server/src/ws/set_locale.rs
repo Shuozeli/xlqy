@@ -26,7 +26,7 @@ pub(super) async fn respond<S>(
     session_locale: &SessionLocale,
     world: &SharedWorld,
     player: &PlayerState,
-    clock: &dyn crate::simulation_clock::SimulationClock,
+    clock: &dyn engine_clock::SimulationClock,
 ) -> anyhow::Result<bool>
 where
     S: tokio::io::AsyncWriteExt + Unpin,
@@ -56,7 +56,7 @@ async fn switch(
     catalogue_hash: u64,
     world: &SharedWorld,
     player: &PlayerState,
-    clock: &dyn crate::simulation_clock::SimulationClock,
+    clock: &dyn engine_clock::SimulationClock,
 ) -> Vec<Vec<u8>> {
     session_locale.set(locale);
     let mut world = world.lock().await;

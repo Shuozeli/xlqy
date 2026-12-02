@@ -230,7 +230,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(START_MS);
+    world.simulation_clock = engine_clock::controlled_clock_at(START_MS);
     world.simulation_clock.pause().unwrap();
     world.online.insert(player.name.clone(), player.clone());
     world.maps.insert(
