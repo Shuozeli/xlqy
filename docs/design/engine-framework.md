@@ -211,7 +211,7 @@ pub enum Effect<G: Game> {
 拆成五步，每步一个或几个 PR：
 
 - **2a 会话驱动器**：新建 `engine-session`，提供通用的 `drive(link, handler)` 循环和 `SessionHandler` trait（`on_inbound`、`on_event`、`on_map_event`、`deadlines()` / `on_deadline(kind)`、`before_event`、`on_heartbeat`）。计时器统一成"各自声明时钟域（模拟 / 墙钟）和截止时间"，由驱动器按原来的优先顺序等待。仙侣奇缘的循环改写成 `XlqySession: SessionHandler`，行为不变。完成后 `ws.rs` 只剩握手、登录阶段和把连接交给驱动器。
-- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。
+- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里；每个处理函数有进程内单测。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、上线/下线处理）。
 - **2e 单份玩家状态**：会话 actor 是 `Player` 的唯一写者，`World.online` 改为实体公开投影。
@@ -269,7 +269,7 @@ pub enum Effect<G: Game> {
 - [x] 第 1 阶段：`engine-net`
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
-- [ ] 第 2b 阶段：`Outbox` 与类型化效果
+- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序已完成；类型化消息与效果待做）
 - [ ] 第 2c 阶段：命令注册表，命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎
 - [ ] 第 2e 阶段：单份玩家状态
@@ -286,3 +286,4 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 0 阶段（#12）：断线保存在锁外写盘，登录路径的存储与密码哈希走 `spawn_blocking`。
 - 2026-12-02：第 1 阶段（#13）：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
 - 2026-12-02：第 2a 阶段：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。
+- 2026-12-02：第 2b 阶段第一步：处理函数写进 `engine_session::Outbox`（每次写入一帧），驱动器在每次调用后逐帧投递；处理函数不再接触连接。
