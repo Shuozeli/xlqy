@@ -342,7 +342,7 @@ states reports those five states as missing.
 | L1 component | Native in-memory egui/test renderer | One component, all states and transitions | On failure only if useful |
 | L2 composed client | Native or WASM with fake ports | Window composition, z-order, commands, clock | Optional diagnostic |
 | L3 browser integration | WASM in Chromium, controlled assets | Browser/texture/DOM adapter correctness | Checkpoints and failures |
-| L4 real E2E | Production client + server + Redis + FlatBuffers | Cross-process consistency and workflows | Checkpoints and failures |
+| L4 real E2E | Production client + server + SQLite storage + FlatBuffers | Cross-process consistency and workflows | Checkpoints and failures |
 
 Most cases should run at L0 or L1. L4 is deliberately smaller and proves that
 the real adapters preserve the same contracts.
@@ -424,8 +424,8 @@ optional video assembled from selected screenshots
 ```
 
 The run manifest records commit, build profile, trace schema version, protocol
-schema version, browser, viewport, fixture identity, server build, Redis
-namespace, and clock configuration.
+schema version, browser, viewport, fixture identity, server build, storage
+file, and clock configuration.
 
 Test artifacts may use JSON internally. They are files produced by the test
 harness and are never served as production game data. User-reviewable reports

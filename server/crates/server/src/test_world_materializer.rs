@@ -1,5 +1,5 @@
 //! Test-only bridge from a validated declarative world into production durable
-//! models and Redis codecs. This module owns no serving endpoint.
+//! models and storage codecs. This module owns no serving endpoint.
 
 use crate::{db, equipment, guild, inventory, items, passability, skills, task_state};
 #[path = "test_world_pools/mod.rs"]
@@ -7,13 +7,12 @@ mod pools;
 #[path = "test_world_scene/mod.rs"]
 pub mod scene_checkpoint;
 use anyhow::{anyhow, bail, Context, Result};
-use redis::Commands;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use xlqy3_shared::models::{AscClass, AscPath, ItemSlot, PlayerState, SkillEntry};
 use xlqy3_shared::wu_xing::WuXing;
 use xlqy3_test_world::{
@@ -240,7 +239,7 @@ fn materialize(
 }
 
 /// Test-only: validate a declarative world against the production catalogues
-/// and materialize one of its characters without Redis. The in-process
+/// and materialize one of its characters without storage. The in-process
 /// assistant scenario runner uses this so scenario worlds go through exactly
 /// the same `resolve` + `materialize_character` path as seeded browser worlds.
 #[cfg(test)]
@@ -751,44 +750,68 @@ fn ensure_same_durable_player(expected: &PlayerState, actual: &PlayerState) -> R
     Ok(())
 }
 
-fn ensure_isolated_storage_url(storage_url: &str) -> Result<()> {
-    let (_, prefix) = storage_url
-        .split_once('#')
-        .context("test-world storage URL requires an explicit isolated namespace fragment")?;
-    if prefix.len() < 8
-        || !prefix
+/// A test world owns its whole storage: one SQLite file with an absolute path
+/// and a distinctive file name (its namespace, recorded in the provenance).
+fn isolated_storage_path(storage_url: &str) -> Result<PathBuf> {
+    let raw = storage_url
+        .strip_prefix("sqlite://")
+        .or_else(|| storage_url.strip_prefix("sqlite:"))
+        .context("test-world storage must be its own local SQLite file (sqlite:/absolute/path)")?;
+    let path = PathBuf::from(raw);
+    let stem = path
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or_default();
+    if !path.is_absolute()
+        || stem.len() < 8
+        || !stem
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
     {
-        bail!("unsafe test-world Redis namespace {prefix:?}");
+        bail!("unsafe test-world storage file {stem:?}: needs an absolute path and a name of at least 8 letters, digits, '-' or '_'");
     }
-    Ok(())
+    Ok(path)
 }
 
-fn storage_parts(storage_url: &str) -> Result<(&str, &str)> {
-    storage_url
-        .split_once('#')
-        .context("isolated storage URL has no namespace")
+fn ensure_isolated_storage_url(storage_url: &str) -> Result<()> {
+    isolated_storage_path(storage_url).map(|_| ())
+}
+
+fn storage_namespace(storage_url: &str) -> Result<String> {
+    let path = isolated_storage_path(storage_url)?;
+    Ok(path
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or_default()
+        .to_string())
 }
 
 fn ensure_namespace_empty(storage_url: &str) -> Result<()> {
-    let (redis_url, prefix) = storage_parts(storage_url)?;
-    let client = redis::Client::open(redis_url)?;
-    let mut connection = client.get_connection()?;
-    let mut keys = connection.scan_match::<_, String>(format!("{prefix}:*"))?;
-    if keys.next().is_some() {
-        bail!("refusing to overwrite nonempty Redis namespace {prefix:?}");
+    let path = isolated_storage_path(storage_url)?;
+    if path.exists() && db::stored_row_count(storage_url)? != 0 {
+        bail!(
+            "refusing to overwrite nonempty test-world storage {:?}",
+            storage_namespace(storage_url)?
+        );
     }
     Ok(())
 }
 
+/// Delete the world's storage file and its SQLite side files.
 fn clear_namespace(storage_url: &str) -> Result<()> {
-    let (redis_url, prefix) = storage_parts(storage_url)?;
-    let client = redis::Client::open(redis_url)?;
-    let mut connection = client.get_connection()?;
-    let keys: Vec<String> = connection.scan_match(format!("{prefix}:*"))?.collect();
-    if !keys.is_empty() {
-        let _: () = connection.del(keys)?;
+    let path = isolated_storage_path(storage_url)?;
+    for suffix in ["", "-wal", "-shm", "-journal"] {
+        let mut file = path.as_os_str().to_owned();
+        file.push(suffix);
+        match fs::remove_file(&file) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(error).with_context(|| {
+                    format!("remove test-world storage {}", Path::new(&file).display())
+                })
+            }
+        }
     }
     Ok(())
 }
@@ -906,7 +929,7 @@ pub fn seed_world_source(
 
     let catalogue_sha256 = catalogue_hashes(data_root)?;
     let receipt = seed_isolated_storage(storage_url, &materialized)?;
-    let (_, storage_namespace) = storage_parts(&receipt.storage_url)?;
+    let storage_namespace = storage_namespace(&receipt.storage_url)?;
     let initial_player_revisions = receipt
         .player_revisions
         .into_iter()
@@ -924,7 +947,7 @@ pub fn seed_world_source(
             build_identity: options.build_identity.clone(),
             random_seed: world.random_seed,
             clock: world.clock,
-            storage_namespace: storage_namespace.to_string(),
+            storage_namespace,
             initial_player_revisions,
             initial_guild_revision: receipt.guild_revision,
             resolved: receipt.report,
@@ -1023,11 +1046,12 @@ mod tests {
         }
     }
 
-    fn redis_storage_url(label: &str) -> String {
-        let base = std::env::var("XLQY_REDIS_URL")
-            .unwrap_or_else(|_| "redis://127.0.0.1:6379/0".to_string());
-        let base = base.split('#').next().unwrap_or(&base);
-        format!("{base}#xlqy_tw_{label}_{}", Uuid::new_v4().simple())
+    fn isolated_storage_url(label: &str) -> String {
+        let file = std::env::temp_dir().join(format!(
+            "xlqy_tw_{label}_{}.sqlite3",
+            Uuid::new_v4().simple()
+        ));
+        format!("sqlite://{}", file.display())
     }
 
     fn materialized() -> Result<MaterializedTestWorld> {
@@ -1320,9 +1344,9 @@ mod tests {
     }
 
     #[test]
-    fn isolated_seed_round_trips_through_production_redis_codecs() -> Result<()> {
+    fn isolated_seed_round_trips_through_production_storage_codecs() -> Result<()> {
         let world = materialized()?;
-        let storage_url = redis_storage_url("roundtrip");
+        let storage_url = isolated_storage_url("roundtrip");
         let receipt = seed_isolated_storage(&storage_url, &world)?;
         assert_eq!(receipt.storage_url, storage_url);
         assert_eq!(receipt.player_revisions.len(), 4);
@@ -1354,7 +1378,7 @@ mod tests {
     #[test]
     fn partial_seed_failure_removes_only_the_new_namespace() -> Result<()> {
         let world = materialized()?;
-        let storage_url = redis_storage_url("rollback");
+        let storage_url = isolated_storage_url("rollback");
         let error = seed_isolated_storage_inner(&storage_url, &world, Some(1))
             .expect_err("injected failure must abort");
         assert!(error.to_string().contains("injected storage seed failure"));
@@ -1364,19 +1388,21 @@ mod tests {
 
     #[test]
     fn nonempty_namespace_is_refused_without_deleting_existing_data() -> Result<()> {
+        // Arrange: the storage file already holds an account.
         let world = materialized()?;
-        let storage_url = redis_storage_url("occupied");
-        let (redis_url, prefix) = storage_parts(&storage_url)?;
-        let client = redis::Client::open(redis_url)?;
-        let mut connection = client.get_connection()?;
-        let sentinel = format!("{prefix}:sentinel");
-        let _: () = connection.set(&sentinel, "keep")?;
+        let storage_url = isolated_storage_url("occupied");
+        db::init_schema(&storage_url)?;
+        db::register_account(&storage_url, "sentinel-account", "keep-me")?
+            .expect("sentinel account");
 
+        // Act
         let error = seed_isolated_storage(&storage_url, &world)
-            .expect_err("occupied namespace must be rejected");
+            .expect_err("occupied storage must be rejected");
+
+        // Assert
         assert!(error.to_string().contains("refusing to overwrite"));
-        assert_eq!(connection.get::<_, String>(&sentinel)?, "keep");
-        let _: () = connection.del(sentinel)?;
+        assert!(db::account_exists(&storage_url, "sentinel-account")?);
+        clear_namespace(&storage_url)?;
         Ok(())
     }
 

@@ -77,7 +77,7 @@ fn local_sqlite_reopens_account_and_character_list() {
 
 #[test]
 fn local_sqlite_direct_save_advances_past_a_future_revision_hint() {
-    // Arrange: the direct process-authoritative write follows Redis's
+    // Arrange: the direct process-authoritative write follows the
     // max(current, expected) + 1 rule, not equality-rejecting CAS.
     let db = TestDatabase::new();
     save_player(&db.url, "account", &player("hero", 1)).unwrap();
@@ -372,15 +372,29 @@ fn local_sqlite_rejects_unknown_schema_version() {
 }
 
 #[test]
-fn local_sqlite_dispatch_does_not_capture_redis_urls() {
-    // Arrange
-    let url = "redis://127.0.0.1:6379/0#xlqy3";
+fn redis_storage_url_is_refused_without_echoing_it() {
+    // Arrange: a leftover Redis URL, password included.
+    let url = "redis://:hunter2@127.0.0.1:6379/0#xlqy3";
 
     // Act
-    let sqlite = local_sqlite::handles(url);
+    let error = init_schema(url).expect_err("Redis storage was removed");
 
     // Assert
-    assert!(!sqlite);
+    let message = format!("{error:#}");
+    assert!(message.contains("Redis storage was removed"), "{message}");
+    assert!(!message.contains("hunter2"), "{message}");
+}
+
+#[test]
+fn non_sqlite_storage_url_is_refused() {
+    // Arrange
+    let url = "postgres://127.0.0.1/xlqy";
+
+    // Act
+    let error = init_schema(url).expect_err("only SQLite storage exists");
+
+    // Assert
+    assert!(format!("{error:#}").contains("expected sqlite:/absolute/path"));
 }
 
 #[test]

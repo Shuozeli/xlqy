@@ -56,9 +56,12 @@ Start here to understand how the pieces fit together:
 ### 1. Build and run the game server
 
 ```bash
-# Build and start the server in local SQLite mode
+# Build and start the server. Accounts and saves live in one SQLite file named
+# by --storage-url (or XLQY_STORAGE_URL); the path must be absolute. This one is
+# a throwaway file in a temp directory: pick a lasting path to keep the saves.
 cd server
-cargo run --release -p xlqy3-server --bin server -- --desktop-local
+cargo run --release -p xlqy3-server --bin server -- --desktop-local \
+  --storage-url "sqlite:$(mktemp -d)/save.sqlite3"
 ```
 
 ### 2. Build and test the shared client crates (no `assets/` required)

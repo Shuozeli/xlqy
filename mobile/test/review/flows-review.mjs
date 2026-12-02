@@ -13,12 +13,11 @@
 // /debug/simulation/{combat,dialogue}/showcase routes place a monster and the
 // starter task NPC next to the hero. The account and its password are made
 // up for this run on the throwaway server.
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enter, loadFacade, unionNames } from '../../../web-companion/test/e2e/facade/harness.mjs';
+import { enter, loadFacade, moveSavedCharacter, unionNames } from '../../../web-companion/test/e2e/facade/harness.mjs';
 import { openReview } from './kit.mjs';
 
 const mobileDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -146,12 +145,7 @@ try {
     (await enter(mod, options, account)).close();
     await sleep(1500);
     const at = await snap('({ x: d.scene.player.x, y: d.scene.player.y })');
-    const key = `xlqy3:char:e2eobs1:${name}`;
-    const redis = (...args) => execFileSync('redis-cli', ['-p', process.env.XLQY_E2E_REDIS_PORT, ...args], { encoding: 'utf8' });
-    const record = JSON.parse(redis('HGET', key, 'data'));
-    record.player.x = at.x - 96;
-    record.player.y = at.y;
-    redis('HSET', key, 'data', JSON.stringify(record));
+    moveSavedCharacter('e2eobs1', name, at.x - 96, at.y);
     const other = await enter(mod, options, account);
     try {
       const find = `window.__xlqy.frames.actors(performance.now()).find((a) => a.name === ${JSON.stringify(name)})`;
@@ -292,12 +286,8 @@ try {
     await tap('[data-menu="settings"]');
     await tap('[data-action="logout"]');
     await until(`window.xlqyPhone.snapshot.view.screen === ${SCREEN.login}`, 15_000, 'login screen');
-    const key = `xlqy3:char:${who.account}:${who.character}`;
-    const redis = (...args) => execFileSync('redis-cli', ['-p', process.env.XLQY_E2E_REDIS_PORT, ...args], { encoding: 'utf8' });
-    const record = JSON.parse(redis('HGET', key, 'data'));
-    record.player.x = 16_800; // 山鸡, 红蚂蚁, 花蝴蝶, 野山羊, 赤血蝶 graze here
-    record.player.y = 15_696;
-    redis('HSET', key, 'data', JSON.stringify(record));
+    // 山鸡, 红蚂蚁, 花蝴蝶, 野山羊, 赤血蝶 graze here
+    moveSavedCharacter(who.account, who.character, 16_800, 15_696);
     if (PARTS.has('account')) {
       await typeInto('[data-screen="login"] input[name="account"]', account);
       await typeInto('[data-screen="login"] input[name="password"]', password);

@@ -648,7 +648,7 @@ estimate must be confirmed there.
 
 1. **Facade tier (Node, CI, minutes).** These are the probes of this
    diagnosis turned into tests:
-   - Real server, throwaway Redis, token-seeded accounts.
+   - Real server on its own throwaway SQLite file, token-seeded accounts.
    - Assertions:
      - Joystick hold for 4 s at 150 ms RTT keeps at least 90% of samples
        moving and sends no `C2sStand` between aims.
@@ -760,7 +760,7 @@ scratch directory `android-diag/`):
 - `cdp.mjs`, `run_live*.mjs`, `run_render*.mjs`: browser tier.
 - `pack.mjs`, `packstats.mjs`: asset pack analysis.
 
-They need a server, a Redis and seeded tokens, which were all removed.
+They needed a server, a Redis and seeded tokens, which were all removed.
 
 ---
 
@@ -1343,8 +1343,9 @@ action, and the panels are reviewed in a phone viewport.
 - `tools/mobile_atlas/test_build_icons.py`: 3 tests.
 - **Browser-tier review (39 of 39):** `test/review/panels-review.mjs` drives
   the built page, emulating a Pixel 10a (915x412, DPR 2.625, touch), in the
-  headless E2E Chrome. It runs against a throwaway server and Redis through
-  the facade-tier harness (`run.sh`, a resume-token account) and checks:
+  headless E2E Chrome. It runs against a throwaway server on its own temp
+  SQLite file through the facade-tier harness (`run.sh`, a resume-token
+  account) and checks:
   - every menu button is 44 px, is tapped at its drawn position (a real mouse
     event that hit-tests the layout), opens its panel, and back closes it;
   - every panel fits the screen without sideways overflow;

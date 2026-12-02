@@ -95,7 +95,7 @@ async fn assistant_script_item_requires_the_same_character_catalogue_as_client_u
     // Assert
     assert_eq!(failures[0], failures[1]);
     assert!(
-        failures[0].to_lowercase().contains("redis"),
+        failures[0].to_lowercase().contains("storage"),
         "{}",
         failures[0]
     );

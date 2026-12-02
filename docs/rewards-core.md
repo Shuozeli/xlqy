@@ -101,7 +101,7 @@
 
 ### 奖励账本 `reward_ledger`
 
-本地 SQLite（`XLQY_REDIS_URL=sqlite:...`）存储版本从 1 升到 2，打开旧库时在同一个写事务里自动迁移：
+本地 SQLite（`XLQY_STORAGE_URL=sqlite:...`）存储版本从 1 升到 2，打开旧库时在同一个写事务里自动迁移：
 
 ```sql
 CREATE TABLE reward_ledger (
@@ -137,7 +137,7 @@ CREATE TABLE reward_ledger (
 | `pet_spring_exchange:<兑换项>`、`pet_aptitude:<等级>`、`mount_tier:<阶>` | 灵泉兑换、宠物资质、坐骑升阶的消耗（物品列是用掉的材料，元神为负数） |
 | `forge_artifact:<神器>` | 锻造神器的消耗：铜钱、元神是负数，物品列是用掉的碎片 |
 
-Redis 后端写列表 `<前缀>:reward_ledger`，每行是同样字段的制表符分隔文本。两种后端都不存 JSON。
+账本不存 JSON。（曾经的 Redis 后端已于 2026-12 删除，存储只有 SQLite。）
 
 - 写入走后台快照通道（`storage_snapshot.rs`），失败的行留在队列里下次重试，不阻塞游戏。
 - 查询：`db::reward_ledger(存储, 角色, 条数)`（角色为空表示全部，最新的在前）；`db::reward_chest_claimers(存储, 日)` 返回当天领过宝箱的（账号, 角色）。

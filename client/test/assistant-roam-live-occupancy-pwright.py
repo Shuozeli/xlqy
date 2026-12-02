@@ -92,7 +92,7 @@ def source_gate() -> dict:
 def checked_server(args) -> dict:
     identity = LIVE.validate_isolated_backend(
         args.url, args.backend_url, args.expected_route, args.server_pid,
-        args.server_binary, args.expected_server_sha256, args.redis_namespace,
+        args.server_binary, args.expected_server_sha256, args.storage_namespace,
     )
     command = subprocess.run(
         ["ps", "-p", str(args.server_pid), "-o", "command="],
@@ -409,7 +409,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()

@@ -147,7 +147,7 @@ async fn login_state(client: &mut ProductionClient) -> Result<(u8, u64, u32)> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_login_replaces_a_half_open_session_quickly_and_keeps_its_state() -> Result<()> {
     // Arrange: A plays through a relay, walks a step, then its link dies
     // without a FIN (the relay stops reading and forwarding, sockets stay).
@@ -186,7 +186,7 @@ async fn production_login_replaces_a_half_open_session_quickly_and_keeps_its_sta
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_client_resumes_its_character_after_a_graceful_restart() -> Result<()> {
     // Arrange: a password login hands out a resume token; the player walks.
     let server =
@@ -224,7 +224,7 @@ async fn production_client_resumes_its_character_after_a_graceful_restart() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_newer_password_login_revokes_the_old_resume_token() -> Result<()> {
     // Arrange
     let server =
@@ -252,7 +252,7 @@ async fn a_newer_password_login_revokes_the_old_resume_token() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_forgotten_login_no_longer_resumes() -> Result<()> {
     // Arrange: 记住登录状态 unchecked on the login screen sends the stored
     // token back on a short-lived connection.
@@ -282,7 +282,7 @@ async fn a_forgotten_login_no_longer_resumes() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn quitting_the_game_keeps_the_remembered_login() -> Result<()> {
     // Arrange: 退出游戏 saves the character and closes the connection.
     let server =

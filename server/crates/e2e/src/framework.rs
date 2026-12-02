@@ -59,7 +59,7 @@ pub struct TestServer {
 }
 
 impl TestServer {
-    /// Spawn a server on an OS-assigned port with an isolated Redis key prefix.
+    /// Spawn a server on an OS-assigned port with its own in-memory store.
     pub async fn spawn() -> Self {
         Self::spawn_with_data(data_dir()).await
     }
@@ -69,14 +69,9 @@ impl TestServer {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
         let port = listener.local_addr().unwrap().port();
 
-        let redis_base =
-            std::env::var("XLQY_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/0".into());
-        let storage_url = format!(
-            "{}#xlqy3_e2e_{}",
-            redis_base.split('#').next().unwrap(),
-            port
-        );
-        clear_storage(&storage_url).expect("clear e2e Redis storage");
+        // The key of this server's in-memory store (unique per process).
+        let storage_url = format!("memory:xlqy3_e2e_{}_{port}", uuid::Uuid::new_v4().simple());
+        clear_storage(&storage_url).expect("clear e2e storage");
 
         // Load world state.
         let npc_templates = Self::load_npc_templates(&data).unwrap_or_default();
@@ -1455,48 +1450,49 @@ pub async fn run_session(
 
 // ── DB helpers ────────────────────────────────────────────────────────────────
 
-fn redis_spec(storage_url: &str) -> (&str, &str) {
-    storage_url
-        .split_once('#')
-        .unwrap_or((storage_url, "xlqy3_e2e"))
+/// The mock server keeps accounts and characters in memory, one store per
+/// `TestServer` (keyed by its storage key). It never persists anything.
+#[derive(Default)]
+struct MemoryStore {
+    accounts: std::collections::HashMap<String, String>,
+    characters: std::collections::BTreeMap<(String, String), String>,
 }
 
-fn redis_conn(storage_url: &str) -> Result<(String, redis::Connection)> {
-    let (url, prefix) = redis_spec(storage_url);
-    let client = redis::Client::open(url)?;
-    Ok((prefix.to_string(), client.get_connection()?))
-}
-
-fn storage_key(prefix: &str, suffix: impl AsRef<str>) -> String {
-    format!("{prefix}:{}", suffix.as_ref())
+fn with_store<T>(storage_url: &str, action: impl FnOnce(&mut MemoryStore) -> T) -> T {
+    static STORES: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<String, MemoryStore>>,
+    > = std::sync::OnceLock::new();
+    let mut stores = STORES
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    action(stores.entry(storage_url.to_string()).or_default())
 }
 
 fn clear_storage(storage_url: &str) -> Result<()> {
-    use redis::Commands;
-    let (prefix, mut conn) = redis_conn(storage_url)?;
-    let keys: Vec<String> = conn.scan_match(format!("{prefix}:*"))?.collect();
-    if !keys.is_empty() {
-        let _: () = conn.del(keys)?;
-    }
+    with_store(storage_url, |store| *store = MemoryStore::default());
     Ok(())
 }
 
 fn verify_account(storage_url: &str, account: &str, password: &str) -> Result<()> {
-    use redis::Commands;
-    let (prefix, mut conn) = redis_conn(storage_url)?;
-    let key = storage_key(&prefix, format!("account:{account}"));
-    if !conn.exists(&key)? {
-        let _: () = conn.hset(&key, "password", password)?;
-    }
+    with_store(storage_url, |store| {
+        store
+            .accounts
+            .entry(account.to_string())
+            .or_insert_with(|| password.to_string());
+    });
     Ok(())
 }
 
 fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBrief>> {
-    use redis::Commands;
-    let (prefix, mut conn) = redis_conn(storage_url)?;
-    let mut names: Vec<String> =
-        conn.smembers(storage_key(&prefix, format!("account_chars:{account}")))?;
-    names.sort();
+    let names: Vec<String> = with_store(storage_url, |store| {
+        store
+            .characters
+            .keys()
+            .filter(|(owner, _)| owner == account)
+            .map(|(_, name)| name.clone())
+            .collect()
+    });
     let mut out = vec![];
     for name in names {
         let Some(ps) = load_player(storage_url, account, &name)? else {
@@ -1515,26 +1511,22 @@ fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBrief>> {
 }
 
 fn load_player(storage_url: &str, account: &str, name: &str) -> Result<Option<PlayerState>> {
-    use redis::Commands;
-    let (prefix, mut conn) = redis_conn(storage_url)?;
-    let json: Option<String> = conn.hget(
-        storage_key(&prefix, format!("char:{account}:{name}")),
-        "data",
-    )?;
+    let json = with_store(storage_url, |store| {
+        store
+            .characters
+            .get(&(account.to_string(), name.to_string()))
+            .cloned()
+    });
     Ok(json.map(|json| serde_json::from_str(&json)).transpose()?)
 }
 
 fn save_player(storage_url: &str, account: &str, player: &PlayerState) -> Result<()> {
-    let (prefix, mut conn) = redis_conn(storage_url)?;
     let json = serde_json::to_string(player)?;
-    let key = storage_key(&prefix, format!("char:{account}:{}", player.name));
-    let _: () = redis::pipe()
-        .hset(&key, "data", json)
-        .sadd(
-            storage_key(&prefix, format!("account_chars:{account}")),
-            &player.name,
-        )
-        .query(&mut conn)?;
+    with_store(storage_url, |store| {
+        store
+            .characters
+            .insert((account.to_string(), player.name.clone()), json);
+    });
     Ok(())
 }
 

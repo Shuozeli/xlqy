@@ -22,7 +22,7 @@ fn divine_view(message: &S2cMsg) -> Option<&NpcView> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_observer_sees_divine_weapon_and_treasure_clothes_classes() -> Result<()> {
     // Arrange
     let server =
@@ -50,7 +50,7 @@ async fn production_observer_sees_divine_weapon_and_treasure_clothes_classes() -
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_unequipping_the_divine_weapon_clears_its_glow_for_observers() -> Result<()> {
     // Arrange
     let server =

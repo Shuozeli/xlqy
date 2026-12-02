@@ -41,7 +41,7 @@ flowchart TB
     subgraph Backing["Runtime Data & Persistence"]
         Clock["simulation_clock"]
         Data["data/ Typed Catalogues"]
-        DB["db/ + SnapshotSink<br/>(SQLite local/online or Redis)"]
+        DB["db/ + SnapshotSink<br/>(one SQLite file, local and online)"]
     end
 
     Origin --> WS
@@ -65,7 +65,7 @@ flowchart TB
 ```
 
 ### Startup Modes
-- **Online server mode**: Binds to `XLQY_BIND` (default TCP listener behind a TLS reverse proxy like Caddy), enforces `XLQY_WEB_ORIGINS` exact-match browser Origin checks (`src/web_origin/`), and persists state to SQLite (`XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3`) or Redis.
+- **Online server mode**: Binds to `XLQY_BIND` (default TCP listener behind a TLS reverse proxy like Caddy), enforces `XLQY_WEB_ORIGINS` exact-match browser Origin checks (`src/web_origin/`), and persists state to one SQLite file (`XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`, or `--storage-url`). The storage URL is required: only `sqlite:/absolute/path` is accepted, and the server creates the schema (WAL mode) when it starts.
 - **Desktop local mode (`--desktop-local --strict-accounts`)**: Spawned by `desktop/electron/server_child.js` on loopback (`127.0.0.1`), storing solo saves in a private SQLite database inside the user's app data folder.
 - **Simulation clock (`src/simulation_clock.rs`)**: Supports deterministic virtual time advancement in tests and E2E runs without wall-clock sleeps.
 
@@ -87,7 +87,7 @@ Server game features are organized across three cooperating layers:
 | **AFK, Progression & Rewards** | `afk/`, `rewards/`, `reward_grant.rs`, `goals/`, `operations/`, `session/operations/`, `world/source_activity_minute/` | Offline settlement, AFK quest loops, daily commissions, activity bar/chests/check-in, weekly/season/achievement rewards, and scheduled event calendar. |
 | **Items, Equipment & Economy** | `items.rs`, `item_commands.rs`, `item_extensions.rs`, `item_services/`, `inventory/`, `equipment.rs`, `equipment_lines/`, `equipment_progression/`, `session/{equipment_refine,equipment_upgrade,item_preparation}`, `crafting/`, `gathering/`, `loot.rs`, `shop/`, `direct_trade.rs`, `vending.rs`, `treasure/` | Inventory/storage, equipment tiers/forging/refining/pity/timed scrolls, life skills & gathering, NPC & cash shops, player-to-player direct trade, stalls, loot, and treasure chests. |
 | **Companions & Social** | `pets/`, `mounts.rs`, `pet_mount/`, `summons.rs`, `session/{companion_control,trials,team_request}`, `world/companion_control/`, `party.rs`, `guild/`, `social.rs`, `marriage.rs`, `flowers.rs`, `world_chat.rs`, `ranking.rs`, `player_log/` | Pets, mounts, aptitude/tier trials (`灵兽谷`/`御风台`), summons, teams/parties, guilds, friends/enemies, marriage, chat channels, rankings, and player event logs. |
-| **Persistence** | `db/`, `storage_snapshot.rs` | Versioned SQLite & Redis persistence for accounts, characters, active names, guilds, and atomic save-on-disconnect/shutdown. |
+| **Persistence** | `db/`, `storage_snapshot.rs` | Versioned SQLite persistence for accounts, characters, active names, guilds, and atomic save-on-disconnect/shutdown. |
 
 ## Related Design Docs
 - [Server Modularization Design](../server-modularization-design.md)

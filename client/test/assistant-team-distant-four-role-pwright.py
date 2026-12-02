@@ -677,7 +677,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--source-build-binary", required=True, type=Path)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--fixture", required=True, type=Path)
     parser.add_argument("--fixture-provenance", required=True, type=Path)
     parser.add_argument("--wasm-path", required=True, type=Path)
@@ -709,7 +709,7 @@ def main() -> None:
     browsers = {}
     try:
         report["fixture"] = fixture_gate(args.fixture, args.fixture_provenance,
-                                          args.redis_namespace)
+                                          args.storage_namespace)
         source_sha = sha256(args.source_build_binary)
         isolated_sha = sha256(args.server_binary)
         report["source_build"] = {

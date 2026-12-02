@@ -24,7 +24,7 @@ fn register(account: &str) -> C2sMsg {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_registration_creates_a_character_and_enters_the_world() -> Result<()> {
     // Arrange
     let server =

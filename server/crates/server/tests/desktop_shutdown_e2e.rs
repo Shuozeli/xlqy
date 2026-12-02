@@ -1,10 +1,9 @@
-//! Opt-in desktop-local persistence and resource proofs. Redis tests use an
-//! isolated DB15 namespace; SQLite uses one unique temporary file. Set
-//! `XLQY_E2E_BIND_IP` to this machine's Tailscale IPv4 address.
+//! Opt-in desktop-local persistence and resource proofs. Each test uses one
+//! unique temporary SQLite file. Set `XLQY_E2E_BIND_IP` to a non-loopback
+//! IPv4 address of this machine.
 
 use anyhow::{anyhow, bail, Context, Result};
 use futures_util::{SinkExt, StreamExt};
-use redis::Commands;
 #[cfg(unix)]
 use std::os::unix::{
     ffi::OsStrExt,
@@ -31,7 +30,6 @@ use xlqy3_shared::{
     proto::wrapper::xlqy3::proto as p,
 };
 
-const REDIS_DB15_URL: &str = "redis://127.0.0.1:6379/15";
 const READY_TIMEOUT: Duration = Duration::from_secs(90);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(45);
 const FRAME_TIMEOUT: Duration = Duration::from_secs(10);
@@ -39,145 +37,6 @@ const FRAME_TIMEOUT: Duration = Duration::from_secs(10);
 const READY_PATH: &str = "/";
 
 type WsStream = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
-
-struct IsolatedServer {
-    prefix: String,
-    bind_ip: IpAddr,
-    child: Option<Child>,
-}
-
-impl IsolatedServer {
-    fn new(bind_ip: IpAddr) -> Result<Self> {
-        let unique = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-        let prefix = format!("xlqy-desktop-shutdown-e2e-{}-{unique}", std::process::id());
-        let scope = Self {
-            prefix,
-            bind_ip,
-            child: None,
-        };
-        if !scope.keys()?.is_empty() {
-            bail!("isolated DB15 namespace unexpectedly already exists");
-        }
-        Ok(scope)
-    }
-
-    fn storage_url(&self) -> String {
-        format!("{REDIS_DB15_URL}#{}", self.prefix)
-    }
-
-    fn keys(&self) -> Result<Vec<String>> {
-        let mut conn = redis::Client::open(REDIS_DB15_URL)?.get_connection()?;
-        let keys = conn
-            .scan_match::<_, String>(format!("{}:*", self.prefix))?
-            .collect();
-        Ok(keys)
-    }
-
-    fn character_revision(&self, account: &str, name: &str) -> Result<i64> {
-        let mut conn = redis::Client::open(REDIS_DB15_URL)?.get_connection()?;
-        let key = format!("{}:char:{account}:{name}", self.prefix);
-        conn.hget::<_, _, Option<i64>>(&key, "revision")?
-            .with_context(|| format!("missing saved character revision at {key}"))
-    }
-
-    fn cleanup(&self) -> Result<usize> {
-        let keys = self.keys()?;
-        let mut conn = redis::Client::open(REDIS_DB15_URL)?.get_connection()?;
-        for key in &keys {
-            anyhow::ensure!(
-                key.starts_with(&format!("{}:", self.prefix)),
-                "refusing to delete a key outside the isolated namespace"
-            );
-            let deleted: usize = conn.del(key)?;
-            anyhow::ensure!(deleted == 1, "isolated key vanished before exact deletion");
-        }
-        anyhow::ensure!(
-            self.keys()?.is_empty(),
-            "isolated namespace remains after cleanup"
-        );
-        Ok(keys.len())
-    }
-
-    fn spawn(&mut self, port: u16) -> Result<()> {
-        anyhow::ensure!(self.child.is_none(), "previous server is still owned");
-        let game_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let child = Command::new(env!("CARGO_BIN_EXE_server"))
-            .arg("--desktop-local")
-            .arg("--data")
-            .arg(game_root.join("data"))
-            .arg("--ws-plain-bind")
-            .arg(SocketAddr::new(self.bind_ip, port).to_string())
-            .arg("--redis-url")
-            .arg(self.storage_url())
-            .env("RUST_LOG", "error")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .stderr(Stdio::inherit())
-            .spawn()
-            .context("start isolated desktop-local server")?;
-        self.child = Some(child);
-        Ok(())
-    }
-
-    async fn wait_ready(&mut self, port: u16) -> Result<()> {
-        let deadline = Instant::now() + READY_TIMEOUT;
-        let addr = SocketAddr::new(self.bind_ip, port);
-        loop {
-            if let Some(status) = self.child.as_mut().unwrap().try_wait()? {
-                bail!("desktop-local server exited before map readiness: {status}");
-            }
-            if server_is_ready(addr).await {
-                return Ok(());
-            }
-            if Instant::now() >= deadline {
-                bail!("desktop-local map did not become ready within 90 seconds");
-            }
-            tokio::time::sleep(Duration::from_millis(200)).await;
-        }
-    }
-
-    async fn shutdown_and_wait(&mut self, port: u16) -> Result<()> {
-        let child = self.child.as_mut().context("server was not started")?;
-        child
-            .stdin
-            .take()
-            .context("server shutdown pipe missing")?
-            .write_all(b"shutdown\n")?;
-        let deadline = Instant::now() + SHUTDOWN_TIMEOUT;
-        loop {
-            if let Some(status) = child.try_wait()? {
-                anyhow::ensure!(
-                    status.success(),
-                    "server denied save acknowledgement: {status}"
-                );
-                self.child.take();
-                anyhow::ensure!(
-                    TcpStream::connect(SocketAddr::new(self.bind_ip, port))
-                        .await
-                        .is_err(),
-                    "desktop-local port remains open after acknowledged shutdown"
-                );
-                return Ok(());
-            }
-            if Instant::now() >= deadline {
-                bail!("server did not acknowledge durable save within 45 seconds");
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-    }
-}
-
-impl Drop for IsolatedServer {
-    fn drop(&mut self) {
-        if let Some(mut child) = self.child.take() {
-            let _ = child.kill();
-            let _ = child.wait();
-        }
-        if let Err(error) = self.cleanup() {
-            eprintln!("isolated DB15 namespace cleanup failed: {error:#}");
-        }
-    }
-}
 
 struct LocalSqliteServer {
     directory: PathBuf,
@@ -265,7 +124,7 @@ impl LocalSqliteServer {
             .arg(game_root.join("data"))
             .arg("--ws-plain-bind")
             .arg(SocketAddr::new(self.bind_ip, port).to_string())
-            .arg("--redis-url")
+            .arg("--storage-url")
             .arg(self.storage_url())
             .env("RUST_LOG", "error")
             .stdin(Stdio::piped())
@@ -381,7 +240,7 @@ impl PrivateUnixServer {
                 .arg(game_root.join("data"))
                 .arg("--ws-unix-socket")
                 .arg(&self.socket)
-                .arg("--redis-url")
+                .arg("--storage-url")
                 .arg(format!("sqlite:{}", self.database.display()))
                 .env("RUST_LOG", "error")
                 .stdin(Stdio::piped())
@@ -661,10 +520,10 @@ fn reserve_port(bind_ip: IpAddr) -> Result<u16> {
 }
 
 #[tokio::test]
-#[ignore = "requires local Redis DB15 and XLQY_E2E_BIND_IP"]
+#[ignore = "requires XLQY_E2E_BIND_IP; uses one unique temporary SQLite file"]
 async fn authenticated_game_transport_refuses_maps_and_serves_bounded_typed_paths() -> Result<()> {
     // Arrange: admit a real character to the authoritative current map on a
-    // unique Redis namespace. Resource replies share the binary game WS.
+    // unique temporary SQLite save. Resource replies share the binary game WS.
     let bind_ip: IpAddr = std::env::var("XLQY_E2E_BIND_IP")
         .context("set XLQY_E2E_BIND_IP to the Mac's Tailscale IPv4")?
         .parse()?;
@@ -672,7 +531,7 @@ async fn authenticated_game_transport_refuses_maps_and_serves_bounded_typed_path
         !bind_ip.is_loopback(),
         "bind must use the Tailscale interface"
     );
-    let mut server = IsolatedServer::new(bind_ip)?;
+    let mut server = LocalSqliteServer::new(bind_ip)?;
     let account = format!("resource-e2e-{}", std::process::id());
     let character = format!("资源{:05}", std::process::id() % 100_000);
     let port = reserve_port(bind_ip)?;
@@ -836,139 +695,15 @@ async fn authenticated_game_transport_refuses_maps_and_serves_bounded_typed_path
     drop(ws);
     server.shutdown_and_wait(port).await?;
     let removed = server.cleanup()?;
-    eprintln!("authenticated resource E2E passed; cleaned {removed} exact DB15 keys");
-    Ok(())
-}
-
-#[tokio::test]
-#[ignore = "requires local Redis DB15 and XLQY_E2E_BIND_IP"]
-async fn desktop_local_disconnect_save_survives_graceful_shutdown_and_restart() -> Result<()> {
-    // Arrange: only this unique DB15 prefix is writable; no browser or GUI is
-    // involved. The same authoritative binary is restarted for the read-back.
-    let bind_ip: IpAddr = std::env::var("XLQY_E2E_BIND_IP")
-        .context("set XLQY_E2E_BIND_IP to the Mac's Tailscale IPv4")?
-        .parse()?;
-    anyhow::ensure!(
-        !bind_ip.is_loopback(),
-        "bind must use the Tailscale interface"
-    );
-    let mut server = IsolatedServer::new(bind_ip)?;
-    let account = format!("solo-e2e-{}", std::process::id());
-    let character = format!("单机{:05}", std::process::id() % 100_000);
-    let port = reserve_port(bind_ip)?;
-    server.spawn(port)?;
-    server.wait_ready(port).await?;
-
-    // Act: create and admit a real character over binary FlatBuffers WS, then
-    // close it while the child is asked to perform its durable shutdown.
-    let (mut ws, _) = connect_async(format!("ws://{bind_ip}:{port}/ws")).await?;
-    send(
-        &mut ws,
-        C2sMsg::Login {
-            account: account.clone(),
-            password: "isolated-desktop-e2e-password".into(),
-            version: xlqy3_shared::LOGIN_VERSION,
-            client_kind: xlqy3_shared::models::ClientKind::Unspecified,
-            locale: Default::default(),
-        },
-    )
-    .await?;
-    match receive_until(&mut ws, |msg| matches!(msg, S2cMsg::LoginOk { .. })).await? {
-        S2cMsg::LoginOk { chars } => anyhow::ensure!(chars.is_empty(), "account was not new"),
-        _ => unreachable!(),
-    }
-    send(
-        &mut ws,
-        C2sMsg::CreateChar {
-            name: character.clone(),
-            gender: 0,
-            portrait: 0,
-            profession: 0,
-        },
-    )
-    .await?;
-    match receive_until(&mut ws, |msg| {
-        matches!(msg, S2cMsg::CreateCharResult { .. })
-    })
-    .await?
-    {
-        S2cMsg::CreateCharResult {
-            ok: true,
-            character: Some(created),
-            ..
-        } => anyhow::ensure!(created.name == character, "created a different character"),
-        other => bail!("character creation failed: {other:?}"),
-    }
-    let (start_x, start_y) =
-        match receive_until(&mut ws, |msg| matches!(msg, S2cMsg::EnterMap { .. })).await? {
-            S2cMsg::EnterMap { x, y, .. } => (x, y),
-            _ => unreachable!(),
-        };
-    let (moved_x, moved_y) = move_to_nearby(&mut ws, start_x, start_y).await?;
-    let revision_before_disconnect = server.character_revision(&account, &character)?;
-    send(&mut ws, C2sMsg::Quit).await?;
-    drop(ws);
-    server.shutdown_and_wait(port).await?;
-    let revision_after_disconnect = server.character_revision(&account, &character)?;
-
-    // Assert: exit 0 followed a *new* durable disconnect save, and the next
-    // server process can list and select that character from the same store.
-    anyhow::ensure!(
-        revision_after_disconnect > revision_before_disconnect,
-        "disconnect did not advance durable character revision"
-    );
-    server.spawn(port)?;
-    server.wait_ready(port).await?;
-    let (mut ws, _) = connect_async(format!("ws://{bind_ip}:{port}/ws")).await?;
-    send(
-        &mut ws,
-        C2sMsg::Login {
-            account: account.clone(),
-            password: "isolated-desktop-e2e-password".into(),
-            version: xlqy3_shared::LOGIN_VERSION,
-            client_kind: xlqy3_shared::models::ClientKind::Unspecified,
-            locale: Default::default(),
-        },
-    )
-    .await?;
-    match receive_until(&mut ws, |msg| matches!(msg, S2cMsg::LoginOk { .. })).await? {
-        S2cMsg::LoginOk { chars } => anyhow::ensure!(
-            chars.iter().any(|entry| entry.name == character),
-            "saved character absent from restart lobby"
-        ),
-        _ => unreachable!(),
-    }
-    send(
-        &mut ws,
-        C2sMsg::SelectChar {
-            name: character.clone(),
-        },
-    )
-    .await?;
-    match receive_until(&mut ws, |msg| matches!(msg, S2cMsg::EnterMap { .. })).await? {
-        S2cMsg::EnterMap { x, y, .. } => anyhow::ensure!(
-            (x, y) == (moved_x, moved_y),
-            "restart recovered ({x}, {y}) instead of saved ({moved_x}, {moved_y})"
-        ),
-        _ => unreachable!(),
-    }
-    send(&mut ws, C2sMsg::Quit).await?;
-    drop(ws);
-    server.shutdown_and_wait(port).await?;
-    anyhow::ensure!(
-        server.character_revision(&account, &character)? > revision_after_disconnect,
-        "restart session did not save on disconnect"
-    );
-    let removed = server.cleanup()?;
-    eprintln!("desktop-local persistence E2E passed; cleaned {removed} exact DB15 keys");
+    eprintln!("authenticated resource E2E passed; cleaned {removed} exact files");
     Ok(())
 }
 
 #[tokio::test]
 #[ignore = "requires XLQY_E2E_BIND_IP; uses one unique temporary SQLite file"]
-async fn desktop_local_sqlite_save_survives_shutdown_and_restart_without_redis() -> Result<()> {
+async fn desktop_local_sqlite_save_survives_shutdown_and_restart() -> Result<()> {
     // Arrange: the only persistent state is a unique SQLite file under a
-    // temporary directory. No Redis connection is created by this test.
+    // temporary directory.
     let bind_ip: IpAddr = std::env::var("XLQY_E2E_BIND_IP")
         .context("set XLQY_E2E_BIND_IP to the Mac's Tailscale IPv4")?
         .parse()?;
@@ -1094,7 +829,7 @@ async fn desktop_local_sqlite_save_survives_shutdown_and_restart_without_redis()
 #[tokio::test]
 #[ignore = "private Unix transport smoke; creates one unique temporary SQLite file"]
 async fn desktop_private_unix_socket_serves_typed_map_and_binary_game_websocket() -> Result<()> {
-    // Arrange: no IP address, TCP port, Redis service, or browser is involved.
+    // Arrange: no IP address, TCP port, or browser is involved.
     let mut server = PrivateUnixServer::new()?;
     let directory_mode = fs::metadata(&server.directory)?.permissions().mode() & 0o777;
     server.spawn()?;

@@ -99,12 +99,14 @@ def validate_isolated_backend(
                              check=True, capture_output=True, text=True).stdout.strip()
     tokens = shlex.split(command)
     assert tokens and "--debug-simulation" in tokens
-    assert "--ws-plain-bind" in tokens and "--redis-url" in tokens
+    assert "--ws-plain-bind" in tokens and "--storage-url" in tokens
     bound = tokens[tokens.index("--ws-plain-bind") + 1]
     bound_ip, separator, bound_port = bound.rpartition(":")
     assert separator and int(bound_port) == port
     assert ipaddress.ip_address(bound_ip) in ipaddress.ip_network("100.64.0.0/10")
-    assert f"#{namespace}" in tokens[tokens.index("--redis-url") + 1]
+    storage_url = tokens[tokens.index("--storage-url") + 1]
+    assert storage_url.startswith("sqlite:") and storage_url.endswith(f"/{namespace}.sqlite3"), \
+        "wrong isolated save"
     cwd_lines = subprocess.run(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
                                check=True, capture_output=True, text=True).stdout.splitlines()
     cwd = [line[1:] for line in cwd_lines if line.startswith("n")]
@@ -120,7 +122,7 @@ def validate_isolated_backend(
         assert response.status == 200
     return {"server_pid": pid, "server_binary_sha256": expected_sha256,
             "backend_origin": origin, "backend_port": port,
-            "redis_namespace": namespace, "isolated_listener_verified": True}
+            "storage_namespace": namespace, "isolated_listener_verified": True}
 
 
 def _u16(data: bytes, at: int) -> int:
@@ -579,7 +581,7 @@ def main() -> None:
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--server-binary", required=True, type=Path)
     parser.add_argument("--expected-server-sha256", required=True)
-    parser.add_argument("--redis-namespace", required=True)
+    parser.add_argument("--storage-namespace", required=True)
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
@@ -590,7 +592,7 @@ def main() -> None:
     source = source_gate()
     server = validate_isolated_backend(
         args.url, args.backend_url, args.expected_route, args.server_pid,
-        args.server_binary, args.expected_server_sha256, args.redis_namespace,
+        args.server_binary, args.expected_server_sha256, args.storage_namespace,
     )
     args.work_dir.mkdir(parents=True)
     args.out.mkdir(parents=True)

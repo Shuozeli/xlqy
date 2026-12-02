@@ -211,12 +211,12 @@ done
 sqlite3 /var/lib/xlqy/backups/save.sqlite3.starter-mount-$ts 'PRAGMA integrity_check;'
 # 先空跑，再执行（与服务进程同一用户、同一时区）
 cd /opt/xlqy/current
-sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
+sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
   ./server --data /opt/xlqy/current/data --backfill-starter-mount --dry-run
-sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
+sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
   ./server --data /opt/xlqy/current/data --backfill-starter-mount
 # 再跑一次空跑确认：upgraded=0 granted=0，全部 already_maxed
-sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_REDIS_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
+sudo -u xlqy env TZ=Asia/Shanghai RUST_LOG=warn XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3 \
   ./server --data /opt/xlqy/current/data --backfill-starter-mount --dry-run
 systemctl start xlqy-server
 ```
@@ -261,7 +261,7 @@ characters scanned=N upgraded=U granted=G (bag=B storage=S) already_maxed=A skip
 `server/deploy/online/reset-online-data.sh`，在游戏主机上以 root 运行：先
 `sudo bash reset-online-data.sh --dry-run` 查看，再 `sudo bash reset-online-data.sh --yes`。
 线上所有持久状态（账号、角色、名字索引、恢复命令、帮派注册表）都在
-`/var/lib/xlqy/save.sqlite3`（另有 -wal/-shm），没有 Redis。脚本：检查存储 URL 和在线人数
+`/var/lib/xlqy/save.sqlite3`（另有 -wal/-shm），没有别的存储。脚本：检查存储 URL 和在线人数
 （有人在线需 `--force`）→ 停服 → 把三个文件备份为
 `/var/lib/xlqy/backups/<文件名>.reset-<UTC 时间>` 并逐字节校验、`integrity_check` →
 删除 → 启动（服务端自动建空表）→ 检查健康和空表。恢复方法写在脚本开头。

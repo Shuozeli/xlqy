@@ -45,7 +45,7 @@ fn browser_e2e_accepts_a_reachable_bind_address() {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_player_stand_expression_reaches_nearby_peer() -> Result<()> {
     // Arrange
     const WORLD: &str =

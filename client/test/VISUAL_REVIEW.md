@@ -45,7 +45,7 @@ XLQY_SHARD_TOTAL=2 XLQY_SHARD_INDEX=1 pnpm run scenario-review
 
 分片编号从 `0` 开始。分片器按逻辑推进次数、截图次数和最大 setup 重试次数估算成本，
 保证所有场景恰好进入一个 shard，并保持稳定分配。并发运行时，每个 shard 必须连接
-独立的 debug-simulation 服务实例和 Redis key prefix；服务端暂停/推进时钟是实例级状态，
+独立的 debug-simulation 服务实例（各自使用自己的 SQLite 存储文件）；服务端暂停/推进时钟是实例级状态，
 两个 shard 共享同一服务会互相改变逻辑时间。
 
 测试模式可在页面 URL 中传入 `ws-url` 和 `asset-base`，让同一个 WASM 构建连接不同的

@@ -11,20 +11,20 @@
 # A suite without `run` is listed for the inventory and points at `how`; it
 # is not automated yet.
 #
-# Needs: cargo, node, pnpm, uv, wasm-bindgen (tools on PATH); redis (uses
-# XLQY_REDIS_URL, else starts a throwaway redis-server: never the developer's
-# own Redis); chrome-cdp (a CDP browser answers: XLQY_CDP_URL, default the
-# headless E2E Chrome of tools/e2e/headless-chrome.sh on 127.0.0.1:9223); assets (XLQY_TEST_ASSETS or
+# Needs: cargo, node, pnpm, uv, wasm-bindgen (tools on PATH); chrome-cdp (a
+# CDP browser answers: XLQY_CDP_URL, default the headless E2E Chrome of
+# tools/e2e/headless-chrome.sh on 127.0.0.1:9223); assets (XLQY_TEST_ASSETS or
 # the private assets/ checkout); client-fonts (client/assets/fonts);
-# original-sources (the original server and
-# client sources beside the checkout); windows-host, phone (a person sets
-# them up).
+# original-sources (the original server and client sources beside the
+# checkout); windows-host, phone (a person sets them up). Server tests need
+# no database service: each test or harness run stores its saves in its own
+# temporary SQLite file and deletes it afterwards.
 
 version = 1
 
 [tiers]
 pr = "Every pull request and push to main (CI): offline, minutes, no private inputs."
-nightly = "Unattended on a test machine: live servers, Redis, a CDP browser."
+nightly = "Unattended on a test machine: live servers on throwaway SQLite files, a CDP browser."
 release = "Before every release: nightly plus private inputs, Windows and the slow link."
 manual = "Only by name: needs a person, a device or a long run."
 
@@ -46,7 +46,7 @@ category = "rules"
 title = "Server workspace: rules, shared crate, test world, compilers, ratchets, protocol E2E"
 cwd = "server"
 run = [["cargo", "test", "--release", "--workspace", "--features", "xlqy3-server/test-world-harness"]]
-needs = ["cargo", "redis"]
+needs = ["cargo"]
 minutes = 8
 ci_job = "rust-server"
 
@@ -168,10 +168,10 @@ ci_job = "python"
 id = "server-production-e2e"
 tier = "nightly"
 category = "server-e2e"
-title = "Production server E2E on isolated Redis (login, snapshot, social, combat; some cases drive the web client)"
+title = "Production server E2E on isolated SQLite (login, snapshot, social, combat; some cases drive the web client)"
 cwd = "server"
 run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "production_e2e", "--", "--ignored", "--test-threads=1"]]
-needs = ["cargo", "redis", "chrome-cdp"]
+needs = ["cargo", "chrome-cdp"]
 minutes = 20
 how = "docs/web-companion/codelabs.md"
 
@@ -180,7 +180,7 @@ id = "server-browser-e2e"
 tier = "nightly"
 category = "browser-e2e"
 title = "The *_pwright_e2e / *_browser_e2e server tests: real client, real server, 30+ targets"
-needs = ["cargo", "redis", "chrome-cdp", "uv", "pnpm"]
+needs = ["cargo", "chrome-cdp", "uv", "pnpm"]
 minutes = 90
 how = "docs/visual-e2e-harness.md; one `cargo test --features test-world-harness --test <target> -- --ignored` per target. Their ignore reasons still ask for the dedicated Chrome CDP profile, so they are not unattended yet."
 
@@ -269,5 +269,5 @@ category = "server-e2e"
 title = "Long multi-client load soak"
 cwd = "server"
 run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "long_play_load_soak_e2e", "--", "--ignored", "--nocapture"]]
-needs = ["cargo", "redis"]
+needs = ["cargo"]
 minutes = 60

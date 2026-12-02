@@ -10,10 +10,10 @@
 
 `run` executes each selected suite's steps in its directory and prints one
 line per suite and a summary. A suite whose needs are missing is skipped
-with the reason, or fails with --strict (CI). The `redis` need never uses
-the developer's own Redis: it takes XLQY_REDIS_URL or starts a throwaway
-redis-server for the run. `check` validates the manifest and that every
-`pr` suite is run by its CI job.
+with the reason, or fails with --strict (CI). Server tests store their
+saves in their own temporary SQLite files, so no suite needs a database
+service. `check` validates the manifest and that every `pr` suite is run by
+its CI job.
 """
 
 from __future__ import annotations
@@ -22,14 +22,11 @@ import argparse
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
-import tempfile
 import time
 import tomllib
 import urllib.request
-from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,7 +35,7 @@ MANIFEST = REPO / "tools/test/suites.toml"
 CI_WORKFLOW = REPO / ".github/workflows/ci.yml"
 TIER_ORDER = ("pr", "nightly", "release")
 TOOL_NEEDS = {"cargo": "cargo", "node": "node", "pnpm": "pnpm", "uv": "uv", "wasm-bindgen": "wasm-bindgen"}
-OTHER_NEEDS = {"redis", "chrome-cdp", "assets", "client-fonts", "original-sources", "windows-host", "phone"}
+OTHER_NEEDS = {"chrome-cdp", "assets", "client-fonts", "original-sources", "windows-host", "phone"}
 FIELDS = {"id", "tier", "category", "title", "cwd", "run", "env", "needs", "minutes", "ci_job", "how"}
 
 
@@ -187,8 +184,6 @@ def missing_need(need: str, env: dict[str, str]) -> str | None:
         return None if env.get("WASM_BINDGEN") or shutil.which("wasm-bindgen") or cached else "wasm-bindgen is not installed"
     if need in TOOL_NEEDS:
         return None if shutil.which(TOOL_NEEDS[need]) else f"{need} is not on PATH"
-    if need == "redis":
-        return None if env.get("XLQY_REDIS_URL") or shutil.which("redis-server") else "no XLQY_REDIS_URL and no redis-server"
     if need == "chrome-cdp":
         # The browser suites default to the headless E2E Chrome
         # (tools/e2e/headless-chrome.sh); XLQY_CDP_URL names another one.
@@ -213,68 +208,37 @@ def missing_need(need: str, env: dict[str, str]) -> str | None:
     return f"{need} is set up by a person"
 
 
-@contextmanager
-def throwaway_redis():
-    """A redis-server on a free loopback port with no persistence, stopped afterwards."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
-    with tempfile.TemporaryDirectory(prefix="xlqy-test-redis-") as work:
-        process = subprocess.Popen(
-            ["redis-server", "--port", str(port), "--bind", "127.0.0.1", "--save", "", "--appendonly", "no", "--dir", work],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        try:
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                try:
-                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-                    break
-                except OSError:
-                    time.sleep(0.1)
-            else:
-                raise SystemExit("throwaway redis-server did not start")
-            yield f"redis://127.0.0.1:{port}/0"
-        finally:
-            process.terminate()
-            process.wait(timeout=10)
-
-
 def run_suites(suites: list[Suite], strict: bool, dry_run: bool) -> int:
     results = []
-    with ExitStack() as stack:
-        base = dict(os.environ)
-        if any("redis" in s.needs and s.run for s in suites) and not base.get("XLQY_REDIS_URL") and shutil.which("redis-server") and not dry_run:
-            base["XLQY_REDIS_URL"] = stack.enter_context(throwaway_redis())
-        if any("assets" in s.needs for s in suites) and not base.get("XLQY_TEST_ASSETS") and (REPO / "assets/maps").is_dir():
-            base["XLQY_TEST_ASSETS"] = str((REPO / "assets").resolve())
-        for suite in suites:
-            env = {**base, **suite.env}
-            if not suite.run:
-                results.append((suite, "SKIP", 0.0, f"not automated: {suite.how}"))
-                print(f"SKIP {suite.id}: not automated ({suite.how})", flush=True)
+    base = dict(os.environ)
+    if any("assets" in s.needs for s in suites) and not base.get("XLQY_TEST_ASSETS") and (REPO / "assets/maps").is_dir():
+        base["XLQY_TEST_ASSETS"] = str((REPO / "assets").resolve())
+    for suite in suites:
+        env = {**base, **suite.env}
+        if not suite.run:
+            results.append((suite, "SKIP", 0.0, f"not automated: {suite.how}"))
+            print(f"SKIP {suite.id}: not automated ({suite.how})", flush=True)
+            continue
+        missing = [why for need in suite.needs if (why := missing_need(need, env))]
+        if missing:
+            verdict = "FAIL" if strict else "SKIP"
+            results.append((suite, verdict, 0.0, "; ".join(missing)))
+            print(f"{verdict} {suite.id}: {'; '.join(missing)}", flush=True)
+            continue
+        print(f"==> {suite.id} ({suite.cwd}): {suite.title}", flush=True)
+        start = time.monotonic()
+        verdict, detail = "PASS", ""
+        for step in suite.run:
+            print("    $ " + " ".join(step), flush=True)
+            if dry_run:
                 continue
-            missing = [why for need in suite.needs if (why := missing_need(need, env))]
-            if missing:
-                verdict = "FAIL" if strict else "SKIP"
-                results.append((suite, verdict, 0.0, "; ".join(missing)))
-                print(f"{verdict} {suite.id}: {'; '.join(missing)}", flush=True)
-                continue
-            print(f"==> {suite.id} ({suite.cwd}): {suite.title}", flush=True)
-            start = time.monotonic()
-            verdict, detail = "PASS", ""
-            for step in suite.run:
-                print("    $ " + " ".join(step), flush=True)
-                if dry_run:
-                    continue
-                code = subprocess.call(list(step), cwd=REPO / suite.cwd, env=env)
-                if code != 0:
-                    verdict, detail = "FAIL", f"`{' '.join(step)}` exited {code}"
-                    break
-            elapsed = time.monotonic() - start
-            results.append((suite, "DRY" if dry_run else verdict, elapsed, detail))
-            print(f"{'DRY ' if dry_run else verdict} {suite.id} {elapsed:.1f}s {detail}".rstrip(), flush=True)
+            code = subprocess.call(list(step), cwd=REPO / suite.cwd, env=env)
+            if code != 0:
+                verdict, detail = "FAIL", f"`{' '.join(step)}` exited {code}"
+                break
+        elapsed = time.monotonic() - start
+        results.append((suite, "DRY" if dry_run else verdict, elapsed, detail))
+        print(f"{'DRY ' if dry_run else verdict} {suite.id} {elapsed:.1f}s {detail}".rstrip(), flush=True)
     summary(results)
     return 1 if any(r[1] == "FAIL" for r in results) else 0
 
@@ -301,7 +265,7 @@ def list_suites(manifest: Manifest, suites: list[Suite]) -> None:
             continue
         print(f"\n{tier}: {manifest.tiers[tier]}")
         for s in group:
-            missing = [n for n in s.needs if missing_need(n, env) and not (n == "redis" and not s.run)]
+            missing = [n for n in s.needs if missing_need(n, env)]
             state = "manual" if not s.run else ("ready" if not missing else "needs " + ",".join(missing))
             print(f"  {s.id:26} {s.category:12} ~{s.minutes:>3} min  {state:24} {s.title}")
 

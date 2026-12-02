@@ -61,8 +61,8 @@ XLQY_SHARD_TOTAL=2 XLQY_SHARD_INDEX=0 pnpm run scenario-review
 XLQY_SHARD_TOTAL=2 XLQY_SHARD_INDEX=1 pnpm run scenario-review
 ```
 
-Each concurrent shard requires its own server process, Redis key prefix, and
-debug clock. The server clock is process-wide; sharing one process causes one
+Each concurrent shard requires its own server process, its own SQLite storage
+file, and debug clock. The server clock is process-wide; sharing one process causes one
 shard's pause or advance to race the other. A test URL may override `ws-url`
 and `asset-base` only when `debug-simulation=1`; production builds continue to
 use compile-time endpoints.

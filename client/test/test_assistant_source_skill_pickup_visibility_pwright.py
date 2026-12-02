@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -111,17 +113,20 @@ def test_isolated_url_guard_refuses_public_backend_before_process_access() -> No
         )
 
 
-def test_staging_rejects_non_test_accounts_without_redis_access(monkeypatch) -> None:
+def test_staging_rejects_non_test_accounts_without_storage_access(monkeypatch, tmp_path) -> None:
     # Arrange
-    monkeypatch.setattr(SUBJECT, "redis", lambda *args, **kwargs: pytest.fail("Redis touched"))
+    monkeypatch.setattr(SUBJECT, "stored_record", lambda *args: pytest.fail("storage read"))
+    monkeypatch.setattr(SUBJECT, "write_record", lambda *args: pytest.fail("storage write"))
 
     # Act / Assert
     with pytest.raises(AssertionError):
-        SUBJECT.stage_fresh_character("real-account", "ArtReal", SUBJECT.ACTOR_ORIGIN)
+        SUBJECT.stage_fresh_character(
+            tmp_path / "save.sqlite3", "real-account", "ArtReal", SUBJECT.ACTOR_ORIGIN
+        )
 
 
-def test_staging_preserves_versioned_player_and_only_changes_position(monkeypatch) -> None:
-    # Arrange
+def test_staging_preserves_versioned_player_and_only_changes_position(tmp_path) -> None:
+    # Arrange: a save with one closed, test-created character at revision 1.
     account = "sv12345678"
     name = "Art2345678"
     original = {
@@ -129,28 +134,26 @@ def test_staging_preserves_versioned_player_and_only_changes_position(monkeypatc
         "player": {"name": name, "map": SUBJECT.MAP, "x": 18_184, "y": 5_944,
                    "gold": 10_000_000},
     }
-    current = {"data": json.dumps(original, ensure_ascii=False), "revision": "1"}
-
-    def fake_redis(*args, input_text=None):
-        if args[0] == "HGET":
-            return current[args[2]]
-        if args[0] == "HSET":
-            current["data"] = input_text
-            return "0"
-        if args[0] == "HINCRBY":
-            current["revision"] = str(int(current["revision"]) + 1)
-            return current["revision"]
-        raise AssertionError(args)
-
-    monkeypatch.setattr(SUBJECT, "redis", fake_redis)
+    storage = tmp_path / "save.sqlite3"
+    with closing(sqlite3.connect(storage)) as connection, connection:
+        connection.execute(
+            "CREATE TABLE characters (account TEXT NOT NULL, name TEXT NOT NULL, "
+            "data TEXT NOT NULL, revision INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, "
+            "PRIMARY KEY (account, name))"
+        )
+        connection.execute(
+            "INSERT INTO characters (account, name, data, revision) VALUES (?, ?, ?, 1)",
+            (account, name, json.dumps(original, ensure_ascii=False)),
+        )
 
     # Act
-    receipt = SUBJECT.stage_fresh_character(account, name, SUBJECT.ACTOR_ORIGIN)
+    receipt = SUBJECT.stage_fresh_character(storage, account, name, SUBJECT.ACTOR_ORIGIN)
 
     # Assert
-    changed = json.loads(current["data"])
+    revision, data = SUBJECT.stored_record(storage, account, name)
+    changed = json.loads(data)
     assert receipt["to"] == SUBJECT.ACTOR_ORIGIN
-    assert receipt["revision"] == 2
+    assert receipt["revision"] == revision == 2
     assert changed["format"] == original["format"] and changed["version"] == 9
     assert changed["player"]["gold"] == original["player"]["gold"]
     assert (changed["player"]["x"], changed["player"]["y"]) == SUBJECT.ACTOR_ORIGIN

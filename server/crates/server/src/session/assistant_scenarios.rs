@@ -11,7 +11,7 @@
 //! the same callbacks `ws::game_loop` and `world::tick_loop` do (100 ms
 //! assistant poll, 1 s effect tick, basic-attack/skill deadlines, session
 //! channels, map broadcasts, 40 ms NPC frames and the 1 Hz world AI pass).
-//! No browser, socket or Redis is involved. See the fixture README.
+//! No browser, socket or storage is involved. See the fixture README.
 #![cfg(test)]
 
 mod driver;

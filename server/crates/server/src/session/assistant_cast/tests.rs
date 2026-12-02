@@ -1,4 +1,4 @@
-//! In-process ordinary command-handler tests. No sockets, Redis or preview server.
+//! In-process ordinary command-handler tests. No sockets, storage or preview server.
 mod combat_order {
     include!("combat_order_tests.rs");
 }

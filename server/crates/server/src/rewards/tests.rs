@@ -687,29 +687,6 @@ fn status_reports_claimable_chests_and_the_account_slot() {
 }
 
 #[test]
-fn ledger_rows_round_trip_through_the_redis_text_form() {
-    // Arrange
-    let entry = RewardLedgerEntry {
-        id: 0,
-        at_unix_ms: 1_763_500_000_000,
-        account: "acct".into(),
-        character: "角色".into(),
-        source: "activity_chest:80".into(),
-        day: TODAY,
-        gold: 0,
-        numen: 0,
-        item_gold: 20,
-        items: vec![("强化宝石".into(), 2)],
-    };
-
-    // Act
-    let decoded = RewardLedgerEntry::from_redis_row(4, &entry.to_redis_row()).unwrap();
-
-    // Assert
-    assert_eq!(decoded, RewardLedgerEntry { id: 4, ..entry });
-}
-
-#[test]
 fn ledger_rejects_item_names_that_break_the_encoding() {
     // Arrange
     let entry = RewardLedgerEntry {

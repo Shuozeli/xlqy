@@ -363,7 +363,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("url", "backend-url", "expected-route", "expected-server-sha256",
-                     "redis-namespace"):
+                     "storage-namespace"):
         parser.add_argument("--" + argument, required=True)
     parser.add_argument("--server-pid", required=True, type=int)
     for argument in ("server-binary", "fixture", "fixture-provenance", "work-dir", "out"):
@@ -377,7 +377,7 @@ def main() -> None:
         "scope": "two-account source skill expiry during one Assistant Run",
         "source": source_gate(), "server": ROAM.checked_server(args),
         "fixture": fixture_gate(args.fixture, args.fixture_provenance,
-                                args.redis_namespace),
+                                args.storage_namespace),
         "websockets": {},
         "limitations": [
             "The source speed effect and Assistant route are real; controlled time only makes expiry deterministic.",

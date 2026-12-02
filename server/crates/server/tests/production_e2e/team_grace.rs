@@ -94,7 +94,7 @@ async fn team(server: &ProductionServer) -> Result<(ProductionClient, Production
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_member_who_reconnects_within_a_minute_keeps_the_team_silently() -> Result<()> {
     // Arrange
     let server =
@@ -118,7 +118,7 @@ async fn a_member_who_reconnects_within_a_minute_keeps_the_team_silently() -> Re
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn after_a_minute_offline_the_member_leaves_with_the_normal_notice() -> Result<()> {
     // Arrange
     let server =
@@ -140,7 +140,7 @@ async fn after_a_minute_offline_the_member_leaves_with_the_normal_notice() -> Re
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn a_dropped_leader_hands_over_and_takes_the_lead_back_on_return() -> Result<()> {
     // Arrange
     let server =

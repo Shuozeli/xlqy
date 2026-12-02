@@ -6,8 +6,8 @@
 // bar back, closes panels with the Android back hook, and saves a
 // screenshot of each screen.
 //
-// Run through the facade-tier harness, which starts a throwaway Redis and
-// server and seeds resume-token accounts (no password is ever typed):
+// Run through the facade-tier harness, which starts a throwaway server on its
+// own temp SQLite file and seeds resume-token accounts (no password is ever typed):
 //
 //   XLQY_E2E_SCRIPT=$PWD/test/review/panels-review.mjs \
 //   XLQY_PAGE=http://<host>:5327 XLQY_WEB_ORIGINS=http://<host>:5327 XLQY_REVIEW_OUT=<dir> \

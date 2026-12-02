@@ -171,7 +171,7 @@ ID/HP/仇恨并广播 `NpcChanged`（`world.rs:4754–4790`）。把它移至来
 - 判定器改为要求第 6 次在反击回调 `running_ms=6000` 对同一怪真实拒绝；
   仍禁止额外怪物拒绝，并要求同 run 的技能 Accepted→Hit、药草 `7–9`，下一拍无 `10`。
   离线判定器与几何 AAA 26/26 通过。
-- g3 使用全新账号、Pwright 工作目录、Redis 命名空间和可审计服务日志；
+- g3 使用全新账号、Pwright 工作目录、（当时的）独立 Redis 命名空间和可审计服务日志；
   `.artifacts/assistant-shared-counter-e2e-20261010g3/evidence/report.json` SHA-256
   `f965ea217dee45ce3bf77d046c0cd0b760b6106ae55e447ecda25dc4cc3c718c`。
   来源 `Assistant.cpp` SHA-256 `5624959b...`、服务器 `f7d994ab...`；10/10 门禁通过，

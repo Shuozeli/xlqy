@@ -127,7 +127,7 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
         // Act: invalid URI makes accidental database access detectable.
         let result = save_connected_player_on_disconnect(
             &mut world,
-            "not-a-redis-uri",
+            "not-a-storage-uri",
             account,
             token,
             0,
@@ -210,7 +210,7 @@ async fn failed_disconnect_save_still_releases_admission_for_immediate_reconnect
     // Act
     let save_result = crate::session::save_and_unregister_online_player(
         &world,
-        "not-a-redis-uri",
+        "not-a-storage-uri",
         "owner",
         &first_token,
         0,

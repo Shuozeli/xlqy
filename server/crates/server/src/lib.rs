@@ -107,7 +107,7 @@ pub fn export_actor_sprites(
 }
 
 // Unit tests reuse the validated materializer for in-process assistant
-// scenarios; only the feature exposes it (and its Redis seeding) to binaries.
+// scenarios; only the feature exposes it (and its storage seeding) to binaries.
 #[cfg(any(test, feature = "test-world-harness"))]
 #[cfg_attr(not(feature = "test-world-harness"), allow(dead_code, unused_imports))]
 #[path = "test_world_materializer.rs"]

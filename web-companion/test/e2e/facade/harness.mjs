@@ -1,5 +1,5 @@
 // Facade-tier E2E harness: the real web-facade WASM in Node over a real
-// WebSocket to a real game server (throwaway Redis, token-seeded accounts:
+// WebSocket to a real game server (throwaway SQLite storage, token-seeded accounts:
 // `restore_login`, never a password). Every C2S/S2C frame is classified by
 // its FlatBuffers union tag so tests assert on the packets the server saw.
 // An optional one-way delay (`latencyMs`) stands in for a slow link.
@@ -234,4 +234,37 @@ export async function sampleMotion(client, ms, onTick) {
     end,
     t0,
   };
+}
+
+/**
+ * Rewrite the saved position of `account`'s `character` in the run's
+ * throwaway SQLite storage (XLQY_E2E_STORAGE_FILE, set by run.sh). Call it
+ * while the character is logged out. The revision bump makes the server skip
+ * a stale background snapshot instead of letting it overwrite the edit.
+ */
+export function moveSavedCharacter(account, character, x, y) {
+  const file = process.env.XLQY_E2E_STORAGE_FILE;
+  if (!file) throw new Error('XLQY_E2E_STORAGE_FILE is not set: run through run.sh');
+  // Loaded on first use, so scripts that never edit a save skip node:sqlite.
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const db = new DatabaseSync(file);
+  try {
+    db.exec('PRAGMA busy_timeout = 10000');
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const row = db.prepare('SELECT data FROM characters WHERE account = ? AND name = ?').get(account, character);
+      if (!row) throw new Error(`no saved character ${character} on account ${account}`);
+      const record = JSON.parse(row.data);
+      record.player.x = x;
+      record.player.y = y;
+      db.prepare('UPDATE characters SET data = ?, revision = revision + 1 WHERE account = ? AND name = ?')
+        .run(JSON.stringify(record), account, character);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  } finally {
+    db.close();
+  }
 }

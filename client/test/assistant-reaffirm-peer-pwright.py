@@ -260,7 +260,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("url", "backend-url", "expected-route", "expected-server-sha256", "redis-namespace"):
+    for name in ("url", "backend-url", "expected-route", "expected-server-sha256", "storage-namespace"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--server-pid", required=True, type=int)
     parser.add_argument("--natural-phase-fixture", action="store_true", required=True)
@@ -294,7 +294,7 @@ def main() -> None:
         "scope": "two natural Assistant same-Run callbacks, typed owner/near-peer transport and poses",
         "source": {"assistant_cpp_sha256": PEER.sha256(source)},
         "server": ROAM.checked_server(args),
-        "fixture": PEER.checked_fixture(args.fixture, args.fixture_provenance, args.redis_namespace),
+        "fixture": PEER.checked_fixture(args.fixture, args.fixture_provenance, args.storage_namespace),
         "limitations": ["Controlled time arranges callbacks; only nearby peer visibility is covered.",
                         "Manual Run has no typed movement ID and is covered by a separate probe."],
     }

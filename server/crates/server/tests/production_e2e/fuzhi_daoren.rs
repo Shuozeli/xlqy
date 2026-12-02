@@ -100,7 +100,7 @@ async fn open_paper_shop(client: &mut ProductionClient) -> Result<(String, bool)
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> Result<()> {
     // Arrange
     let server =

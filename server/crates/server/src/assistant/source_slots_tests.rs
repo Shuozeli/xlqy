@@ -65,7 +65,7 @@ fn source_six_slot_config_is_saved_and_broadcast_without_truncation() {
     // Act
     let result =
         handle_control_command(&command, &mut profile, &mut runtime, &mut next_run, 100).unwrap();
-    // Assert: this proves in-memory save/broadcast, not live Redis or reconnect.
+    // Assert: this proves in-memory save/broadcast, not durable storage or reconnect.
     assert_eq!(profile.config, expected);
     assert_eq!(profile.config_revision, 1);
     assert!(matches!(result.as_slice(), [

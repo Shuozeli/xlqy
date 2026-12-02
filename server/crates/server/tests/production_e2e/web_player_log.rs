@@ -130,7 +130,7 @@ fn world(id: &str, account: &str, name: &str, character: serde_json::Value) -> R
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_monster_kill_is_pushed_to_the_player_log() -> Result<()> {
     // Arrange
     let source = world(
@@ -298,7 +298,7 @@ async fn upgrade_at_ouyezi(web: &mut ProductionClient) -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_web_purchase_and_upgrade_are_logged_paged_and_survive_restart() -> Result<()> {
     // Arrange
     let source = world(

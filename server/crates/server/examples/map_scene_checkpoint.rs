@@ -8,7 +8,9 @@ fn main() -> Result<()> {
     let data = PathBuf::from(args.next().context("data directory")?);
     let assets = PathBuf::from(args.next().context("assets directory")?);
     let out = PathBuf::from(args.next().context("new output directory")?);
-    let storage = args.next().context("isolated Redis URL")?;
+    let storage = args
+        .next()
+        .context("isolated SQLite storage URL (sqlite:/absolute/path)")?;
     anyhow::ensure!(args.next().is_none(), "unexpected argument");
     anyhow::ensure!(
         storage

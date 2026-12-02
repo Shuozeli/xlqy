@@ -1,7 +1,7 @@
 //! Boundary contracts for the pure client core.
 //!
 //! These cases keep error paths and projections independently testable without
-//! a browser, renderer, websocket, Redis, or the production server.
+//! a browser, renderer, websocket, storage, or the production server.
 
 mod common;
 

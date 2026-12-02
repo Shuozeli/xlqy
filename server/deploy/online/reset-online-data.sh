@@ -13,13 +13,15 @@
 #   --force     also reset while players are connected
 #
 # State of the online server (server/deploy/online/xlqy-server.service):
-# everything durable lives in ONE SQLite file, XLQY_REDIS_URL=
+# everything durable lives in ONE SQLite file, XLQY_STORAGE_URL=
 # sqlite:/var/lib/xlqy/save.sqlite3, plus its WAL/SHM side files. Its tables
-# are accounts, characters, active_names, restore_commands and
-# guild_registry (the 帮派 registry). There is no Redis or other store on
-# this host; the script refuses to continue if the unit's storage URL is
-# anything else. On start the server recreates an empty schema
-# (`db::init_schema`, user_version 1) when the file is absent.
+# are accounts, characters, active_names, restore_commands, guild_registry
+# (the 帮派 registry), reward_ledger and resume_tokens. There is no other
+# store on this host;
+# the script refuses to continue if the unit's storage URL is anything else
+# (a unit installed before the rename names it with the deprecated alias
+# XLQY_REDIS_URL, which is read too). On start the server recreates an
+# empty schema (`db::init_schema`, user_version 2) when the file is absent.
 #
 # Steps: 1 preflight, 2 stop xlqy-server, 3 back up save.sqlite3(+wal,+shm)
 # to /var/lib/xlqy/backups/<name>.reset-<UTC stamp> and verify the copies,
@@ -85,7 +87,10 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 say "1/6 preflight"
-storage_url=$(systemctl show -p Environment --value "$service" | tr ' ' '\n' | sed -n 's/^XLQY_REDIS_URL=//p')
+unit_env=$(systemctl show -p Environment --value "$service" | tr ' ' '\n')
+storage_url=$(sed -n 's/^XLQY_STORAGE_URL=//p' <<<"$unit_env")
+# A unit installed before the rename still uses the deprecated alias.
+[ -n "$storage_url" ] || storage_url=$(sed -n 's/^XLQY_REDIS_URL=//p' <<<"$unit_env")
 echo "   storage: ${storage_url:-<unset>}"
 if [ "$storage_url" != "$expected_url" ]; then
   echo "unexpected storage URL; this script only resets $expected_url" >&2

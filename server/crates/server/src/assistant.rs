@@ -1,6 +1,6 @@
 //! Pure server-hosted assistant reducer.
 //!
-//! This module deliberately has no socket, Redis, Bevy, or world-lock access.
+//! This module deliberately has no socket, storage, Bevy, or world-lock access.
 //! The session adapter supplies typed observations and executes returned intents
 //! only after revalidating `run_id` and `revision` in the character action arbiter.
 

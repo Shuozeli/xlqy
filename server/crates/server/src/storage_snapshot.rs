@@ -1,8 +1,9 @@
-//! Nonblocking Redis mirror for server-authoritative player state.
+//! Nonblocking storage mirror for server-authoritative player state.
 //!
 //! Gameplay owns the authoritative `PlayerState` in memory. This module only
-//! mirrors snapshots to Redis on a best-effort background path; Redis failures
-//! must not block or reject already-accepted server state changes.
+//! mirrors snapshots to SQLite storage on a best-effort background path;
+//! storage failures must not block or reject already-accepted server state
+//! changes.
 
 use std::{
     collections::HashMap,
@@ -256,7 +257,6 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use super::{SnapshotBatch, SnapshotCommand, SnapshotSink, Wake};
-    use redis::Commands;
     use tokio::sync::mpsc;
     use xlqy3_shared::models::PlayerState;
 
@@ -331,8 +331,9 @@ mod tests {
 
     #[tokio::test]
     async fn empty_flush_waits_for_worker_ack_without_a_storage_connection() {
-        // Arrange: no Redis service is required for an empty batch.
-        let sink = SnapshotSink::start("redis://127.0.0.1:1/0#flush-test".into());
+        // Arrange: an empty batch never opens storage, so even an unusable
+        // (relative) storage URL acknowledges.
+        let sink = SnapshotSink::start("sqlite:relative/flush-test.sqlite3".into());
 
         // Act
         let result = sink.flush().await;
@@ -343,9 +344,9 @@ mod tests {
 
     #[tokio::test]
     async fn flush_rejects_a_failed_durable_mirror() {
-        // Arrange: port 1 is deliberately not a Redis service. The queued
-        // guild snapshot must be attempted before the barrier can answer.
-        let sink = SnapshotSink::start("redis://127.0.0.1:1/0#flush-failure".into());
+        // Arrange: a relative SQLite path is refused, so the write fails. The
+        // queued guild snapshot must be attempted before the barrier answers.
+        let sink = SnapshotSink::start("sqlite:relative/flush-failure.sqlite3".into());
         sink.snapshot_guild_registry(0, &crate::guild::GuildRegistry::new());
 
         // Act
@@ -385,21 +386,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn nonblocking_sink_mirrors_latest_guild_registry_to_real_redis() {
-        let redis_base =
-            std::env::var("XLQY_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/0".into());
-        let redis_url = redis_base.split('#').next().unwrap_or(&redis_base);
-        let prefix = format!("xlqy3_guild_sink_test_{}", uuid::Uuid::new_v4());
-        let storage_url = format!("{redis_url}#{prefix}");
-        let Ok(client) = redis::Client::open(redis_url) else {
-            eprintln!("skipping Redis snapshot sink test because Redis is unavailable");
-            return;
-        };
-        let Ok(mut connection) = client.get_connection() else {
-            eprintln!("skipping Redis snapshot sink test because Redis is unavailable");
-            return;
-        };
-
+    async fn nonblocking_sink_mirrors_latest_guild_registry_to_storage() {
+        // Arrange
+        let directory =
+            std::env::temp_dir().join(format!("xlqy3-guild-sink-test-{}", uuid::Uuid::new_v4()));
+        let storage_url = format!("sqlite://{}", directory.join("save.sqlite3").display());
         let mut first = crate::guild::GuildRegistry::new();
         let mut founder = PlayerState {
             name: "掌门".into(),
@@ -409,30 +400,18 @@ mod tests {
         first.create("测试帮", &mut founder).unwrap();
         let mut latest = first.clone();
         latest.guilds.get_mut("测试帮").unwrap().money = 88_888;
-
         let sink = SnapshotSink::start(storage_url.clone());
+
+        // Act
         sink.snapshot_guild_registry(0, &first);
         sink.snapshot_guild_registry(1, &latest);
+        let flushed = sink.flush().await;
 
-        let mut recovered = None;
-        for _ in 0..100 {
-            if let Ok(loaded) = crate::db::load_guild_registry(&storage_url) {
-                if loaded.registry.guilds.get("测试帮").is_some() {
-                    recovered = Some(loaded);
-                    break;
-                }
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-        }
-        let recovered = recovered.expect("background guild snapshot reached Redis");
+        // Assert
+        assert!(flushed.is_ok(), "{flushed:?}");
+        let recovered = crate::db::load_guild_registry(&storage_url)
+            .expect("background guild snapshot reached storage");
         assert_eq!(recovered.registry.guilds["测试帮"].money, 88_888);
-
-        let keys: Vec<String> = connection
-            .scan_match(format!("{prefix}:*"))
-            .unwrap()
-            .collect();
-        if !keys.is_empty() {
-            let _: () = redis::cmd("DEL").arg(keys).query(&mut connection).unwrap();
-        }
+        let _ = std::fs::remove_dir_all(&directory);
     }
 }

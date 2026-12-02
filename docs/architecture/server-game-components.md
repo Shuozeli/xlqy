@@ -39,7 +39,7 @@ flowchart TB
     subgraph Infra["Shared Runtime Infrastructure"]
         Clock["simulation_clock<br/>(system or deterministic virtual clock)"]
         Data["Typed data/ Catalogues<br/>(items, skills, Task IR, obstacles,<br/>drops, shops, PK rules, goals)"]
-        DB["db/ + storage_snapshot::SnapshotSink<br/>(SQLite local/online or Redis)"]
+        DB["db/ + storage_snapshot::SnapshotSink<br/>(one SQLite file, local and online)"]
     end
 
     WS <-->|"C2s* / S2c*"| SessLife
@@ -100,7 +100,7 @@ flowchart TB
 | `session/lifecycle/`, `session/takeover/`, `session/status_strip/` | Login, character list/select, entering/leaving world, duplicate-login takeover, disconnect save | Coordinates clean flush to `db/` before release |
 | `session/new_character/`, `starter_pack/`, `default_quick_bar/` | New character creation, starting map/stats, starter pack (`contents`, `open`, `skills`), default quick-bar slots | Gives new players initial gear/skills cleanly |
 | `ascension.rs`, `session/level_effect/`, `session/gain_messages.rs` | Leveling curves, ascension (`飞升`), level-up visual/chat notifications, gain messages | Updates derived stats and notifies nearby players |
-| `db.rs`, `db/`, `storage_snapshot.rs` | Account/character/guild/ledger persistence (`sqlite:` or `redis:`), durable restore command draining | Same SQLite engine runs desktop solo and online server |
+| `db.rs`, `db/`, `storage_snapshot.rs` | Account/character/guild/ledger persistence in one SQLite file (`sqlite:` storage URL), durable restore command draining | Same SQLite engine runs desktop solo and online server |
 
 ### B. World, Maps, Movement, Passability & Instances
 | Module(s) | Game Features Handled | Key Notes & Data Inputs |

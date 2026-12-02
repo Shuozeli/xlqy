@@ -30,7 +30,8 @@ pub struct ServerConfig {
     #[cfg(unix)]
     pub ws_unix_socket: Option<PathBuf>,
     pub data: PathBuf,
-    pub redis_url: String,
+    /// `sqlite:/absolute/path/save.sqlite3`.
+    pub storage_url: String,
     pub desktop_local: bool,
     pub debug_simulation: bool,
     pub debug_clock_unix_ms: Option<u64>,
@@ -73,18 +74,12 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     // own package and every runtime declaration lives under `--data`.
     mount_render::initialize(&args.data)?;
 
-    let storage_url = args.redis_url;
-    let storage_kind = if storage_url.starts_with("sqlite:") {
-        "SQLite"
-    } else {
-        "Redis"
-    };
+    let storage_url = args.storage_url;
     db::init_schema(&storage_url)?;
     let loaded_guilds = db::load_guild_registry(&storage_url)?;
     tracing::info!(
         guilds = loaded_guilds.registry.guilds.len(),
         revision = loaded_guilds.revision,
-        storage = storage_kind,
         "Recovered authoritative guild registry"
     );
     match db::drain_character_commands(&storage_url) {
@@ -103,7 +98,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
             );
         }
     }
-    tracing::info!(storage = storage_kind, "Using player state storage");
+    tracing::info!("Using SQLite player state storage");
 
     let npc_templates = world::load_npc_templates(&args.data)?;
     tracing::info!("Loaded {} NPC templates", npc_templates.len());
@@ -452,7 +447,7 @@ mod debug_clock_tests {
             #[cfg(unix)]
             ws_unix_socket: None,
             data: PathBuf::new(),
-            redis_url: String::new(),
+            storage_url: String::new(),
             desktop_local: false,
             debug_simulation: false,
             debug_clock_unix_ms: None,

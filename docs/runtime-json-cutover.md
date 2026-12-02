@@ -15,7 +15,7 @@ JSON must not cross a production serving boundary. This includes:
 - gameplay/UI state and compatibility fallbacks;
 
 JSON is allowed for configuration, declarations, and durable storage such as
-Redis when it is versioned and validated before becoming runtime state. A
+the SQLite save when it is versioned and validated before becoming runtime state. A
 durable JSON value is not a serving boundary: the server must decode it through
 an explicit schema/version contract and convert it to a typed model before use.
 
@@ -68,7 +68,7 @@ Playwright review rejects non-canonical profession labels.
 | J06 | Client commands | Legacy JSON transport removed; unsupported verbs reject before transport | Add missing typed actions without fallback | done |
 | J07 | Runtime UI manifests | Embedded JSON declaration parsed to `Value` | Keep as validated declaration; never fetch/serve it as JSON | accepted |
 | J08 | Portrait lookup | Embedded `portrait-ids.json` declaration | Keep as validated declaration; never fetch/serve it as JSON | accepted |
-| J09 | Redis player save | Versioned JSON envelope | Keep JSON storage; add strict schema/version validation, migration fixtures and typed conversion | open |
+| J09 | SQLite player save | Versioned JSON envelope | Keep JSON storage; add strict schema/version validation, migration fixtures and typed conversion | open |
 | J10 | Server catalogues | Item/skill catalogues currently use generated FBS; other domains use declarations | JSON is allowed as the canonical declaration; project to typed state before serving | accepted |
 | J11 | Asset registry/manifests | Strict startup-validated JSON declarations plus stable `/asset/{id}` access | Keep fail-closed declaration validation and prevent `.json` serving | done |
 | J12 | Browser debug hooks | JSON strings for state/render | Test-only typed JS projection | open |
@@ -133,7 +133,7 @@ See [the migration and validation record](registry-envelope-2026-09-08.md).
   values.
 - Every production JSON declaration is schema/shape validated before it is
   projected into typed runtime state.
-- Redis save values carry a supported schema version, fail closed on malformed
+- SQLite save values carry a supported schema version, fail closed on malformed
   or unknown data, and round-trip tests cover the last supported migration.
 - Any stored/configured JSON that must cross the game network is first converted
   to a validated typed model and then encoded as the declared FlatBuffers root.

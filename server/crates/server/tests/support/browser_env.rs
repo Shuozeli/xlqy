@@ -13,7 +13,6 @@
 //! | `XLQY_STATIC_ASSET_BASE` | recommended | Static origin of `assets/` (the same serve-lib tree). The game server serves no art since db643371b, so without it a test falls back to the server address and the map never loads. |
 //! | `XLQY_BROWSER_OUTPUT` | no | Evidence root; each test writes to `<root>/<test name>`. |
 //! | `XLQY_PWRIGHT_WORK_DIR` | no | Pwright state root; each test uses `<root>/<test name>`. |
-//! | `XLQY_REDIS_URL` | yes | Isolated Redis for the throwaway test servers. |
 //! | `XLQY_PNPM` / `XLQY_UV` | no | Override the `pnpm` / `uv` executables. |
 #![allow(dead_code)]
 

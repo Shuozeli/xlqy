@@ -52,7 +52,7 @@ fn sha256(path: &Path) -> Result<String> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis, pinned release server/Web WASM, and headless E2E Chrome CDP"]
+#[ignore = "requires a pinned release server/Web WASM, and headless E2E Chrome CDP"]
 async fn vanished_cached_enemy_skips_b_until_the_following_natural_mainloop() -> Result<()> {
     // Arrange: the existing test-world harness seeds one controlled production
     // session; the browser probe uses only its real FlatBuffers/WebSocket path.

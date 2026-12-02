@@ -38,7 +38,7 @@ async fn attack_defender(attacker: &mut ProductionClient) -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_mutual_duel_in_town_lands_damage_on_the_other_session() -> Result<()> {
     // Arrange
     let server = ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel"))
@@ -67,7 +67,7 @@ async fn production_mutual_duel_in_town_lands_damage_on_the_other_session() -> R
 }
 
 #[tokio::test]
-#[ignore = "requires isolated Redis production server"]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_town_feud_is_refused_and_a_second_switch_is_throttled() -> Result<()> {
     // Arrange
     let server = ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel"))
