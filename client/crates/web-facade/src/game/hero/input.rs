@@ -76,6 +76,8 @@ impl WebClient {
             self.stick_release();
             return;
         }
+        // Walking away ends the auto attack (攻击 starts it again).
+        self.game.hero.auto_attack = None;
         if !self.hero_can_move() || self.run_refused() {
             return;
         }
@@ -149,6 +151,7 @@ impl WebClient {
         }
         self.claim_hero();
         self.game.hero.locked_target = None;
+        self.game.hero.auto_attack = None;
         self.game.hero.stick = None;
         self.game.hero.intent = None;
         let destination = Vec2::new(x.max(0.0), y.max(0.0));
@@ -190,6 +193,16 @@ impl WebClient {
         };
         if !self.hero_can_move() {
             return;
+        }
+        // A tap on anything but the auto attack's target ends it.
+        if self
+            .game
+            .hero
+            .auto_attack
+            .as_ref()
+            .is_some_and(|auto| auto.target != entity.id)
+        {
+            self.game.hero.auto_attack = None;
         }
         self.claim_hero();
         if action == "attack" {

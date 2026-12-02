@@ -18,6 +18,8 @@ export interface Camera {
 export interface OverlayState {
   /** The locked target's entity id (empty: none). */
   lockedTarget: string;
+  /** The NPC the 对话 button talks to (empty: none). */
+  talkTarget: string;
   /** A tap destination to mark briefly (world px), with the time it was set. */
   marker: { x: number; y: number; at: number } | null;
 }
@@ -130,6 +132,15 @@ export class WorldOverlay {
       const y = sy(a.y);
       if (x < -80 || x > cssW + 80 || y < -40 || y > cssH + 160) continue;
       const locked = state.lockedTarget !== '' && a.id === state.lockedTarget;
+      if (state.talkTarget !== '' && a.id === state.talkTarget) {
+        ctx.strokeStyle = 'rgba(255, 215, 94, 0.95)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 30 * camera.scale + 6, 14 * camera.scale + 3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       if (locked) {
         const pulse = 0.75 + 0.25 * Math.sin(now / 160);
         ctx.strokeStyle = `rgba(255, 92, 72, ${pulse})`;

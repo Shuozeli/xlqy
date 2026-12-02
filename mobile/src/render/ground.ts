@@ -11,6 +11,14 @@ import type { MapData } from './frame_source';
 import { objectKey } from './frame_source';
 import type { PageCache } from './page_cache';
 
+/**
+ * Opaque ground tiles sample half a texel inside their atlas frame. The atlas
+ * pads every frame with a transparent texel, and the chunk grid puts tile
+ * edges on half and quarter texels, so linear filtering at the full rectangle
+ * pulled that transparency in and the black chunk clear showed through as
+ * lines (the desktop draws each tile as its own clamped texture).
+ */
+export const TILE_INSET = 0.5;
 export const CHUNK_W = 1024;
 export const CHUNK_H = 512;
 
@@ -185,7 +193,7 @@ export class GroundChunks {
     const tc1 = Math.min(map.tileCols - 1, Math.ceil((x0 + CHUNK_W) / cellW) - 1);
     const tr0 = Math.floor(y0 / cellH);
     const tr1 = Math.min(map.tileRows - 1, Math.ceil((y0 + CHUNK_H) / cellH) - 1);
-    const pushFrame = (action: ArtAction, f: number, ox: number, oy: number) => {
+    const pushFrame = (action: ArtAction, f: number, ox: number, oy: number, inset = 0) => {
       const o = f * FRAME_WORDS;
       const page = action.frames[o];
       if (page === EMPTY_PAGE) return;
@@ -195,13 +203,14 @@ export class GroundChunks {
         return;
       }
       const fr = action.frames;
-      this.bakeBatch.push(ox + fr[o + 5], oy + fr[o + 6], fr[o + 7], fr[o + 8], fr[o + 1], fr[o + 2], fr[o + 3], fr[o + 4], slot, 1);
+      this.bakeBatch.push(ox + fr[o + 5], oy + fr[o + 6], fr[o + 7], fr[o + 8],
+        fr[o + 1] + inset, fr[o + 2] + inset, fr[o + 3] - 2 * inset, fr[o + 4] - 2 * inset, slot, 1);
     };
     for (let r = tr0; r <= tr1; r += 1) {
       for (let c = tc0; c <= tc1; c += 1) {
         const encoded = map.tileIndices[r * map.tileCols + c];
         const action = encoded > 0 ? this.tileActions[encoded - 1] : null;
-        if (action) pushFrame(action, 0, c * cellW, r * cellH);
+        if (action) pushFrame(action, 0, c * cellW, r * cellH, TILE_INSET);
       }
     }
     const g = map.ground;

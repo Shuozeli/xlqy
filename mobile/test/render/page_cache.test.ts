@@ -71,6 +71,30 @@ describe('PageCache', () => {
     expect(cache.stats.loads).toBe(1);
   });
 
+  it('retries a page whose decode failed once it is due, instead of giving up for the session', async () => {
+    // Arrange: the first decode fails (a busy phone out of memory), later ones work.
+    let decodes = 0;
+    vi.stubGlobal('createImageBitmap', async () => {
+      decodes += 1;
+      if (decodes === 1) throw new Error('decode failed');
+      return { width: PAGE, height: PAGE, close: () => {} };
+    });
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const cache = new PageCache(gl, table(2), '/atlas', 2 * pageBytes);
+    for (let f = 0; f < 4; f += 1) await frame(cache, [1]);
+    const afterFailure = cache.isResident(1);
+
+    // Act: past the first retry delay.
+    now = 1_500;
+    for (let f = 0; f < 6; f += 1) await frame(cache, [1]);
+
+    // Assert
+    expect(afterFailure).toBe(false);
+    expect(cache.stats.failures).toBe(1);
+    expect(cache.isResident(1)).toBe(true);
+  });
+
   it('drops a queued page that no frame asks for any more', async () => {
     // Arrange
     const cache = new PageCache(gl, table(8), '/atlas', 1 * pageBytes);

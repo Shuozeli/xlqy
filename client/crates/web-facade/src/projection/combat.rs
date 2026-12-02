@@ -73,6 +73,8 @@ pub struct CombatView {
     pub locked_target: String,
     /// A pressed skill waiting for the stop/dismount (empty when none).
     pub queued_skill: String,
+    /// 攻击 is fighting its target on its own (the auto attack).
+    pub auto_attack: bool,
     pub slots: Vec<QuickSlotView>,
     pub notices: Vec<HeroNoticeView>,
     pub actors: Vec<ActorView>,
@@ -155,6 +157,7 @@ pub fn project_combat(client: &WebClient) -> Option<CombatView> {
             .intent()
             .map(|intent| intent.skill_id.clone())
             .unwrap_or_default(),
+        auto_attack: client.auto_attacking(),
         slots: (0..QUICK_SLOTS)
             .map(|slot| slot_view(client, slot))
             .collect(),

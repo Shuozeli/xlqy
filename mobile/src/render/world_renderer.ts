@@ -33,10 +33,12 @@ export const DEFAULT_OPTIONS: RendererOptions = {
   bakesPerFrame: 2,
 };
 
+// Each list ends with 死亡: chests and resource nodes (一级宝箱 …) have no
+// other action, so they stand in their only pose (as the desktop shows them).
 const ACTION_NAMES: Record<number, readonly string[]> = {
-  [ActorAction.Stand]: ['站立'],
-  [ActorAction.Run]: ['跑步', '站立'],
-  [ActorAction.Attack]: ['攻击', '攻01', '站立'],
+  [ActorAction.Stand]: ['站立', '死亡'],
+  [ActorAction.Run]: ['跑步', '站立', '死亡'],
+  [ActorAction.Attack]: ['攻击', '攻01', '站立', '死亡'],
   [ActorAction.Die]: ['死亡', '站立'],
 };
 const MOUNT_ACTIONS: Record<number, string> = { [ActorAction.Run]: '骑行' };
@@ -307,12 +309,15 @@ export class WorldRenderer {
     const cached = this.dressed.get(id);
     if (cached !== undefined) return cached;
     const pad = (v: number) => String(v).padStart(3, '0');
-    const layers = comp.layers.map((layer) => {
-      const swapped = layer.key
-        .replace(/\/clothes-\d{3}$/, `/clothes-${pad(cloth)}`)
-        .replace(/\/weapon-\d{3}$/, `/weapon-${pad(weapon)}`);
-      return swapped === layer.key ? layer : (this.table.sprites.get(swapped) ?? layer);
-    });
+    const layers = comp.layers
+      // Bare hands (weapon 0) draw no weapon layer, as on the desktop.
+      .filter((layer) => weapon > 0 || !/\/weapon-\d{3}$/.test(layer.key))
+      .map((layer) => {
+        const swapped = layer.key
+          .replace(/\/clothes-\d{3}$/, `/clothes-${pad(cloth)}`)
+          .replace(/\/weapon-\d{3}$/, `/weapon-${pad(weapon)}`);
+        return swapped === layer.key ? layer : (this.table.sprites.get(swapped) ?? layer);
+      });
     const dressed: ArtComposite = { ...comp, layers };
     this.dressed.set(id, dressed);
     return dressed;

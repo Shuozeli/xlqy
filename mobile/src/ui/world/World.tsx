@@ -18,6 +18,8 @@ import { ChatStrip, ReviveSheet } from './HudParts';
 import { DialogueSheet } from './Sheets';
 import { ShopSheet, Toasts } from './Services';
 import { ActionCluster, Buffs, MapPill, QuickItems, StatusCard, Stick, TargetCard, useCombat, useHeroNotices } from './TouchHud';
+import { Minimap } from './Minimap';
+import { TalkButton, chooseTalkTarget, talkTargets } from './Talk';
 import { MenuBar, PanelHost, QuickModes, closeTopSheet, useBackHandler, type PanelKey } from './Panels';
 import { Fireworks } from './Fireworks';
 import '../hud.css';
@@ -47,13 +49,14 @@ export function World({ driver }: { driver: GameDriver }) {
   const overlayCanvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<WorldRenderer | null>(null);
   const source = useRef<FacadeFrameSource | null>(null);
-  const overlayState = useRef<OverlayState>({ lockedTarget: '', marker: null });
+  const overlayState = useRef<OverlayState>({ lockedTarget: '', talkTarget: '', marker: null });
+  const [talkChoice, setTalkChoice] = useState('');
   const press = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const [error, setError] = useState('');
   const [panel, setPanel] = useState<PanelKey | null>(null);
   const perf = useRef<Perf | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
-  const readStatus = useCallback(() => readRendererStatus(renderer.current, perf.current), []);
+  const readStatus = useCallback(() => readRendererStatus(renderer.current, perf.current, source.current), []);
   useBackHandler(() => closeTopSheet(driver, panel, closePanel));
   const combat = useCombat(driver);
   useHeroNotices(combat);
@@ -119,6 +122,7 @@ export function World({ driver }: { driver: GameDriver }) {
     const wy = cam.y + (e.clientY - rect.top) / cam.scale;
     const hit = pickActor(frames.actors(performance.now()), wx, wy);
     if (hit) {
+      if (hit.tap === 'talk') setTalkChoice(hit.id);
       driver.act((f) => f.tap_entity(hit.id));
     } else {
       overlayState.current.marker = { x: wx, y: wy, at: performance.now() };
@@ -130,6 +134,15 @@ export function World({ driver }: { driver: GameDriver }) {
   const sheet = view.sheet;
   const dialogue = play?.dialogue;
   const shop = play?.shop;
+  // A dialogue an item or an NPC opens (土地卷轴's destinations) comes to the
+  // front: the open panel closes, as the player has to answer it first.
+  const talking = Boolean(dialogue);
+  const talkable = scene && !scene.player.dead && !dialogue && !shop ? talkTargets(scene) : [];
+  const talkTo = chooseTalkTarget(talkable, talkChoice);
+  overlayState.current.talkTarget = talkTo;
+  useEffect(() => {
+    if (talking) setPanel(null);
+  }, [talking]);
   return (
     <main class="world" data-screen="world">
       <canvas ref={canvas} data-world-canvas />
@@ -147,10 +160,12 @@ export function World({ driver }: { driver: GameDriver }) {
         {scene && <StatusCard scene={scene} sheet={sheet} onOpen={() => setPanel('character')} />}
         {scene && <Buffs scene={scene} />}
         {scene && <MapPill scene={scene} sheet={sheet} onOpen={() => setPanel('map')} />}
+        {scene && <Minimap scene={scene} onOpen={() => setPanel('map')} />}
         <TargetCard combat={combat} />
         <ChatStrip chat={play?.chat ?? []} onOpen={() => setPanel('social')} />
         <Stick driver={driver} />
         <ActionCluster driver={driver} combat={combat} />
+        <TalkButton driver={driver} targets={talkable} chosen={talkTo} onChoose={setTalkChoice} />
         {scene && <QuickItems driver={driver} scene={scene} />}
         <MenuBar onOpen={setPanel} mailbox={play?.mailbox} />
         {scene && (
@@ -172,11 +187,16 @@ export function World({ driver }: { driver: GameDriver }) {
 }
 
 /** 设置's frame rate (the last second of rAF intervals) and page-cache line. */
-function readRendererStatus(world: WorldRenderer | null, perf: Perf | null): { fps: number; status: string } {
-  const frames = perf?.frames.slice(-60) ?? [];
-  const mean = frames.length ? frames.reduce((a, b) => a + b, 0) / frames.length : 0;
+function readRendererStatus(world: WorldRenderer | null, perf: Perf | null, frames: FacadeFrameSource | null): { fps: number; status: string } {
+  const samples = perf?.frames.slice(-60) ?? [];
+  const mean = samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : 0;
   const fps = mean > 0 ? Math.round(1000 / mean) : 0;
   if (!world) return { fps, status: '' };
   const p = world.pages.stats;
-  return { fps, status: `图集页 ${p.resident}/${p.slots}` };
+  // What a player can report when something is not drawn: actors with no art
+  // in the atlas, actors whose page is still loading, failed page loads.
+  const actors = frames?.actors(performance.now()) ?? [];
+  const noArt = actors.filter((a) => a.kind !== 'hero' && !a.look).length;
+  const waiting = actors.filter((a) => a.look && Number.isNaN(a.top)).length;
+  return { fps, status: `图集页 ${p.resident}/${p.slots} · 等贴图 ${waiting} · 无图 ${noArt} · 加载失败 ${p.failures}` };
 }
