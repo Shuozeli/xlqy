@@ -90,6 +90,7 @@ Server game features are organized across three cooperating layers:
 | **Persistence** | `db/`, `storage_snapshot.rs` | Versioned SQLite persistence for accounts, characters, active names, guilds, and atomic save-on-disconnect/shutdown. |
 
 ## Related Design Docs
+- [Engine Framework Extraction](../design/engine-framework.md) (in progress: generic 2D MMO engine + XLQY game layer)
 - [Server Modularization Design](../server-modularization-design.md)
 - [State Consistency & Sync](../state-consistency-and-sync.md)
 - [Movement Protocol v2](../movement-protocol-v2.md)
