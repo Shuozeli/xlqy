@@ -251,7 +251,7 @@ fn late_observer_plan_retains_original_origin_and_time_and_rejects_dead_actor() 
 async fn movement_clock_does_not_advance_world_timers_or_follow_calendar_jumps() {
     // Arrange
     let (mut map, terrain) = scene();
-    let clock = crate::simulation_clock::controlled_clock_at(10_000);
+    let clock = engine_clock::controlled_clock_at(10_000);
     clock.pause().unwrap();
     map.motion_clock = clock.now();
     start(&mut map, &terrain, (224, 80));
@@ -497,7 +497,7 @@ async fn wait_world(world: &SharedWorld, condition: impl Fn(&World) -> bool) {
 #[tokio::test]
 async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25_hz() {
     // Arrange
-    let clock = crate::simulation_clock::controlled_clock_at(10_000);
+    let clock = engine_clock::controlled_clock_at(10_000);
     clock.pause().unwrap();
     clock.set_unix_time_ms(10_000).unwrap();
     let mut world = validation_world();

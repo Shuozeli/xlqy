@@ -65,7 +65,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
         crate::mounts::MountCatalogue::load(&data).unwrap(),
     );
     world.items = crate::items::ItemCatalogue::load(&data).unwrap();
-    let clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
     world.spawn_map(MAP, &[(MONSTER.into(), 1, 1_000, 1_008)]);

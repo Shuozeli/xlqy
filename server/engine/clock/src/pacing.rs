@@ -15,13 +15,13 @@
 
 use std::time::{Duration, Instant};
 
-pub(crate) const FRAME: Duration = Duration::from_millis(40);
+pub const FRAME: Duration = Duration::from_millis(40);
 /// Lateness tolerated before missed frames are dropped.
-pub(crate) const MAX_BACKLOG: Duration = Duration::from_secs(1);
+pub const MAX_BACKLOG: Duration = Duration::from_secs(1);
 
 /// The next frame deadline after the frame due at `deadline` ran at `now`,
 /// and how many frames were dropped to get there.
-pub(crate) fn next_deadline(deadline: Instant, now: Instant, shed_backlog: bool) -> (Instant, u64) {
+pub fn next_deadline(deadline: Instant, now: Instant, shed_backlog: bool) -> (Instant, u64) {
     let next = deadline + FRAME;
     if !shed_backlog || now <= next + MAX_BACKLOG {
         return (next, 0);

@@ -9,7 +9,7 @@ use std::fmt;
 
 /// The client sent `C2sMsg::Quit`.
 #[derive(Debug)]
-pub(crate) struct ClientQuit;
+pub struct ClientQuit;
 
 impl fmt::Display for ClientQuit {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -21,7 +21,7 @@ impl std::error::Error for ClientQuit {}
 
 /// A takeover forced this session to drop its pending work and save.
 #[derive(Debug)]
-pub(crate) struct ForcedRelease;
+pub struct ForcedRelease;
 
 impl fmt::Display for ForcedRelease {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -33,8 +33,8 @@ impl std::error::Error for ForcedRelease {}
 
 /// No frame arrived within the inbound idle timeout.
 #[derive(Debug)]
-pub(super) struct InboundIdle {
-    pub(super) seconds: u64,
+pub struct InboundIdle {
+    pub seconds: u64,
 }
 
 impl fmt::Display for InboundIdle {
@@ -46,7 +46,7 @@ impl fmt::Display for InboundIdle {
 impl std::error::Error for InboundIdle {}
 
 /// Whether `error` is a routine close: the peer hung up, quit, or idled out.
-pub(super) fn is_expected_close(error: &anyhow::Error) -> bool {
+pub fn is_expected_close(error: &anyhow::Error) -> bool {
     error.chain().any(|cause| {
         cause.is::<ClientQuit>()
             || cause.is::<InboundIdle>()

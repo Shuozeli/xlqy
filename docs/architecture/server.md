@@ -1,11 +1,14 @@
 # Authoritative Server Architecture (`server/`)
 
-The game server is a self-contained Rust workspace under [`server/`](../../server/) built on `tokio` and `axum`. It serves both online multi-player deployments and single-player local desktop sessions from the same `server` binary.
+The game server is a self-contained Rust workspace under [`server/`](../../server/) built on `tokio` and `axum`. It is being split into a game-agnostic engine (`server/engine/*`) and the XLQY game layer; see [Engine Framework Extraction](../design/engine-framework.md). `tools/check_engine_boundary.py` (run in CI) fails when an engine crate depends on or names the game. It serves both online multi-player deployments and single-player local desktop sessions from the same `server` binary.
 
 ## Workspace Crates
 
 | Crate | Path | Responsibility |
 |---|---|---|
+| `engine-clock` | `server/engine/clock` | Engine (game-agnostic): deterministic simulation clock and fixed-frame tick pacing. |
+| `engine-net` | `server/engine/net` | Engine: WebSocket link liveness and write pacing, disconnect reasons, browser Origin allowlist, no-JSON serving contract. |
+| `engine-persist` | `server/engine/persist` | Engine: one SQLite file with ordered migrations, Argon2 password hashing, resume tokens. |
 | `xlqy3-server` | `server/crates/server` | Main authoritative server binary (`src/main.rs`) and library (`src/lib.rs`). WebSocket transport, world simulation, persistence, gameplay systems, snapshot encoding. |
 | `xlqy3-shared` | `server/crates/shared` | FlatBuffers-generated protocol bindings (`schema/protocol/*.fbs`), shared value types, map/catalogue binary decoders. |
 | `xlqy3-test-world` | `server/crates/test-world` | Declarative JSON world fixtures, account/character validators, and deterministic scenario seeding for tests (never served in production). |
@@ -18,7 +21,7 @@ The game server is a self-contained Rust workspace under [`server/`](../../serve
 ```mermaid
 flowchart TB
     subgraph Edge["Network & Snapshot Edge"]
-        Origin["web_origin + serving_contract<br/>(exact Origin allowlist, no-JSON guard)"]
+        Origin["engine-net origin + serving<br/>(exact Origin allowlist, no-JSON guard)"]
         WS["ws/<br/>(binary FlatBuffers /ws)"]
         Snap["snapshot/<br/>(S2cWorldSnapshot & delta encoder)"]
     end
@@ -67,7 +70,7 @@ flowchart TB
 ### Startup Modes
 - **Online server mode**: Binds to `XLQY_BIND` (default TCP listener behind a TLS reverse proxy like Caddy), enforces `XLQY_WEB_ORIGINS` exact-match browser Origin checks (`src/web_origin/`), and persists state to one SQLite file (`XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`, or `--storage-url`). The storage URL is required: only `sqlite:/absolute/path` is accepted, and the server creates the schema (WAL mode) when it starts.
 - **Desktop local mode (`--desktop-local --strict-accounts`)**: Spawned by `desktop/electron/server_child.js` on loopback (`127.0.0.1`), storing solo saves in a private SQLite database inside the user's app data folder.
-- **Simulation clock (`src/simulation_clock.rs`)**: Supports deterministic virtual time advancement in tests and E2E runs without wall-clock sleeps.
+- **Simulation clock (engine crate `engine-clock`, `server/engine/clock`)**: Supports deterministic virtual time advancement in tests and E2E runs without wall-clock sleeps.
 
 ## Gameplay Subsystems (`server/crates/server/src/`)
 
@@ -78,7 +81,7 @@ Server game features are organized across three cooperating layers:
 
 | Domain | Modules | Summary |
 |---|---|---|
-| **Transport & Encoding** | `ws/`, `snapshot/`, `serving_contract.rs`, `web_origin/` | Binary WebSocket framing, FlatBuffers snapshot/delta encoding, Origin allowlisting, and runtime no-JSON-serving contract enforcement. |
+| **Transport & Encoding** | `ws/`, `snapshot/`, engine crate `engine-net` (`origin`, `serving`, `liveness`, `disconnect`) | Binary WebSocket framing, FlatBuffers snapshot/delta encoding, Origin allowlisting, and runtime no-JSON-serving contract enforcement. |
 | **Account & Character Lifecycle** | `session/{lifecycle,new_character,takeover,level_effect}`, `starter_pack/`, `ascension.rs`, `default_quick_bar/` | Login/character selection, duplicate-login takeover, initial gear/skills/quick-bar, leveling curves, and ascension (`飞升`). |
 | **World, Movement & Instances** | `world/`, `movement.rs`, `passability/`, `map_transport/`, `teleport/`, `session/{jump,npc_motion,instance}`, `dungeon.rs`, `mount_render/` | Per-map entity registries, grid obstacle/trap checks (`data/maps/obstacles/`), walk/run/jump validation, portals, private instances & Sky Tower (`通天塔`), mount speed/visuals, and AOI visibility. |
 | **Combat, Skills & PvP** | `combat/`, `skills/`, `effects.rs`, `death.rs`, `death_scripts.rs`, `recovery.rs`, `potion_scaling.rs`, `session/{pvp,skill_release}`, `world/{combat_rules,pvp_skill,npc_magic_presentation}` | Skill taxonomy & targeting, cast release & cooldowns, buffs/debuffs, monster aggro/respawn, corpse peeling, scaled potion healing, death penalties/revival, and source-parity `切磋` (duel) / `仇杀` (vendetta) PK modes (`docs/design/pvp-duel-vendetta.md`). |

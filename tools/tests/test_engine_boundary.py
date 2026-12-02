@@ -1,0 +1,40 @@
+"""The engine boundary check passes on the tree and catches violations."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("check_engine_boundary", ROOT / "tools/check_engine_boundary.py")
+SUBJECT = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SUBJECT)
+
+
+def test_the_engine_does_not_depend_on_or_name_the_game() -> None:
+    # Arrange / Act
+    found = SUBJECT.violations(ROOT)
+
+    # Assert
+    assert found == []
+
+
+def test_a_game_dependency_and_a_game_name_are_reported(tmp_path: Path) -> None:
+    # Arrange
+    crate = tmp_path / "server" / "engine" / "leaky"
+    (crate / "src").mkdir(parents=True)
+    (tmp_path / "server" / "crates" / "game").mkdir(parents=True)
+    (crate / "Cargo.toml").write_text(
+        '[package]\nname = "leaky"\nversion = "0.1.0"\n\n'
+        '[dependencies]\ngame = { path = "../../crates/game" }\n',
+        encoding="utf-8",
+    )
+    (crate / "src" / "lib.rs").write_text("// the xlqy client\n", encoding="utf-8")
+
+    # Act
+    found = SUBJECT.violations(tmp_path)
+
+    # Assert
+    assert any("publish = false" in line for line in found)
+    assert any("dependencies.game" in line for line in found)
+    assert any("lib.rs:1" in line for line in found)

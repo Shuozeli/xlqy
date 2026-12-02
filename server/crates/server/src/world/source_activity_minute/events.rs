@@ -192,7 +192,7 @@ mod tests {
             PassabilityMap::new(),
             crate::mounts::MountCatalogue::default(),
         );
-        world.set_simulation_clock(crate::simulation_clock::controlled_clock_start_paused(
+        world.set_simulation_clock(engine_clock::controlled_clock_start_paused(
             Some(unix_ms),
         ));
         world

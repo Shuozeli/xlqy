@@ -114,7 +114,7 @@ pub(super) fn world() -> SharedWorld {
     world.task_ir = Some(task_ir());
     // A paused logical clock: effect and assistant ticks run only when a test
     // advances it, so every hook transition is deterministic.
-    let clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().expect("pause clock");
     world.set_simulation_clock(clock);
     world.npc_templates.insert(

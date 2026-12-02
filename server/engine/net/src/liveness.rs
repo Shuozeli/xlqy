@@ -34,26 +34,26 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time::Instant;
 
 /// Time every write gets regardless of size.
-pub(super) const WRITE_TIMEOUT_BASE: Duration = Duration::from_secs(30);
+pub const WRITE_TIMEOUT_BASE: Duration = Duration::from_secs(30);
 /// The slowest link still treated as alive (32 KiB/s).
-pub(super) const WRITE_MIN_BYTES_PER_SEC: u64 = 32 * 1024;
+pub const WRITE_MIN_BYTES_PER_SEC: u64 = 32 * 1024;
 /// Upper bound for one write.
-pub(super) const WRITE_TIMEOUT_MAX: Duration = Duration::from_secs(600);
+pub const WRITE_TIMEOUT_MAX: Duration = Duration::from_secs(600);
 
 /// How long one write of `len` bytes may take before the peer counts as gone.
 /// 2026-11-23: a flat 10 s dropped players on slow links right after they
 /// entered the world (the entry snapshot takes longer than that to send).
-pub(super) fn write_timeout(len: usize) -> Duration {
+pub fn write_timeout(len: usize) -> Duration {
     let per_size = Duration::from_secs(len as u64 / WRITE_MIN_BYTES_PER_SEC);
     (WRITE_TIMEOUT_BASE + per_size).min(WRITE_TIMEOUT_MAX)
 }
 /// Largest WebSocket message the server sends; a bigger frame goes out as
 /// consecutive messages of this size, so even the slowest link still alive
 /// ([`WRITE_MIN_BYTES_PER_SEC`]) delivers one about every second.
-pub(super) const WS_MESSAGE_MAX_BYTES: usize = 32 * 1024;
+pub const WS_MESSAGE_MAX_BYTES: usize = 32 * 1024;
 
 /// The WebSocket messages that carry one outbound frame, in order.
-pub(super) fn ws_messages(frame: Vec<u8>) -> impl Iterator<Item = axum::body::Bytes> {
+pub fn ws_messages(frame: Vec<u8>) -> impl Iterator<Item = axum::body::Bytes> {
     let frame = axum::body::Bytes::from(frame);
     let len = frame.len().max(1);
     (0..len)
@@ -70,22 +70,22 @@ async fn send_frame(socket: &mut WebSocket, frame: Vec<u8>) -> bool {
     }
     true
 }
-pub(super) const PING_EVERY: Duration = Duration::from_secs(15);
-pub(super) const PEER_SILENCE_LIMIT: Duration = Duration::from_secs(45);
+pub const PING_EVERY: Duration = Duration::from_secs(15);
+pub const PEER_SILENCE_LIMIT: Duration = Duration::from_secs(45);
 
 /// The pump reads nothing while it writes, so time spent writing is not the
 /// peer's silence: a 1.88 MB catalogue taking 57 s on a slow link otherwise
 /// dropped a peer whose pongs were simply still unread (2026-11-23). A dead
 /// peer is still found: small writes finish at once and earn no credit.
-pub(super) fn credit_write_time(last_heard: Instant, started: Instant, finished: Instant) -> Instant {
+pub fn credit_write_time(last_heard: Instant, started: Instant, finished: Instant) -> Instant {
     (last_heard + finished.saturating_duration_since(started)).min(finished)
 }
 
 /// Close code 1012 (Service Restart): the client reconnects quietly.
-pub(crate) const RESTART_CLOSE_CODE: u16 = 1012;
+pub const RESTART_CLOSE_CODE: u16 = 1012;
 
 /// Whether a peer last heard at `last_heard` is gone at `now`.
-pub(super) fn peer_silent(last_heard: Instant, now: Instant) -> bool {
+pub fn peer_silent(last_heard: Instant, now: Instant) -> bool {
     now.saturating_duration_since(last_heard) >= PEER_SILENCE_LIMIT
 }
 
@@ -111,7 +111,7 @@ async fn send_bounded(socket: &mut WebSocket, message: Message) -> bool {
 
 /// Relay queued outbound frames to the socket and inbound binary frames to
 /// the session until either side ends, the peer goes silent, or `close`.
-pub(super) async fn pump(
+pub async fn pump(
     mut socket: WebSocket,
     mut outbound: mpsc::UnboundedReceiver<Vec<u8>>,
     inbound: mpsc::UnboundedSender<Vec<u8>>,
@@ -295,7 +295,9 @@ mod tests {
 
         // Assert
         assert_eq!(messages.len(), frame.len().div_ceil(WS_MESSAGE_MAX_BYTES));
-        assert!(messages.iter().all(|m| !m.is_empty() && m.len() <= WS_MESSAGE_MAX_BYTES));
+        assert!(messages
+            .iter()
+            .all(|m| !m.is_empty() && m.len() <= WS_MESSAGE_MAX_BYTES));
         assert_eq!(messages.concat(), frame);
     }
 

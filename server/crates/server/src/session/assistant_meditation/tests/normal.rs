@@ -92,7 +92,7 @@ fn fixture(mounted: bool) -> NormalPort {
         passability,
         mounts,
     );
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world.online.insert(player.name.clone(), player.clone());
     world.maps.insert(

@@ -69,7 +69,7 @@ fn choose(interaction_id: &str, node_id: &str, choice_id: &str) -> C2sMsg {
 
 struct Scene {
     world: SharedWorld,
-    clock: crate::simulation_clock::SharedSimulationClock,
+    clock: engine_clock::SharedSimulationClock,
     player: PlayerState,
     inbox: fixture::Inbox,
     ambassador: String,
@@ -81,7 +81,7 @@ struct Scene {
 impl Scene {
     async fn new() -> Self {
         let mut world = fixture::world();
-        let clock = crate::simulation_clock::controlled_clock_start_paused(None);
+        let clock = engine_clock::controlled_clock_start_paused(None);
         world.simulation_clock = clock.clone();
         let template = NpcTemplate {
             template_id: crate::world::template_id_for_name("活动大使"),

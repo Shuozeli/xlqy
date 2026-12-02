@@ -49,7 +49,7 @@ fn production_world() -> World {
     runtime.pets = crate::pets::PetCatalogue::load(&data, &items).expect("pets");
     runtime.items = items;
     crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
-    runtime.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    runtime.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     runtime.simulation_clock.pause().expect("pause clock");
     runtime
 }

@@ -229,7 +229,7 @@ pub(super) fn build_world(maps: &[String]) -> Result<World> {
         instance.pk_mode = world.source_portals.pk_mode(map);
         world.maps.insert(map.clone(), instance);
     }
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(START_UNIX_MS);
+    world.simulation_clock = engine_clock::controlled_clock_at(START_UNIX_MS);
     world.simulation_clock.pause()?;
     Ok(world)
 }

@@ -93,7 +93,7 @@ struct Scene {
 impl Scene {
     async fn new() -> Self {
         let mut world = fixture::world();
-        world.simulation_clock = crate::simulation_clock::controlled_clock_start_paused(None);
+        world.simulation_clock = engine_clock::controlled_clock_start_paused(None);
         let template = NpcTemplate {
             template_id: crate::world::template_id_for_name("活动大使"),
             name: "活动大使".into(),

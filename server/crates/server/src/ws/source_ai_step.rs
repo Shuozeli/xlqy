@@ -506,7 +506,7 @@ mod tests {
         let mut world = empty_world();
         world.debug_simulation = true;
         world.simulation_clock =
-            crate::simulation_clock::controlled_clock_start_paused(Some(1_000_920));
+            engine_clock::controlled_clock_start_paused(Some(1_000_920));
         let now = world.simulation_clock.now();
         world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
             completed_frames: 24,
@@ -556,7 +556,7 @@ mod tests {
     async fn natural_phase_acknowledges_only_completed_ordinary_scheduler_frames() {
         // Arrange
         let world = world_with_map();
-        let clock = crate::simulation_clock::controlled_clock_start_paused(Some(1_000_000));
+        let clock = engine_clock::controlled_clock_start_paused(Some(1_000_000));
         {
             let mut world = world.lock().await;
             world.debug_simulation = true;
@@ -643,7 +643,7 @@ mod tests {
             let mut world = world.lock().await;
             world.debug_simulation = true;
             world.simulation_clock =
-                crate::simulation_clock::controlled_clock_start_paused(Some(1_000_000));
+                engine_clock::controlled_clock_start_paused(Some(1_000_000));
             let now = world.simulation_clock.now();
             world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
                 completed_frames: 1,

@@ -57,7 +57,7 @@ fn fixture() -> Fixture {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     let now = world.simulation_clock.now();
     let cast = PendingSkillCast {

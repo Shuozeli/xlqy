@@ -5,9 +5,9 @@ use crate::{
     assistant::{Config, Runtime},
     passability::{PassabilityMap, MAP_OBST},
     session::handle_assistant_tick,
-    simulation_clock::controlled_clock_at,
     world::{npc_view, SessionVisibility, SharedWorld, World},
 };
+use engine_clock::controlled_clock_at;
 use rand::{rngs::SmallRng, SeedableRng};
 use std::{collections::HashMap, sync::Arc, time::Duration};
 use tokio::sync::Mutex;

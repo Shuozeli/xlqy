@@ -36,7 +36,7 @@ async fn fixture() -> (PlayerState, SharedWorld, SessionVisibility, FloorItemVie
         passability,
         Default::default(),
     );
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     let mut map = MapInstance::new("test".into());
     map.drop_item(

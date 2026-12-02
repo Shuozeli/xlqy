@@ -13,7 +13,7 @@ fn fixture() -> World {
         .insert("杭州城".into(), MapInstance::new("杭州城".into()));
     connected_chat_player(&mut world, "ArtPickA", "杭州城", 18_528, 10_000);
     connected_chat_player(&mut world, "ArtPickB", "杭州城", 18_336, 10_064);
-    world.simulation_clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world
 }

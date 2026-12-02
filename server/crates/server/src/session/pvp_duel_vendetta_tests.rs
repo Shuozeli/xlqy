@@ -89,7 +89,7 @@ fn base_world(map_pk_mode: u8, skills: crate::skills::SkillCatalogue) -> World {
     );
     world.items = crate::items::ItemCatalogue::load(&data()).expect("items");
     world.task_ir = Some(task_ir());
-    let clock = crate::simulation_clock::controlled_clock_at(1_000_000);
+    let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
     let mut map = MapInstance::new(MAP.into());

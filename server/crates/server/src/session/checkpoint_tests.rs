@@ -3,9 +3,9 @@
 use super::*;
 use crate::{
     passability::PassabilityMap,
-    simulation_clock::controlled_clock_at,
     world::{MapInstance, World},
 };
+use engine_clock::controlled_clock_at;
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Mutex;
 
