@@ -17,15 +17,6 @@ use xlqy3_shared::models::PlayerState;
 /// browser tab (no animation frames) keeps its session.
 pub(super) const INBOUND_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 
-/// Aborts the wrapped task when dropped, including during a panic unwind.
-pub(super) struct AbortOnDrop(pub(super) tokio::task::JoinHandle<()>);
-
-impl Drop for AbortOnDrop {
-    fn drop(&mut self) {
-        self.0.abort();
-    }
-}
-
 /// Releases an admitted character's online ownership if the session task
 /// unwinds without reaching its save-and-unregister path.
 pub(super) struct ReleaseOnPanic {
@@ -78,19 +69,6 @@ impl Drop for ReleaseOnPanic {
             );
         });
     }
-}
-
-/// The panic message of a failed session task.
-pub(super) fn panic_message(error: tokio::task::JoinError) -> String {
-    if !error.is_panic() {
-        return error.to_string();
-    }
-    let payload = error.into_panic();
-    payload
-        .downcast_ref::<&str>()
-        .map(|text| (*text).to_owned())
-        .or_else(|| payload.downcast_ref::<String>().cloned())
-        .unwrap_or_else(|| "non-string panic payload".into())
 }
 
 /// Inbound silence after which the link is closed.

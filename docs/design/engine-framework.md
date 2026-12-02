@@ -271,7 +271,7 @@ pub enum Effect<G: Game> {
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序已完成；类型化消息与效果待做）
 - [ ] 第 2c 阶段：命令注册表，命令族逐个迁移
-- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎
+- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
 - [ ] 第 2e 阶段：单份玩家状态
 - [ ] 第 3 阶段：World 三分、mailbox、OnceLock 并入 `G::Data`
 - [ ] 第 3 阶段：`engine-space`、`engine-sync`
@@ -287,3 +287,4 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 1 阶段（#13）：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
 - 2026-12-02：第 2a 阶段：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。
 - 2026-12-02：第 2b 阶段第一步：处理函数写进 `engine_session::Outbox`（每次写入一帧），驱动器在每次调用后逐帧投递；处理函数不再接触连接。
+- 2026-12-02：第 2d 阶段第一步：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。
