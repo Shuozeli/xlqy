@@ -463,3 +463,27 @@ fn a_mount_upgrade_lists_the_feather_cost_after_the_gem() {
     assert_eq!(view.message, "坐骑灵羽不足20个");
     assert!(!view.confirm_enabled);
 }
+
+#[test]
+fn cost_lines_name_the_items_through_the_given_display() {
+    // Arrange
+    let preview = EquipmentUpgradePreview {
+        material: "坐骑灵羽".into(),
+        material_count: 20,
+        material_available: 7,
+        ..upgradable()
+    };
+    let display = |name: &str| format!("<{name}>");
+
+    // Act
+    let lines = cost_lines(&preview, EquipmentUpgradeMode::Upgrade, display);
+
+    // Assert
+    assert_eq!(
+        lines[..2],
+        [
+            "升级宝石：<完美升级宝石>×5（现有7个）",
+            "坐骑材料：<坐骑灵羽>×20（现有7个）",
+        ]
+    );
+}

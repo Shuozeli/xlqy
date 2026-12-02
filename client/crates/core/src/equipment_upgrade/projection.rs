@@ -1,4 +1,6 @@
-use super::{EquipmentUpgradeMode, EquipmentUpgradeReject, EquipmentUpgradeState};
+use super::{
+    EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject, EquipmentUpgradeState,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EquipmentUpgradeStatRow {
@@ -45,15 +47,54 @@ fn item_name(item: Option<&super::EquipmentUpgradeItem>) -> String {
         .unwrap_or_default()
 }
 
+/// The window's 升级宝石 (神器碎片 when forging), 坐骑材料, 金钱 and 元神
+/// cost lines, each with the amount the player has; empty when the preview
+/// holds no plan. A zero cost still shows its line. `display` gives an item
+/// identity name's display text (the desktop's process name table, or a
+/// web session's own catalogue).
+pub fn cost_lines(
+    preview: &EquipmentUpgradePreview,
+    mode: EquipmentUpgradeMode,
+    display: impl Fn(&str) -> String,
+) -> Vec<String> {
+    if preview.target.is_none() || preview.gem.is_empty() {
+        return Vec::new();
+    }
+    let material_label = match mode {
+        EquipmentUpgradeMode::Upgrade => crate::tr!("升级宝石"),
+        EquipmentUpgradeMode::ForgeArtifact => crate::tr!("神器碎片"),
+    };
+    let mut lines = vec![crate::tr!(
+        "{material_label}：{}×{}（现有{}个）",
+        display(&preview.gem), preview.gem_count, preview.gem_available
+    )];
+    // 坐骑升级 also takes 坐骑灵羽 (pet/mount progression).
+    if !preview.material.is_empty() {
+        lines.push(crate::tr!(
+            "坐骑材料：{}×{}（现有{}个）",
+            display(&preview.material), preview.material_count, preview.material_available
+        ));
+    }
+    lines.push(crate::tr!(
+        "金钱：{}（现有{}）",
+        preview.gold_cost, preview.gold_available
+    ));
+    lines.push(crate::tr!(
+        "元神：{}（现有{}）",
+        preview.numen_cost, preview.numen_available
+    ));
+    lines
+}
+
 /// `None` while the window is closed.
 pub fn view(state: &EquipmentUpgradeState) -> Option<EquipmentUpgradeView> {
     if !state.open {
         return None;
     }
     let mode = state.mode;
-    let (title, target_label, material_label) = match mode {
-        EquipmentUpgradeMode::Upgrade => (mode.title(), crate::tr!("升级为"), crate::tr!("升级宝石")),
-        EquipmentUpgradeMode::ForgeArtifact => (mode.title(), crate::tr!("锻造为"), crate::tr!("神器碎片")),
+    let (title, target_label) = match mode {
+        EquipmentUpgradeMode::Upgrade => (mode.title(), crate::tr!("升级为")),
+        EquipmentUpgradeMode::ForgeArtifact => (mode.title(), crate::tr!("锻造为")),
     };
     let Some(preview) = state.preview.as_ref() else {
         return Some(EquipmentUpgradeView {
@@ -64,7 +105,6 @@ pub fn view(state: &EquipmentUpgradeState) -> Option<EquipmentUpgradeView> {
         });
     };
     let upgradable = preview.reject == EquipmentUpgradeReject::None && preview.target.is_some();
-    let has_plan = preview.target.is_some() && !preview.gem.is_empty();
     let result_message = state
         .last_result
         .as_ref()
@@ -85,30 +125,7 @@ pub fn view(state: &EquipmentUpgradeState) -> Option<EquipmentUpgradeView> {
                 after: change.after,
             })
             .collect(),
-        cost_lines: if has_plan {
-            let mut lines = vec![crate::tr!(
-                "{material_label}：{}×{}（现有{}个）",
-                crate::i18n::display_name(&preview.gem), preview.gem_count, preview.gem_available
-            )];
-            // 坐骑升级 also takes 坐骑灵羽 (pet/mount progression).
-            if !preview.material.is_empty() {
-                lines.push(crate::tr!(
-                    "坐骑材料：{}×{}（现有{}个）",
-                    crate::i18n::display_name(&preview.material), preview.material_count, preview.material_available
-                ));
-            }
-            lines.push(crate::tr!(
-                "金钱：{}（现有{}）",
-                preview.gold_cost, preview.gold_available
-            ));
-            lines.push(crate::tr!(
-                "元神：{}（现有{}）",
-                preview.numen_cost, preview.numen_available
-            ));
-            lines
-        } else {
-            Vec::new()
-        },
+        cost_lines: cost_lines(preview, mode, crate::i18n::display_name),
         message: result_message.unwrap_or_else(|| preview.message.clone()),
         confirm_enabled: upgradable && !state.pending_confirm && !state.awaiting_preview,
         target_template_id: preview

@@ -9,7 +9,7 @@ use xlqy_core::equipment_inlay::EquipmentInlayUiEvent;
 use xlqy_core::equipment_progression::InlayStat;
 use xlqy_core::equipment_recycle::EquipmentRecycleUiEvent;
 use xlqy_core::equipment_refine::EquipmentRefineUiEvent;
-use xlqy_core::equipment_upgrade::EquipmentUpgradeUiEvent;
+use xlqy_core::equipment_upgrade::{EquipmentUpgradeMode, EquipmentUpgradeUiEvent};
 use xlqy_core::{ServerAction, SlotRef, UiEvent};
 
 use crate::WebClient;
@@ -17,6 +17,15 @@ use crate::WebClient;
 /// 背包 <-> 合成栏 (`SlotRef::LifeSkill`) through the shared typed conversion.
 fn move_item(from: SlotRef, to: SlotRef) -> Option<ClientCommand> {
     ClientCommand::try_from(ServerAction::MoveItem { from, to }).ok()
+}
+
+/// The operation the 升级 ⇄ 锻造神器 switch asks for (the desktop window's
+/// mode button).
+pub(crate) fn other_upgrade_mode(mode: EquipmentUpgradeMode) -> EquipmentUpgradeMode {
+    match mode {
+        EquipmentUpgradeMode::Upgrade => EquipmentUpgradeMode::ForgeArtifact,
+        EquipmentUpgradeMode::ForgeArtifact => EquipmentUpgradeMode::Upgrade,
+    }
 }
 
 /// One equipment-window button.
@@ -27,6 +36,8 @@ pub enum EquipmentAction {
     Refine(EquipmentRefineUiEvent),
     /// 确定 with the target the open preview shows.
     UpgradeConfirm,
+    /// 升级 ⇄ 锻造神器: ask for the other operation's preview.
+    UpgradeSwitchMode,
     UpgradeClose,
     /// 背包 slot -> 合成栏 slot.
     BagToCraft {
@@ -76,6 +87,15 @@ impl WebClient {
                     target_template_id: target.template_id.clone(),
                     mode: state.mode,
                 };
+                let command = ClientCommand::EquipmentUpgrade(ev.request());
+                (Some(UiEvent::EquipmentUpgrade(ev)), command)
+            }
+            EquipmentAction::UpgradeSwitchMode => {
+                let state = &world.equipment_upgrade;
+                if !state.open {
+                    return;
+                }
+                let ev = EquipmentUpgradeUiEvent::SwitchMode(other_upgrade_mode(state.mode));
                 let command = ClientCommand::EquipmentUpgrade(ev.request());
                 (Some(UiEvent::EquipmentUpgrade(ev)), command)
             }

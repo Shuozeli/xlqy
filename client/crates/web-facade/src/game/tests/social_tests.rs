@@ -76,6 +76,21 @@ fn assistant_start_and_stop_use_the_server_revisions() {
 }
 
 #[test]
+fn assistant_start_after_a_saved_config_names_the_new_revision() {
+    // Arrange: the snapshot says config revision 2, then a save confirms 3.
+    let mut client = in_world(&[], &[]);
+    client.on_message(&assistant_snapshot(false));
+    client.on_message(&crate::testing::assistant_config_changed(3));
+
+    // Act
+    game(&mut client, GameEvent::AssistantStart);
+    let start = drain(&mut client);
+
+    // Assert: not the stale revision 2 (the server answers stale-revision).
+    assert_eq!(start, [xlqy_wire::encode_assistant_start(1, 3, 3)]);
+}
+
+#[test]
 fn assistant_controls_wait_for_the_server_state() {
     // Arrange
     let mut client = in_world(&[], &[]);

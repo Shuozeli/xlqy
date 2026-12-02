@@ -250,3 +250,29 @@ fn english_task_page_shows_the_quest_title_from_the_name_table() {
     assert_eq!(view.npcs, ["Old Chen"]);
     assert_eq!(view.titles, ["除妖"]);
 }
+
+#[test]
+fn an_unopened_npc_panel_notice_reads_english_in_an_english_session() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+    let frame = crate::testing::task_panel(p::TaskPanelKind::TopTen, "", "npc-1");
+
+    // Act
+    xlqy_core::i18n::with_ui_locale(Locale::En, || client.on_message(&frame));
+
+    // Assert
+    assert_eq!(notices(&client), ["Rankings: not available yet."]);
+}
+
+#[test]
+fn the_stored_gold_notice_reads_english_in_an_english_session() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+    let frame = crate::testing::currency_result("store-gold", 5, 120);
+
+    // Act
+    xlqy_core::i18n::with_ui_locale(Locale::En, || client.on_message(&frame));
+
+    // Assert
+    assert_eq!(notices(&client), ["Storage Money updated: 120"]);
+}

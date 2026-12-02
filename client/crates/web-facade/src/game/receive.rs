@@ -69,7 +69,16 @@ impl WebClient {
                 config_revision,
                 config_version,
                 validated_config,
-            } => self.receive_assistant_config(config_version, config_revision, validated_config),
+            } => {
+                // An idle server answers a save with this frame only: the
+                // next 开始挂机 must name the saved revision, not a stale one.
+                if let Some(state) = self.game.assistant.as_mut() {
+                    state.config_revision = config_revision;
+                    state.config_version = config_version;
+                    state.validated_config = Some(validated_config.clone());
+                }
+                self.receive_assistant_config(config_version, config_revision, validated_config)
+            }
             S2cKind::AssistantControlResult(result) => {
                 self.game.assistant_editor.apply_control_result(
                     result.client_request_id,
@@ -83,6 +92,10 @@ impl WebClient {
             S2cKind::ShopResult(result) => {
                 let text = if !result.reason.is_empty() {
                     xlqy_core::action_feedback::rejection_message(&result.reason)
+                } else if result.ok && result.item_name == "store-gold" {
+                    xlqy_core::tr!("仓库银两已更新：{}两", result.store_gold)
+                } else if result.ok && result.item_name == "discard-gold" {
+                    xlqy_core::tr!("已丢弃银两：{}两", result.total_price)
                 } else if result.ok {
                     xlqy_core::tr!("交易成功：{}×{}", self.display_names.display(&result.item_name), result.quantity)
                 } else {
@@ -138,7 +151,19 @@ impl WebClient {
                 });
             }
             TaskPanelKind::Store => self.game.panel = Panel::Warehouse { npc_id },
-            _ => {}
+            // Panels this client does not draw yet must not fail silently.
+            other => {
+                let label = match other {
+                    TaskPanelKind::TopTen => xlqy_core::tr!("排行榜"),
+                    TaskPanelKind::Equipment => xlqy_core::tr!("装备"),
+                    TaskPanelKind::Help => xlqy_core::tr!("帮助"),
+                    TaskPanelKind::Revive => xlqy_core::tr!("复活"),
+                    TaskPanelKind::RevivePet => xlqy_core::tr!("宠物复活"),
+                    TaskPanelKind::TamePet => xlqy_core::tr!("驯服宠物"),
+                    _ => xlqy_core::tr!("该功能"),
+                };
+                self.game.notice(xlqy_core::tr!(fmt "{label}界面暂未开放"));
+            }
         }
     }
 

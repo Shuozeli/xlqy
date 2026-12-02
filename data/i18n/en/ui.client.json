@@ -686,6 +686,16 @@
       "note": "over the width budget; Token ⟦0⟧ precedes '<' and exceeds 8 chars once expanded."
     },
     {
+      "key": "{label}界面暂未开放",
+      "source": "{label}界面暂未开放",
+      "source_sha256": "8a2e4cf0156281401bf7e6b9858f17ea41707476ce3e71df25161b8f289ea2c8",
+      "target": "{label}: not available yet.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{label}系攻防 {}/{}",
       "source": "{label}系攻防 {}/{}",
       "source_sha256": "7fae456bb6bcdad31e660ae286cc6a884fd4b6f05d67dd4ec57ed51efb9eaaac",
@@ -2524,6 +2534,16 @@
       "target": "Storage Input \"{prompt}\"",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "仓库银两已更新：{}两",
+      "source": "仓库银两已更新：{}两",
+      "source_sha256": "f7539c7d313e97804db8f7ae3dac82577174c08c9a0e7e05708200f2dd516c96",
+      "target": "Storage Money updated: {}",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -6479,6 +6499,16 @@
       "checks": []
     },
     {
+      "key": "宠物复活",
+      "source": "宠物复活",
+      "source_sha256": "ba561881b20eb905903e074eb0b0fa2c8bdbef6bb5009dc5405588e7a3f5f53b",
+      "target": "Pet Revive",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "宠物已经复活",
       "source": "宠物已经复活",
       "source_sha256": "a51b25ee22df3b99adb25c8d25ae89f2055d808ed6f2dddbc0af460052fafb70",
@@ -6927,6 +6957,16 @@
       "checks": []
     },
     {
+      "key": "已丢弃银两：{}两",
+      "source": "已丢弃银两：{}两",
+      "source_sha256": "005a1d6bc7e091bc38abc4009332d64bf68792262a5e89d25b84166f42480e50",
+      "target": "Dropped {} Money.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "已保存 config.cfg（导出最后一次应用的设置）",
       "source": "已保存 config.cfg（导出最后一次应用的设置）",
       "source_sha256": "27d2216983483d347f38a100c9096086ef8de2d50801384a6d74df6a65e7cecd",
@@ -7248,6 +7288,16 @@
       "source": "帮会免费创建，容量为帮会等级×10人；好友上限60人。",
       "source_sha256": "fe6ece82c935dab8a9c609b09ef18e523175d62be3408bd02455307f95066876",
       "target": "Creating a guild is free; it holds guild level x10 members. Up to 60 friends.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "帮助",
+      "source": "帮助",
+      "source_sha256": "a57cfcb8428da4085ea1de04cb094d2cc158c1e63a5769e51056f0dc73f1d38a",
+      "target": "Help",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
@@ -8673,6 +8723,16 @@
       "target": "Loot",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "排行榜",
+      "source": "排行榜",
+      "source_sha256": "1ee95aa94712cbae52c8a9e8207c2dadbd40f95014c4cbf95f060f493888d03c",
+      "target": "Rankings",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -15961,6 +16021,16 @@
       "checks": []
     },
     {
+      "key": "该功能",
+      "source": "该功能",
+      "source_sha256": "651dd126a68d3c3a01ad15d90021c76e034d574aa585c2874ddfabf381dd8557",
+      "target": "This feature",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "该物品已经售出",
       "source": "该物品已经售出",
       "source_sha256": "b7f6a3ad680fdae44c847663900099e083aa5b61e5f6bb9921061cdb278b1862",
@@ -18341,6 +18411,16 @@
       "target": "Tame",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "驯服宠物",
+      "source": "驯服宠物",
+      "source_sha256": "12aedf9630336929b0803a207ebeb7190b8ba4442e177d6d8436822fd3a3269d",
+      "target": "Tame Pet",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },

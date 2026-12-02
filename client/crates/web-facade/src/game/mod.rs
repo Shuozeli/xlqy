@@ -35,6 +35,7 @@ pub use assistant_pages::{
 pub use celebration::CelebrationState;
 pub use dialogue::DialogueAction;
 pub use equipment::EquipmentAction;
+pub(crate) use equipment::other_upgrade_mode;
 pub(crate) use hero::{quick_bar_refusal, tap_action};
 pub use hero::{
     HeroNotice, HeroState, MotionOwner, NoticeKind, PressOutcome, PressResult, CAST_SWING_HOLD_MS,
