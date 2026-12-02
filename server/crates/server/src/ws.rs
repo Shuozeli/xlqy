@@ -11,8 +11,9 @@ mod latency_probe;
 mod pickup_showcase;
 mod resource_requests;
 mod restart;
-mod set_locale;
 mod session_guard;
+mod session_handler;
+mod set_locale;
 mod source_ai_step;
 #[cfg(all(test, unix))]
 mod loop_hooks_ws_tests;
@@ -1396,12 +1397,9 @@ where
             &initial_items,
         );
         tracing::info!("[ws] '{}' in '{}'", player.name, player.map);
-        let mut effect_tick_deadline = crate::session::next_effect_tick_deadline(
-            &world,
-            simulation_clock.as_ref(),
-        )
-        .await;
-        let mut assistant_tick_deadline =
+        let effect_tick_deadline =
+            crate::session::next_effect_tick_deadline(&world, simulation_clock.as_ref()).await;
+        let assistant_tick_deadline =
             simulation_clock.now() + std::time::Duration::from_millis(100);
         if debug_simulation {
             let mut world = world.lock().await;
@@ -1414,276 +1412,39 @@ where
                 },
             );
         }
-        let mut heartbeat_sequence: u32 = 0;
-        let mut heartbeat_interval = tokio::time::interval(std::time::Duration::from_secs(1));
-        heartbeat_interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        let mut resource_limiter = resource_requests::ResourceRequestLimiter::new();
-        let mut ping_limiter = latency_probe::PingLimiter::new();
         let inbound_idle = session_guard::inbound_idle_timeout(&player.name);
-        let mut last_inbound = tokio::time::Instant::now();
-        loop {
-            #[cfg(test)]
-            session_guard::test_hooks::panic_if_armed(&player.name);
-            // Shared hooks: speed, 聚气 preparation, receipt context.
-            loop_hooks.before_event(&world, &mut player, &mut send).await?;
-            let attack_deadline = crate::session::next_basic_attack_deadline(&player);
-            let skill_deadline = crate::session::next_skill_deadline(&player);
-            let source_sleep_deadline =
-                crate::session::next_source_sleep_deadline(&world, &player.name).await;
-            let screen_fade_deadline =
-                crate::session::next_screen_fade_deadline(&world, &player.name).await;
-            tokio::select! {
-                biased;
-                _ = takeover.requested() => {
-                    if takeover.is_restart() {
-                        // Server restart: save and leave; the close frame
-                        // tells the client to reconnect quietly.
-                        tracing::info!("[ws] '{}' saving for a server restart", player.name);
-                        break;
-                    }
-                    // A newer login of this account took over: tell this
-                    // client why, then leave through the normal save path.
-                    tracing::info!("[ws] '{}' taken over by a newer login", player.name);
-                    let kick = S2cMsg::Kick {
-                        reason: crate::session::takeover::TAKEN_OVER.into(),
-                    };
-                    if let Err(error) = write_frame(&mut send, &encode_s2c(&kick)).await {
-                        tracing::warn!("[ws] takeover kick: {error}");
-                    }
-                    break;
-                }
-                result = inbound_frames.recv() => {
-                    last_inbound = tokio::time::Instant::now();
-                    match result {
-                        None | Some(Err(_)) => break,
-                        Some(Ok(buf)) => match decode_c2s(&buf) {
-                            Err(e) => { tracing::warn!("[ws] decode: {e}"); break; }
-                            Ok(msg) => {
-                                match latency_probe::consume(&mut send, &msg, &mut ping_limiter).await {
-                                    Ok(true) => continue,
-                                    Ok(false) => {}
-                                    Err(e) => { tracing::warn!("[ws] pong: {e}"); break; }
-                                }
-                                match loop_hooks.consume_log_request(&msg, &player, &mut send).await {
-                                    Ok(true) => continue,
-                                    Ok(false) => {}
-                                    Err(e) => { tracing::warn!("[ws] player log page: {e}"); break; }
-                                }
-                                match set_locale::respond(
-                                    &msg,
-                                    xlqy3_shared::catalogue_asset::requested_hash(&buf),
-                                    &mut send,
-                                    session_locale,
-                                    &world,
-                                    &player,
-                                    simulation_clock.as_ref(),
-                                ).await {
-                                    Ok(true) => continue,
-                                    Ok(false) => {}
-                                    Err(e) => { tracing::warn!("[ws] set locale: {e}"); break; }
-                                }
-                                if let Some(frame) = resource_requests::respond(
-                                    &msg,
-                                    &player.map,
-                                    &world,
-                                    &mut resource_limiter,
-                                ).await {
-                                    if let Err(e) = write_frame(&mut send, &frame).await {
-                                        tracing::warn!("[ws] resource response: {e}");
-                                        break;
-                                    }
-                                    continue;
-                                }
-                                if let Err(e) = crate::session::handle_authenticated_msg(
-                                    msg,
-                                    &account,
-                                    &mut revision,
-                                    &mut player,
-                                    &world,
-                                    &storage_url,
-                                    &mut send,
-                                    &mut map_rx,
-                                    &mut visibility,
-                                ).await {
-                                    logged_out |= e.is::<engine_net::disconnect::ClientQuit>();
-                                    if engine_net::disconnect::is_expected_close(&e) {
-                                        tracing::info!("[ws] '{}' left: {e}", player.name);
-                                    } else {
-                                        tracing::warn!("[ws] handler: {e}");
-                                    }
-                                    break;
-                                }
-                                if player.trust_manage_requested {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-                Some(event) = channels.recv() => {
-                    if let Err(error) = crate::session::deliver_session_channel_event(
-                        event,
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] session channel: {error:#}");
-                        break;
-                    }
-                }
-                Some(Ok(ev)) = async {
-                    if let Some(rx) = map_rx.as_mut() { Some(rx.recv().await) } else { None }
-                } => {
-                    if let S2cMsg::NpcChanged { npc } = &ev {
-                        tracing::debug!(
-                            viewer = %player.name,
-                            actor = %npc.name,
-                            on_sale = npc.on_sale,
-                            "WebSocket received map player projection"
-                        );
-                    }
-                    crate::session::loop_hooks::forward_map_event(
-                        &world,
-                        &mut player,
-                        &mut visibility,
-                        &mut send,
-                        ev,
-                    ).await;
-                }
-                _ = crate::session::wait_for_optional_deadline(simulation_clock.as_ref(), attack_deadline) => {
-                    if let Err(error) = crate::session::advance_basic_attack(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                    ).await {
-                        tracing::warn!("[ws] attack timer: {error}");
-                        break;
-                    }
-                }
-                _ = crate::session::wait_for_optional_deadline(simulation_clock.as_ref(), skill_deadline) => {
-                    if let Err(error) = crate::session::advance_skill_deadline(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] skill timer: {error}");
-                        break;
-                    }
-                }
-                _ = crate::session::wait_for_wall_deadline(source_sleep_deadline) => {
-                    if let Err(error) = crate::session::handle_source_sleep_timer(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] source Sleep timer: {error}");
-                        tokio::time::sleep(std::time::Duration::from_millis(40)).await;
-                    }
-                }
-                _ = crate::session::wait_for_wall_deadline(screen_fade_deadline) => {
-                    if let Err(error) = crate::session::handle_screen_fade_timer(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] source screen-fade timer: {error}");
-                        tokio::time::sleep(std::time::Duration::from_millis(40)).await;
-                    }
-                }
-                _ = simulation_clock.sleep_until(assistant_tick_deadline) => {
-                    assistant_tick_deadline += std::time::Duration::from_millis(100);
-                    let assistant_poll_ms = debug_simulation.then(|| simulation_clock.unix_time_ms());
-                    if let Err(error) = crate::session::handle_assistant_tick(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] assistant tick: {error}");
-                        break;
-                    }
-                    if let Some(assistant_poll_ms) = assistant_poll_ms {
-                        let mut world = world.lock().await;
-                        if let Some(poll) = world.debug_assistant_poll_phase.get_mut(&player.name)
-                            .filter(|poll| poll.session_token == session_token)
-                        {
-                            poll.last_poll_ms = Some(assistant_poll_ms);
-                            poll.next_deadline = assistant_tick_deadline;
-                        }
-                    }
-                }
-                _ = crate::session::wait_for_effect_tick(simulation_clock.as_ref(), effect_tick_deadline) => {
-                    effect_tick_deadline += std::time::Duration::from_secs(1);
-                    loop_hooks.effect_tick_ran();
-                    if let Err(error) = crate::session::advance_effect_tick(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        &storage_url,
-                        &mut send,
-                        &mut map_rx,
-                        &mut visibility,
-                    ).await {
-                        tracing::warn!("[ws] effect timer: {error}");
-                        break;
-                    }
-                }
-                _ = tokio::time::sleep_until(last_inbound + inbound_idle) => {
-                    tracing::info!(
-                        "[ws] '{}' sent nothing for {} s; closing the idle connection",
-                        player.name,
-                        inbound_idle.as_secs()
-                    );
-                    break;
-                }
-                _ = heartbeat_interval.tick() => {
-                    // Transport liveness is wall-clock infrastructure, not game
-                    // simulation. It must continue while debug time is paused.
-                    heartbeat_sequence = heartbeat_sequence.wrapping_add(1);
-                    if let Err(error) = write_frame(
-                        &mut send,
-                        &crate::snapshot::encode_heartbeat_at(
-                            heartbeat_sequence,
-                            revision.max(0) as u64,
-                            simulation_clock.unix_time_ms(),
-                        ),
-                    )
-                    .await
-                    {
-                        tracing::warn!("[ws] heartbeat push: {error}");
-                        break;
-                    }
-                }
-            }
-        }
+        let mut handler = session_handler::XlqySession {
+            world: &world,
+            storage_url: &storage_url,
+            account: &account,
+            session_token: &session_token,
+            session_locale,
+            takeover: &takeover,
+            player: &mut player,
+            revision: &mut revision,
+            visibility: &mut visibility,
+            loop_hooks: &mut loop_hooks,
+            logged_out: &mut logged_out,
+            resource_limiter: resource_requests::ResourceRequestLimiter::new(),
+            ping_limiter: latency_probe::PingLimiter::new(),
+            simulation_clock: simulation_clock.clone(),
+            debug_simulation,
+            assistant_tick_deadline,
+            effect_tick_deadline,
+        };
+        engine_session::drive(
+            &mut handler,
+            &mut send,
+            &mut map_rx,
+            engine_session::Sources {
+                frames: &mut inbound_frames,
+                events: &mut channels,
+                takeover: &takeover,
+                clock: simulation_clock.as_ref(),
+                idle: inbound_idle,
+            },
+        )
+        .await?;
         Ok::<(), anyhow::Error>(())
     });
     let session_result = tokio::select! {

@@ -262,13 +262,13 @@ pub enum Effect<G: Game> {
 ## 8. 任务清单
 
 - [x] 设计文档（本文）
-- [ ] 第 0 阶段：断线保存移出世界锁
-- [ ] 第 0 阶段：登录路径的存储与密码哈希放进 `spawn_blocking`
+- [x] 第 0 阶段：断线保存移出世界锁
+- [x] 第 0 阶段：登录路径的存储与密码哈希放进 `spawn_blocking`
 - [x] 第 1 阶段：workspace 加 `engine/` 成员与边界检查（`tools/check_engine_boundary.py`，CI 的 Python 任务里运行）
 - [x] 第 1 阶段：`engine-clock`
 - [x] 第 1 阶段：`engine-net`
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
-- [ ] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`
+- [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [ ] 第 2b 阶段：`Outbox` 与类型化效果
 - [ ] 第 2c 阶段：命令注册表，命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎
@@ -284,4 +284,5 @@ pub enum Effect<G: Game> {
 
 - 2026-12-02：本文完成（#11）。从 main `99ac7b3` 开始。
 - 2026-12-02：第 0 阶段（#12）：断线保存在锁外写盘，登录路径的存储与密码哈希走 `spawn_blocking`。
-- 2026-12-02：第 1 阶段：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
+- 2026-12-02：第 1 阶段（#13）：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
+- 2026-12-02：第 2a 阶段：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。

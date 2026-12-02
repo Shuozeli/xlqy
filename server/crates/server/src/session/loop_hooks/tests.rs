@@ -1,11 +1,14 @@
 //! Structural guard: the WebSocket game loop (`ws::game_loop`, the only game
-//! transport since the raw-TCP loop was retired) must drive every shared hook
-//! and must not bypass them by calling a hooked primitive directly.
+//! transport since the raw-TCP loop was retired, plus its engine-session
+//! handlers in `ws/session_handler.rs` since 2026-12-02) must drive every
+//! shared hook and must not bypass them by calling a hooked primitive
+//! directly.
 //!
 //! Behavioural WebSocket coverage lives in `crate::ws::loop_hooks_ws_tests`.
 
 const SESSION_SOURCE: &str = include_str!("../../session.rs");
 const WS_SOURCE: &str = include_str!("../../ws.rs");
+const SESSION_HANDLER_SOURCE: &str = include_str!("../../ws/session_handler.rs");
 
 /// The body of a top-level `fn` from its signature to its closing `}` at
 /// column 0.
@@ -20,8 +23,17 @@ fn top_level_fn<'a>(source: &'a str, signature: &str) -> &'a str {
     &rest[..end]
 }
 
-fn game_loop() -> &'static str {
-    top_level_fn(WS_SOURCE, "\nasync fn game_loop<")
+/// `ws::game_loop` and its session handlers, with all whitespace removed so
+/// a call that rustfmt wraps across lines still matches.
+fn game_loop() -> String {
+    [
+        top_level_fn(WS_SOURCE, "\nasync fn game_loop<"),
+        SESSION_HANDLER_SOURCE,
+    ]
+    .concat()
+    .chars()
+    .filter(|ch| !ch.is_whitespace())
+    .collect()
 }
 
 #[test]
