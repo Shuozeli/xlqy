@@ -17,7 +17,7 @@ use crate::session::takeover::SessionTakeover;
 use crate::session::{SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
 
-type MapIo<'a, S> = Io<'a, S, S2cMsg>;
+type MapIo<'a> = Io<'a, S2cMsg>;
 
 /// One connected player's state as the handlers see it.
 pub(super) struct XlqySession<'a> {
@@ -63,14 +63,11 @@ impl Signal for SessionTakeover {
     }
 }
 
-impl<S> SessionHandler<S> for XlqySession<'_>
-where
-    S: tokio::io::AsyncWriteExt + Unpin + Send,
-{
+impl SessionHandler for XlqySession<'_> {
     type MapEvent = S2cMsg;
     type Event = SessionChannelEvent;
 
-    async fn before_event(&mut self, io: &mut MapIo<'_, S>) -> anyhow::Result<()> {
+    async fn before_event(&mut self, io: &mut MapIo<'_>) -> anyhow::Result<()> {
         #[cfg(test)]
         super::session_guard::test_hooks::panic_if_armed(&self.player.name);
         // Shared hooks: speed, 聚气 preparation, receipt context.
@@ -94,7 +91,7 @@ where
         timers
     }
 
-    async fn on_takeover(&mut self, io: &mut MapIo<'_, S>) -> Flow {
+    async fn on_takeover(&mut self, io: &mut MapIo<'_>) -> Flow {
         if self.takeover_is_restart() {
             // Server restart: save and leave; the close frame tells the
             // client to reconnect quietly.
@@ -113,7 +110,7 @@ where
         Flow::Leave
     }
 
-    async fn on_frame(&mut self, io: &mut MapIo<'_, S>, buf: Vec<u8>) -> Flow {
+    async fn on_frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
         let msg = match decode_c2s(&buf) {
             Err(e) => {
                 tracing::warn!("[ws] decode: {e}");
@@ -200,7 +197,7 @@ where
         Flow::Continue
     }
 
-    async fn on_event(&mut self, io: &mut MapIo<'_, S>, event: SessionChannelEvent) -> Flow {
+    async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
         if let Err(error) = crate::session::deliver_session_channel_event(
             event,
             self.account,
@@ -220,7 +217,7 @@ where
         Flow::Continue
     }
 
-    async fn on_map_event(&mut self, io: &mut MapIo<'_, S>, ev: S2cMsg) -> Flow {
+    async fn on_map_event(&mut self, io: &mut MapIo<'_>, ev: S2cMsg) -> Flow {
         if let S2cMsg::NpcChanged { npc } = &ev {
             tracing::debug!(
                 viewer = %self.player.name,
@@ -240,7 +237,7 @@ where
         Flow::Continue
     }
 
-    async fn on_timer(&mut self, io: &mut MapIo<'_, S>, index: usize) -> Flow {
+    async fn on_timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
         match index {
             ATTACK => {
                 if let Err(error) = crate::session::advance_basic_attack(
@@ -372,7 +369,7 @@ where
         );
     }
 
-    async fn on_heartbeat(&mut self, io: &mut MapIo<'_, S>, sequence: u32) -> Flow {
+    async fn on_heartbeat(&mut self, io: &mut MapIo<'_>, sequence: u32) -> Flow {
         // Transport liveness is wall-clock infrastructure, not game
         // simulation. It must continue while debug time is paused.
         if let Err(error) = write_frame(
