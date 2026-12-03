@@ -2,6 +2,8 @@
 
 状态：进行中（2026-12-02 开始）。用户要求：「我们能不能重构一下服务端，变得更通用一点，eventually 我们想做一个 game framework 出来」「写一下 doc，开始完整拆」。
 
+2026-12-02 修订：调研 11 个开源服务端（摘要见 [engine-prior-art.md](engine-prior-art.md)）之后，状态归属从"会话 actor 持有自己的玩家"改为"每张地图一个串行所有者，会话任务只管连接"。改动集中在 §4.1–§4.5、新增的 §4.9–§4.10 和第 2、3 阶段；2e 并入 3a。
+
 本文是这次重构的唯一设计依据。它接替 [server-modularization-design.md](../server-modularization-design.md) 的第 2–6 阶段：那份文档的状态归属和事务顺序规则保留，拆分的目标从"拆小文件"改为"拆出引擎"。
 
 ## 1. 目标与非目标
@@ -19,6 +21,7 @@
 - 不重写玩法。任务 IR、助手、战斗公式、物品、宠物、帮派都留在游戏层，只改它们和引擎之间的接口。
 - 不为行数拆文件。文件变小是依赖理顺后的结果，不是目标。
 - 这一轮不引入 ECS（见 §4.8）。
+- 不做 BigWorld 式的无缝分 cell 和 ghost 实体：地图实例是不拆分、运行中不迁移的最小单位（KBEngine 也没做这一块）。
 - 在 demo 游戏跑通之前，不承诺 API 稳定，不发布 crate。
 
 ## 2. 现状（2026-12-02，main `99ac7b3`）
@@ -54,12 +57,15 @@ server/
                                   Origin 白名单、no-JSON 服务契约、优雅停机
     persist/    engine-persist    SQLite（WAL、busy timeout、0600 文件、版本化迁移）、
                                   版本化存档信封、账号与密码哈希、resume token、
-                                  后台快照写盘（最新值覆盖 + 追加日志）
+                                  单写线程批量提交、只读加载连接、每角色待写表
+    host/       engine-host       串行所有者执行器（地图任务、realm 任务）：有界命令
+                                  队列、所有者之间的消息、地图切换交接、类型化效果的
+                                  执行、tick 统计与卡死看门狗
     space/      engine-space      2D 网格地图、通行与陷阱、移动校验、传送点、
-                                  实体表、AOI 可见性
-    sync/       engine-sync       按 AOI 过滤的快照和增量编码
-    session/    engine-session    会话 actor、命令注册与分派、类型化效果、
-                                  登录 / 重连 / 顶号 / 断线托管、会话 mailbox
+                                  实体表、AOI 格子与已知集合
+    sync/       engine-sync       按字段复制标记的快照和增量编码（每格编码一次）
+    session/    engine-session    连接任务：帧驱动、登录 / resume / 顶号握手、
+                                  命令注册与分派、有界出站队列与编码、玩家的稳定地址
     content/    engine-content    数据目录的加载、fail-closed 校验、hash、
                                   导出给客户端；发送边界的多语言
     testkit/    engine-testkit    受控时钟驱动、进程内时间线测试、真服务器 E2E 工具
@@ -76,7 +82,7 @@ server/
 **依赖方向（硬规则）**
 
 1. `engine/*` 不依赖 `crates/*`，也不依赖任何仙侣奇缘的类型、数据文件或协议。CI 里用一个检查脚本（第 1 阶段加）扫描 `engine/` 的 `Cargo.toml` 和源码，发现 `xlqy` 字样或 `crates/` 路径依赖就失败。
-2. 引擎 crate 之间单向：`clock` ← `net` / `persist` / `space` ← `sync` / `session` ← `engine`；`content` 和 `testkit` 只依赖下层。
+2. 引擎 crate 之间单向：`clock` ← `net` / `persist` / `space` ← `sync` / `host` / `session` ← `engine`；`content` 和 `testkit` 只依赖下层。
 3. 游戏层通过 `Game` trait 和注册接口接入，引擎永远不回调游戏的具体模块。
 4. 引擎 crate 在定名之前一律 `publish = false`，crate 名用中性的 `engine-*` 前缀；对外名字在第 7 阶段定。
 
@@ -86,14 +92,16 @@ server/
 
 ```rust
 pub trait Game: Send + Sync + Sized + 'static {
-    /// 存档里的角色（版本化信封里的 payload）。
-    type Player: Serialize + DeserializeOwned + Clone + Send + Sync;
-    /// 从游戏消息解码出的命令。
+    /// 存档里的角色（版本化信封里的 payload）。字段带复制标记（§4.5）。
+    type Player: Serialize + DeserializeOwned + Send;
+    /// 从游戏消息解码出的命令；注册表登记它的会话阶段和执行域（第 2c 阶段）。
     type Command: Send;
-    /// 跨会话事件（取代 World 里的 8 对 sender/receiver）。
+    /// 发给某个玩家的事件（取代 World 里的 8 对 sender/receiver）。
     type Event: Send;
-    /// 游戏自己的共享活状态（帮派、交易、队伍……）。
-    type State: Send;
+    /// 一张地图实例上的游戏活状态（摆摊、地面物品、副本进度……）。
+    type MapState: Send;
+    /// 跨地图的游戏活状态（帮派、队伍、好友、名字表、世界聊天……）。
+    type RealmState: Send;
     /// 只读数据目录。
     type Data: Send + Sync;
 
@@ -103,57 +111,94 @@ pub trait Game: Send + Sync + Sized + 'static {
     fn migrate_save(version: u32, save: &mut serde_json::Value) -> Result<()>;
 
     fn decode_command(kind: u16, payload: &[u8]) -> Result<Self::Command>;
-    fn handle(ctx: &mut CommandCtx<'_, Self>, command: Self::Command) -> Result<()>;
-    fn on_tick(ctx: &mut TickCtx<'_, Self>, tick: Tick);
-    fn on_event(ctx: &mut CommandCtx<'_, Self>, event: Self::Event) -> Result<()>;
-    fn on_login(ctx: &mut CommandCtx<'_, Self>) -> Result<()>;
-    fn on_disconnect(ctx: &mut CommandCtx<'_, Self>);
+    // 处理函数都是同步的：需要 I/O 就发效果，结果作为事件回来。
+    fn handle_map(ctx: &mut MapCtx<'_, Self>, player: PlayerId, command: Self::Command) -> Result<()>;
+    fn handle_realm(ctx: &mut RealmCtx<'_, Self>, player: PlayerId, command: Self::Command) -> Result<()>;
+    fn on_tick(ctx: &mut MapCtx<'_, Self>, tick: Tick);
+    fn on_event(ctx: &mut MapCtx<'_, Self>, player: PlayerId, event: Self::Event) -> Result<()>;
+
+    // 生命周期：引擎负责机制，游戏决定策略。
+    /// 同一角色再次登录时：Accept（顶号）、Reject，或 WaitForDestroy（有上限的等待）。
+    fn admit(attempt: &LoginAttempt, resident: Option<&Self::Player>) -> Admission;
+    fn on_enter_map(ctx: &mut MapCtx<'_, Self>, player: PlayerId);
+    fn on_leave_map(ctx: &mut MapCtx<'_, Self>, player: PlayerId);
+    fn on_transfer_failed(ctx: &mut MapCtx<'_, Self>, player: PlayerId, reason: TransferRefusal);
+    /// 连接分离：玩家留在地图上（断线托管），见 §4.3。
+    fn on_detach(ctx: &mut MapCtx<'_, Self>, player: PlayerId);
+    fn on_enter_view(_ctx: &mut MapCtx<'_, Self>, _watcher: EntityId, _entity: EntityId) {}
+    fn on_leave_view(_ctx: &mut MapCtx<'_, Self>, _watcher: EntityId, _entity: EntityId) {}
+    fn before_save(_player: &mut Self::Player) {}
+    fn on_map_init(_ctx: &mut MapCtx<'_, Self>) {}
+    fn on_shutdown(_ctx: &mut MapCtx<'_, Self>, _stage: ShutdownStage) {}
 }
 ```
 
-`CommandCtx` 给出：本会话的 `Player`（可写）、引擎世界（实体、地图、AOI，可写）、游戏 `State`（可写）、`Data`（只读）、时钟，以及一个**效果队列**。处理函数不直接写网络帧，也不直接写盘。
+`MapCtx` 给出：本地图的实体、网格和 AOI，这张地图上所有玩家的 `Player`（按 `PlayerId` 取，可写），`G::MapState`（可写），`Data`（只读），时钟，以及一个**效果队列**。`RealmCtx` 只给 `G::RealmState`、`Data` 和效果队列，看不到任何地图。上下文的类型就说明处理函数在哪里运行（TrinityCore 的教训：哪个钩子在哪个线程跑必须一眼可见）。处理函数不直接写网络帧，也不直接写盘。
 
 ### 4.2 类型化效果
 
 ```rust
 pub enum Effect<G: Game> {
-    Reply(OutMessage),                         // 回给本会话
-    Send { to: SessionId, message: OutMessage },
-    Broadcast { scope: Scope, message: OutMessage }, // Aoi / Map / Party / World
-    Event { to: SessionId, event: G::Event },
-    Persist(PersistRequest),                   // 由引擎在锁外执行
+    Reply(OutMessage),                                    // 立即回给发命令的玩家
+    Send { to: PlayerId, message: OutMessage },           // 本次处理结束后投递
+    Broadcast { scope: Scope, message: OutMessage },      // Aoi / Map / Party / Realm，tick 刷新时投递
+    Event { to: PlayerId, event: G::Event },              // 经玩家的会话转到它当前所在的所有者
+    Transfer { player: PlayerId, to: MapId, at: Position }, // 地图切换交接（§4.4）
+    Persist(PersistRequest),                              // 交给写盘线程；可要求写成功后才回复
 }
 ```
 
-一条命令的事务顺序（沿用模块化文档 §5.5）：
+效果的规则（Veloren、Nakama、TrinityCore）：
 
-1. 拿世界锁 → 调用 `handle` → 修改状态、收集效果 → 放锁。
-2. 锁外执行 `Persist`（`spawn_blocking` 或后台写盘线程），需要"写成功才算数"的命令在写盘确认后才发回复。
-3. 锁外发送消息和事件。
+1. 目标写 id，执行效果时才解析；处理函数不跨效果持有别的玩家的引用。
+2. 执行效果时产生的新效果排到下一轮，不递归。
+3. 投递时机是显式的：`Reply` 立即；`Broadcast` 和状态同步在 tick 刷新；出生帧总在引用它的事件之前。
+4. 经济操作的 `Persist` 可以要求"写成功才回复"，写盘结果作为事件回到所有者。处理函数里不等待别的玩家或别的所有者。
+
+一条命令的事务顺序：
+
+1. 所有者任务调用处理函数 → 修改自己的状态、收集效果。所有者独占它的状态，没有锁。
+2. 所有者把 `Persist` 交给写盘线程，把消息放进相关会话的有界出站队列，把事件发给其他所有者。
+3. 会话任务负责编码、逐帧多语言和写到连接上（各会话并行，不占所有者的时间）。
 
 这样第 0 阶段修的"锁内写盘"从结构上消失，处理函数也能脱离网络单测：给一个状态、喂一串命令、检查状态和效果。时间线测试（受控时钟 + 命令序列 → 期望状态）就是这个能力的直接应用，而且每个测试有自己的世界，可以随便并行。
 
-### 4.3 会话 actor
+### 4.3 连接任务与玩家的所有者
 
-每个连接一个会话任务，持有本玩家的 `Player`，是它**唯一的写者**。世界里不再保存第二份玩家状态；别的系统需要读别人的公开信息时，读引擎实体表上的公开投影（位置、外观、名字等），由会话在每次命令后更新。这消除 `World.online` 和会话本地两份 `PlayerState`、111 处手动同步的问题。
+（2026-12-02 修订。原方案是"会话 actor 持有本玩家的 `Player`，是它唯一的写者，世界里放一份公开投影"。调研的 11 个开源服务端没有一个在每连接任务里跑游戏逻辑；原方案会让每次交易变成两个会话互相等待，还要手工同步一份公开投影。见 [engine-prior-art.md](engine-prior-art.md)。）
 
-会话的生命周期由引擎管理：登录、resume token 重连、顶号、断线后转托管（托管任务就是一个没有连接的会话 actor，`on_tick` 照常运行）。
+每个连接一个**会话任务**，只做连接的事：帧和链路存活、解码与限速、登录 / resume / 顶号握手、墙钟计时（心跳、空闲）、有界出站队列、编码和逐帧多语言。它也是玩家的**稳定地址**：发给某个玩家的事件先到会话，会话转给玩家当前所在的所有者；地图切换期间先缓存，交接完成后再转（BigWorld 的 base 转发给 cell、TrinityCore 的 `STATUS_TRANSFER`）。
 
-### 4.4 引擎世界与游戏状态
+玩家的 `Player` 只有一份，由玩家所在的**地图所有者**持有（第 3b 阶段之前是唯一的世界所有者任务）。会话只持有 `PlayerId` 和路由句柄。这消除 `World.online` 和会话本地两份 `PlayerState`、111 处手动同步的问题。由此：
 
-现在的 `World` 拆成三块：
+- **顶号**：角色还在地图上时，引擎把它重新绑定到新连接，用带原因码的断线帧踢掉旧连接，再给新连接发一份完整快照；不读档，也不等保存（KBEngine、AzerothCore）。接受、拒绝还是等待由游戏的 `admit` 决定。
+- **断线**：断线只是"连接分离"，玩家留在地图上并开始宽限计时。断线托管就是一个没有连接的常驻玩家，不需要单独的托管 actor（AzerothCore 的离线会话）。宽限或托管结束才真正下线：写盘，从地图移除。
+- **只在必要时等存档**：角色已经不在地图上、但还有一次保存没写完时，新登录才等；等待看"每角色待写表 + 完成序号"，不看某个会话的收尾（Veloren 留下的竞争就在这里）。
+- 按模拟时钟走的游戏计时器（普攻、技能、效果 tick）跟着玩家进所有者，成为实体计时器；会话驱动器里只留墙钟计时。
 
-| 块 | 内容 | 锁 |
+### 4.4 状态所有者
+
+现在的 `World` 按所有者拆开：
+
+| 块 | 内容 | 所有者 |
 |---|---|---|
-| `EngineWorld` | 地图实例、实体表、AOI、会话 mailbox | 世界锁 |
-| `G::State` | 帮派、交易、队伍、邀请等游戏活状态 | 同一把世界锁（一条命令能原子地改两边） |
+| 地图实例 | 网格、实体、AOI、地图上所有玩家的 `Player`、`G::MapState`、NPC 与地图计时器 | 每张地图一个串行任务（第 3b 阶段；之前是唯一的世界所有者任务） |
+| `G::RealmState` | 帮派、队伍、好友、名字表、世界聊天等跨地图状态 | 一个 realm 任务 |
 | `G::Data` | 物品、技能、商店、任务 IR……全部只读目录 | 不加锁：`Arc<G::Data>` |
+
+所有者之间只发消息：有界队列，满了就拒绝并告诉发起方（Nakama `MatchSignal`）；没有跨所有者的锁，也没有跨所有者的事务。
+
+仙侣奇缘里玩家之间转移物品都发生在一张地图内：面对面交易要求双方同图且在一屏之内（`direct_trade::players_are_near`），摆摊购买同样（`vending.rs`），邮箱只承载系统奖励。所以交易和摆摊在一个地图所有者里原子完成，不需要跨地图事务。以后如果加玩家之间的跨图邮寄，用"先写库、再通知在线收件人"（TrinityCore 邮件）或带去重的 outbox（BitCraft）。
+
+地图切换是一次交接：源地图把 `Player` 按值移交（`Box<Player>`，Rust 的所有权保证玩家只在一处），目标地图可以拒绝（满员、未就绪），拒绝时玩家留在原地并收到 `on_transfer_failed`（BitCraft `transfer_player`）。
 
 进程级 `OnceLock` 全部并入 `G::Data`，测试可以各自构造。
 
 ### 4.5 实体
 
 引擎拥有 `EntityId`、所在地图、坐标、朝向、移动状态、可见性；玩家、NPC、地面物品、宠物都是实体。游戏的其余数据挂在自己的结构里，用 `EntityId` 关联。移动校验和通行检查只看实体和地图，不再接收 `PlayerState`。
+
+别人看到的玩家信息不是第二个结构，而是同一份 `Player` 上的字段级复制标记：只给自己、给别人、给所有人、不下发（BigWorld / KBEngine 的 `OWN_CLIENT`、`OTHER_CLIENTS`、`ALL_CLIENTS`）。`engine-sync` 按标记编码。
 
 ### 4.6 协议
 
@@ -174,13 +219,27 @@ pub enum Effect<G: Game> {
 
 ### 4.8 为什么不用 ECS
 
-客户端是 Bevy，服务端改 `bevy_ecs` 会更像框架。但这需要重写 24 万行里的大部分世界逻辑，而且解决不了眼前的问题（依赖方向、锁内 IO、两份玩家状态）。本轮用 trait + 会话 actor + 类型化效果；第 3 阶段之后世界内部已经和游戏分开，再评估 `EngineWorld` 内部要不要换成 ECS，届时不影响游戏层接口。
+客户端是 Bevy，服务端改 `bevy_ecs` 会更像框架。但这需要重写 24 万行里的大部分世界逻辑，而且解决不了眼前的问题（依赖方向、锁内 IO、两份玩家状态）。本轮用 trait + 串行所有者 + 类型化效果；第 3 阶段之后地图内部已经和游戏分开，再评估地图所有者内部要不要换成 ECS，届时不影响游戏层接口。调研里的 Rust 服务端（Veloren、Valence）都是一个 ECS tick 跑整个世界，不按地图分片。
+
+### 4.9 AOI 与同步
+
+- 网格格子约一屏大小（原版视野 1024×768 像素，见 `vending::SOURCE_VIEW_WIDTH` / `SOURCE_VIEW_HEIGHT`），广播范围是 3×3 邻格，再加上传送点连通的格子（BrowserQuest）。进出格子和订阅变化各有一段滞回，避免在格子边界来回抖动（Veloren）。
+- 两个节奏：每个玩家"客户端已知的实体集合"慢节奏比对，约每秒一次，产生出生 / 消失帧（TrinityCore）；变化的字段每 tick 从脏集合里刷出增量。
+- 每个格子的增量编码一次，同样的字节发给格子里的所有观察者（Veloren、Colyseus）。出生帧总在引用它的事件之前；进入地图和 resume 时发完整快照。位置只在移动期间发送。
+- 去掉每张地图一个 tokio broadcast 通道：通道满了会覆盖最旧的消息，慢的接收方只收到 `Lagged`，事件就丢了。改为所有者按格子扇出到每个会话的有界出站队列；出站队列满了就带原因断开这个客户端（Nakama、Valence），慢连接不拖住地图。
+
+### 4.10 节拍与背压
+
+- 所有者的 tick 周期固定（40 ms）。现在的 `engine-clock` 落后 1 秒以内会连续补帧（最多 25 帧背靠背），Veloren 正是因为这种补帧造成约 2 秒的忽快忽慢才把它去掉。第 3a 阶段改为最多补一两帧、其余丢弃，并把真实经过的时间传给 tick。这是行为变化，单独一个 PR，跑全部 E2E。
+- 每个所有者有卡死看门狗（TrinityCore 的 `FreezeDetector`）、按阶段的 tick 耗时统计和超时日志。
+- 每个会话每轮处理的命令有上限，剩下的留到下一轮（TrinityCore 每会话每轮最多 100 个包）；入站和出站队列按字节设上限（Valence）。
+- 所有者里不做数据库调用：存档走单写线程批量提交，加载走只读连接，写失败 fail closed（Veloren）；自动存档每 tick 存一小片，不在同一时刻全写（KBEngine）。
 
 ## 5. 工作规则
 
 1. 每个阶段拆成多个 PR，每个 PR：服务端全量测试（`cargo test --release --workspace --features xlqy3-server/test-world-harness`）全绿；动到会话、世界、存储或协议的 PR 额外跑全部真服务器 E2E（当前 79 个，见 [testing-and-verification](../architecture/testing-and-verification.md)）。
 2. 先挪代码再改接口：纯搬迁的 PR 不改行为，改接口的 PR 不顺带搬家，方便审查和回滚。
-3. 线上行为、存档格式和协议在第 4 阶段之前保持不变。
+3. 线上行为、存档格式和协议在第 4 阶段之前保持不变。唯一计划内的例外是 §4.10 的节拍修改（最多补一两帧），单独一个 PR。
 4. 新的引擎代码不得出现仙侣奇缘名词；测试数据用 demo 游戏或中性夹具。
 5. 合并后照常发版；发版前跑完整 E2E（浏览器、Windows、慢网）。
 
@@ -211,24 +270,24 @@ pub enum Effect<G: Game> {
 拆成五步，每步一个或几个 PR：
 
 - **2a 会话驱动器**：新建 `engine-session`，提供通用的 `drive(link, handler)` 循环和 `SessionHandler` trait（`on_inbound`、`on_event`、`on_map_event`、`deadlines()` / `on_deadline(kind)`、`before_event`、`on_heartbeat`）。计时器统一成"各自声明时钟域（模拟 / 墙钟）和截止时间"，由驱动器按原来的优先顺序等待。仙侣奇缘的循环改写成 `XlqySession: SessionHandler`，行为不变。完成后 `ws.rs` 只剩握手、登录阶段和把连接交给驱动器。
-- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。
-- **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里；每个处理函数有进程内单测。
-- **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、上线/下线处理）。
-- **2e 单份玩家状态**：会话 actor 是 `Player` 的唯一写者，`World.online` 改为实体公开投影。
+- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。效果的规则见 §4.2：目标写 id、执行效果时产生的效果排到下一轮、投递时机显式、处理函数同步。
+- **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
+- **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
+- **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
 
 原有的第 2 阶段要点：
 - 把 `handle_authenticated_input`（约 1100 行的分派）改成注册表：每个命令族一个处理模块，返回效果，不再直接写帧。
 - 引擎接管登录、重连、顶号、托管的生命周期；`ws.rs` 不再调用 `crate::session::`。
-- 玩家状态只有会话一份，`World.online` 改为实体公开投影。
+- 玩家状态只有一份，归所有者（§4.3），在 3a 完成。
 - 完成标准：`ws.rs` 对 `crate::session` 零引用；命令处理有进程内单测（不起网络）；第一批时间线测试并行运行。
 
-### 第 3 阶段：拆 World
+### 第 3 阶段：状态归所有者，拆 World
 
-- `EngineWorld`（地图、实体、AOI、mailbox）、`G::State`、`G::Data` 三分。
-- 8 对会话通道合并为一个 mailbox（`G::Event`）。
+- **3a 唯一的世界所有者**：现在跑 NPC 的世界任务（`world::tick_loop`）升级为 `World` 的唯一所有者，会话通过有界通道把命令发给它，世界锁取消。`World.online` 成为唯一的 `Player`（2e 并入这里），会话本地那份删除；8 对会话通道改为所有者经会话路由的事件；模拟时钟计时器跟玩家进所有者；顶号变成重新绑定，断线托管变成没有连接的常驻玩家；节拍改为最多补一两帧（§4.10）。今天的游戏逻辑本来就在世界锁上串行，这一步基本不减少并行度；会话里锁外的那部分（编码、多语言）仍在各会话任务里并行。
+- **3b 每张地图一个所有者 + realm 任务**：处理函数已经拿地图域的上下文（2c、3a），按地图拆开主要是机械工作。地图切换按值交接；帮派、队伍、好友、名字表、世界聊天进 realm 任务。先用现有 soak 测试量出 3a 的 tick 耗时和队列深度再定时机。热点地图的应对：分线或副本实例，寻路和重 AI 移出所有者，空地图休眠、有人看到时 NPC 才醒。
+- **3c `engine-space`、`engine-sync`**：网格 AOI、已知集合比对、按格编码、复制标记（§4.9），去掉每地图 broadcast 通道。`passability` / `movement` / `snapshot` 只依赖实体和地图。
 - 进程级 `OnceLock` 并入 `G::Data`。
-- `passability` / `movement` / `snapshot` 改为只依赖实体和地图，搬进 `engine-space`、`engine-sync`。
-- 完成标准：`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型。
+- 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
 ### 第 4 阶段：协议分层
 
@@ -237,7 +296,7 @@ pub enum Effect<G: Game> {
 
 ### 第 5 阶段：demo 游戏
 
-- `server/examples/demo-game`：一张小地图、登录、移动、聊天、一种近战攻击、存档。只依赖 `engine*`。
+- `server/examples/demo-game`：一张小地图、登录、移动、聊天、一种近战攻击、存档。只依赖 `engine*`。随 3a–3c 再加：两张地图之间的切换、一条跨地图消息、顶号和断线重连，用来验证所有者、交接和生命周期的引擎接口。
 - 它自己的时间线测试和一个真服务器 E2E 进 CI。
 - 完成标准：demo 游戏零仙侣奇缘依赖，CI 通过。
 
@@ -257,11 +316,15 @@ pub enum Effect<G: Game> {
 | 第 2 阶段改动面最大（`session.rs` 2.5 万行） | 按命令族逐个迁移，旧分派和新注册表并存，直到最后一个命令迁完 |
 | 协议分层需要客户端同版 | 放在第 4 阶段，和一次正常发版绑定 |
 | 抽象被仙侣奇缘的假设污染 | demo 游戏是硬门槛；引擎边界检查进 CI |
-| 性能回退（效果队列、额外的 Arc 克隆） | 第 2 阶段前后用现有的 soak 测试对比 tick 耗时和锁持有时间 |
+| 性能回退（效果队列、额外的 Arc 克隆） | 第 2、3 阶段前后用现有的 soak 测试对比 tick 耗时、锁持有时间和队列深度 |
+| 单张热点地图只能用一个核 | 分线或副本实例；寻路和重 AI 移出所有者；空地图休眠；3b 之前先用 soak 测试量 3a |
+| 3a 改动面大（`session.rs` 里的处理函数要换上下文的来源） | 先做完 2b、2c，把处理函数变成"上下文 + 返回效果"；3a 只换上下文由谁提供 |
+| 节拍改为最多补一两帧是行为变化 | 单独 PR，跑全部真服务器 E2E 和浏览器 E2E |
 
 ## 8. 任务清单
 
 - [x] 设计文档（本文）
+- [x] 开源服务端调研与计划修订（[engine-prior-art.md](engine-prior-art.md)）
 - [x] 第 0 阶段：断线保存移出世界锁
 - [x] 第 0 阶段：登录路径的存储与密码哈希放进 `spawn_blocking`
 - [x] 第 1 阶段：workspace 加 `engine/` 成员与边界检查（`tools/check_engine_boundary.py`，CI 的 Python 任务里运行）
@@ -270,11 +333,12 @@ pub enum Effect<G: Game> {
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序已完成；类型化消息与效果待做）
-- [ ] 第 2c 阶段：命令注册表，命令族逐个迁移
+- [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
-- [ ] 第 2e 阶段：单份玩家状态
-- [ ] 第 3 阶段：World 三分、mailbox、OnceLock 并入 `G::Data`
-- [ ] 第 3 阶段：`engine-space`、`engine-sync`
+- ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
+- [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
+- [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
+- [ ] 第 3c 阶段：`engine-space`、`engine-sync`，去掉每地图 broadcast 通道；OnceLock 并入 `G::Data`
 - [ ] 第 4 阶段：`engine.fbs` 与客户端同版切换
 - [ ] 第 5 阶段：demo 游戏进 CI（提前完成骨架：`server/examples/demo-game`，登录、聊天、网格移动、存档、心跳；随引擎扩展补地图 / AOI / 快照）
 - [ ] 第 6 阶段：客户端侧引擎化
@@ -285,7 +349,8 @@ pub enum Effect<G: Game> {
 - 2026-12-02：本文完成（#11）。从 main `99ac7b3` 开始。
 - 2026-12-02：第 0 阶段（#12）：断线保存在锁外写盘，登录路径的存储与密码哈希走 `spawn_blocking`。
 - 2026-12-02：第 1 阶段（#13）：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
-- 2026-12-02：第 2a 阶段：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。
-- 2026-12-02：第 2b 阶段第一步：处理函数写进 `engine_session::Outbox`（每次写入一帧），驱动器在每次调用后逐帧投递；处理函数不再接触连接。
-- 2026-12-02：第 5 阶段提前：demo 游戏 demo-grid（`server/examples/demo-game`）只用 `engine-clock`、`engine-net`、`engine-persist`、`engine-session` 跑通登录、聊天、网格移动、SQLite 存档和心跳，4 个真服务器 WebSocket 测试进 CI。它逼出两处引擎接口：`engine_session::FrameSource`（驱动器接受任意帧来源，WebSocket 一条消息一帧）和 `FrameReader::into_messages`。边界检查扩展到 `server/examples/*`。
-- 2026-12-02：第 2d 阶段第一步：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。
+- 2026-12-02：第 2a 阶段（#14）：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。
+- 2026-12-02：第 2b 阶段第一步（#15）：处理函数写进 `engine_session::Outbox`（每次写入一帧），驱动器在每次调用后逐帧投递；处理函数不再接触连接。
+- 2026-12-02：第 5 阶段提前（#17）：demo 游戏 demo-grid（`server/examples/demo-game`）只用 `engine-clock`、`engine-net`、`engine-persist`、`engine-session` 跑通登录、聊天、网格移动、SQLite 存档和心跳，4 个真服务器 WebSocket 测试进 CI。它逼出两处引擎接口：`engine_session::FrameSource`（驱动器接受任意帧来源，WebSocket 一条消息一帧）和 `FrameReader::into_messages`。边界检查扩展到 `server/examples/*`。
+- 2026-12-02：第 2d 阶段第一步（#16）：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。
+- 2026-12-02：调研 11 个开源服务端（Skynet、Pomelo、KBEngine / BigWorld、TrinityCore / AzerothCore、BrowserQuest、Colyseus、Nakama、SpacetimeDB、Veloren、Valence、lightyear / naia / bevy_replicon），摘要见 [engine-prior-art.md](engine-prior-art.md)。据此修订本文：会话任务只管连接，状态归每张地图一个串行所有者加一个 realm 任务；2e 并入 3a；新增 §4.9 AOI 与同步、§4.10 节拍与背压；`Game` trait 补上准入、进出地图、视野、存档前、停机钩子。确认仙侣奇缘玩家之间的物品转移（交易、摆摊）都要求同图同屏，不需要跨地图事务。
