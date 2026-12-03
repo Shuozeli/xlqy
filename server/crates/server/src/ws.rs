@@ -28,7 +28,7 @@ use crate::{
 use anyhow::{anyhow, Result};
 use axum::{
     extract::{
-        ws::{CloseFrame, WebSocket, WebSocketUpgrade},
+        ws::{WebSocket, WebSocketUpgrade},
         Path as AxumPath, Query, State,
     },
     http::{header, HeaderMap, StatusCode},
@@ -782,34 +782,24 @@ async fn handle_ws(
 ) {
     tracing::info!("[ws] new connection");
 
-    // Channels bridge the WebSocket and the channel-backed AsyncRead/AsyncWrite.
-    let (send_tx, send_rx) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
-    let (recv_tx, recv_rx) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
-
-    // Run the WebSocket I/O pump in a separate task. It is aborted whenever
-    // this connection ends, also by a panic, so the socket never outlives
-    // its session. It also owns transport liveness (see `engine_net::liveness`):
-    // a peer that stops reading or answering pings is dropped, which ends
-    // the session through its normal save path.
-    let (close_tx, close_rx) = tokio::sync::oneshot::channel::<CloseFrame>();
-    let io_task = session_guard::AbortOnDrop(tokio::spawn(async move {
-        engine_net::liveness::pump(socket, send_rx, recv_tx, close_rx).await;
-    }));
+    // Per-recipient i18n at the send boundary: every frame of this
+    // connection is localized for its session's language. Shared with the
+    // writer: `C2sSetLocale` changes the language of every later frame.
+    let session_locale = xlqy3_shared::i18n::SessionLocale::default();
+    let localize: engine_net::connection::FrameTransform = {
+        let locale = session_locale.clone();
+        Arc::new(move |frame| xlqy3_shared::i18n::outbound::localize_frame(locale.get(), frame))
+    };
+    // The engine's I/O pump owns the socket and transport liveness (see
+    // `engine_net::liveness`): a peer that stops reading or answering pings
+    // is dropped, which ends the session through its normal save path. The
+    // pump is aborted with `link`, also by a panic, so the socket never
+    // outlives its session.
+    let (mut ws_send, mut ws_recv, link) = engine_net::connection::open(socket, Some(localize));
 
     let world = state.world;
     let storage_url = state.storage_url;
     let source_connection_id = world.lock().await.register_source_connection();
-    let mut ws_send = ChannelWriter {
-        tx: send_tx,
-        locale: xlqy3_shared::i18n::SessionLocale::default(),
-    };
-    // Shared with the writer: `C2sSetLocale` changes the language of every
-    // later frame of this connection.
-    let session_locale = ws_send.locale.clone();
-    let mut ws_recv = ChannelReader {
-        rx: recv_rx,
-        buf: Vec::new(),
-    };
 
     // The session runs in its own task so a panic is contained: it is
     // logged, the character is released (session_guard::ReleaseOnPanic) and
@@ -860,7 +850,7 @@ async fn handle_ws(
     if let Err(error) = session.await {
         tracing::error!(
             "[ws] session task failed: {}",
-            session_guard::panic_message(error)
+            engine_net::connection::panic_message(error)
         );
     }
     let restarting = {
@@ -870,93 +860,7 @@ async fn handle_ws(
     };
     // Close politely: flush the last queued frames (a kick reason) and send
     // the close code; a restart uses 1012 so the client reconnects quietly.
-    let frame = if restarting {
-        CloseFrame {
-            code: engine_net::liveness::RESTART_CLOSE_CODE,
-            reason: "restarting".into(),
-        }
-    } else {
-        CloseFrame {
-            code: 1000,
-            reason: "".into(),
-        }
-    };
-    let mut io_task = io_task;
-    if close_tx.send(frame).is_ok() {
-        let _ = tokio::time::timeout(std::time::Duration::from_secs(1), &mut io_task.0).await;
-    }
-    drop(io_task);
-}
-
-// ── Channel-backed AsyncRead/AsyncWrite wrappers ──────────────────────────────
-
-struct ChannelWriter {
-    tx: tokio::sync::mpsc::UnboundedSender<Vec<u8>>,
-    /// The session's display language. Chinese sessions pass every buffer
-    /// through untouched; see `xlqy3_shared::i18n::outbound`.
-    locale: xlqy3_shared::i18n::SessionLocale,
-}
-
-struct ChannelReader {
-    rx: tokio::sync::mpsc::UnboundedReceiver<Vec<u8>>,
-    buf: Vec<u8>,
-}
-
-impl tokio::io::AsyncWrite for ChannelWriter {
-    fn poll_write(
-        self: std::pin::Pin<&mut Self>,
-        _cx: &mut std::task::Context<'_>,
-        buf: &[u8],
-    ) -> std::task::Poll<std::io::Result<usize>> {
-        let n = buf.len();
-        let frame = xlqy3_shared::i18n::outbound::localize_frame(self.locale.get(), buf.to_vec());
-        let _ = self.tx.send(frame);
-        std::task::Poll::Ready(Ok(n))
-    }
-    fn poll_flush(
-        self: std::pin::Pin<&mut Self>,
-        _cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<std::io::Result<()>> {
-        std::task::Poll::Ready(Ok(()))
-    }
-    fn poll_shutdown(
-        self: std::pin::Pin<&mut Self>,
-        _cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<std::io::Result<()>> {
-        std::task::Poll::Ready(Ok(()))
-    }
-}
-
-impl tokio::io::AsyncRead for ChannelReader {
-    fn poll_read(
-        mut self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-        read_buf: &mut tokio::io::ReadBuf<'_>,
-    ) -> std::task::Poll<std::io::Result<()>> {
-        // Drain existing buffer first.
-        if !self.buf.is_empty() {
-            let n = read_buf.remaining().min(self.buf.len());
-            read_buf.put_slice(&self.buf[..n]);
-            self.buf.drain(..n);
-            return std::task::Poll::Ready(Ok(()));
-        }
-        // Wait for next message from channel.
-        match self.rx.poll_recv(cx) {
-            std::task::Poll::Ready(Some(data)) => {
-                let n = read_buf.remaining().min(data.len());
-                read_buf.put_slice(&data[..n]);
-                if n < data.len() {
-                    self.buf.extend_from_slice(&data[n..]);
-                }
-                std::task::Poll::Ready(Ok(()))
-            }
-            std::task::Poll::Ready(None) => std::task::Poll::Ready(Err(std::io::Error::new(
-                std::io::ErrorKind::BrokenPipe,
-                "channel closed",
-            ))),
-            std::task::Poll::Pending => std::task::Poll::Pending,
-        }
-    }
+    link.close(restarting).await;
 }
 
 // ── Frame helpers ─────────────────────────────────────────────────────────────

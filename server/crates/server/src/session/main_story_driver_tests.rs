@@ -76,7 +76,8 @@ struct Story {
     /// Every dialogue line shown so far, as `speaker: text`.
     transcript: Vec<String>,
     /// Presentation language of the session: every outbound buffer passes
-    /// through the send-boundary localizer, as `ws::ChannelWriter` does.
+    /// through the send-boundary localizer, as the connection's frame transform
+    /// (`ws::handle_ws`) does.
     /// Logic (choices, assertions) always reads the Chinese source frames.
     locale: xlqy3_shared::i18n::Locale,
     /// Every frame as the client received it (localized for `locale`).
