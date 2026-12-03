@@ -622,7 +622,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
         &mut f.player,
         &f.world,
         "invalid://native-world-without-storage",
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
         &mut None,
         &mut visibility,
     )
@@ -781,7 +781,7 @@ async fn protection_retire_carries_source_checkpoint_into_the_next_run() {
         storage_url: "invalid://native-world-without-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act

@@ -602,7 +602,7 @@ async fn personal_arena_requires_the_same_level_bracket() {
 
 async fn credit(player: &mut PlayerState, world: &SharedWorld, honor: i32) -> Vec<S2cMsg> {
     let mut revision = 0;
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
     let mut map_rx = None;
     let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
     pvp::deliver_kill_credit(
@@ -622,14 +622,7 @@ async fn credit(player: &mut PlayerState, world: &SharedWorld, honor: i32) -> Ve
     )
     .await
     .expect("kill credit");
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset + 4 <= writer.len() {
-        let size = u32::from_le_bytes(writer[offset..offset + 4].try_into().unwrap()) as usize;
-        frames.push(xlqy3_shared::encode::decode_s2c(&writer[offset..offset + 4 + size]).unwrap());
-        offset += 4 + size;
-    }
-    frames
+    crate::session::outgoing::game_messages(&writer)
 }
 
 #[tokio::test]

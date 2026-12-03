@@ -108,7 +108,7 @@ async fn tick_after(
         .simulation_clock
         .advance(elapsed)
         .unwrap();
-    let mut bytes = vec![];
+    let mut bytes = crate::session::Out::new();
     handle_assistant_tick(
         "art-local",
         &mut 0,
@@ -121,14 +121,7 @@ async fn tick_after(
     )
     .await
     .unwrap();
-    let mut frames = vec![];
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).unwrap());
-        offset += size;
-    }
-    frames
+    crate::session::outgoing::game_messages(&bytes)
 }
 
 #[tokio::test]

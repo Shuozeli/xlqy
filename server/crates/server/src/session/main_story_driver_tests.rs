@@ -209,7 +209,7 @@ impl Story {
     }
 
     async fn send(&mut self, msg: C2sMsg) -> Vec<S2cMsg> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             msg,
             &self.account,
@@ -223,7 +223,7 @@ impl Story {
         )
         .await
         .unwrap_or_else(|error| panic!("handle main-story command: {error:#}"));
-        self.deliver(bytes)
+        self.deliver(crate::session::outgoing::wire_bytes(&bytes))
     }
 
     /// Fire the connection's pending source `Sleep` or acknowledged
@@ -239,7 +239,7 @@ impl Story {
             (None, None) => return None,
         };
         tokio::time::sleep_until(tokio::time::Instant::from_std(deadline)).await;
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         if is_sleep {
             crate::session::handle_source_sleep_timer(
                 &self.account,
@@ -267,7 +267,7 @@ impl Story {
             .await
             .expect("source screen-fade continuation");
         }
-        Some(self.deliver(bytes))
+        Some(self.deliver(crate::session::outgoing::wire_bytes(&bytes)))
     }
 
     /// Place the character next to the named NPC on `map` (as navigation

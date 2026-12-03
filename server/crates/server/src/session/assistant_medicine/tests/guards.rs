@@ -83,7 +83,7 @@ async fn assistant_script_item_requires_the_same_character_catalogue_as_client_u
                 &mut fixture.player,
                 &fixture.world,
                 "invalid://no-storage",
-                &mut Vec::new(),
+                &mut crate::session::Out::new(),
                 &mut None,
                 &mut visibility,
             )

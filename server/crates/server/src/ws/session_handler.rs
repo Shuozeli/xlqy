@@ -9,15 +9,15 @@ use std::time::{Duration, Instant};
 
 use engine_clock::SharedSimulationClock;
 use engine_session::{EventSource, Flow, Io, SessionHandler, Signal, Timer};
-use xlqy3_shared::encode::{decode_c2s, encode_s2c};
+use xlqy3_shared::encode::decode_c2s;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
-use super::{latency_probe, resource_requests, set_locale, write_frame};
+use super::{latency_probe, resource_requests, set_locale};
 use crate::session::takeover::SessionTakeover;
-use crate::session::{SessionChannelEvent, SessionChannels};
+use crate::session::{Outgoing, SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
 
-type MapIo<'a> = Io<'a, S2cMsg>;
+type MapIo<'a> = Io<'a, Outgoing, S2cMsg>;
 
 /// One connected player's state as the handlers see it.
 pub(super) struct XlqySession<'a> {
@@ -64,6 +64,7 @@ impl Signal for SessionTakeover {
 }
 
 impl SessionHandler for XlqySession<'_> {
+    type Message = Outgoing;
     type MapEvent = S2cMsg;
     type Event = SessionChannelEvent;
 
@@ -104,9 +105,7 @@ impl SessionHandler for XlqySession<'_> {
         let kick = S2cMsg::Kick {
             reason: crate::session::takeover::TAKEN_OVER.into(),
         };
-        if let Err(error) = write_frame(&mut *io.send, &encode_s2c(&kick)).await {
-            tracing::warn!("[ws] takeover kick: {error}");
-        }
+        io.send.push(Outgoing::Message(kick));
         Flow::Leave
     }
 
@@ -164,10 +163,7 @@ impl SessionHandler for XlqySession<'_> {
         )
         .await
         {
-            if let Err(e) = write_frame(&mut *io.send, &frame).await {
-                tracing::warn!("[ws] resource response: {e}");
-                return Flow::Leave;
-            }
+            io.send.push(Outgoing::Encoded(frame));
             return Flow::Continue;
         }
         if let Err(e) = crate::session::handle_authenticated_msg(
@@ -372,19 +368,12 @@ impl SessionHandler for XlqySession<'_> {
     async fn on_heartbeat(&mut self, io: &mut MapIo<'_>, sequence: u32) -> Flow {
         // Transport liveness is wall-clock infrastructure, not game
         // simulation. It must continue while debug time is paused.
-        if let Err(error) = write_frame(
-            &mut *io.send,
-            &crate::snapshot::encode_heartbeat_at(
+        io.send
+            .push(Outgoing::Encoded(crate::snapshot::encode_heartbeat_at(
                 sequence,
                 (*self.revision).max(0) as u64,
                 self.simulation_clock.unix_time_ms(),
-            ),
-        )
-        .await
-        {
-            tracing::warn!("[ws] heartbeat push: {error}");
-            return Flow::Leave;
-        }
+            )));
         Flow::Continue
     }
 }

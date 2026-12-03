@@ -1,5 +1,6 @@
 use crate::assistant::Runtime;
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use crate::session::Out;
+use xlqy3_shared::models::*;
 
 pub(super) fn request_id(msg: &C2sMsg) -> Option<u64> {
     match msg {
@@ -40,23 +41,12 @@ pub(in crate::session) fn dead_reply(
 
 /// Consume only the accepted receipt for this request; malformed framing,
 /// duplicate receipts, mismatched requests and denials cannot drive pose actions.
-pub(super) fn accepted(bytes: &[u8], request_id: u64) -> bool {
-    let mut cursor = 0;
+pub(super) fn accepted(response: &Out, request_id: u64) -> bool {
+    let Some(messages) = crate::session::outgoing::strict_game_messages(response) else {
+        return false;
+    };
     let mut result = None;
-    while cursor < bytes.len() {
-        let Some(prefix) = bytes.get(cursor..cursor + 4) else {
-            return false;
-        };
-        let size = u32::from_le_bytes(prefix.try_into().unwrap()) as usize;
-        let Some(end) = cursor.checked_add(4).and_then(|n| n.checked_add(size)) else {
-            return false;
-        };
-        let Some(frame) = bytes.get(cursor..end) else {
-            return false;
-        };
-        let Ok(message) = decode_s2c(frame) else {
-            return false;
-        };
+    for message in messages {
         if let S2cMsg::AssistantControlResult {
             client_request_id,
             kind,
@@ -68,7 +58,6 @@ pub(super) fn accepted(bytes: &[u8], request_id: u64) -> bool {
             }
             result = Some(kind == AssistantControlResultKind::Accepted);
         }
-        cursor = end;
     }
     result == Some(true)
 }

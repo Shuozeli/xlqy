@@ -9,6 +9,7 @@ use super::{
     cancel_pending_skill_cast, player_action_result, state_update, write_s2c_messages,
     SessionTeleportPublication, TeleportPublication,
 };
+use crate::session::Out;
 use crate::world::{PvpKillCredit, SessionVisibility, SharedWorld, World};
 use anyhow::Result;
 use xlqy3_shared::chat_channel;
@@ -71,7 +72,7 @@ pub(crate) async fn deliver_kill_credit(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     credit: PvpKillCredit,

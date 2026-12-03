@@ -10,11 +10,10 @@
 #[path = "afk_requests_tests.rs"]
 mod tests;
 
+use crate::session::{Out, Outgoing};
 use anyhow::Result;
 
 use xlqy3_shared::afk::{AfkAction, AfkRequest, AfkResult};
-use xlqy3_shared::codec::write_frame;
-use xlqy3_shared::encode::encode_s2c;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use crate::assistant;
@@ -42,7 +41,7 @@ pub(crate) fn status_frame(player: &PlayerState, world: &World, result: AfkResul
 pub(super) async fn request(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     request: AfkRequest,
 ) -> Result<()> {
     let mut world = world.lock().await;
@@ -66,7 +65,8 @@ pub(super) async fn request(
     };
     let frame = status_frame(player, &world, result, &message);
     drop(world);
-    write_frame(writer, &frame).await
+    writer.push(Outgoing::Encoded(frame));
+    Ok(())
 }
 
 /// Draw today's 每日委托 when the day changed (采集 entries only for a
@@ -159,7 +159,7 @@ pub(crate) async fn settle_on_login(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     if player.afk.offline.since_unix_ms == 0 {
         return Ok(());
@@ -214,12 +214,13 @@ pub(crate) async fn settle_on_login(
         let frame = status_frame(player, &world, AfkResult::Ok, &text);
         (text, frame)
     };
-    write_frame(writer, &encode_s2c(&system_text(text))).await?;
-    write_frame(writer, &encode_s2c(&super::projection::inventory_update(player))).await?;
-    write_frame(
-        writer,
-        &encode_s2c(&super::projection::state_update(player, world).await),
-    )
-    .await?;
-    write_frame(writer, &frame).await
+    writer.push(Outgoing::Message(system_text(text)));
+    writer.push(Outgoing::Message(super::projection::inventory_update(
+        player,
+    )));
+    writer.push(Outgoing::Message(
+        super::projection::state_update(player, world).await,
+    ));
+    writer.push(Outgoing::Encoded(frame));
+    Ok(())
 }

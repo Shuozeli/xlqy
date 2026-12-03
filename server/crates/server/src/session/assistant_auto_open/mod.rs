@@ -1,9 +1,9 @@
+use crate::session::Out;
 use crate::{
     assistant::auto_open::Selection,
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use tokio::io::AsyncWriteExt;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 pub(super) async fn execute(
@@ -12,7 +12,7 @@ pub(super) async fn execute(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     run_id: u64,
@@ -35,7 +35,7 @@ pub(super) async fn execute(
     let Some(command) = selection.command(&player.inventory) else {
         return Ok(());
     };
-    let response = super::handle_assistant_command(
+    let mut response = super::handle_assistant_command(
         command,
         account,
         revision,
@@ -46,7 +46,7 @@ pub(super) async fn execute(
         visibility,
     )
     .await?;
-    writer.write_all(&response).await?;
+    crate::session::outgoing::push_batch(writer, &mut response);
     if let Some(runtime) = world.lock().await.assistant_runtimes.get_mut(&player.name) {
         // Source AddUseItemStat follows the void UseItem call, so a
         // server-side rejection is still an attempted use.

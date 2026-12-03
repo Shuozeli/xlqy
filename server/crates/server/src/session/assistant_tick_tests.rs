@@ -9,12 +9,9 @@ use crate::{
 };
 use std::{collections::HashMap, sync::Arc, time::Duration};
 use tokio::sync::mpsc;
-use xlqy3_shared::{
-    encode::decode_s2c,
-    models::{
-        AssistantRuntimePhase, EntityInteraction, EntityKind, EntityState, FloorItem, ItemSlot,
-        NpcTemplate, PlayerState, S2cMsg,
-    },
+use xlqy3_shared::models::{
+    AssistantRuntimePhase, EntityInteraction, EntityKind, EntityState, FloorItem, ItemSlot,
+    NpcTemplate, PlayerState, S2cMsg,
 };
 
 const START_MS: u64 = 1_000_000;
@@ -315,7 +312,7 @@ async fn step_with_visibility(
         .simulation_clock
         .advance(Duration::from_millis(100))
         .unwrap();
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     handle_assistant_tick(
         "tick-test",
         revision,
@@ -328,13 +325,7 @@ async fn step_with_visibility(
     )
     .await
     .unwrap();
-    let mut messages = Vec::new();
-    let mut cursor = 0;
-    while cursor < bytes.len() {
-        let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
-        messages.push(decode_s2c(&bytes[cursor..cursor + size + 4]).unwrap());
-        cursor += size + 4;
-    }
+    let messages = crate::session::outgoing::game_messages(&bytes);
     messages
 }
 

@@ -5,15 +5,8 @@ use super::*;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
-fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
-    frames
+fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 fn trust_world(player: &PlayerState) -> SharedWorld {
@@ -42,7 +35,7 @@ async fn low_level_trust_request_is_refused_with_a_typed_rejection() {
     };
     let world = trust_world(&player);
     let mut revision = 1;
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     request_trust_manage(
@@ -87,7 +80,7 @@ async fn trust_request_without_time_is_refused_with_a_typed_rejection() {
     };
     let world = trust_world(&player);
     let mut revision = 1;
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     request_trust_manage(

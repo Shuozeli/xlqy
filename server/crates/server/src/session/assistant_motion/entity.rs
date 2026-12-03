@@ -1,3 +1,4 @@
+use crate::session::Outgoing;
 use crate::{
     assistant::{self, Intent, NavigationExecution},
     session::{
@@ -6,11 +7,7 @@ use crate::{
     },
     world::{SessionVisibility, World},
 };
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{C2sMsg, EntityState, PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
 
 /// All assistant DoRun branches share the source state/effect gate. Planning
 /// a valid path is not permission to move while rooted, faint, or jumping.
@@ -168,7 +165,7 @@ pub(in crate::session) async fn chase(
         }
         world.publish_same_map_team_event(port.player, &motion_plan);
     }
-    write_frame(&mut port.response, &encode_s2c(&motion_plan)).await?;
+    port.response.push(Outgoing::Message(motion_plan));
     Ok(())
 }
 
@@ -195,7 +192,7 @@ async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> any
         assistant_pickup::reject_plan(&mut world, port.player, port.visibility, intent, error)
     };
     if let Some(message) = hidden {
-        write_frame(&mut port.response, &encode_s2c(&message)).await?;
+        port.response.push(Outgoing::Message(message));
     }
     Ok(())
 }

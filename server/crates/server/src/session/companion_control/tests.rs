@@ -13,7 +13,7 @@ async fn dispatch_clears_owner_combat_object_without_owner_movement() {
     let (world, mut player, target) = test_scene();
     let world = Arc::new(Mutex::new(world));
     player.basic_attack_target = "previous".into();
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
     // Act
     handle(
         &mut player,
@@ -55,7 +55,7 @@ async fn first_companion_click_cancels_resource_action_without_sending_pet() {
         "test",
         Order::Move(224, 80),
         Instant::now(),
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
     )
     .await
     .unwrap();
@@ -82,7 +82,7 @@ async fn stale_map_cannot_cancel_current_resource_work() {
         "previous-map",
         Order::Move(224, 80),
         Instant::now(),
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
     )
     .await
     .unwrap();
@@ -127,7 +127,7 @@ async fn final_cast_second_blocks_click_while_earlier_companion_order_does_not_c
             "test",
             Order::Attack(&target),
             now,
-            &mut Vec::new(),
+            &mut crate::session::Out::new(),
         )
         .await
         .unwrap();
@@ -182,7 +182,7 @@ async fn shift_order_drops_a_plain_click_combat_object() {
         "test",
         Order::Move(224, 80),
         Instant::now(),
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
     )
     .await
     .unwrap();

@@ -1,3 +1,4 @@
+use crate::session::Outgoing;
 use crate::{
     assistant::{self, Intent},
     session::{
@@ -5,11 +6,7 @@ use crate::{
         assistant_meditation::{self, PoseRequest, ResultState},
     },
 };
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{C2sMsg, EntityState},
-};
+use xlqy3_shared::models::{C2sMsg, EntityState};
 
 use super::ownership::current;
 
@@ -125,7 +122,7 @@ pub(in crate::session) async fn roam(
         }
         drop(world);
         if let Some(owner_run) = owner_run {
-            write_frame(&mut port.response, &encode_s2c(&owner_run)).await?;
+            port.response.push(Outgoing::Message(owner_run));
         }
         return Ok(());
     }
@@ -224,7 +221,7 @@ pub(in crate::session) async fn roam(
         }
         world.publish_same_map_team_event(port.player, &plan);
     }
-    write_frame(&mut port.response, &encode_s2c(&plan)).await?;
+    port.response.push(Outgoing::Message(plan));
     Ok(())
 }
 

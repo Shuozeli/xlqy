@@ -887,6 +887,19 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
     Ok(())
 }
 
+/// Answer a ping before the session loop runs: the login phase writes
+/// straight to the connection.
+async fn answer_ping<S: tokio::io::AsyncWriteExt + Unpin>(
+    send: &mut S,
+    msg: &xlqy3_shared::models::C2sMsg,
+    pings: &mut latency_probe::PingLimiter,
+) -> anyhow::Result<bool> {
+    let mut out = crate::session::Out::new();
+    let consumed = latency_probe::consume(&mut out, msg, pings).await?;
+    out.deliver(send).await?;
+    Ok(consumed)
+}
+
 // ── Login phase ───────────────────────────────────────────────────────────────
 
 async fn login_phase<S, R>(
@@ -913,7 +926,7 @@ where
         // The catalogue asset the client holds (appended login field; 0 for
         // older clients, which then get the in-band catalogue).
         let catalogue_hash = xlqy3_shared::catalogue_asset::requested_hash(&frame);
-        if latency_probe::consume(send, &msg, &mut pings).await? {
+        if answer_ping(send, &msg, &mut pings).await? {
             continue;
         }
         if revoke_remembered_login(&msg, storage_url).await {
@@ -959,7 +972,7 @@ where
         }
         loop {
             let msg = decode_c2s(&session_guard::read_frame_within(recv).await?)?;
-            if latency_probe::consume(send, &msg, &mut pings).await? {
+            if answer_ping(send, &msg, &mut pings).await? {
                 continue;
             }
             if revoke_remembered_login(&msg, storage_url).await {
@@ -1189,9 +1202,22 @@ where
         }
         // Active NPC paths of the entry entities; like the poses they need
         // the baseline to exist first.
-        crate::session::loop_hooks::write_entry_motion_plans(&world, &player, &mut send, &enter_map)
-            .await?;
-        write_frame(&mut send, &encode_s2c(&crate::session::spawn_effect::publish_login_spawn_effect(&player, &world).await)).await?;
+        let mut motion_plans = crate::session::Out::new();
+        crate::session::loop_hooks::write_entry_motion_plans(
+            &world,
+            &player,
+            &mut motion_plans,
+            &enter_map,
+        )
+        .await?;
+        motion_plans.deliver(&mut send).await?;
+        write_frame(
+            &mut send,
+            &encode_s2c(
+                &crate::session::spawn_effect::publish_login_spawn_effect(&player, &world).await,
+            ),
+        )
+        .await?;
         // A resumed offline-trust character keeps its in-memory PK mode; the
         // source re-sends `SendSpcPk`「防止离线PK无敌」(GameMain.cpp:6983-6987).
         if player.pk != crate::social::PK_MODE_PEACE {
@@ -1274,14 +1300,16 @@ where
         };
         write_frame(&mut send, &encode_s2c(&assistant_snapshot)).await?;
         // 离线挂机结算: pay the offline time since the last logout.
+        let mut afk_settlement = crate::session::Out::new();
         crate::session::afk_requests::settle_on_login(
             &account,
             &mut revision,
             &mut player,
             &world,
-            &mut send,
+            &mut afk_settlement,
         )
         .await?;
+        afk_settlement.deliver(&mut send).await?;
         // 邮箱: the full status, so the HUD button blinks for waiting rewards.
         player.mailbox.prune(world.lock().await.simulation_clock.unix_time_ms() as i64);
         write_frame(

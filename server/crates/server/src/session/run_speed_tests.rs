@@ -145,7 +145,7 @@ async fn state_update_speed(player: &PlayerState, world: &SharedWorld) -> u8 {
 
 async fn run(player: &mut PlayerState, world: &SharedWorld, speed: u8) -> Vec<S2cMsg> {
     let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     handle_msg(
         C2sMsg::Run {
             x: player.x,
@@ -163,13 +163,7 @@ async fn run(player: &mut PlayerState, world: &SharedWorld, speed: u8) -> Vec<S2
     )
     .await
     .expect("handle Run");
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(xlqy3_shared::encode::decode_s2c(&bytes[offset..offset + size]).unwrap());
-        offset += size;
-    }
+    let frames = crate::session::outgoing::game_messages(&bytes);
     frames
 }
 

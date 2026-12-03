@@ -17,13 +17,10 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use xlqy3_shared::{
-    encode::decode_s2c,
-    models::{
-        ActionKind, ActionResultKind, AssistantControlResultKind, AssistantRuntimePhase,
-        AssistantRuntimeStopReason, C2sMsg, EntityKind, PlayerState, S2cMsg,
-        ASSISTANT_CONFIG_SCHEMA_VERSION,
-    },
+use xlqy3_shared::models::{
+    ActionKind, ActionResultKind, AssistantControlResultKind, AssistantRuntimePhase,
+    AssistantRuntimeStopReason, C2sMsg, EntityKind, PlayerState, S2cMsg,
+    ASSISTANT_CONFIG_SCHEMA_VERSION,
 };
 
 #[derive(Debug, Clone)]
@@ -118,19 +115,8 @@ struct Session {
     effect_deadline: Instant,
 }
 
-fn decode(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut cursor = 0;
-    let mut messages = Vec::new();
-    while cursor < bytes.len() {
-        let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
-        let frame = &bytes[cursor..cursor + size + 4];
-        // FlatBuffers-only frames (日志 appends, …) are not `S2cMsg`s.
-        if !xlqy3_shared::encode::is_world_snapshot_frame(frame) {
-            messages.push(decode_s2c(frame).expect("decode S2c frame"));
-        }
-        cursor += size + 4;
-    }
-    messages
+fn decode(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 fn try_channel(channels: &mut SessionChannels) -> Option<SessionChannelEvent> {
@@ -235,7 +221,7 @@ impl Session {
         storage: &str,
         msg: C2sMsg,
     ) -> Result<Vec<S2cMsg>> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             msg,
             &self.account,
@@ -259,7 +245,7 @@ impl Session {
         storage: &str,
         now: Instant,
     ) -> Result<Vec<S2cMsg>> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         for _ in 0..10_000 {
             self.hooks
                 .before_event(world, &mut self.player, &mut bytes)

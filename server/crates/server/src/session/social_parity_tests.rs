@@ -57,7 +57,7 @@ async fn connect(
 
 async fn command(request: C2sMsg, player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     let request = decode_c2s(&encode_c2s(&request)).expect("typed command");
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     handle_msg_inner(
         request,
@@ -80,14 +80,7 @@ async fn command(request: C2sMsg, player: &mut PlayerState, world: &SharedWorld)
     )
     .await
     .expect("social command");
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < response.len() {
-        let size =
-            u32::from_le_bytes(response[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&response[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
+    let frames = crate::session::outgoing::game_messages(&response);
     frames
 }
 

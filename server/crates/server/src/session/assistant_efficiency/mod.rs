@@ -1,3 +1,4 @@
+use crate::session::Out;
 use crate::{
     assistant::item_use::Selection,
     world::{SessionVisibility, SharedWorld},
@@ -11,7 +12,7 @@ pub(super) async fn execute(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     now_ms: u64,

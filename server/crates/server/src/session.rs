@@ -31,6 +31,7 @@ pub(crate) mod instance;
 mod jump;
 pub(crate) mod loop_hooks;
 pub(crate) mod operations;
+pub(crate) mod outgoing;
 pub(crate) mod pvp;
 mod skill_release;
 mod social_notices;
@@ -155,12 +156,12 @@ use crate::{
 };
 use anyhow::{Context, Result};
 use engine_clock::SimulationClock;
+pub(crate) use outgoing::{Out, Outgoing};
 use rand::{Rng, SeedableRng};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use xlqy3_shared::{
-    codec::write_frame,
-    encode::{decode_s2c, encode_s2c, is_world_snapshot_frame},
+    encode::{decode_s2c, is_world_snapshot_frame},
     models::{
         ActionKind, ActionResultKind, C2sMsg, CraftOperation, CraftPhase, EntityInteraction,
         EntityKind, EntityState, ItemCommand, ItemContainer, ItemService, NpcTargetKind,
@@ -179,51 +180,74 @@ use xlqy3_shared::{
 /// stale/duplicate frame from escaping after the durable save commits, while
 /// preserving all non-task response ordering.
 fn coalesce_buffered_task_snapshot(
-    response: &mut Vec<u8>,
+    response: &mut Out,
     player: &PlayerState,
     task_state_changed: bool,
 ) -> Result<()> {
-    let mut cursor = 0usize;
-    let mut coalesced = Vec::with_capacity(response.len());
+    let mut coalesced = Out::new();
     let mut contained_snapshot = false;
-
-    while cursor < response.len() {
-        anyhow::ensure!(
-            response.len() - cursor >= 4,
-            "buffered response ended inside a FlatBuffers size prefix"
-        );
-        let body_len = u32::from_le_bytes(
-            response[cursor..cursor + 4]
-                .try_into()
-                .expect("four-byte length slice"),
-        ) as usize;
-        let end = cursor
-            .checked_add(4)
-            .and_then(|value| value.checked_add(body_len))
-            .ok_or_else(|| anyhow::anyhow!("buffered response frame length overflow"))?;
-        anyhow::ensure!(
-            end <= response.len(),
-            "buffered response ended inside a FlatBuffers frame"
-        );
-        let frame = &response[cursor..end];
-        // World snapshots/catalogues/heartbeats are deliberately outside the
-        // legacy `S2cMsg` model.  They still share this buffered response, so
-        // preserve them without asking the task-snapshot coalescer to decode
-        // a message family it does not own.
-        if is_world_snapshot_frame(frame) {
-            coalesced.extend_from_slice(frame);
-        } else if matches!(decode_s2c(frame)?, S2cMsg::TaskSnapshot { .. }) {
-            contained_snapshot = true;
-        } else {
-            coalesced.extend_from_slice(frame);
-        }
-        cursor = end;
+    for outgoing in response.take() {
+        coalesce_outgoing(outgoing, &mut coalesced, &mut contained_snapshot)?;
     }
-
     if contained_snapshot || task_state_changed {
-        coalesced.extend_from_slice(&encode_s2c(&crate::task_state::snapshot(player)));
+        coalesced.push(Outgoing::Message(crate::task_state::snapshot(player)));
     }
     *response = coalesced;
+    Ok(())
+}
+
+/// Move `outgoing` into `coalesced` without its task snapshots. Batches are
+/// flattened: the whole buffered response leaves as one batch anyway.
+fn coalesce_outgoing(
+    outgoing: Outgoing,
+    coalesced: &mut Out,
+    contained_snapshot: &mut bool,
+) -> Result<()> {
+    match outgoing {
+        Outgoing::Message(S2cMsg::TaskSnapshot { .. }) => *contained_snapshot = true,
+        Outgoing::Message(message) => coalesced.push(Outgoing::Message(message)),
+        Outgoing::Batch(parts) => {
+            for part in parts {
+                coalesce_outgoing(part, coalesced, contained_snapshot)?;
+            }
+        }
+        Outgoing::Encoded(bytes) => {
+            let mut cursor = 0usize;
+            while cursor < bytes.len() {
+                anyhow::ensure!(
+                    bytes.len() - cursor >= 4,
+                    "buffered response ended inside a FlatBuffers size prefix"
+                );
+                let body_len = u32::from_le_bytes(
+                    bytes[cursor..cursor + 4]
+                        .try_into()
+                        .expect("four-byte length slice"),
+                ) as usize;
+                let end = cursor
+                    .checked_add(4)
+                    .and_then(|value| value.checked_add(body_len))
+                    .ok_or_else(|| anyhow::anyhow!("buffered response frame length overflow"))?;
+                anyhow::ensure!(
+                    end <= bytes.len(),
+                    "buffered response ended inside a FlatBuffers frame"
+                );
+                let frame = &bytes[cursor..end];
+                // World snapshots/catalogues/heartbeats are deliberately
+                // outside the legacy `S2cMsg` model. They still share this
+                // buffered response, so preserve them without asking the
+                // task-snapshot coalescer to decode a message family it does
+                // not own.
+                if is_world_snapshot_frame(frame)
+                    || !matches!(decode_s2c(frame)?, S2cMsg::TaskSnapshot { .. })
+                {
+                    coalesced.push(Outgoing::Encoded(frame.to_vec()));
+                } else {
+                    *contained_snapshot = true;
+                }
+                cursor = end;
+            }
+        }
+    }
     Ok(())
 }
 
@@ -232,12 +256,16 @@ fn coalesce_buffered_task_snapshot(
 fn task_snapshot_coalescer_preserves_fbs_only_frames() {
     let player = PlayerState::default();
     let heartbeat = crate::snapshot::encode_heartbeat(7, 11);
-    let mut response = heartbeat.clone();
+    let mut response = Out::new();
+    response.push(Outgoing::Encoded(heartbeat.clone()));
 
     coalesce_buffered_task_snapshot(&mut response, &player, false)
         .expect("heartbeat is outside the legacy S2cMsg family");
 
-    assert_eq!(response, heartbeat);
+    let mut batch = Out::new();
+    outgoing::push_batch(&mut batch, &mut response);
+    let frame = engine_session::Encode::encode(batch.take().remove(0));
+    assert_eq!(frame, heartbeat);
 }
 
 #[cfg(test)]
@@ -258,20 +286,14 @@ fn task_snapshot_coalescer_appends_the_final_changed_state_once() {
         to: String::new(),
         text: "kill committed".into(),
     };
-    let mut response = encode_s2c(&chat);
+    let mut response = Out::new();
+    response.push(Outgoing::Message(crate::task_state::snapshot(&player)));
+    response.push(Outgoing::Encoded(xlqy3_shared::encode::encode_s2c(&chat)));
 
     coalesce_buffered_task_snapshot(&mut response, &player, true)
         .expect("append changed task snapshot");
 
-    let mut cursor = 0usize;
-    let mut decoded = Vec::new();
-    while cursor < response.len() {
-        let body_len =
-            u32::from_le_bytes(response[cursor..cursor + 4].try_into().unwrap()) as usize;
-        let end = cursor + 4 + body_len;
-        decoded.push(decode_s2c(&response[cursor..end]).expect("typed response frame"));
-        cursor = end;
-    }
+    let decoded = outgoing::game_messages(&response);
     assert_eq!(decoded.len(), 2);
     assert!(matches!(decoded[0], S2cMsg::Chat { .. }));
     assert!(matches!(decoded[1], S2cMsg::TaskSnapshot { .. }));
@@ -934,7 +956,7 @@ pub(crate) async fn deliver_session_channel_event(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -1680,12 +1702,15 @@ async fn run_managed_character(
             ),
         )
     };
-    let mut writer = tokio::io::sink();
+    // No client is attached: what the handlers queue for it is dropped
+    // every turn.
+    let mut writer = Out::new();
     let mut effect_tick_deadline = next_effect_tick_deadline(&world, clock.as_ref()).await;
     // 日志 keeps recording while offline trust runs (no client to push to).
     let mut log_watch = crate::player_log::PlayerLogWatch::new(&player);
 
     loop {
+        writer.clear();
         if !managed_character_still_active(&world, &player.name, &actor_token).await {
             return;
         }
@@ -1830,11 +1855,10 @@ async fn run_managed_character(
     }
 }
 
-/// Convenience: encode + write an S2C message.
+/// Convenience: queue an S2C message for the client.
 macro_rules! send {
     ($writer:expr, $msg:expr) => {{
-        let buf = encode_s2c(&$msg);
-        write_frame($writer, &buf).await?;
+        $writer.push(Outgoing::Message($msg));
     }};
 }
 
@@ -3313,7 +3337,7 @@ async fn begin_basic_attack_cycle(
     now: Instant,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<bool> {
     begin_attack_cycle(
         target_id,
@@ -3342,7 +3366,7 @@ async fn begin_forced_attack(
     now: Instant,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<bool> {
     let direction = movement::source_direction_from_vector(
         i32::from(x) - i32::from(player.x),
@@ -3398,7 +3422,7 @@ async fn begin_attack_cycle(
     now: Instant,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<bool> {
     if player.is_mounted() {
         send!(
@@ -3661,7 +3685,7 @@ async fn advance_basic_attack_inner(
     now: Instant,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<Vec<crate::combat::AttackPublication>> {
     let mut publications = Vec::new();
     let Some(deadline) = player.basic_attack_deadline else {
@@ -3884,7 +3908,7 @@ pub(crate) async fn advance_basic_attack(
     player: &mut PlayerState,
     world: &SharedWorld,
     _storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     anyhow::ensure!(
         !account.trim().is_empty(),
@@ -3892,7 +3916,7 @@ pub(crate) async fn advance_basic_attack(
     );
     let before = player.clone();
     let before_durable = serde_json::to_vec(player)?;
-    let mut response = Vec::new();
+    let mut response = Out::new();
     let now = world.lock().await.simulation_clock.now();
     let publications = match advance_basic_attack_inner(now, player, world, &mut response).await {
         Ok(publications) => publications,
@@ -3958,15 +3982,10 @@ pub(crate) async fn advance_basic_attack(
             map.broadcast(event);
         }
     }
-    let write_result = async {
-        tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
-        tokio::io::AsyncWriteExt::flush(writer).await
-    }
-    .await;
+    crate::session::outgoing::push_batch(writer, &mut response);
     for publication in publications {
         publication.publish(world).await;
     }
-    write_result?;
     Ok(())
 }
 
@@ -3981,7 +4000,7 @@ pub(crate) async fn advance_skill_deadline(
     player: &mut PlayerState,
     world: &SharedWorld,
     _storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -3992,7 +4011,7 @@ pub(crate) async fn advance_skill_deadline(
     let before = player.clone();
     let before_durable = serde_json::to_vec(player)?;
     let task_transition_before = player.task_state.transition_seq;
-    let mut response = Vec::new();
+    let mut response = Out::new();
     let mut publications = Vec::new();
     let mut player_state_publications = Vec::new();
     let mut session_relocation_publications = Vec::new();
@@ -4124,11 +4143,7 @@ pub(crate) async fn advance_skill_deadline(
         }
     }
 
-    let write_result = async {
-        tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
-        tokio::io::AsyncWriteExt::flush(writer).await
-    }
-    .await;
+    crate::session::outgoing::push_batch(writer, &mut response);
     for publication in session_relocation_publications {
         publication.publish(map_rx, visibility);
     }
@@ -4138,7 +4153,6 @@ pub(crate) async fn advance_skill_deadline(
     for publication in player_state_publications {
         publication.publish(&before, world).await;
     }
-    write_result?;
     Ok(())
 }
 
@@ -4225,7 +4239,7 @@ pub(crate) async fn advance_effect_tick(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -4260,7 +4274,7 @@ async fn advance_effect_tick_inner(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -4668,36 +4682,28 @@ async fn advance_effect_tick_inner(
     }
 
     if task_state_changed {
-        write_frame(writer, &encode_s2c(&crate::task_state::snapshot(player))).await?;
+        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
     }
     if daily_reset.reset {
-        write_frame(
-            writer,
-            &encode_s2c(&S2cMsg::Chat {
-                channel: xlqy3_shared::chat_channel::SYSTEM,
-                from: String::new(),
-                to: String::new(),
-                text: xlqy3_shared::tr!("每日任务已经重置").into(),
-            }),
-        )
-        .await?;
+        writer.push(Outgoing::Message(S2cMsg::Chat {
+            channel: xlqy3_shared::chat_channel::SYSTEM,
+            from: String::new(),
+            to: String::new(),
+            text: xlqy3_shared::tr!("每日任务已经重置").into(),
+        }));
     }
 
     if flag_outcome.leveled_up {
-        write_frame(
-            writer,
-            &encode_s2c(&S2cMsg::LevelUp {
-                level: player.level,
-                base_pts: player.base_pts,
-            }),
-        )
-        .await?;
+        writer.push(Outgoing::Message(S2cMsg::LevelUp {
+            level: player.level,
+            base_pts: player.base_pts,
+        }));
         let level_effect =
             crate::session::level_effect::publish_player_level_effect(player, world).await;
-        write_frame(writer, &encode_s2c(&level_effect)).await?;
+        writer.push(Outgoing::Message(level_effect));
     }
     if flag_outcome.attributes_changed {
-        write_frame(writer, &encode_s2c(&attr_update(player, world).await)).await?;
+        writer.push(Outgoing::Message(attr_update(player, world).await));
     }
 
     if before_resources != (player.life, player.thew, player.mana, player.dander)
@@ -4706,45 +4712,39 @@ async fn advance_effect_tick_inner(
         || flag_outcome.numen_added != 0
         || flag_outcome.attributes_changed
     {
-        let state = encode_s2c(&state_update(player, world).await);
-        write_frame(writer, &state).await?;
+        writer.push(Outgoing::Message(state_update(player, world).await));
     }
     if before_skills
         .iter()
         .map(|skill| skill.cooldown_ticks)
         .ne(player.skills.iter().map(|skill| skill.cooldown_ticks))
     {
-        let skills = encode_s2c(&S2cMsg::SkillList {
+        writer.push(Outgoing::Message(S2cMsg::SkillList {
             skills: player.skills.clone(),
             quick_skill_ids: player.quick_skill_ids.to_vec(),
-        });
-        write_frame(writer, &skills).await?;
+        }));
     }
     if effect_inventory_changed || pet_recovery_changed || divine_regen_changed {
-        write_frame(writer, &encode_s2c(&inventory_update(player))).await?;
+        writer.push(Outgoing::Message(inventory_update(player)));
     }
     match vending_fee {
         crate::vending::FeeOutcome::Charged(_) => {
-            write_frame(writer, &encode_s2c(&inventory_update(player))).await?;
+            writer.push(Outgoing::Message(inventory_update(player)));
         }
         crate::vending::FeeOutcome::Stopped => {
-            write_frame(
-                writer,
-                &encode_s2c(&vending_result(
-                    player,
-                    VendingCommand::Stop,
-                    true,
-                    "insufficient-stall-fee",
-                    &crate::world::player_entity_id(&player.name),
-                    0,
-                    "",
-                    0,
-                    0,
-                    0,
-                )),
-            )
-            .await?;
-            write_frame(writer, &encode_s2c(&state_update(player, world).await)).await?;
+            writer.push(Outgoing::Message(vending_result(
+                player,
+                VendingCommand::Stop,
+                true,
+                "insufficient-stall-fee",
+                &crate::world::player_entity_id(&player.name),
+                0,
+                "",
+                0,
+                0,
+                0,
+            )));
+            writer.push(Outgoing::Message(state_update(player, world).await));
             let world = world.lock().await;
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
@@ -4784,7 +4784,7 @@ async fn advance_effect_tick_inner(
             .map(CraftOperation::source_name)
             .unwrap_or_default()
             .to_string();
-        let result = encode_s2c(&S2cMsg::CraftResult {
+        writer.push(Outgoing::Message(S2cMsg::CraftResult {
             phase: if remaining > 0 {
                 CraftPhase::Pending
             } else {
@@ -4809,23 +4809,20 @@ async fn advance_effect_tick_inner(
             skill_level: outcome.skill_level,
             skill_exp: outcome.skill_exp,
             remaining,
-        });
-        write_frame(writer, &result).await?;
-        let inventory = encode_s2c(&S2cMsg::Inventory {
+        }));
+        writer.push(Outgoing::Message(S2cMsg::Inventory {
             inv: player.inventory.clone(),
             gold: player.gold,
             store_gold: player.store_gold,
             item_gold: player.item_gold,
             cloth_appearance: player.cloth_appearance,
             weapon_appearance: player.weapon_appearance,
-        });
-        write_frame(writer, &inventory).await?;
+        }));
         if before_skills != player.skills {
-            let skills = encode_s2c(&S2cMsg::SkillList {
+            writer.push(Outgoing::Message(S2cMsg::SkillList {
                 skills: player.skills.clone(),
                 quick_skill_ids: player.quick_skill_ids.to_vec(),
-            });
-            write_frame(writer, &skills).await?;
+            }));
         }
     }
     if item_use_ready {
@@ -5081,7 +5078,7 @@ async fn complete_pending_resource_action(
     player: &mut PlayerState,
     world: &SharedWorld,
     _storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     let Some(pending) = player.pending_resource_action.as_ref() else {
         return Ok(());
@@ -5202,7 +5199,7 @@ async fn complete_pending_resource_action(
                 direct_messages.push(action);
                 drop(w);
                 for message in direct_messages {
-                    write_frame(writer, &encode_s2c(&message)).await?;
+                    writer.push(Outgoing::Message(message));
                 }
                 return Ok(());
             }
@@ -5349,23 +5346,19 @@ async fn complete_pending_resource_action(
     }
 
     for message in direct_messages {
-        write_frame(writer, &encode_s2c(&message)).await?;
+        writer.push(Outgoing::Message(message));
     }
     if inventory_changed {
-        write_frame(writer, &encode_s2c(&inventory_update(player))).await?;
+        writer.push(Outgoing::Message(inventory_update(player)));
     }
     if skill_changed {
-        write_frame(
-            writer,
-            &encode_s2c(&S2cMsg::SkillList {
-                skills: player.skills.clone(),
-                quick_skill_ids: player.quick_skill_ids.to_vec(),
-            }),
-        )
-        .await?;
+        writer.push(Outgoing::Message(S2cMsg::SkillList {
+            skills: player.skills.clone(),
+            quick_skill_ids: player.quick_skill_ids.to_vec(),
+        }));
     }
     if player.task_state.transition_seq != task_transition_before {
-        write_frame(writer, &encode_s2c(&crate::task_state::snapshot(player))).await?;
+        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
     }
     Ok(())
 }
@@ -8415,7 +8408,7 @@ pub(crate) async fn deliver_remote_recall_event(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     event: crate::world::RemoteRecallSessionEvent,
@@ -8640,7 +8633,7 @@ fn direct_trade_blocks_client_command(msg: &xlqy3_shared::models::C2sMsg) -> boo
 
 async fn deliver_direct_trade_state(
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     session: &crate::direct_trade::DirectTradeSession,
     viewer: &str,
     reason: &str,
@@ -8669,7 +8662,7 @@ async fn deliver_direct_trade_state(
 
 async fn send_direct_trade_reason(
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     viewer: &str,
     partner_hint: &str,
     reason: &str,
@@ -8700,7 +8693,7 @@ async fn send_direct_trade_reason(
 
 async fn abort_direct_trade_session(
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     session_id: &str,
     viewer: &str,
     partner_hint: &str,
@@ -8740,7 +8733,7 @@ async fn finalize_direct_trade(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     session: crate::direct_trade::DirectTradeSession,
     partner_channel: tokio::sync::mpsc::UnboundedSender<crate::world::VendingSessionEvent>,
 ) -> Result<()> {
@@ -8913,7 +8906,7 @@ async fn finalize_direct_trade(
 async fn restore_idle_staged_trade_offers(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     if player.inventory.trade.iter().all(Option::is_none) {
         return Ok(());
@@ -8938,7 +8931,7 @@ async fn handle_direct_trade_command(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     command: xlqy3_shared::models::TradeCommand,
     target_id: String,
     partner_name: String,
@@ -9454,7 +9447,7 @@ async fn handle_vending_purchase(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     seller_id: String,
     slot: u8,
     quantity: u16,
@@ -10018,12 +10011,9 @@ fn moon_box_recheck_direct_messages(
     messages
 }
 
-pub(crate) async fn write_s2c_messages(
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
-    messages: &[S2cMsg],
-) -> Result<()> {
+pub(crate) async fn write_s2c_messages(writer: &mut Out, messages: &[S2cMsg]) -> Result<()> {
     for message in messages {
-        write_frame(writer, &encode_s2c(message)).await?;
+        writer.push(Outgoing::Message(message.clone()));
     }
     Ok(())
 }
@@ -10883,7 +10873,7 @@ fn take_pre_task_travel_publications(
     }
 }
 
-async fn append_remote_recall_failure(response: &mut Vec<u8>, message: &str) -> Result<()> {
+async fn append_remote_recall_failure(response: &mut Out, message: &str) -> Result<()> {
     if message.is_empty() {
         return Ok(());
     }
@@ -11022,7 +11012,7 @@ fn commit_identity_rename(
 async fn prepare_remote_recall_intents(
     actor: &PlayerState,
     world: &SharedWorld,
-    response: &mut Vec<u8>,
+    response: &mut Out,
     intents: Vec<crate::task_ir::TaskRemoteRecallIntent>,
 ) -> Result<Vec<PreparedRemoteRecall>> {
     let mut prepared = Vec::with_capacity(intents.len());
@@ -12046,20 +12036,14 @@ enum CommandOrigin {
     Assistant,
 }
 
-async fn write_private_system_text(
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
-    text: &str,
-) -> Result<()> {
-    write_frame(
-        writer,
-        &encode_s2c(&S2cMsg::Chat {
-            channel: xlqy3_shared::chat_channel::SYSTEM,
-            from: String::new(),
-            to: String::new(),
-            text: text.to_string(),
-        }),
-    )
-    .await
+async fn write_private_system_text(writer: &mut Out, text: &str) -> Result<()> {
+    writer.push(Outgoing::Message(S2cMsg::Chat {
+        channel: xlqy3_shared::chat_channel::SYSTEM,
+        from: String::new(),
+        to: String::new(),
+        text: text.to_string(),
+    }));
+    Ok(())
 }
 
 /// Deliver one accepted selected-client chat line without exposing scoped
@@ -12069,7 +12053,7 @@ async fn write_private_system_text(
 async fn deliver_source_chat(
     player: &PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     channel: u8,
     text: String,
     to: String,
@@ -12103,16 +12087,13 @@ async fn deliver_source_chat(
     let recipients = match delivery {
         Ok(recipients) => recipients,
         Err(reason) => {
-            return write_frame(
-                writer,
-                &encode_s2c(&S2cMsg::Chat {
-                    channel: xlqy3_shared::chat_channel::SYSTEM,
-                    from: String::new(),
-                    to: String::new(),
-                    text: reason.to_string(),
-                }),
-            )
-            .await;
+            writer.push(Outgoing::Message(S2cMsg::Chat {
+                channel: xlqy3_shared::chat_channel::SYSTEM,
+                from: String::new(),
+                to: String::new(),
+                text: reason.to_string(),
+            }));
+            return Ok(());
         }
     };
 
@@ -12123,19 +12104,17 @@ async fn deliver_source_chat(
         delivered |= recipient.send(message.clone()).is_ok();
     }
     if expected_private_recipient && !delivered {
-        return write_frame(
-            writer,
-            &encode_s2c(&S2cMsg::Chat {
-                channel: xlqy3_shared::chat_channel::SYSTEM,
-                from: String::new(),
-                to: String::new(),
-                text: xlqy3_shared::tr!("私聊对象不在线").into(),
-            }),
-        )
-        .await;
+        writer.push(Outgoing::Message(S2cMsg::Chat {
+            channel: xlqy3_shared::chat_channel::SYSTEM,
+            from: String::new(),
+            to: String::new(),
+            text: xlqy3_shared::tr!("私聊对象不在线").into(),
+        }));
+        return Ok(());
     }
 
-    write_frame(writer, &encode_s2c(&message)).await
+    writer.push(Outgoing::Message(message));
+    Ok(())
 }
 
 /// Validate and stage the explicit connected → managed handoff.
@@ -12146,23 +12125,16 @@ async fn deliver_source_chat(
 /// A 离线托管 refusal keeps the link like the source (GS:16244-16247), and
 /// the typed rejected result lets the client clear its pending logout
 /// instead of timing out and disconnecting.
-async fn refuse_trust_manage(
-    player: &PlayerState,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
-    text: &str,
-) -> Result<()> {
+async fn refuse_trust_manage(player: &PlayerState, writer: &mut Out, text: &str) -> Result<()> {
     write_private_system_text(writer, text).await?;
-    write_frame(
-        writer,
-        &encode_s2c(&rejected_player_action(
-            player,
-            ActionKind::TrustManage,
-            &crate::world::player_entity_id(&player.name),
-            xlqy3_shared::tr!("离线托管"),
-            TRUST_MANAGE_REFUSED,
-        )),
-    )
-    .await
+    writer.push(Outgoing::Message(rejected_player_action(
+        player,
+        ActionKind::TrustManage,
+        &crate::world::player_entity_id(&player.name),
+        xlqy3_shared::tr!("离线托管"),
+        TRUST_MANAGE_REFUSED,
+    )));
+    Ok(())
 }
 
 /// Reason code of the typed 离线托管 refusal.
@@ -12174,7 +12146,7 @@ pub(crate) async fn request_trust_manage(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     if player.level < 20 {
         return refuse_trust_manage(player, writer, xlqy3_shared::tr!("等级不到20级不能离线托管")).await;
@@ -12235,7 +12207,7 @@ pub async fn handle_authenticated_msg(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -12288,7 +12260,7 @@ pub(crate) async fn handle_source_sleep_timer(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -12316,7 +12288,7 @@ pub(crate) async fn handle_screen_fade_timer(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -12346,9 +12318,9 @@ async fn handle_assistant_command(
     storage_url: &str,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
-) -> Result<Vec<u8>> {
+) -> Result<Out> {
     let owner_pose = assistant_meditation::OwnerPose::for_command(&msg);
-    let mut response = Vec::new();
+    let mut response = Out::new();
     Box::pin(handle_authenticated_input(
         AuthenticatedInput::Assistant(msg),
         account,
@@ -12362,38 +12334,25 @@ async fn handle_assistant_command(
     ))
     .await?;
     if let Some(message) = owner_pose.and_then(|pose| pose.confirmed(player)) {
-        response.extend_from_slice(&encode_s2c(&message));
+        response.push(Outgoing::Message(message));
     }
     Ok(response)
 }
 
-fn assistant_action_was_accepted(response: &[u8], action_id: u64) -> bool {
-    let mut cursor = 0usize;
-    while cursor.saturating_add(4) <= response.len() {
-        let length = u32::from_le_bytes(
-            response[cursor..cursor + 4]
-                .try_into()
-                .expect("four-byte frame prefix"),
-        ) as usize;
-        let end = cursor.saturating_add(4).saturating_add(length);
-        if end > response.len() {
-            return false;
-        }
-        if let Ok(S2cMsg::ActionResult {
-            result,
-            client_action_id,
-            ..
-        }) = decode_s2c(&response[cursor..end])
-        {
-            if (client_action_id == action_id || client_action_id == 0)
-                && result != ActionResultKind::Rejected
-            {
-                return true;
-            }
-        }
-        cursor = end;
-    }
-    false
+fn assistant_action_was_accepted(response: &Out, action_id: u64) -> bool {
+    outgoing::game_messages(response)
+        .into_iter()
+        .any(|message| {
+            matches!(
+                message,
+                S2cMsg::ActionResult {
+                    result,
+                    client_action_id,
+                    ..
+                } if (client_action_id == action_id || client_action_id == 0)
+                    && result != ActionResultKind::Rejected
+            )
+        })
 }
 
 /// Apply the original server's reciprocal ordinary-friend update without
@@ -12507,7 +12466,7 @@ async fn handle_authoritative_friend_command(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     match command {
         C2sMsg::FriendDecision { requester, accept } => {
@@ -12652,14 +12611,26 @@ fn assistant_action_correlation_reads_typed_flatbuffer_frames() {
         skill_id: "skill/雷啸千里".into(),
         client_action_id: 77,
     };
-    assert!(assistant_action_was_accepted(&encode_s2c(&accepted), 77));
+    assert!(assistant_action_was_accepted(
+        &one(Outgoing::Encoded(xlqy3_shared::encode::encode_s2c(&accepted))),
+        77
+    ));
     let mut rejected = accepted.clone();
     let S2cMsg::ActionResult { result, reason, .. } = &mut rejected else {
         unreachable!("constructed action result")
     };
     *result = ActionResultKind::Rejected;
     *reason = "cooldown".into();
-    assert!(!assistant_action_was_accepted(&encode_s2c(&rejected), 77,));
+    assert!(!assistant_action_was_accepted(
+        &one(Outgoing::Encoded(xlqy3_shared::encode::encode_s2c(&rejected))),
+        77,
+    ));
+
+    fn one(outgoing: Outgoing) -> Out {
+        let mut out = Out::new();
+        out.push(outgoing);
+        out
+    }
 }
 
 pub(crate) async fn handle_assistant_tick(
@@ -12668,7 +12639,7 @@ pub(crate) async fn handle_assistant_tick(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -12760,10 +12731,10 @@ pub(crate) async fn handle_assistant_tick(
             storage_url,
             map_rx,
             visibility,
-            response: Vec::new(),
+            response: Out::new(),
         };
         assistant_motion::interrupt(&mut port, now_ms).await?;
-        tokio::io::AsyncWriteExt::write_all(writer, &port.response).await?;
+        crate::session::outgoing::push_batch(writer, &mut port.response);
     }
 
     {
@@ -12978,7 +12949,7 @@ pub(crate) async fn handle_assistant_tick(
         if !exchange_decision_due {
             return Ok(());
         }
-        let (script, response) = {
+        let (script, mut response) = {
             let mut port = assistant_cast::SessionPort {
                 account,
                 revision,
@@ -12987,12 +12958,12 @@ pub(crate) async fn handle_assistant_tick(
                 storage_url,
                 map_rx,
                 visibility,
-                response: Vec::new(),
+                response: Out::new(),
             };
             let script = assistant_exchange::tick(&mut port, now_ms).await?;
             (script, port.response)
         };
-        tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+        crate::session::outgoing::push_batch(writer, &mut response);
         if let Some(script_id) = script {
             Box::pin(handle_authenticated_input(
                 AuthenticatedInput::AssistantExchangeScript(script_id),
@@ -13046,7 +13017,7 @@ pub(crate) async fn handle_assistant_tick(
         assistant_scenarios::observe_intent(&player.name, &intent);
         match intent {
             crate::assistant::Intent::Protection { token } => {
-                let (followups, response) = {
+                let (followups, mut response) = {
                     let mut port = assistant_cast::SessionPort {
                         account,
                         revision,
@@ -13055,13 +13026,13 @@ pub(crate) async fn handle_assistant_tick(
                         storage_url,
                         map_rx,
                         visibility,
-                        response: Vec::new(),
+                        response: Out::new(),
                     };
                     let followups =
                         assistant_protection::execute(&mut port, &token, now_ms).await?;
                     (followups, port.response)
                 };
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
                 intents.extend(followups);
             }
             crate::assistant::Intent::CoordinateCompanions { token } => {
@@ -13149,10 +13120,10 @@ pub(crate) async fn handle_assistant_tick(
                     storage_url,
                     map_rx,
                     visibility,
-                    response: Vec::new(),
+                    response: Out::new(),
                 };
                 assistant_motion::chase(&mut port, navigation, now_ms).await?;
-                tokio::io::AsyncWriteExt::write_all(writer, &port.response).await?;
+                crate::session::outgoing::push_batch(writer, &mut port.response);
             }
             ref navigation @ crate::assistant::Intent::NavigateToRoam { .. } => {
                 let mut port = assistant_cast::SessionPort {
@@ -13163,10 +13134,10 @@ pub(crate) async fn handle_assistant_tick(
                     storage_url,
                     map_rx,
                     visibility,
-                    response: Vec::new(),
+                    response: Out::new(),
                 };
                 assistant_motion::roam(&mut port, navigation, now_ms).await?;
-                tokio::io::AsyncWriteExt::write_all(writer, &port.response).await?;
+                crate::session::outgoing::push_batch(writer, &mut port.response);
             }
             crate::assistant::Intent::CancelNavigation { navigation_id, .. } => {
                 let stopped = {
@@ -13197,7 +13168,7 @@ pub(crate) async fn handle_assistant_tick(
                 // Source AutoGet/AutoDig/AutoPeel call DoStand before queueing
                 // Magic. The following NavigateToEntity must therefore plan
                 // from a fresh NPC_STAND state, not reuse an existing Run.
-                let response = handle_assistant_command(
+                let mut response = handle_assistant_command(
                     xlqy3_shared::models::C2sMsg::Stand {
                         x: player.x,
                         y: player.y,
@@ -13214,10 +13185,10 @@ pub(crate) async fn handle_assistant_tick(
                     visibility,
                 )
                 .await?;
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
             }
             crate::assistant::Intent::CancelResourceAction { .. } => {
-                let response = handle_assistant_command(
+                let mut response = handle_assistant_command(
                     xlqy3_shared::models::C2sMsg::Stand {
                         x: player.x,
                         y: player.y,
@@ -13234,10 +13205,10 @@ pub(crate) async fn handle_assistant_tick(
                     visibility,
                 )
                 .await?;
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
             }
             crate::assistant::Intent::PrepareCombat { token } => {
-                let (followups, response) = {
+                let (followups, mut response) = {
                     let mut port = assistant_cast::SessionPort {
                         account,
                         revision,
@@ -13246,13 +13217,13 @@ pub(crate) async fn handle_assistant_tick(
                         storage_url,
                         map_rx,
                         visibility,
-                        response: Vec::new(),
+                        response: Out::new(),
                     };
                     let followups =
                         assistant_cast::prepare_combat(&mut port, world, &token).await?;
                     (followups, port.response)
                 };
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
                 intents.extend(followups);
             }
             crate::assistant::Intent::UseSkill {
@@ -13261,7 +13232,7 @@ pub(crate) async fn handle_assistant_tick(
                 skill_id,
                 ..
             } => {
-                let (ready, preparation_response) = {
+                let (ready, mut preparation_response) = {
                     let mut port = assistant_cast::SessionPort {
                         account,
                         revision,
@@ -13270,12 +13241,12 @@ pub(crate) async fn handle_assistant_tick(
                         storage_url,
                         map_rx,
                         visibility,
-                        response: Vec::new(),
+                        response: Out::new(),
                     };
                     let ready = assistant_cast::prepare(&mut port).await?;
                     (ready, port.response)
                 };
-                tokio::io::AsyncWriteExt::write_all(writer, &preparation_response).await?;
+                crate::session::outgoing::push_batch(writer, &mut preparation_response);
                 if !ready {
                     let mut w = world.lock().await;
                     let observation = assistant_pickup::observe(player, &w, visibility);
@@ -13303,7 +13274,7 @@ pub(crate) async fn handle_assistant_tick(
                         .map(|npc| (npc.x, npc.y, 1))
                         .unwrap_or((player.x, player.y, 0))
                 };
-                let response = handle_assistant_command(
+                let mut response = handle_assistant_command(
                     xlqy3_shared::models::C2sMsg::UseSkill {
                         skill_id,
                         skill_name: String::new(),
@@ -13323,7 +13294,7 @@ pub(crate) async fn handle_assistant_tick(
                 )
                 .await?;
                 let accepted = assistant_action_was_accepted(&response, action_id);
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
                 let completed = accepted && player.pending_skill_cast.is_none();
                 let mut w = world.lock().await;
                 if let Some(runtime) = w.assistant_runtimes.get_mut(&player.name) {
@@ -13349,7 +13320,7 @@ pub(crate) async fn handle_assistant_tick(
                     // the same authoritative Stand + SetMount preparation as
                     // assistant skill casting so roaming cannot leave the
                     // assistant in an endless mounted invalid-state loop.
-                    let (ready, preparation_response) = {
+                    let (ready, mut preparation_response) = {
                         let mut port = assistant_cast::SessionPort {
                             account,
                             revision,
@@ -13358,12 +13329,12 @@ pub(crate) async fn handle_assistant_tick(
                             storage_url,
                             map_rx,
                             visibility,
-                            response: Vec::new(),
+                            response: Out::new(),
                         };
                         let ready = assistant_cast::prepare(&mut port).await?;
                         (ready, port.response)
                     };
-                    tokio::io::AsyncWriteExt::write_all(writer, &preparation_response).await?;
+                    crate::session::outgoing::push_batch(writer, &mut preparation_response);
                     if !ready {
                         let mut w = world.lock().await;
                         if let Some(runtime) = w.assistant_runtimes.get_mut(&player.name) {
@@ -13371,7 +13342,7 @@ pub(crate) async fn handle_assistant_tick(
                         }
                         continue;
                     }
-                    let response = handle_assistant_command(
+                    let mut response = handle_assistant_command(
                         xlqy3_shared::models::C2sMsg::ResourceAction {
                             npc_id: target_entity_id,
                             interaction,
@@ -13386,7 +13357,7 @@ pub(crate) async fn handle_assistant_tick(
                     )
                     .await?;
                     let accepted = assistant_action_was_accepted(&response, action_id);
-                    tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                    crate::session::outgoing::push_batch(writer, &mut response);
                     accepted
                 } else {
                     false
@@ -13400,7 +13371,7 @@ pub(crate) async fn handle_assistant_tick(
             crate::assistant::Intent::PickupItem {
                 action_id, drop_id, ..
             } => {
-                let response = handle_assistant_command(
+                let mut response = handle_assistant_command(
                     xlqy3_shared::models::C2sMsg::Pickup { drop_id },
                     account,
                     revision,
@@ -13412,7 +13383,7 @@ pub(crate) async fn handle_assistant_tick(
                 )
                 .await?;
                 let accepted = assistant_action_was_accepted(&response, action_id);
-                tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
                 let mut w = world.lock().await;
                 if let Some(runtime) = w.assistant_runtimes.get_mut(&player.name) {
                     runtime.action_resolved(action_id, accepted, accepted, now_ms);
@@ -13447,7 +13418,7 @@ async fn handle_authenticated_input(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -13735,7 +13706,7 @@ async fn handle_authenticated_input(
     let before = player.clone();
     let before_durable = serde_json::to_vec(player)?;
     let task_transition_before = player.task_state.transition_seq;
-    let mut response = Vec::new();
+    let mut response = Out::new();
     let mut publications = Vec::new();
     let mut teleport_publications = Vec::new();
     let mut session_teleport_publications = Vec::new();
@@ -13931,11 +13902,11 @@ async fn handle_authenticated_input(
     // 邮箱: a reward mail arrived during this command (通天塔 floor, 扫荡 or
     // weekly settlement): push the status so the HUD button starts blinking.
     if player.mailbox.next_id != before.mailbox.next_id {
-        response.extend_from_slice(&crate::mailbox::status_frame(
+        response.push(Outgoing::Encoded(crate::mailbox::status_frame(
             player,
             xlqy3_shared::mailbox::MailboxResult::Ok,
             String::new(),
-        ));
+        )));
     }
 
     let mut restore_names = Vec::new();
@@ -14003,7 +13974,7 @@ async fn handle_authenticated_input(
         // name-key. The identity publication installs the complete committed
         // state and emits the source remove/append projection instead.
         player_state_publications.clear();
-        response.extend_from_slice(&encode_s2c(&S2cMsg::PlayerRenamed {
+        response.push(Outgoing::Message(S2cMsg::PlayerRenamed {
             old_name: before.name.clone(),
             new_name: new_name.to_string(),
             self_renamed: true,
@@ -14504,11 +14475,7 @@ async fn handle_authenticated_input(
     for publication in &mut task_dialogue_publications {
         publication.synchronize_durable_variables(player);
     }
-    let write_result = async {
-        tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
-        tokio::io::AsyncWriteExt::flush(writer).await
-    }
-    .await;
+    crate::session::outgoing::push_batch(writer, &mut response);
     for publication in session_teleport_publications {
         publication.publish(map_rx, visibility);
     }
@@ -14549,10 +14516,7 @@ async fn handle_authenticated_input(
         }
         receipts
     };
-    let write_result: Result<()> = match write_result {
-        Ok(()) => receipts.deliver(writer).await,
-        Err(error) => Err(error.into()),
-    };
+    let write_result = receipts.deliver(writer).await;
     // The command committed: its 福利 grants become ledger rows.
     crate::rewards::session::flush_pending_grants(player, world).await;
     drop(source_reward_guard);
@@ -14564,7 +14528,7 @@ async fn handle_authenticated_input(
 async fn handle_source_sleep_inner(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     visibility: &SessionVisibility,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
@@ -14713,7 +14677,7 @@ async fn handle_source_sleep_inner(
 async fn handle_screen_fade_deadline_inner(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     visibility: &SessionVisibility,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
@@ -15484,7 +15448,7 @@ async fn apply_source_skill_impact(
     impact: PendingSkillImpact,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     publications: &mut Vec<WorldMutationPublication>,
 ) -> Result<()> {
     let Some(active_object) =
@@ -15711,7 +15675,7 @@ async fn prepare_source_skill_visibility_refresh(
     player: &PlayerState,
     visibility: &SessionVisibility,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {
     let (view, npcs, items, map_rx) = {
@@ -15746,7 +15710,7 @@ async fn release_source_skill(
     now: Instant,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     publications: &mut Vec<WorldMutationPublication>,
     player_state_publications: &mut Vec<PlayerStatePublication>,
 ) -> Result<()> {
@@ -16114,7 +16078,7 @@ async fn execute_source_task_reset(
     visibility: &SessionVisibility,
     task_id: &str,
     script: &crate::task_ir::IrScript,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     player_state_publications: &mut Vec<PlayerStatePublication>,
     task_world_publications: &mut Vec<TaskWorldPublication>,
     deleted_character_counts: &HashMap<String, u32>,
@@ -16258,7 +16222,7 @@ async fn execute_source_detached_client_script(
     player: &mut PlayerState,
     world: &SharedWorld,
     visibility: &SessionVisibility,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
     player_state_publications: &mut Vec<PlayerStatePublication>,
@@ -16418,7 +16382,7 @@ async fn run_selected_source_script(
     npc_name: &str,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     visibility: &mut SessionVisibility,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
@@ -16579,7 +16543,7 @@ async fn handle_msg_inner(
     origin: CommandOrigin,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     publications: &mut Vec<WorldMutationPublication>,
@@ -20415,15 +20379,14 @@ async fn handle_msg_inner(
                 // GetItem → SendSpcGetItem (GameServer GameMain.cpp:2933):
                 // `receive_source_item` recorded the receipt whose
                 // RecvSpcGetItem line the command-end drain prints.
-                let b2 = encode_s2c(&S2cMsg::Inventory {
+                writer.push(Outgoing::Message(S2cMsg::Inventory {
                     inv: player.inventory.clone(),
                     gold: player.gold,
                     store_gold: player.store_gold,
                     item_gold: player.item_gold,
                     cloth_appearance: player.cloth_appearance,
                     weapon_appearance: player.weapon_appearance,
-                });
-                write_frame(writer, &b2).await?;
+                }));
             } else if let Err(reason) = reservation {
                 send!(
                     writer,
@@ -20433,13 +20396,12 @@ async fn handle_msg_inner(
         }
         C2sMsg::AllocStat { stat, points } => {
             if player.base_pts < points || points <= 0 {
-                let buf = encode_s2c(&S2cMsg::Chat {
+                writer.push(Outgoing::Message(S2cMsg::Chat {
                     channel: xlqy3_shared::chat_channel::SYSTEM,
                     from: String::new(),
                     to: String::new(),
                     text: xlqy3_shared::tr!("没有足够的潜能点 (有 {})", player.base_pts),
-                });
-                write_frame(writer, &buf).await?;
+                }));
             } else {
                 player.base_pts -= points;
                 let ok = match stat.as_str() {
@@ -20461,13 +20423,12 @@ async fn handle_msg_inner(
                     }
                     other => {
                         player.base_pts += points;
-                        let buf = encode_s2c(&S2cMsg::Chat {
+                        writer.push(Outgoing::Message(S2cMsg::Chat {
                             channel: xlqy3_shared::chat_channel::SYSTEM,
                             from: String::new(),
                             to: String::new(),
                             text: xlqy3_shared::tr!("未知属性: {}", other),
-                        });
-                        write_frame(writer, &buf).await?;
+                        }));
                         false
                     }
                 };
@@ -20484,8 +20445,7 @@ async fn handle_msg_inner(
                     player_state_publications.push(PlayerStatePublication {
                         player: player.clone(),
                     });
-                    let buf = encode_s2c(&attr_update(player, world).await);
-                    write_frame(writer, &buf).await?;
+                    writer.push(Outgoing::Message(attr_update(player, world).await));
                 }
             }
         }
@@ -20766,7 +20726,7 @@ async fn handle_msg_inner(
             drop(w);
             let dissolved = crate::party::Party::dissolved_msg();
             visibility.observe_private_event(&dissolved);
-            write_frame(writer, &encode_s2c(&dissolved)).await?;
+            writer.push(Outgoing::Message(dissolved));
         }
         C2sMsg::TeamKick { target } => {
             let target = target.trim().to_string();
@@ -20819,7 +20779,7 @@ async fn handle_msg_inner(
                     }
                     drop(w);
                     visibility.observe_private_event(&msg);
-                    write_frame(writer, &encode_s2c(&msg)).await?;
+                    writer.push(Outgoing::Message(msg));
                 }
             }
         }
@@ -20842,7 +20802,7 @@ async fn handle_msg_inner(
                 };
                 if let Some(team_msg) = team_msg {
                     visibility.observe_private_event(&team_msg);
-                    write_frame(writer, &encode_s2c(&team_msg)).await?;
+                    writer.push(Outgoing::Message(team_msg));
                 } else {
                     // CreateTeam (GameMain.cpp:10354, Team.cpp:312-316).
                     send!(
@@ -20880,14 +20840,10 @@ async fn handle_msg_inner(
                         text: xlqy3_shared::tr!("对方拒绝了你的组队邀请").into(),
                     });
                 }
-                write_frame(
-                    writer,
-                    &encode_s2c(&S2cMsg::TeamInvitation {
-                        leader: target.to_string(),
-                        active: false,
-                    }),
-                )
-                .await?;
+                writer.push(Outgoing::Message(S2cMsg::TeamInvitation {
+                    leader: target.to_string(),
+                    active: false,
+                }));
             }
             TeamControlKind::Apply => {
                 let leader = target.trim().to_string();
@@ -20939,16 +20895,12 @@ async fn handle_msg_inner(
                         active: true,
                     });
                 } else if let Some(reason) = reason {
-                    write_frame(
-                        writer,
-                        &encode_s2c(&S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: reason,
-                        }),
-                    )
-                    .await?;
+                    writer.push(Outgoing::Message(S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text: reason,
+                    }));
                 }
             }
             TeamControlKind::AcceptApplication => {
@@ -20990,14 +20942,10 @@ async fn handle_msg_inner(
                         text: xlqy3_shared::tr!("对方拒绝了你的组队申请").into(),
                     });
                 }
-                write_frame(
-                    writer,
-                    &encode_s2c(&S2cMsg::TeamApplication {
-                        applicant,
-                        active: false,
-                    }),
-                )
-                .await?;
+                writer.push(Outgoing::Message(S2cMsg::TeamApplication {
+                    applicant,
+                    active: false,
+                }));
             }
             TeamControlKind::TransferLeader => {
                 let target = target.trim().to_string();
@@ -21029,7 +20977,7 @@ async fn handle_msg_inner(
                 }
                 if let Some((team_msg, _)) = result {
                     player.party_leader = target;
-                    write_frame(writer, &encode_s2c(&team_msg)).await?;
+                    writer.push(Outgoing::Message(team_msg));
                 }
             }
             TeamControlKind::SetExpMode => {
@@ -21056,7 +21004,7 @@ async fn handle_msg_inner(
                     );
                 }
                 if let Some((team_msg, _)) = result {
-                    write_frame(writer, &encode_s2c(&team_msg)).await?;
+                    writer.push(Outgoing::Message(team_msg));
                 }
             }
             TeamControlKind::SetItemMode => {
@@ -21084,7 +21032,7 @@ async fn handle_msg_inner(
                     );
                 }
                 if let Some((team_msg, _)) = result {
-                    write_frame(writer, &encode_s2c(&team_msg)).await?;
+                    writer.push(Outgoing::Message(team_msg));
                 }
             }
             TeamControlKind::InspectAttributes
@@ -21137,7 +21085,7 @@ async fn handle_msg_inner(
                     })()
                 };
                 if let Some(response) = response {
-                    write_frame(writer, &encode_s2c(&response)).await?;
+                    writer.push(Outgoing::Message(response));
                 }
             }
             TeamControlKind::Unspecified => {}
@@ -21266,7 +21214,7 @@ async fn handle_msg_inner(
                 }));
             }
             if let Some(list) = own_list {
-                write_frame(writer, &encode_s2c(&list)).await?;
+                writer.push(Outgoing::Message(list));
             } else if !accepted && requester.is_empty() {
                 send!(
                     writer,
@@ -21382,7 +21330,7 @@ async fn handle_msg_inner(
                     })
             };
             if let Some(profile) = profile {
-                write_frame(writer, &encode_s2c(&profile)).await?;
+                writer.push(Outgoing::Message(profile));
             } else {
                 send!(
                     writer,
@@ -22182,13 +22130,12 @@ async fn handle_msg_inner(
                             "invalid-target-or-state",
                         )
                     );
-                    let buf = encode_s2c(&S2cMsg::Chat {
+                    writer.push(Outgoing::Message(S2cMsg::Chat {
                         channel: xlqy3_shared::chat_channel::SYSTEM,
                         from: String::new(),
                         to: String::new(),
                         text: xlqy3_shared::tr!("交互目标无效、距离过远或不在当前地图").into(),
-                    });
-                    write_frame(writer, &buf).await?;
+                    }));
                     return Ok(());
                 }
             };
@@ -23420,11 +23367,11 @@ async fn handle_msg_inner(
 async fn write_welfare_outcome(
     player: &PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     outcome: crate::rewards::session::Outcome,
 ) -> Result<()> {
-    for frame in &outcome.frames {
-        write_frame(writer, frame).await?;
+    for frame in outcome.frames {
+        writer.push(Outgoing::Encoded(frame));
     }
     if outcome.granted {
         send!(writer, inventory_update(player));
@@ -23446,7 +23393,7 @@ async fn handle_msg(
     player: &mut PlayerState,
     world: &SharedWorld,
     _storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -23600,7 +23547,7 @@ async fn execute_source_item_use(
     intent: crate::inventory::ItemScriptUse,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     visibility: &SessionVisibility,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
@@ -23816,7 +23763,7 @@ async fn open_starter_pack(
     intent: &crate::inventory::ItemScriptUse,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     player_state_publications: &mut Vec<PlayerStatePublication>,
 ) -> Result<()> {
     let opened = {
@@ -23884,7 +23831,7 @@ async fn complete_pending_item_use(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
@@ -23917,7 +23864,7 @@ async fn complete_pending_item_use(
         script_file: pending.script_file,
         delay_ticks: 0,
     };
-    let mut response = Vec::new();
+    let mut response = Out::new();
     let mut teleport_publications = Vec::new();
     let mut session_teleport_publications = Vec::new();
     let mut player_state_publications = Vec::new();
@@ -24408,11 +24355,7 @@ async fn complete_pending_item_use(
     // The server-owned state is committed and its storage snapshot is queued at
     // this point. Publish world and interpreter state even if the connection
     // disappears while releasing the buffered response.
-    let write_result = async {
-        tokio::io::AsyncWriteExt::write_all(writer, &response).await?;
-        tokio::io::AsyncWriteExt::flush(writer).await
-    }
-    .await;
+    crate::session::outgoing::push_batch(writer, &mut response);
     for publication in session_teleport_publications {
         publication.publish(map_rx, visibility);
     }
@@ -24435,7 +24378,6 @@ async fn complete_pending_item_use(
         publication.publish(world).await;
     }
     drop(source_reward_guard);
-    write_result?;
     Ok(())
 }
 
@@ -24459,7 +24401,7 @@ async fn prepare_source_task_teleport(
     player: &mut PlayerState,
     interaction_id: &str,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {

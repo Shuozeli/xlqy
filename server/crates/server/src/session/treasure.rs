@@ -21,7 +21,7 @@ pub(super) async fn try_begin(
     player: &mut PlayerState,
     world: &SharedWorld,
     npc_id: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<bool> {
     let mut w = world.lock().await;
     let Some(npc) = w
@@ -104,7 +104,7 @@ pub(super) async fn try_begin(
         }
     };
     drop(w);
-    write_frame(writer, &encode_s2c(&action)).await?;
+    writer.push(Outgoing::Message(action));
     Ok(true)
 }
 
@@ -113,7 +113,7 @@ pub(super) async fn complete(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     let Some(pending) = player
         .pending_resource_action
@@ -239,17 +239,17 @@ pub(super) async fn complete(
         map.broadcast(action.clone());
     }
     drop(w);
-    write_frame(writer, &encode_s2c(&action)).await?;
+    writer.push(Outgoing::Message(action));
     if let Some(effects) = effects {
         for message in task_presentation_messages(&effects)
             .into_iter()
             .chain(task_mutation_messages(player, world, &effects).await)
         {
-            write_frame(writer, &encode_s2c(&message)).await?;
+            writer.push(Outgoing::Message(message));
         }
         // Consuming a key changes the inventory even if a source reward roll misses.
-        write_frame(writer, &encode_s2c(&inventory_update(player))).await?;
-        write_frame(writer, &encode_s2c(&crate::task_state::snapshot(player))).await?;
+        writer.push(Outgoing::Message(inventory_update(player)));
+        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
     }
     Ok(())
 }

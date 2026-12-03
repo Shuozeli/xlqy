@@ -7,7 +7,6 @@ use crate::session::{advance_npc_hit, handle_msg};
 use crate::skills::{SkillCatalogue, SkillLevel, SkillTemplate};
 use crate::world::{NpcAggroHit, NpcAttackKind, SessionVisibility};
 use std::{collections::HashMap, sync::Arc};
-use xlqy3_shared::encode::decode_s2c;
 use xlqy3_shared::models::*;
 
 const MAP: &str = "跳跃测试地图";
@@ -141,7 +140,7 @@ async fn resolve(player: &mut PlayerState, world: &SharedWorld, hit: NpcAggroHit
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, msg: C2sMsg) -> Vec<S2cMsg> {
     let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     handle_msg(
         msg,
         player,
@@ -156,15 +155,8 @@ async fn send(player: &mut PlayerState, world: &SharedWorld, msg: C2sMsg) -> Vec
     decode_frames(&bytes)
 }
 
-fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
-    frames
+fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 fn drain(receiver: &mut tokio::sync::broadcast::Receiver<S2cMsg>) -> Vec<S2cMsg> {

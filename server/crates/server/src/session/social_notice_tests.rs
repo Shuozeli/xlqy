@@ -99,20 +99,12 @@ fn system_line(text: &str) -> (u8, String, String) {
     (chat_channel::SYSTEM, String::new(), text.into())
 }
 
-fn decode_frames(response: &[u8]) -> Vec<S2cMsg> {
-    let mut messages = Vec::new();
-    let mut offset = 0;
-    while offset < response.len() {
-        let size =
-            u32::from_le_bytes(response[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        messages.push(decode_s2c(&response[offset..offset + size]).unwrap());
-        offset += size;
-    }
-    messages
+fn decode_frames(response: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(response)
 }
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, message: C2sMsg) -> Vec<S2cMsg> {
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     handle_msg_inner(
         message,
@@ -410,7 +402,7 @@ async fn refusing_a_friend_request_tells_the_requester() {
         .pending_friend_invites
         .insert(acceptor.name.clone(), "好友乙".into());
     let world = Arc::new(tokio::sync::Mutex::new(world));
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
 
     // Act
     handle_authoritative_friend_command(
@@ -443,7 +435,7 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
     let mut other_rx = connect(&mut world, &other);
     connect(&mut world, &actor);
     let world = Arc::new(tokio::sync::Mutex::new(world));
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
 
     // Act
     handle_authoritative_friend_command(

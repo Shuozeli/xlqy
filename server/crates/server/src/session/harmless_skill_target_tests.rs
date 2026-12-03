@@ -22,15 +22,8 @@ const MAP: &str = "harmless-skill-trial";
 const WARRIOR_SKILL: &str = "释家/武道/001";
 const ALLY: &str = "harmless-ally";
 
-fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
-    frames
+fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 struct Fixture {
@@ -194,7 +187,7 @@ async fn cast_skill_at(f: &mut Fixture, skill_id: &str, target_id: &str, x: u16)
         client_action_id: 9,
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed UseSkill");
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility =
         SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
     let mut publications = Vec::new();

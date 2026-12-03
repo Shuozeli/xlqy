@@ -12,7 +12,7 @@ use xlqy3_shared::models::C2sMsg;
 const MAP: &str = "chat-command-trial";
 
 async fn say(player: &mut PlayerState, world: &SharedWorld, text: &str) -> Vec<u8> {
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     handle_msg_inner(
         C2sMsg::Chat {
@@ -39,7 +39,7 @@ async fn say(player: &mut PlayerState, world: &SharedWorld, text: &str) -> Vec<u
     )
     .await
     .expect("chat handler");
-    response
+    crate::session::outgoing::wire_bytes(&response)
 }
 
 #[tokio::test]

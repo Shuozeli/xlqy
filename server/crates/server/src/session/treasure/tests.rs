@@ -65,7 +65,7 @@ async fn completed_opening_broadcasts_the_source_die_state_for_every_elemental_c
         let (world, chest_id, mut player) = opening_world(chest_name);
         let mut events = world.lock().await.maps[MAP].subscribe();
         let mut revision = 0;
-        let mut writer = Vec::new();
+        let mut writer = crate::session::Out::new();
 
         // Act
         complete(
@@ -112,7 +112,7 @@ async fn an_opened_chest_cannot_be_opened_again_until_it_relives() {
         &mut revision,
         &mut player,
         &world,
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
     )
     .await
     .unwrap();

@@ -14,6 +14,7 @@
 //! (`OperationsSessionEvent` on the remote event channel), like every other
 //! cross-session mutation.
 
+use crate::session::Out;
 use anyhow::Result;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
@@ -115,7 +116,7 @@ fn row_text(entry: &RewardLedgerEntry) -> String {
 pub(super) async fn handle_chat_command(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     text: &str,
 ) -> Result<bool> {
     let trimmed = text.trim();
@@ -325,7 +326,7 @@ pub(crate) async fn deliver_event(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     event: OperationsSessionEvent,
 ) -> Result<()> {
     let w = world.lock().await;

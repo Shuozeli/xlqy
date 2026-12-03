@@ -410,13 +410,14 @@ async fn every_entity_introduction_writes_flatbuffer_projection_before_its_activ
         let mut world = validation_world();
         world.maps.insert(map.name.clone(), map);
         let world = Arc::new(Mutex::new(world));
-        let mut output = Vec::new();
+        let mut output = crate::session::Out::new();
         // Act
         crate::session::npc_motion::write_projection(&world, "测试地图", &mut output, projection)
             .await
             .unwrap();
         // Assert
-        let mut reader = output.as_slice();
+        let wire = crate::session::outgoing::wire_bytes(&output);
+        let mut reader = wire.as_slice();
         let first = xlqy3_shared::codec::read_frame(&mut reader).await.unwrap();
         assert_eq!(first, expected);
         let path = xlqy3_shared::codec::read_frame(&mut reader).await.unwrap();
@@ -458,27 +459,6 @@ async fn projection_replay_does_not_leak_paths_for_unintroduced_or_wrong_map_act
     // Assert
     assert!(hidden.is_empty());
     assert!(cross_map.is_empty());
-}
-
-#[tokio::test]
-async fn projection_writer_surfaces_disconnected_transport() {
-    // Arrange
-    let (mut map, terrain) = scene();
-    start(&mut map, &terrain, (224, 80));
-    let projection = S2cMsg::NpcSpawned {
-        npc: npc_view(&map.npcs[0]),
-    };
-    let mut world = validation_world();
-    world.maps.insert(map.name.clone(), map);
-    let world = Arc::new(Mutex::new(world));
-    let (mut writer, reader) = tokio::io::duplex(4096);
-    drop(reader);
-    // Act
-    let result =
-        crate::session::npc_motion::write_projection(&world, "测试地图", &mut writer, projection)
-            .await;
-    // Assert
-    assert!(result.is_err());
 }
 
 async fn wait_world(world: &SharedWorld, condition: impl Fn(&World) -> bool) {

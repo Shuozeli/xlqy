@@ -1,7 +1,7 @@
 use super::fixture::Fixture;
 use crate::assistant::Phase;
 use std::time::Duration;
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
     fixture
@@ -18,7 +18,7 @@ async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
         fixture.player.y,
         &[],
     );
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     crate::session::handle_assistant_tick(
         "control-test",
         &mut fixture.revision,
@@ -31,13 +31,7 @@ async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
     )
     .await
     .unwrap();
-    let mut cursor = 0;
-    let mut messages = Vec::new();
-    while cursor < bytes.len() {
-        let len = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize + 4;
-        messages.push(decode_s2c(&bytes[cursor..cursor + len]).unwrap());
-        cursor += len;
-    }
+    let messages = crate::session::outgoing::game_messages(&bytes);
     messages
 }
 

@@ -170,10 +170,18 @@ async fn run_is_still_accepted_while_rooted_like_recv_spc_run() {
     };
 
     // Act
-    let mut bytes = Vec::new();
-    handle_msg(run, &mut player, &world, "invalid://no-storage", &mut bytes, &mut None, &mut visibility)
-        .await
-        .unwrap();
+    let mut bytes = crate::session::Out::new();
+    handle_msg(
+        run,
+        &mut player,
+        &world,
+        "invalid://no-storage",
+        &mut bytes,
+        &mut None,
+        &mut visibility,
+    )
+    .await
+    .unwrap();
 
     // Assert
     assert!(player.move_running);

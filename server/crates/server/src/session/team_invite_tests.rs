@@ -71,7 +71,7 @@ fn texts(messages: &[S2cMsg]) -> Vec<String> {
 }
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, message: C2sMsg) -> Vec<S2cMsg> {
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     handle_msg_inner(
         message,
@@ -94,14 +94,7 @@ async fn send(player: &mut PlayerState, world: &SharedWorld, message: C2sMsg) ->
     )
     .await
     .expect("team handler");
-    let mut messages = Vec::new();
-    let mut offset = 0;
-    while offset < response.len() {
-        let size =
-            u32::from_le_bytes(response[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        messages.push(decode_s2c(&response[offset..offset + size]).unwrap());
-        offset += size;
-    }
+    let messages = crate::session::outgoing::game_messages(&response);
     messages
 }
 

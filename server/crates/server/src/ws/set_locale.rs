@@ -9,6 +9,7 @@
 //! and identities never change. An unknown language is refused and the
 //! session keeps its language (fail closed).
 
+use crate::session::{Out, Outgoing};
 use xlqy3_shared::{
     encode::encode_s2c,
     i18n::{Locale, SessionLocale},
@@ -19,18 +20,15 @@ use crate::world::SharedWorld;
 
 /// Handle `msg` when it is a `C2sSetLocale`; `Ok(false)` for every other
 /// message.
-pub(super) async fn respond<S>(
+pub(super) async fn respond(
     msg: &C2sMsg,
     catalogue_hash: u64,
-    send: &mut S,
+    send: &mut Out,
     session_locale: &SessionLocale,
     world: &SharedWorld,
     player: &PlayerState,
     clock: &dyn engine_clock::SimulationClock,
-) -> anyhow::Result<bool>
-where
-    S: tokio::io::AsyncWriteExt + Unpin,
-{
+) -> anyhow::Result<bool> {
     let C2sMsg::SetLocale { locale } = msg else {
         return Ok(false);
     };
@@ -42,7 +40,7 @@ where
         return Ok(true);
     }
     for frame in switch(session_locale, locale, catalogue_hash, world, player, clock).await {
-        super::write_frame(send, &frame).await?;
+        send.push(Outgoing::Encoded(frame));
     }
     Ok(true)
 }

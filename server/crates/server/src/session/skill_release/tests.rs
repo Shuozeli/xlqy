@@ -84,7 +84,7 @@ fn fixture() -> Fixture {
 
 async fn release(f: &mut Fixture) -> Vec<S2cMsg> {
     let now = f.world.lock().await.simulation_clock.now();
-    let mut bytes = vec![];
+    let mut bytes = crate::session::Out::new();
     session::release_source_skill(
         f.cast.clone(),
         now,
@@ -96,14 +96,7 @@ async fn release(f: &mut Fixture) -> Vec<S2cMsg> {
     )
     .await
     .unwrap();
-    let mut messages = vec![];
-    let mut cursor = 0;
-    while cursor < bytes.len() {
-        let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
-        messages.push(decode_s2c(&bytes[cursor..cursor + 4 + size]).unwrap());
-        cursor += size + 4;
-    }
-    messages
+    crate::session::outgoing::game_messages(&bytes)
 }
 
 #[tokio::test]
@@ -144,7 +137,7 @@ async fn advance(f: &mut Fixture, milliseconds: u64) -> Vec<u8> {
         f.player.y,
         &[],
     );
-    let mut bytes = vec![];
+    let mut bytes = crate::session::Out::new();
     session::advance_skill_deadline(
         "tail-test",
         &mut 0,
@@ -157,7 +150,7 @@ async fn advance(f: &mut Fixture, milliseconds: u64) -> Vec<u8> {
     )
     .await
     .unwrap();
-    bytes
+    crate::session::outgoing::wire_bytes(&bytes)
 }
 
 #[tokio::test]

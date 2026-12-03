@@ -1,6 +1,6 @@
+use crate::session::Out;
 use crate::world::{SessionVisibility, SharedWorld};
 use anyhow::Result;
-use tokio::io::AsyncWriteExt;
 use xlqy3_shared::models::{C2sMsg, ItemContainer, PlayerState, S2cMsg};
 
 pub(super) async fn execute(
@@ -9,7 +9,7 @@ pub(super) async fn execute(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     callback_counter: u64,
@@ -20,7 +20,7 @@ pub(super) async fn execute(
         player.dead,
     );
     for service in services {
-        let response = super::handle_assistant_command(
+        let mut response = super::handle_assistant_command(
             C2sMsg::ItemService {
                 service,
                 container: ItemContainer::Bag,
@@ -38,7 +38,7 @@ pub(super) async fn execute(
             visibility,
         )
         .await?;
-        writer.write_all(&response).await?;
+        crate::session::outgoing::push_batch(writer, &mut response);
     }
     Ok(())
 }

@@ -3,7 +3,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld, World},
 };
 use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 pub(super) const ACCOUNT: &str = "assistant-resource-native";
 pub(super) const START: u64 = 1_000_000;
@@ -125,7 +125,7 @@ impl Fixture {
             .simulation_clock
             .advance(Duration::from_millis(millis))
             .unwrap();
-        let mut output = Vec::new();
+        let mut output = crate::session::Out::new();
         crate::session::handle_assistant_tick(
             ACCOUNT,
             &mut self.revision,
@@ -148,7 +148,7 @@ impl Fixture {
             .simulation_clock
             .advance(Duration::from_secs(1))
             .unwrap();
-        let mut output = Vec::new();
+        let mut output = crate::session::Out::new();
         crate::session::advance_effect_tick(
             ACCOUNT,
             &mut self.revision,
@@ -165,13 +165,6 @@ impl Fixture {
     }
 }
 
-pub(super) fn decode(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut cursor = 0;
-    let mut messages = Vec::new();
-    while cursor < bytes.len() {
-        let len = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize + 4;
-        messages.push(decode_s2c(&bytes[cursor..cursor + len]).unwrap());
-        cursor += len;
-    }
-    messages
+pub(super) fn decode(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }

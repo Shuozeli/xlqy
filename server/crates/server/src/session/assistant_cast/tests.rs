@@ -15,16 +15,13 @@ use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
 };
-use xlqy3_shared::{
-    encode::decode_s2c,
-    models::{C2sMsg, EntityState, ItemSlot, PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{C2sMsg, EntityState, ItemSlot, PlayerState, S2cMsg};
 
 struct NormalCommands {
     player: PlayerState,
     world: SharedWorld,
     commands: Vec<&'static str>,
-    response: Vec<u8>,
+    response: crate::session::Out,
     reject_stand: bool,
     fail_on: Option<&'static str>,
 }
@@ -136,21 +133,14 @@ fn fixture() -> NormalCommands {
         player,
         world: Arc::new(tokio::sync::Mutex::new(world)),
         commands: Vec::new(),
-        response: Vec::new(),
+        response: crate::session::Out::new(),
         reject_stand: false,
         fail_on: None,
     }
 }
 
-fn messages(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut cursor = 0;
-    let mut result = Vec::new();
-    while cursor < bytes.len() {
-        let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
-        result.push(decode_s2c(&bytes[cursor..cursor + size + 4]).unwrap());
-        cursor += size + 4;
-    }
-    result
+fn messages(out: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(out)
 }
 
 #[tokio::test]

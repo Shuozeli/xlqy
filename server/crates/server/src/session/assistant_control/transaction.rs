@@ -1,4 +1,5 @@
 use super::policy;
+use crate::session::Out;
 use crate::{
     session::{
         self,
@@ -8,7 +9,6 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use tokio::io::AsyncWriteExt;
 use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
 
 /// Run() first changes the helper state, then GetDownMount sends ordinary
@@ -22,12 +22,12 @@ pub(in crate::session) async fn handle(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let request_id = policy::request_id(&msg).expect("toggle-only entry");
-    let mut response = Vec::new();
+    let mut response = Out::new();
     Box::pin(session::handle_authenticated_input(
         session::AuthenticatedInput::Client(msg),
         account,
@@ -41,7 +41,7 @@ pub(in crate::session) async fn handle(
     ))
     .await?;
     let accepted = policy::accepted(&response, request_id);
-    writer.write_all(&response).await?;
+    crate::session::outgoing::push_batch(writer, &mut response);
     if !accepted {
         return Ok(());
     }
@@ -53,12 +53,12 @@ pub(in crate::session) async fn handle(
         storage_url,
         map_rx,
         visibility,
-        response: Vec::new(),
+        response: Out::new(),
     };
     // GetDownMount still attempts the dismount after DoStand; it doesn't wait
     // for a new MainLoop callback and never invokes automatic remount here.
     execute(&mut port, PoseRequest::Stand).await?;
     execute(&mut port, PoseRequest::Dismount).await?;
-    writer.write_all(&port.response).await?;
+    crate::session::outgoing::push_batch(writer, &mut port.response);
     Ok(())
 }
