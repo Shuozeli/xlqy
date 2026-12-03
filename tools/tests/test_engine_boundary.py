@@ -38,3 +38,23 @@ def test_a_game_dependency_and_a_game_name_are_reported(tmp_path: Path) -> None:
     assert any("publish = false" in line for line in found)
     assert any("dependencies.game" in line for line in found)
     assert any("lib.rs:1" in line for line in found)
+
+
+def test_an_example_game_may_depend_only_on_engine_crates(tmp_path: Path) -> None:
+    # Arrange
+    (tmp_path / "server" / "engine" / "clock").mkdir(parents=True)
+    (tmp_path / "server" / "crates" / "game").mkdir(parents=True)
+    example = tmp_path / "server" / "examples" / "demo"
+    (example / "src").mkdir(parents=True)
+    (example / "Cargo.toml").write_text(
+        '[package]\nname = "demo"\nversion = "0.1.0"\npublish = false\n\n'
+        '[dependencies]\nengine-clock = { path = "../../engine/clock" }\n'
+        'game = { path = "../../crates/game" }\n',
+        encoding="utf-8",
+    )
+
+    # Act
+    found = SUBJECT.violations(tmp_path)
+
+    # Assert
+    assert found == ["server/examples/demo: dependencies.game reaches outside the engine"]
