@@ -3,7 +3,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld, World},
 };
 use std::{collections::HashMap, sync::Arc, time::Duration};
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 pub(super) struct Fixture {
     pub player: PlayerState,
@@ -107,7 +107,7 @@ impl Fixture {
             .simulation_clock
             .advance(Duration::from_millis(millis))
             .unwrap();
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::handle_assistant_tick(
             "protection-test",
             &mut self.revision,
@@ -120,14 +120,6 @@ impl Fixture {
         )
         .await
         .unwrap();
-        let mut cursor = 0;
-        let mut messages = vec![];
-        while cursor < bytes.len() {
-            let len =
-                u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize + 4;
-            messages.push(decode_s2c(&bytes[cursor..cursor + len]).unwrap());
-            cursor += len;
-        }
-        messages
+        crate::session::outgoing::game_messages(&bytes)
     }
 }

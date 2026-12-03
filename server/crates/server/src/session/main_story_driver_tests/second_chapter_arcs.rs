@@ -39,7 +39,7 @@ impl Story {
             .as_mut()
             .expect("an item is being prepared")
             .ticks_remaining = 0;
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::complete_pending_item_use(
             &self.account,
             &mut self.revision,
@@ -52,7 +52,7 @@ impl Story {
         )
         .await
         .expect("complete pending item use");
-        let frames = decoded(&bytes);
+        let frames = decoded(&crate::session::outgoing::wire_bytes(&bytes));
         self.walk(frames, &[]).await
     }
 }

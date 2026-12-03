@@ -191,7 +191,7 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
     };
     let numen = target.numen;
     let mut revision = 0;
-    let mut written = Vec::new();
+    let mut written = crate::session::Out::new();
 
     // Act
     deliver_event(
@@ -259,7 +259,7 @@ async fn ordinary_chat_is_not_an_operations_command() {
     // Arrange
     let world = Arc::new(Mutex::new(world()));
     let mut player = gm();
-    let mut written = Vec::new();
+    let mut written = crate::session::Out::new();
 
     // Act
     let handled = handle_chat_command(&mut player, &world, &mut written, "/运营商你好")

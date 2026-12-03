@@ -14,15 +14,8 @@ fn data() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
 }
 
-fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
-    frames
+fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 fn shared_world(npcs: Vec<NpcInstance>) -> SharedWorld {
@@ -117,7 +110,7 @@ async fn forced_attack_at_empty_ground_swings_toward_the_clicked_cell() {
     // Arrange
     let world = shared_world(Vec::new());
     let mut player = hero();
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     let started = begin_forced_attack(
@@ -150,11 +143,11 @@ async fn forced_swing_at_nothing_ends_without_a_rejection_or_a_repeat() {
     let world = shared_world(Vec::new());
     let mut player = hero();
     let start = Instant::now();
-    let mut setup = Vec::new();
+    let mut setup = crate::session::Out::new();
     begin_forced_attack(1_096, 1_000, start, &mut player, &world, &mut setup)
         .await
         .unwrap();
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     let after_hit = start + BASIC_ATTACK_WIND_UP;
@@ -177,7 +170,7 @@ async fn forced_attack_takes_the_monster_standing_in_front() {
     // Arrange
     let world = shared_world(vec![monster("前方怪", 1_100, 1_000)]);
     let mut player = hero();
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     begin_forced_attack(
@@ -204,7 +197,7 @@ async fn transformed_forced_attack_uses_the_plain_attack_clip() {
     let world = shared_world(Vec::new());
     let mut player = hero();
     player.cloth_appearance = 256;
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     begin_forced_attack(
@@ -230,7 +223,7 @@ async fn a_stunned_player_cannot_force_attack() {
     let world = shared_world(Vec::new());
     let mut player = hero();
     player.effects.timers[crate::effects::TIMER_FAINT] = 3;
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
 
     // Act
     let started = begin_forced_attack(
@@ -256,7 +249,7 @@ async fn targeted_attack_with_timer(timer: Option<usize>) -> (bool, Vec<ActionRe
     if let Some(timer) = timer {
         player.effects.timers[timer] = 3;
     }
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
     let started = begin_basic_attack_cycle(
         "近身怪",
         false,

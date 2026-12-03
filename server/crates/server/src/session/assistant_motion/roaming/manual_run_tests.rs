@@ -84,7 +84,7 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act: C++ RandomMove calls DoRun even though the Run was manual.
@@ -108,8 +108,7 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
     // The owner is excluded from map/team broadcasts. Its local source path
     // still needs this callback's raw DoRun to defer a turn at a waypoint.
     assert!(!port.response.is_empty(), "owner missed sampled DoRun");
-    let frame_len = u32::from_le_bytes(port.response[..4].try_into().unwrap()) as usize + 4;
-    let owner_event = xlqy3_shared::encode::decode_s2c(&port.response[..frame_len]).unwrap();
+    let owner_event = crate::session::outgoing::game_messages(&port.response).remove(0);
     assert!(matches!(owner_event, S2cMsg::PlayerRun {
         id, x: 96, y: 16, dest_x: 300, dest_y: 405, speed: 2,
     } if id == "entity/player/先手动移动"));

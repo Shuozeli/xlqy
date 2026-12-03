@@ -36,7 +36,7 @@ async fn bind(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
         value: String::new(),
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed binding request");
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     handle_msg_inner(
         request,
@@ -59,14 +59,7 @@ async fn bind(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     )
     .await
     .expect("ordinary binding handler");
-    let mut messages = Vec::new();
-    let mut offset = 0;
-    while offset < response.len() {
-        let size =
-            u32::from_le_bytes(response[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        messages.push(decode_s2c(&response[offset..offset + size]).expect("typed reply"));
-        offset += size;
-    }
+    let messages = crate::session::outgoing::game_messages(&response);
     messages
 }
 

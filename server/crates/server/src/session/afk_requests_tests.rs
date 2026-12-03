@@ -108,7 +108,7 @@ impl Session {
     }
 
     async fn request(&mut self, action: AfkAction) -> Vec<u8> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         let offline_enabled = action == AfkAction::SetOffline;
         request(
             &mut self.player,
@@ -121,7 +121,7 @@ impl Session {
         )
         .await
         .expect("afk request");
-        bytes
+        crate::session::outgoing::wire_bytes(&bytes)
     }
 
     async fn send(&mut self, msg: C2sMsg) -> Vec<u8> {
@@ -130,7 +130,7 @@ impl Session {
             .await
             .online
             .insert(self.player.name.clone(), self.player.clone());
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             msg,
             &self.account,
@@ -144,7 +144,7 @@ impl Session {
         )
         .await
         .expect("authenticated message");
-        bytes
+        crate::session::outgoing::wire_bytes(&bytes)
     }
 }
 
@@ -223,7 +223,7 @@ async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
         sample_days: 2,
     });
     let mut session = Session::new(world, player).await;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
 
     // Act
     settle_on_login(
@@ -235,6 +235,7 @@ async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
     )
     .await
     .expect("settle");
+    let bytes = crate::session::outgoing::wire_bytes(&bytes);
 
     // Assert
     let report = session.player.afk.offline.last_report.clone().expect("report");

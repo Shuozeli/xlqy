@@ -7,6 +7,7 @@ mod tests;
 mod transport_tests;
 
 use crate::assistant::Runtime;
+use crate::session::Out;
 use crate::world::World;
 use xlqy3_shared::{
     assistant_statistics::StoredAssistantStatistics,
@@ -31,13 +32,9 @@ pub(crate) struct ReceiptDrain {
 
 impl ReceiptDrain {
     /// Write every item line to the owning client.
-    pub(crate) async fn deliver(
-        self,
-        writer: &mut (impl tokio::io::AsyncWrite + Unpin),
-    ) -> anyhow::Result<()> {
+    pub(crate) async fn deliver(self, writer: &mut Out) -> anyhow::Result<()> {
         for line in self.item_lines {
-            let frame = xlqy3_shared::encode::encode_s2c(&line);
-            xlqy3_shared::codec::write_frame(writer, &frame).await?;
+            writer.push(crate::session::Outgoing::Message(line));
         }
         Ok(())
     }

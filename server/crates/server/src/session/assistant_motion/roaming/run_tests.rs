@@ -131,7 +131,7 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut owner_visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act
@@ -220,7 +220,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act: source RandomMove samples and begins one real Stand -> Run route.
@@ -288,7 +288,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act
@@ -338,7 +338,7 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
     let original = world.lock().await.assistant_navigations[&port.player.name].clone();
 
@@ -397,7 +397,7 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act
@@ -451,7 +451,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act
@@ -493,7 +493,7 @@ async fn changed_random_destination_waits_for_the_next_waypoint() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
     let original = world.lock().await.assistant_navigations[&port.player.name].clone();
 
@@ -540,7 +540,7 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act: one already-admitted source MainLoop callback invokes RandomMove.
@@ -632,7 +632,7 @@ async fn fresh_roam_id_adopts_a_running_chase_without_new_pathfinding() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act

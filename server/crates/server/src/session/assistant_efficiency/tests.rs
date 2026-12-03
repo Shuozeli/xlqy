@@ -1,7 +1,7 @@
 use super::*;
 use crate::{assistant, skills::SkillCatalogue, world::World};
 use std::{collections::HashMap, sync::Arc};
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 #[tokio::test]
 async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait() {
@@ -46,7 +46,7 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
     let world = Arc::new(tokio::sync::Mutex::new(world));
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
 
     // Act
@@ -71,9 +71,8 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
     // source AutoUseItem has already entered its six-callback wait and counted
     // the attempted random charm use.
     assert_eq!(player.inventory.bag[2].as_ref().unwrap().quantity, 1);
-    let length = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize + 4;
     assert!(matches!(
-        decode_s2c(&bytes[..length]).unwrap(),
+        crate::session::outgoing::game_messages(&bytes).remove(0),
         S2cMsg::ActionResult {
             kind: ActionKind::ItemUse,
             result: ActionResultKind::Rejected,
@@ -170,7 +169,7 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
     let world = Arc::new(tokio::sync::Mutex::new(world));
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
 
     // Act: the real charm adapter retires the route before ordinary item use.

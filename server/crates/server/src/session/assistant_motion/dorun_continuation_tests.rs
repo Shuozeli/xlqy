@@ -114,7 +114,7 @@ async fn counterattack_stand_while_already_standing_still_clears_an_action() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
     assert_eq!(port.player.entity_state, EntityState::Stand);
 
@@ -145,7 +145,7 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
     let first = {
         let world = world.lock().await;
@@ -208,7 +208,7 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
             storage_url: "invalid://no-storage",
             map_rx: &mut map_rx,
             visibility: &mut visibility,
-            response: Vec::new(),
+            response: crate::session::Out::new(),
         };
         let first = {
             let w = world.lock().await;

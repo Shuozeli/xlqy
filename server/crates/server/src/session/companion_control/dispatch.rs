@@ -1,3 +1,4 @@
+use crate::session::Out;
 use crate::world::{companion_control::Order, SharedWorld};
 use std::time::{Duration, Instant};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
@@ -8,7 +9,7 @@ pub(in crate::session) async fn handle(
     map_id: &str,
     order: Order<'_>,
     now: Instant,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> anyhow::Result<()> {
     // Revalidate before cancelling a pending activity: stale-map messages must
     // not change the new scene. Original MouseDown rejects dead players/scripts.

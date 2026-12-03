@@ -1,5 +1,13 @@
 use super::super::policy::{accepted, is_toggle};
+use crate::session::{Out, Outgoing};
 use xlqy3_shared::{encode::encode_s2c, models::*};
+
+/// What a handler queued: these encoded bytes as one write.
+fn queued(bytes: &[u8]) -> Out {
+    let mut out = Out::new();
+    out.push(Outgoing::Encoded(bytes.to_vec()));
+    out
+}
 
 fn receipt(request_id: u64, kind: AssistantControlResultKind) -> Vec<u8> {
     encode_s2c(&S2cMsg::AssistantControlResult {
@@ -31,7 +39,7 @@ fn only_a_complete_single_matching_accepted_receipt_drives_pose_actions() {
         (&Vec::new(), false),
     ] {
         // Act
-        let result = accepted(bytes, 42);
+        let result = accepted(&queued(bytes), 42);
         // Assert
         assert_eq!(result, expected);
     }
@@ -43,7 +51,7 @@ fn all_truncated_receipts_fail_closed() {
     let bytes = receipt(42, AssistantControlResultKind::Accepted);
     for end in 0..bytes.len() {
         // Act
-        let result = accepted(&bytes[..end], 42);
+        let result = accepted(&queued(&bytes[..end]), 42);
         // Assert
         assert!(!result, "truncated at {end}");
     }

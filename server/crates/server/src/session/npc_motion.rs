@@ -1,4 +1,5 @@
 //! Replay active typed paths only for entities introduced by this projection.
+use crate::session::Out;
 use crate::world::SharedWorld;
 use anyhow::Result;
 use xlqy3_shared::models::S2cMsg;
@@ -29,7 +30,7 @@ pub(crate) async fn plans_for_projection(
 pub(crate) async fn write_projection(
     world: &SharedWorld,
     player_map: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     projection: S2cMsg,
 ) -> Result<()> {
     let plans = plans_for_projection(world, player_map, &projection).await;

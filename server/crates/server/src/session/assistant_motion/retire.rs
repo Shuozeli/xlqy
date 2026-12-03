@@ -1,9 +1,6 @@
+use crate::session::Outgoing;
 use crate::{assistant, movement, session::assistant_cast::SessionPort, world::World};
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{MotionStopReason, PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{MotionStopReason, PlayerState, S2cMsg};
 
 /// Apply a correlated reducer cancellation before its next intent is executed.
 pub(in crate::session) fn cancel_navigation(
@@ -93,7 +90,7 @@ pub(in crate::session) async fn retire(
         }
     };
     if let Some(stopped) = stopped {
-        write_frame(&mut port.response, &encode_s2c(&stopped)).await?;
+        port.response.push(Outgoing::Message(stopped));
     }
     Ok(())
 }

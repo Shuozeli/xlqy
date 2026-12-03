@@ -3,6 +3,7 @@
 //! The browser can select only one of three closed kinds.  This module owns
 //! the original item names, Hangzhou coordinates and server script paths.
 
+use crate::session::Outgoing;
 use crate::{
     assistant::{self, NavigationExecution},
     session::assistant_cast::{CommandPort, SessionPort},
@@ -11,11 +12,7 @@ use crate::{
 };
 mod mount;
 
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{AssistantExchangeKind, C2sMsg, EntityState, PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{AssistantExchangeKind, C2sMsg, EntityState, PlayerState, S2cMsg};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Runtime {
@@ -305,25 +302,21 @@ pub(super) async fn tick(
     if port.player.map != "杭州城" {
         let state = finish(&mut *port.world.lock().await, port.player, now_ms);
         if let Some(state) = state {
-            write_frame(&mut port.response, &encode_s2c(&state)).await?;
+            port.response.push(Outgoing::Message(state));
         }
-        write_frame(
-            &mut port.response,
-            &encode_s2c(&system_text(xlqy3_shared::tr!("回到杭州城才可以兑换!"))),
-        )
-        .await?;
+        port.response
+            .push(Outgoing::Message(system_text(xlqy3_shared::tr!(
+                "回到杭州城才可以兑换!"
+            ))));
         return Ok(None);
     }
     if !has_source_item(port.player, selected.item_name) {
         let state = finish(&mut *port.world.lock().await, port.player, now_ms);
         if let Some(state) = state {
-            write_frame(&mut port.response, &encode_s2c(&state)).await?;
+            port.response.push(Outgoing::Message(state));
         }
-        write_frame(
-            &mut port.response,
-            &encode_s2c(&system_text(selected.exhausted_text)),
-        )
-        .await?;
+        port.response
+            .push(Outgoing::Message(system_text(selected.exhausted_text)));
         return Ok(None);
     }
     if port
@@ -470,7 +463,7 @@ pub(super) async fn tick(
             .await
             .assistant_navigations
             .insert(port.player.name.clone(), execution);
-        write_frame(&mut port.response, &encode_s2c(&plan)).await?;
+        port.response.push(Outgoing::Message(plan));
     } else {
         if let Some(runtime) = port
             .world
@@ -493,7 +486,7 @@ mod tests {
     use super::*;
     use crate::world::{SessionVisibility, World};
     use std::{path::Path, sync::Arc, time::Duration};
-    use xlqy3_shared::{encode::decode_s2c, models::ItemSlot};
+    use xlqy3_shared::models::ItemSlot;
 
     fn production_world() -> World {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -518,15 +511,8 @@ mod tests {
         runtime
     }
 
-    fn decoded_messages(bytes: &[u8]) -> Vec<S2cMsg> {
-        let mut cursor = 0usize;
-        let mut messages = Vec::new();
-        while cursor < bytes.len() {
-            let size = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize;
-            messages.push(decode_s2c(&bytes[cursor..cursor + size + 4]).unwrap());
-            cursor += size + 4;
-        }
-        messages
+    fn decoded_messages(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+        crate::session::outgoing::game_messages(bytes)
     }
 
     async fn tick_session(
@@ -545,7 +531,7 @@ mod tests {
                 .advance(Duration::from_millis(advance_ms))
                 .expect("advance exchange clock");
         }
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         crate::session::handle_assistant_tick(
             session_id,
             revision,
@@ -1237,7 +1223,7 @@ mod tests {
         let mut revision = 0;
         let mut visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
-        let mut start_bytes = Vec::new();
+        let mut start_bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             C2sMsg::AssistantExchange {
                 kind,
@@ -1284,7 +1270,7 @@ mod tests {
             .assistant_exchanges
             .contains_key(&player.name));
         assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
-        let mut revive_bytes = Vec::new();
+        let mut revive_bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             C2sMsg::Revive {
                 method: crate::death::REVIVE_ONSITE_FULL,
@@ -1858,7 +1844,7 @@ mod tests {
                 .simulation_clock
                 .advance(Duration::from_millis(100))
                 .expect("advance clock");
-            let mut bytes = Vec::new();
+            let mut bytes = crate::session::Out::new();
             crate::session::handle_assistant_tick(
                 session_id,
                 &mut revision,

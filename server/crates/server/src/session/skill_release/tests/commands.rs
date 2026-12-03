@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use xlqy3_shared::models::{ActionResultKind, C2sMsg};
 
 async fn command(f: &mut Fixture, msg: C2sMsg) -> Vec<u8> {
-    let mut response = vec![];
+    let mut response = crate::session::Out::new();
     let mut visibility = crate::world::SessionVisibility::new(
         &f.player.name,
         &f.player.map,
@@ -32,7 +32,7 @@ async fn command(f: &mut Fixture, msg: C2sMsg) -> Vec<u8> {
     )
     .await
     .unwrap();
-    response
+    crate::session::outgoing::wire_bytes(&response)
 }
 
 #[tokio::test]

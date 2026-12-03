@@ -5,6 +5,7 @@
 //! written straight back, before any session or world lock, and a small
 //! per-connection budget drops floods instead of replying to them.
 
+use crate::session::{Out, Outgoing};
 use std::time::{Duration, Instant};
 
 use xlqy3_shared::models::C2sMsg;
@@ -59,8 +60,8 @@ pub(super) fn answer(msg: &C2sMsg, limiter: &mut PingLimiter) -> PingAnswer {
 
 /// Answer a ping on `send`; true when the message was a ping (replied to or
 /// dropped) and must not reach session handling.
-pub(super) async fn consume<S: tokio::io::AsyncWriteExt + Unpin>(
-    send: &mut S,
+pub(super) async fn consume(
+    send: &mut Out,
     msg: &C2sMsg,
     limiter: &mut PingLimiter,
 ) -> anyhow::Result<bool> {
@@ -68,7 +69,7 @@ pub(super) async fn consume<S: tokio::io::AsyncWriteExt + Unpin>(
         PingAnswer::NotPing => Ok(false),
         PingAnswer::Dropped => Ok(true),
         PingAnswer::Reply(frame) => {
-            super::write_frame(send, &frame).await?;
+            send.push(Outgoing::Encoded(frame));
             Ok(true)
         }
     }
@@ -162,7 +163,7 @@ mod tests {
     #[tokio::test]
     async fn consume_writes_the_pong_and_keeps_the_ping_out_of_session_handling() {
         // Arrange
-        let mut sent = Vec::new();
+        let mut sent = crate::session::Out::new();
         let mut limiter = PingLimiter::new();
         let ping = C2sMsg::Ping { nonce: 77 };
 
@@ -173,6 +174,9 @@ mod tests {
 
         // Assert
         assert!(handled);
-        assert_eq!(xlqy3_shared::latency::pong_nonce(&sent), Some(77));
+        assert_eq!(
+            xlqy3_shared::latency::pong_nonce(&crate::session::outgoing::wire_bytes(&sent)),
+            Some(77)
+        );
     }
 }

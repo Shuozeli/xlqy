@@ -17,6 +17,7 @@ use super::{
 };
 use crate::dungeon::{self, DungeonSessionEvent, DungeonTransfer, PortalOutcome, RewardBundle};
 use crate::reward_grant::RewardSource;
+use crate::session::{Out, Outgoing};
 use crate::world::{SessionVisibility, SharedWorld};
 use anyhow::Result;
 use xlqy3_shared::map_key::is_instance_key;
@@ -283,7 +284,7 @@ pub(crate) async fn sweep_tower(
 pub(super) async fn ambassador_tower_action(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     action: crate::rewards::ambassador::TowerAction,
 ) -> Result<()> {
     use crate::rewards::ambassador::TowerAction;
@@ -301,7 +302,7 @@ pub(super) async fn ambassador_tower_action(
         (_, Err(reason)) => Err(reason),
     };
     for frame in crate::rewards::session::tower_answer(player, world, action, answer).await {
-        super::write_frame(writer, &frame).await?;
+        writer.push(Outgoing::Encoded(frame));
     }
     Ok(())
 }
@@ -355,7 +356,7 @@ pub(crate) async fn tower_top_ten(
 pub(super) async fn handle_tower_chat_command(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     text: &str,
 ) -> Result<bool> {
     let trimmed = text.trim();
@@ -410,7 +411,7 @@ pub(super) async fn handle_tower_chat_command(
 pub(super) async fn handle_tower_portal_talk(
     player: &PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     npc_id: &str,
 ) -> Result<bool> {
     let outcome = {
@@ -439,7 +440,7 @@ pub(super) async fn deliver_dungeon_event(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     event: DungeonSessionEvent,
@@ -503,7 +504,7 @@ pub(super) async fn deliver_dungeon_event(
 async fn push_mailbox_if_mailed(
     player: &PlayerState,
     next_id_before: u64,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     if player.mailbox.next_id == next_id_before {
         return Ok(());
@@ -513,7 +514,8 @@ async fn push_mailbox_if_mailed(
         xlqy3_shared::mailbox::MailboxResult::Ok,
         String::new(),
     );
-    super::write_frame(writer, &frame).await
+    writer.push(Outgoing::Encoded(frame));
+    Ok(())
 }
 
 /// Record a cleared floor on this character and mail its rewards.
@@ -720,19 +722,8 @@ mod tests {
     use std::time::Instant;
     use tokio::sync::Mutex;
 
-    fn frames(buffer: &[u8]) -> Vec<S2cMsg> {
-        let mut messages = Vec::new();
-        let mut offset = 0;
-        while offset + 4 <= buffer.len() {
-            let length =
-                u32::from_le_bytes(buffer[offset..offset + 4].try_into().unwrap()) as usize;
-            let frame = &buffer[offset..offset + 4 + length];
-            if let Ok(message) = xlqy3_shared::encode::decode_s2c(frame) {
-                messages.push(message);
-            }
-            offset += 4 + length;
-        }
-        messages
+    fn frames(buffer: &crate::session::Out) -> Vec<S2cMsg> {
+        crate::session::outgoing::game_messages(buffer)
     }
 
     fn shared_with_entry() -> (SharedWorld, PlayerState, crate::dungeon::TowerEntry) {
@@ -749,7 +740,7 @@ mod tests {
         // Arrange
         let (world, mut player, entry) = shared_with_entry();
         let mut revision = 1;
-        let mut writer = Vec::new();
+        let mut writer = crate::session::Out::new();
         let mut map_rx = None;
         let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
 
@@ -858,7 +849,7 @@ mod tests {
         // Arrange
         let (world, mut player, _entry) = shared_with_entry();
         let mut revision = 1;
-        let mut writer = Vec::new();
+        let mut writer = crate::session::Out::new();
         let mut map_rx = None;
         let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
         let exit = dungeon::exit_transfer(&*world.lock().await, false, "离开");

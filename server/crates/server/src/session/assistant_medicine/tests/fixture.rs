@@ -8,7 +8,7 @@ use std::{
     sync::{Arc, OnceLock},
     time::Duration,
 };
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 pub(super) fn items() -> &'static ItemCatalogue {
     static ITEMS: OnceLock<ItemCatalogue> = OnceLock::new();
@@ -80,7 +80,7 @@ impl Fixture {
             .simulation_clock
             .advance(Duration::from_millis(millis))
             .unwrap();
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         let mut visibility = SessionVisibility::new(
             &self.player.name,
             &self.player.map,
@@ -100,14 +100,7 @@ impl Fixture {
         )
         .await
         .unwrap();
-        let mut cursor = 0;
-        let mut messages = Vec::new();
-        while cursor < bytes.len() {
-            let len =
-                u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize + 4;
-            messages.push(decode_s2c(&bytes[cursor..cursor + len]).unwrap());
-            cursor += len;
-        }
+        let messages = crate::session::outgoing::game_messages(&bytes);
         messages
     }
 }

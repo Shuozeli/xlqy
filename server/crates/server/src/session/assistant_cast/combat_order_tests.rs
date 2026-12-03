@@ -236,7 +236,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
         &visible_npcs,
     );
     let mut revision = 0;
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     {
         let world = port.world.lock().await;
         let observed = session::assistant_pickup::observe(&port.player, &world, &visibility);
@@ -258,7 +258,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
         &mut port.player,
         &port.world,
         "invalid://no-storage-in-this-test",
-        &mut Vec::new(),
+        &mut crate::session::Out::new(),
         &mut None,
         &mut visibility,
     )

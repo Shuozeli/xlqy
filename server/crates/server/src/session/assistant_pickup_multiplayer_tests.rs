@@ -114,7 +114,7 @@ async fn authenticated(
     visibility: &mut SessionVisibility,
 ) -> Vec<S2cMsg> {
     let request = decode_c2s(&encode_c2s(&request)).unwrap();
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     handle_authenticated_msg(
         request,
         account,
@@ -128,13 +128,7 @@ async fn authenticated(
     )
     .await
     .unwrap();
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).unwrap());
-        offset += size;
-    }
+    let frames = crate::session::outgoing::game_messages(&bytes);
     frames
 }
 
@@ -445,7 +439,7 @@ async fn same_map_skill_relocation_refresh_keeps_a_failed_route_item_hidden() {
         fixture.actor.y,
     ));
     assert!(fixture.item.x.abs_diff(fixture.actor.x) < crate::world::SOURCE_NPC_VIEW_WIDTH);
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut publications = Vec::new();
 
     // Act: use the real skill-relocation preparation and decode its wire reply.
@@ -459,9 +453,9 @@ async fn same_map_skill_relocation_refresh_keeps_a_failed_route_item_hidden() {
     .await
     .unwrap();
     assert_eq!(publications.len(), 1);
-    let size = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize + 4;
-    assert_eq!(bytes.len(), size);
-    let reply = decode_s2c(&bytes).unwrap();
+    let mut replies = crate::session::outgoing::game_messages(&bytes);
+    assert_eq!(replies.len(), 1);
+    let reply = replies.remove(0);
     publications
         .pop()
         .unwrap()
@@ -672,7 +666,7 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
 async fn publish_map_entry(fixture: &mut TwoPlayers, destination: &str) -> Vec<S2cMsg> {
     let before = fixture.actor.clone();
     fixture.actor.map = destination.into();
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut world_publications = Vec::new();
     let mut session_publications = Vec::new();
     // Exercise the production map-entry preparation/publication boundary;
@@ -694,13 +688,7 @@ async fn publish_map_entry(fixture: &mut TwoPlayers, destination: &str) -> Vec<S
     for publication in world_publications {
         publication.publish(&fixture.world).await;
     }
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).unwrap());
-        offset += size;
-    }
+    let frames = crate::session::outgoing::game_messages(&bytes);
     frames
 }
 

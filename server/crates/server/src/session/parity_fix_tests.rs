@@ -197,7 +197,7 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
     let world = Arc::new(Mutex::new(world));
     let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
     let before = player.clone();
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
 
     // Act
     handle_msg(
@@ -215,13 +215,7 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
     .expect("talk to scriptless npc");
 
     // Assert
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(xlqy3_shared::encode::decode_s2c(&bytes[offset..offset + size]).unwrap());
-        offset += size;
-    }
+    let frames = crate::session::outgoing::game_messages(&bytes);
     assert!(
         frames.iter().all(|frame| matches!(
             frame,

@@ -156,7 +156,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
     chase(&mut port, &intent, 1_000).await.unwrap();
     assert!(!port.response.is_empty());
@@ -313,7 +313,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
         storage_url: "invalid://no-storage",
         map_rx: &mut map_rx,
         visibility: &mut visibility,
-        response: Vec::new(),
+        response: crate::session::Out::new(),
     };
 
     // Act

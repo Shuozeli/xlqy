@@ -1,3 +1,4 @@
+use crate::session::{Out, Outgoing};
 use crate::{
     assistant::medicine::ItemUse,
     movement,
@@ -5,12 +6,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use tokio::io::AsyncWriteExt;
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{MotionStopReason, PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{MotionStopReason, PlayerState, S2cMsg};
 
 pub(in crate::session) async fn execute(
     request: ItemUse,
@@ -19,7 +15,7 @@ pub(in crate::session) async fn execute(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     visibility: &mut SessionVisibility,
     now_ms: u64,
@@ -54,7 +50,7 @@ pub(in crate::session) async fn execute(
                 })
         };
         if let Some(stopped) = stopped {
-            write_frame(writer, &encode_s2c(&stopped)).await?;
+            writer.push(Outgoing::Message(stopped));
         }
     }
     // Do not let an earlier selected slot address a replacement item after
@@ -67,10 +63,10 @@ pub(in crate::session) async fn execute(
         storage_url,
         map_rx,
         visibility,
-        response: Vec::new(),
+        response: Out::new(),
     };
     let attempted = super::use_item::execute(&mut port, &request).await?;
-    writer.write_all(&port.response).await?;
+    crate::session::outgoing::push_batch(writer, &mut port.response);
     if attempted {
         if let Some(runtime) = world
             .lock()

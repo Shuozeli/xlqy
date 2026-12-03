@@ -5,7 +5,7 @@ use super::*;
 use crate::assistant::{Config, NavigationExecution};
 use crate::world::{SessionVisibility, SharedWorld};
 use std::sync::Arc;
-use xlqy3_shared::encode::{decode_c2s, decode_s2c, encode_c2s};
+use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 
 fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
     let player = PlayerState {
@@ -73,7 +73,7 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
 
 async fn dispatch(request: &C2sMsg, player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     let request = decode_c2s(&encode_c2s(request)).expect("binary statistics request");
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     super::super::handle_msg(
         request,
@@ -89,17 +89,8 @@ async fn dispatch(request: &C2sMsg, player: &mut PlayerState, world: &SharedWorl
     decode_response(&response)
 }
 
-fn decode_response(response: &[u8]) -> Vec<S2cMsg> {
-    let mut messages = Vec::new();
-    let mut offset = 0;
-    while offset < response.len() {
-        let length =
-            u32::from_le_bytes(response[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        messages
-            .push(decode_s2c(&response[offset..offset + length]).expect("binary statistics reply"));
-        offset += length;
-    }
-    messages
+fn decode_response(response: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(response)
 }
 
 async fn assert_preserved(
@@ -298,7 +289,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
         }
     };
     let request = decode_c2s(&encode_c2s(&request)).unwrap();
-    let mut response = Vec::new();
+    let mut response = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
 
     // Act: use the authenticated entry point, including its direct-trade gate.

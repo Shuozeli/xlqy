@@ -270,7 +270,7 @@ pub enum Effect<G: Game> {
 拆成五步，每步一个或几个 PR：
 
 - **2a 会话驱动器**：新建 `engine-session`，提供通用的 `drive(link, handler)` 循环和 `SessionHandler` trait（`on_inbound`、`on_event`、`on_map_event`、`deadlines()` / `on_deadline(kind)`、`before_event`、`on_heartbeat`）。计时器统一成"各自声明时钟域（模拟 / 墙钟）和截止时间"，由驱动器按原来的优先顺序等待。仙侣奇缘的循环改写成 `XlqySession: SessionHandler`，行为不变。完成后 `ws.rs` 只剩握手、登录阶段和把连接交给驱动器。
-- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。效果的规则见 §4.2：目标写 id、执行效果时产生的效果排到下一轮、投递时机显式、处理函数同步。
+- **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。类型化之后，一条 `Outbox` 元素就是一次写入；命令的事务性回复以前先写进字节缓冲、再一次写出（一条 WebSocket 消息里有多帧），现在用仙侣奇缘的 `Outgoing::Batch` 保留这一点，线上字节不变。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。效果的规则见 §4.2：目标写 id、执行效果时产生的效果排到下一轮、投递时机显式、处理函数同步。
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
 - **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
@@ -332,7 +332,7 @@ pub enum Effect<G: Game> {
 - [x] 第 1 阶段：`engine-net`
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
-- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序已完成；类型化消息与效果待做）
+- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息已完成；`Send` / `Broadcast` / `Persist` 效果待做）
 - [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
@@ -354,3 +354,4 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 5 阶段提前（#17）：demo 游戏 demo-grid（`server/examples/demo-game`）只用 `engine-clock`、`engine-net`、`engine-persist`、`engine-session` 跑通登录、聊天、网格移动、SQLite 存档和心跳，4 个真服务器 WebSocket 测试进 CI。它逼出两处引擎接口：`engine_session::FrameSource`（驱动器接受任意帧来源，WebSocket 一条消息一帧）和 `FrameReader::into_messages`。边界检查扩展到 `server/examples/*`。
 - 2026-12-02：第 2d 阶段第一步（#16）：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。
 - 2026-12-02：调研 11 个开源服务端（Skynet、Pomelo、KBEngine / BigWorld、TrinityCore / AzerothCore、BrowserQuest、Colyseus、Nakama、SpacetimeDB、Veloren、Valence、lightyear / naia / bevy_replicon），摘要见 [engine-prior-art.md](engine-prior-art.md)。据此修订本文：会话任务只管连接，状态归每张地图一个串行所有者加一个 realm 任务；2e 并入 3a；新增 §4.9 AOI 与同步、§4.10 节拍与背压；`Game` trait 补上准入、进出地图、视野、存档前、停机钩子。确认仙侣奇缘玩家之间的物品转移（交易、摆摊）都要求同图同屏，不需要跨地图事务。
+- 2026-12-02：第 2b 阶段第二步（#19）：`engine_session::Outbox<M>` 改为类型化：`SessionHandler` 声明 `type Message: Encode`，驱动器在每次调用后逐条编码投递（`Encode for Vec<u8>` 保留原始帧）。仙侣奇缘的处理函数改为推入 `Outgoing`（`Message(S2cMsg)`、其他 FlatBuffers 家族的 `Encoded` 帧、事务性回复的 `Batch`），不再接收 `AsyncWrite`；单测直接读类型化消息（`session::outgoing::game_messages`）。离线托管循环原来写进 `tokio::io::sink()`，现在每轮清空自己的 `Out`。demo-grid 同步改为 `Outbox<S2c>`。线上字节和顺序不变。

@@ -17,12 +17,11 @@
 //! before a one-second deadline, after which the jumper stands. Both are
 //! intentional anti-cheat additions.
 
+use crate::session::{Out, Outgoing};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
     jump::{source_distance, JumpFlight},
     models::{EntityState, PlayerState, S2cMsg},
 };
@@ -292,7 +291,7 @@ fn sync_online(player: &PlayerState, world: &mut World) {
 pub(crate) async fn handle_request(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     start: (u16, u16),
     dest: (u16, u16),
     now: Instant,
@@ -345,7 +344,7 @@ pub(crate) async fn handle_request(
 pub(crate) async fn reject_checkpoint(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     point: (u16, u16),
     rejection: CheckpointRejection,
 ) -> Result<()> {
@@ -385,7 +384,7 @@ async fn stand_and_broadcast(player: &mut PlayerState, world: &SharedWorld) {
 pub(crate) async fn expire_overdue(
     player: &mut PlayerState,
     world: &SharedWorld,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
 ) -> Result<()> {
     if player.jump.flight.is_none() {
         return Ok(());
@@ -411,11 +410,8 @@ fn system_chat(text: &str) -> S2cMsg {
     }
 }
 
-async fn send_frame(
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
-    message: &S2cMsg,
-) -> Result<()> {
-    write_frame(writer, &encode_s2c(message)).await?;
+async fn send_frame(writer: &mut Out, message: &S2cMsg) -> Result<()> {
+    writer.push(Outgoing::Message(message.clone()));
     Ok(())
 }
 

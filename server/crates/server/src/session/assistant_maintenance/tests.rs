@@ -1,7 +1,7 @@
 use super::*;
 use crate::{items::ItemCatalogue, skills::SkillCatalogue, world::World};
 use std::{collections::HashMap, path::Path, sync::Arc};
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 fn items() -> ItemCatalogue {
     ItemCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
@@ -37,7 +37,7 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     world.items = items;
     let world = Arc::new(tokio::sync::Mutex::new(world));
     let mut revision = 0;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
 
     // Act: runtime is absent/Idle; source maintenance is independent of Run.
@@ -60,23 +60,17 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     assert_eq!(item.wear, item.wear_max);
     assert!(item.identified);
     assert!(player.gold < 1_000_000);
-    let mut cursor = 0;
-    let mut accepted = Vec::new();
-    while cursor < bytes.len() {
-        let length = u32::from_le_bytes(bytes[cursor..cursor + 4].try_into().unwrap()) as usize + 4;
-        let message = decode_s2c(&bytes[cursor..cursor + length]).unwrap();
-        if let S2cMsg::ActionResult {
-            kind,
-            result: ActionResultKind::Accepted,
-            ..
-        } = message
-        {
-            if matches!(kind, ActionKind::Repair | ActionKind::Identify) {
-                accepted.push(kind);
-            }
-        }
-        cursor += length;
-    }
+    let accepted: Vec<ActionKind> = crate::session::outgoing::game_messages(&bytes)
+        .into_iter()
+        .filter_map(|message| match message {
+            S2cMsg::ActionResult {
+                kind,
+                result: ActionResultKind::Accepted,
+                ..
+            } if matches!(kind, ActionKind::Repair | ActionKind::Identify) => Some(kind),
+            _ => None,
+        })
+        .collect();
     assert_eq!(accepted, [ActionKind::Repair, ActionKind::Identify]);
     assert!(world
         .lock()
@@ -104,7 +98,7 @@ async fn non_due_or_dead_maintenance_emits_no_service_messages() {
             crate::passability::PassabilityMap::new(),
             crate::mounts::MountCatalogue::default(),
         )));
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         let mut revision = 0;
         let mut visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
@@ -178,7 +172,7 @@ async fn run_maintenance_callbacks(
     callbacks: u64,
 ) {
     let mut revision = 0;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     for counter in 1..=callbacks {
         execute(

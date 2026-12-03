@@ -22,13 +22,10 @@
 //! entities in the login `EnterMap`, and [`task_snapshot`] stamps the task log
 //! with the simulation clock.
 
+use crate::session::{Out, Outgoing};
 use anyhow::Result;
 use rand::Rng;
-use xlqy3_shared::{
-    codec::write_frame,
-    encode::encode_s2c,
-    models::{PlayerState, S2cMsg},
-};
+use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::{
     item_preparation, npc_motion, source_receipt_context, speed_announcement::SpeedAnnouncement,
@@ -70,12 +67,12 @@ impl SessionLoopHooks {
         &mut self,
         world: &SharedWorld,
         player: &mut PlayerState,
-        writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+        writer: &mut Out,
     ) -> Result<()> {
         // Any session event may have changed the authoritative speed; a stale
         // client speed makes every Run fail the RecvSpcRun check.
         if self.speed_announcement.observe(player) {
-            write_frame(writer, &encode_s2c(&state_update(player, world).await)).await?;
+            writer.push(Outgoing::Message(state_update(player, world).await));
         }
         // 准备使用: derive the 聚气 start/cancel from the item timer, and
         // retire a timer orphaned by death or a map change.
@@ -87,7 +84,7 @@ impl SessionLoopHooks {
             variant,
         );
         if let Some(message) = &message {
-            write_frame(writer, &encode_s2c(message)).await?;
+            writer.push(Outgoing::Message(message.clone()));
         }
         if interrupted || message.is_some() {
             item_preparation::publish(world, player, message, interrupted).await;
@@ -99,11 +96,11 @@ impl SessionLoopHooks {
         // 日志: diff level/death/quests/gold/挂机, then push committed entries.
         self.log_watch.observe(player);
         if let Some(frame) = self.log_watch.take_append(player) {
-            write_frame(writer, &frame).await?;
+            writer.push(Outgoing::Encoded(frame));
         }
         // ! / ? over task NPCs: one complete list per map/level/task change.
         if let Some(frame) = self.task_marks.take_frame(player) {
-            write_frame(writer, &frame).await?;
+            writer.push(Outgoing::Encoded(frame));
         }
         // NPC_JUMP ends at its flight deadline (OnJump frame 0 → Stand).
         Box::pin(super::jump::expire_overdue(player, world, writer)).await?;
@@ -116,12 +113,12 @@ impl SessionLoopHooks {
         &mut self,
         msg: &xlqy3_shared::models::C2sMsg,
         player: &PlayerState,
-        writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+        writer: &mut Out,
     ) -> Result<bool> {
         let Some(frame) = self.log_requests.answer(msg, player) else {
             return Ok(false);
         };
-        write_frame(writer, &frame).await?;
+        writer.push(Outgoing::Encoded(frame));
         Ok(true)
     }
 
@@ -150,7 +147,7 @@ pub(crate) async fn forward_map_event(
     world: &SharedWorld,
     player: &mut PlayerState,
     visibility: &mut SessionVisibility,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     event: S2cMsg,
 ) {
     let stats = {
@@ -177,8 +174,7 @@ pub(crate) async fn forward_map_event(
     // map fan-out never aborts the loop on its own.
     let _ = npc_motion::write_projection(world, &player.map, writer, event).await;
     if player_changed {
-        let state = encode_s2c(&state_update(player, world).await);
-        let _ = write_frame(writer, &state).await;
+        writer.push(Outgoing::Message(state_update(player, world).await));
     }
 }
 
@@ -189,7 +185,7 @@ pub(crate) async fn forward_map_event(
 pub(crate) async fn write_entry_motion_plans(
     world: &SharedWorld,
     player: &PlayerState,
-    writer: &mut (impl tokio::io::AsyncWrite + Unpin),
+    writer: &mut Out,
     enter_map: &S2cMsg,
 ) -> Result<()> {
     let plans = npc_motion::plans_for_projection(world, &player.map, enter_map).await;

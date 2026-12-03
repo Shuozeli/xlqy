@@ -8,13 +8,13 @@ use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
 };
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 struct NormalPort {
     player: PlayerState,
     world: SharedWorld,
     sent: Vec<C2sMsg>,
-    response: Vec<u8>,
+    response: crate::session::Out,
 }
 
 impl Port for NormalPort {
@@ -119,7 +119,7 @@ fn fixture(mounted: bool) -> NormalPort {
         player,
         world: Arc::new(tokio::sync::Mutex::new(world)),
         sent: vec![],
-        response: vec![],
+        response: crate::session::Out::new(),
     }
 }
 
@@ -198,14 +198,9 @@ async fn normal_dismount_cooldown_rejection_preserves_mount_and_failure_message(
         port.sent.as_slice(),
         [C2sMsg::SetMount { mounted: false }]
     ));
-    let mut bytes = port.response.as_slice();
-    let mut saw_failure = false;
-    while !bytes.is_empty() {
-        let length = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize + 4;
-        let message = decode_s2c(&bytes[..length]).unwrap();
-        saw_failure |= matches!(message, S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁");
-        bytes = &bytes[length..];
-    }
+    let saw_failure = crate::session::outgoing::game_messages(&port.response)
+        .into_iter()
+        .any(|message| matches!(message, S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁"));
     assert!(saw_failure);
 }
 

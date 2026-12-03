@@ -1,4 +1,5 @@
 use super::use_item::Port;
+use crate::session::Out;
 use crate::world::{SessionVisibility, SharedWorld};
 use anyhow::Result;
 use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
@@ -11,7 +12,7 @@ pub(super) struct SessionPort<'a> {
     pub storage_url: &'a str,
     pub map_rx: &'a mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
     pub visibility: &'a mut SessionVisibility,
-    pub response: Vec<u8>,
+    pub response: Out,
 }
 
 impl Port for SessionPort<'_> {
@@ -20,8 +21,8 @@ impl Port for SessionPort<'_> {
     }
 
     async fn execute(&mut self, command: C2sMsg) -> Result<()> {
-        self.response.extend(
-            super::super::handle_assistant_command(
+        self.response.append(
+            &mut super::super::handle_assistant_command(
                 command,
                 self.account,
                 self.revision,

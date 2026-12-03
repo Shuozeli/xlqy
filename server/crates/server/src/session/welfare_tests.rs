@@ -142,7 +142,7 @@ pub(super) async fn scene(points: u16) -> Scene {
 }
 
 pub(super) async fn send(scene: &mut Scene, message: C2sMsg) -> Vec<Frame> {
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     handle_msg(
         message,
         &mut scene.player,
@@ -154,7 +154,7 @@ pub(super) async fn send(scene: &mut Scene, message: C2sMsg) -> Vec<Frame> {
     )
     .await
     .expect("handled");
-    frames(&bytes)
+    frames(&crate::session::outgoing::wire_bytes(&bytes))
 }
 
 pub(super) fn choose(interaction_id: &str, node_id: &str, choice_id: &str) -> C2sMsg {

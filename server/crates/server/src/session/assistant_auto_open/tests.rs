@@ -1,7 +1,7 @@
 use super::*;
 use crate::{assistant, skills::SkillCatalogue, world::World};
 use std::{collections::HashMap, sync::Arc};
-use xlqy3_shared::{encode::decode_s2c, models::*};
+use xlqy3_shared::models::*;
 
 #[tokio::test]
 async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() {
@@ -45,7 +45,7 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
         .insert(player.name.clone(), runtime);
     let world = Arc::new(tokio::sync::Mutex::new(world));
     let mut revision = 0;
-    let mut bytes = Vec::new();
+    let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
     let selection = assistant::auto_open::select(true, &player.inventory).unwrap();
 
@@ -69,9 +69,8 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
     // Assert: cooldown rejection comes from ordinary UseItem; source counts
     // the attempted call and does not fabricate consumption.
     assert_eq!(player.inventory.bag[6].as_ref().unwrap().quantity, 1);
-    let length = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize + 4;
     assert!(matches!(
-        decode_s2c(&bytes[..length]).unwrap(),
+        crate::session::outgoing::game_messages(&bytes).remove(0),
         S2cMsg::ActionResult {
             kind: ActionKind::ItemUse,
             result: ActionResultKind::Rejected,

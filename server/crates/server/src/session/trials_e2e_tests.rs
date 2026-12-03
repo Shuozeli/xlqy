@@ -14,17 +14,8 @@ const MAP: &str = "杭州城";
 const ACCOUNT: &str = "trialaccount";
 const NAME: &str = "甲";
 
-fn messages(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut messages = Vec::new();
-    let mut offset = 0;
-    while offset + 4 <= bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        if let Ok(message) = xlqy3_shared::encode::decode_s2c(&bytes[offset..offset + size]) {
-            messages.push(message);
-        }
-        offset += size;
-    }
-    messages
+fn messages(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 /// (interaction, node id, kind, text, choices) of every dialogue node.
@@ -161,7 +152,7 @@ impl Scene {
     }
 
     async fn send(&mut self, message: C2sMsg) -> Vec<S2cMsg> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         handle_msg(
             message,
             &mut self.player,
@@ -177,7 +168,7 @@ impl Scene {
     }
 
     async fn deliver(&mut self) -> Vec<S2cMsg> {
-        let mut bytes = Vec::new();
+        let mut bytes = crate::session::Out::new();
         while let Ok(event) = self.inbox.try_recv() {
             let crate::world::RemoteRecallSessionEvent::Dungeon(event) = event else {
                 continue;

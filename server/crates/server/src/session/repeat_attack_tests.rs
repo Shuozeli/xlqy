@@ -13,15 +13,8 @@ fn data() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
 }
 
-fn decode_frames(bytes: &[u8]) -> Vec<S2cMsg> {
-    let mut frames = Vec::new();
-    let mut offset = 0;
-    while offset < bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize + 4;
-        frames.push(decode_s2c(&bytes[offset..offset + size]).expect("typed frame"));
-        offset += size;
-    }
-    frames
+fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
+    crate::session::outgoing::game_messages(bytes)
 }
 
 fn shared_world(npcs: Vec<NpcInstance>) -> SharedWorld {
@@ -115,7 +108,7 @@ fn basic_results(frames: &[S2cMsg]) -> Vec<(ActionResultKind, String, String, u8
 async fn repeat_against(monster_at: (u16, u16)) -> Vec<(ActionResultKind, String, String, u8)> {
     let world = shared_world(vec![monster("entity/npc/ant", monster_at.0, monster_at.1)]);
     let mut player = hero();
-    let mut writer = Vec::new();
+    let mut writer = crate::session::Out::new();
     begin_basic_attack_cycle(
         "entity/npc/ant",
         true,
