@@ -276,7 +276,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 3 阶段：World 三分、mailbox、OnceLock 并入 `G::Data`
 - [ ] 第 3 阶段：`engine-space`、`engine-sync`
 - [ ] 第 4 阶段：`engine.fbs` 与客户端同版切换
-- [ ] 第 5 阶段：demo 游戏进 CI
+- [ ] 第 5 阶段：demo 游戏进 CI（提前完成骨架：`server/examples/demo-game`，登录、聊天、网格移动、存档、心跳；随引擎扩展补地图 / AOI / 快照）
 - [ ] 第 6 阶段：客户端侧引擎化
 - [ ] 第 7 阶段：定名与独立
 
@@ -287,4 +287,5 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 1 阶段（#13）：`engine-clock`、`engine-net`、`engine-persist` 和引擎边界检查。
 - 2026-12-02：第 2a 阶段：`engine-session::drive` 接管在线玩家的事件循环；仙侣奇缘的各分支原样搬进 `ws/session_handler.rs` 的 `XlqySession`。离线托管（`session::run_managed_character`）还是自己的循环，2d 合并。
 - 2026-12-02：第 2b 阶段第一步：处理函数写进 `engine_session::Outbox`（每次写入一帧），驱动器在每次调用后逐帧投递；处理函数不再接触连接。
+- 2026-12-02：第 5 阶段提前：demo 游戏 demo-grid（`server/examples/demo-game`）只用 `engine-clock`、`engine-net`、`engine-persist`、`engine-session` 跑通登录、聊天、网格移动、SQLite 存档和心跳，4 个真服务器 WebSocket 测试进 CI。它逼出两处引擎接口：`engine_session::FrameSource`（驱动器接受任意帧来源，WebSocket 一条消息一帧）和 `FrameReader::into_messages`。边界检查扩展到 `server/examples/*`。
 - 2026-12-02：第 2d 阶段第一步：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。

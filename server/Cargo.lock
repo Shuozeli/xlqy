@@ -379,6 +379,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
+name = "demo-game"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "engine-clock",
+ "engine-net",
+ "engine-persist",
+ "engine-session",
+ "futures-util",
+ "rusqlite",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
