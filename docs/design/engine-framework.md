@@ -86,6 +86,57 @@ server/
 3. 游戏层通过 `Game` trait 和注册接口接入，引擎永远不回调游戏的具体模块。
 4. 引擎 crate 在定名之前一律 `publish = false`，crate 名用中性的 `engine-*` 前缀；对外名字在第 7 阶段定。
 
+### 3.1 各端现状（2026-12-02）
+
+所有端都通过 WebSocket 上的二进制 FlatBuffers 和同一个服务端通信。同一个服务端程序既跑线上，也在桌面版里本机单机跑。行数是粗略统计，含测试。
+
+| 部分 | 目录 | 内容 | 约行数 |
+|---|---|---|---|
+| 协议 | `schema/` | 游戏协议 `protocol/*.fbs`（25 个）、`dist.fbs`、`map.fbs`；编译器 flatbuffers-rs 是独立仓库 | — |
+| 引擎 | `server/engine/*` | clock、net、persist、session | 0.3 万 |
+| 游戏层 | `server/crates/server` | 仙侣奇缘的玩法、会话和世界 | 27 万 |
+| 共享类型 | `server/crates/shared` | 仙侣奇缘协议与共享类型 | 3 万 |
+| 服务端测试 | `server/crates/test-world`、`e2e` | 声明式测试世界、协议级测试 | 0.9 万 |
+| demo 游戏 | `server/examples/demo-game` | demo-grid，只依赖引擎 | 0.1 万 |
+| 客户端共享 | `client/crates/{core,wire,app,movement,testkit}` | 不带渲染的状态与归约、协议编解码、移动预测 | 8.6 万 |
+| WASM 桥 | `client/crates/web-facade` | 给网页轻客户端和手机端用 | 1.6 万 |
+| 图形客户端 | `client/src` | Bevy：网页完整版和桌面版 | 11.6 万 |
+| 桌面壳 | `desktop/electron` | Electron，可在本机起服务端单机玩 | 0.5 万 |
+| 手机端 | `mobile/` | Preact + WebGL2 + web-facade，带 Android 壳 | 1.9 万 |
+| 网页轻客户端 | `web-companion/` | React + Mantine | 0.6 万 |
+| 启动器与分发 | `launcher/`、`dist/` | Tauri 启动器，Ed25519 签名的差分更新 | 2 万 |
+| 其他 | `site/`、`ops/`、`tools/`、`data/` | 官网、部署示例、构建与审计脚本、游戏数据；原版美术 `assets/` 不进 git | — |
+
+### 3.2 拆成两个仓库
+
+第 7 阶段把引擎拆成独立仓库，仙侣奇缘仓库依赖它。
+
+**引擎仓库**
+
+- 服务端的 `engine-*`：现在 4 个，加上计划中的 host、space、sync、content、testkit 和门面 `engine`。
+- 第 4 阶段的 `engine.fbs`：握手、登录、resume、心跳、延迟探测、移动、快照、断线原因和 `GameMessage`。现在的 `resume.fbs`、`latency.fbs` 以及 `snapshot`、`movement` 里的通用部分搬过去。
+- demo-grid 和它的最小网页客户端。
+- 客户端 SDK（第 6 阶段）：从 `client/crates` 的 `wire`、`core` 里分出连接、重连、快照应用这些通用部分。
+- 引擎边界检查和 no-JSON 规则跟着引擎走。
+- 本文的引擎部分（§3、§4）和 [engine-prior-art.md](engine-prior-art.md)；迁移记录（§6、§8、§9）留在仙侣奇缘仓库。
+
+**仙侣奇缘仓库**：其余全部，包括游戏层、`shared`、`data/`、游戏协议、Bevy 客户端、手机端、网页轻客户端、桌面壳、启动器与分发、官网、ops 和工具。
+
+**启动器与分发留在仙侣奇缘仓库。** 它们的机制是通用的，只有约 7 个文件带仙侣奇缘的名字、界面文字和路径。但引擎的定位是 MMO 服务端框架（§1），启动器属于产品层的基础设施，还绑着签名密钥和 CDN 布局。有第二个游戏要用时，再单独抽一个仓库。
+
+**时机：第 4 阶段完成后就拆服务端引擎，不等第 6 阶段。**
+
+- 第 3a–3c 阶段之前，引擎接口几乎每个 PR 都在变。拆开后每次改动都要两个仓库各开一个 PR、再升版本；在同一个仓库里，边界检查已经保证引擎不认识仙侣奇缘。
+- 第 4 阶段之后，状态已经归所有者，`Game` trait 基本稳定，引擎有了自己的协议，demo-grid 和仙侣奇缘都只通过公开接口接入。
+- 客户端 SDK（第 6 阶段）在拆出来的引擎仓库里做。
+
+**做法**
+
+1. 拆仓时定仓库名；crate 名在发布前定，在那之前保持 `publish = false`。
+2. 用 `git filter-repo` 带历史搬出 `server/engine/`、`server/examples/demo-game/`、`tools/check_engine_boundary.py` 和引擎文档，仓库放在 Shuozeli 组织下，公开。
+3. 仙侣奇缘按 git tag 依赖引擎 crate。改引擎时先在引擎仓库合并、打 tag，再在仙侣奇缘仓库升级；两边的 CI 各自跑全量测试。
+4. 定名发布 crate 后，改为按版本依赖。
+
 ## 4. 核心抽象
 
 ### 4.1 `Game` trait
@@ -302,11 +353,11 @@ pub enum Effect<G: Game> {
 
 ### 第 6 阶段：客户端侧
 
-- `client/crates` 里协议（wire）和核心逻辑（core）按同样的思路分出引擎部分，demo 游戏配一个最小客户端（可以是网页 Canvas）。
+- `client/crates` 里协议（wire）和核心逻辑（core）按同样的思路分出引擎部分，demo 游戏配一个最小客户端（可以是网页 Canvas）。服务端引擎拆出之后，在引擎仓库里做（§3.2）。
 
 ### 第 7 阶段：独立
 
-- 定名，拆独立仓库，发布 crate；仙侣奇缘作为第一个使用者依赖它。
+- 定名，拆独立仓库，发布 crate；仙侣奇缘作为第一个使用者依赖它。服务端引擎在第 4 阶段完成后就拆，不等第 6 阶段（§3.2）。
 
 ## 7. 风险
 
@@ -342,7 +393,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 4 阶段：`engine.fbs` 与客户端同版切换
 - [ ] 第 5 阶段：demo 游戏进 CI（提前完成骨架：`server/examples/demo-game`，登录、聊天、网格移动、存档、心跳；随引擎扩展补地图 / AOI / 快照）
 - [ ] 第 6 阶段：客户端侧引擎化
-- [ ] 第 7 阶段：定名与独立
+- [ ] 第 7 阶段：定名与独立（服务端引擎在第 4 阶段完成后拆，§3.2）
 
 ## 9. 进展记录
 
@@ -355,3 +406,4 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 2d 阶段第一步（#16）：连接管道进 `engine_net::connection`（`open` 启动 I/O 泵并给出逐帧写入器（可带逐帧变换，仙侣奇缘用它做多语言）、读取器和 `Link`；`Link::close` 礼貌关闭；`panic_message`）。`ws::handle_ws` 只剩准入检查和会话编排。
 - 2026-12-02：调研 11 个开源服务端（Skynet、Pomelo、KBEngine / BigWorld、TrinityCore / AzerothCore、BrowserQuest、Colyseus、Nakama、SpacetimeDB、Veloren、Valence、lightyear / naia / bevy_replicon），摘要见 [engine-prior-art.md](engine-prior-art.md)。据此修订本文：会话任务只管连接，状态归每张地图一个串行所有者加一个 realm 任务；2e 并入 3a；新增 §4.9 AOI 与同步、§4.10 节拍与背压；`Game` trait 补上准入、进出地图、视野、存档前、停机钩子。确认仙侣奇缘玩家之间的物品转移（交易、摆摊）都要求同图同屏，不需要跨地图事务。
 - 2026-12-02：第 2b 阶段第二步（#19）：`engine_session::Outbox<M>` 改为类型化：`SessionHandler` 声明 `type Message: Encode`，驱动器在每次调用后逐条编码投递（`Encode for Vec<u8>` 保留原始帧）。仙侣奇缘的处理函数改为推入 `Outgoing`（`Message(S2cMsg)`、其他 FlatBuffers 家族的 `Encoded` 帧、事务性回复的 `Batch`），不再接收 `AsyncWrite`；单测直接读类型化消息（`session::outgoing::game_messages`）。离线托管循环原来写进 `tokio::io::sink()`，现在每轮清空自己的 `Out`。demo-grid 同步改为 `Outbox<S2c>`。线上字节和顺序不变。
+- 2026-12-02：梳理各端现状并定下拆仓方案（§3.1、§3.2）：服务端引擎在第 4 阶段完成后拆出，客户端 SDK 拆完后在引擎仓库里做，启动器与分发留在仙侣奇缘仓库。
