@@ -140,10 +140,12 @@ pub(crate) async fn command(
     world: &SharedWorld,
     rest: &str,
 ) -> Vec<S2cMsg> {
-    let allowed = {
-        let w = world.lock().await;
-        w.debug_simulation || player.account_kind != 0
-    };
+    let allowed = crate::session::world_job::run(world, player, |w, job_player| {
+        crate::session::world_job::with_player(w, job_player, |w, player| {
+            w.debug_simulation || player.account_kind != 0
+        })
+    })
+    .await;
     if !allowed {
         return vec![system_text(xlqy3_shared::tr!("只有GM账号可以使用运营命令"))];
     }
@@ -364,12 +366,14 @@ pub(crate) async fn deliver_event(
     };
     w.snapshot_player_nonblocking(account, revision, player);
     drop(w);
-    {
-        let mut w = world.lock().await;
-        if w.online.contains_key(&player.name) {
-            w.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    crate::session::world_job::run(world, player, |w, job_player| {
+        crate::session::world_job::with_player(w, job_player, |w, player| {
+            if w.online.contains_key(&player.name) {
+                w.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     messages.push(S2cMsg::Inventory {
         inv: player.inventory.clone(),
         gold: player.gold,

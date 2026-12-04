@@ -146,12 +146,14 @@ pub(crate) async fn apply_trial_clear(
     let task_log_changed = player.task_state.transition_seq != task_before;
     w.snapshot_player_nonblocking(account, revision, player);
     drop(w);
-    {
-        let mut w = world.lock().await;
-        if w.online.contains_key(&player.name) {
-            w.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    crate::session::world_job::run(world, player, |w, job_player| {
+        crate::session::world_job::with_player(w, job_player, |w, player| {
+            if w.online.contains_key(&player.name) {
+                w.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     messages.push(S2cMsg::Inventory {
         inv: player.inventory.clone(),
         gold: player.gold,

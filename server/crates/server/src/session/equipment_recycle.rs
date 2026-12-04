@@ -54,14 +54,16 @@ pub(super) async fn auto_recycle(player: &mut PlayerState, world: &SharedWorld) 
     if !player.equipment_progress.auto_recycle.active() {
         return Vec::new();
     }
-    let outcome = {
-        let world = world.lock().await;
-        recycle_decompose::auto_recycle_new_items(
-            decompose_context(&world),
-            player,
-            &mut rand::thread_rng(),
-        )
-    };
+    let outcome = crate::session::world_job::run(world, player, |world, job_player| {
+        crate::session::world_job::with_player(world, job_player, |world, player| {
+            recycle_decompose::auto_recycle_new_items(
+                decompose_context(&world),
+                player,
+                &mut rand::thread_rng(),
+            )
+        })
+    })
+    .await;
     let Some(outcome) = outcome else {
         return Vec::new();
     };

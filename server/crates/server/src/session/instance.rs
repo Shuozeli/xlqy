@@ -366,10 +366,12 @@ pub(super) async fn handle_tower_chat_command(
     else {
         return Ok(false);
     };
-    let allowed = {
-        let w = world.lock().await;
-        w.debug_simulation || player.account_kind != 0
-    };
+    let allowed = crate::session::world_job::run(world, player, |w, job_player| {
+        crate::session::world_job::with_player(w, job_player, |w, player| {
+            w.debug_simulation || player.account_kind != 0
+        })
+    })
+    .await;
     if !allowed {
         write_private_system_text(writer, xlqy3_shared::tr!("通天塔请通过杭州城活动大使进入")).await?;
         return Ok(true);
@@ -471,20 +473,22 @@ pub(super) async fn deliver_dungeon_event(
         }
         DungeonSessionEvent::Mail(order) => {
             let mailed = player.mailbox.next_id;
-            let line = {
-                let w = world.lock().await;
-                let now = w.simulation_clock.unix_time_ms() as i64;
-                let line = crate::mailbox::send_rewards(
-                    player,
-                    order.title,
-                    order.body,
-                    order.source,
-                    &order.rewards,
-                    now,
-                );
-                w.snapshot_player_nonblocking(account, revision, player);
-                line
-            };
+            let line = crate::session::world_job::run(world, player, |w, job_player| {
+                crate::session::world_job::with_player(w, job_player, |w, player| {
+                    let now = w.simulation_clock.unix_time_ms() as i64;
+                    let line = crate::mailbox::send_rewards(
+                        player,
+                        order.title,
+                        order.body,
+                        order.source,
+                        &order.rewards,
+                        now,
+                    );
+                    w.snapshot_player_nonblocking(account, revision, player);
+                    line
+                })
+            })
+            .await;
             if let Some(line) = line {
                 super::write_s2c_messages(writer, &[system_text(line)]).await?;
             }
@@ -585,12 +589,14 @@ pub(super) async fn apply_floor_clear(
     let task_log_changed = player.task_state.transition_seq != before.task_state.transition_seq;
     w.snapshot_player_nonblocking(account, revision, player);
     drop(w);
-    {
-        let mut w = world.lock().await;
-        if w.online.contains_key(&player.name) {
-            w.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    crate::session::world_job::run(world, player, |w, job_player| {
+        crate::session::world_job::with_player(w, job_player, |w, player| {
+            if w.online.contains_key(&player.name) {
+                w.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     messages.push(inventory_message(player));
     messages.push(state_update(player, world).await);
     if task_log_changed {
