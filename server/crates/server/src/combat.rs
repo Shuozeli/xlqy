@@ -947,7 +947,11 @@ impl AttackPublication {
     }
 
     pub(crate) async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    pub(crate) fn publish_in(self, world: &mut crate::world::World) {
         for reward in self.remote_rewards {
             let target = reward.target_player.clone();
             world
@@ -1069,7 +1073,6 @@ impl AttackPublication {
         for error in self.source_runtime_errors {
             tracing::warn!(%error, "source death-script runtime error");
         }
-        drop(world);
         drop(self.source_script_guard);
     }
 
@@ -1077,7 +1080,11 @@ impl AttackPublication {
     /// committed. A dead NPC cannot accept another hit, so this conditional
     /// replacement cannot erase a later contributor's successful attack.
     pub(crate) async fn rollback(&self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.rollback_in(&mut *world.lock().await)
+    }
+
+    /// [`rollback`] on the world itself (inside a world job).
+    pub(crate) fn rollback_in(&self, world: &mut crate::world::World) {
         if let Some(before) = &self.source_script_before {
             world.source_death_scripts.restore_state(before.clone());
         }
@@ -1108,8 +1115,17 @@ pub async fn process_pvp_basic_attack(
     world: &SharedWorld,
     ability: &str,
 ) -> Result<bool> {
+    process_pvp_basic_attack_in(target_id, player, &mut *world.lock().await, ability)
+}
+
+/// [`process_pvp_basic_attack`] on the world itself (inside a world job).
+pub fn process_pvp_basic_attack_in(
+    target_id: &str,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    ability: &str,
+) -> Result<bool> {
     let mut rng = rand::rngs::SmallRng::from_entropy();
-    let world = world.lock().await;
     let target =
         match world.validate_basic_player_target(&player.map, player.x, player.y, target_id) {
             Ok(target) => target.clone(),
@@ -1355,6 +1371,23 @@ pub async fn process_summon_target_attack(
     action_kind: ActionKind,
     ability: &str,
 ) -> Result<Option<AttackResult>> {
+    process_summon_target_attack_in(
+        target_id,
+        player,
+        &mut *world.lock().await,
+        action_kind,
+        ability,
+    )
+}
+
+/// [`process_summon_target_attack`] on the world itself (inside a world job).
+pub fn process_summon_target_attack_in(
+    target_id: &str,
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    action_kind: ActionKind,
+    ability: &str,
+) -> Result<Option<AttackResult>> {
     if player.life <= 0 || player.dead {
         return Ok(None);
     }
@@ -1371,7 +1404,7 @@ pub async fn process_summon_target_attack(
         target_before,
         direction,
     ) = {
-        let mut w = world.lock().await;
+        let w = &mut *world;
         let target = match action_kind {
             ActionKind::BasicAttack => w.validate_basic_summon_target(player, target_id),
             ActionKind::Skill => w.validate_summon_attack_target(player, target_id),

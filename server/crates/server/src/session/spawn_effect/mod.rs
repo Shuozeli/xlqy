@@ -40,9 +40,16 @@ pub(crate) async fn publish_login_spawn_effect(
     player: &PlayerState,
     world: &SharedWorld,
 ) -> S2cMsg {
+    publish_login_spawn_effect_in(player, &mut *world.lock().await)
+}
+
+/// [`publish_login_spawn_effect`] on the world itself (inside a world job).
+pub(crate) fn publish_login_spawn_effect_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+) -> S2cMsg {
     let variant = rand::thread_rng().gen_range(SPAWN_EFFECT_VARIANTS);
     let message = player_spawn_effect(player, variant).message();
-    let world = world.lock().await;
     if let Some(map) = world.maps.get(&player.map) {
         map.broadcast(message.clone());
     }

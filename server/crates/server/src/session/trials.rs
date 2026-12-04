@@ -9,7 +9,7 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 use xlqy3_shared::pet_mount::Trial;
 
 use super::instance::TowerAttempt;
-use super::state_update;
+use super::state_update_with;
 use crate::dungeon::{self, DungeonSessionEvent};
 use crate::pet_mount::trials::{self, TrialClear};
 use crate::reward_grant::RewardSource;
@@ -90,10 +90,21 @@ pub(crate) async fn apply_trial_clear(
     world: &SharedWorld,
     clear: &TrialClear,
 ) -> Result<Vec<S2cMsg>> {
+    apply_trial_clear_in(account, revision, player, &mut *world.lock().await, clear)
+}
+
+/// [`apply_trial_clear`] on the world itself (inside a world job).
+pub(crate) fn apply_trial_clear_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    clear: &TrialClear,
+) -> Result<Vec<S2cMsg>> {
     if player.map != clear.key {
         return Ok(Vec::new());
     }
-    let w = world.lock().await;
+    let w = &mut *world;
     let Some(catalogue) = w.dungeons.trials.as_ref() else {
         return Ok(Vec::new());
     };
@@ -155,15 +166,13 @@ pub(crate) async fn apply_trial_clear(
     messages.extend(activity_texts.into_iter().map(system_text));
     let task_log_changed = player.task_state.transition_seq != task_before;
     w.snapshot_player_nonblocking(account, revision, player);
-    drop(w);
-    crate::session::world_job::run(world, player, |w, job_player| {
+    crate::session::world_job::run_in(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
             if w.online.contains_key(&player.name) {
                 w.online.insert(player.name.clone(), player.clone());
             }
         })
-    })
-    .await;
+    });
     messages.push(S2cMsg::Inventory {
         inv: player.inventory.clone(),
         gold: player.gold,
@@ -172,9 +181,9 @@ pub(crate) async fn apply_trial_clear(
         cloth_appearance: player.cloth_appearance,
         weapon_appearance: player.weapon_appearance,
     });
-    messages.push(state_update(player, world).await);
+    messages.push(state_update_with(player, &world.data));
     if task_log_changed {
-        messages.push(super::task_snapshot(player, world).await);
+        messages.push(crate::task_state::snapshot(player, &world.data));
     }
     Ok(messages)
 }

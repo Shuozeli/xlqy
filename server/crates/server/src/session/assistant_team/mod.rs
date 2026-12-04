@@ -70,6 +70,7 @@ fn accept_refusal(
     None
 }
 
+#[cfg(test)]
 pub(super) async fn accept(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -232,13 +233,12 @@ pub(super) fn accept_application_in(
     ])
 }
 
-pub(super) async fn auto_accept(
+pub(super) fn auto_accept_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     message: &S2cMsg,
 ) -> Option<Vec<S2cMsg>> {
     let (routed_to_assistant, should_accept) = {
-        let world = world.lock().await;
         let runtime = world.assistant_runtimes.get(&player.name);
         (
             source_routes_to_assistant(player, runtime),
@@ -253,7 +253,7 @@ pub(super) async fn auto_accept(
             leader,
             active: true,
         } => Some(if should_accept {
-            accept(player, world, leader).await.unwrap_or_default()
+            accept_in(player, world, leader).unwrap_or_default()
         } else {
             Vec::new()
         }),
@@ -261,9 +261,7 @@ pub(super) async fn auto_accept(
             applicant,
             active: true,
         } => Some(if should_accept {
-            accept_application(player, world, applicant)
-                .await
-                .unwrap_or_default()
+            accept_application_in(player, world, applicant).unwrap_or_default()
         } else {
             Vec::new()
         }),

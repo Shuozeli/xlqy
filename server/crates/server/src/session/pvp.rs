@@ -6,7 +6,7 @@
 //! analogue of `AddSpcHonor(Mpc, 1)` (GameServer GameMain.cpp:6433-6458).
 
 use super::{
-    cancel_pending_skill_cast, player_action_result, state_update, write_s2c_messages,
+    cancel_pending_skill_cast, player_action_result, state_update_with, write_s2c_messages,
     SessionTeleportPublication, TeleportPublication,
 };
 use crate::session::Out;
@@ -75,12 +75,35 @@ pub(crate) async fn deliver_kill_credit(
     visibility: &mut SessionVisibility,
     credit: PvpKillCredit,
 ) -> Result<()> {
+    deliver_kill_credit_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        writer,
+        map_rx,
+        visibility,
+        credit,
+    )
+}
+
+/// [`deliver_kill_credit`] on the world itself (inside a world job).
+pub(crate) fn deliver_kill_credit_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    visibility: &mut SessionVisibility,
+    credit: PvpKillCredit,
+) -> Result<()> {
     if credit.killer != player.name || credit.honor == 0 {
         return Ok(());
     }
     let before = player.clone();
     let (rules, map_pk_mode, prison_map) = {
-        let w = world.lock().await;
+        let w = &mut *world;
         (
             w.data.pk_rules,
             w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
@@ -128,7 +151,7 @@ pub(crate) async fn deliver_kill_credit(
     let mut world_publication = None;
     if moved {
         let (view, npcs, items, pk_mode, destination_rx, portals) = {
-            let w = world.lock().await;
+            let w = &mut *world;
             w.snapshot_player_nonblocking(account, revision, player);
             let map = w
                 .maps
@@ -166,8 +189,7 @@ pub(crate) async fn deliver_kill_credit(
             pk_mode,
             portals,
         };
-        let motion_plans =
-            super::npc_motion::plans_for_projection(world, &player.map, &enter_map).await;
+        let motion_plans = super::npc_motion::plans_in(world, &player.map, &enter_map);
         messages.push(action.clone());
         messages.push(enter_map);
         messages.extend(motion_plans);
@@ -188,7 +210,7 @@ pub(crate) async fn deliver_kill_credit(
             action,
         });
     } else {
-        let mut w = world.lock().await;
+        let w = &mut *world;
         w.snapshot_player_nonblocking(account, revision, player);
         if w.online.contains_key(&player.name) {
             w.online.insert(player.name.clone(), player.clone());
@@ -199,23 +221,23 @@ pub(crate) async fn deliver_kill_credit(
         honor: player.honor,
         fame: player.fame,
     });
-    messages.push(state_update(player, world).await);
+    messages.push(state_update_with(player, &world.data));
     let write_result = write_s2c_messages(writer, &messages);
     if let Some(publication) = session_publication {
         publication.publish(map_rx, visibility);
     }
     if let Some(publication) = world_publication {
-        publication.publish(world).await;
+        publication.publish_in(world);
     }
     {
-        let mut w = world.lock().await;
+        let w = &mut *world;
         if let Some(map) = w.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
                 npc: crate::world::player_view(player, &w.data),
             });
         }
         for text in world_texts {
-            announce_to_world(&mut w, text);
+            announce_to_world(&mut *w, text);
         }
     }
     write_result

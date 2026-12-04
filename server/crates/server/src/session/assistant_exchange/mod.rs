@@ -227,7 +227,15 @@ pub(super) async fn before_navigation_callback(
     world: &SharedWorld,
     now_ms: u64,
 ) -> bool {
-    let mut world = world.lock().await;
+    before_navigation_callback_in(player, &mut *world.lock().await, now_ms)
+}
+
+/// [`before_navigation_callback`] on the world itself (inside a world job).
+pub(super) fn before_navigation_callback_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    now_ms: u64,
+) -> bool {
     let Some(exchange) = world.assistant_exchanges.get(&player.name).cloned() else {
         return false;
     };
@@ -262,7 +270,7 @@ pub(super) async fn before_navigation_callback(
         (selected.destination != route.route_destination).then_some(selected.destination);
     assistant_motion::reaffirm_existing_run(
         player,
-        &mut world,
+        &mut *world,
         exchange.run_id,
         exchange.revision,
         exchange.pending_navigation_id.expect("retained route ID"),

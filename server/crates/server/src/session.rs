@@ -139,7 +139,14 @@ use projection::{
 };
 
 pub(crate) async fn friend_list_snapshot(world: &SharedWorld, player: &PlayerState) -> S2cMsg {
-    let world = world.lock().await;
+    friend_list_snapshot_in(&mut *world.lock().await, player)
+}
+
+/// [`friend_list_snapshot`] on the world itself (inside a world job).
+pub(crate) fn friend_list_snapshot_in(
+    world: &mut crate::world::World,
+    player: &PlayerState,
+) -> S2cMsg {
     friend_list_message(&world, player)
 }
 
@@ -613,12 +620,20 @@ pub(crate) async fn register_online_player(
     account: &str,
     player: &PlayerState,
 ) -> Result<String> {
+    register_online_player_in(&mut *world.lock().await, account, player)
+}
+
+/// [`register_online_player`] on the world itself (inside a world job).
+pub(crate) fn register_online_player_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+) -> Result<String> {
     anyhow::ensure!(!account.trim().is_empty(), "online session has no account");
     anyhow::ensure!(
         !player.name.trim().is_empty(),
         "online session has no character"
     );
-    let mut world = world.lock().await;
     if world.character_sessions.contains_key(&player.name)
         || world.managed_characters.contains_key(&player.name)
     {
@@ -680,7 +695,7 @@ pub(crate) async fn register_online_player(
     social_notices::publish_partner_presence(&world, player, true);
     world.register_npc_detection_player(&player.name, player.online_time_secs);
     world.sync_owned_pet(player);
-    resume_team_slot(&mut world, player);
+    resume_team_slot(&mut *world, player);
     Ok(token)
 }
 
@@ -732,7 +747,16 @@ pub(crate) async fn take_npc_hit_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>> {
-    let mut world = world.lock().await;
+    take_npc_hit_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_npc_hit_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_npc_hit_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -751,7 +775,16 @@ pub(crate) async fn take_combat_reward_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>> {
-    let mut world = world.lock().await;
+    take_combat_reward_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_combat_reward_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_combat_reward_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -773,7 +806,16 @@ pub(crate) async fn take_vending_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
-    let mut world = world.lock().await;
+    take_vending_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_vending_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_vending_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -792,7 +834,16 @@ pub(crate) async fn take_gold_update_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>> {
-    let mut world = world.lock().await;
+    take_gold_update_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_gold_update_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_gold_update_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -811,7 +862,16 @@ pub(crate) async fn take_remote_recall_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>> {
-    let mut world = world.lock().await;
+    take_remote_recall_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_remote_recall_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_remote_recall_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -833,7 +893,16 @@ pub(crate) async fn take_friend_list_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>> {
-    let mut world = world.lock().await;
+    take_friend_list_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_friend_list_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_friend_list_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -852,7 +921,16 @@ pub(crate) async fn take_storage_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
-    let mut world = world.lock().await;
+    take_storage_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_storage_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_storage_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -874,7 +952,16 @@ pub(crate) async fn take_session_message_receiver(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<S2cMsg>> {
-    let mut world = world.lock().await;
+    take_session_message_receiver_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`take_session_message_receiver`] on the world itself (inside a world job).
+pub(crate) fn take_session_message_receiver_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<S2cMsg>> {
     let owns_session = world
         .character_sessions
         .get(&player.name)
@@ -1294,7 +1381,15 @@ pub(crate) async fn managed_character_selection_preview(
     account: &str,
     character: &str,
 ) -> Result<Option<PlayerState>> {
-    let world = world.lock().await;
+    managed_character_selection_preview_in(&mut *world.lock().await, account, character)
+}
+
+/// [`managed_character_selection_preview`] on the world itself (inside a world job).
+pub(crate) fn managed_character_selection_preview_in(
+    world: &mut crate::world::World,
+    account: &str,
+    character: &str,
+) -> Result<Option<PlayerState>> {
     if let Some(managed) = world.managed_characters.get(character) {
         anyhow::ensure!(managed.account == account, "角色已经在线");
         anyhow::ensure!(managed.claim_token.is_none(), "角色已经在线");
@@ -1326,8 +1421,17 @@ pub(crate) async fn unregister_online_player(
     player: &PlayerState,
     token: &str,
 ) -> bool {
-    let mut world = world.lock().await;
-    unregister_online_player_locked(&mut world, account, player, token)
+    unregister_online_player_in(&mut *world.lock().await, account, player, token)
+}
+
+/// [`unregister_online_player`] on the world itself (inside a world job).
+pub(crate) fn unregister_online_player_in(
+    world: &mut crate::world::World,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> bool {
+    unregister_online_player_locked(&mut *world, account, player, token)
 }
 
 fn unregister_online_player_locked(
@@ -1544,9 +1648,16 @@ async fn managed_character_still_active(
     player_name: &str,
     actor_token: &str,
 ) -> bool {
+    managed_character_still_active_in(&mut *world.lock().await, player_name, actor_token)
+}
+
+/// [`managed_character_still_active`] on the world itself (inside a world job).
+fn managed_character_still_active_in(
+    world: &mut crate::world::World,
+    player_name: &str,
+    actor_token: &str,
+) -> bool {
     world
-        .lock()
-        .await
         .managed_characters
         .get(player_name)
         .is_some_and(|managed| managed.actor_token == actor_token)
@@ -2024,7 +2135,15 @@ async fn source_character_creation_online_error(
     account: &str,
     name: &str,
 ) -> Option<String> {
-    let world = world.lock().await;
+    source_character_creation_online_error_in(&mut *world.lock().await, account, name)
+}
+
+/// [`source_character_creation_online_error`] on the world itself (inside a world job).
+fn source_character_creation_online_error_in(
+    world: &mut crate::world::World,
+    account: &str,
+    name: &str,
+) -> Option<String> {
     let name_online = world
         .character_sessions
         .keys()
@@ -2772,9 +2891,12 @@ async fn resume_step(
 
 /// Whether any character of `account` still has a live session.
 async fn account_online(world: &SharedWorld, account: &str) -> bool {
+    account_online_in(&mut *world.lock().await, account)
+}
+
+/// [`account_online`] on the world itself (inside a world job).
+fn account_online_in(world: &mut crate::world::World, account: &str) -> bool {
     world
-        .lock()
-        .await
         .character_sessions
         .values()
         .any(|active| active.account == account)
@@ -2825,7 +2947,16 @@ pub(crate) async fn knock_off_mount_after_hit(
     world: &SharedWorld,
     rng: &mut impl rand::Rng,
 ) -> bool {
-    let world = world.lock().await;
+    knock_off_mount_after_hit_in(player, life_before, &mut *world.lock().await, rng)
+}
+
+/// [`knock_off_mount_after_hit`] on the world itself (inside a world job).
+pub(crate) fn knock_off_mount_after_hit_in(
+    player: &mut PlayerState,
+    life_before: i32,
+    world: &mut crate::world::World,
+    rng: &mut impl rand::Rng,
+) -> bool {
     let now = world.simulation_clock.now();
     let ground_passable =
         world
@@ -3693,9 +3824,15 @@ pub(crate) async fn next_source_sleep_deadline(
     world: &SharedWorld,
     player_name: &str,
 ) -> Option<Instant> {
+    next_source_sleep_deadline_in(&mut *world.lock().await, player_name)
+}
+
+/// [`next_source_sleep_deadline`] on the world itself (inside a world job).
+pub(crate) fn next_source_sleep_deadline_in(
+    world: &mut crate::world::World,
+    player_name: &str,
+) -> Option<Instant> {
     world
-        .lock()
-        .await
         .task_dialogues
         .get(player_name)
         .and_then(crate::task_ir::TaskDialogueSession::source_sleep_deadline)
@@ -3705,9 +3842,15 @@ pub(crate) async fn next_screen_fade_deadline(
     world: &SharedWorld,
     player_name: &str,
 ) -> Option<Instant> {
+    next_screen_fade_deadline_in(&mut *world.lock().await, player_name)
+}
+
+/// [`next_screen_fade_deadline`] on the world itself (inside a world job).
+pub(crate) fn next_screen_fade_deadline_in(
+    world: &mut crate::world::World,
+    player_name: &str,
+) -> Option<Instant> {
     world
-        .lock()
-        .await
         .task_dialogues
         .get(player_name)
         .and_then(crate::task_ir::TaskDialogueSession::screen_fade_deadline)
@@ -4223,7 +4366,15 @@ pub(crate) async fn next_effect_tick_deadline(
     world: &SharedWorld,
     clock: &dyn SimulationClock,
 ) -> Instant {
-    let epoch = world.lock().await.movement_timer_epoch;
+    next_effect_tick_deadline_in(&mut *world.lock().await, clock)
+}
+
+/// [`next_effect_tick_deadline`] on the world itself (inside a world job).
+pub(crate) fn next_effect_tick_deadline_in(
+    world: &mut crate::world::World,
+    clock: &dyn SimulationClock,
+) -> Instant {
+    let epoch = world.movement_timer_epoch;
     movement::next_global_timer_boundary(epoch, clock.now())
 }
 
@@ -5168,6 +5319,25 @@ async fn complete_pending_resource_action(
     _storage_url: &str,
     writer: &mut Out,
 ) -> Result<()> {
+    complete_pending_resource_action_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        writer,
+    )
+}
+
+/// [`complete_pending_resource_action`] on the world itself (inside a world job).
+fn complete_pending_resource_action_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    writer: &mut Out,
+) -> Result<()> {
     let Some(pending) = player.pending_resource_action.as_ref() else {
         return Ok(());
     };
@@ -5175,7 +5345,7 @@ async fn complete_pending_resource_action(
         return Ok(());
     }
     if pending.treasure {
-        return treasure::complete(account, revision, player, world, writer).await;
+        return treasure::complete_in(account, revision, player, world, writer);
     }
     let pending = pending.clone();
     let before = player.clone();
@@ -5185,7 +5355,7 @@ async fn complete_pending_resource_action(
     let mut skill_changed = false;
 
     {
-        let mut w = world.lock().await;
+        let w = &mut *world;
         let expected_state = match pending.interaction {
             EntityInteraction::Item => EntityState::Gather,
             EntityInteraction::Dig => EntityState::Dig,
@@ -5285,7 +5455,6 @@ async fn complete_pending_resource_action(
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
                 direct_messages.push(action);
-                drop(w);
                 for message in direct_messages {
                     writer.push(Outgoing::Message(message));
                 }
@@ -5296,7 +5465,7 @@ async fn complete_pending_resource_action(
         let catalogue_before = w.source_gathering.clone();
         let mut rng = rand::thread_rng();
         let random_phase = apply_source_gathering_random_phase_with_rng(
-            &mut w,
+            &mut *w,
             player,
             &pending,
             npc_index,
@@ -5447,7 +5616,10 @@ async fn complete_pending_resource_action(
         }));
     }
     if player.task_state.transition_seq != task_transition_before {
-        writer.push(Outgoing::Message(task_snapshot(player, world).await));
+        writer.push(Outgoing::Message(crate::task_state::snapshot(
+            player,
+            &world.data,
+        )));
     }
     Ok(())
 }
@@ -5465,6 +5637,25 @@ async fn advance_owned_pet_hit(
     _storage_url: &str,
     hit: crate::world::NpcAggroHit,
 ) -> Result<Vec<S2cMsg>> {
+    advance_owned_pet_hit_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        hit,
+    )
+}
+
+/// [`advance_owned_pet_hit`] on the world itself (inside a world job).
+fn advance_owned_pet_hit_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    hit: crate::world::NpcAggroHit,
+) -> Result<Vec<S2cMsg>> {
     if hit.target_entity_id != format!("entity/pet/{}", player.name)
         || hit.target_player != player.name
         || hit.map_id != player.map
@@ -5474,7 +5665,6 @@ async fn advance_owned_pet_hit(
 
     let before = player.clone();
     let mut rng = rand::rngs::SmallRng::from_entropy();
-    let mut world = world.lock().await;
     let skills = world.data.skills.clone();
     let Some(plan) = world
         .maps
@@ -5851,10 +6041,17 @@ async fn begin_source_player_death_dialogue(
     player: &mut PlayerState,
     world: &SharedWorld,
 ) -> Result<(TaskDialoguePublication, crate::task_ir::DialogueAdvance)> {
+    begin_source_player_death_dialogue_in(player, &mut *world.lock().await)
+}
+
+/// [`begin_source_player_death_dialogue`] on the world itself (inside a world job).
+fn begin_source_player_death_dialogue_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+) -> Result<(TaskDialoguePublication, crate::task_ir::DialogueAdvance)> {
     anyhow::ensure!(player.dead && player.life == 0, "player is not dead");
     let checkpoint = player.clone();
-    let result = async {
-        let mut world = world.lock().await;
+    let result = (|| -> Result<_> {
         let script = world
             .data
             .task_ir
@@ -5957,8 +6154,7 @@ async fn begin_source_player_death_dialogue(
             after: Some(dialogue),
         };
         Ok((publication, advance))
-    }
-    .await;
+    })();
     if result.is_err() {
         *player = checkpoint;
     }
@@ -6007,6 +6203,25 @@ pub(crate) async fn advance_pvp_hit(
     _storage_url: &str,
     hit: crate::world::PvpHit,
 ) -> Result<Vec<S2cMsg>> {
+    advance_pvp_hit_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        hit,
+    )
+}
+
+/// [`advance_pvp_hit`] on the world itself (inside a world job).
+pub(crate) fn advance_pvp_hit_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    hit: crate::world::PvpHit,
+) -> Result<Vec<S2cMsg>> {
     anyhow::ensure!(
         !account.trim().is_empty(),
         "authenticated session has no account"
@@ -6021,7 +6236,6 @@ pub(crate) async fn advance_pvp_hit(
     }
 
     let (attacker, attacker_id, map_pk_mode, same_party, rules, player_stats, skill_effect) = {
-        let world = world.lock().await;
         let Some(attacker) = world
             .online
             .get(&hit.attacker_name)
@@ -6137,7 +6351,6 @@ pub(crate) async fn advance_pvp_hit(
     // `DelSpcHurt` runs `SetSpcStateEffect(Spc, Skill, FALSE)` before the
     // `SpcBeAttackByMpc` damage.
     if let Some((template, level, learned_level)) = &skill_effect {
-        let world = world.lock().await;
         crate::effects::apply_npc_skill_to_player(
             player,
             &world.data.skills,
@@ -6162,7 +6375,7 @@ pub(crate) async fn advance_pvp_hit(
     let pvp_armour_wear = if hit.is_miss {
         crate::equipment::WeaponWearOutcome::default()
     } else {
-        let world_guard = world.lock().await;
+        let world_guard = &mut *world;
         crate::combat::apply_source_armour_wear(
             player,
             &world_guard.data.items,
@@ -6180,7 +6393,6 @@ pub(crate) async fn advance_pvp_hit(
         if hit.is_miss || died || matches!(hit.source, crate::world::PvpHitSource::Rebound) {
             crate::effects::OnHitReaction::default()
         } else {
-            let world = world.lock().await;
             crate::effects::apply_on_hit_reaction(
                 player,
                 &world.data.skills,
@@ -6189,13 +6401,12 @@ pub(crate) async fn advance_pvp_hit(
             )
         };
     let knocked_off_mount = !died
-        && knock_off_mount_after_hit(
+        && knock_off_mount_after_hit_in(
             player,
             before.life,
             world,
             &mut rand::rngs::SmallRng::from_entropy(),
-        )
-        .await;
+        );
     let mut penalty = crate::death::DeathPenalty::default();
     let mut honor_gain = 0;
     let mut arena_exp = 0;
@@ -6233,7 +6444,6 @@ pub(crate) async fn advance_pvp_hit(
                 crate::social::apply_prison(player, hours);
             }
         }
-        let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
             &world.data.items,
@@ -6244,10 +6454,10 @@ pub(crate) async fn advance_pvp_hit(
     }
 
     let death_dialogue_start = if died {
-        match begin_source_player_death_dialogue(player, world).await {
+        match begin_source_player_death_dialogue_in(player, world) {
             Ok(started) => Some(started),
             Err(error) => {
-                restore_authenticated_player(player, &before, world).await;
+                restore_authenticated_player_in(player, &before, world);
                 return Err(error).context("selected source PvP-death dialogue failed");
             }
         }
@@ -6255,18 +6465,15 @@ pub(crate) async fn advance_pvp_hit(
         None
     };
     let death_task_messages = if let Some((_, advance)) = death_dialogue_start.as_ref() {
-        task_mutation_messages(player, world, &advance.effects).await
+        task_mutation_messages_in(player, world, &advance.effects)
     } else {
         Vec::new()
     };
 
-    world
-        .lock()
-        .await
-        .snapshot_player_nonblocking(account, revision, player);
+    world.snapshot_player_nonblocking(account, revision, player);
     let death_dialogue = if let Some((mut publication, advance)) = death_dialogue_start {
         publication.synchronize_durable_variables(player);
-        publication.publish(world).await;
+        publication.publish_in(world);
         Some(advance)
     } else {
         None
@@ -6333,7 +6540,7 @@ pub(crate) async fn advance_pvp_hit(
     });
 
     let mut appeared_items = Vec::new();
-    world_job::run(world, player, |world, job_player| {
+    world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             if died {
                 world.clear_owned_summon_target_on_owner_death(&player.name, &player.map);
@@ -6466,8 +6673,7 @@ pub(crate) async fn advance_pvp_hit(
                 }
             }
         })
-    })
-    .await;
+    });
 
     let mut direct = vec![attack, legacy_hit];
     if let Some(death) = death {
@@ -6483,14 +6689,14 @@ pub(crate) async fn advance_pvp_hit(
         direct.push(friend_relations_message(player));
     }
     if knocked_off_mount {
-        direct.push(mount_appearance(player, &world.lock().await.data));
+        direct.push(mount_appearance(player, &world.data));
     }
-    direct.push(state_update(player, world).await);
+    direct.push(state_update_with(player, &world.data));
     if pvp_armour_wear.durability_changed && !died {
         direct.push(inventory_update(player));
     }
     if died {
-        direct.push(attr_update(player, world).await);
+        direct.push(attr_update_with(player, &world.data));
         direct.push(S2cMsg::Inventory {
             inv: player.inventory.clone(),
             gold: player.gold,
@@ -6506,7 +6712,7 @@ pub(crate) async fn advance_pvp_hit(
             }
             direct.extend(death_task_messages);
             if advance.mutated {
-                direct.push(task_snapshot(player, world).await);
+                direct.push(crate::task_state::snapshot(player, &world.data));
             }
         }
     }
@@ -6545,6 +6751,25 @@ async fn advance_player_skill_effect(
     _storage_url: &str,
     effect: crate::world::PlayerSkillEffect,
 ) -> Result<Vec<S2cMsg>> {
+    advance_player_skill_effect_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        effect,
+    )
+}
+
+/// [`advance_player_skill_effect`] on the world itself (inside a world job).
+fn advance_player_skill_effect_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    effect: crate::world::PlayerSkillEffect,
+) -> Result<Vec<S2cMsg>> {
     anyhow::ensure!(
         !account.trim().is_empty(),
         "authenticated session has no account"
@@ -6556,7 +6781,6 @@ async fn advance_player_skill_effect(
         return Ok(Vec::new());
     }
     let (template, level, function, pk_mode, life_max) = {
-        let world = world.lock().await;
         let Some(template) = world.data.skills.get_by_id(&effect.skill_id).cloned() else {
             return Ok(Vec::new());
         };
@@ -6607,7 +6831,6 @@ async fn advance_player_skill_effect(
         }
         revived
     } else {
-        let world = world.lock().await;
         crate::effects::apply_incoming_player_skill(
             player,
             &world.data.skills,
@@ -6623,14 +6846,11 @@ async fn advance_player_skill_effect(
     let before_durable = serde_json::to_vec(&before)?;
     let after_durable = serde_json::to_vec(&*player)?;
     if before_durable != after_durable {
-        world
-            .lock()
-            .await
-            .snapshot_player_nonblocking(account, revision, player);
+        world.snapshot_player_nonblocking(account, revision, player);
     }
 
     let mut lifecycle_messages = Vec::new();
-    world_job::run(world, player, |world, job_player| {
+    world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 if world.online.contains_key(&player.name) {
@@ -6667,9 +6887,8 @@ async fn advance_player_skill_effect(
                 }
             })
         })
-    })
-    .await?;
-    lifecycle_messages.push(state_update(player, world).await);
+    })?;
+    lifecycle_messages.push(state_update_with(player, &world.data));
     Ok(lifecycle_messages)
 }
 
@@ -6887,6 +7106,25 @@ pub(crate) async fn advance_gold_update_event(
     _storage_url: &str,
     event: crate::world::GoldUpdateSessionEvent,
 ) -> Result<Vec<S2cMsg>> {
+    advance_gold_update_event_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        event,
+    )
+}
+
+/// [`advance_gold_update_event`] on the world itself (inside a world job).
+pub(crate) fn advance_gold_update_event_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    event: crate::world::GoldUpdateSessionEvent,
+) -> Result<Vec<S2cMsg>> {
     anyhow::ensure!(
         !account.trim().is_empty(),
         "authenticated session has no account"
@@ -6894,15 +7132,14 @@ pub(crate) async fn advance_gold_update_event(
     player.gold = event.gold;
     player.store_gold = event.store_gold;
     player.item_gold = event.item_gold;
-    world_job::run(world, player, |world, job_player| {
+    world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             world.snapshot_player_nonblocking(account, revision, player);
             if world.online.contains_key(&player.name) {
                 world.online.insert(player.name.clone(), player.clone());
             }
         })
-    })
-    .await;
+    });
     let mut messages = vec![S2cMsg::GoldUpdate {
         gold: player.gold,
         store_gold: player.store_gold,
@@ -7039,6 +7276,17 @@ async fn advance_vending_words_event(
     world: &SharedWorld,
     request: crate::world::VendingWordsRequest,
 ) -> Result<Vec<S2cMsg>> {
+    advance_vending_words_event_in(account, revision, player, &mut *world.lock().await, request)
+}
+
+/// [`advance_vending_words_event`] on the world itself (inside a world job).
+fn advance_vending_words_event_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    request: crate::world::VendingWordsRequest,
+) -> Result<Vec<S2cMsg>> {
     let mut changed = false;
     let result = match request.operation {
         crate::world::VendingWordsOperation::View => Ok(crate::vending::words(player)),
@@ -7050,7 +7298,6 @@ async fn advance_vending_words_event(
         }
     };
     if changed {
-        let mut world = world.lock().await;
         world.snapshot_player_nonblocking(account, revision, player);
         if world.online.contains_key(&player.name) {
             world.online.insert(player.name.clone(), player.clone());
@@ -8793,6 +9040,17 @@ async fn deliver_direct_trade_state(
     viewer: &str,
     reason: &str,
 ) -> Result<()> {
+    deliver_direct_trade_state_in(&mut *world.lock().await, writer, session, viewer, reason)
+}
+
+/// [`deliver_direct_trade_state`] on the world itself (inside a world job).
+fn deliver_direct_trade_state_in(
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    session: &crate::direct_trade::DirectTradeSession,
+    viewer: &str,
+    reason: &str,
+) -> Result<()> {
     let own = crate::direct_trade::state_message(session, viewer, reason)
         .ok_or_else(|| anyhow::anyhow!("direct-trade viewer is not a participant"))?;
     let (_, partner) = session
@@ -8801,7 +9059,7 @@ async fn deliver_direct_trade_state(
     let partner_name = partner.name.clone();
     let partner_message = crate::direct_trade::state_message(session, &partner_name, reason)
         .ok_or_else(|| anyhow::anyhow!("direct-trade partner is not a participant"))?;
-    let partner_sender = world.lock().await.mailboxes.messages.address(&partner_name);
+    let partner_sender = world.mailboxes.messages.address(&partner_name);
 
     send!(writer, own);
     if let Some(sender) = partner_sender {
@@ -8817,8 +9075,24 @@ async fn send_direct_trade_reason(
     partner_hint: &str,
     reason: &str,
 ) -> Result<()> {
+    send_direct_trade_reason_in(
+        &mut *world.lock().await,
+        writer,
+        viewer,
+        partner_hint,
+        reason,
+    )
+}
+
+/// [`send_direct_trade_reason`] on the world itself (inside a world job).
+fn send_direct_trade_reason_in(
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    viewer: &str,
+    partner_hint: &str,
+    reason: &str,
+) -> Result<()> {
     let session = {
-        let world = world.lock().await;
         world
             .direct_trade_by_player
             .get(viewer)
@@ -8849,11 +9123,30 @@ async fn abort_direct_trade_session(
     partner_hint: &str,
     reason: &str,
 ) -> Result<()> {
+    abort_direct_trade_session_in(
+        &mut *world.lock().await,
+        writer,
+        session_id,
+        viewer,
+        partner_hint,
+        reason,
+    )
+}
+
+/// [`abort_direct_trade_session`] on the world itself (inside a world job).
+fn abort_direct_trade_session_in(
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    session_id: &str,
+    viewer: &str,
+    partner_hint: &str,
+    reason: &str,
+) -> Result<()> {
     let (partner_name, partner_sender) = {
-        let mut world = world.lock().await;
         match world.direct_trade_by_player.get(viewer).cloned() {
             Some(active_id) if active_id == session_id => {
-                if let Some(session) = crate::direct_trade::remove_session(&mut world, session_id) {
+                if let Some(session) = crate::direct_trade::remove_session(&mut *world, session_id)
+                {
                     let partner_name = session
                         .sides(viewer)
                         .map(|(_, partner)| partner.name.clone())
@@ -9060,10 +9353,19 @@ async fn restore_idle_staged_trade_offers(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
+    restore_idle_staged_trade_offers_in(player, &mut *world.lock().await, writer)
+}
+
+/// [`restore_idle_staged_trade_offers`] on the world itself (inside a world job).
+fn restore_idle_staged_trade_offers_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+) -> Result<()> {
     if player.inventory.trade.iter().all(Option::is_none) {
         return Ok(());
     }
-    let moved = world_job::run(world, player, |w, job_player| {
+    let moved = world_job::run_in(world, player, |w, job_player| {
         world_job::with_player(w, job_player, |w, player| {
             crate::direct_trade::restore_staged_offers_when_idle(
                 player,
@@ -9071,8 +9373,7 @@ async fn restore_idle_staged_trade_offers(
                 &w.direct_trade_by_player,
             )
         })
-    })
-    .await;
+    });
     if moved > 0 {
         send!(writer, inventory_update(player));
     }
@@ -9797,6 +10098,25 @@ pub(crate) async fn advance_combat_reward(
     _storage_url: &str,
     reward: crate::world::CombatReward,
 ) -> Result<Vec<S2cMsg>> {
+    advance_combat_reward_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        _storage_url,
+        reward,
+    )
+}
+
+/// [`advance_combat_reward`] on the world itself (inside a world job).
+pub(crate) fn advance_combat_reward_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    _storage_url: &str,
+    reward: crate::world::CombatReward,
+) -> Result<Vec<S2cMsg>> {
     anyhow::ensure!(
         !account.trim().is_empty(),
         "authenticated session has no account"
@@ -9806,16 +10126,15 @@ pub(crate) async fn advance_combat_reward(
     }
 
     let before = player.clone();
-    let pet_exp_outcome = world_job::run(world, player, |world, job_player| {
+    let pet_exp_outcome = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             crate::pets::apply_combat_exp_calls(player, &world.data.items, &reward.pet_exp_calls)
         })
-    })
-    .await;
+    });
     let pet_exp_outcome = match pet_exp_outcome {
         Ok(outcome) => outcome,
         Err(error) => {
-            restore_authenticated_player(player, &before, world).await;
+            restore_authenticated_player_in(player, &before, world);
             return Err(error);
         }
     };
@@ -9832,7 +10151,6 @@ pub(crate) async fn advance_combat_reward(
         crate::player_log::kill(player, &reward.npc_name, &reward.map_id, reward.exp);
         // 活跃度: timed-event and world-boss kills of a contributor.
         let (today, manual, data) = {
-            let world = world.lock().await;
             (
                 crate::rewards::session::today(&world),
                 !crate::rewards::session::assistant_running(&world, &player.name),
@@ -9849,7 +10167,6 @@ pub(crate) async fn advance_combat_reward(
     }
     // 每日委托: kill progress; a reached count grants its reward at once.
     let commission_texts: Vec<String> = if reward.kill_credit {
-        let world = world.lock().await;
         let today = crate::rewards::session::today(&world);
         world
             .afk
@@ -9874,17 +10191,17 @@ pub(crate) async fn advance_combat_reward(
         Vec::new()
     };
     let moon_box_recheck = if reward.kill_credit {
-        match run_moon_box_kill_recheck(player, world, &reward.npc_name).await {
+        match run_moon_box_kill_recheck_in(player, world, &reward.npc_name) {
             Ok(advance) => advance,
             Err(error) => {
-                restore_authenticated_player(player, &before, world).await;
+                restore_authenticated_player_in(player, &before, world);
                 return Err(error);
             }
         }
     } else {
         None
     };
-    let script_applied = world_job::run(world, player, |world, job_player| {
+    let script_applied = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             crate::death_scripts::apply_player_operations(
                 player,
@@ -9893,10 +10210,9 @@ pub(crate) async fn advance_combat_reward(
                 crate::inventory::source_local_day(),
             )
         })
-    })
-    .await;
+    });
     leveled_up |= script_applied.leveled_up;
-    let fetch_maxima = world_job::run(world, player, |world, job_player| {
+    let fetch_maxima = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             crate::equipment::recalculate_player(
                 player,
@@ -9912,8 +10228,7 @@ pub(crate) async fn advance_combat_reward(
             };
             [stats.life_max, stats.thew_max, stats.mana_max]
         })
-    })
-    .await;
+    });
     if reward.fetch_on_kill {
         crate::effects::apply_equipment_fetch_with_maxima(player, fetch_maxima);
     }
@@ -9921,7 +10236,7 @@ pub(crate) async fn advance_combat_reward(
 
     let pet_level_effect = (pet_exp_outcome.levels_gained > 0)
         .then(|| crate::pets::level_effect_message(player, rand::thread_rng().gen_range(1..=5)));
-    world_job::run(world, player, |world, job_player| {
+    world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             world.snapshot_player_nonblocking(account, revision, player);
             synchronize_source_client_variables(&mut *world, player);
@@ -9940,8 +10255,7 @@ pub(crate) async fn advance_combat_reward(
                 world.publish_task_world_actions(advance.world_actions.clone());
             }
         })
-    })
-    .await;
+    });
 
     // The 你得到了N经验/元神/好感 lines are client projections of the stat
     // deltas (GameClient GameMain.cpp RecvSpcExp/Numen/Favor), so the server
@@ -9995,8 +10309,7 @@ pub(crate) async fn advance_combat_reward(
             level: new_level,
             base_pts: player.base_pts,
         });
-        messages
-            .push(crate::session::level_effect::publish_player_level_effect(player, world).await);
+        messages.push(crate::session::level_effect::publish_player_level_effect_in(player, world));
     }
     if reward.numen != 0
         || reward.script_operations.iter().any(|operation| {
@@ -10006,7 +10319,7 @@ pub(crate) async fn advance_combat_reward(
             )
         })
     {
-        messages.push(attr_update(player, world).await);
+        messages.push(attr_update_with(player, &world.data));
     }
     if pet_exp_outcome.levels_gained > 0 {
         messages.push(S2cMsg::Chat {
@@ -10037,9 +10350,9 @@ pub(crate) async fn advance_combat_reward(
             weapon_appearance: player.weapon_appearance,
         });
     }
-    messages.push(state_update(player, world).await);
+    messages.push(state_update_with(player, &world.data));
     if player.task_state.transition_seq != before.task_state.transition_seq {
-        messages.push(task_snapshot(player, world).await);
+        messages.push(crate::task_state::snapshot(player, &world.data));
     }
     if !commission_texts.is_empty() {
         messages.push(inventory_update(player));
@@ -10057,7 +10370,6 @@ pub(crate) async fn advance_combat_reward(
         || reward.favor != 0
         || !reward.script_operations.is_empty()
     {
-        let world = world.lock().await;
         if let Some(map) = world.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
                 npc: crate::world::player_view(player, &world.data),
@@ -10074,6 +10386,15 @@ pub(crate) async fn advance_combat_reward(
 async fn run_moon_box_kill_recheck(
     player: &mut PlayerState,
     world: &SharedWorld,
+    killed_npc: &str,
+) -> Result<Option<crate::task_ir::DialogueAdvance>> {
+    run_moon_box_kill_recheck_in(player, &mut *world.lock().await, killed_npc)
+}
+
+/// [`run_moon_box_kill_recheck`] on the world itself (inside a world job).
+fn run_moon_box_kill_recheck_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
     killed_npc: &str,
 ) -> Result<Option<crate::task_ir::DialogueAdvance>> {
     const GUARDIANS: [&str; 4] = ["守月火蟾精", "守月毒蟾蜍", "守月蓝毒蛙", "守月绿毒蛙"];
@@ -10094,7 +10415,7 @@ async fn run_moon_box_kill_recheck(
         return Ok(None);
     }
 
-    let advance = world_job::run(world, player, |world, job_player| {
+    let advance = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 let ir = world
@@ -10119,8 +10440,7 @@ async fn run_moon_box_kill_recheck(
                 )?
             })
         })
-    })
-    .await?;
+    })?;
     anyhow::ensure!(advance.complete, "月光宝盒 kill recheck attempted to yield");
     anyhow::ensure!(
         advance
@@ -10190,23 +10510,31 @@ pub(crate) fn write_s2c_messages(writer: &mut Out, messages: &[S2cMsg]) -> Resul
     Ok(())
 }
 
+#[cfg(test)]
+pub(crate) async fn prepare_private_session_messages(
+    player: &mut PlayerState,
+    world: &crate::world::SharedWorld,
+    message: S2cMsg,
+) -> Vec<S2cMsg> {
+    prepare_private_session_messages_in(player, &mut *world.lock().await, message)
+}
+
 /// Apply source assistant automation and reconcile a private session packet.
 ///
 /// Every playable transport drains the same private-message channel. Keeping
 /// the automation here prevents WebSocket, HTTP/3, QUIC, and gRPC sessions
 /// from silently bypassing source features such as assistant auto-team.
-pub(crate) async fn prepare_private_session_messages(
+pub(crate) fn prepare_private_session_messages_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     message: S2cMsg,
 ) -> Vec<S2cMsg> {
-    let mut messages = assistant_team::auto_accept(player, world, &message)
-        .await
-        .unwrap_or_else(|| vec![message]);
+    let mut messages =
+        assistant_team::auto_accept_in(player, world, &message).unwrap_or_else(|| vec![message]);
     for message in &messages {
         apply_private_session_message_to_player(player, message);
     }
-    if let Some(update) = restore_staged_offers_after_trade_end(player, world, &messages).await {
+    if let Some(update) = restore_staged_offers_after_trade_end_in(player, world, &messages) {
         messages.push(update);
     }
     messages
@@ -10217,9 +10545,9 @@ pub(crate) async fn prepare_private_session_messages(
 /// their staged `m_TradeItem` offers to the bag right then, instead of on the
 /// owner's next command: an idle player would otherwise keep seeing a bag
 /// without the offered items until they happened to act.
-async fn restore_staged_offers_after_trade_end(
+fn restore_staged_offers_after_trade_end_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     messages: &[S2cMsg],
 ) -> Option<S2cMsg> {
     let trade_ended = messages
@@ -10228,7 +10556,7 @@ async fn restore_staged_offers_after_trade_end(
     if !trade_ended || player.inventory.trade.iter().all(Option::is_none) {
         return None;
     }
-    let moved = world_job::run(world, player, |w, job_player| {
+    let moved = world_job::run_in(world, player, |w, job_player| {
         world_job::with_player(w, job_player, |w, player| {
             crate::direct_trade::restore_staged_offers_when_idle(
                 player,
@@ -10236,8 +10564,7 @@ async fn restore_staged_offers_after_trade_end(
                 &w.direct_trade_by_player,
             )
         })
-    })
-    .await;
+    });
     (moved > 0).then(|| inventory_update(player))
 }
 
@@ -10249,8 +10576,23 @@ pub(crate) async fn prepare_private_session_messages_with_visibility(
     visibility: &mut SessionVisibility,
     message: S2cMsg,
 ) -> Vec<S2cMsg> {
-    let messages = prepare_private_session_messages(player, world, message).await;
-    reconcile_private_session_messages_with_visibility(player, world, visibility, messages).await
+    prepare_private_session_messages_with_visibility_in(
+        player,
+        &mut *world.lock().await,
+        visibility,
+        message,
+    )
+}
+
+/// [`prepare_private_session_messages_with_visibility`] on the world itself (inside a world job).
+pub(crate) fn prepare_private_session_messages_with_visibility_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    visibility: &mut SessionVisibility,
+    message: S2cMsg,
+) -> Vec<S2cMsg> {
+    let messages = prepare_private_session_messages_in(player, world, message);
+    reconcile_private_session_messages_with_visibility_in(player, world, visibility, messages)
 }
 
 /// Also used by immediate team-accept replies: these introductions can race
@@ -10477,8 +10819,16 @@ async fn restore_authenticated_player(
     before: &PlayerState,
     world: &SharedWorld,
 ) {
+    restore_authenticated_player_in(player, before, &mut *world.lock().await)
+}
+
+/// [`restore_authenticated_player`] on the world itself (inside a world job).
+fn restore_authenticated_player_in(
+    player: &mut PlayerState,
+    before: &PlayerState,
+    world: &mut crate::world::World,
+) {
     *player = before.clone();
-    let mut world = world.lock().await;
     if world.online.contains_key(&player.name) {
         world.online.insert(player.name.clone(), player.clone());
     }
@@ -10561,36 +10911,45 @@ impl From<crate::combat::AttackPublication> for WorldMutationPublication {
 
 impl WorldMutationPublication {
     async fn rollback(&self, world: &SharedWorld) {
+        self.rollback_in(&mut *world.lock().await)
+    }
+
+    /// [`rollback`] on the world itself (inside a world job).
+    fn rollback_in(&self, world: &mut crate::world::World) {
         match self {
-            Self::Attack(publication) => publication.rollback(world).await,
-            Self::Catch(publication) => publication.rollback(world).await,
+            Self::Attack(publication) => publication.rollback_in(world),
+            Self::Catch(publication) => publication.rollback_in(world),
             Self::MapEvent(_) => {}
             Self::PlayerSkillEffect(_) => {}
             Self::PvpSkill(_) => {}
             Self::SkillRelocation(_) => {}
-            Self::SummonSacrifice(publication) => publication.rollback(world).await,
+            Self::SummonSacrifice(publication) => publication.rollback_in(world),
             Self::SummonReplace(_) => {}
         }
     }
 
     async fn publish(self, world: &SharedWorld) {
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
         match self {
-            Self::Attack(publication) => publication.publish(world).await,
-            Self::Catch(publication) => publication.publish(world).await,
-            Self::MapEvent(publication) => publication.publish(world).await,
+            Self::Attack(publication) => publication.publish_in(world),
+            Self::Catch(publication) => publication.publish_in(world),
+            Self::MapEvent(publication) => publication.publish_in(world),
             Self::PlayerSkillEffect(effect) => {
-                let world = world.lock().await;
                 let target = effect.target_player.clone();
                 world.mailboxes.combat.post(
                     &target,
                     crate::world::CombatSessionEvent::PlayerSkillEffect(effect),
                 );
             }
-            Self::PvpSkill(cast) => world.lock().await.queue_spc_pk_mpc(&cast),
-            Self::SkillRelocation(publication) => publication.publish(world).await,
-            Self::SummonSacrifice(publication) => publication.publish(world).await,
+            Self::PvpSkill(cast) => world.queue_spc_pk_mpc(&cast),
+            Self::SkillRelocation(publication) => publication.publish_in(world),
+            Self::SummonSacrifice(publication) => publication.publish_in(world),
             Self::SummonReplace(intent) => {
-                world.lock().await.publish_task_world_actions(vec![
+                world.publish_task_world_actions(vec![
                     crate::task_ir::TaskWorldAction::ReplaceSummon(intent),
                 ]);
             }
@@ -10599,8 +10958,7 @@ impl WorldMutationPublication {
 }
 
 impl SkillRelocationPublication {
-    async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+    fn publish_in(self, world: &mut crate::world::World) {
         if world.online.contains_key(&self.player.name) {
             world
                 .online
@@ -10622,7 +10980,7 @@ impl SkillRelocationPublication {
 }
 
 impl CatchPublication {
-    async fn rollback(&self, world: &SharedWorld) {
+    fn rollback_in(&self, world: &mut crate::world::World) {
         let Self::Success {
             map_id,
             index,
@@ -10632,7 +10990,6 @@ impl CatchPublication {
         else {
             return;
         };
-        let mut world = world.lock().await;
         let Some(map) = world.maps.get_mut(map_id) else {
             return;
         };
@@ -10643,8 +11000,7 @@ impl CatchPublication {
             .insert((*index).min(map.npcs.len()), before.clone());
     }
 
-    async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+    fn publish_in(self, world: &mut crate::world::World) {
         match self {
             Self::Success {
                 map_id,
@@ -10690,8 +11046,7 @@ impl CatchPublication {
 }
 
 impl MapEventPublication {
-    async fn publish(self, world: &SharedWorld) {
-        let world = world.lock().await;
+    fn publish_in(self, world: &mut crate::world::World) {
         if let Some(map) = world.maps.get(&self.map_id) {
             map.broadcast(self.event);
         }
@@ -10699,8 +11054,7 @@ impl MapEventPublication {
 }
 
 impl SummonSacrificePublication {
-    async fn rollback(&self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+    fn rollback_in(&self, world: &mut crate::world::World) {
         let Some(current) = world
             .maps
             .get_mut(&self.map_id)
@@ -10717,8 +11071,7 @@ impl SummonSacrificePublication {
         }
     }
 
-    async fn publish(self, world: &SharedWorld) {
-        let world = world.lock().await;
+    fn publish_in(self, world: &mut crate::world::World) {
         let Some(map) = world.maps.get(&self.map_id) else {
             return;
         };
@@ -10741,7 +11094,14 @@ async fn reserve_owned_summon_sacrifice(
     owner: &PlayerState,
     world: &SharedWorld,
 ) -> Option<SummonSacrificePublication> {
-    let mut world = world.lock().await;
+    reserve_owned_summon_sacrifice_in(owner, &mut *world.lock().await)
+}
+
+/// [`reserve_owned_summon_sacrifice`] on the world itself (inside a world job).
+fn reserve_owned_summon_sacrifice_in(
+    owner: &PlayerState,
+    world: &mut crate::world::World,
+) -> Option<SummonSacrificePublication> {
     let map = world.maps.get_mut(&owner.map)?;
     let summon = map.npcs.iter_mut().find(|npc| {
         npc.entity_kind == EntityKind::Summon
@@ -11969,17 +12329,23 @@ fn commit_global_item_proposals(
 
 impl TaskWorldPublication {
     async fn publish(self, world: &SharedWorld) {
-        world.lock().await.publish_task_world_actions(self.actions);
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
+        world.publish_task_world_actions(self.actions);
     }
 }
 
 impl PlayerIdentityPublication {
     async fn publish(self, world: &SharedWorld) {
-        world.lock().await.publish_player_identity_rename(
-            &self.old_name,
-            &self.new_name,
-            self.player.as_ref(),
-        );
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
+        world.publish_player_identity_rename(&self.old_name, &self.new_name, self.player.as_ref());
     }
 }
 
@@ -11999,7 +12365,11 @@ impl TaskDialoguePublication {
     }
 
     async fn rollback(&self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.rollback_in(&mut *world.lock().await)
+    }
+
+    /// [`rollback`] on the world itself (inside a world job).
+    fn rollback_in(&self, world: &mut crate::world::World) {
         world.task_dialogues.remove(&self.player_name);
         if let Some(dialogue) = &self.before {
             world
@@ -12009,7 +12379,11 @@ impl TaskDialoguePublication {
     }
 
     async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
         world.task_dialogues.remove(&self.player_name);
         if world.character_sessions.contains_key(&self.player_name) {
             world
@@ -12028,7 +12402,11 @@ impl TaskDialoguePublication {
 
 impl PlayerStatePublication {
     async fn publish(self, before: &PlayerState, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.publish_in(before, &mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, before: &PlayerState, world: &mut crate::world::World) {
         // Only fields present in the nearby-player projection are public.
         // Inventory, gold, numen, task data, and automatic-recovery reserves
         // remain actor-private; life/stat/appearance changes still publish.
@@ -12105,7 +12483,11 @@ fn observer_projection_detects_vending_but_not_private_economy_changes() {
 
 impl RemoteTeammatePlayerPublication {
     async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
         // Never resurrect a target which disconnected after the atomic save.
         // While it remains online, install the committed owner proposal and
         // emit the source body-change packet even when the appearance word was
@@ -12134,8 +12516,16 @@ async fn rollback_source_script_state(
     before: Option<&crate::death_scripts::SourceScriptState>,
     drops_before: Option<&crate::loot::SourceDropCatalogue>,
 ) {
+    rollback_source_script_state_in(&mut *world.lock().await, before, drops_before)
+}
+
+/// [`rollback_source_script_state`] on the world itself (inside a world job).
+fn rollback_source_script_state_in(
+    world: &mut crate::world::World,
+    before: Option<&crate::death_scripts::SourceScriptState>,
+    drops_before: Option<&crate::loot::SourceDropCatalogue>,
+) {
     if before.is_some() || drops_before.is_some() {
-        let mut world = world.lock().await;
         if let Some(before) = before {
             world.source_death_scripts.restore_state(before.clone());
         }
@@ -12147,7 +12537,11 @@ async fn rollback_source_script_state(
 
 impl FloorPickupPublication {
     async fn rollback(&self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.rollback_in(&mut *world.lock().await)
+    }
+
+    /// [`rollback`] on the world itself (inside a world job).
+    fn rollback_in(&self, world: &mut crate::world::World) {
         let Some(map) = world.maps.get_mut(&self.map_id) else {
             return;
         };
@@ -12158,7 +12552,11 @@ impl FloorPickupPublication {
     }
 
     async fn publish(self, world: &SharedWorld) {
-        let world = world.lock().await;
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
         if let Some(map) = world.maps.get(&self.map_id) {
             map.broadcast(self.action);
             map.broadcast(S2cMsg::FloorItem {
@@ -12171,7 +12569,11 @@ impl FloorPickupPublication {
 
 impl TeleportPublication {
     async fn publish(self, world: &SharedWorld) {
-        let mut world = world.lock().await;
+        self.publish_in(&mut *world.lock().await)
+    }
+
+    /// [`publish`] on the world itself (inside a world job).
+    fn publish_in(self, world: &mut crate::world::World) {
         let departed = S2cMsg::NpcDespawned {
             id: crate::world::player_entity_id(&self.player.name),
         };
@@ -14789,26 +15191,46 @@ async fn handle_source_sleep_inner(
     active_character_names: &HashSet<String>,
     task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
 ) -> Result<()> {
-    let Some(mut dialogue) = ({
-        let mut world = world.lock().await;
-        world.task_dialogues.remove(&player.name)
-    }) else {
+    handle_source_sleep_inner_in(
+        player,
+        &mut *world.lock().await,
+        writer,
+        visibility,
+        teleport_publications,
+        session_teleport_publications,
+        player_state_publications,
+        task_dialogue_publications,
+        task_world_publications,
+        deleted_character_counts,
+        active_character_names,
+        task_database_actions,
+    )
+}
+
+/// [`handle_source_sleep_inner`] on the world itself (inside a world job).
+fn handle_source_sleep_inner_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    visibility: &SessionVisibility,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+    player_state_publications: &mut Vec<PlayerStatePublication>,
+    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
+    task_world_publications: &mut Vec<TaskWorldPublication>,
+    deleted_character_counts: &HashMap<String, u32>,
+    active_character_names: &HashSet<String>,
+    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
+) -> Result<()> {
+    let Some(mut dialogue) = ({ world.task_dialogues.remove(&player.name) }) else {
         return Ok(());
     };
     let Some(deadline) = dialogue.source_sleep_deadline() else {
-        world
-            .lock()
-            .await
-            .task_dialogues
-            .insert(player.name.clone(), dialogue);
+        world.task_dialogues.insert(player.name.clone(), dialogue);
         return Ok(());
     };
     if Instant::now() < deadline {
-        world
-            .lock()
-            .await
-            .task_dialogues
-            .insert(player.name.clone(), dialogue);
+        world.task_dialogues.insert(player.name.clone(), dialogue);
         return Ok(());
     }
 
@@ -14817,7 +15239,7 @@ async fn handle_source_sleep_inner(
     let dialogue_before = dialogue.clone();
     let player_before_sleep = player.clone();
     let interaction_id = dialogue.interaction_id.clone();
-    let response = world_job::run(world, player, |world, job_player| {
+    let response = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             let mut online_players = world.source_connection_snapshot();
             online_players.attach_client_visibility(visibility, player);
@@ -14858,16 +15280,11 @@ async fn handle_source_sleep_inner(
                 None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
             }
         })
-    })
-    .await;
+    });
     let advance = match response {
         Ok(advance) => advance,
         Err(error) => {
-            world
-                .lock()
-                .await
-                .task_dialogues
-                .insert(player.name.clone(), dialogue);
+            world.task_dialogues.insert(player.name.clone(), dialogue);
             return Err(error);
         }
     };
@@ -14891,7 +15308,7 @@ async fn handle_source_sleep_inner(
         send!(writer, message);
     }
     if travel_changed {
-        prepare_source_task_teleport(
+        prepare_source_task_teleport_in(
             &player_before_sleep,
             player,
             &interaction_id,
@@ -14899,10 +15316,9 @@ async fn handle_source_sleep_inner(
             writer,
             teleport_publications,
             session_teleport_publications,
-        )
-        .await?;
+        )?;
     }
-    let task_messages = task_mutation_messages(player, world, &advance.effects).await;
+    let task_messages = task_mutation_messages_in(player, world, &advance.effects);
     if advance.mutated && !travel_changed {
         player_state_publications.push(PlayerStatePublication {
             player: player.clone(),
@@ -14918,7 +15334,7 @@ async fn handle_source_sleep_inner(
         send!(writer, equipment_enhance::unfinished(player));
     }
     if advance.mutated {
-        send!(writer, task_snapshot(player, world).await);
+        send!(writer, crate::task_state::snapshot(player, &world.data));
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -14944,26 +15360,46 @@ async fn handle_screen_fade_deadline_inner(
     active_character_names: &HashSet<String>,
     task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
 ) -> Result<()> {
-    let Some(mut dialogue) = ({
-        let mut world = world.lock().await;
-        world.task_dialogues.remove(&player.name)
-    }) else {
+    handle_screen_fade_deadline_inner_in(
+        player,
+        &mut *world.lock().await,
+        writer,
+        visibility,
+        teleport_publications,
+        session_teleport_publications,
+        player_state_publications,
+        task_dialogue_publications,
+        task_world_publications,
+        deleted_character_counts,
+        active_character_names,
+        task_database_actions,
+    )
+}
+
+/// [`handle_screen_fade_deadline_inner`] on the world itself (inside a world job).
+fn handle_screen_fade_deadline_inner_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    visibility: &SessionVisibility,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+    player_state_publications: &mut Vec<PlayerStatePublication>,
+    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
+    task_world_publications: &mut Vec<TaskWorldPublication>,
+    deleted_character_counts: &HashMap<String, u32>,
+    active_character_names: &HashSet<String>,
+    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
+) -> Result<()> {
+    let Some(mut dialogue) = ({ world.task_dialogues.remove(&player.name) }) else {
         return Ok(());
     };
     let Some(deadline) = dialogue.screen_fade_deadline() else {
-        world
-            .lock()
-            .await
-            .task_dialogues
-            .insert(player.name.clone(), dialogue);
+        world.task_dialogues.insert(player.name.clone(), dialogue);
         return Ok(());
     };
     if Instant::now() < deadline {
-        world
-            .lock()
-            .await
-            .task_dialogues
-            .insert(player.name.clone(), dialogue);
+        world.task_dialogues.insert(player.name.clone(), dialogue);
         return Ok(());
     }
 
@@ -14972,7 +15408,7 @@ async fn handle_screen_fade_deadline_inner(
     let dialogue_before = dialogue.clone();
     let player_before_fade = player.clone();
     let interaction_id = dialogue.interaction_id.clone();
-    let response = world_job::run(world, player, |world, job_player| {
+    let response = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             let mut online_players = world.source_connection_snapshot();
             online_players.attach_client_visibility(visibility, player);
@@ -15013,16 +15449,11 @@ async fn handle_screen_fade_deadline_inner(
                 None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
             }
         })
-    })
-    .await;
+    });
     let advance = match response {
         Ok(advance) => advance,
         Err(error) => {
-            world
-                .lock()
-                .await
-                .task_dialogues
-                .insert(player.name.clone(), dialogue);
+            world.task_dialogues.insert(player.name.clone(), dialogue);
             return Err(error);
         }
     };
@@ -15046,7 +15477,7 @@ async fn handle_screen_fade_deadline_inner(
         send!(writer, message);
     }
     if travel_changed {
-        prepare_source_task_teleport(
+        prepare_source_task_teleport_in(
             &player_before_fade,
             player,
             &interaction_id,
@@ -15054,10 +15485,9 @@ async fn handle_screen_fade_deadline_inner(
             writer,
             teleport_publications,
             session_teleport_publications,
-        )
-        .await?;
+        )?;
     }
-    let task_messages = task_mutation_messages(player, world, &advance.effects).await;
+    let task_messages = task_mutation_messages_in(player, world, &advance.effects);
     if advance.mutated && !travel_changed {
         player_state_publications.push(PlayerStatePublication {
             player: player.clone(),
@@ -15073,7 +15503,7 @@ async fn handle_screen_fade_deadline_inner(
         send!(writer, equipment_enhance::unfinished(player));
     }
     if advance.mutated {
-        send!(writer, task_snapshot(player, world).await);
+        send!(writer, crate::task_state::snapshot(player, &world.data));
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -15244,7 +15674,17 @@ async fn source_skill_enemy_impacts(
     level: &crate::skills::SkillLevel,
     impact: &PendingSkillImpact,
 ) -> SourceSkillImpactTargets {
-    let world = world.lock().await;
+    source_skill_enemy_impacts_in(player, &mut *world.lock().await, template, level, impact)
+}
+
+/// [`source_skill_enemy_impacts`] on the world itself (inside a world job).
+fn source_skill_enemy_impacts_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    template: &crate::skills::SkillTemplate,
+    level: &crate::skills::SkillLevel,
+    impact: &PendingSkillImpact,
+) -> SourceSkillImpactTargets {
     let Some(map) = world.maps.get(&impact.map_id) else {
         return SourceSkillImpactTargets {
             retire_object: impact.completes_object,
@@ -15640,7 +16080,23 @@ async fn process_source_catch_with_rng<R: Rng>(
     world: &SharedWorld,
     rng: &mut R,
 ) -> Result<SourceCatchResolution> {
-    let mut world = world.lock().await;
+    process_source_catch_with_rng_in(
+        target_id,
+        skill_index,
+        player,
+        &mut *world.lock().await,
+        rng,
+    )
+}
+
+/// [`process_source_catch_with_rng`] on the world itself (inside a world job).
+fn process_source_catch_with_rng_in<R: Rng>(
+    target_id: &str,
+    skill_index: usize,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    rng: &mut R,
+) -> Result<SourceCatchResolution> {
     let Some(map) = world.maps.get(&player.map) else {
         return Ok(SourceCatchResolution::rejected(xlqy3_shared::tr!("当前地图无法捕捉宠物")));
     };
@@ -16755,14 +17211,49 @@ async fn run_selected_source_script(
     deleted_character_counts: &HashMap<String, u32>,
     active_character_names: &HashSet<String>,
 ) -> Result<()> {
+    run_selected_source_script_in(
+        source_script,
+        npc_id,
+        npc_name,
+        player,
+        &mut *world.lock().await,
+        writer,
+        visibility,
+        teleport_publications,
+        session_teleport_publications,
+        player_state_publications,
+        task_dialogue_publications,
+        task_world_publications,
+        deleted_character_counts,
+        active_character_names,
+    )
+}
+
+/// [`run_selected_source_script`] on the world itself (inside a world job).
+fn run_selected_source_script_in(
+    source_script: crate::task_ir::IrScript,
+    npc_id: String,
+    npc_name: &str,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    visibility: &mut SessionVisibility,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+    player_state_publications: &mut Vec<PlayerStatePublication>,
+    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
+    task_world_publications: &mut Vec<TaskWorldPublication>,
+    deleted_character_counts: &HashMap<String, u32>,
+    active_character_names: &HashSet<String>,
+) -> Result<()> {
     let player_before_source = player.clone();
-    let previous_dialogue = world.lock().await.task_dialogues.remove(&player.name);
+    let previous_dialogue = world.task_dialogues.remove(&player.name);
     let source_dialogue =
         match crate::task_ir::TaskDialogueSession::new(&source_script, npc_id.clone(), player) {
             Ok(mut dialogue) => {
                 dialogue.set_deleted_character_counts(deleted_character_counts.clone());
                 dialogue.set_active_character_names(active_character_names.clone());
-                let advance = world_job::run(world, player, |world, job_player| {
+                let advance = world_job::run_in(world, player, |world, job_player| {
                     world_job::with_player(world, job_player, |world, player| {
                         dialogue.apply_source_unix_ms(world.simulation_clock.unix_time_ms());
                         dialogue.apply_always_open_time_window_scripts(
@@ -16826,8 +17317,7 @@ async fn run_selected_source_script(
                             None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
                         }
                     })
-                })
-                .await;
+                });
                 advance.map(|advance| (dialogue, advance))
             }
             Err(error) => Err(error),
@@ -16851,7 +17341,7 @@ async fn run_selected_source_script(
                 send!(writer, message);
             }
             if travel_changed {
-                prepare_source_task_teleport(
+                prepare_source_task_teleport_in(
                     &player_before_source,
                     player,
                     &source_script.virtual_path,
@@ -16859,10 +17349,9 @@ async fn run_selected_source_script(
                     writer,
                     teleport_publications,
                     session_teleport_publications,
-                )
-                .await?;
+                )?;
             }
-            let task_messages = task_mutation_messages(player, world, &advance.effects).await;
+            let task_messages = task_mutation_messages_in(player, world, &advance.effects);
             if advance.mutated && !travel_changed {
                 player_state_publications.push(PlayerStatePublication {
                     player: player.clone(),
@@ -16875,7 +17364,7 @@ async fn run_selected_source_script(
                 send!(writer, message);
             }
             if advance.mutated {
-                send!(writer, task_snapshot(player, world).await);
+                send!(writer, crate::task_state::snapshot(player, &world.data));
             }
             if !advance.world_actions.is_empty() {
                 task_world_publications.push(TaskWorldPublication {
@@ -16887,8 +17376,6 @@ async fn run_selected_source_script(
         Err(error) => {
             if let Some(previous_dialogue) = previous_dialogue {
                 world
-                    .lock()
-                    .await
                     .task_dialogues
                     .insert(player.name.clone(), previous_dialogue);
             }
@@ -17492,262 +17979,277 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::Revive { method } => {
-            if !player.dead {
-                send!(
-                    writer,
-                    rejected_player_action(
-                        player,
-                        ActionKind::Revive,
-                        &crate::world::player_entity_id(&player.name),
-                        "复活",
-                        "not-dead",
-                    )
-                );
-                return Ok(());
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    if !player.dead {
+                        send!(
+                            writer,
+                            rejected_player_action(
+                                player,
+                                ActionKind::Revive,
+                                &crate::world::player_entity_id(&player.name),
+                                "复活",
+                                "not-dead",
+                            )
+                        );
+                        return Ok(());
+                    }
 
-            let mut enter_map = None;
-            let mut scripted_messages = None;
-            let result = if method == crate::death::REVIVE_PILL {
-                let advance = run_source_revival_pill_script(player, world, visibility).await?;
-                if player.dead {
-                    Err(crate::death::ReviveFailure::MissingPill)
-                } else {
-                    anyhow::ensure!(
-                        advance.mutated
-                            && advance.effects.inventory_changed
-                            && advance.effects.state_changed,
-                        "source revival pill completed without its item/state mutation"
-                    );
-                    anyhow::ensure!(
-                        advance.world_actions.iter().all(|action| matches!(
-                            action,
-                            crate::task_ir::TaskWorldAction::ActorEffect(_)
-                        )),
-                        "source revival pill attempted an unsupported world action"
-                    );
-                    let world_actions = advance.world_actions;
-                    let mut messages = task_presentation_messages(&advance.effects);
-                    messages.extend(task_mutation_messages(player, world, &advance.effects).await);
-                    scripted_messages = Some(messages);
-                    player_state_publications.push(PlayerStatePublication {
-                        player: player.clone(),
-                    });
-                    if !world_actions.is_empty() {
-                        task_world_publications.push(TaskWorldPublication {
-                            actions: world_actions,
+                    let mut enter_map = None;
+                    let mut scripted_messages = None;
+                    let result = if method == crate::death::REVIVE_PILL {
+                        let advance =
+                            run_source_revival_pill_script_in(player, job_world, visibility)?;
+                        if player.dead {
+                            Err(crate::death::ReviveFailure::MissingPill)
+                        } else {
+                            anyhow::ensure!(
+                                advance.mutated
+                                    && advance.effects.inventory_changed
+                                    && advance.effects.state_changed,
+                                "source revival pill completed without its item/state mutation"
+                            );
+                            anyhow::ensure!(
+                                advance.world_actions.iter().all(|action| matches!(
+                                    action,
+                                    crate::task_ir::TaskWorldAction::ActorEffect(_)
+                                )),
+                                "source revival pill attempted an unsupported world action"
+                            );
+                            let world_actions = advance.world_actions;
+                            let mut messages = task_presentation_messages(&advance.effects);
+                            messages.extend(task_mutation_messages_in(
+                                player,
+                                job_world,
+                                &advance.effects,
+                            ));
+                            scripted_messages = Some(messages);
+                            player_state_publications.push(PlayerStatePublication {
+                                player: player.clone(),
+                            });
+                            if !world_actions.is_empty() {
+                                task_world_publications.push(TaskWorldPublication {
+                                    actions: world_actions,
+                                });
+                            }
+                            Ok(crate::death::ReviveSuccess {
+                                method,
+                                gold_spent: 0,
+                                consumed_pill: true,
+                            })
+                        }
+                    } else if method == crate::death::REVIVE_RETURN_CITY {
+                        let (return_map, return_x, return_y) = {
+                            let world = &mut *job_world;
+                            source_return_destination(&world, player)
+                        };
+                        let life_max = world_job::run_in(job_world, player, |world, job_player| {
+                            world_job::with_player(world, job_player, |world, player| {
+                                crate::effects::effective_player_stats(player, &world.data.skills)
+                                    .life_max
+                            })
                         });
-                    }
-                    Ok(crate::death::ReviveSuccess {
-                        method,
-                        gold_spent: 0,
-                        consumed_pill: true,
-                    })
-                }
-            } else if method == crate::death::REVIVE_RETURN_CITY {
-                let (return_map, return_x, return_y) = {
-                    let world = world.lock().await;
-                    source_return_destination(&world, player)
-                };
-                let life_max = world_job::run(world, player, |world, job_player| {
-                    world_job::with_player(world, job_player, |world, player| {
-                        crate::effects::effective_player_stats(player, &world.data.skills).life_max
-                    })
-                })
-                .await;
-                player.map = return_map;
-                player.x = return_x;
-                player.y = return_y;
-                crate::death::revive_returning_to_city(player, life_max);
-                movement::reset_run(player);
-                clear_basic_attack(player);
-                let view;
-                let (npcs, items, pk_mode, receiver) = {
-                    let world = world.lock().await;
-                    relocate_blocked_player(&world, player);
-                    view = world.client_view(&player.map, player.x, player.y);
-                    match world.maps.get(&player.map) {
-                        Some(map) => (
-                            world.visible_entities_at(
-                                &player.map,
-                                player.x,
-                                player.y,
-                                &player.name,
-                            ),
-                            world.visible_floor_items_at(&player.map, player.x, player.y),
-                            map.pk_mode,
-                            Some(map.subscribe()),
-                        ),
-                        None => (Vec::new(), Vec::new(), 1, None),
-                    }
-                };
-                *map_rx = receiver;
-                visibility.reset_with_items(&player.map, view, &npcs, &items);
-                // Owned before the statement: a guard temporary would live through it.
-                let portals = world
-                    .lock()
-                    .await
-                    .data
-                    .source_portals
-                    .portal_markers(&player.map);
-                enter_map = Some(S2cMsg::EnterMap {
-                    map_id: player.map.clone(),
-                    x: player.x,
-                    y: player.y,
-                    direction: Some(player.move_direction),
-                    npcs,
-                    items,
-                    pk_mode,
-                    portals,
-                });
-                Ok(crate::death::ReviveSuccess {
-                    method,
-                    gold_spent: 0,
-                    consumed_pill: false,
-                })
-            } else {
-                let (pk_mode, life_max) = {
-                    let world = world.lock().await;
-                    (
-                        world.maps.get(&player.map).map_or(1, |map| map.pk_mode),
-                        crate::effects::effective_player_stats(player, &world.data.skills).life_max,
-                    )
-                };
-                crate::death::revive_on_site_with_life_max(player, method, pk_mode, false, life_max)
-            };
+                        player.map = return_map;
+                        player.x = return_x;
+                        player.y = return_y;
+                        crate::death::revive_returning_to_city(player, life_max);
+                        movement::reset_run(player);
+                        clear_basic_attack(player);
+                        let view;
+                        let (npcs, items, pk_mode, receiver) = {
+                            let world = &mut *job_world;
+                            relocate_blocked_player(&world, player);
+                            view = world.client_view(&player.map, player.x, player.y);
+                            match world.maps.get(&player.map) {
+                                Some(map) => (
+                                    world.visible_entities_at(
+                                        &player.map,
+                                        player.x,
+                                        player.y,
+                                        &player.name,
+                                    ),
+                                    world.visible_floor_items_at(&player.map, player.x, player.y),
+                                    map.pk_mode,
+                                    Some(map.subscribe()),
+                                ),
+                                None => (Vec::new(), Vec::new(), 1, None),
+                            }
+                        };
+                        *map_rx = receiver;
+                        visibility.reset_with_items(&player.map, view, &npcs, &items);
+                        // Owned before the statement: a guard temporary would live through it.
+                        let portals = job_world.data.source_portals.portal_markers(&player.map);
+                        enter_map = Some(S2cMsg::EnterMap {
+                            map_id: player.map.clone(),
+                            x: player.x,
+                            y: player.y,
+                            direction: Some(player.move_direction),
+                            npcs,
+                            items,
+                            pk_mode,
+                            portals,
+                        });
+                        Ok(crate::death::ReviveSuccess {
+                            method,
+                            gold_spent: 0,
+                            consumed_pill: false,
+                        })
+                    } else {
+                        let (pk_mode, life_max) = {
+                            let world = &mut *job_world;
+                            (
+                                world.maps.get(&player.map).map_or(1, |map| map.pk_mode),
+                                crate::effects::effective_player_stats(player, &world.data.skills)
+                                    .life_max,
+                            )
+                        };
+                        crate::death::revive_on_site_with_life_max(
+                            player, method, pk_mode, false, life_max,
+                        )
+                    };
 
-            let success = match result {
-                Ok(success) => success,
-                Err(failure) => {
-                    let (reason, text) = match failure {
-                        crate::death::ReviveFailure::NotDead => {
-                            ("not-dead", xlqy3_shared::tr!("当前状态不能复活"))
-                        }
-                        crate::death::ReviveFailure::NotEnoughGold => {
-                            ("not-enough-gold", xlqy3_shared::tr!("金钱不足"))
-                        }
-                        crate::death::ReviveFailure::MissingPill => {
-                            ("missing-pill", xlqy3_shared::tr!("身上好像没有带还魂丹"))
-                        }
-                        crate::death::ReviveFailure::ArenaLimit => {
-                            ("arena-limit", xlqy3_shared::tr!("比武时最多原地复活3次"))
-                        }
-                        crate::death::ReviveFailure::OtherPlayerOnly => (
-                            "other-player-only",
-                            xlqy3_shared::tr!("只能由其他玩家施放复活"),
-                        ),
-                        crate::death::ReviveFailure::InvalidMethod => {
-                            ("invalid-method", xlqy3_shared::tr!("无效的复活方式"))
+                    let success = match result {
+                        Ok(success) => success,
+                        Err(failure) => {
+                            let (reason, text) = match failure {
+                                crate::death::ReviveFailure::NotDead => {
+                                    ("not-dead", xlqy3_shared::tr!("当前状态不能复活"))
+                                }
+                                crate::death::ReviveFailure::NotEnoughGold => {
+                                    ("not-enough-gold", xlqy3_shared::tr!("金钱不足"))
+                                }
+                                crate::death::ReviveFailure::MissingPill => {
+                                    ("missing-pill", xlqy3_shared::tr!("身上好像没有带还魂丹"))
+                                }
+                                crate::death::ReviveFailure::ArenaLimit => {
+                                    ("arena-limit", xlqy3_shared::tr!("比武时最多原地复活3次"))
+                                }
+                                crate::death::ReviveFailure::OtherPlayerOnly => (
+                                    "other-player-only",
+                                    xlqy3_shared::tr!("只能由其他玩家施放复活"),
+                                ),
+                                crate::death::ReviveFailure::InvalidMethod => {
+                                    ("invalid-method", xlqy3_shared::tr!("无效的复活方式"))
+                                }
+                            };
+                            send!(
+                                writer,
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Revive,
+                                    &crate::world::player_entity_id(&player.name),
+                                    "复活",
+                                    reason,
+                                )
+                            );
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: text.into(),
+                                }
+                            );
+                            // GameMain.cpp:20535-20573 `SpcRelive`: the arena limit and
+                            // both 金钱不足 branches re-send `\Talk\主角\主角死亡.txt`,
+                            // so the dead player always gets the revive menu back.
+                            if matches!(
+                                failure,
+                                crate::death::ReviveFailure::NotEnoughGold
+                                    | crate::death::ReviveFailure::ArenaLimit
+                            ) && player.dead
+                            {
+                                let (mut publication, advance) =
+                                    begin_source_player_death_dialogue_in(player, job_world)
+                                        .context("selected source revive-menu resend failed")?;
+                                let task_messages =
+                                    task_mutation_messages_in(player, job_world, &advance.effects);
+                                publication.synchronize_durable_variables(player);
+                                publication.publish_in(job_world);
+                                for message in advance.presentation_messages {
+                                    send!(writer, message);
+                                }
+                                if let Some(message) = advance.message {
+                                    send!(writer, message);
+                                }
+                                for message in task_messages {
+                                    send!(writer, message);
+                                }
+                            }
+                            return Ok(());
                         }
                     };
-                    send!(
-                        writer,
-                        rejected_player_action(
-                            player,
-                            ActionKind::Revive,
-                            &crate::world::player_entity_id(&player.name),
-                            "复活",
-                            reason,
-                        )
-                    );
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: text.into(),
-                        }
-                    );
-                    // GameMain.cpp:20535-20573 `SpcRelive`: the arena limit and
-                    // both 金钱不足 branches re-send `\Talk\主角\主角死亡.txt`,
-                    // so the dead player always gets the revive menu back.
-                    if matches!(
-                        failure,
-                        crate::death::ReviveFailure::NotEnoughGold
-                            | crate::death::ReviveFailure::ArenaLimit
-                    ) && player.dead
-                    {
-                        let (mut publication, advance) =
-                            begin_source_player_death_dialogue(player, world)
-                                .await
-                                .context("selected source revive-menu resend failed")?;
-                        let task_messages =
-                            task_mutation_messages(player, world, &advance.effects).await;
-                        publication.synchronize_durable_variables(player);
-                        publication.publish(world).await;
-                        for message in advance.presentation_messages {
+
+                    let active_dialogue = { job_world.task_dialogues.get(&player.name).cloned() };
+                    if let Some(mut dialogue) = active_dialogue {
+                        let dialogue_before = dialogue.clone();
+                        let ended = dialogue.abort_for_authoritative_lifecycle()?;
+                        task_dialogue_publications.push(TaskDialoguePublication {
+                            player_name: player.name.clone(),
+                            before: Some(dialogue_before),
+                            client_variables: dialogue.connection_client_variables().clone(),
+                            screen_fade: dialogue.connection_screen_fade().clone(),
+                            compact_selection: dialogue.connection_compact_selection(),
+                            after: None,
+                        });
+                        for message in ended.presentation_messages {
                             send!(writer, message);
                         }
-                        if let Some(message) = advance.message {
-                            send!(writer, message);
-                        }
-                        for message in task_messages {
+                        if let Some(message) = ended.message {
                             send!(writer, message);
                         }
                     }
-                    return Ok(());
-                }
-            };
 
-            let active_dialogue = { world.lock().await.task_dialogues.get(&player.name).cloned() };
-            if let Some(mut dialogue) = active_dialogue {
-                let dialogue_before = dialogue.clone();
-                let ended = dialogue.abort_for_authoritative_lifecycle()?;
-                task_dialogue_publications.push(TaskDialoguePublication {
-                    player_name: player.name.clone(),
-                    before: Some(dialogue_before),
-                    client_variables: dialogue.connection_client_variables().clone(),
-                    screen_fade: dialogue.connection_screen_fade().clone(),
-                    compact_selection: dialogue.connection_compact_selection(),
-                    after: None,
-                });
-                for message in ended.presentation_messages {
-                    send!(writer, message);
-                }
-                if let Some(message) = ended.message {
-                    send!(writer, message);
-                }
-            }
-
-            movement::reset_run(player);
-            clear_basic_attack(player);
-            if method != crate::death::REVIVE_RETURN_CITY && method != crate::death::REVIVE_PILL {
-                player_state_publications.push(PlayerStatePublication {
-                    player: player.clone(),
-                });
-            }
-            send!(
-                writer,
-                player_action_result(
-                    player,
-                    ActionKind::Revive,
-                    ActionResultKind::Accepted,
-                    &crate::world::player_entity_id(&player.name),
-                    "复活",
-                    player.x,
-                    player.y,
-                    if success.consumed_pill {
-                        crate::death::REVIVAL_PILL
+                    movement::reset_run(player);
+                    clear_basic_attack(player);
+                    if method != crate::death::REVIVE_RETURN_CITY
+                        && method != crate::death::REVIVE_PILL
+                    {
+                        player_state_publications.push(PlayerStatePublication {
+                            player: player.clone(),
+                        });
+                    }
+                    send!(
+                        writer,
+                        player_action_result(
+                            player,
+                            ActionKind::Revive,
+                            ActionResultKind::Accepted,
+                            &crate::world::player_entity_id(&player.name),
+                            "复活",
+                            player.x,
+                            player.y,
+                            if success.consumed_pill {
+                                crate::death::REVIVAL_PILL
+                            } else {
+                                ""
+                            },
+                            u32::from(success.method),
+                            &player.map,
+                            "",
+                        )
+                    );
+                    if let Some(enter_map) = enter_map {
+                        npc_motion::write_projection_in(job_world, &player.map, writer, enter_map)?;
+                    }
+                    if let Some(messages) = scripted_messages {
+                        for message in messages {
+                            send!(writer, message);
+                        }
                     } else {
-                        ""
-                    },
-                    u32::from(success.method),
-                    &player.map,
-                    "",
-                )
-            );
-            if let Some(enter_map) = enter_map {
-                npc_motion::write_projection(world, &player.map, writer, enter_map).await?;
-            }
-            if let Some(messages) = scripted_messages {
-                for message in messages {
-                    send!(writer, message);
-                }
-            } else {
-                send!(writer, state_update(player, world).await);
-                send!(writer, inventory_update(player));
-            }
+                        send!(writer, state_update_with(player, &job_world.data));
+                        send!(writer, inventory_update(player));
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::SetMount { mounted } => {
             // A world job (stage 3a, `session::world_job`).
@@ -17869,17 +18371,24 @@ async fn handle_msg_inner(
             dest_x,
             dest_y,
         } => {
-            let now = simulation_clock.now();
-            // Boxed: keeps the large dispatch future's size unchanged.
-            Box::pin(jump::handle_request(
-                player,
-                world,
-                writer,
-                (x, y),
-                (dest_x, dest_y),
-                now,
-            ))
-            .await?;
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let now = simulation_clock.now();
+                    // Boxed: keeps the large dispatch future's size unchanged.
+                    jump::handle_request_in(
+                        player,
+                        job_world,
+                        writer,
+                        (x, y),
+                        (dest_x, dest_y),
+                        now,
+                    )?;
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::Move { dest_x, dest_y } => {
             if player.entity_state == EntityState::Jump {
@@ -18705,29 +19214,59 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::CompanionAttack { map_id, target_id } => {
-            companion_control::handle(
-                player,
-                world,
-                &map_id,
-                crate::world::companion_control::Order::Attack(&target_id),
-                simulation_clock.now(),
-                writer,
-            )
-            .await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    companion_control::handle_in(
+                        player,
+                        job_world,
+                        &map_id,
+                        crate::world::companion_control::Order::Attack(&target_id),
+                        simulation_clock.now(),
+                        writer,
+                    )?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::CombatObject { map_id, target_id } => {
-            companion_control::select_combat_object(player, world, &map_id, &target_id).await;
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    companion_control::select_combat_object_in(
+                        player, job_world, &map_id, &target_id,
+                    );
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::CompanionMove { map_id, x, y } => {
-            companion_control::handle(
-                player,
-                world,
-                &map_id,
-                crate::world::companion_control::Order::Move(x, y),
-                simulation_clock.now(),
-                writer,
-            )
-            .await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    companion_control::handle_in(
+                        player,
+                        job_world,
+                        &map_id,
+                        crate::world::companion_control::Order::Move(x, y),
+                        simulation_clock.now(),
+                        writer,
+                    )?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::Attack { target_id } => {
             // A world job (stage 3a, `session::world_job`).
@@ -25655,15 +26194,6 @@ fn task_mutation_messages_in(
     messages
 }
 
-async fn run_source_revival_pill_script(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    visibility: &SessionVisibility,
-) -> Result<crate::task_ir::DialogueAdvance> {
-    run_source_revival_pill_script_in(player, &mut *world.lock().await, visibility)
-}
-
-/// [`run_source_revival_pill_script`] on the world itself (inside a world job).
 fn run_source_revival_pill_script_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
