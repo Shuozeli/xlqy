@@ -10,6 +10,8 @@
 
 use std::time::Duration;
 
+use engine_session::takeover::{escalate, Escalation, Reason};
+
 use crate::world::SharedWorld;
 
 /// How long sessions may take to save and leave on their own.
@@ -17,44 +19,11 @@ const SAVE_GRACE: Duration = Duration::from_secs(10);
 /// How long a forced release may take before shutdown proceeds anyway.
 const FORCE_GRACE: Duration = Duration::from_secs(3);
 
-/// Completes on SIGTERM or Ctrl-C.
-pub(super) async fn stop_requested() {
-    #[cfg(unix)]
-    {
-        use tokio::signal::unix::{signal, SignalKind};
-        match signal(SignalKind::terminate()) {
-            Ok(mut terminate) => {
-                tokio::select! {
-                    _ = terminate.recv() => {}
-                    _ = tokio::signal::ctrl_c() => {}
-                }
-            }
-            Err(error) => {
-                tracing::warn!(%error, "cannot watch SIGTERM; only Ctrl-C stops gracefully");
-                let _ = tokio::signal::ctrl_c().await;
-            }
-        }
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = tokio::signal::ctrl_c().await;
-    }
-}
+pub(super) use engine_session::shutdown::stop_requested;
 
 /// Number of live sessions.
 async fn live_sessions(world: &SharedWorld) -> usize {
     world.lock().await.character_sessions.len()
-}
-
-async fn wait_for_release(world: &SharedWorld, grace: Duration) -> usize {
-    let deadline = tokio::time::Instant::now() + grace;
-    loop {
-        let live = live_sessions(world).await;
-        if live == 0 || tokio::time::Instant::now() >= deadline {
-            return live;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
 }
 
 /// Refuse new connections and save every live session.
@@ -72,22 +41,25 @@ pub(super) async fn save_everyone(world: &SharedWorld) {
         sessions = sessions.len(),
         "server stopping: saving every session before the restart"
     );
-    for session in &sessions {
-        session.request_restart();
-    }
-    let live = wait_for_release(world, SAVE_GRACE).await;
-    if live == 0 {
-        tracing::info!("server stopping: every session saved");
-        return;
-    }
-    tracing::warn!(live, "server stopping: forcing sessions that did not save in time");
-    for session in &sessions {
-        session.force();
-    }
-    let live = wait_for_release(world, FORCE_GRACE).await;
-    if live == 0 {
-        tracing::info!("server stopping: every session saved");
-    } else {
-        tracing::error!(live, "server stopping: sessions still unsaved; exiting anyway");
+    let outcome = escalate(
+        &sessions,
+        Reason::Restart,
+        SAVE_GRACE,
+        FORCE_GRACE,
+        || async { live_sessions(world).await > 0 },
+    )
+    .await;
+    match outcome {
+        Escalation::Released => tracing::info!("server stopping: every session saved"),
+        Escalation::ReleasedAfterForce => tracing::warn!(
+            "server stopping: every session saved after forcing the ones that did not save in time"
+        ),
+        Escalation::Stuck => {
+            let live = live_sessions(world).await;
+            tracing::error!(
+                live,
+                "server stopping: sessions still unsaved; exiting anyway"
+            );
+        }
     }
 }

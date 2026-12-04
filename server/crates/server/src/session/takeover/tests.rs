@@ -68,20 +68,6 @@ async fn takeover_of_an_offline_account_signals_nothing() {
     assert_eq!(signalled, 0);
 }
 
-#[test]
-fn takeover_handles_compare_by_identity() {
-    // Arrange
-    let first = SessionTakeover::default();
-    let same = first.clone();
-    let different = SessionTakeover::default();
-
-    // Act
-    let equalities = (first == same, first == different);
-
-    // Assert
-    assert_eq!(equalities, (true, false));
-}
-
 struct TestStorage {
     directory: std::path::PathBuf,
     url: String,

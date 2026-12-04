@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use engine_clock::SharedSimulationClock;
 use engine_session::commands::Phase;
-use engine_session::{EventSource, Flow, Io, SessionHandler, Signal, Timer};
+use engine_session::{EventSource, Flow, Io, SessionHandler, Timer};
 use xlqy3_shared::encode::decode_c2s;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
@@ -56,12 +56,6 @@ impl EventSource for SessionChannels {
 
     async fn recv(&mut self) -> Option<SessionChannelEvent> {
         SessionChannels::recv(self).await
-    }
-}
-
-impl Signal for SessionTakeover {
-    async fn wait(&self) {
-        self.requested().await
     }
 }
 
