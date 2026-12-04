@@ -1199,6 +1199,21 @@ where
                 return Err(error);
             }
         };
+    let storage_rx = match crate::session::take_storage_receiver(
+        &world,
+        &account,
+        &player,
+        &session_token,
+    )
+    .await
+    {
+        Ok(receiver) => receiver,
+        Err(error) => {
+            crate::session::unregister_online_player(&world, &account, &player, &session_token)
+                .await;
+            return Err(error);
+        }
+    };
     let mut channels = crate::session::SessionChannels {
         npc_hit_rx: ownership.npc_hit_rx,
         combat_reward_rx: ownership.combat_reward_rx,
@@ -1207,6 +1222,7 @@ where
         remote_recall_rx: ownership.remote_recall_rx,
         friend_list_rx,
         session_message_rx: ownership.session_message_rx,
+        storage_rx,
     };
     let source_connection_associated = world
         .lock()

@@ -52,6 +52,7 @@ fn channels_with_message_then_gold() -> SessionChannels {
         remote_recall_rx,
         friend_list_rx,
         session_message_rx,
+        storage_rx: unbounded_channel().1,
     }
 }
 
