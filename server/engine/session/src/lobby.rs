@@ -127,7 +127,12 @@ pub fn allowed<H: Copy>(commands: &Registry<H>, name: &str, phase: Phase) -> Opt
     match commands.route(name, phase) {
         Route::Run(entry) => Some(entry.handler),
         Route::WrongPhase { name, allowed } => {
-            tracing::debug!(command = name, ?phase, ?allowed, "command ignored in this phase");
+            tracing::debug!(
+                command = name,
+                ?phase,
+                ?allowed,
+                "command ignored in this phase"
+            );
             None
         }
         Route::Unregistered => {
@@ -153,7 +158,12 @@ mod tests {
     fn table() -> Registry<()> {
         let mut registry = Registry::new();
         registry
-            .register("ping", Phases::LOGIN.or(Phases::CHARACTER_SELECT), Domain::Connection, ())
+            .register(
+                "ping",
+                Phases::LOGIN.or(Phases::CHARACTER_SELECT),
+                Domain::Connection,
+                (),
+            )
             .register("login", Phases::LOGIN, Domain::Connection, ())
             .register("bad", Phases::LOGIN, Domain::Connection, ())
             .register("pick", Phases::CHARACTER_SELECT, Domain::Connection, ())
@@ -235,10 +245,17 @@ mod tests {
         let admitted = run(&mut lobby, &table()).await.unwrap();
 
         // Assert
-        assert!(matches!(admitted, Admitted::Play(account, hero) if account == "acct" && hero == "hero"));
+        assert!(
+            matches!(admitted, Admitted::Play(account, hero) if account == "acct" && hero == "hero")
+        );
         assert_eq!(
             lobby.calls,
-            ["login:ping", "login:login", "select:acct:ping", "select:acct:pick"]
+            [
+                "login:ping",
+                "login:login",
+                "select:acct:ping",
+                "select:acct:pick"
+            ]
         );
     }
 
@@ -265,7 +282,9 @@ mod tests {
         let admitted = run(&mut lobby, &table()).await.unwrap();
 
         // Assert
-        assert!(matches!(admitted, Admitted::Play(account, hero) if account == "acct" && hero == "hero"));
+        assert!(
+            matches!(admitted, Admitted::Play(account, hero) if account == "acct" && hero == "hero")
+        );
     }
 
     #[tokio::test]

@@ -898,10 +898,7 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
 
 /// The entry point that handles `msg` in `phase` ([`crate::commands`]);
 /// `None` for a command this phase ignores.
-pub(super) fn command_handler(
-    msg: &xlqy3_shared::models::C2sMsg,
-    phase: Phase,
-) -> Option<Handler> {
+pub(super) fn command_handler(msg: &xlqy3_shared::models::C2sMsg, phase: Phase) -> Option<Handler> {
     engine_session::lobby::allowed(&crate::commands::COMMANDS, msg.name(), phase)
 }
 
