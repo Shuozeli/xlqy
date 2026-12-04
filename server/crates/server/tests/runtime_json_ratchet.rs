@@ -180,27 +180,10 @@ fn production_serving_boundary_cannot_emit_json() {
     let source_root = package.join("src");
     let mut files = Vec::new();
     rust_files(&source_root, &mut files);
-    // The engine crates (server/engine/*) serve the same boundary since the
-    // engine split (2026-12-02); their sources are held to the same rule.
-    let engine_root = package.join("../../engine");
-    for entry in fs::read_dir(&engine_root).expect("read engine crates") {
-        let crate_src = entry.expect("engine crate").path().join("src");
-        if crate_src.is_dir() {
-            rust_files(&crate_src, &mut files);
-        }
-    }
-    // The guard itself names the forbidden content types.
-    let guard = engine_root.join("net/src/serving.rs");
-    assert!(
-        guard.is_file(),
-        "the no-JSON serving guard moved: {}",
-        guard.display()
-    );
-
+    // The engine (Shuozeli/realmkit) holds its own sources, the serving
+    // guard and the connection pump to the same rule in its engine-net
+    // tests (`tests/no_json_serving.rs`).
     for path in files {
-        if path == guard {
-            continue;
-        }
         let source = fs::read_to_string(&path).expect("read production source");
         for forbidden in [
             "application/json",
@@ -218,19 +201,6 @@ fn production_serving_boundary_cannot_emit_json() {
 
     let ws = fs::read_to_string(source_root.join("ws.rs")).expect("read ws adapter");
     assert!(ws.contains("forbid_json_serving"));
-    // The per-connection pump (engine-net `liveness.rs`, from ws/link_liveness.rs
-    // of 2026-11-23) sends binary frames only (a large frame as several binary
-    // messages, also 2026-11-23) and rejects inbound text frames.
-    let pump = fs::read_to_string(engine_root.join("net/src/liveness.rs")).expect("read ws pump");
-    assert!(pump.contains("send_bounded(socket, limits, Message::Binary(message))"));
-    assert!(
-        pump.matches("send_frame(&mut socket, &limits, data)")
-            .count()
-            == 2
-    );
-    assert!(pump.contains("Some(Ok(Message::Text(_)))"));
-    assert!(!pump.contains("Message::Text(") || pump.matches("Message::Text(").count() == 1);
-
     let project_rules =
         fs::read_to_string(package.join("../../../AGENTS.md")).expect("read repository rules");
     assert!(project_rules.contains("Production servers must never return a JSON data structure"));

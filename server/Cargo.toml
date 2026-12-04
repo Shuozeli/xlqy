@@ -1,15 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "engine/clock",
-    "engine/host",
-    "engine/net",
-    "engine/persist",
-    "engine/session",
-    "engine/space",
-    "engine/sync",
-    "engine/wire",
-    "examples/demo-game",
     "crates/shared",
     "crates/server",
     "crates/test-world",

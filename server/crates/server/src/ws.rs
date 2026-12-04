@@ -812,6 +812,9 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         LinkSetup {
             limits: LINK_LIMITS,
             transform: Some(transform),
+            // Clients without the engine envelope are still served until the
+            // release that retires them (engine-framework.md, stage 4-3).
+            plain: engine_net::connection::PlainLinks::Serve,
             context: XlqyConnection {
                 locale,
                 source_connection_id,

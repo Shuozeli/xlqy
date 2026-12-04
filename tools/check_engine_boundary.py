@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Fail when the engine (`server/engine/*`) depends on or names the game.
+"""Check the boundary between the game and its engine.
 
-Rules (docs/design/engine-framework.md §3):
-- no engine crate depends on a `server/crates/*` path or on an `xlqy*` crate;
-- no engine source or manifest mentions the game (`xlqy`, 仙侣);
-- every engine crate is `publish = false` until the engine is named;
-- the example games (`server/examples/*`) obey the same rules: they prove
-  the engine works without XLQY, so they may depend on engine crates only;
+The engine lives in its own repository, Shuozeli/realmkit (stage 7 of
+docs/design/engine-framework.md); its CI keeps it free of any game. Here:
+- every `engine-*` dependency (server and clients) comes from that
+  repository by git, all at one commit, so server and clients always speak
+  the same engine protocol;
 - inside the game, the world (`world.rs`, `world/`) does not name the session
   layer (`crate::session`) outside test code: sessions use the world, never
   the other way round (§3, stage 3 completion).
@@ -22,16 +21,51 @@ import sys
 import tomllib
 from pathlib import Path
 
-GAME_NAME = re.compile(r"xlqy|仙侣", re.IGNORECASE)
+ENGINE_REPOSITORY = "https://github.com/Shuozeli/realmkit"
 SESSION_PATH = re.compile(r"\bcrate::session\b")
 TEST_FILE = re.compile(r"(^|_)tests?\.rs$")
+MANIFEST_TREES = ("server", "client", "dist", "launcher", "desktop", "mobile")
 
 
 def violations(root: Path) -> list[str]:
-    found: list[str] = []
-    for tree in ("engine", "examples"):
-        found += tree_violations(root, root / "server" / tree)
+    found = engine_dependency_violations(root)
     found += world_layer_violations(root, root / "server" / "crates" / "server" / "src")
+    return found
+
+
+def manifests(root: Path) -> list[Path]:
+    found: list[Path] = []
+    for tree in MANIFEST_TREES:
+        base = root / tree
+        if base.is_dir():
+            found += [
+                path
+                for path in sorted(base.rglob("Cargo.toml"))
+                if "target" not in path.relative_to(root).parts
+                and "node_modules" not in path.relative_to(root).parts
+            ]
+    return found
+
+
+def engine_dependency_violations(root: Path) -> list[str]:
+    found: list[str] = []
+    revisions: dict[str, list[str]] = {}
+    for manifest in manifests(root):
+        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        relative = manifest.relative_to(root)
+        sections = [data.get(name, {}) for name in ("dependencies", "dev-dependencies", "build-dependencies")]
+        sections.append(data.get("workspace", {}).get("dependencies", {}))
+        for section in sections:
+            for name, spec in section.items():
+                if not name.startswith("engine-"):
+                    continue
+                if not isinstance(spec, dict) or spec.get("git") != ENGINE_REPOSITORY or "rev" not in spec:
+                    found.append(f"{relative}: {name} must come from {ENGINE_REPOSITORY} at a pinned rev")
+                    continue
+                revisions.setdefault(spec["rev"], []).append(f"{relative}:{name}")
+    if len(revisions) > 1:
+        listing = "; ".join(f"{rev} ({', '.join(users)})" for rev, users in sorted(revisions.items()))
+        found.append(f"engine crates are pinned at different revs: {listing}")
     return found
 
 
@@ -67,31 +101,6 @@ def world_layer_violations(root: Path, src: Path) -> list[str]:
         for number, line in without_test_modules(lines):
             if SESSION_PATH.search(line) and not line.lstrip().startswith("//"):
                 found.append(f"{path.relative_to(root)}:{number}: the world names the session layer")
-    return found
-
-
-def tree_violations(root: Path, engine: Path) -> list[str]:
-    found: list[str] = []
-    allowed = (root / "server" / "engine").resolve()
-    for manifest in sorted(engine.glob("*/Cargo.toml")):
-        crate = manifest.parent.relative_to(root)
-        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        if data.get("package", {}).get("publish") is not False:
-            found.append(f"{crate}: missing `publish = false`")
-        for section in ("dependencies", "dev-dependencies", "build-dependencies"):
-            for name, spec in data.get(section, {}).items():
-                path = spec.get("path", "") if isinstance(spec, dict) else ""
-                if name.startswith("xlqy") or "crates/" in path or not (
-                    not path or (manifest.parent / path).resolve().is_relative_to(allowed)
-                ):
-                    found.append(f"{crate}: {section}.{name} reaches outside the engine")
-    if not engine.is_dir():
-        return found
-    for path in sorted(engine.rglob("*")):
-        if path.is_file() and path.suffix in {".rs", ".toml", ".md"} and "target" not in path.parts:
-            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if GAME_NAME.search(line):
-                    found.append(f"{path.relative_to(root)}:{number}: names the game")
     return found
 
 

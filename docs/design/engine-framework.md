@@ -123,7 +123,7 @@ no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对
 1. **第 3a 阶段（世界归一个所有者）**是一次协调好的改写，不是能拆成行为不变小步的迁移：在线处理函数今天在等世界锁之外还等存盘（事务提交）和别的玩家的会话（9 处带超时的等待、20 个 oneshot），玩家状态有两份（约 127 处手动同步）。要一起改成：处理函数变成所有者里的同步任务；提交变成存盘请求，用 `engine-host` 的按键闸门暂停提交中的玩家；跨玩家流程变成所有者内部的一次修改；`World.online` 成为唯一一份玩家。引擎部分（`Owner`、`writer`、邮箱的 `storage` 通道）已经就位。
 2. **第 3b / 3c 阶段（每张地图一个所有者、AOI 同步）**在 3a 之后。视野规则和原版强绑定（队伍远距引入、按客户端摄像机钳制的方框），引擎要做成"游戏给规则、引擎做已知集合比对"的框架。
 3. **第 4 阶段（引擎协议层）**会改线上的帧格式，网页版、桌面版、手机端要同一个版本一起更新。
-4. **第 7 阶段（引擎独立仓库）**要在 Shuozeli 下新建公开仓库，需要用户点头。
+4. **第 7 阶段（引擎独立仓库）**要在 Shuozeli 下新建公开仓库，需要用户点头（2026-12-05 已同意，名字由我定；不发布到 crates.io）。
 5. 小项：阶段不对的命令断开连接（2c-2；审计已找到并修掉 `RevokeResume` 的问题，其余客户端发送点要再查一遍）、进程级 `OnceLock` 目录并入 `GameData`。
 
 ## 3. 目标分层
@@ -191,6 +191,8 @@ server/
 ### 3.2 拆成两个仓库
 
 第 7 阶段把引擎拆成独立仓库，仙侣奇缘仓库依赖它。
+
+2026-12-05 完成：引擎仓库是 [Shuozeli/realmkit](https://github.com/Shuozeli/realmkit)（服务端的 8 个 `engine-*` crate 和 demo-grid，带它们在仙侣奇缘仓库里的提交历史）。引擎的文档在那边重新用英文写（README、architecture、design、codelabs、tasks），本文留在仙侣奇缘仓库，作为迁移记录。仙侣奇缘的服务端和三个客户端都按同一个 git 提交依赖它（`tools/check_engine_boundary.py` 检查都从 realmkit 来、提交一致），引擎的 no-JSON 规则和边界由它自己的 CI 检查。crate 名暂时还是 `engine-*`，改名是引擎仓库的待办。
 
 **引擎仓库**
 
@@ -537,7 +539,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 4 阶段：引擎协议层（4-1 `engine.fbs` 与按连接选择的信封已完成；4-2 客户端改用信封：`engine-wire`、Bevy 网页/原生客户端、WASM 门面（手机和网页伴侣客户端）已完成；4-3 等旧客户端都更新后去掉原协议）
 - [x] 第 5 阶段：demo 游戏进 CI（`server/examples/demo-game`：登录、聊天、网格移动、近战攻击、存档、心跳、视野；随 3b–3c 再补两张地图之间的切换、跨地图消息、顶号和断线重连）
 - [ ] 第 6 阶段：客户端侧引擎化（客户端链路 `engine_wire::link` 已完成，三个客户端共用）
-- [ ] 第 7 阶段：定名与独立（服务端引擎在第 4 阶段完成后拆，§3.2）
+- [x] 第 7 阶段：定名与独立：[Shuozeli/realmkit](https://github.com/Shuozeli/realmkit)，仙侣奇缘按 git 提交依赖（§3.2）
 
 ## 9. 进展记录
 
@@ -601,3 +603,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：第 3 阶段完成标准之一：`world` 不再引用 `session`。原来世界代码有 8 处直接调用会话层：组队投影和过期（`expire_team_grace` 等）、删掉 NPC 时清玩家的目标、顶号记录 `RecentTakeovers`、自动换物的运行记录、世界 tick 里的任务入口和全服经验提交。现在组队投影、社交通知、顶号记录、换物记录放进 `world/` 的子模块，玩家目标清理放进独立的 `player_targets`，会话层从那里引用；全服经验仍是会话层的代码，由启动世界 tick 的一方通过 `TickHooks` 传进来（`session::tick_hooks`）。边界检查脚本新增一条：`world.rs` 和 `world/` 的非测试代码不能出现 `crate::session`。行为不变。
 - 2026-12-05：第 3c 阶段收尾：新 crate `engine-sync`，`Known<K>` 记一个客户端被介绍过的实体。`engine_space::Interest` 每个观察者的集合和仙侣奇缘 `SessionVisibility` 的 `visible_ids` / `source_ids` 都换成它。按格缩小投递、每格只编码一次按测量暂缓，字段级复制标记不做（理由见第 3 阶段 3c）。第 3a、3c 阶段完成；3b 是扩容步骤，按测量暂缓。行为不变。
 - 2026-12-05：第 2c-2 阶段：引擎命令表加 `OutOfPhase`，闸门 `lobby::gate` 统一处理阶段不对和没登记的命令（忽略或断开）。demo-grid 断开；仙侣奇缘先忽略：审计发现 Bevy 客户端会在大厅界面和自动重连期间发在线命令（细节见 2c-2 说明），等客户端加发送闸门、旧客户端更新后再改。行为不变。
+- 2026-12-05：第 7 阶段：引擎拆到 [Shuozeli/realmkit](https://github.com/Shuozeli/realmkit)（用户同意新建公开仓库，名字我定）。`server/engine/*` 和 `server/examples/demo-game` 连同历史搬过去（`git filter-repo`），加上独立的 workspace、CI 和英文文档；原来在仙侣奇缘 JSON 棘轮测试里查引擎源码的两条（引擎源码不出现 JSON、连接泵只发二进制）搬成 `engine-net` 自己的测试。仙侣奇缘的服务端（`xlqy3-server`）和客户端（Bevy、WASM 门面）改成按 git 提交 `670770b` 依赖，Dockerfile 不再复制引擎目录，边界检查改为检查所有 `engine-*` 依赖都从 realmkit 来、提交一致，再加上原来的世界不引用会话一条。行为不变。
