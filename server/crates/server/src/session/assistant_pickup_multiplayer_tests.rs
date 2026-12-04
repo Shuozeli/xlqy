@@ -670,6 +670,7 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
 async fn publish_map_entry(fixture: &mut TwoPlayers, destination: &str) -> Vec<S2cMsg> {
     let before = fixture.actor.clone();
     fixture.actor.map = destination.into();
+    crate::session::world_job::publish(&fixture.world, &fixture.actor).await;
     let mut bytes = crate::session::Out::new();
     let mut world_publications = Vec::new();
     let mut session_publications = Vec::new();

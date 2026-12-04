@@ -102,6 +102,7 @@ async fn tick_after(
     visibility: &mut SessionVisibility,
     elapsed: Duration,
 ) -> Vec<S2cMsg> {
+    crate::session::world_job::publish(world, player).await;
     world
         .lock()
         .await

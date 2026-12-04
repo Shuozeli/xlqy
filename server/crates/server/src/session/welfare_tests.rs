@@ -142,6 +142,7 @@ pub(super) async fn scene(points: u16) -> Scene {
 }
 
 pub(super) async fn send(scene: &mut Scene, message: C2sMsg) -> Vec<Frame> {
+    crate::session::world_job::publish(&scene.world, &scene.player).await;
     let mut bytes = crate::session::Out::new();
     handle_msg(
         message,

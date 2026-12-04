@@ -153,6 +153,7 @@ impl Scene {
     }
 
     async fn send(&mut self, message: C2sMsg) -> Vec<S2cMsg> {
+        crate::session::world_job::publish(&self.world, &self.player).await;
         let mut bytes = crate::session::Out::new();
         handle_msg(
             message,
@@ -414,6 +415,8 @@ async fn a_finish_after_the_daily_runs_grants_nothing() {
         grade: crate::pet_mount::Grade::S,
         value: 90,
     };
+
+    crate::session::world_job::publish(&scene.world, &scene.player).await;
 
     // Act
     let messages = trials::apply_trial_clear(

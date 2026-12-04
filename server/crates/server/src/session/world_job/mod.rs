@@ -4,11 +4,10 @@
 //! command as a synchronous job on `&mut World`, with `World::online` as the
 //! only copy of each player. Until every writer is such a job, a session
 //! still keeps its own copy of its player, so a migrated command runs
-//! through [`run`]: under one world lock the session's copy is written into
-//! the world, the job runs on the world's copy, and the session takes the
-//! result back. A job never awaits, so it can move to the world owner
-//! unchanged; once nothing writes the session's copy any more, the copying
-//! goes away.
+//! through [`run`]: under one world lock the job runs on the world's copy
+//! and the session takes the result back. A job never awaits, so it can move
+//! to the world owner unchanged. Every write to the session's player happens
+//! in a job (3a-3), so the session's copy is only a cache of the world's.
 
 use std::time::Instant;
 
@@ -18,16 +17,32 @@ use crate::world::{SharedWorld, World};
 
 /// Run `job` for `player` on the world (see the module docs). `job` gets the
 /// world and the player's name; the player is `world.online[name]`.
+///
+/// While the player is online, `World::online` holds the player: the job
+/// changes that copy and the session's copy (a cache, stage 3a-3) is only
+/// refreshed from it afterwards. A player who is not online yet (before
+/// login, or an offline actor) runs as in [`run_in`].
 pub(crate) async fn run<R>(
     world: &SharedWorld,
     player: &mut PlayerState,
     job: impl FnOnce(&mut World, &str) -> R,
 ) -> R {
-    run_in(&mut *world.lock().await, player, job)
+    let mut world = world.lock().await;
+    let name = player.name.clone();
+    if world.online.contains_key(&name) {
+        let result = job(&mut world, &name);
+        if let Some(updated) = world.online.get(&name) {
+            *player = updated.clone();
+        }
+        return result;
+    }
+    run_in(&mut world, player, job)
 }
 
 /// [`run`] inside a job that already has the world: a command that became a
-/// job keeps the jobs it already contained.
+/// job keeps the jobs it already contained. Here `player` is the enclosing
+/// job's working copy (see [`with_player`]), which is newer than
+/// `world.online` until that job ends, so it is written into the world first.
 pub(crate) fn run_in<R>(
     world: &mut World,
     player: &mut PlayerState,
@@ -64,6 +79,16 @@ pub(crate) fn with_player<R>(
     let result = body(world, &mut player);
     world.online.insert(name.to_owned(), player);
     result
+}
+
+/// Tests that change an online player directly put the change into the
+/// world, where jobs read it (the session's copy is a cache).
+#[cfg(test)]
+pub(crate) async fn publish(world: &SharedWorld, player: &PlayerState) {
+    let mut world = world.lock().await;
+    if world.online.contains_key(&player.name) {
+        world.online.insert(player.name.clone(), player.clone());
+    }
 }
 
 /// `SetPkMode` (`RecvSpcPk`): switch the PK mode, show the new mode to the

@@ -101,6 +101,7 @@ impl Fixture {
     }
 
     pub async fn step(&mut self, millis: u64) -> Vec<S2cMsg> {
+        crate::session::world_job::publish(&self.world, &self.player).await;
         self.world
             .lock()
             .await

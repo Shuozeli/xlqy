@@ -27,6 +27,7 @@ async fn manual_command(port: &mut NormalCommands, kind: SkillCommandKind, slot:
         port.player.y,
         &[],
     );
+    crate::session::world_job::publish(&port.world, &port.player).await;
     session::handle_msg_inner(
         C2sMsg::SkillCommand {
             kind,

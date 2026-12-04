@@ -32,11 +32,12 @@ fn world() -> World {
 
 #[tokio::test]
 async fn a_job_runs_on_the_world_copy_and_the_session_takes_it_back() {
-    // Arrange: the session's copy is newer than the world's mirror.
+    // Arrange: the world holds the player; the session's copy is an older
+    // cache of it (another player's job changed the world's copy since).
     let mut world = world();
-    world.online.insert("甲".into(), player("甲", 10));
+    world.online.insert("甲".into(), player("甲", 11));
     let world = Arc::new(Mutex::new(world));
-    let mut session_copy = player("甲", 11);
+    let mut session_copy = player("甲", 10);
 
     // Act
     let seen = run(&world, &mut session_copy, |world, name| {
@@ -48,7 +49,8 @@ async fn a_job_runs_on_the_world_copy_and_the_session_takes_it_back() {
     .await;
 
     // Assert
-    assert_eq!(seen, 11, "the job sees the session's copy");
+    assert_eq!(seen, 11, "the job sees the world's copy");
+    assert_eq!(session_copy.level, 11, "the session's cache is refreshed");
     assert_eq!(session_copy.gold, 77, "the session takes the result back");
     assert_eq!(world.lock().await.online["甲"].gold, 77);
 }

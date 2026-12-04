@@ -48,6 +48,7 @@ impl Port for NormalCommands {
             self.player.y,
             &[],
         );
+        crate::session::world_job::publish(&self.world, &self.player).await;
         session::handle_msg_inner(
             command,
             session::CommandOrigin::Assistant,
