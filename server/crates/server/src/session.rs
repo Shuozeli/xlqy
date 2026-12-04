@@ -19067,16 +19067,18 @@ async fn handle_msg_inner(
                 );
                 return Ok(());
             }
-            let outcome = {
-                let world = world.lock().await;
-                crate::inventory::use_item(
-                    player,
-                    &world.data.items,
-                    container,
-                    slot,
-                    crate::inventory::source_local_day(),
-                )
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    crate::inventory::use_item(
+                        player,
+                        &world.data.items,
+                        container,
+                        slot,
+                        crate::inventory::source_local_day(),
+                    )
+                })
+            })
+            .await;
             match outcome {
                 Ok(mut outcome) => {
                     if let Some(intent) = outcome.script.take() {
@@ -19239,31 +19241,33 @@ async fn handle_msg_inner(
         } => {
             let equipment_move =
                 from_container == ItemContainer::Equip || to_container == ItemContainer::Equip;
-            let outcome = {
-                let world = world.lock().await;
-                if equipment_move {
-                    crate::equipment::move_item(
-                        player,
-                        &world.data.items,
-                        from_container,
-                        from_slot,
-                        to_container,
-                        to_slot,
-                        crate::inventory::source_local_day(),
-                    )
-                    .map_err(|error| error.0)
-                } else {
-                    crate::inventory::move_item(
-                        &mut player.inventory,
-                        &world.data.items,
-                        from_container,
-                        from_slot,
-                        to_container,
-                        to_slot,
-                    )
-                    .map_err(|error| error.0)
-                }
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    if equipment_move {
+                        crate::equipment::move_item(
+                            player,
+                            &world.data.items,
+                            from_container,
+                            from_slot,
+                            to_container,
+                            to_slot,
+                            crate::inventory::source_local_day(),
+                        )
+                        .map_err(|error| error.0)
+                    } else {
+                        crate::inventory::move_item(
+                            &mut player.inventory,
+                            &world.data.items,
+                            from_container,
+                            from_slot,
+                            to_container,
+                            to_slot,
+                        )
+                        .map_err(|error| error.0)
+                    }
+                })
+            })
+            .await;
             match outcome {
                 Ok(change) => {
                     if equipment_move {
@@ -19321,20 +19325,22 @@ async fn handle_msg_inner(
                 .and_then(Option::as_ref)
                 .map(|item| item.name.clone())
                 .unwrap_or_default();
-            let outcome = {
-                let world = world.lock().await;
-                let outcome = crate::equipment::equip_from_bag(
-                    player,
-                    &world.data.items,
-                    bag_slot,
-                    crate::inventory::source_local_day(),
-                );
-                if outcome.is_ok() {
-                    crate::effects::clamp_player_resources(player, &world.data.skills);
-                    world.data.mounts.synchronize_player(player);
-                }
-                outcome
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    let outcome = crate::equipment::equip_from_bag(
+                        player,
+                        &world.data.items,
+                        bag_slot,
+                        crate::inventory::source_local_day(),
+                    );
+                    if outcome.is_ok() {
+                        crate::effects::clamp_player_resources(player, &world.data.skills);
+                        world.data.mounts.synchronize_player(player);
+                    }
+                    outcome
+                })
+            })
+            .await;
             match outcome {
                 Ok(change) => {
                     player_state_publications.push(PlayerStatePublication {
@@ -19380,20 +19386,22 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::Unequip { equip_slot } => {
-            let outcome = {
-                let world = world.lock().await;
-                let outcome = crate::equipment::unequip_to_bag(
-                    player,
-                    &world.data.items,
-                    equip_slot,
-                    crate::inventory::source_local_day(),
-                );
-                if outcome.is_ok() {
-                    crate::effects::clamp_player_resources(player, &world.data.skills);
-                    world.data.mounts.synchronize_player(player);
-                }
-                outcome
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    let outcome = crate::equipment::unequip_to_bag(
+                        player,
+                        &world.data.items,
+                        equip_slot,
+                        crate::inventory::source_local_day(),
+                    );
+                    if outcome.is_ok() {
+                        crate::effects::clamp_player_resources(player, &world.data.skills);
+                        world.data.mounts.synchronize_player(player);
+                    }
+                    outcome
+                })
+            })
+            .await;
             match outcome {
                 Ok(change) => {
                     if !player.is_mounted() {
@@ -19435,16 +19443,18 @@ async fn handle_msg_inner(
             quantity,
             to_slot,
         } => {
-            let outcome = {
-                let world = world.lock().await;
-                crate::inventory::split_item(
-                    &mut player.inventory,
-                    &world.data.items,
-                    from_slot,
-                    quantity,
-                    to_slot,
-                )
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    crate::inventory::split_item(
+                        &mut player.inventory,
+                        &world.data.items,
+                        from_slot,
+                        quantity,
+                        to_slot,
+                    )
+                })
+            })
+            .await;
             match outcome {
                 Ok(change) => {
                     send!(
@@ -19472,16 +19482,18 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::DropItem { bag_slot, quantity } => {
-            let outcome = {
-                let world = world.lock().await;
-                crate::inventory::discard_item(
-                    player,
-                    &world.data.items,
-                    bag_slot,
-                    quantity,
-                    crate::inventory::source_local_day(),
-                )
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    crate::inventory::discard_item(
+                        player,
+                        &world.data.items,
+                        bag_slot,
+                        quantity,
+                        crate::inventory::source_local_day(),
+                    )
+                })
+            })
+            .await;
             match outcome {
                 Ok(change) => {
                     send!(
@@ -19559,32 +19571,34 @@ async fn handle_msg_inner(
                 .await?;
                 return Ok(());
             }
-            let outcome = {
-                let world = world.lock().await;
-                // Original assistant loads the shop list locally, including in
-                // the field. Buying/selling still reauthorizes against the map.
-                let catalogue = if npc_id.is_empty()
-                    && world
-                        .data
-                        .shops
-                        .shop(&shop_id)
-                        .is_some_and(|shop| shop.kind == ShopKind::Normal)
-                {
-                    crate::shop::assistant_catalogue(&world.data.shops, &shop_id)
-                        .map(|shop| (shop.clone(), String::new()))
-                        .map_err(|error| error.0)
-                } else {
-                    authorize_shop(&world, player, &shop_id, &npc_id)
-                };
-                catalogue.map(|(shop, npc_name)| {
-                    let items = world.data.shops.list(
-                        &shop,
-                        &world.data.items,
-                        crate::inventory::source_local_day(),
-                    );
-                    (shop, npc_name, items)
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    // Original assistant loads the shop list locally, including in
+                    // the field. Buying/selling still reauthorizes against the map.
+                    let catalogue = if npc_id.is_empty()
+                        && world
+                            .data
+                            .shops
+                            .shop(&shop_id)
+                            .is_some_and(|shop| shop.kind == ShopKind::Normal)
+                    {
+                        crate::shop::assistant_catalogue(&world.data.shops, &shop_id)
+                            .map(|shop| (shop.clone(), String::new()))
+                            .map_err(|error| error.0)
+                    } else {
+                        authorize_shop(&world, player, &shop_id, &npc_id)
+                    };
+                    catalogue.map(|(shop, npc_name)| {
+                        let items = world.data.shops.list(
+                            &shop,
+                            &world.data.items,
+                            crate::inventory::source_local_day(),
+                        );
+                        (shop, npc_name, items)
+                    })
                 })
-            };
+            })
+            .await;
             match outcome {
                 Ok((shop, npc_name, items)) => send!(
                     writer,
@@ -19608,28 +19622,30 @@ async fn handle_msg_inner(
             item_name,
             quantity,
         } => {
-            let outcome = {
-                let world = world.lock().await;
-                match authorize_shop(&world, player, &shop_id, &npc_id) {
-                    Ok((shop, _)) => {
-                        let mut rng = rand::rngs::SmallRng::from_entropy();
-                        world
-                            .data
-                            .shops
-                            .buy(
-                                player,
-                                &shop,
-                                &item_name,
-                                quantity,
-                                &world.data.items,
-                                crate::inventory::source_local_day(),
-                                &mut rng,
-                            )
-                            .map_err(|error| error.0)
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    match authorize_shop(&world, player, &shop_id, &npc_id) {
+                        Ok((shop, _)) => {
+                            let mut rng = rand::rngs::SmallRng::from_entropy();
+                            world
+                                .data
+                                .shops
+                                .buy(
+                                    player,
+                                    &shop,
+                                    &item_name,
+                                    quantity,
+                                    &world.data.items,
+                                    crate::inventory::source_local_day(),
+                                    &mut rng,
+                                )
+                                .map_err(|error| error.0)
+                        }
+                        Err(reason) => Err(reason),
                     }
-                    Err(reason) => Err(reason),
-                }
-            };
+                })
+            })
+            .await;
             match outcome {
                 Ok(transaction) => {
                     record_shop_log(player, &transaction, true);
@@ -19661,33 +19677,35 @@ async fn handle_msg_inner(
             bag_slot,
             quantity,
         } => {
-            let outcome = {
-                let world = world.lock().await;
-                if shop_id.is_empty() && npc_id.is_empty() {
-                    let map_pk_mode = world.maps.get(&player.map).map(|map| map.pk_mode);
-                    crate::shop::sell_inventory(
-                        player,
-                        map_pk_mode,
-                        bag_slot,
-                        quantity,
-                        &world.data.items,
-                    )
-                    .map_err(|error| error.0)
-                } else {
-                    match authorize_shop(&world, player, &shop_id, &npc_id) {
-                        Ok((shop, _)) if shop.kind == ShopKind::Normal => {
-                            crate::shop::sell(player, bag_slot, quantity, &world.data.items)
-                                .map(|mut transaction| {
-                                    transaction.shop_id = shop.id;
-                                    transaction
-                                })
-                                .map_err(|error| error.0)
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    if shop_id.is_empty() && npc_id.is_empty() {
+                        let map_pk_mode = world.maps.get(&player.map).map(|map| map.pk_mode);
+                        crate::shop::sell_inventory(
+                            player,
+                            map_pk_mode,
+                            bag_slot,
+                            quantity,
+                            &world.data.items,
+                        )
+                        .map_err(|error| error.0)
+                    } else {
+                        match authorize_shop(&world, player, &shop_id, &npc_id) {
+                            Ok((shop, _)) if shop.kind == ShopKind::Normal => {
+                                crate::shop::sell(player, bag_slot, quantity, &world.data.items)
+                                    .map(|mut transaction| {
+                                        transaction.shop_id = shop.id;
+                                        transaction
+                                    })
+                                    .map_err(|error| error.0)
+                            }
+                            Ok(_) => Err("normal-shop-required"),
+                            Err(reason) => Err(reason),
                         }
-                        Ok(_) => Err("normal-shop-required"),
-                        Err(reason) => Err(reason),
                     }
-                }
-            };
+                })
+            })
+            .await;
             match outcome {
                 Ok(transaction) => {
                     record_shop_log(player, &transaction, false);
@@ -19744,18 +19762,20 @@ async fn handle_msg_inner(
             // Original CheckUpItem/RepairItem commands act on this player's
             // owned inventory, not a shop catalogue or NPC. Shop::Show can be
             // empty, and these services have no city-only restriction.
-            let outcome = {
-                let world = world.lock().await;
-                crate::item_services::apply(
-                    player,
-                    &world.data.items,
-                    service,
-                    container,
-                    slot,
-                    all_items,
-                    crate::inventory::source_local_day(),
-                )
-            };
+            let outcome = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    crate::item_services::apply(
+                        player,
+                        &world.data.items,
+                        service,
+                        container,
+                        slot,
+                        all_items,
+                        crate::inventory::source_local_day(),
+                    )
+                })
+            })
+            .await;
             match outcome {
                 Ok(outcome) => {
                     if outcome.equipment_changed {
