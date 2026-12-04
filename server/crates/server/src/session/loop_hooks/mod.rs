@@ -196,10 +196,12 @@ pub(crate) async fn write_entry_motion_plans(
 /// clock rather than the wall clock.
 pub(crate) fn task_snapshot(
     player: &PlayerState,
+    data: &crate::world::GameData,
     clock: &dyn engine_clock::SimulationClock,
 ) -> S2cMsg {
     crate::task_state::snapshot_at(
         player,
+        data,
         i64::try_from(clock.unix_time_ms() / 1_000).unwrap_or(i64::MAX),
     )
 }

@@ -3578,6 +3578,10 @@ pub struct GameData {
     /// composites. None until start-up loads it: riders are then drawn
     /// without a mount.
     pub mount_render: Option<Arc<crate::mount_render::MountRenderer>>,
+    /// 每日委托 reward texts and the 活动任务 declarations, as the task
+    /// snapshot and the 活动任务 rows show them. None until start-up loads
+    /// the declarations.
+    pub afk_display: Option<Arc<crate::afk::activity::Display>>,
 }
 
 pub struct World {
@@ -3829,6 +3833,7 @@ impl World {
                 npc_task_marks: crate::npc_task_marks::initial_catalogue(),
                 sprites: crate::snapshot::initial_sprite_catalogue(),
                 mount_render: crate::mount_render::initial(),
+                afk_display: crate::afk::activity::initial_display(),
             }),
             online: HashMap::new(),
             source_connection_order: Vec::new(),
@@ -7031,6 +7036,19 @@ pub fn player_entity_id(name: &str) -> String {
 /// Full nearby-player view corresponding to the Windows `TmNetMapMpc`
 /// introduction packet. Active Run is intentionally normalized to stand;
 /// observers only enter running state after a typed PlayerRun broadcast.
+/// A unit-test world's data (the production declarations every unit-test
+/// world starts with).
+#[cfg(test)]
+pub(crate) fn test_game_data() -> Arc<GameData> {
+    let world = World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        PassabilityMap::new(),
+        Default::default(),
+    );
+    Arc::clone(&world.data)
+}
+
 /// A unit-test world's data holding `items` (with the production sprites
 /// and mount renderer every unit-test world starts with).
 #[cfg(test)]

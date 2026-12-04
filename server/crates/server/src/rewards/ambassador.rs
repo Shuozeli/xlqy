@@ -228,6 +228,8 @@ pub(crate) struct MenuFacts<'a> {
     pub(crate) tower: Option<TowerFacts>,
     /// `None` when the pet/mount declarations are not loaded.
     pub(crate) pet_mount: Option<PetMountFacts>,
+    /// The 活动任务 declarations and reward texts (`GameData::afk_display`).
+    pub(crate) afk_display: Option<&'a crate::afk::activity::Display>,
 }
 
 /// A response the caller must act on.
@@ -617,10 +619,17 @@ pub(crate) fn activity_available(facts: &MenuFacts<'_>, event: crate::afk::decla
 fn daily_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let today = crate::inventory::day_number(facts.date);
     let mut rows: Vec<(String, String)> =
-        crate::afk::activity::offers(facts.player, today, |event| activity_available(facts, event))
-            .into_iter()
-            .map(|offer| (format!("{CHOICE_ACTIVITY_PREFIX}{}", offer.key), offer.label))
-            .collect();
+        crate::afk::activity::offers(facts.player, facts.afk_display, today, |event| {
+            activity_available(facts, event)
+        })
+        .into_iter()
+        .map(|offer| {
+            (
+                format!("{CHOICE_ACTIVITY_PREFIX}{}", offer.key),
+                offer.label,
+            )
+        })
+        .collect();
     rows.push((CHOICE_BACK.to_owned(), xlqy3_shared::tr!("返回").to_owned()));
     dialogue.node = Node::Daily {
         choices: rows.iter().map(|(id, _)| id.clone()).collect(),

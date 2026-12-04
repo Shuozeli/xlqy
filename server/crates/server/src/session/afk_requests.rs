@@ -150,7 +150,13 @@ pub(crate) async fn minute(player: &mut PlayerState, world: &SharedWorld, today:
     }
     roll_commissions(player, &mut world, today);
     // 活动任务: daily/weekly reset and the week's 周活跃 progress.
-    crate::afk::activity::refresh(player, &world.data.items, today).1
+    crate::afk::activity::refresh(
+        player,
+        world.data.afk_display.as_deref(),
+        &world.data.items,
+        today,
+    )
+    .1
 }
 
 /// Login: pay a pending 离线挂机 settlement (grant, ledger, 日志, report).

@@ -68,7 +68,9 @@ async fn switch(
         frames.push(catalogue.as_ref().clone());
     }
     frames.push(encode_s2c(&crate::session::loop_hooks::task_snapshot(
-        player, clock,
+        player,
+        &world.data,
+        clock,
     )));
     if let Some(node) = world
         .task_dialogues

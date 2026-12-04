@@ -286,7 +286,11 @@ pub(crate) fn pet_mount_facts(player: &PlayerState, world: &World) -> Option<Pet
     })
 }
 
-fn facts<'a>(player: &'a PlayerState, status: &'a WelfareStatus, world: &World) -> MenuFacts<'a> {
+fn facts<'a>(
+    player: &'a PlayerState,
+    status: &'a WelfareStatus,
+    world: &'a World,
+) -> MenuFacts<'a> {
     let (date, now) = ambassador::local_now(world.simulation_clock.unix_time_ms());
     MenuFacts {
         status,
@@ -295,6 +299,7 @@ fn facts<'a>(player: &'a PlayerState, status: &'a WelfareStatus, world: &World) 
         now,
         tower: tower_facts(player, world),
         pet_mount: pet_mount_facts(player, world),
+        afk_display: world.data.afk_display.as_deref(),
     }
 }
 
@@ -334,7 +339,12 @@ pub(crate) async fn talk(player: &mut PlayerState, world: &SharedWorld, npc_id: 
     let today = today(&world);
     refresh(player, &world, today);
     crate::session::afk_requests::roll_commissions(player, &mut world, today);
-    crate::afk::activity::refresh(player, &world.data.items, today);
+    crate::afk::activity::refresh(
+        player,
+        world.data.afk_display.as_deref(),
+        &world.data.items,
+        today,
+    );
     world.next_ambassador_interaction = world.next_ambassador_interaction.wrapping_add(1);
     let interaction_id = format!("ambassador-{}", world.next_ambassador_interaction);
     let status = status_for(player, &world);
@@ -508,7 +518,12 @@ pub(crate) async fn respond(
     let today = today(&world);
     refresh(player, &world, today);
     crate::session::afk_requests::roll_commissions(player, &mut world, today);
-    crate::afk::activity::refresh(player, &world.data.items, today);
+    crate::afk::activity::refresh(
+        player,
+        world.data.afk_display.as_deref(),
+        &world.data.items,
+        today,
+    );
     let (message, status_frame_after, granted) = match intent {
         Intent::Close => {
             return Outcome {
@@ -568,9 +583,13 @@ pub(crate) async fn respond(
                     .collect();
                 open
             };
-            let text = match crate::afk::activity::accept(player, &key, today, |event| {
-                available.contains(&event)
-            }) {
+            let text = match crate::afk::activity::accept(
+                player,
+                world.data.afk_display.as_deref(),
+                &key,
+                today,
+                |event| available.contains(&event),
+            ) {
                 Ok(title) => crate::afk::activity::accepted_text(&title),
                 Err(reason) => reason,
             };
@@ -646,7 +665,10 @@ pub(crate) async fn respond(
     frames.extend(status_frame_after);
     if player.task_state.transition_seq != task_seq_before {
         // An accepted 活动任务 (or a reset one) changes the task log.
-        frames.push(encode_s2c(&crate::task_state::snapshot(player)));
+        frames.push(encode_s2c(&crate::task_state::snapshot(
+            player,
+            &world.data,
+        )));
     }
     Outcome {
         frames,

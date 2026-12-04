@@ -112,6 +112,7 @@ pub(crate) async fn apply_trial_clear(
     let task_before = player.task_state.transition_seq;
     let activity_texts = crate::afk::activity::record(
         &mut next,
+        w.data.afk_display.as_deref(),
         &w.data.items,
         crate::afk::declaration::ActivityEvent::trial_run(clear.trial),
         day,
@@ -161,7 +162,7 @@ pub(crate) async fn apply_trial_clear(
     });
     messages.push(state_update(player, world).await);
     if task_log_changed {
-        messages.push(crate::task_state::snapshot(player));
+        messages.push(super::task_snapshot(player, world).await);
     }
     Ok(messages)
 }

@@ -885,8 +885,14 @@ pub fn clear_source_task_data(player: &mut PlayerState) -> Result<()> {
     Ok(())
 }
 
-pub fn snapshot(player: &PlayerState) -> S2cMsg {
-    snapshot_at(player, crate::task_objectives::current_epoch_seconds())
+/// The task snapshot of `player`; its 活动任务 rows read the world's AFK
+/// display tables (`GameData::afk_display`).
+pub fn snapshot(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
+    snapshot_at(
+        player,
+        data,
+        crate::task_objectives::current_epoch_seconds(),
+    )
 }
 
 fn presentation_timer_is_current(player: &PlayerState, timer: &TaskPresentationTimer) -> bool {
@@ -923,7 +929,11 @@ fn first_inventory_counts(player: &PlayerState) -> Vec<(String, u32)> {
     counts
 }
 
-pub fn snapshot_at(player: &PlayerState, server_time_epoch_seconds: i64) -> S2cMsg {
+pub fn snapshot_at(
+    player: &PlayerState,
+    data: &crate::world::GameData,
+    server_time_epoch_seconds: i64,
+) -> S2cMsg {
     let mut variables: Vec<_> = player
         .task_vars
         .iter()
@@ -937,7 +947,8 @@ pub fn snapshot_at(player: &PlayerState, server_time_epoch_seconds: i64) -> S2cM
         .collect();
     strings.sort_by(|left, right| left.0.cmp(&right.0));
     // 活动任务 rows follow the durable records (`afk::activity`).
-    let (activity_records, activity_objectives) = crate::afk::activity::snapshot_rows(player);
+    let (activity_records, activity_objectives) =
+        crate::afk::activity::snapshot_rows(player, data.afk_display.as_deref());
     let mut records: Vec<_> = player.task_state.records.values().cloned().collect();
     records.extend(activity_records);
     let mut objectives =
@@ -1075,7 +1086,7 @@ mod tests {
         assert_eq!(player.task_vars["task_zeta"], 2);
         assert_eq!(player.task_log, vec!["done"]);
         assert!(matches!(
-            snapshot(&player),
+            snapshot(&player, &crate::world::test_game_data()),
             S2cMsg::TaskSnapshot { variables, .. }
                 if variables.iter().map(|row| row.0.as_str()).collect::<Vec<_>>()
                     == vec!["alpha", "source-task-log:旧任务", "task_zeta"]
@@ -1233,7 +1244,7 @@ mod tests {
             vec![later_visual_herb, spirit_stone, earlier_visual_herb];
 
         assert!(matches!(
-            snapshot_at(&player, 123),
+            snapshot_at(&player, &crate::world::test_game_data(), 123),
             S2cMsg::TaskSnapshot {
                 server_time_epoch_seconds: 123,
                 strings,
@@ -1261,7 +1272,7 @@ mod tests {
             ["后接任务", "先名字任务"],
         );
         assert!(matches!(
-            snapshot(&player),
+            snapshot(&player, &crate::world::test_game_data()),
             S2cMsg::TaskSnapshot { source_logs, .. }
                 if source_logs == vec![
                     ("后接任务".to_string(), 3),
@@ -1284,7 +1295,7 @@ mod tests {
         );
         assert!(!migrate_player(&mut restored).unwrap());
         assert!(matches!(
-            snapshot(&restored),
+            snapshot(&restored, &crate::world::test_game_data()),
             S2cMsg::TaskSnapshot { source_logs, .. }
                 if source_logs == vec![
                     ("先名字任务".to_string(), 2),

@@ -546,6 +546,7 @@ pub(super) async fn apply_floor_clear(
     // 活动任务: an accepted 每日通天塔 goal counts real clears.
     let activity_texts = crate::afk::activity::record(
         &mut next,
+        w.data.afk_display.as_deref(),
         &w.data.items,
         crate::afk::declaration::ActivityEvent::TowerFloorClear,
         day,
@@ -593,7 +594,7 @@ pub(super) async fn apply_floor_clear(
     messages.push(inventory_message(player));
     messages.push(state_update(player, world).await);
     if task_log_changed {
-        messages.push(crate::task_state::snapshot(player));
+        messages.push(super::task_snapshot(player, world).await);
     }
     Ok(messages)
 }

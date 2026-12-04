@@ -760,6 +760,7 @@ fn ambassador_menu_lists_the_seven_entries_and_leave() {
         },
     );
     let facts = ambassador::MenuFacts {
+        afk_display: Some(crate::afk::activity::test_display()),
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -805,6 +806,7 @@ fn ambassador_daily_line_fits_the_dialogue_limit() {
         },
     );
     let facts = ambassador::MenuFacts {
+        afk_display: Some(crate::afk::activity::test_display()),
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 22).unwrap(),
@@ -883,6 +885,7 @@ fn weekly_page_shows_this_weeks_tower_floor_and_offers_the_sweep() {
         },
     );
     let facts = ambassador::MenuFacts {
+        afk_display: Some(crate::afk::activity::test_display()),
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -917,6 +920,7 @@ fn tower_page_without_sweep_room_offers_only_entering() {
         },
     );
     let facts = ambassador::MenuFacts {
+        afk_display: Some(crate::afk::activity::test_display()),
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -1073,6 +1077,7 @@ fn pet_mount_menu_facts<'a>(
         now: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
         tower: Some(tower_facts(3, 6)),
         pet_mount: Some(pet_mount_facts()),
+        afk_display: Some(crate::afk::activity::test_display()),
     }
 }
 
@@ -1223,6 +1228,7 @@ fn ambassador_daily_and_calendar_pages_no_longer_list_the_removed_quiz() {
     let player = with_points("日历", 0);
     let status = plain_status(&player);
     let facts = ambassador::MenuFacts {
+        afk_display: Some(crate::afk::activity::test_display()),
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),

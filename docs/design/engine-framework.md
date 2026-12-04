@@ -450,7 +450,8 @@ pub enum Effect<G: Game> {
   - 已完成：目标规则 `GameData::goals`、任务标记表 `GameData::npc_task_marks`（会话循环钩子在登录时拿到 `Arc<GameData>`，不再读全局）。单元测试的世界从生产数据加载（和原来测试里的懒加载一样），生产的世界在启动时填入。
   - 已完成：精灵目录 `GameData::sprites`、坐骑渲染 `GameData::mount_render`（`MountRenderer`）。`encode_world_snapshot` 改为接收 `&GameData`，登录目录的编码多一个精灵目录参数；`player_view` 接收 `&GameData`，不带渲染器的 `player_view_with` 供任务脚本和测试用，任务脚本发出的视图由世界在广播时用 `GameData::complete_view` 补上坐骑合成图。
   - 宠物坐骑规则（2026-12-04）：规则改变的是宠物和坐骑的派生属性，所以挂在物品目录上（`ItemCatalogue::pet_mount_rules`，启动时在规则对物品目录校验后 `attach_pet_mount_rules`）。`EffectiveItemStats::from_source`、`mount_tier_life`、`source_pet_life_max` 改为接收规则，调用方从物品目录取；单元测试里没挂规则的物品目录回答生产规则（和原来测试里的懒加载一样）。
-  - 待做：AFK 显示表（任务快照 `task_state::snapshot_at` 要拿到它）；共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）留着：它们是共享 crate 编码物品帧时用的显示参数，要改得把参数传进 `encode_s2c`。
+  - AFK 显示表（2026-12-04）：`GameData::afk_display`。任务快照 `task_state::snapshot` / `snapshot_at` 和 活动任务 的 接取、放弃、记录、刷新改为接收它；会话里的调用用 `task_snapshot(player, world)`：短暂加锁克隆 `Arc<GameData>`，放锁后再生成快照。逐个检查过调用点：没有在持有世界锁（具名守卫、`match` / `if let` / `for` 里的临时守卫）时再加锁。
+  - 剩下的不是数据目录：共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）留着，它们是共享 crate 编码物品帧时用的显示参数，要改得把参数传进 `encode_s2c`；编译进程序的常量表（命令表、对话头像路径、内嵌的镶嵌规则）、调试路由的串行锁，以及只在测试里用的缓存。
 - 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
 ### 第 4 阶段：协议分层
@@ -508,7 +509,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint` 已完成；账号级在线表随 3a）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
-- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表、精灵、坐骑渲染、宠物坐骑规则已完成；AFK 显示待做，见第 3 阶段）
+- [x] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表、精灵、坐骑渲染、宠物坐骑规则、AFK 显示；剩下的进程级静态量不是数据目录，见第 3 阶段）
 - [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件（3a-1b：引擎存盘线程 `engine_persist::writer` 和排行榜试点完成；交易、摆摊、改名、好友、远程召回、批量奖励、托管的提交随 3a 的所有者一起改，原因见进展记录）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
@@ -550,3 +551,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：进程级 `OnceLock` 第二批：精灵目录（`GameData::sprites`）和坐骑渲染（`GameData::mount_render`）。快照和登录目录的编码、`player_view`、坐骑外观消息都从世界的数据读，测试不再需要先初始化全局。
 - 2026-12-04：第 4-2 步和第 6 阶段第一步：新 crate `engine-wire`（`engine.fbs`、`envelope`、`protocol`，只依赖 `flatbuffers`），`engine-net` 重新导出。路由同意子协议 `eng1`，同意了的连接从一开始就走信封。Bevy 客户端的网页版（`WebSocket::new_with_str`）和原生版（TCP 和 Unix socket）提供子协议，服务端同意就收发信封（入站拆包、回 `Ping`、坏帧断开重连），旧服务端照旧走原协议。WASM 门面 `xlqy-web-facade` 同样处理（`engine_subprotocol`、`set_socket_protocol`；`next_outgoing` 装包，`on_message` 拆包），手机客户端和网页伴侣客户端打开 socket 时提供它给的子协议、打开后把服务端同意的子协议告诉门面。入站上限加上信封的最大开销 `MAX_OVERHEAD`。三个客户端的帧重组合并成引擎的 `engine_wire::link::ClientLink`。
 - 2026-12-04：进程级 `OnceLock` 第三批：宠物坐骑规则挂在物品目录上（`ItemCatalogue::pet_mount_rules`），派生属性的计算（`EffectiveItemStats::from_source`、坐骑升阶生命、宠物生命上限、升级和锻造的属性预览）从物品目录取规则。
+- 2026-12-04：进程级 `OnceLock` 第四批：AFK 显示表（`GameData::afk_display`），任务快照和 活动任务 的处理从世界的数据读。

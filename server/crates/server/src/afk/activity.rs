@@ -21,6 +21,7 @@
 //! snapshot with the command that caused it.
 
 use std::collections::HashMap;
+#[cfg(test)]
 use std::sync::OnceLock;
 
 use anyhow::{bail, ensure, Result};
@@ -60,16 +61,18 @@ pub(crate) fn period_of(period: ActivityPeriod, today: i32) -> i32 {
     }
 }
 
-/// What the snapshot builder needs from the declarations (it has no world).
+/// What the task snapshot and the 活动任务 rows need from the declarations
+/// (`GameData::afk_display`).
 pub(crate) struct Display {
     /// Reward text per 每日委托 entry id.
     commission_rewards: HashMap<String, String>,
     pub(crate) activities: ActivityCatalogue,
 }
 
-static DISPLAY: OnceLock<Display> = OnceLock::new();
-
-fn build_display(commissions: &CommissionCatalogue, activities: &ActivityCatalogue) -> Display {
+pub(crate) fn build_display(
+    commissions: &CommissionCatalogue,
+    activities: &ActivityCatalogue,
+) -> Display {
     let commission_rewards = commissions
         .tiers
         .iter()
@@ -86,27 +89,30 @@ fn build_display(commissions: &CommissionCatalogue, activities: &ActivityCatalog
     }
 }
 
-/// Install the validated declarations once at startup.
-pub(crate) fn install(commissions: &CommissionCatalogue, activities: &ActivityCatalogue) {
-    let _ = DISPLAY.set(build_display(commissions, activities));
-}
-
-/// The installed declarations. Tests read the production ones.
-pub(crate) fn display() -> Option<&'static Display> {
+/// The tables a new world starts with (`GameData::afk_display`): none until
+/// start-up loads the declarations; unit tests read the production ones.
+pub(crate) fn initial_display() -> Option<std::sync::Arc<Display>> {
     #[cfg(test)]
     {
-        Some(DISPLAY.get_or_init(|| {
-            let items = crate::pet_mount::test_items();
-            build_display(
-                &super::declaration::production_for_tests(items),
-                &super::declaration::activities_for_tests(items),
-            )
-        }))
+        Some(std::sync::Arc::clone(test_display()))
     }
     #[cfg(not(test))]
     {
-        DISPLAY.get()
+        None
     }
+}
+
+/// The production tables, loaded once for unit tests.
+#[cfg(test)]
+pub(crate) fn test_display() -> &'static std::sync::Arc<Display> {
+    static DISPLAY: OnceLock<std::sync::Arc<Display>> = OnceLock::new();
+    DISPLAY.get_or_init(|| {
+        let items = crate::pet_mount::test_items();
+        std::sync::Arc::new(build_display(
+            &super::declaration::production_for_tests(items),
+            &super::declaration::activities_for_tests(items),
+        ))
+    })
 }
 
 /// One 接取 row of the 今日日常 page: `key` follows [`ID_PREFIX`].
@@ -120,6 +126,7 @@ pub(crate) struct Offer {
 /// system behind a declared goal is open (tower / trial declarations).
 pub(crate) fn offers(
     player: &PlayerState,
+    display: Option<&Display>,
     today: i32,
     available: impl Fn(ActivityEvent) -> bool,
 ) -> Vec<Offer> {
@@ -132,7 +139,7 @@ pub(crate) fn offers(
             });
         }
     }
-    if let Some(display) = display() {
+    if let Some(display) = display {
         for decl in &display.activities.tasks {
             let period = period_of(decl.period, today);
             let taken = player
@@ -162,6 +169,7 @@ fn week_points(player: &PlayerState, today: i32) -> u32 {
 /// Accept the offer `key`. Returns the task title, or the refusal text.
 pub(crate) fn accept(
     player: &mut PlayerState,
+    display: Option<&Display>,
     key: &str,
     today: i32,
     available: impl Fn(ActivityEvent) -> bool,
@@ -187,7 +195,7 @@ pub(crate) fn accept(
         log_accepted(player, &title);
         return Ok(title);
     }
-    let Some(decl) = display().and_then(|display| display.activities.get(key)) else {
+    let Some(decl) = display.and_then(|display| display.activities.get(key)) else {
         return Err(refused());
     };
     let period = period_of(decl.period, today);
@@ -232,7 +240,12 @@ fn log_accepted(player: &mut PlayerState, title: &str) {
 /// Abandon an unfinished 活动任务 from the task log (`expected_revision` is
 /// the row's revision). A commission goes back to 未接 with its progress
 /// cleared; a declared goal is removed and may be accepted again.
-pub(crate) fn abandon(player: &mut PlayerState, task_id: &str, expected_revision: u64) -> Result<String> {
+pub(crate) fn abandon(
+    player: &mut PlayerState,
+    display: Option<&Display>,
+    task_id: &str,
+    expected_revision: u64,
+) -> Result<String> {
     let Some(key) = task_id.strip_prefix(ID_PREFIX) else {
         bail!("not an activity task");
     };
@@ -266,7 +279,7 @@ pub(crate) fn abandon(player: &mut PlayerState, task_id: &str, expected_revision
     );
     crate::task_state::next_revision(player)?;
     let task = player.afk.activities.remove(index);
-    Ok(display()
+    Ok(display
         .and_then(|display| display.activities.get(&task.id))
         .map_or(task.id, |decl| text::decl_title(decl).to_owned()))
 }
@@ -309,11 +322,12 @@ fn complete(
 /// goals complete at once. Returns the completion messages.
 pub(crate) fn record(
     player: &mut PlayerState,
+    display: Option<&Display>,
     items: &ItemCatalogue,
     event: ActivityEvent,
     today: i32,
 ) -> Vec<String> {
-    let Some(display) = display() else {
+    let Some(display) = display else {
         return Vec::new();
     };
     let mut messages = Vec::new();
@@ -345,8 +359,13 @@ pub(crate) fn record(
 /// Bring the goals to `today`: drop goals of past periods and unknown ones,
 /// follow the week's 周活跃, and complete reached goals (also retrying a
 /// failed grant). Returns (changed, completion messages).
-pub(crate) fn refresh(player: &mut PlayerState, items: &ItemCatalogue, today: i32) -> (bool, Vec<String>) {
-    let Some(display) = display() else {
+pub(crate) fn refresh(
+    player: &mut PlayerState,
+    display: Option<&Display>,
+    items: &ItemCatalogue,
+    today: i32,
+) -> (bool, Vec<String>) {
+    let Some(display) = display else {
         return (false, Vec::new());
     };
     let before = player.afk.activities.len();
@@ -446,10 +465,12 @@ fn objective_row(
 
 /// The 活动任务 rows of the task snapshot (accepted commissions, then the
 /// declared goals in acceptance order).
-pub(crate) fn snapshot_rows(player: &PlayerState) -> (Vec<TaskLifecycleRecord>, Vec<TaskObjectiveRecord>) {
+pub(crate) fn snapshot_rows(
+    player: &PlayerState,
+    display: Option<&Display>,
+) -> (Vec<TaskLifecycleRecord>, Vec<TaskObjectiveRecord>) {
     let mut records = Vec::new();
     let mut objectives = Vec::new();
-    let display = display();
     for commission in player.afk.commissions.iter().filter(|c| c.accepted) {
         let id = format!("{ID_PREFIX}{}", commission_key(commission));
         let reward = display

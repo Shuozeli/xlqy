@@ -1887,7 +1887,7 @@ mod tests {
         );
         assert!(!player.task_state.objectives["source-timer:timed-party:0"].complete);
         assert!(matches!(
-            crate::task_state::snapshot_at(&player, 201),
+            crate::task_state::snapshot_at(&player, &crate::world::test_game_data(), 201),
             xlqy3_shared::models::S2cMsg::TaskSnapshot {
                 server_time_epoch_seconds: 201,
                 ref timers,
