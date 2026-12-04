@@ -6595,41 +6595,45 @@ async fn advance_player_skill_effect(
     }
 
     let mut lifecycle_messages = Vec::new();
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        if function == crate::skills::SourceSkillFunction::Relive {
-            if let Some(mut dialogue) = world.task_dialogues.get(&player.name).cloned() {
-                let ended = dialogue.abort_for_authoritative_lifecycle()?;
-                world.task_dialogues.remove(&player.name);
-                world.client_script_variables.insert(
-                    player.name.clone(),
-                    dialogue.connection_client_variables().clone(),
-                );
-                if let Some(active) = world.character_sessions.get_mut(&player.name) {
-                    active.screen_fade = dialogue.connection_screen_fade().clone();
-                    active.dialogue_selection = dialogue.connection_compact_selection();
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                if world.online.contains_key(&player.name) {
+                    world.online.insert(player.name.clone(), player.clone());
                 }
-                lifecycle_messages.extend(ended.presentation_messages);
-                lifecycle_messages.extend(ended.message);
-            }
-        }
-        let team_update = world.sync_party_player_projection(player);
-        if crate::world::player_view(&before, &world.data)
-            != crate::world::player_view(player, &world.data)
-        {
-            if let Some(map) = world.maps.get(&player.map) {
-                map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data),
-                });
-            }
-        }
-        if let Some(team_update) = team_update {
-            publish_private_team_message(&world, "", &team_update);
-        }
-    }
+                if function == crate::skills::SourceSkillFunction::Relive {
+                    if let Some(mut dialogue) = world.task_dialogues.get(&player.name).cloned() {
+                        let ended = dialogue.abort_for_authoritative_lifecycle()?;
+                        world.task_dialogues.remove(&player.name);
+                        world.client_script_variables.insert(
+                            player.name.clone(),
+                            dialogue.connection_client_variables().clone(),
+                        );
+                        if let Some(active) = world.character_sessions.get_mut(&player.name) {
+                            active.screen_fade = dialogue.connection_screen_fade().clone();
+                            active.dialogue_selection = dialogue.connection_compact_selection();
+                        }
+                        lifecycle_messages.extend(ended.presentation_messages);
+                        lifecycle_messages.extend(ended.message);
+                    }
+                }
+                let team_update = world.sync_party_player_projection(player);
+                if crate::world::player_view(&before, &world.data)
+                    != crate::world::player_view(player, &world.data)
+                {
+                    if let Some(map) = world.maps.get(&player.map) {
+                        map.broadcast(S2cMsg::NpcChanged {
+                            npc: crate::world::player_view(player, &world.data),
+                        });
+                    }
+                }
+                if let Some(team_update) = team_update {
+                    publish_private_team_message(&world, "", &team_update);
+                }
+            })
+        })
+    })
+    .await?;
     lifecycle_messages.push(state_update(player, world).await);
     Ok(lifecycle_messages)
 }
@@ -10055,29 +10059,33 @@ async fn run_moon_box_kill_recheck(
         return Ok(None);
     }
 
-    let advance = {
-        let world = world.lock().await;
-        let ir = world
-            .data
-            .task_ir
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
-        let script = ir.moon_box_kill_recheck_script().ok_or_else(|| {
-            anyhow::anyhow!("hash-pinned 月光宝盒 kill recheck script is unavailable")
-        })?;
-        let mut dialogue = crate::task_ir::TaskDialogueSession::new_detached_script(
-            script,
-            xlqy3_shared::tr!("task-completion/月光宝盒/四守月怪").into(),
-            player,
-        )?;
-        dialogue.start_with_runtime(
-            player,
-            &world.data.task_objectives,
-            &world.data.items,
-            &world.data.skills,
-            ir,
-        )?
-    };
+    let advance = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                let ir = world
+                    .data
+                    .task_ir
+                    .as_ref()
+                    .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
+                let script = ir.moon_box_kill_recheck_script().ok_or_else(|| {
+                    anyhow::anyhow!("hash-pinned 月光宝盒 kill recheck script is unavailable")
+                })?;
+                let mut dialogue = crate::task_ir::TaskDialogueSession::new_detached_script(
+                    script,
+                    xlqy3_shared::tr!("task-completion/月光宝盒/四守月怪").into(),
+                    player,
+                )?;
+                dialogue.start_with_runtime(
+                    player,
+                    &world.data.task_objectives,
+                    &world.data.items,
+                    &world.data.skills,
+                    ir,
+                )?
+            })
+        })
+    })
+    .await?;
     anyhow::ensure!(advance.complete, "月光宝盒 kill recheck attempted to yield");
     anyhow::ensure!(
         advance
@@ -16306,47 +16314,51 @@ async fn execute_source_task_reset(
     )?;
     dialogue.set_deleted_character_counts(deleted_character_counts.clone());
     dialogue.set_active_character_names(active_character_names.clone());
-    let advance = {
-        let mut world = world.lock().await;
-        let mut online_players = world.source_connection_snapshot();
-        online_players.attach_client_visibility(visibility, player);
-        let crate::world::World {
-            data: game_data,
-            maps,
-            source_drops,
-            source_death_scripts,
-            ..
-        } = &mut *world;
-        let crate::world::GameData {
-            task_ir,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            source_portals,
-            passability,
-            source_flowers,
-            ..
-        } = &**game_data;
-        let ir = task_ir
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
-        dialogue.start_with_authoritative_world_runtime(
-            player,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            ir,
-            &online_players,
-            maps,
-            source_portals,
-            passability,
-            source_drops,
-            source_flowers,
-            source_death_scripts,
-        )?
-    };
+    let advance = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                let mut online_players = world.source_connection_snapshot();
+                online_players.attach_client_visibility(visibility, player);
+                let crate::world::World {
+                    data: game_data,
+                    maps,
+                    source_drops,
+                    source_death_scripts,
+                    ..
+                } = &mut *world;
+                let crate::world::GameData {
+                    task_ir,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    source_portals,
+                    passability,
+                    source_flowers,
+                    ..
+                } = &**game_data;
+                let ir = task_ir
+                    .as_ref()
+                    .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
+                dialogue.start_with_authoritative_world_runtime(
+                    player,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    ir,
+                    &online_players,
+                    maps,
+                    source_portals,
+                    passability,
+                    source_drops,
+                    source_flowers,
+                    source_death_scripts,
+                )?
+            })
+        })
+    })
+    .await?;
     anyhow::ensure!(
         advance.complete,
         "task reset script attempted to yield an interactive or delayed capability"
@@ -16494,46 +16506,50 @@ async fn execute_source_detached_client_script(
         dialogue.apply_connection_compact_selection(compact_selection);
     }
 
-    let advance = {
-        let mut world = world.lock().await;
-        let mut online_players = world.source_connection_snapshot();
-        online_players.attach_client_visibility(visibility, player);
-        let crate::world::World {
-            data: game_data,
-            maps,
-            source_drops,
-            source_death_scripts,
-            ..
-        } = &mut *world;
-        let crate::world::GameData {
-            task_ir,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            source_portals,
-            passability,
-            source_flowers,
-            ..
-        } = &**game_data;
-        dialogue.start_with_authoritative_world_runtime(
-            player,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            task_ir
-                .as_ref()
-                .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?,
-            &online_players,
-            maps,
-            source_portals,
-            passability,
-            source_drops,
-            source_flowers,
-            source_death_scripts,
-        )?
-    };
+    let advance = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                let mut online_players = world.source_connection_snapshot();
+                online_players.attach_client_visibility(visibility, player);
+                let crate::world::World {
+                    data: game_data,
+                    maps,
+                    source_drops,
+                    source_death_scripts,
+                    ..
+                } = &mut *world;
+                let crate::world::GameData {
+                    task_ir,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    source_portals,
+                    passability,
+                    source_flowers,
+                    ..
+                } = &**game_data;
+                dialogue.start_with_authoritative_world_runtime(
+                    player,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    task_ir
+                        .as_ref()
+                        .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?,
+                    &online_players,
+                    maps,
+                    source_portals,
+                    passability,
+                    source_drops,
+                    source_flowers,
+                    source_death_scripts,
+                )?
+            })
+        })
+    })
+    .await?;
 
     let complete = advance.complete;
     // The 强化 OK script now runs without its Sleep(75), so a gate that stops
@@ -23978,65 +23994,71 @@ async fn execute_source_item_use(
         crate::task_ir::TaskDialogueSession::new_item_script(&script, player, &intent)?;
     dialogue.set_deleted_character_counts(deleted_character_counts.clone());
     dialogue.set_active_character_names(active_character_names.clone());
-    let advance = {
-        let mut world = world.lock().await;
-        dialogue.apply_always_open_time_window_scripts(world.always_open_entry_scripts());
-        let mut online_players = world.source_connection_snapshot();
-        online_players.attach_client_visibility(visibility, player);
-        if let Some(client_variables) = world.client_script_variables.get(&player.name).cloned() {
-            dialogue.apply_connection_client_variables(&client_variables);
-        }
-        if let Some(screen_fade) = world
-            .character_sessions
-            .get(&player.name)
-            .map(|active| active.screen_fade.clone())
-        {
-            dialogue.apply_connection_screen_fade(&screen_fade);
-        }
-        if let Some(selection) = world
-            .character_sessions
-            .get(&player.name)
-            .map(|active| active.dialogue_selection)
-        {
-            dialogue.apply_connection_compact_selection(selection);
-        }
-        let crate::world::World {
-            data: game_data,
-            maps,
-            source_drops,
-            source_death_scripts,
-            ..
-        } = &mut *world;
-        let crate::world::GameData {
-            task_ir,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            source_portals,
-            passability,
-            source_flowers,
-            ..
-        } = &**game_data;
-        let ir = task_ir
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
-        dialogue.start_with_authoritative_world_runtime(
-            player,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            ir,
-            &online_players,
-            maps,
-            source_portals,
-            passability,
-            source_drops,
-            source_flowers,
-            source_death_scripts,
-        )
-    }?;
+    let advance = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                dialogue.apply_always_open_time_window_scripts(world.always_open_entry_scripts());
+                let mut online_players = world.source_connection_snapshot();
+                online_players.attach_client_visibility(visibility, player);
+                if let Some(client_variables) =
+                    world.client_script_variables.get(&player.name).cloned()
+                {
+                    dialogue.apply_connection_client_variables(&client_variables);
+                }
+                if let Some(screen_fade) = world
+                    .character_sessions
+                    .get(&player.name)
+                    .map(|active| active.screen_fade.clone())
+                {
+                    dialogue.apply_connection_screen_fade(&screen_fade);
+                }
+                if let Some(selection) = world
+                    .character_sessions
+                    .get(&player.name)
+                    .map(|active| active.dialogue_selection)
+                {
+                    dialogue.apply_connection_compact_selection(selection);
+                }
+                let crate::world::World {
+                    data: game_data,
+                    maps,
+                    source_drops,
+                    source_death_scripts,
+                    ..
+                } = &mut *world;
+                let crate::world::GameData {
+                    task_ir,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    source_portals,
+                    passability,
+                    source_flowers,
+                    ..
+                } = &**game_data;
+                let ir = task_ir
+                    .as_ref()
+                    .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
+                dialogue.start_with_authoritative_world_runtime(
+                    player,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    ir,
+                    &online_players,
+                    maps,
+                    source_portals,
+                    passability,
+                    source_drops,
+                    source_flowers,
+                    source_death_scripts,
+                )
+            })
+        })
+    })
+    .await??;
     let consumed = dialogue.item_was_consumed().unwrap_or(false);
     send!(
         writer,
@@ -24117,11 +24139,15 @@ async fn open_starter_pack(
     writer: &mut Out,
     player_state_publications: &mut Vec<PlayerStatePublication>,
 ) -> Result<()> {
-    let opened = {
-        let world = world.lock().await;
-        let rules = crate::starter_pack::mount::MountRules::from_world(&world)?;
-        crate::starter_pack::open::open(player, &rules, intent, &mut rand::thread_rng())?
-    };
+    let opened = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
+            Ok({
+                let rules = crate::starter_pack::mount::MountRules::from_world(&world)?;
+                crate::starter_pack::open::open(player, &rules, intent, &mut rand::thread_rng())?
+            })
+        })
+    })
+    .await?;
     match opened {
         Ok(()) => {
             send!(
