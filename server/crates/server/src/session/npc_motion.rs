@@ -4,6 +4,7 @@ use crate::world::{SharedWorld, World};
 use anyhow::Result;
 use xlqy3_shared::models::S2cMsg;
 
+#[cfg(test)]
 pub(crate) async fn plans_for_projection(
     world: &SharedWorld,
     player_map: &str,
