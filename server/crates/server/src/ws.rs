@@ -1493,6 +1493,7 @@ where
             debug_simulation,
             assistant_tick_deadline,
             effect_tick_deadline,
+            holder: crate::session::world_job::storage::new_holder(),
         };
         engine_session::drive(
             &mut handler,

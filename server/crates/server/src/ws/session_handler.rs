@@ -16,6 +16,7 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 use super::{latency_probe, resource_requests, set_locale};
 use crate::commands::Handler;
 use crate::session::takeover::SessionTakeover;
+use crate::session::world_job::storage;
 use crate::session::{Outgoing, SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
 
@@ -41,6 +42,10 @@ pub(super) struct XlqySession<'a> {
     pub debug_simulation: bool,
     pub assistant_tick_deadline: Instant,
     pub effect_tick_deadline: Instant,
+    /// The key holder this session acts for: its client frames and timers
+    /// hold its character's key (`world_job::storage::hold_character`), so
+    /// another party's change to the character waits for them to end.
+    pub holder: u64,
 }
 
 /// Timer indices, in priority order.
@@ -68,6 +73,9 @@ impl SessionHandler for XlqySession<'_> {
     async fn before_event(&mut self, io: &mut MapIo<'_>) -> anyhow::Result<()> {
         #[cfg(test)]
         super::session_guard::test_hooks::panic_if_armed(&self.player.name);
+        // Another party may have changed the character since the last
+        // handler (stage 3a); events handled without the key see that.
+        storage::refresh_character(self.world, self.player, self.revision).await;
         // Shared hooks: speed, 聚气 preparation, receipt context.
         self.loop_hooks
             .before_event(self.world, self.player, &mut *io.send)
@@ -107,6 +115,91 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn on_frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
+        let holder = self.holder;
+        storage::acting_for(holder, async {
+            let hold = storage::hold_character(self.world, self.player, self.revision).await;
+            let flow = self.frame(io, buf).await;
+            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            flow
+        })
+        .await
+    }
+
+    async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
+        if let Err(error) = crate::session::deliver_session_channel_event(
+            event,
+            self.account,
+            self.revision,
+            self.player,
+            self.world,
+            self.storage_url,
+            &mut *io.send,
+            io.map_events,
+            self.visibility,
+        )
+        .await
+        {
+            tracing::warn!("[ws] session channel: {error:#}");
+            return Flow::Leave;
+        }
+        Flow::Continue
+    }
+
+    async fn on_map_event(&mut self, io: &mut MapIo<'_>, ev: S2cMsg) -> Flow {
+        if let S2cMsg::NpcChanged { npc } = &ev {
+            tracing::debug!(
+                viewer = %self.player.name,
+                actor = %npc.name,
+                on_sale = npc.on_sale,
+                "WebSocket received map player projection"
+            );
+        }
+        crate::session::loop_hooks::forward_map_event(
+            self.world,
+            self.player,
+            self.visibility,
+            &mut *io.send,
+            ev,
+        )
+        .await;
+        Flow::Continue
+    }
+
+    async fn on_timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
+        let holder = self.holder;
+        storage::acting_for(holder, async {
+            let hold = storage::hold_character(self.world, self.player, self.revision).await;
+            let flow = self.timer(io, index).await;
+            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            flow
+        })
+        .await
+    }
+
+    fn on_idle(&mut self, idle: Duration) {
+        tracing::info!(
+            "[ws] '{}' sent nothing for {} s; closing the idle connection",
+            self.player.name,
+            idle.as_secs()
+        );
+    }
+
+    async fn on_heartbeat(&mut self, io: &mut MapIo<'_>, sequence: u32) -> Flow {
+        // Transport liveness is wall-clock infrastructure, not game
+        // simulation. It must continue while debug time is paused.
+        io.send
+            .push(Outgoing::Encoded(crate::snapshot::encode_heartbeat_at(
+                sequence,
+                (*self.revision).max(0) as u64,
+                self.simulation_clock.unix_time_ms(),
+            )));
+        Flow::Continue
+    }
+}
+
+impl XlqySession<'_> {
+    /// A client frame, holding this character's key (see `on_frame`).
+    async fn frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
         let msg = match decode_c2s(&buf) {
             Err(e) => {
                 tracing::warn!("[ws] decode: {e}");
@@ -202,47 +295,8 @@ impl SessionHandler for XlqySession<'_> {
         Flow::Continue
     }
 
-    async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
-        if let Err(error) = crate::session::deliver_session_channel_event(
-            event,
-            self.account,
-            self.revision,
-            self.player,
-            self.world,
-            self.storage_url,
-            &mut *io.send,
-            io.map_events,
-            self.visibility,
-        )
-        .await
-        {
-            tracing::warn!("[ws] session channel: {error:#}");
-            return Flow::Leave;
-        }
-        Flow::Continue
-    }
-
-    async fn on_map_event(&mut self, io: &mut MapIo<'_>, ev: S2cMsg) -> Flow {
-        if let S2cMsg::NpcChanged { npc } = &ev {
-            tracing::debug!(
-                viewer = %self.player.name,
-                actor = %npc.name,
-                on_sale = npc.on_sale,
-                "WebSocket received map player projection"
-            );
-        }
-        crate::session::loop_hooks::forward_map_event(
-            self.world,
-            self.player,
-            self.visibility,
-            &mut *io.send,
-            ev,
-        )
-        .await;
-        Flow::Continue
-    }
-
-    async fn on_timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
+    /// A timer that fired, holding this character's key (see `on_timer`).
+    async fn timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
         match index {
             ATTACK => {
                 if let Err(error) = crate::session::advance_basic_attack(
@@ -366,28 +420,6 @@ impl SessionHandler for XlqySession<'_> {
         Flow::Continue
     }
 
-    fn on_idle(&mut self, idle: Duration) {
-        tracing::info!(
-            "[ws] '{}' sent nothing for {} s; closing the idle connection",
-            self.player.name,
-            idle.as_secs()
-        );
-    }
-
-    async fn on_heartbeat(&mut self, io: &mut MapIo<'_>, sequence: u32) -> Flow {
-        // Transport liveness is wall-clock infrastructure, not game
-        // simulation. It must continue while debug time is paused.
-        io.send
-            .push(Outgoing::Encoded(crate::snapshot::encode_heartbeat_at(
-                sequence,
-                (*self.revision).max(0) as u64,
-                self.simulation_clock.unix_time_ms(),
-            )));
-        Flow::Continue
-    }
-}
-
-impl XlqySession<'_> {
     fn takeover_is_restart(&self) -> bool {
         self.takeover.is_restart()
     }

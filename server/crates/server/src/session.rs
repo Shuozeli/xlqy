@@ -116,6 +116,8 @@ mod status_strip;
 #[cfg(test)]
 mod storage_request_tests;
 #[cfg(test)]
+mod friend_owner_tests;
+#[cfg(test)]
 mod tower_e2e_tests;
 mod treasure;
 #[cfg(test)]
@@ -1518,6 +1520,7 @@ fn unregister_online_player_locked(
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
     world.online.remove(&player.name);
+    world.storage_revisions.remove(&player.name);
     world.publish_friend_status(&player.name);
     social_notices::publish_partner_presence(world, player, false);
     world.clear_marriage_proposals_for(&player.name);
@@ -1814,6 +1817,7 @@ async fn expire_managed_character(
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
     world.online.remove(&player.name);
+    world.storage_revisions.remove(&player.name);
     world.publish_friend_status(&player.name);
     world.clear_party_invites_for(&player.name);
     world.clear_friend_invites_for(&player.name);
@@ -1855,6 +1859,9 @@ async fn run_managed_character(
     mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,
 ) {
     let clock = world.lease().await.simulation_clock.clone();
+    // The actor's one-second timer holds the character's key like a
+    // session's handlers (`world_job::storage::hold_character`).
+    let holder = world_job::storage::new_holder();
     let (mut map_rx, mut visibility) = {
         let world = world.lease().await;
         let view = world.client_view(&player.map, player.x, player.y);
@@ -1954,32 +1961,42 @@ async fn run_managed_character(
             }
             _ = wait_for_effect_tick(clock.as_ref(), effect_tick_deadline) => {
                 effect_tick_deadline += Duration::from_secs(1);
-                if let Err(error) = advance_effect_tick(
-                    &account,
-                    &mut revision,
-                    &mut player,
-                    &world,
-                    &storage_url,
-                    &mut writer,
-                    &mut map_rx,
-                    &mut visibility,
-                ).await {
-                    tracing::warn!(
-                        character = %player.name,
-                        %error,
-                        "offline-trust one-second player timer failed"
-                    );
-                }
-                player.manage_time_seconds =
-                    player.manage_time_seconds.saturating_sub(1).max(0);
-                let mut world = world.lease().await;
-                if world
-                    .managed_characters
-                    .get(&player.name)
-                    .is_some_and(|managed| managed.actor_token == actor_token)
-                {
-                    world.online.insert(player.name.clone(), player.clone());
-                }
+                world_job::storage::acting_for(holder, async {
+                    let hold =
+                        world_job::storage::hold_character(&world, &mut player, &mut revision)
+                            .await;
+                    if let Err(error) = advance_effect_tick(
+                        &account,
+                        &mut revision,
+                        &mut player,
+                        &world,
+                        &storage_url,
+                        &mut writer,
+                        &mut map_rx,
+                        &mut visibility,
+                    ).await {
+                        tracing::warn!(
+                            character = %player.name,
+                            %error,
+                            "offline-trust one-second player timer failed"
+                        );
+                    }
+                    player.manage_time_seconds =
+                        player.manage_time_seconds.saturating_sub(1).max(0);
+                    {
+                        let mut world = world.lease().await;
+                        if world
+                            .managed_characters
+                            .get(&player.name)
+                            .is_some_and(|managed| managed.actor_token == actor_token)
+                        {
+                            world.online.insert(player.name.clone(), player.clone());
+                        }
+                    }
+                    world_job::storage::settle_character(&world, &player.name, &mut revision, hold)
+                        .await;
+                })
+                .await;
             }
             Some(event) = combat_reward_rx.recv() => {
                 if let Err(error) = advance_combat_event(
@@ -9499,80 +9516,6 @@ fn ordinary_friend_membership_and_favor_source_change_atomically() {
     assert!(!player.task_state.source_values.contains_key("好友列表"));
 }
 
-async fn advance_friend_mutation_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    request: crate::world::FriendMutationRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::FriendMutationRequest {
-        actor_name,
-        present,
-        response,
-    } = request;
-    if actor_name.is_empty() || actor_name == player.name {
-        let _ = response.send(Err("invalid friend mutation actor".into()));
-        return Ok(Vec::new());
-    }
-    let eligible = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            world.mailboxes.messages.is_open(&actor_name) && world.online.contains_key(&actor_name)
-        })
-        .await;
-        job_result
-    };
-    if !eligible {
-        let _ = response.send(Err("friend mutation actor is no longer online".into()));
-        return Ok(Vec::new());
-    }
-
-    let mut target = player.clone();
-    if present {
-        if !target.friends.iter().any(|name| name == &actor_name) {
-            if target.friends.len() >= 100 {
-                let _ = response.send(Err("friend list is full".into()));
-                return Ok(Vec::new());
-            }
-        }
-        set_ordinary_friend(&mut target, &actor_name, true);
-    } else {
-        set_ordinary_friend(&mut target, &actor_name, false);
-    }
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::FriendMutationProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
-    }
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) | Err(_) => return Ok(Vec::new()),
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = target;
-        })
-    })
-    .await;
-    *revision = next_revision;
-    let message = world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            world.online.insert(player.name.clone(), player.clone());
-            friend_list_message(&world, player)
-        })
-    })
-    .await;
-    Ok(vec![message])
-}
-
 /// Deliver a committed recall to the target, then switch its private map
 /// subscription and publish observer membership even if the socket write
 /// itself fails. This mirrors the ordinary authenticated teleport boundary.
@@ -9684,13 +9627,6 @@ pub(crate) async fn deliver_remote_recall_event(
                 world,
                 storage_url,
                 request,
-            ))
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareFriendMutation(request) => {
-            let messages = Box::pin(advance_friend_mutation_event(
-                account, revision, player, world, request,
             ))
             .await?;
             write_s2c_messages(writer, &messages)
@@ -13939,6 +13875,21 @@ fn assistant_action_was_accepted(response: &Out, action_id: u64) -> bool {
 /// mutating another live session's cached player behind its back.  Online
 /// pairs commit both rows atomically; an offline delete retains the source
 /// behavior and removes only the initiating player's row.
+/// How long a friend change waits for the target's owner to finish a
+/// handler (the old proposal round trip's limit).
+const FRIEND_TARGET_WAIT: Duration = Duration::from_secs(5);
+
+/// Both sides of a friend change, planned in one job.
+enum FriendPlan {
+    /// The actor's own list is full.
+    Refused,
+    Save {
+        actor: PlayerState,
+        target: PlayerState,
+        target_revision: i64,
+    },
+}
+
 async fn commit_friend_mutation(
     account: &str,
     revision: &mut i64,
@@ -13948,23 +13899,16 @@ async fn commit_friend_mutation(
     target_name: &str,
     present: bool,
 ) -> Result<bool> {
-    let (sender, expected_account) = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            {
-                (
-                    world.mailboxes.remote_recall.address(target_name),
-                    world
-                        .process_player_account(target_name)
-                        .map(str::to_string),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
+    let (has_owner, expected_account) = world_job::on_world(world, |world| {
+        (
+            world.mailboxes.remote_recall.address(target_name).is_some(),
+            world
+                .process_player_account(target_name)
+                .map(str::to_string),
+        )
+    })
+    .await;
+    let (true, Some(expected_account)) = (has_owner, expected_account) else {
         if present {
             return Ok(false);
         }
@@ -13980,83 +13924,101 @@ async fn commit_friend_mutation(
         return Ok(true);
     };
 
-    let (response, receive) = tokio::sync::oneshot::channel();
-    sender
-        .send(
-            crate::world::RemoteRecallSessionEvent::PrepareFriendMutation(
-                crate::world::FriendMutationRequest {
-                    actor_name: player.name.clone(),
-                    present,
-                    response,
-                },
-            ),
-        )
-        .map_err(|_| anyhow::anyhow!("friend owner channel closed"))?;
-    let proposal = tokio::time::timeout(Duration::from_secs(5), receive)
-        .await
-        .map_err(|_| anyhow::anyhow!("friend owner proposal timed out"))?
-        .map_err(|_| anyhow::anyhow!("friend owner proposal channel closed"))?
-        .map_err(anyhow::Error::msg)?;
-    let relation_matches = proposal
-        .target
-        .friends
-        .iter()
-        .any(|name| name == &player.name)
-        == present;
-    if proposal.target.name != target_name
-        || proposal.target_account != expected_account
-        || proposal.target_revision < 0
-        || !relation_matches
-    {
-        let _ = proposal.commit.send(None);
-        anyhow::bail!("friend owner returned an invalid proposal");
-    }
-
-    let mut actor = player.clone();
-    if present {
-        if !actor.friends.iter().any(|name| name == target_name) {
-            if actor.friends.len() >= 100 {
-                let _ = proposal.commit.send(None);
-                return Ok(false);
-            }
-        }
-        set_ordinary_friend(&mut actor, target_name, true);
-    } else {
-        set_ordinary_friend(&mut actor, target_name, false);
-    }
-    // A storage request (stage 3a-1b); both characters are released
-    // when this function returns.
-    let (save, _commit_hold) = save_two_players_request(
-        world,
-        storage_url,
-        account,
-        *revision,
-        &actor,
-        &proposal.target_account,
-        proposal.target_revision,
-        &proposal.target,
+    // The target changes here, in the world, not in its owner's handler
+    // (stage 3a): both characters' keys are held, so neither owner runs a
+    // handler meanwhile; one job plans both changes, the rows are written
+    // on the storage thread, then the same change lands on both copies.
+    let Ok(_hold) = tokio::time::timeout(
+        FRIEND_TARGET_WAIT,
+        world_job::storage::gate_keys(world, vec![player.name.clone(), target_name.to_owned()]),
     )
-    .await;
-    let (actor_revision, target_revision) = match save {
-        Ok(revisions) => revisions,
-        Err(error) => {
-            let _ = proposal.commit.send(None);
-            return Err(error);
-        }
+    .await
+    else {
+        anyhow::bail!("friend owner proposal timed out");
     };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = actor;
+    let plan = world_job::run(world, player, |world, name| -> Result<FriendPlan> {
+        let reachable = world.online.contains_key(target_name)
+            && world.mailboxes.remote_recall.address(target_name).is_some()
+            && world.process_player_account(target_name) == Some(expected_account.as_str());
+        let target_revision = world.storage_revisions.get(target_name).copied();
+        let (true, Some(target_revision)) = (reachable, target_revision) else {
+            anyhow::bail!("friend owner proposal channel closed");
+        };
+        let mut target = world.online[target_name].clone();
+        if present
+            && !target.friends.iter().any(|friend| friend == name)
+            && target.friends.len() >= 100
+        {
+            anyhow::bail!("friend list is full");
+        }
+        set_ordinary_friend(&mut target, name, present);
+        let mut actor = world.online[name].clone();
+        if present
+            && !actor.friends.iter().any(|friend| friend == target_name)
+            && actor.friends.len() >= 100
+        {
+            return Ok(FriendPlan::Refused);
+        }
+        set_ordinary_friend(&mut actor, target_name, present);
+        Ok(FriendPlan::Save {
+            actor,
+            target,
+            target_revision,
         })
+    })
+    .await?;
+    let FriendPlan::Save {
+        actor,
+        target,
+        target_revision,
+    } = plan
+    else {
+        return Ok(false);
+    };
+    let (actor_revision, target_revision) = {
+        let (storage_url, account, expected, target_account) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            expected_account.clone(),
+        );
+        world_job::storage::write(world, move || {
+            db::save_two_players_if_revisions(
+                &storage_url,
+                &account,
+                expected,
+                &actor,
+                &target_account,
+                target_revision,
+                &target,
+            )
+        })
+        .await?
+    };
+    world_job::run(world, player, |world, name| {
+        if let Some(actor) = world.online.get_mut(name) {
+            set_ordinary_friend(actor, target_name, present);
+        }
+        if let Some(target) = world.online.get_mut(target_name) {
+            set_ordinary_friend(target, name, present);
+            // The target's copy and revision move together.
+            world
+                .storage_revisions
+                .insert(target_name.to_owned(), target_revision);
+        }
+        let list = world
+            .online
+            .get(target_name)
+            .map(|target| friend_list_message(world, target));
+        if let Some(S2cMsg::FriendList { friends }) = list {
+            world.mailboxes.friend_list.post(
+                target_name,
+                crate::world::FriendListSessionEvent { friends },
+            );
+        }
     })
     .await;
     *revision = actor_revision;
-    let _ = proposal.commit.send(Some(target_revision));
-    world
-        .lease()
-        .await
-        .online
-        .insert(player.name.clone(), player.clone());
     Ok(true)
 }
 
