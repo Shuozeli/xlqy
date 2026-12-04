@@ -3618,16 +3618,18 @@ async fn begin_attack_cycle(
         &player.map,
         "",
     );
-    {
-        let mut world = world.lock().await;
-        if let Some(online) = world.online.get_mut(&player.name) {
-            online.move_direction = player.move_direction;
-            online.move_running = false;
-        }
-        if let Some(map) = world.maps.get(&player.map) {
-            map.broadcast(accepted.clone());
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if let Some(online) = world.online.get_mut(&player.name) {
+                online.move_direction = player.move_direction;
+                online.move_running = false;
+            }
+            if let Some(map) = world.maps.get(&player.map) {
+                map.broadcast(accepted.clone());
+            }
+        })
+    })
+    .await;
     send!(writer, accepted);
     Ok(true)
 }
@@ -3724,34 +3726,48 @@ async fn advance_basic_attack_inner(
 
             let player_target = target_id.starts_with("entity/player/");
             let summon_target = target_id.starts_with("entity/summon/");
-            let validation = {
-                let world = world.lock().await;
-                if player_target {
-                    world
-                        .validate_basic_player_target(&player.map, player.x, player.y, &target_id)
-                        .and_then(|target| {
-                            let pk_mode = world.maps.get(&player.map).map_or(1, |map| map.pk_mode);
-                            let same_party = world.players_share_party(&player.name, &target.name);
-                            crate::social::can_pk(
-                                target,
-                                player,
-                                pk_mode,
-                                &world.data.pk_rules,
-                                same_party,
+            let validation = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    if player_target {
+                        world
+                            .validate_basic_player_target(
+                                &player.map,
+                                player.x,
+                                player.y,
+                                &target_id,
                             )
-                            .then_some(())
-                            .ok_or(EntityTargetError::InvalidState)
-                        })
-                } else if summon_target {
-                    world
-                        .validate_basic_summon_target(player, &target_id)
-                        .map(|_| ())
-                } else {
-                    world
-                        .validate_basic_attack_target(&player.map, player.x, player.y, &target_id)
-                        .map(|_| ())
-                }
-            };
+                            .and_then(|target| {
+                                let pk_mode =
+                                    world.maps.get(&player.map).map_or(1, |map| map.pk_mode);
+                                let same_party =
+                                    world.players_share_party(&player.name, &target.name);
+                                crate::social::can_pk(
+                                    target,
+                                    player,
+                                    pk_mode,
+                                    &world.data.pk_rules,
+                                    same_party,
+                                )
+                                .then_some(())
+                                .ok_or(EntityTargetError::InvalidState)
+                            })
+                    } else if summon_target {
+                        world
+                            .validate_basic_summon_target(player, &target_id)
+                            .map(|_| ())
+                    } else {
+                        world
+                            .validate_basic_attack_target(
+                                &player.map,
+                                player.x,
+                                player.y,
+                                &target_id,
+                            )
+                            .map(|_| ())
+                    }
+                })
+            })
+            .await;
             if let Err(error) = validation {
                 // The forced swing's victim walked away: a miss, not a refusal.
                 if player.basic_attack_forced {
@@ -4264,14 +4280,16 @@ pub(crate) async fn advance_effect_tick(
     .await?;
     // Timer grants (采集/挖矿/剥取, 制造, item use) committed this second:
     // show their RecvSpcGetItem lines now instead of on the next callback.
-    let receipts = {
-        let mut w = world.lock().await;
-        let receipts = assistant_statistics::drain_receipts(player, &mut w);
-        if receipts.statistics_changed {
-            w.snapshot_player_nonblocking(account, revision, player);
-        }
-        receipts
-    };
+    let receipts = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            let receipts = assistant_statistics::drain_receipts(player, &mut *w);
+            if receipts.statistics_changed {
+                w.snapshot_player_nonblocking(account, revision, player);
+            }
+            receipts
+        })
+    })
+    .await;
     receipts.deliver(writer).await
 }
 
@@ -4464,10 +4482,12 @@ async fn advance_effect_tick_inner(
     let recovery_outcome = crate::recovery::tick_with_maxima(player, resource_maxima);
     let mut partner_life_changed = false;
     if !player.dead && !player.partner.is_empty() && !player.flower.is_empty() {
-        let bonus = {
-            let w = world.lock().await;
-            crate::social::partner_life_bonus(player, w.online.get(&player.partner))
-        };
+        let bonus = world_job::run(world, player, |w, job_player| {
+            world_job::with_player(w, job_player, |w, player| {
+                crate::social::partner_life_bonus(player, w.online.get(&player.partner))
+            })
+        })
+        .await;
         if bonus > 0 {
             let life_before = player.life;
             player.life =
@@ -4544,13 +4564,15 @@ async fn advance_effect_tick_inner(
         return Err(error);
     }
     let pet_recovery_changed = if player.entity_state == EntityState::Sit && !player.dead {
-        let recovery = {
-            let world = world.lock().await;
-            world
-                .maps
-                .get(&player.map)
-                .and_then(|map| map.standing_pet_recovery(&player.name))
-        };
+        let recovery = world_job::run(world, player, |world, job_player| {
+            world_job::with_player(world, job_player, |world, player| {
+                world
+                    .maps
+                    .get(&player.map)
+                    .and_then(|map| map.standing_pet_recovery(&player.name))
+            })
+        })
+        .await;
         recovery.is_some_and(|(before_life, after_life)| {
             player.inventory.equip[9].as_mut().is_some_and(|pet| {
                 if pet.kind == 8 && pet.pet_life == before_life {
@@ -4566,26 +4588,38 @@ async fn advance_effect_tick_inner(
     };
     // 宠物灵泉回血 (pet/mount progression): while the timed 灵泉 buff lasts
     // the equipped live pet heals a flat amount every few seconds.
-    let spring_changed = {
-        let world = world.lock().await;
-        let today = crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms());
-        world.data.items.pet_mount_rules().is_some_and(|rules| {
-            crate::pet_mount::spring::tick_player(player, &world.data.items, &rules.spring, today)
+    let spring_changed = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let today =
+                crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms());
+            world.data.items.pet_mount_rules().is_some_and(|rules| {
+                crate::pet_mount::spring::tick_player(
+                    player,
+                    &world.data.items,
+                    &rules.spring,
+                    today,
+                )
+            })
         })
-    };
+    })
+    .await;
     // 神兽自动回血 (owner request 2026-11-26): a summoned live 神兽 regains a
     // fixed amount every second, in or out of combat. Runs after the 打坐
     // and 灵泉 heals of this second, on the life any owned-pet hit already
     // committed; a pet killed earlier (life 0) stays dead.
-    let divine_regen = {
-        let world = world.lock().await;
-        let summoned = world.maps.get(&player.map).is_some_and(|map| {
-            map.npcs.iter().any(|npc| {
-                npc.entity_kind == EntityKind::Pet && npc.owner_name == player.name && npc.hp > 0
-            })
-        });
-        crate::pet_mount::divine_regen::tick_player(player, &world.data.items, summoned)
-    };
+    let divine_regen = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let summoned = world.maps.get(&player.map).is_some_and(|map| {
+                map.npcs.iter().any(|npc| {
+                    npc.entity_kind == EntityKind::Pet
+                        && npc.owner_name == player.name
+                        && npc.hp > 0
+                })
+            });
+            crate::pet_mount::divine_regen::tick_player(player, &world.data.items, summoned)
+        })
+    })
+    .await;
     let divine_regen_changed = divine_regen.is_some();
     let task_state_changed = player.task_state.transition_seq != task_transition_before;
     let vending_changed = matches!(
@@ -4652,49 +4686,50 @@ async fn advance_effect_tick_inner(
             .snapshot_player_nonblocking(account, revision, player);
     }
 
-    {
-        let mut world = world.lock().await;
-        let observer_changed = crate::world::player_view(&before, &world.data)
-            != crate::world::player_view(player, &world.data);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        if pet_recovery_changed || spring_changed {
-            world.sync_owned_pet(player);
-        } else if let Some((before_life, after_life)) = divine_regen {
-            // In place keeps the pet's route, timers and effects; if the
-            // runtime life no longer matches, rebuild it from the durable
-            // item so the two never drift apart.
-            let applied = world
-                .maps
-                .get_mut(&player.map)
-                .is_some_and(|map| map.set_owned_pet_life(&player.name, before_life, after_life));
-            if !applied {
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let observer_changed = crate::world::player_view(&before, &world.data)
+                != crate::world::player_view(player, &world.data);
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+            if pet_recovery_changed || spring_changed {
                 world.sync_owned_pet(player);
-            }
-        }
-        let team_update = world.sync_party_player_projection(player);
-        if player.entity_state == EntityState::Sit && !player.dead {
-            if let Some(map) = world.maps.get_mut(&player.map) {
-                map.recover_standing_owned_entities(&player.name);
-            }
-        }
-        // Nearby and party life bars expose both the current pool and the
-        // derived maximum. An effect can therefore require a public refresh
-        // even when no recovery point was consumed on this tick.
-        if observer_changed || team_update.is_some() {
-            if let Some(map) = world.maps.get(&player.map) {
-                if observer_changed {
-                    map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &world.data),
-                    });
+            } else if let Some((before_life, after_life)) = divine_regen {
+                // In place keeps the pet's route, timers and effects; if the
+                // runtime life no longer matches, rebuild it from the durable
+                // item so the two never drift apart.
+                let applied = world.maps.get_mut(&player.map).is_some_and(|map| {
+                    map.set_owned_pet_life(&player.name, before_life, after_life)
+                });
+                if !applied {
+                    world.sync_owned_pet(player);
                 }
             }
-            if let Some(team_update) = team_update {
-                publish_private_team_message(&world, "", &team_update);
+            let team_update = world.sync_party_player_projection(player);
+            if player.entity_state == EntityState::Sit && !player.dead {
+                if let Some(map) = world.maps.get_mut(&player.map) {
+                    map.recover_standing_owned_entities(&player.name);
+                }
             }
-        }
-    }
+            // Nearby and party life bars expose both the current pool and the
+            // derived maximum. An effect can therefore require a public refresh
+            // even when no recovery point was consumed on this tick.
+            if observer_changed || team_update.is_some() {
+                if let Some(map) = world.maps.get(&player.map) {
+                    if observer_changed {
+                        map.broadcast(S2cMsg::NpcChanged {
+                            npc: crate::world::player_view(player, &world.data),
+                        });
+                    }
+                }
+                if let Some(team_update) = team_update {
+                    publish_private_team_message(&world, "", &team_update);
+                }
+            }
+        })
+    })
+    .await;
 
     if task_state_changed {
         writer.push(Outgoing::Message(task_snapshot(player, world).await));
@@ -5692,30 +5727,32 @@ pub(crate) async fn advance_npc_hit(
         client_action_id: 0,
     });
 
-    {
-        let mut world = world.lock().await;
-        if died {
-            world.clear_owned_summon_target_on_owner_death(&player.name, &player.map);
-            world.remove_player_contributions_on_death(&player.name, &player.map);
-        }
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        let team_update = world.sync_party_player_projection(player);
-        if let Some(map) = world.maps.get(&player.map) {
-            map.broadcast(attack.clone());
-            map.broadcast(legacy_hit.clone());
-            if let Some(death) = &death {
-                map.broadcast(death.clone());
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if died {
+                world.clear_owned_summon_target_on_owner_death(&player.name, &player.map);
+                world.remove_player_contributions_on_death(&player.name, &player.map);
             }
-            map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &world.data),
-            });
-        }
-        if let Some(team_update) = team_update {
-            publish_private_team_message(&world, "", &team_update);
-        }
-    }
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+            let team_update = world.sync_party_player_projection(player);
+            if let Some(map) = world.maps.get(&player.map) {
+                map.broadcast(attack.clone());
+                map.broadcast(legacy_hit.clone());
+                if let Some(death) = &death {
+                    map.broadcast(death.clone());
+                }
+                map.broadcast(S2cMsg::NpcChanged {
+                    npc: crate::world::player_view(player, &world.data),
+                });
+            }
+            if let Some(team_update) = team_update {
+                publish_private_team_message(&world, "", &team_update);
+            }
+        })
+    })
+    .await;
 
     let mut direct = vec![attack, legacy_hit];
     if let Some(death) = death {
@@ -6261,134 +6298,141 @@ pub(crate) async fn advance_pvp_hit(
     });
 
     let mut appeared_items = Vec::new();
-    {
-        let mut world = world.lock().await;
-        if died {
-            world.clear_owned_summon_target_on_owner_death(&player.name, &player.map);
-            world.remove_player_contributions_on_death(&player.name, &player.map);
-        }
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        let team_update = world.sync_party_player_projection(player);
-        let player_view = crate::world::player_view(player, &world.data);
-        if let Some(map) = world.maps.get_mut(&player.map) {
-            let mut rng = rand::thread_rng();
-            for item in &penalty.dropped {
-                let x = (i32::from(player.x) + rand::Rng::gen_range(&mut rng, -64..=64))
-                    .clamp(0, i32::from(u16::MAX)) as u16;
-                let y = (i32::from(player.y) + rand::Rng::gen_range(&mut rng, -32..=32))
-                    .clamp(0, i32::from(u16::MAX)) as u16;
-                let id = map.drop_item_with_rng(item.clone(), x, y, String::new(), &mut rng);
-                let floor = map
-                    .floor_items
-                    .iter()
-                    .rev()
-                    .find(|floor| floor.id == id)
-                    .expect("new player-death floor item");
-                appeared_items.push(crate::world::floor_item_view(floor));
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if died {
+                world.clear_owned_summon_target_on_owner_death(&player.name, &player.map);
+                world.remove_player_contributions_on_death(&player.name, &player.map);
             }
-            map.broadcast(attack.clone());
-            map.broadcast(legacy_hit.clone());
-            if let Some(death) = &death {
-                map.broadcast(death.clone());
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
             }
-            map.broadcast(S2cMsg::NpcChanged { npc: player_view });
-            for item in &appeared_items {
-                map.broadcast(S2cMsg::FloorItem {
-                    item: item.clone(),
-                    appeared: true,
-                });
+            let team_update = world.sync_party_player_projection(player);
+            let player_view = crate::world::player_view(player, &world.data);
+            if let Some(map) = world.maps.get_mut(&player.map) {
+                let mut rng = rand::thread_rng();
+                for item in &penalty.dropped {
+                    let x = (i32::from(player.x) + rand::Rng::gen_range(&mut rng, -64..=64))
+                        .clamp(0, i32::from(u16::MAX)) as u16;
+                    let y = (i32::from(player.y) + rand::Rng::gen_range(&mut rng, -32..=32))
+                        .clamp(0, i32::from(u16::MAX)) as u16;
+                    let id = map.drop_item_with_rng(item.clone(), x, y, String::new(), &mut rng);
+                    let floor = map
+                        .floor_items
+                        .iter()
+                        .rev()
+                        .find(|floor| floor.id == id)
+                        .expect("new player-death floor item");
+                    appeared_items.push(crate::world::floor_item_view(floor));
+                }
+                map.broadcast(attack.clone());
+                map.broadcast(legacy_hit.clone());
+                if let Some(death) = &death {
+                    map.broadcast(death.clone());
+                }
+                map.broadcast(S2cMsg::NpcChanged { npc: player_view });
+                for item in &appeared_items {
+                    map.broadcast(S2cMsg::FloorItem {
+                        item: item.clone(),
+                        appeared: true,
+                    });
+                }
             }
-        }
-        if let Some(team_update) = team_update {
-            publish_private_team_message(&world, "", &team_update);
-        }
+            if let Some(team_update) = team_update {
+                publish_private_team_message(&world, "", &team_update);
+            }
 
-        if reaction.reflected_damage > 0 {
-            world.mailboxes.combat.post(
-                &attacker.name,
-                crate::world::CombatSessionEvent::PlayerHit(crate::world::PvpHit {
-                    target_player: attacker.name.clone(),
-                    attacker_name: player.name.clone(),
-                    attacker_entity_id: crate::world::player_entity_id(&player.name),
-                    map_id: player.map.clone(),
-                    action_kind: hit.action_kind,
-                    ability: String::new(),
-                    attacker_x: player.x,
-                    attacker_y: player.y,
-                    direction: crate::movement::source_direction_from_vector(
-                        i32::from(attacker.x) - i32::from(player.x),
-                        i32::from(attacker.y) - i32::from(player.y),
-                    ),
-                    damage: reaction.reflected_damage,
-                    shield_remaining: attacker.effects.values[crate::effects::VALUE_SUCK].max(0),
-                    critical: false,
-                    is_miss: false,
-                    element: hit.element,
-                    source: crate::world::PvpHitSource::Rebound,
-                }),
-            );
-        }
-        if died {
-            // `AddSpcHonor(Mpc, 1)` is owned by the killer's session.
-            if honor_gain != 0 {
-                world.mailboxes.remote_recall.post(
-                    &attacker.name,
-                    crate::world::RemoteRecallSessionEvent::PvpKill(crate::world::PvpKillCredit {
-                        killer: attacker.name.clone(),
-                        victim: player.name.clone(),
-                        map_id: player.map.clone(),
-                        honor: honor_gain,
-                    }),
-                );
-            }
-            // Personal arena: `AddSpcExp(Mpc, Exp)` and a world announcement.
-            if arena_exp > 0 {
+            if reaction.reflected_damage > 0 {
                 world.mailboxes.combat.post(
                     &attacker.name,
-                    crate::world::CombatSessionEvent::Reward(crate::world::CombatReward {
+                    crate::world::CombatSessionEvent::PlayerHit(crate::world::PvpHit {
                         target_player: attacker.name.clone(),
+                        attacker_name: player.name.clone(),
+                        attacker_entity_id: crate::world::player_entity_id(&player.name),
                         map_id: player.map.clone(),
-                        npc_name: player.name.clone(),
-                        pet_exp_calls: Vec::new(),
-                        exp: arena_exp,
-                        numen: 0,
-                        favor: 0,
-                        honor: 0,
-                        kill_credit: false,
-                        fetch_on_kill: false,
-                        script_operations: Vec::new(),
-                        script_messages: Vec::new(),
-                        message: String::new(),
+                        action_kind: hit.action_kind,
+                        ability: String::new(),
+                        attacker_x: player.x,
+                        attacker_y: player.y,
+                        direction: crate::movement::source_direction_from_vector(
+                            i32::from(attacker.x) - i32::from(player.x),
+                            i32::from(attacker.y) - i32::from(player.y),
+                        ),
+                        damage: reaction.reflected_damage,
+                        shield_remaining: attacker.effects.values[crate::effects::VALUE_SUCK]
+                            .max(0),
+                        critical: false,
+                        is_miss: false,
+                        element: hit.element,
+                        source: crate::world::PvpHitSource::Rebound,
                     }),
                 );
-                pvp::announce_to_world(
-                    &mut world,
-                    xlqy3_shared::tr!(
-                        "『{}』在比武中战胜『{}』，获得{}经验",
-                        attacker.name, player.name, arena_exp
-                    )
-                    .to_string(),
-                );
             }
-            if hostile_death {
-                pvp::publish_kill_notices(&world, player, &attacker.name);
-                if let Some(hours) = capture_exile {
+            if died {
+                // `AddSpcHonor(Mpc, 1)` is owned by the killer's session.
+                if honor_gain != 0 {
+                    world.mailboxes.remote_recall.post(
+                        &attacker.name,
+                        crate::world::RemoteRecallSessionEvent::PvpKill(
+                            crate::world::PvpKillCredit {
+                                killer: attacker.name.clone(),
+                                victim: player.name.clone(),
+                                map_id: player.map.clone(),
+                                honor: honor_gain,
+                            },
+                        ),
+                    );
+                }
+                // Personal arena: `AddSpcExp(Mpc, Exp)` and a world announcement.
+                if arena_exp > 0 {
+                    world.mailboxes.combat.post(
+                        &attacker.name,
+                        crate::world::CombatSessionEvent::Reward(crate::world::CombatReward {
+                            target_player: attacker.name.clone(),
+                            map_id: player.map.clone(),
+                            npc_name: player.name.clone(),
+                            pet_exp_calls: Vec::new(),
+                            exp: arena_exp,
+                            numen: 0,
+                            favor: 0,
+                            honor: 0,
+                            kill_credit: false,
+                            fetch_on_kill: false,
+                            script_operations: Vec::new(),
+                            script_messages: Vec::new(),
+                            message: String::new(),
+                        }),
+                    );
                     pvp::announce_to_world(
-                        &mut world,
+                        &mut *world,
                         xlqy3_shared::tr!(
-                            "通缉犯『{}』被『{}』捉拿归案并流放{}小时",
-                            player.name,
+                            "『{}』在比武中战胜『{}』，获得{}经验",
                             attacker.name,
-                            hours
+                            player.name,
+                            arena_exp
                         )
                         .to_string(),
                     );
                 }
+                if hostile_death {
+                    pvp::publish_kill_notices(&world, player, &attacker.name);
+                    if let Some(hours) = capture_exile {
+                        pvp::announce_to_world(
+                            &mut *world,
+                            xlqy3_shared::tr!(
+                                "通缉犯『{}』被『{}』捉拿归案并流放{}小时",
+                                player.name,
+                                attacker.name,
+                                hours
+                            )
+                            .to_string(),
+                        );
+                    }
+                }
             }
-        }
-    }
+        })
+    })
+    .await;
 
     let mut direct = vec![attack, legacy_hit];
     if let Some(death) = death {
@@ -6748,23 +6792,25 @@ async fn execute_vending_words_command(
     if command == VendingCommand::DeleteWord {
         return Err(crate::vending::VendingError("vending-word-owner-only"));
     }
-    let remote = {
-        let world = world.lock().await;
-        world
-            .online
-            .values()
-            .find(|seller| {
-                crate::world::player_entity_id(&seller.name) == target_id
-                    && seller.map == player.map
-            })
-            .and_then(|seller| {
-                world
-                    .mailboxes
-                    .vending
-                    .address(&seller.name)
-                    .map(|sender| (seller.name.clone(), sender))
-            })
-    };
+    let remote = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world
+                .online
+                .values()
+                .find(|seller| {
+                    crate::world::player_entity_id(&seller.name) == target_id
+                        && seller.map == player.map
+                })
+                .and_then(|seller| {
+                    world
+                        .mailboxes
+                        .vending
+                        .address(&seller.name)
+                        .map(|sender| (seller.name.clone(), sender))
+                })
+        })
+    })
+    .await;
     let Some((seller_name, sender)) = remote else {
         return Err(crate::vending::VendingError("seller-unavailable"));
     };
@@ -6809,13 +6855,15 @@ pub(crate) async fn advance_gold_update_event(
     player.gold = event.gold;
     player.store_gold = event.store_gold;
     player.item_gold = event.item_gold;
-    {
-        let mut world = world.lock().await;
-        world.snapshot_player_nonblocking(account, revision, player);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world.snapshot_player_nonblocking(account, revision, player);
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     let mut messages = vec![S2cMsg::GoldUpdate {
         gold: player.gold,
         store_gold: player.store_gold,
@@ -6915,12 +6963,14 @@ pub(crate) async fn advance_vending_event(
     };
     *player = seller;
     *revision = next_revision;
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     let mut sold = vending_result(
         player,
         VendingCommand::Buy,
@@ -7052,12 +7102,14 @@ async fn advance_direct_trade_event(
     );
     *player = committed.player;
     *revision = committed.revision;
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+        })
+    })
+    .await;
     Ok(vec![
         crate::direct_trade::terminal_message(&partner_name, true, "completed"),
         inventory_update(player),
@@ -7107,9 +7159,8 @@ async fn advance_remote_recall_event(
         let _ = response.send(Err("recall target is the initiating character".into()));
         return Ok(RemoteRecallAdvance::empty());
     }
-    let rejection = {
-        let world = world.lock().await;
-        match policy {
+    let rejection = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| match policy {
             crate::task_ir::TaskRemoteRecallPolicy::RandomFate { actor_gender } => {
                 (!world.maps.contains_key(&destination_map)
                     || player.gender == actor_gender
@@ -7183,8 +7234,9 @@ async fn advance_remote_recall_event(
                     .then(String::new)
                 }
             }
-        }
-    };
+        })
+    })
+    .await;
     if let Some(message) = rejection {
         let _ = response.send(Err(message));
         return Ok(RemoteRecallAdvance::empty());
@@ -7713,16 +7765,18 @@ async fn advance_remote_teammate_mutation_event(
     };
     *player = target;
     *revision = next_revision;
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        world.task_dialogues.remove(&player.name);
-        if let Some(dialogue) = dialogue_after {
-            world.task_dialogues.insert(player.name.clone(), dialogue);
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+            world.task_dialogues.remove(&player.name);
+            if let Some(dialogue) = dialogue_after {
+                world.task_dialogues.insert(player.name.clone(), dialogue);
+            }
+        })
+    })
+    .await;
 
     let mut messages = added_tasks
         .into_iter()
@@ -7794,11 +7848,13 @@ async fn advance_global_experience_event(
         let _ = response.send(Err("global experience owner has no account".into()));
         return Ok(Vec::new());
     }
-    let still_owned = {
-        let world = world.lock().await;
-        world.process_player_account(&player.name) == Some(account)
-            && world.online.contains_key(&player.name)
-    };
+    let still_owned = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world.process_player_account(&player.name) == Some(account)
+                && world.online.contains_key(&player.name)
+        })
+    })
+    .await;
     if !still_owned {
         let _ = response.send(Err(
             "global experience target is no longer process-owned".into()
@@ -7875,21 +7931,23 @@ async fn advance_global_experience_event(
     *player = target;
     *revision = next_revision;
 
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        // The team refresh and the level-up notice follow from the shared
-        // `publish_player_level_effect` below.
-        if leveled_up {
-            if let Some(map) = world.maps.get(&player.map) {
-                map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data),
-                });
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
             }
-        }
-    }
+            // The team refresh and the level-up notice follow from the shared
+            // `publish_player_level_effect` below.
+            if leveled_up {
+                if let Some(map) = world.maps.get(&player.map) {
+                    map.broadcast(S2cMsg::NpcChanged {
+                        npc: crate::world::player_view(player, &world.data),
+                    });
+                }
+            }
+        })
+    })
+    .await;
 
     // StateUpdate is the web equivalent of the source EXP packet and is sent
     // for every accepted value, including zero. A positive capped value
@@ -8073,12 +8131,14 @@ async fn advance_global_item_event(
         );
         *player = target;
         *revision = next_revision;
-        {
-            let mut world = world.lock().await;
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-        }
+        world_job::run(world, player, |world, job_player| {
+            world_job::with_player(world, job_player, |world, player| {
+                if world.online.contains_key(&player.name) {
+                    world.online.insert(player.name.clone(), player.clone());
+                }
+            })
+        })
+        .await;
     } else {
         anyhow::ensure!(
             next_revision == *revision,
@@ -8441,11 +8501,13 @@ async fn advance_friend_mutation_event(
     };
     *player = target;
     *revision = next_revision;
-    let message = {
-        let mut world = world.lock().await;
-        world.online.insert(player.name.clone(), player.clone());
-        friend_list_message(&world, player)
-    };
+    let message = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world.online.insert(player.name.clone(), player.clone());
+            friend_list_message(&world, player)
+        })
+    })
+    .await;
     Ok(vec![message])
 }
 
@@ -8599,16 +8661,18 @@ async fn advance_identity_rename_event(
         actor_new_name,
         response,
     } = request;
-    let eligible = {
-        let world = world.lock().await;
-        actor_old_name != player.name
-            && actor_old_name != actor_new_name
-            && world
-                .online
-                .get(&actor_old_name)
-                .is_some_and(|actor| actor.partner == player.name)
-            && world.process_player_account(&player.name) == Some(account)
-    };
+    let eligible = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            actor_old_name != player.name
+                && actor_old_name != actor_new_name
+                && world
+                    .online
+                    .get(&actor_old_name)
+                    .is_some_and(|actor| actor.partner == player.name)
+                && world.process_player_account(&player.name) == Some(account)
+        })
+    })
+    .await;
     if !eligible {
         let _ = response.send(Err(String::new()));
         return Ok(Vec::new());
@@ -8924,22 +8988,24 @@ async fn finalize_direct_trade(
         player: partner_next.clone(),
         revision: partner_revision,
     }));
-    {
-        let mut world = world.lock().await;
-        let current = world
-            .direct_trade_by_player
-            .get(&player.name)
-            .is_some_and(|active_id| active_id == &session.id);
-        if current {
-            crate::direct_trade::remove_session(&mut world, &session.id);
-        }
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        if world.online.contains_key(&partner_next.name) {
-            world.online.insert(partner_next.name.clone(), partner_next);
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let current = world
+                .direct_trade_by_player
+                .get(&player.name)
+                .is_some_and(|active_id| active_id == &session.id);
+            if current {
+                crate::direct_trade::remove_session(&mut *world, &session.id);
+            }
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+            if world.online.contains_key(&partner_next.name) {
+                world.online.insert(partner_next.name.clone(), partner_next);
+            }
+        })
+    })
+    .await;
     send!(
         writer,
         crate::direct_trade::terminal_message(&partner_name, true, "completed")
@@ -8958,14 +9024,16 @@ async fn restore_idle_staged_trade_offers(
     if player.inventory.trade.iter().all(Option::is_none) {
         return Ok(());
     }
-    let moved = {
-        let w = world.lock().await;
-        crate::direct_trade::restore_staged_offers_when_idle(
-            player,
-            &w.data.items,
-            &w.direct_trade_by_player,
-        )
-    };
+    let moved = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            crate::direct_trade::restore_staged_offers_when_idle(
+                player,
+                &w.data.items,
+                &w.direct_trade_by_player,
+            )
+        })
+    })
+    .await;
     if moved > 0 {
         send!(writer, inventory_update(player));
     }
@@ -9647,17 +9715,19 @@ async fn handle_vending_purchase(
     *player = proposal.buyer.clone();
     *revision = buyer_revision;
     let _ = proposal.commit.send(Some(seller_revision));
-    {
-        let mut world = world.lock().await;
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        if world.online.contains_key(&proposal.seller.name) {
-            world
-                .online
-                .insert(proposal.seller.name.clone(), proposal.seller.clone());
-        }
-    }
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
+            }
+            if world.online.contains_key(&proposal.seller.name) {
+                world
+                    .online
+                    .insert(proposal.seller.name.clone(), proposal.seller.clone());
+            }
+        })
+    })
+    .await;
     send!(
         writer,
         vending_result(
@@ -9697,10 +9767,12 @@ pub(crate) async fn advance_combat_reward(
     }
 
     let before = player.clone();
-    let pet_exp_outcome = {
-        let world = world.lock().await;
-        crate::pets::apply_combat_exp_calls(player, &world.data.items, &reward.pet_exp_calls)
-    };
+    let pet_exp_outcome = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            crate::pets::apply_combat_exp_calls(player, &world.data.items, &reward.pet_exp_calls)
+        })
+    })
+    .await;
     let pet_exp_outcome = match pet_exp_outcome {
         Ok(outcome) => outcome,
         Err(error) => {
@@ -9773,32 +9845,36 @@ pub(crate) async fn advance_combat_reward(
     } else {
         None
     };
-    let script_applied = {
-        let world = world.lock().await;
-        crate::death_scripts::apply_player_operations(
-            player,
-            &reward.script_operations,
-            &world.data.items,
-            crate::inventory::source_local_day(),
-        )
-    };
+    let script_applied = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            crate::death_scripts::apply_player_operations(
+                player,
+                &reward.script_operations,
+                &world.data.items,
+                crate::inventory::source_local_day(),
+            )
+        })
+    })
+    .await;
     leveled_up |= script_applied.leveled_up;
-    let fetch_maxima = {
-        let world = world.lock().await;
-        crate::equipment::recalculate_player(
-            player,
-            &world.data.items,
-            crate::inventory::source_local_day(),
-        );
-        crate::effects::clamp_player_resources(player, &world.data.skills);
-        world.data.mounts.synchronize_player(player);
-        let stats = if leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills)
-        } else {
-            crate::effects::effective_player_stats(player, &world.data.skills)
-        };
-        [stats.life_max, stats.thew_max, stats.mana_max]
-    };
+    let fetch_maxima = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            crate::equipment::recalculate_player(
+                player,
+                &world.data.items,
+                crate::inventory::source_local_day(),
+            );
+            crate::effects::clamp_player_resources(player, &world.data.skills);
+            world.data.mounts.synchronize_player(player);
+            let stats = if leveled_up {
+                crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills)
+            } else {
+                crate::effects::effective_player_stats(player, &world.data.skills)
+            };
+            [stats.life_max, stats.thew_max, stats.mana_max]
+        })
+    })
+    .await;
     if reward.fetch_on_kill {
         crate::effects::apply_equipment_fetch_with_maxima(player, fetch_maxima);
     }
@@ -9806,25 +9882,27 @@ pub(crate) async fn advance_combat_reward(
 
     let pet_level_effect = (pet_exp_outcome.levels_gained > 0)
         .then(|| crate::pets::level_effect_message(player, rand::thread_rng().gen_range(1..=5)));
-    {
-        let mut world = world.lock().await;
-        world.snapshot_player_nonblocking(account, revision, player);
-        synchronize_source_client_variables(&mut world, player);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        if pet_exp_outcome.changed {
-            world.sync_owned_pet(player);
-        }
-        if let Some(effect) = pet_level_effect.clone() {
-            if let Some(map) = world.maps.get(&player.map) {
-                map.broadcast(effect);
+    world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world.snapshot_player_nonblocking(account, revision, player);
+            synchronize_source_client_variables(&mut *world, player);
+            if world.online.contains_key(&player.name) {
+                world.online.insert(player.name.clone(), player.clone());
             }
-        }
-        if let Some(advance) = &moon_box_recheck {
-            world.publish_task_world_actions(advance.world_actions.clone());
-        }
-    }
+            if pet_exp_outcome.changed {
+                world.sync_owned_pet(player);
+            }
+            if let Some(effect) = pet_level_effect.clone() {
+                if let Some(map) = world.maps.get(&player.map) {
+                    map.broadcast(effect);
+                }
+            }
+            if let Some(advance) = &moon_box_recheck {
+                world.publish_task_world_actions(advance.world_actions.clone());
+            }
+        })
+    })
+    .await;
 
     // The 你得到了N经验/元神/好感 lines are client projections of the stat
     // deltas (GameClient GameMain.cpp RecvSpcExp/Numen/Favor), so the server
@@ -10107,14 +10185,16 @@ async fn restore_staged_offers_after_trade_end(
     if !trade_ended || player.inventory.trade.iter().all(Option::is_none) {
         return None;
     }
-    let moved = {
-        let w = world.lock().await;
-        crate::direct_trade::restore_staged_offers_when_idle(
-            player,
-            &w.data.items,
-            &w.direct_trade_by_player,
-        )
-    };
+    let moved = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            crate::direct_trade::restore_staged_offers_when_idle(
+                player,
+                &w.data.items,
+                &w.direct_trade_by_player,
+            )
+        })
+    })
+    .await;
     (moved > 0).then(|| inventory_update(player))
 }
 
@@ -12207,17 +12287,19 @@ pub(crate) async fn request_trust_manage(
     if player.manage_time_seconds <= 0 {
         return refuse_trust_manage(player, writer, xlqy3_shared::tr!("没有托管时间无法离线托管")).await;
     }
-    let map_allowed = {
-        let world = world.lock().await;
-        world
-            .maps
-            .get(&player.map)
-            .is_some_and(|map| map.pk_mode < 2)
-            && !world
-                .data
-                .source_portals
-                .trust_manage_map_file_blocked(&player.map)
-    };
+    let map_allowed = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            world
+                .maps
+                .get(&player.map)
+                .is_some_and(|map| map.pk_mode < 2)
+                && !world
+                    .data
+                    .source_portals
+                    .trust_manage_map_file_blocked(&player.map)
+        })
+    })
+    .await;
     if !map_allowed {
         return refuse_trust_manage(player, writer, xlqy3_shared::tr!("当前地图不能离线托管")).await;
     }
@@ -12570,10 +12652,12 @@ async fn handle_authoritative_friend_command(
                 }));
             }
             if accepted {
-                let list = {
-                    let world = world.lock().await;
-                    friend_list_message(&world, player)
-                };
+                let list = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        friend_list_message(&world, player)
+                    })
+                })
+                .await;
                 send!(writer, list);
                 // OnAddFriendOk: the acceptor logs NewFriend locally.
                 send!(
@@ -12602,21 +12686,23 @@ async fn handle_authoritative_friend_command(
                 commit_friend_mutation(account, revision, player, world, storage_url, &name, false)
                     .await?;
             }
-            let list = {
-                let world = world.lock().await;
-                if removed {
-                    // DelSpcFriend (GameMain.cpp:10307-10316) pushes 删除好友
-                    // to the online friend, whose client logs DelFriend.
-                    world.mailboxes.messages.post(
-                        &name,
-                        xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
-                            "{}已不是你的好友",
-                            player.name
-                        )),
-                    );
-                }
-                friend_list_message(&world, player)
-            };
+            let list = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    if removed {
+                        // DelSpcFriend (GameMain.cpp:10307-10316) pushes 删除好友
+                        // to the online friend, whose client logs DelFriend.
+                        world.mailboxes.messages.post(
+                            &name,
+                            xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
+                                "{}已不是你的好友",
+                                player.name
+                            )),
+                        );
+                    }
+                    friend_list_message(&world, player)
+                })
+            })
+            .await;
             send!(writer, list);
             if removed {
                 send!(
@@ -12703,14 +12789,16 @@ pub(crate) async fn handle_assistant_tick(
 ) -> Result<()> {
     // Every WebSocket session uses this callback, including idle runs.
     // Drain committed peer/timer receipts before any Run/Stop-sensitive work.
-    let receipts = {
-        let mut w = world.lock().await;
-        let receipts = assistant_statistics::drain_receipts(player, &mut w);
-        if receipts.statistics_changed {
-            w.snapshot_player_nonblocking(account, revision, player);
-        }
-        receipts
-    };
+    let receipts = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            let receipts = assistant_statistics::drain_receipts(player, &mut *w);
+            if receipts.statistics_changed {
+                w.snapshot_player_nonblocking(account, revision, player);
+            }
+            receipts
+        })
+    })
+    .await;
     receipts.deliver(writer).await?;
     let now_ms = world.lock().await.simulation_clock.unix_time_ms();
     let source_callback = assistant_medicine::tick(
@@ -12761,14 +12849,16 @@ pub(crate) async fn handle_assistant_tick(
     } else {
         false
     };
-    let active = {
-        let w = world.lock().await;
-        w.assistant_navigations.contains_key(&player.name)
-            || w.assistant_exchanges.contains_key(&player.name)
-            || w.assistant_runtimes
-                .get(&player.name)
-                .is_some_and(|runtime| runtime.phase != crate::assistant::Phase::Idle)
-    };
+    let active = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            w.assistant_navigations.contains_key(&player.name)
+                || w.assistant_exchanges.contains_key(&player.name)
+                || w.assistant_runtimes
+                    .get(&player.name)
+                    .is_some_and(|runtime| runtime.phase != crate::assistant::Phase::Idle)
+        })
+    })
+    .await;
     if !active {
         // The callback has already run AutoEatItem and observed Running=false.
         // Starting later at this same timestamp must not replay that callback.
@@ -13045,29 +13135,31 @@ pub(crate) async fn handle_assistant_tick(
         return Ok(());
     }
 
-    let intents = {
-        let mut w = world.lock().await;
-        let observation = assistant_pickup::observe(player, &w, visibility);
-        let mut runtime = w
-            .assistant_runtimes
-            .remove(&player.name)
-            .unwrap_or_default();
-        if runtime.pending_action_id.is_some()
-            && player.pending_skill_cast.is_none()
-            && player.pending_resource_action.is_none()
-        {
-            let action_id = runtime.pending_action_id.expect("checked pending action");
-            runtime.action_resolved(action_id, true, true, now_ms);
-        }
-        let intents = runtime.main_loop_tick(
-            now_ms,
-            &observation.player,
-            &observation.targets,
-            &observation.skills,
-        );
-        w.assistant_runtimes.insert(player.name.clone(), runtime);
-        intents
-    };
+    let intents = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            let observation = assistant_pickup::observe(player, &w, visibility);
+            let mut runtime = w
+                .assistant_runtimes
+                .remove(&player.name)
+                .unwrap_or_default();
+            if runtime.pending_action_id.is_some()
+                && player.pending_skill_cast.is_none()
+                && player.pending_resource_action.is_none()
+            {
+                let action_id = runtime.pending_action_id.expect("checked pending action");
+                runtime.action_resolved(action_id, true, true, now_ms);
+            }
+            let intents = runtime.main_loop_tick(
+                now_ms,
+                &observation.player,
+                &observation.targets,
+                &observation.skills,
+            );
+            w.assistant_runtimes.insert(player.name.clone(), runtime);
+            intents
+        })
+    })
+    .await;
 
     let mut intents: std::collections::VecDeque<_> = intents.into();
     while let Some(intent) = intents.pop_front() {
@@ -13198,10 +13290,12 @@ pub(crate) async fn handle_assistant_tick(
                 crate::session::outgoing::push_batch(writer, &mut port.response);
             }
             crate::assistant::Intent::CancelNavigation { navigation_id, .. } => {
-                let stopped = {
-                    let mut w = world.lock().await;
-                    assistant_motion::cancel_navigation(player, &mut w, navigation_id, now_ms)
-                };
+                let stopped = world_job::run(world, player, |w, job_player| {
+                    world_job::with_player(w, job_player, |w, player| {
+                        assistant_motion::cancel_navigation(player, &mut *w, navigation_id, now_ms)
+                    })
+                })
+                .await;
                 if let Some(stopped) = stopped {
                     send!(writer, stopped);
                 }
@@ -14594,14 +14688,16 @@ async fn handle_authenticated_input(
     }
     // Transactions and their publications are committed now. Counting earlier
     // would include rolled-back grants; writing later could miss a disconnect.
-    let receipts = {
-        let mut w = world.lock().await;
-        let receipts = assistant_statistics::drain_receipts(player, &mut w);
-        if receipts.statistics_changed {
-            w.snapshot_player_nonblocking(account, revision, player);
-        }
-        receipts
-    };
+    let receipts = world_job::run(world, player, |w, job_player| {
+        world_job::with_player(w, job_player, |w, player| {
+            let receipts = assistant_statistics::drain_receipts(player, &mut *w);
+            if receipts.statistics_changed {
+                w.snapshot_player_nonblocking(account, revision, player);
+            }
+            receipts
+        })
+    })
+    .await;
     let write_result = receipts.deliver(writer).await;
     // The command committed: its 福利 grants become ledger rows.
     crate::rewards::session::flush_pending_grants(player, world).await;
@@ -14653,47 +14749,49 @@ async fn handle_source_sleep_inner(
     let dialogue_before = dialogue.clone();
     let player_before_sleep = player.clone();
     let interaction_id = dialogue.interaction_id.clone();
-    let response = {
-        let mut world = world.lock().await;
-        let mut online_players = world.source_connection_snapshot();
-        online_players.attach_client_visibility(visibility, player);
-        let crate::world::World {
-            data: game_data,
-            maps,
-            source_drops,
-            source_death_scripts,
-            ..
-        } = &mut *world;
-        let crate::world::GameData {
-            task_ir,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            source_portals,
-            passability,
-            source_flowers,
-            ..
-        } = &**game_data;
-        match task_ir.as_ref() {
-            Some(ir) => dialogue.resume_source_sleep_with_authoritative_world_runtime(
-                player,
+    let response = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let mut online_players = world.source_connection_snapshot();
+            online_players.attach_client_visibility(visibility, player);
+            let crate::world::World {
+                data: game_data,
+                maps,
+                source_drops,
+                source_death_scripts,
+                ..
+            } = &mut *world;
+            let crate::world::GameData {
+                task_ir,
                 task_objectives,
                 items,
                 crafting,
                 skills,
-                ir,
-                &online_players,
-                maps,
                 source_portals,
                 passability,
-                source_drops,
                 source_flowers,
-                source_death_scripts,
-            ),
-            None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
-        }
-    };
+                ..
+            } = &**game_data;
+            match task_ir.as_ref() {
+                Some(ir) => dialogue.resume_source_sleep_with_authoritative_world_runtime(
+                    player,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    ir,
+                    &online_players,
+                    maps,
+                    source_portals,
+                    passability,
+                    source_drops,
+                    source_flowers,
+                    source_death_scripts,
+                ),
+                None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+            }
+        })
+    })
+    .await;
     let advance = match response {
         Ok(advance) => advance,
         Err(error) => {
@@ -14806,47 +14904,49 @@ async fn handle_screen_fade_deadline_inner(
     let dialogue_before = dialogue.clone();
     let player_before_fade = player.clone();
     let interaction_id = dialogue.interaction_id.clone();
-    let response = {
-        let mut world = world.lock().await;
-        let mut online_players = world.source_connection_snapshot();
-        online_players.attach_client_visibility(visibility, player);
-        let crate::world::World {
-            data: game_data,
-            maps,
-            source_drops,
-            source_death_scripts,
-            ..
-        } = &mut *world;
-        let crate::world::GameData {
-            task_ir,
-            task_objectives,
-            items,
-            crafting,
-            skills,
-            source_portals,
-            passability,
-            source_flowers,
-            ..
-        } = &**game_data;
-        match task_ir.as_ref() {
-            Some(ir) => dialogue.resume_screen_fade_with_authoritative_world_runtime(
-                player,
+    let response = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let mut online_players = world.source_connection_snapshot();
+            online_players.attach_client_visibility(visibility, player);
+            let crate::world::World {
+                data: game_data,
+                maps,
+                source_drops,
+                source_death_scripts,
+                ..
+            } = &mut *world;
+            let crate::world::GameData {
+                task_ir,
                 task_objectives,
                 items,
                 crafting,
                 skills,
-                ir,
-                &online_players,
-                maps,
                 source_portals,
                 passability,
-                source_drops,
                 source_flowers,
-                source_death_scripts,
-            ),
-            None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
-        }
-    };
+                ..
+            } = &**game_data;
+            match task_ir.as_ref() {
+                Some(ir) => dialogue.resume_screen_fade_with_authoritative_world_runtime(
+                    player,
+                    task_objectives,
+                    items,
+                    crafting,
+                    skills,
+                    ir,
+                    &online_players,
+                    maps,
+                    source_portals,
+                    passability,
+                    source_drops,
+                    source_flowers,
+                    source_death_scripts,
+                ),
+                None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+            }
+        })
+    })
+    .await;
     let advance = match response {
         Ok(advance) => advance,
         Err(error) => {
@@ -15910,16 +16010,18 @@ async fn release_source_skill(
 
     let consumed_item = crate::inventory::consume_skill_cast_item(player, &level.req_item)
         .map_err(|error| anyhow::anyhow!(error.0))?;
-    let maxima = {
-        let world = world.lock().await;
-        let stats = crate::effects::effective_player_stats(player, &world.data.skills);
-        [
-            stats.life_max,
-            stats.thew_max,
-            stats.mana_max,
-            stats.dander_max,
-        ]
-    };
+    let maxima = world_job::run(world, player, |world, job_player| {
+        world_job::with_player(world, job_player, |world, player| {
+            let stats = crate::effects::effective_player_stats(player, &world.data.skills);
+            [
+                stats.life_max,
+                stats.thew_max,
+                stats.mana_max,
+                stats.dander_max,
+            ]
+        })
+    })
+    .await;
     crate::skills::consume_source_cast_resources_with_maxima(player, &level, maxima);
     // Source GameMain.cpp:1914 zeroes m_Timer for 下个技能无冷却, but the same
     // cast then sets it back to m_Interval (1923 / 11869): no effect.
@@ -16082,10 +16184,12 @@ async fn release_source_skill(
             .is_some_and(|value| *value > 0);
         if sacrifices_summon {
             if let Some(publication) = reserve_owned_summon_sacrifice(player, world).await {
-                let maximum = {
-                    let world = world.lock().await;
-                    crate::effects::effective_player_stats(player, &world.data.skills).life_max
-                };
+                let maximum = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        crate::effects::effective_player_stats(player, &world.data.skills).life_max
+                    })
+                })
+                .await;
                 player.life = crate::effects::source_add_resource(
                     player.life,
                     level.stat_bonus.bonus_life,
@@ -16517,69 +16621,72 @@ async fn run_selected_source_script(
             Ok(mut dialogue) => {
                 dialogue.set_deleted_character_counts(deleted_character_counts.clone());
                 dialogue.set_active_character_names(active_character_names.clone());
-                let advance = {
-                    let mut world = world.lock().await;
-                    dialogue.apply_source_unix_ms(world.simulation_clock.unix_time_ms());
-                    dialogue
-                        .apply_always_open_time_window_scripts(world.always_open_entry_scripts());
-                    let mut online_players = world.source_connection_snapshot();
-                    online_players.attach_client_visibility(visibility, player);
-                    if let Some(client_variables) =
-                        world.client_script_variables.get(&player.name).cloned()
-                    {
-                        dialogue.apply_connection_client_variables(&client_variables);
-                    }
-                    if let Some(screen_fade) = world
-                        .character_sessions
-                        .get(&player.name)
-                        .map(|active| active.screen_fade.clone())
-                    {
-                        dialogue.apply_connection_screen_fade(&screen_fade);
-                    }
-                    if let Some(selection) = world
-                        .character_sessions
-                        .get(&player.name)
-                        .map(|active| active.dialogue_selection)
-                    {
-                        dialogue.apply_connection_compact_selection(selection);
-                    }
-                    let crate::world::World {
-                        data: game_data,
-                        maps,
-                        source_drops,
-                        source_death_scripts,
-                        ..
-                    } = &mut *world;
-                    let crate::world::GameData {
-                        task_ir,
-                        task_objectives,
-                        items,
-                        crafting,
-                        skills,
-                        source_portals,
-                        passability,
-                        source_flowers,
-                        ..
-                    } = &**game_data;
-                    match task_ir.as_ref() {
-                        Some(ir) => dialogue.start_with_authoritative_world_runtime(
-                            player,
+                let advance = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        dialogue.apply_source_unix_ms(world.simulation_clock.unix_time_ms());
+                        dialogue.apply_always_open_time_window_scripts(
+                            world.always_open_entry_scripts(),
+                        );
+                        let mut online_players = world.source_connection_snapshot();
+                        online_players.attach_client_visibility(visibility, player);
+                        if let Some(client_variables) =
+                            world.client_script_variables.get(&player.name).cloned()
+                        {
+                            dialogue.apply_connection_client_variables(&client_variables);
+                        }
+                        if let Some(screen_fade) = world
+                            .character_sessions
+                            .get(&player.name)
+                            .map(|active| active.screen_fade.clone())
+                        {
+                            dialogue.apply_connection_screen_fade(&screen_fade);
+                        }
+                        if let Some(selection) = world
+                            .character_sessions
+                            .get(&player.name)
+                            .map(|active| active.dialogue_selection)
+                        {
+                            dialogue.apply_connection_compact_selection(selection);
+                        }
+                        let crate::world::World {
+                            data: game_data,
+                            maps,
+                            source_drops,
+                            source_death_scripts,
+                            ..
+                        } = &mut *world;
+                        let crate::world::GameData {
+                            task_ir,
                             task_objectives,
                             items,
                             crafting,
                             skills,
-                            ir,
-                            &online_players,
-                            maps,
                             source_portals,
                             passability,
-                            source_drops,
                             source_flowers,
-                            source_death_scripts,
-                        ),
-                        None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
-                    }
-                };
+                            ..
+                        } = &**game_data;
+                        match task_ir.as_ref() {
+                            Some(ir) => dialogue.start_with_authoritative_world_runtime(
+                                player,
+                                task_objectives,
+                                items,
+                                crafting,
+                                skills,
+                                ir,
+                                &online_players,
+                                maps,
+                                source_portals,
+                                passability,
+                                source_drops,
+                                source_flowers,
+                                source_death_scripts,
+                            ),
+                            None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+                        }
+                    })
+                })
+                .await;
                 advance.map(|advance| (dialogue, advance))
             }
             Err(error) => Err(error),
@@ -16813,19 +16920,21 @@ async fn handle_msg_inner(
         if stopped_exchange || started_normal {
             world.lock().await.assistant_exchanges.remove(&player.name);
         }
-        let cancelled_navigation = {
-            let mut world = world.lock().await;
-            let still_navigating = world
-                .assistant_runtimes
-                .get(&player.name)
-                .and_then(|runtime| runtime.pending_navigation_id)
-                .is_some();
-            if still_navigating {
-                None
-            } else {
-                world.assistant_navigations.remove(&player.name)
-            }
-        };
+        let cancelled_navigation = world_job::run(world, player, |world, job_player| {
+            world_job::with_player(world, job_player, |world, player| {
+                let still_navigating = world
+                    .assistant_runtimes
+                    .get(&player.name)
+                    .and_then(|runtime| runtime.pending_navigation_id)
+                    .is_some();
+                if still_navigating {
+                    None
+                } else {
+                    world.assistant_navigations.remove(&player.name)
+                }
+            })
+        })
+        .await;
         if let Some(navigation) = cancelled_navigation {
             movement::retain_stopped_route_checkpoint(
                 player,
@@ -18208,10 +18317,12 @@ async fn handle_msg_inner(
             if let Some(item) = required_item {
                 let _ = player.inventory.add_to_bag(item);
             }
-            let maxima = {
-                let w = world.lock().await;
-                crate::effects::effective_player_stats(player, &w.data.skills)
-            };
+            let maxima = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    crate::effects::effective_player_stats(player, &w.data.skills)
+                })
+            })
+            .await;
             player.life = maxima.life_max;
             player.mana = maxima.mana_max;
             player.thew = maxima.thew_max;

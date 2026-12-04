@@ -240,10 +240,12 @@ pub(crate) async fn prepare_player_for_session(
         })
         .await?;
     }
-    {
-        let world = world.lock().await;
-        restore_player_for_session(&world, player, now);
-    }
+    crate::session::world_job::run(world, player, |world, job_player| {
+        crate::session::world_job::with_player(world, job_player, |world, player| {
+            restore_player_for_session(&world, player, now);
+        })
+    })
+    .await;
     Ok(migrated)
 }
 
