@@ -77,6 +77,18 @@ impl WebFacade {
         self.client.dispatch(WebUiEvent::Logout);
     }
 
+    /// The WebSocket subprotocol to offer when opening the game socket (the
+    /// engine envelope); an older server ignores it.
+    pub fn engine_subprotocol(&self) -> String {
+        WebClient::engine_subprotocol().to_owned()
+    }
+
+    /// The socket opened with `selected` as its subprotocol (the socket's
+    /// `protocol`, empty when the server chose none); call before `on_open`.
+    pub fn set_socket_protocol(&mut self, selected: &str) {
+        self.client.set_socket_protocol(selected);
+    }
+
     pub fn on_open(&mut self) {
         self.client.on_open();
     }

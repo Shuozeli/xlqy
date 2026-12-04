@@ -6,6 +6,8 @@
 export interface SocketLike {
   binaryType: string;
   readonly readyState: number;
+  /** The subprotocol the server agreed to ('' for none). */
+  readonly protocol: string;
   send(data: Uint8Array): void;
   close(code?: number, reason?: string): void;
   onopen: ((ev: unknown) => void) | null;
@@ -15,7 +17,8 @@ export interface SocketLike {
 }
 
 export interface SocketEvents {
-  onOpen(): void;
+  /** The socket opened; `protocol` is the subprotocol the server agreed to. */
+  onOpen(protocol: string): void;
   onBytes(bytes: Uint8Array): void;
   onClose(): void;
 }
@@ -27,18 +30,20 @@ export class SocketPipe {
 
   constructor(
     private readonly url: string,
-    private readonly createSocket: (url: string) => SocketLike,
+    private readonly createSocket: (url: string, protocol?: string) => SocketLike,
     private readonly events: SocketEvents,
+    /** Offered when opening (the engine envelope); an older server ignores it. */
+    private readonly subprotocol?: string,
   ) {}
 
   open(): void {
     this.close();
-    const socket = this.createSocket(this.url);
+    const socket = this.createSocket(this.url, this.subprotocol);
     socket.binaryType = 'arraybuffer';
     this.socket = socket;
     socket.onopen = () => {
       if (socket !== this.socket) return;
-      this.events.onOpen();
+      this.events.onOpen(socket.protocol ?? '');
     };
     socket.onmessage = (ev) => {
       if (socket !== this.socket) return;

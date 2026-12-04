@@ -1,5 +1,7 @@
-/// Largest accepted frame body; anything bigger fails closed.
-pub const MAX_FRAME_BYTES: usize = 4 * 1024 * 1024;
+/// Largest accepted frame body (a 4 MiB game frame, plus the engine
+/// envelope's few bytes when the socket speaks it); anything bigger fails
+/// closed.
+pub const MAX_FRAME_BYTES: usize = 4 * 1024 * 1024 + engine_wire::envelope::MAX_OVERHEAD;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FrameError {

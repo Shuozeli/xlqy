@@ -9,8 +9,9 @@ use link::{beat, set_conn};
 pub use link::{close_if_stalled, conn_display};
 pub use catalogue_asset::send_set_locale;
 pub use package_source::*;
-use socket_send::send_on_socket;
+use socket_send::{send_on_socket, send_raw, set_protocol};
 pub use socket_send::{send_bytes, send_move, send_run, send_stand, send_use_portal, try_send_bytes};
+use engine_wire::protocol::{Incoming, Protocol, SUBPROTOCOL};
 
 use super::{
     clock, ws_url, ConnStatus, MovementTransportEvent,
@@ -139,7 +140,10 @@ fn open_socket(
     if !link::is_current_generation(generation) {
         return;
     }
-    let Ok(ws) = web_sys::WebSocket::new(ws_url()) else {
+    set_protocol(Protocol::Plain);
+    // Offer the engine envelope; an older server ignores the offer and the
+    // socket stays plain.
+    let Ok(ws) = web_sys::WebSocket::new_with_str(ws_url(), SUBPROTOCOL) else {
         set_conn(ConnStatus::Lost);
         SESSION_INBOX.lock().unwrap().push(xlqy_app::SessionEvent::ConnectionInterrupted);
         return;
@@ -153,6 +157,7 @@ fn open_socket(
             link::detach_and_close(&login_ws);
             return;
         }
+        set_protocol(Protocol::from_handshake(Some(login_ws.protocol().as_bytes())));
         let (version, kind) = (xlqy_wire::LOGIN_VERSION, xlqy_core::OnlineClient::Desktop);
         let login = locale_pref::encode_login_with_resume(
             &account, &password, resume_token.as_ref(), version, kind, catalogue_hash,
@@ -178,6 +183,7 @@ fn open_socket(
     });
     ws.set_onerror(Some(onerror.as_ref().unchecked_ref()));
     onerror.forget();
+    let message_ws = ws.clone();
     let onmsg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
         if !link::is_current_generation(generation) {
             return;
@@ -194,7 +200,19 @@ fn open_socket(
             if rb.len() < 4 + len { break; }
             let payload: Vec<u8> = rb[..4 + len].to_vec();
             rb.drain(..4 + len);
-            link::dispatch_frame(&payload, dispatch_s2c);
+            // Inside the engine envelope when the server agreed to it.
+            match socket_send::protocol().incoming(&payload) {
+                Incoming::Game(frame) => link::dispatch_frame(&frame, dispatch_s2c),
+                Incoming::Answer(reply) => send_raw(&message_ws, &reply),
+                Incoming::Ignore => {}
+                Incoming::Malformed => {
+                    // Fail closed: the close starts the normal reconnect.
+                    web_sys::console::error_1(&"malformed engine frame; closing the socket".into());
+                    rb.clear();
+                    let _ = message_ws.close();
+                    break;
+                }
+            }
         }
     });
     ws.set_onmessage(Some(onmsg.as_ref().unchecked_ref()));

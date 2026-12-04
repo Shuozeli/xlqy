@@ -18,7 +18,8 @@ export const TICK_MS = 50;
 export interface DriverOptions {
   readonly facade: FacadePort;
   readonly url: string;
-  readonly createSocket: (url: string) => SocketLike;
+  /** Opens the game socket, offering `protocol` when given (the engine envelope). */
+  readonly createSocket: (url: string, protocol?: string) => SocketLike;
   readonly accounts: AccountStore;
   /** 记住登录状态: the remembered login of this browser. */
   readonly logins?: LoginStore;
@@ -70,20 +71,28 @@ export class GameDriver {
     else if (options.systemLanguage !== undefined) this.facade.set_locale(systemLocale(options.systemLanguage));
     this.now = options.now ?? (() => Date.now());
     this.loadAsset = options.loadAsset;
-    this.pipe = new SocketPipe(options.url, options.createSocket, {
-      onOpen: () => {
-        this.link.opened();
-        this.run(() => this.facade.on_open());
+    this.pipe = new SocketPipe(
+      options.url,
+      options.createSocket,
+      {
+        onOpen: (protocol) => {
+          this.link.opened();
+          this.run(() => {
+            this.facade.set_socket_protocol(protocol);
+            this.facade.on_open();
+          });
+        },
+        onBytes: (bytes) => {
+          this.link.received(this.now());
+          this.run(() => this.facade.on_message(bytes));
+        },
+        onClose: () => {
+          this.link.closed();
+          this.run(() => this.facade.on_close());
+        },
       },
-      onBytes: (bytes) => {
-        this.link.received(this.now());
-        this.run(() => this.facade.on_message(bytes));
-      },
-      onClose: () => {
-        this.link.closed();
-        this.run(() => this.facade.on_close());
-      },
-    });
+      this.facade.engine_subprotocol(),
+    );
     this.current = toSnapshot(this.facade.view());
     this.lastRevision = this.facade.revision();
     const run = (call: () => void) => this.run(call);

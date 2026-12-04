@@ -123,6 +123,14 @@ export class FakeFacade implements FacadePort {
     this.record('logout');
     this.transport.push(1);
   }
+  /** The subprotocol each opened socket reported (engine envelope). */
+  socket_protocols: string[] = [];
+  engine_subprotocol(): string {
+    return 'eng1';
+  }
+  set_socket_protocol(selected: string): void {
+    this.socket_protocols.push(selected);
+  }
   on_open(): void {
     this.record('open');
     this.outgoing.push(new Uint8Array([4, 0, 0, 0, 1, 2, 3, 4]));
@@ -602,6 +610,7 @@ export function fakePlay(fields: Partial<Record<string, unknown>> = {}): unknown
 export class FakeSocket implements SocketLike {
   binaryType = 'blob';
   readyState = 0;
+  protocol = '';
   sent: Uint8Array[] = [];
   closed: Array<number | undefined> = [];
   onopen: ((ev: unknown) => void) | null = null;
@@ -609,7 +618,10 @@ export class FakeSocket implements SocketLike {
   onmessage: ((ev: { data: unknown }) => void) | null = null;
   onerror: ((ev: unknown) => void) | null = null;
 
-  constructor(readonly url: string) {}
+  constructor(
+    readonly url: string,
+    readonly offered?: string,
+  ) {}
 
   send(data: Uint8Array): void {
     this.sent.push(data);
@@ -618,8 +630,10 @@ export class FakeSocket implements SocketLike {
     this.closed.push(code);
     this.readyState = 3;
   }
-  serverOpens(): void {
+  /** The server accepts the upgrade, agreeing to `protocol` ('' for none). */
+  serverOpens(protocol = ''): void {
     this.readyState = 1;
+    this.protocol = protocol;
     this.onopen?.({});
   }
   serverCloses(): void {

@@ -37,6 +37,12 @@ pub struct WebClient {
     pub(crate) revoke_frames: VecDeque<Vec<u8>>,
     /// Item/NPC display names of this session's login catalogue.
     pub(crate) display_names: xlqy_core::i18n::DisplayNames,
+    /// The open socket's wire protocol: the engine envelope when the server
+    /// agreed to its subprotocol, otherwise plain.
+    pub(crate) protocol: engine_wire::protocol::Protocol,
+    /// Engine frames to send back as they are (answers to engine pings),
+    /// ahead of the game's own frames.
+    pub(crate) engine_replies: VecDeque<Vec<u8>>,
 }
 
 impl WebClient {
@@ -70,8 +76,25 @@ impl WebClient {
         self.rejected_frames
     }
 
+    /// The next frame for the socket, inside the engine envelope when the
+    /// socket speaks it.
     pub fn next_outgoing(&mut self) -> Option<Vec<u8>> {
-        self.outbox.pop_front()
+        if let Some(reply) = self.engine_replies.pop_front() {
+            return Some(reply);
+        }
+        let frame = self.outbox.pop_front()?;
+        Some(self.protocol.outgoing(frame))
+    }
+
+    /// The subprotocol the page offers when it opens the socket.
+    pub fn engine_subprotocol() -> &'static str {
+        engine_wire::protocol::SUBPROTOCOL
+    }
+
+    /// The socket opened with `selected` as its subprotocol (empty when the
+    /// server chose none); call before [`Self::on_open`].
+    pub fn set_socket_protocol(&mut self, selected: &str) {
+        self.protocol = engine_wire::protocol::Protocol::from_handshake(Some(selected.as_bytes()));
     }
 
     pub fn next_transport(&mut self) -> Option<TransportAction> {

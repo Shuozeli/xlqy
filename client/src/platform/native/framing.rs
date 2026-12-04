@@ -7,6 +7,10 @@
 // body. All desktop transports must agree on that limit before allocating.
 pub(super) const MAX_FRAME_BODY_BYTES: usize = 4 * 1024 * 1024;
 pub(super) const MAX_FRAME_BYTES: usize = MAX_FRAME_BODY_BYTES + 4;
+/// An inbound frame may carry a whole game frame inside the engine envelope.
+pub(super) const MAX_INBOUND_BODY_BYTES: usize =
+    MAX_FRAME_BODY_BYTES + engine_wire::envelope::MAX_OVERHEAD;
+pub(super) const MAX_INBOUND_BYTES: usize = MAX_INBOUND_BODY_BYTES + 4;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum FrameError {
@@ -38,7 +42,7 @@ impl FrameDecoder {
                 self.pending.clear();
                 return Err(FrameError::Empty);
             }
-            if length > MAX_FRAME_BODY_BYTES {
+            if length > MAX_INBOUND_BODY_BYTES {
                 self.pending.clear();
                 return Err(FrameError::Oversized);
             }
@@ -122,7 +126,7 @@ mod tests {
     fn invalid_length_fails_closed_and_clears_partial_state() {
         // Arrange
         let mut decoder = FrameDecoder::default();
-        let oversized = ((MAX_FRAME_BODY_BYTES + 1) as u32).to_le_bytes();
+        let oversized = ((MAX_INBOUND_BODY_BYTES + 1) as u32).to_le_bytes();
 
         // Act
         let empty_error = decoder.push(&0_u32.to_le_bytes()).unwrap_err();

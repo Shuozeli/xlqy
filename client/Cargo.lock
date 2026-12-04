@@ -2279,6 +2279,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine-wire"
+version = "0.1.0"
+dependencies = [
+ "flatbuffers",
+ "flatc-rs-build",
+]
+
+[[package]]
 name = "enum-map"
 version = "2.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5774,6 +5782,7 @@ dependencies = [
  "blake3",
  "egui_extras",
  "encoding_rs",
+ "engine-wire",
  "image",
  "js-sys",
  "libc",
@@ -5821,6 +5830,7 @@ dependencies = [
 name = "xlqy-web-facade"
 version = "0.1.0"
 dependencies = [
+ "engine-wire",
  "flatbuffers",
  "serde_json",
  "wasm-bindgen",

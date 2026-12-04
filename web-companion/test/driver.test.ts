@@ -11,8 +11,8 @@ function setup() {
   const driver = new GameDriver({
     facade,
     url: 'ws://example.test/ws',
-    createSocket: (url) => {
-      const socket = new FakeSocket(url);
+    createSocket: (url, protocol) => {
+      const socket = new FakeSocket(url, protocol);
       sockets.push(socket);
       return socket;
     },
@@ -36,6 +36,20 @@ describe('GameDriver', () => {
     expect(sockets[0].binaryType).toBe('arraybuffer');
     expect(facade.calls).toEqual(['submit', 'open']);
     expect(sockets[0].sent).toHaveLength(1);
+  });
+
+  it('offers the engine subprotocol and tells the facade what the server agreed to', () => {
+    // Arrange
+    const { facade, sockets, driver } = setup();
+
+    // Act
+    driver.submitLogin();
+    sockets[0].serverOpens('eng1');
+
+    // Assert
+    expect(sockets[0].offered).toBe('eng1');
+    expect(facade.socket_protocols).toEqual(['eng1']);
+    expect(facade.calls).toEqual(['submit', 'open']);
   });
 
   it('forwards binary messages as bytes and refuses text frames', () => {

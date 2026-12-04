@@ -19,6 +19,8 @@ xlqy-core = { path = "../core" }
 # The desktop's local-hero movement and cast rules (facade API v2).
 xlqy-movement = { path = "../movement" }
 xlqy-wire = { path = "../wire" }
+# The engine's wire envelope and per-connection protocol (shared with the server).
+engine-wire = { path = "../../../server/engine/wire" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"

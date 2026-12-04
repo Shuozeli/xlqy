@@ -31,6 +31,9 @@ export interface FacadePort {
   select_character(index: number): void;
   enter_game(): void;
   logout(): void;
+  // The engine envelope: the subprotocol to offer, then the one agreed.
+  engine_subprotocol(): string;
+  set_socket_protocol(selected: string): void;
   on_open(): void;
   on_message(bytes: Uint8Array): void;
   on_close(): void;

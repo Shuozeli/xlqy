@@ -34,6 +34,8 @@ impl WebClient {
 
     /// The socket closed or failed.
     pub fn on_close(&mut self) {
+        self.protocol = engine_wire::protocol::Protocol::Plain;
+        self.engine_replies.clear();
         let was_open = std::mem::replace(&mut self.socket_open, false);
         let connecting = self.session.screen == xlqy_app::SessionScreen::Connecting;
         if was_open || connecting {
@@ -53,6 +55,20 @@ impl WebClient {
             }
         };
         for frame in frames {
+            // Inside the engine envelope when the server agreed to it.
+            let frame = match self.protocol.incoming(&frame) {
+                engine_wire::protocol::Incoming::Game(frame) => frame,
+                engine_wire::protocol::Incoming::Answer(reply) => {
+                    self.engine_replies.push_back(reply);
+                    continue;
+                }
+                engine_wire::protocol::Incoming::Ignore => continue,
+                engine_wire::protocol::Incoming::Malformed => {
+                    self.rejected_frames += 1;
+                    self.apply(SessionEvent::ConnectionInterrupted);
+                    return;
+                }
+            };
             if let Some(event) = xlqy_wire::resume_link::session_event_of_frame(&frame) {
                 self.apply(event);
                 continue;
