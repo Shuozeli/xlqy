@@ -112,6 +112,7 @@ no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对
 | `engine-persist` | 1,051 | SQLite 与迁移、只认 Argon2 的密码、resume token、后写缓冲 `write_behind`、存盘线程 `writer` |
 | `engine-session` | 1,745 | 在线事件循环 `drive` 与类型化 `Outbox`、命令表 `commands`（阶段、执行域、闸门）、登录与选角循环 `lobby`、顶号与升级 `takeover`、停机信号 `shutdown` |
 | `engine-host` | 513 | 状态所有者 `Owner`（串行任务、有界队列、按键加闸、帧 tick、统计）——#36 |
+| `engine-space` | 约 550 | 谁看得见谁：网格格子、视野矩形、每个观察者的已知集合；进入、移动、离开返回要发的"出现 / 消失 / 移动"——第 3c 阶段 |
 
 仙侣奇缘这边的变化：只读目录进 `GameData`（不在锁里也能读），每个角色一个类型化邮箱（`mailboxes`），在线存盘不再阻塞异步线程，登录、选角、WebSocket 入口、顶号、停机都跑在引擎上。
 
@@ -439,6 +440,9 @@ pub enum Effect<G: Game> {
   另外：会话里按模拟时钟走的 4 个计时器（普攻、技能、效果 tick、助手 tick）跟玩家进所有者。顺序：先 1（每个提交单独一个 PR），再 2（每种跨玩家流程一个 PR），最后 3 和计时器，同时把世界任务变成唯一所有者。
 - **3b 每张地图一个所有者 + realm 任务**：处理函数已经拿地图域的上下文（2c、3a），按地图拆开主要是机械工作。地图切换按值交接；帮派、队伍、好友、名字表、世界聊天进 realm 任务。先用现有 soak 测试量出 3a 的 tick 耗时和队列深度再定时机。热点地图的应对：分线或副本实例，寻路和重 AI 移出所有者，空地图休眠、有人看到时 NPC 才醒。
 - **3c `engine-space`、`engine-sync`**：网格 AOI、已知集合比对、按格编码、复制标记（§4.9），去掉每地图 broadcast 通道。`passability` / `movement` / `snapshot` 只依赖实体和地图。
+  - 2026-12-04 第一步 `engine-space`：`Interest<K>` 把一张地图的实体放在格子里（格子边长取视野半宽高，查询最多碰 3×3 格），给每个观察者记已知集合，也反向记"谁知道这个实体"。`enter` / `move_to` / `leave` 更新集合并返回 `Changes`：`appeared`（给谁介绍谁）、`vanished`（谁要忘掉谁）、`moved_for`（看着这次移动的观察者）；其他事件发给 `viewers_of`。视野对所有观察者相同，所以看见是对称的；NPC、物品这类实体可以只被看见、不当观察者。结果按键排序，重放时消息顺序一样。随机游走测试每一步都核对已知集合和逐个计算的可见性一致。
+  - demo-grid 改用它：房间（`engine_host::Owner` 持有）记每个玩家的邮箱和 `Interest`，移动只发给看得见的玩家，走进视野收到 `Appeared`、走出收到 `Vanished`，聊天仍发给所有在线玩家；不再有所有人订阅的广播通道（`drive` 的地图事件源传 `None`）。
+  - 接下来：仙侣奇缘的视野（`SessionVisibility`，带原版的"画面缩放""队伍介绍"等规则）改成在 `Interest` 之上；`engine_session::drive` 的地图事件源从 tokio broadcast 改成通用的 `EventSource`；`engine-sync` 的按格编码和复制标记。
 - 进程级 `OnceLock` 并入 `G::Data`。
 - 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
@@ -499,7 +503,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件（3a-1b：引擎存盘线程 `engine_persist::writer` 和排行榜试点完成；交易、摆摊、改名、好友、远程召回、批量奖励、托管的提交随 3a 的所有者一起改，原因见进展记录）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
-- [ ] 第 3c 阶段：`engine-space`、`engine-sync`，去掉每地图 broadcast 通道；OnceLock 并入 `G::Data`
+- [ ] 第 3c 阶段：`engine-space`（已完成，demo-grid 已用）、`engine-sync`，仙侣奇缘改用、去掉每地图 broadcast 通道
 - [ ] 第 4 阶段：引擎协议层（4-1 `engine.fbs` 与按连接选择的信封已完成；4-2 客户端改用信封；4-3 去掉原协议）
 - [ ] 第 5 阶段：demo 游戏进 CI（提前完成骨架：`server/examples/demo-game`，登录、聊天、网格移动、存档、心跳；随引擎扩展补地图 / AOI / 快照）
 - [ ] 第 6 阶段：客户端侧引擎化
@@ -531,3 +535,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：事务提交改成"存盘请求 + 完成事件"推迟到 3a 一起做。今天处理函数原地等存盘，这段时间整个会话都停着（不读帧、不跑计时器、不处理事件），所以"失败时恢复到提交前"是安全的。如果在会话模型下改成事件，就得给每个提交加"提交进行中"的闸门（暂停这个玩家的命令和计时器），效果和原地等待一样，没有收益。到 3a，所有者在一个玩家提交进行中时只暂停这个玩家，其他玩家照常处理，这才有意义；存盘线程和 `storage` 通道（3a-1b）是它的地基。
 - 2026-12-04：第 3a 阶段的引擎部分：新 crate `engine-host`，状态所有者 `Owner<S, K>`。一个任务拥有一块游戏状态，按顺序执行发来的任务（`run` / `post`，有界队列，满了返回 `OwnerError::Full`）；任务可以对某个键（通常是玩家）加闸 `Ctx::gate` / 放开 `Ctx::release`，加闸期间发给这个键的任务（`run_for` / `post_for`）等待，其他任务照常执行，放开后按到达顺序补跑；可选的帧 tick 用引擎时钟的 `Pacing`；统计任务数、tick 数和最长占用时间，超过阈值记日志；最后一个句柄释放时把状态交还。demo-grid 的房间（在线表和事件通道）改由它持有，不再用锁。仙侣奇缘的 3a 改写用它承载世界状态，提交进行中的玩家用闸门暂停。
 - 2026-12-04：第 4 阶段第一步：`server/engine/net/schema/engine.fbs`（标识 "ENG1"：`Frame` 装 `GameMessage` / `Ping` / `Pong`）和 `engine_net::envelope`；连接泵按客户端第一帧选择协议（`liveness::Protocol`）。现有客户端都是原协议，不受影响；demo-grid 的测试用引擎协议客户端跑通。
+- 2026-12-04：第 3c 阶段第一步：新 crate `engine-space`（`Interest<K>`：网格、视野矩形、已知集合，返回出现 / 消失 / 移动的接收者）。demo-grid 的房间改用它和每个玩家的邮箱，移动只发给看得见的玩家，去掉了广播通道；新增"视野内外"和"离开时消失"两个真服务器测试。
