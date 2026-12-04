@@ -410,6 +410,11 @@ pub enum Effect<G: Game> {
 
 - **3-0 只读数据出锁（`G::Data`）**（2026-12-04 加，第 3a 阶段的前置）：`World` 现在约 100 个字段，其中物品、技能、NPC 模板、通行、传送点、坐骑、商店、合成、任务 IR、任务目标、掉落、死亡脚本、PK 规则等只读目录约 650 处直接访问，都在世界锁里；另有十来个进程级 `OnceLock` 目录（坐骑渲染、宠物坐骑规则、目标、任务标记、精灵、AFK 显示、地图目录……）。先把它们收进一个 `GameData`（运行时会变的掉落、死亡脚本和采集状态不算，留在 `World`），`World` 持有 `Arc<GameData>`，调用改为 `world.data.items` 这类写法；需要时可以把 `Arc` 克隆出去在锁外用。测试要改目录时用 `Arc::make_mut`。进程级 `OnceLock` 随后逐个并入。这样每个地图所有者和 realm 所有者以后共享同一份数据，`Game::Data` 也有了现成的类型。
 - **3a 唯一的世界所有者**：现在跑 NPC 的世界任务（`world::tick_loop`）升级为 `World` 的唯一所有者，会话通过有界通道把命令发给它，世界锁取消。`World.online` 成为唯一的 `Player`（2e 并入这里），会话本地那份删除；8 对会话通道改为所有者经会话路由的事件；模拟时钟计时器跟玩家进所有者；顶号变成重新绑定，断线托管变成没有连接的常驻玩家；节拍改为最多补一两帧（§4.10）。今天的游戏逻辑本来就在世界锁上串行，这一步基本不减少并行度；会话里锁外的那部分（编码、多语言）仍在各会话任务里并行。
+- **3a 的拆分（2026-12-04 盘点）**：在线处理函数今天除了等世界锁，还在等三类东西，单一所有者里都不能等，必须先改：
+  1. **同步存盘**：会话代码里的直接 `db::` 调用。在线阶段的是事务提交：`save_player_if_revision`（6）、`save_players_if_revisions`（4）、`save_player`（4）、`save_two_players_if_revisions`（3）、`save_player_and_enqueue_restores_if_revision`（2）、`rename_player_and_partner_if_revisions`（1），以及排行榜的 `active_players`、角色命令队列。登录和选角阶段的（校验账号、注册、角色列表、读档）留在连接任务里，不受影响。做法：引擎提供"写成功才回复"的存盘请求（写盘线程执行，完成事件回到所有者），游戏把这些提交改成请求加完成事件。
+  2. **等别的玩家**：9 处带超时的等待、20 个 oneshot 回复（面对面交易、摆摊购买、远程召回、改名、共享任务操作等）。两个玩家都在同一个所有者里之后，这些变成所有者内部的一次同步修改，不再跨会话等待。
+  3. **玩家的两份状态**：会话本地的 `PlayerState` 和 `World.online` 之间约 127 处手动同步（`online.insert`）。所有者持有唯一一份之后删除。
+  另外：会话里按模拟时钟走的 4 个计时器（普攻、技能、效果 tick、助手 tick）跟玩家进所有者。顺序：先 1（每个提交单独一个 PR），再 2（每种跨玩家流程一个 PR），最后 3 和计时器，同时把世界任务变成唯一所有者。
 - **3b 每张地图一个所有者 + realm 任务**：处理函数已经拿地图域的上下文（2c、3a），按地图拆开主要是机械工作。地图切换按值交接；帮派、队伍、好友、名字表、世界聊天进 realm 任务。先用现有 soak 测试量出 3a 的 tick 耗时和队列深度再定时机。热点地图的应对：分线或副本实例，寻路和重 AI 移出所有者，空地图休眠、有人看到时 NPC 才醒。
 - **3c `engine-space`、`engine-sync`**：网格 AOI、已知集合比对、按格编码、复制标记（§4.9），去掉每地图 broadcast 通道。`passability` / `movement` / `snapshot` 只依赖实体和地图。
 - 进程级 `OnceLock` 并入 `G::Data`。
@@ -466,7 +471,9 @@ pub enum Effect<G: Game> {
 - [ ] 第 2c-2 阶段：阶段不对的命令断开连接
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环已完成；账号级在线表随 3a）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
-- [ ] 第 3-0 阶段：只读数据出锁（`GameData`），进程级 `OnceLock` 并入
+- [x] 第 3-0 阶段：只读数据出锁（`GameData`）
+- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（低优先级：要把 `&GameData` 传进许多纯函数；测试已经各自从数据目录加载）
+- [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
 - [ ] 第 3c 阶段：`engine-space`、`engine-sync`，去掉每地图 broadcast 通道；OnceLock 并入 `G::Data`
@@ -494,3 +501,5 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 2c 阶段第一步：命令表进引擎，`engine_session::commands`（`Registry`、`Phases`、`Domain`、`Route`）。仙侣奇缘 `commands::COMMANDS` 登记全部 108 个 `C2sMsg`（`C2sMsg::name()` / `NAMES`，测试保证不漏），登录、选角、在线三个入口查表分派；demo-grid 也有命令表。
 - 2026-12-04：第 2d 阶段第二步：`engine_session::takeover`（`Takeover`、`escalate`、`Reason`、`Escalation`）和 `engine_session::shutdown::stop_requested`；仙侣奇缘的 `take_over_account` 和 `restart::save_everyone` 改用 `escalate`。
 - 2026-12-04：第 2d 阶段第三步：`engine_session::lobby`（`Lobby`、`run`、`LoginStep`、`SelectStep`、`Admitted`、`allowed`）。仙侣奇缘登录改为 `XlqyLobby`，demo-grid 登录后直接进入世界。
+- 2026-12-04：第 3-0 阶段（#31）：20 个只读目录（物品、技能、NPC 模板、通行、传送点、地图 NPC 名单、坐骑、宠物、商店、合成、装备词条及精炼 / 镶嵌 / 回收规则、花、任务 IR 与目标、PK 规则、活动日历、登录目录）收进 `world::GameData`，`World.data: Arc<GameData>`；约 850 处读取改为 `world.data.*`，由编译器逐处指出。启动和测试用 `data_mut()`（`Arc::get_mut`），调试对话别名用 `try_data_mut()`。掉落表、死亡脚本、采集目录在运行中会变，留在 `World`。
+- 2026-12-04：盘点第 3a 阶段的阻塞点（见第 3 阶段"3a 的拆分"）。第 3a-1a 步：在线代码里 23 处同步存储调用（事务提交、记录重读、排行榜、角色名表）改走 `runtime::storage_in_place`：多线程运行时上用 `block_in_place` 把这个工作线程上的其他任务交给别的线程，单元测试的单线程运行时上照旧直接执行；参数、顺序、持有的锁都不变。
