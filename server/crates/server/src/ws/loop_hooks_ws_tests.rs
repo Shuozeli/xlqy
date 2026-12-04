@@ -289,13 +289,7 @@ impl DesktopServer {
     pub(super) async fn wait_offline(&self, name: &str) -> Result<()> {
         let deadline = tokio::time::Instant::now() + FRAME_TIMEOUT;
         loop {
-            if !self
-                .world
-                .lease()
-                .await
-                .character_sessions
-                .contains_key(name)
-            {
+            if !self.world.lease().await.owners.linked.contains_key(name) {
                 return Ok(());
             }
             anyhow::ensure!(

@@ -421,8 +421,8 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         {
             let world = world.lease().await;
             anyhow::ensure!(
-                world.character_sessions.is_empty()
-                    && world.managed_characters.is_empty()
+                world.owners.linked.is_empty()
+                    && world.owners.parked.is_empty()
                     && world.online.is_empty(),
                 "desktop-local world retains a live or trust-managed character; save not confirmed"
             );

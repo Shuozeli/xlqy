@@ -656,34 +656,17 @@ pub(crate) fn register_online_player_in(
         !player.name.trim().is_empty(),
         "online session has no character"
     );
-    if world.character_sessions.contains_key(&player.name)
-        || world.managed_characters.contains_key(&player.name)
-    {
-        anyhow::bail!("角色已经在线");
-    }
-    if world
-        .character_sessions
-        .values()
-        .any(|active| active.account == account)
-        || world
-            .managed_characters
-            .values()
-            .any(|managed| managed.account == account)
-    {
-        anyhow::bail!("您要登录的帐号已经在线");
-    }
     let token = uuid::Uuid::new_v4().to_string();
-    world.character_sessions.insert(
-        player.name.clone(),
-        crate::world::ActiveCharacterSession {
-            account: account.to_string(),
-            token: token.clone(),
-            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-            dialogue_selection: 0,
-            takeover: Default::default(),
-            locale: Default::default(),
-        },
-    );
+    match world.owners.claim(
+        &player.name,
+        account,
+        token.clone(),
+        crate::world::ActiveCharacterSession::default(),
+    ) {
+        Ok(()) => {}
+        Err(engine_session::online::Busy::Character) => anyhow::bail!("角色已经在线"),
+        Err(engine_session::online::Busy::Account) => anyhow::bail!("您要登录的帐号已经在线"),
+    }
     world.mailboxes.open_all(&player.name);
     let mut client_variables = player
         .task_vars
@@ -782,10 +765,7 @@ pub(crate) fn take_npc_hit_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "NPC hit receiver session owner mismatch");
     world
         .mailboxes
@@ -813,10 +793,7 @@ pub(crate) fn take_combat_reward_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
         "combat reward receiver session owner mismatch"
@@ -846,10 +823,7 @@ pub(crate) fn take_gold_update_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "gold update receiver session owner mismatch");
     world
         .mailboxes
@@ -877,10 +851,7 @@ pub(crate) fn take_remote_recall_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
         "remote recall receiver session owner mismatch"
@@ -911,10 +882,7 @@ pub(crate) fn take_friend_list_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "friend list receiver session owner mismatch");
     world
         .mailboxes
@@ -942,10 +910,7 @@ pub(crate) fn take_storage_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
         "storage result receiver session owner mismatch"
@@ -976,10 +941,7 @@ pub(crate) fn take_session_message_receiver_in(
     player: &PlayerState,
     token: &str,
 ) -> Result<tokio::sync::mpsc::UnboundedReceiver<S2cMsg>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "session message receiver owner mismatch");
     world
         .mailboxes
@@ -1226,9 +1188,10 @@ async fn try_reconnect_managed_character(
     let (claim_token, command_tx) = {
         // Waits while an expiring actor's save holds the character's key.
         let mut world = world.lease_for(&character.to_owned()).await;
-        let Some(managed) = world.managed_characters.get_mut(character) else {
+        let Some(managed) = world.owners.parked.get_mut(character) else {
             if world
-                .managed_characters
+                .owners
+                .parked
                 .values()
                 .any(|managed| managed.account == account)
             {
@@ -1252,7 +1215,7 @@ async fn try_reconnect_managed_character(
         .is_err()
     {
         let mut world = world.lease().await;
-        if let Some(managed) = world.managed_characters.get_mut(character) {
+        if let Some(managed) = world.owners.parked.get_mut(character) {
             if managed.claim_token.as_deref() == Some(claim_token.as_str()) {
                 managed.claim_token = None;
             }
@@ -1263,7 +1226,7 @@ async fn try_reconnect_managed_character(
         Ok(transfer) => transfer,
         Err(_) => {
             let mut world = world.lease().await;
-            if let Some(managed) = world.managed_characters.get_mut(character) {
+            if let Some(managed) = world.owners.parked.get_mut(character) {
                 if managed.claim_token.as_deref() == Some(claim_token.as_str()) {
                     managed.claim_token = None;
                 }
@@ -1274,39 +1237,33 @@ async fn try_reconnect_managed_character(
     transfer.player.trust_manage_requested = false;
 
     let mut world = world.lease().await;
-    let valid_claim = world
-        .managed_characters
-        .get(character)
-        .is_some_and(|managed| {
-            managed.account == account
-                && managed.claim_token.as_deref() == Some(claim_token.as_str())
-        });
+    let valid_claim = world.owners.parked.get(character).is_some_and(|managed| {
+        managed.account == account && managed.claim_token.as_deref() == Some(claim_token.as_str())
+    });
     anyhow::ensure!(valid_claim, "managed takeover lease changed");
-    anyhow::ensure!(
-        !world.character_sessions.contains_key(character),
-        "角色已经在线"
-    );
+    anyhow::ensure!(!world.owners.linked.contains_key(character), "角色已经在线");
     anyhow::ensure!(
         !world
-            .character_sessions
+            .owners
+            .linked
             .values()
             .any(|session| session.account == account),
         "您要登录的帐号已经在线"
     );
 
     let session_token = uuid::Uuid::new_v4().to_string();
-    world.character_sessions.insert(
-        character.to_string(),
-        crate::world::ActiveCharacterSession {
-            account: account.to_string(),
-            token: session_token.clone(),
-            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-            dialogue_selection: 0,
-            takeover: Default::default(),
-            locale: Default::default(),
-        },
-    );
-    world.managed_characters.remove(character);
+    if world
+        .owners
+        .unpark(
+            character,
+            account,
+            session_token.clone(),
+            crate::world::ActiveCharacterSession::default(),
+        )
+        .is_err()
+    {
+        anyhow::bail!("managed takeover lease changed");
+    }
     // Reattaching a client reopens the lanes that exist only with a link;
     // the friend-list receiver waits in the mailbox like at login.
     let npc_hit_rx = world.mailboxes.npc_hits.open_owned(character);
@@ -1425,7 +1382,7 @@ pub(crate) fn managed_character_selection_preview_in(
     account: &str,
     character: &str,
 ) -> Result<Option<PlayerState>> {
-    if let Some(managed) = world.managed_characters.get(character) {
+    if let Some(managed) = world.owners.parked.get(character) {
         anyhow::ensure!(managed.account == account, "角色已经在线");
         anyhow::ensure!(managed.claim_token.is_none(), "角色已经在线");
         let player = world.online.get(character).cloned().ok_or_else(|| {
@@ -1433,18 +1390,10 @@ pub(crate) fn managed_character_selection_preview_in(
         })?;
         return Ok(Some(player));
     }
-    if world.character_sessions.contains_key(character) {
+    if world.owners.linked.contains_key(character) {
         anyhow::bail!("角色已经在线");
     }
-    if world
-        .character_sessions
-        .values()
-        .any(|active| active.account == account)
-        || world
-            .managed_characters
-            .values()
-            .any(|managed| managed.account == account)
-    {
+    if world.owners.account_online(account) {
         anyhow::bail!("您要登录的帐号已经在线");
     }
     Ok(None)
@@ -1478,15 +1427,12 @@ fn unregister_online_player_locked(
     player: &PlayerState,
     token: &str,
 ) -> bool {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
+    let owns_session = world.owners.owns(&player.name, account, token);
     if !owns_session {
         return false;
     }
     crate::direct_trade::cancel_for(world, &player.name, "partner-disconnected");
-    world.character_sessions.remove(&player.name);
+    world.owners.linked.remove(&player.name);
     world.mailboxes.close_all(&player.name);
     world.assistant_runtimes.remove(&player.name);
     world.assistant_navigations.remove(&player.name);
@@ -1543,7 +1489,7 @@ fn unregister_online_player_locked(
 /// built under the world lock, but the write runs after the lock is released,
 /// so a slow SQLite write (up to its busy timeout) never stalls every other
 /// session. Until the write has ended the character stays registered in
-/// `character_sessions`, which keeps admission waiting, and it is listed in
+/// `owners.linked`, which keeps admission waiting, and it is listed in
 /// `disconnect_saves_in_flight`, which a forced takeover release respects.
 ///
 /// The write and the release run in their own task: if this session task is
@@ -1619,13 +1565,10 @@ pub(crate) async fn transition_connected_to_managed(
     let (command_tx, command_rx) = tokio::sync::mpsc::unbounded_channel();
     {
         let mut world = world.lease().await;
-        let owns_session = world
-            .character_sessions
-            .get(&player.name)
-            .is_some_and(|active| active.account == account && active.token == session_token);
+        let owns_session = world.owners.owns(&player.name, account, session_token);
         anyhow::ensure!(owns_session, "offline-trust session owner mismatch");
         anyhow::ensure!(
-            !world.managed_characters.contains_key(&player.name),
+            !world.owners.parked.contains_key(&player.name),
             "character '{}' already has a managed owner",
             player.name
         );
@@ -1640,7 +1583,7 @@ pub(crate) async fn transition_connected_to_managed(
         player = world.player_with_assistant_statistics(&player);
 
         crate::direct_trade::cancel_for(&mut world, &player.name, "partner-unavailable");
-        world.character_sessions.remove(&player.name);
+        world.owners.linked.remove(&player.name);
         world.session_views.remove(&player.name);
         world.mailboxes.close_link_lanes(&player.name);
         world.assistant_runtimes.remove(&player.name);
@@ -1661,14 +1604,16 @@ pub(crate) async fn transition_connected_to_managed(
         world.publish_friend_status(&player.name);
         social_notices::publish_partner_presence(&world, &player, false);
         world.clear_friend_invites_for(&player.name);
-        world.managed_characters.insert(
+        world.owners.parked.insert(
             player.name.clone(),
-            crate::world::ManagedCharacterHandle {
+            engine_session::online::Parked {
                 account: account.to_string(),
-                actor_token: actor_token.clone(),
-                claim_token: None,
-                command_tx,
-                detached_until,
+                state: crate::world::ManagedCharacterHandle {
+                    actor_token: actor_token.clone(),
+                    claim_token: None,
+                    command_tx,
+                    detached_until,
+                },
             },
         );
     }
@@ -1708,7 +1653,8 @@ pub(crate) async fn release_detached_characters(
 ) {
     let parked = world_job::on_world(world, |world| {
         world
-            .managed_characters
+            .owners
+            .parked
             .iter()
             .filter(|(name, managed)| {
                 managed.account == account
@@ -1749,7 +1695,8 @@ fn managed_character_still_active_in(
     actor_token: &str,
 ) -> bool {
     world
-        .managed_characters
+        .owners
+        .parked
         .get(player_name)
         .is_some_and(|managed| managed.actor_token == actor_token)
 }
@@ -1767,7 +1714,8 @@ async fn expire_managed_character(
     let (expired, _hold) = {
         let mut world = shared.lease().await;
         let eligible = world
-            .managed_characters
+            .owners
+            .parked
             .get(&player.name)
             .is_some_and(|managed| {
                 managed.account == account
@@ -1825,13 +1773,14 @@ async fn expire_managed_character(
 
     let mut world = shared.lease().await;
     let eligible = world
-        .managed_characters
+        .owners
+        .parked
         .get(&player.name)
         .is_some_and(|managed| managed.actor_token == actor_token && managed.claim_token.is_none());
     if !eligible {
         return false;
     }
-    world.managed_characters.remove(&player.name);
+    world.owners.parked.remove(&player.name);
     world.mailboxes.close_all(&player.name);
     world.assistant_runtimes.remove(&player.name);
     world.assistant_navigations.remove(&player.name);
@@ -1963,7 +1912,7 @@ async fn run_managed_character(
                         let valid_claim = world
                             .lease()
                             .await
-                            .managed_characters
+                            .owners.parked
                             .get(&player.name)
                             .is_some_and(|managed| {
                                 managed.actor_token == actor_token
@@ -1988,7 +1937,7 @@ async fn run_managed_character(
                                 remote_recall_rx = returned.remote_recall_rx;
                                 let mut world = world.lease().await;
                                 if let Some(managed) =
-                                    world.managed_characters.get_mut(&player.name)
+                                    world.owners.parked.get_mut(&player.name)
                                 {
                                     if managed.actor_token == actor_token
                                         && managed.claim_token.as_deref()
@@ -2053,7 +2002,7 @@ async fn run_managed_character(
                     {
                         let mut world = world.lease().await;
                         if world
-                            .managed_characters
+                            .owners.parked
                             .get(&player.name)
                             .is_some_and(|managed| managed.actor_token == actor_token)
                         {
@@ -2133,7 +2082,7 @@ const SOURCE_RECONNECT_RELEASE_GRACE: Duration = Duration::from_secs(2);
 
 /// A page refresh closes the old WebSocket and opens its replacement almost
 /// immediately. The old task persists its final player snapshot before it
-/// releases `character_sessions`, so rejecting the replacement on its first
+/// releases `owners.linked`, so rejecting the replacement on its first
 /// SelectChar creates a user-visible, timing-dependent "already online" login
 /// failure. Wait only for the exact same account/character owner; every other
 /// ownership conflict remains an immediate rejection.
@@ -2151,13 +2100,14 @@ async fn wait_for_connected_selection_release(
         let (waiting_for_same_owner, saving) = {
             let world = world.lease().await;
             let saving = world.disconnect_saves_in_flight.contains(character);
-            let waiting = match world.character_sessions.get(character) {
+            let waiting = match world.owners.linked.get(character) {
                 Some(active) if active.account == account => true,
                 // Source RecvPlayerGet: player owned by another account.
                 Some(_) => anyhow::bail!("角色帐号不对应"),
                 None => {
                     if world
-                        .character_sessions
+                        .owners
+                        .linked
                         .values()
                         .any(|active| active.account == account)
                     {
@@ -2219,7 +2169,7 @@ async fn same_owner_character_selection_waits_for_disconnect_release() {
     // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(release.await.expect("release task"));
-    assert!(world.lease().await.character_sessions.is_empty());
+    assert!(world.lease().await.owners.linked.is_empty());
 }
 
 #[cfg(test)]
@@ -2314,21 +2264,15 @@ fn source_character_creation_online_error_in(
     name: &str,
 ) -> Option<String> {
     let name_online = world
-        .character_sessions
+        .owners
+        .linked
         .keys()
-        .chain(world.managed_characters.keys())
+        .chain(world.owners.parked.keys())
         .any(|online_name| online_name.eq_ignore_ascii_case(name));
     if name_online {
         return Some(xlqy3_shared::tr!("角色已经在线").into());
     }
-    let account_online = world
-        .character_sessions
-        .values()
-        .any(|session| session.account == account)
-        || world
-            .managed_characters
-            .values()
-            .any(|managed| managed.account == account);
+    let account_online = world.owners.account_online(account);
     account_online.then(|| xlqy3_shared::tr!("帐号已经在线").into())
 }
 
@@ -2761,7 +2705,7 @@ pub(crate) async fn delete_authenticated_character(
         return Ok(refused(&error.to_string()));
     }
     if world_job::on_world(world, |job_world| {
-        job_world.managed_characters.contains_key(&name)
+        job_world.owners.parked.contains_key(&name)
     })
     .await
     {
@@ -3074,7 +3018,8 @@ async fn account_online(world: &SharedWorld, account: &str) -> bool {
 /// [`account_online`] on the world itself (inside a world job).
 fn account_online_in(world: &mut crate::world::World, account: &str) -> bool {
     world
-        .character_sessions
+        .owners
+        .linked
         .values()
         .any(|active| active.account == account)
 }
@@ -6786,7 +6731,7 @@ fn begin_source_player_death_dialogue_in(
         if let Some(client_variables) = world.client_script_variables.get(&player.name).cloned() {
             dialogue.apply_connection_client_variables(&client_variables);
         }
-        if let Some(active) = world.character_sessions.get(&player.name) {
+        if let Some(active) = world.owners.linked.get(&player.name) {
             dialogue.apply_connection_screen_fade(&active.screen_fade);
             dialogue.apply_connection_compact_selection(active.dialogue_selection);
         }
@@ -7577,7 +7522,7 @@ fn advance_player_skill_effect_in(
                             player.name.clone(),
                             dialogue.connection_client_variables().clone(),
                         );
-                        if let Some(active) = world.character_sessions.get_mut(&player.name) {
+                        if let Some(active) = world.owners.linked.get_mut(&player.name) {
                             active.screen_fade = dialogue.connection_screen_fade().clone();
                             active.dialogue_selection = dialogue.connection_compact_selection();
                         }
@@ -9137,8 +9082,8 @@ async fn handle_direct_trade_command(
                     if player.on_sale || target.on_sale {
                         return Err("vending-player-cannot-trade");
                     }
-                    if !world.character_sessions.contains_key(&target.name)
-                        || world.managed_characters.contains_key(&target.name)
+                    if !world.owners.linked.contains_key(&target.name)
+                        || world.owners.parked.contains_key(&target.name)
                     {
                         return Err("trade-target-unavailable");
                     }
@@ -9229,8 +9174,8 @@ async fn handle_direct_trade_command(
                     if player.on_sale || requester_player.on_sale {
                         return Err("vending-player-cannot-trade");
                     }
-                    if !world.character_sessions.contains_key(&requester)
-                        || world.managed_characters.contains_key(&requester)
+                    if !world.owners.linked.contains_key(&requester)
+                        || world.owners.parked.contains_key(&requester)
                     {
                         return Err("trade-target-unavailable");
                     }
@@ -11969,11 +11914,7 @@ async fn prepare_remote_client_team_variable_intents(
             .into_iter()
             .filter_map(|batch| {
                 let target = world.online.get(&batch.target_name)?;
-                let target_account = world
-                    .character_sessions
-                    .get(&batch.target_name)?
-                    .account
-                    .clone();
+                let target_account = world.owners.linked.get(&batch.target_name)?.account.clone();
                 let in_pair = |party: &crate::party::Party| {
                     party.id == batch.party_id
                         && party.members.len() == 2
@@ -12021,7 +11962,8 @@ fn apply_remote_client_team_variables_in(
 ) {
     for prepared in prepared {
         let still_owned = world
-            .character_sessions
+            .owners
+            .linked
             .get(&prepared.target_name)
             .is_some_and(|session| session.account == prepared.target_account)
             && world.online.contains_key(&prepared.target_name);
@@ -12558,11 +12500,11 @@ impl TaskDialoguePublication {
     /// [`publish`] on the world itself (inside a world job).
     fn publish_in(self, world: &mut crate::world::World) {
         world.task_dialogues.remove(&self.player_name);
-        if world.character_sessions.contains_key(&self.player_name) {
+        if world.owners.linked.contains_key(&self.player_name) {
             world
                 .client_script_variables
                 .insert(self.player_name.clone(), self.client_variables);
-            if let Some(active) = world.character_sessions.get_mut(&self.player_name) {
+            if let Some(active) = world.owners.linked.get_mut(&self.player_name) {
                 active.screen_fade = self.screen_fade;
                 active.dialogue_selection = self.compact_selection;
             }
@@ -13023,7 +12965,7 @@ pub(crate) async fn request_trust_manage(
     // A world job (stage 3a-5, `session::world_job`).
     let job_result = world_job::on_world(world, |job_world| {
         let world = &mut *job_world;
-        if world.character_sessions.contains_key(&player.name) {
+        if world.owners.linked.contains_key(&player.name) {
             world.online.insert(player.name.clone(), player.clone());
         }
         Ok(())
@@ -17722,11 +17664,13 @@ fn execute_source_detached_client_script_in(
             script,
             world.client_script_variables.get(&player.name).cloned(),
             world
-                .character_sessions
+                .owners
+                .linked
                 .get(&player.name)
                 .map(|active| active.screen_fade.clone()),
             world
-                .character_sessions
+                .owners
+                .linked
                 .get(&player.name)
                 .map(|active| active.dialogue_selection),
         )
@@ -17937,14 +17881,16 @@ fn run_selected_source_script_in(
                             dialogue.apply_connection_client_variables(&client_variables);
                         }
                         if let Some(screen_fade) = world
-                            .character_sessions
+                            .owners
+                            .linked
                             .get(&player.name)
                             .map(|active| active.screen_fade.clone())
                         {
                             dialogue.apply_connection_screen_fade(&screen_fade);
                         }
                         if let Some(selection) = world
-                            .character_sessions
+                            .owners
+                            .linked
                             .get(&player.name)
                             .map(|active| active.dialogue_selection)
                         {
@@ -23749,7 +23695,8 @@ async fn handle_msg_inner(
                     let Some(mut dialogue) = dialogue.take() else {
                         let duplicate =
                             job_world
-                                .character_sessions
+                                .owners
+                                .linked
                                 .get(&player.name)
                                 .is_some_and(|active| {
                                     active
@@ -26266,14 +26213,16 @@ fn execute_source_item_use_in(
                     dialogue.apply_connection_client_variables(&client_variables);
                 }
                 if let Some(screen_fade) = world
-                    .character_sessions
+                    .owners
+                    .linked
                     .get(&player.name)
                     .map(|active| active.screen_fade.clone())
                 {
                     dialogue.apply_connection_screen_fade(&screen_fade);
                 }
                 if let Some(selection) = world
-                    .character_sessions
+                    .owners
+                    .linked
                     .get(&player.name)
                     .map(|active| active.dialogue_selection)
                 {
@@ -27474,14 +27423,16 @@ fn run_source_revival_pill_script_in(
         dialogue.apply_connection_client_variables(&client_variables);
     }
     if let Some(screen_fade) = world
-        .character_sessions
+        .owners
+        .linked
         .get(&player.name)
         .map(|active| active.screen_fade.clone())
     {
         dialogue.apply_connection_screen_fade(&screen_fade);
     }
     if let Some(selection) = world
-        .character_sessions
+        .owners
+        .linked
         .get(&player.name)
         .map(|active| active.dialogue_selection)
     {

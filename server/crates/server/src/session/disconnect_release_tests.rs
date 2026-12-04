@@ -48,7 +48,7 @@ fn pending_refine() -> crate::equipment_progression::refine::PendingRefine {
 /// Sizes of every per-player map the session lifecycle touches.
 fn per_player_sizes(world: &World) -> Vec<(&'static str, usize)> {
     vec![
-        ("character_sessions", world.character_sessions.len()),
+        ("character_sessions", world.owners.linked.len()),
         ("online", world.online.len()),
         ("mailboxes.npc_hits", world.mailboxes.npc_hits.open_count()),
         ("mailboxes.combat", world.mailboxes.combat.open_count()),

@@ -344,10 +344,7 @@ pub(crate) fn prepare_connected_disconnect_save(
     player: &PlayerState,
 ) -> Result<PlayerState> {
     anyhow::ensure!(
-        world
-            .character_sessions
-            .get(&player.name)
-            .is_some_and(|active| active.account == account && active.token == session_token),
+        world.owners.owns(&player.name, account, session_token),
         "disconnect save session owner mismatch",
     );
     let mut committed = player.clone();

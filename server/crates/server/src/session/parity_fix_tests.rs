@@ -21,15 +21,17 @@ fn shared_world() -> SharedWorld {
 }
 
 async fn claim_account(world: &SharedWorld, character: &str) {
-    world.lease().await.character_sessions.insert(
+    world.lease().await.owners.linked.insert(
         character.into(),
-        ActiveCharacterSession {
+        engine_session::online::Linked {
             account: ACCOUNT.into(),
             token: "parity-token".into(),
-            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-            dialogue_selection: 0,
-            takeover: Default::default(),
-            locale: Default::default(),
+            link: ActiveCharacterSession {
+                screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                dialogue_selection: 0,
+                takeover: Default::default(),
+                locale: Default::default(),
+            },
         },
     );
 }
@@ -118,11 +120,7 @@ async fn account_grace_accepts_a_previous_session_released_within_the_grace() {
     let releasing = world.clone();
     let release = tokio::spawn(async move {
         tokio::time::sleep(Duration::from_millis(100)).await;
-        releasing
-            .lease()
-            .await
-            .character_sessions
-            .remove("旧连接角色");
+        releasing.lease().await.owners.linked.remove("旧连接角色");
     });
 
     // Act

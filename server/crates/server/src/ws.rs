@@ -1173,7 +1173,8 @@ where
     let takeover = world
         .lease()
         .await
-        .character_sessions
+        .owners
+        .linked
         .get_mut(&player.name)
         .filter(|session| session.token == session_token)
         .map(|session| {
