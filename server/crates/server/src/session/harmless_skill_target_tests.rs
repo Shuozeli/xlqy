@@ -474,6 +474,48 @@ async fn tracking_projectile_at_a_monster_still_blows_and_damages_it() {
     assert!(monster.hp < monster.template.life_max, "monster is hit");
 }
 
+/// A three-object tracking skill (移动 11, `OnFlyMultiTrace`,
+/// KmMagicList.cpp:361-379) whose first object kills the monster: the corpse
+/// leaves `GetInRect` (KmNpcList.cpp:122-132 skips `NPC_DIE`), so the other
+/// two fly past it and `KmMagic::OnMove` deletes them at 距离 without a blow
+/// (KmMagic.cpp:342-365).
+#[tokio::test]
+async fn tracking_objects_after_a_kill_fly_past_the_corpse_without_blowing() {
+    // Arrange
+    let mut f = fixture();
+    learn(&mut f, BUDDHIST_TRACKING_SKILL, Profession::Buddhist).await;
+    {
+        let mut world = f.world.lock().await;
+        let map = world.maps.get_mut(MAP).unwrap();
+        let monster = map
+            .npcs
+            .iter_mut()
+            .find(|npc| npc.id == f.monster_id)
+            .unwrap();
+        monster.hp = 1;
+    }
+    let target = f.monster_id.clone();
+
+    // Act
+    let frames = cast_skill_at(&mut f, BUDDHIST_TRACKING_SKILL, &target, 440).await;
+
+    // Assert
+    let retired = retired_objects(&frames);
+    assert_eq!(retired.len(), 3, "{frames:?}");
+    assert!(
+        retired[0].0,
+        "the first object blows on the monster: {retired:?}"
+    );
+    assert!(
+        retired[1..]
+            .iter()
+            .all(|(explode, x, _)| !explode && *x < 440),
+        "the later objects fly past the corpse at x 440: {retired:?}"
+    );
+    let world = f.world.lock().await;
+    assert!(!world.maps[MAP].find_npc(&f.monster_id).unwrap().is_alive());
+}
+
 /// Regression for the default F1 attack of every school (docs
 /// default-quick-bar): each still damages a monster in range.
 async fn assert_default_attack_hits_monster(skill_id: &str, profession: Profession) {
