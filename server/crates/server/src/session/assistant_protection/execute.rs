@@ -18,7 +18,7 @@ pub(in crate::session) async fn execute(
 ) -> anyhow::Result<Vec<Intent>> {
     let claimed = port
         .world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&port.player.name)
@@ -30,7 +30,7 @@ pub(in crate::session) async fn execute(
     for command in &token.commands {
         let current = port
             .world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .get(&port.player.name)
@@ -45,7 +45,7 @@ pub(in crate::session) async fn execute(
             Command::RandomMove => {
                 if let Some(intent) = port
                     .world
-                    .lock()
+                    .lease()
                     .await
                     .assistant_runtimes
                     .get_mut(&port.player.name)

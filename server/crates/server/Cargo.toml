@@ -22,6 +22,7 @@ required-features = ["test-world-harness"]
 [dependencies]
 xlqy3-shared = { path = "../shared" }
 engine-clock = { path = "../../engine/clock" }
+engine-host  = { path = "../../engine/host" }
 engine-net   = { path = "../../engine/net" }
 engine-persist = { path = "../../engine/persist" }
 engine-session = { path = "../../engine/session" }

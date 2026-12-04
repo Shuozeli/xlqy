@@ -4,10 +4,7 @@ use crate::{
     session,
     world::{SessionVisibility, SharedWorld, World},
 };
-use std::{
-    collections::{HashMap, HashSet},
-    sync::Arc,
-};
+use std::collections::{HashMap, HashSet};
 use xlqy3_shared::models::*;
 
 struct NormalPort {
@@ -118,7 +115,7 @@ fn fixture(mounted: bool) -> NormalPort {
         .insert(player.name.clone(), runtime);
     NormalPort {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         sent: vec![],
         response: crate::session::Out::new(),
     }
@@ -128,7 +125,7 @@ fn fixture(mounted: bool) -> NormalPort {
 async fn normal_sit_updates_player_and_online_pose_and_broadcasts_without_healing() {
     // Arrange
     let mut port = fixture(false);
-    let mut receiver = port.world.lock().await.maps[&port.player.map].subscribe();
+    let mut receiver = port.world.lease().await.maps[&port.player.map].subscribe();
     let before = (port.player.life, port.player.thew, port.player.mana);
     // Act
     let result = execute(&mut port, PoseRequest::Sit).await.unwrap();
@@ -140,7 +137,7 @@ async fn normal_sit_updates_player_and_online_pose_and_broadcasts_without_healin
         before
     );
     assert!(matches!(port.sent.as_slice(), [C2sMsg::Sit]));
-    let world = port.world.lock().await;
+    let world = port.world.lease().await;
     assert_eq!(
         world.online[&port.player.name].entity_state,
         EntityState::Sit
@@ -189,7 +186,7 @@ async fn source_recovery_runs_after_the_normal_sit_and_not_before() {
 async fn normal_dismount_cooldown_rejection_preserves_mount_and_failure_message() {
     // Arrange
     let mut port = fixture(true);
-    port.player.last_mount_toggle = Some(port.world.lock().await.simulation_clock.now());
+    port.player.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
     // Act
     let result = execute(&mut port, PoseRequest::Dismount).await.unwrap();
     // Assert
@@ -263,7 +260,7 @@ async fn source_policy_normal_handler_and_recovery_finish_without_forcing_stand(
     // Act: successive admitted source callbacks; normal effects own all healing.
     for callback in 0..80 {
         let actor = {
-            let world = port.world.lock().await;
+            let world = port.world.lease().await;
             meditation::observe(
                 &port.player,
                 &world.data.items,

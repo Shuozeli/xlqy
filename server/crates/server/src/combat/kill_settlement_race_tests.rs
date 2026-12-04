@@ -94,7 +94,7 @@ fn arena(target_type: u8) -> SharedWorld {
         scripted_monster("npc/target", 968, target_type),
     ]);
     world.maps.insert(MAP.into(), map);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn attack(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
@@ -120,7 +120,7 @@ async fn kill_parked_in_the_gap(world: &SharedWorld) -> (AttackResult, KillerTas
     });
     for _ in 0..400 {
         let landed = world
-            .lock()
+            .lease()
             .await
             .maps
             .get(MAP)
@@ -135,7 +135,7 @@ async fn kill_parked_in_the_gap(world: &SharedWorld) -> (AttackResult, KillerTas
 }
 
 async fn run_monster_pass(world: &SharedWorld) -> Vec<String> {
-    let mut guard = world.lock().await;
+    let mut guard = world.lease().await;
     let w = &mut *guard;
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     w.maps
@@ -210,7 +210,7 @@ async fn the_monster_pass_inside_the_gap_does_not_respawn_an_ordinary_monster() 
     assert!(reset.is_empty(), "no respawn inside the gap");
     let (killer, result) = finish(&world, held, killer_task).await;
     assert_settled_once_for_killer(&killer, &result);
-    let w = world.lock().await;
+    let w = world.lease().await;
     let npc = w.maps[MAP].find_npc("npc/target").expect("corpse stays");
     assert_eq!(npc.state, EntityState::Dead);
     assert_eq!(npc.hp, 0);
@@ -226,7 +226,7 @@ async fn a_target_gone_before_settlement_still_settles_without_a_panic() {
 
     // Act
     world
-        .lock()
+        .lease()
         .await
         .maps
         .get_mut(MAP)

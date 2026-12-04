@@ -53,14 +53,14 @@ const SCRIPT_GATE_REPORT_AFTER: Duration = Duration::from_secs(30);
 pub(super) async fn run(world: SharedWorld) {
     let start = tokio::time::Instant::now();
     let mut held = HeldLock::default();
-    let script_gate = world.lock().await.source_death_script_lock.clone();
+    let script_gate = world.lease().await.source_death_script_lock.clone();
     let mut gate_held = HeldLock::default();
     let mut interval = tokio::time::interval(SAMPLE_EVERY);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         interval.tick().await;
         let now = start.elapsed();
-        let available = world.try_lock().is_ok();
+        let available = world.try_lease().is_some();
         if available {
             if let Some(since) = held.reported_since() {
                 tracing::warn!(
@@ -130,13 +130,13 @@ mod tests {
             crate::passability::PassabilityMap::new(),
             Default::default(),
         );
-        let world: SharedWorld = std::sync::Arc::new(tokio::sync::Mutex::new(world));
-        let guard = world.lock().await;
+        let world: SharedWorld = crate::world::share(world);
+        let guard = world.lease().await;
 
         // Act
-        let while_held = world.try_lock().is_ok();
+        let while_held = world.try_lease().is_some();
         drop(guard);
-        let after = world.try_lock().is_ok();
+        let after = world.try_lease().is_some();
 
         // Assert
         assert_eq!((while_held, after), (false, true));

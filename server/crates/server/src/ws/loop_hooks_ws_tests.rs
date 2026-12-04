@@ -17,7 +17,7 @@ use std::{
     sync::{Arc, OnceLock},
     time::Duration,
 };
-use tokio::{net::UnixStream, sync::Mutex};
+use tokio::net::UnixStream;
 use tokio_tungstenite::{client_async, tungstenite::Message, WebSocketStream};
 use xlqy3_shared::{
     encode::{decode_s2c, encode_c2s, is_world_snapshot_frame},
@@ -146,7 +146,7 @@ pub(super) fn world() -> SharedWorld {
             (CASTER.into(), 1, POSITION.0 - 32, POSITION.1),
         ],
     );
-    Arc::new(Mutex::new(world))
+    crate::world::share(world)
 }
 
 pub(super) fn player(name: &str) -> PlayerState {
@@ -291,7 +291,7 @@ impl DesktopServer {
         loop {
             if !self
                 .world
-                .lock()
+                .lease()
                 .await
                 .character_sessions
                 .contains_key(name)
@@ -307,7 +307,7 @@ impl DesktopServer {
     }
 
     async fn advance_clock(&self, delta: Duration) -> Result<()> {
-        self.world.lock().await.simulation_clock.advance(delta)
+        self.world.lease().await.simulation_clock.advance(delta)
     }
 
     pub(super) async fn stop(mut self) -> Result<()> {
@@ -467,7 +467,7 @@ async fn ws_death_cancels_the_item_preparation_effect() {
     let mut ws = server.login("lhdeath", &victim).await.unwrap();
     let started = cast_id(&start_item_preparation(&mut ws).await.unwrap());
     let (npc_id, sender) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         (
             npc_id(&world, HITTER),
             world.mailboxes.npc_hits.address(&victim.name).unwrap(),
@@ -498,7 +498,7 @@ async fn ws_death_cancels_the_item_preparation_effect() {
 
     // Assert
     assert_eq!(cast_id(&cancelled), started);
-    let online = world.lock().await.online[&victim.name].clone();
+    let online = world.lease().await.online[&victim.name].clone();
     assert!(online.dead);
     assert!(online.pending_item_use.is_none());
     drop(ws);
@@ -513,7 +513,7 @@ async fn ws_disconnect_retires_the_item_preparation() {
     let holder = talisman_holder("聚气断线");
     let mut ws = server.login("lhdisconnect", &holder).await.unwrap();
     let started = cast_id(&start_item_preparation(&mut ws).await.unwrap());
-    let mut map_events = world.lock().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].subscribe();
 
     // Act
     ws.close(None).await.unwrap();
@@ -548,7 +548,7 @@ fn npc_id(world: &World, template: &str) -> String {
 
 /// Deliver one 缚身减速咒 magic hit through the owner's NPC-hit channel.
 async fn bind(world: &SharedWorld, name: &str) {
-    let world = world.lock().await;
+    let world = world.lease().await;
     world
         .mailboxes
         .npc_hits
@@ -657,7 +657,7 @@ async fn ws_session_panic_closes_the_socket_and_frees_the_character() {
     // Assert
     closed.unwrap();
     server.wait_offline(&hero.name).await.unwrap();
-    assert!(!world.lock().await.online.contains_key(&hero.name));
+    assert!(!world.lease().await.online.contains_key(&hero.name));
 }
 
 #[tokio::test]

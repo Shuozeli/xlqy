@@ -11,7 +11,7 @@ impl Story {
     /// it is talkable again. Kill credit itself still goes through
     /// [`Story::kill`].
     async fn end_fight(&mut self, map: &str, npc: &str) {
-        let mut world = self.world.lock().await;
+        let mut world = self.world.lease().await;
         let instance = world
             .maps
             .get_mut(map)
@@ -320,7 +320,7 @@ async fn immortal_mortal_fairy_summons_ghosts_and_closes_through_source_scripts(
     assert!(said(&lines, xlqy3_shared::tr!("仙魄和仙血很容易把它们招来")), "{lines:?}");
     assert_eq!((story.var("凡尘仙女"), story.log("凡尘仙女")), (2, 2));
     assert_eq!(story.count("元魄珠"), 0);
-    assert_eq!(npc_count(&*story.world.lock().await, "武陵源", "凶鬼"), 3);
+    assert_eq!(npc_count(&*story.world.lease().await, "武陵源", "凶鬼"), 3);
     // 飞飞仙女.txt:142-145 -> 凡尘一.txt:7-16 while the ghosts live.
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("小心身后")), "{lines:?}");
@@ -416,7 +416,7 @@ async fn immortal_return_to_heaven_pays_arc_reward_through_source_scripts() {
     // 通灵珠.txt:9-15 summons one of each and consumes the pearl.
     story.use_item("通灵珠", &[]).await;
     {
-        let world = story.world.lock().await;
+        let world = story.world.lease().await;
         for monster in ["青面羊魔", "血幽魂", "无头行尸", "石化僵尸"] {
             assert!(npc_count(&world, "武陵源", monster) >= 1, "{monster}");
         }
@@ -490,7 +490,7 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
         .await;
     assert!(said(&lines, xlqy3_shared::tr!("这些怪物很棘手")), "{lines:?}");
     assert_eq!((story.var("他乡故知"), story.log("他乡故知")), (1, 1));
-    assert_eq!(npc_count(&*story.world.lock().await, "江陵府", "夜叉"), 4);
+    assert_eq!(npc_count(&*story.world.lease().await, "江陵府", "夜叉"), 4);
     let lines = story.talk("江陵府", "韩闯", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("你快点消灭他们阿")), "{lines:?}");
 
@@ -501,7 +501,7 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
     assert!(said(&lines, xlqy3_shared::tr!("华中之眼")), "{lines:?}");
     assert_eq!((story.var("他乡故知"), story.log("他乡故知")), (2, 2));
     {
-        let world = story.world.lock().await;
+        let world = story.world.lease().await;
         assert_eq!(npc_count(&world, "江陵府", "刀隼"), 3);
         assert_eq!(npc_count(&world, "江陵府", "九尾狐"), 2);
     }
@@ -552,7 +552,10 @@ async fn immortal_past_replay_recovers_immortal_stone_through_source_scripts() {
     let lines = story.talk("衡山", "李旺年", &[]).await;
     assert!(said(&lines, "寒冰尸魔"), "{lines:?}");
     assert_eq!((story.var("往日重现"), story.log("往日重现")), (4, 4));
-    assert_eq!(npc_count(&*story.world.lock().await, "衡山", "无头战魔"), 4);
+    assert_eq!(
+        npc_count(&*story.world.lease().await, "衡山", "无头战魔"),
+        4
+    );
 
     // 虬髯道人.txt:39-49 -> 往日重现.txt:48-59.
     story.kill("无头战魔", 4).await;
@@ -590,7 +593,7 @@ async fn demon_caravan_raid_completes_and_opens_house_cleaning() {
     assert!(said(&lines, xlqy3_shared::tr!("华仁大哥来了")), "{lines:?}");
     assert_eq!((story.var("魔途献艺"), story.log("魔途献艺")), (3, 2));
     {
-        let world = story.world.lock().await;
+        let world = story.world.lease().await;
         assert_eq!(npc_count(&world, "武当山", "华仁"), 1);
         assert_eq!(npc_count(&world, "武当山", "华府家丁"), 3);
     }
@@ -917,14 +920,17 @@ async fn demon_mantis_and_snake_lure_follow_source_scripts() {
     let lines = story.talk("江陵府", "韩闯", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("是魔界的杀手")), "{lines:?}");
     assert_eq!((story.var("魔海螳螂"), story.log("魔海螳螂")), (2, 2));
-    assert_eq!(npc_count(&*story.world.lock().await, "江陵府", "无头魔"), 4);
+    assert_eq!(
+        npc_count(&*story.world.lease().await, "江陵府", "无头魔"),
+        4
+    );
 
     // 韩闯.txt:57-65 -> 魔海螳螂.txt:34-49.
     story.kill("无头魔", 4).await;
     let lines = story.talk("江陵府", "韩闯", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("韩大侠！！！")), "{lines:?}");
     assert_eq!((story.var("魔海螳螂"), story.log("魔海螳螂")), (3, 3));
-    assert_eq!(npc_count(&*story.world.lock().await, "江陵府", "夜叉"), 4);
+    assert_eq!(npc_count(&*story.world.lease().await, "江陵府", "夜叉"), 4);
 
     // 韩闯.txt:75-79 -> 魔海螳螂.txt:51-61.
     story.kill("夜叉", 4).await;
@@ -1017,7 +1023,7 @@ async fn demon_infighting_recovers_immortal_glyph_through_source_scripts() {
     let lines = story.talk("衡山", "樵夫周", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("关门，放狗")), "{lines:?}");
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (2, 2));
-    assert_eq!(npc_count(&*story.world.lock().await, "衡山", "雷兽"), 3);
+    assert_eq!(npc_count(&*story.world.lease().await, "衡山", "雷兽"), 3);
 
     // 樵夫周.txt:35-40 -> 同室操戈.txt:22-29, then he attacks.
     story.kill("雷兽", 2).await;
@@ -1036,14 +1042,17 @@ async fn demon_infighting_recovers_immortal_glyph_through_source_scripts() {
     let lines = story.talk("衡山", "洒扫丫鬟", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("非礼啊")), "{lines:?}");
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (5, 5));
-    assert_eq!(npc_count(&*story.world.lock().await, "衡山", "九尾狐"), 3);
+    assert_eq!(npc_count(&*story.world.lease().await, "衡山", "九尾狐"), 3);
 
     // 洒扫丫鬟.txt:22-30 -> 同室操戈.txt:49-58 summons 寒冰尸魔.
     story.kill("九尾狐", 2).await;
     let lines = story.talk("衡山", "洒扫丫鬟", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("又是冲着仙石来的")), "{lines:?}");
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (6, 6));
-    assert_eq!(npc_count(&*story.world.lock().await, "衡山", "寒冰尸魔"), 2);
+    assert_eq!(
+        npc_count(&*story.world.lease().await, "衡山", "寒冰尸魔"),
+        2
+    );
 
     // 寒冰尸魔 drops 仙字石 (seeded); 五损魔君.txt:389-391 -> 同室操戈.txt:60-73.
     story.kill("寒冰尸魔", 1).await;
@@ -1116,7 +1125,7 @@ async fn demon_vengeance_poisons_the_feast_through_source_scripts() {
     assert!(said(&lines, xlqy3_shared::tr!("这点泻药算什么")), "{lines:?}");
     assert_eq!((story.var("快意恩仇"), story.log("快意恩仇")), (5, 5));
     assert_eq!(
-        npc_count(&*story.world.lock().await, "桐柏山", "白虎煞神"),
+        npc_count(&*story.world.lease().await, "桐柏山", "白虎煞神"),
         2
     );
 
@@ -1183,7 +1192,7 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (7, 7));
     assert_eq!(story.count("象魔獠牙"), 0);
     assert_eq!(
-        npc_count(&*story.world.lock().await, "巫山秘道", "锤象魔"),
+        npc_count(&*story.world.lease().await, "巫山秘道", "锤象魔"),
         4
     );
 

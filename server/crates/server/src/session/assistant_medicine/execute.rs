@@ -83,7 +83,7 @@ pub(in crate::session) async fn execute(
     crate::session::outgoing::push_batch(writer, &mut port.response);
     if attempted {
         if let Some(runtime) = world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .get_mut(&port.player.name)

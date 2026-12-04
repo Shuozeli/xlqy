@@ -1,6 +1,6 @@
 use super::*;
 use crate::{items::ItemCatalogue, skills::SkillCatalogue, world::World};
-use std::{collections::HashMap, path::Path, sync::Arc};
+use std::{collections::HashMap, path::Path};
 use xlqy3_shared::models::*;
 
 fn items() -> ItemCatalogue {
@@ -35,7 +35,7 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
         crate::mounts::MountCatalogue::default(),
     );
     world.data_mut().items = items;
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
@@ -73,7 +73,7 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
         .collect();
     assert_eq!(accepted, [ActionKind::Repair, ActionKind::Identify]);
     assert!(world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get(&player.name)
@@ -92,12 +92,12 @@ async fn non_due_or_dead_maintenance_emits_no_service_messages() {
         };
         player.assistant_profile.config.auto_repair = true;
         player.assistant_profile.config.auto_identify = true;
-        let world = Arc::new(tokio::sync::Mutex::new(World::new(
+        let world = crate::world::share(World::new(
             HashMap::new(),
             SkillCatalogue::default(),
             crate::passability::PassabilityMap::new(),
             crate::mounts::MountCatalogue::default(),
-        )));
+        ));
         let mut bytes = crate::session::Out::new();
         let mut revision = 0;
         let mut visibility =
@@ -163,7 +163,7 @@ fn maintenance_world(items: ItemCatalogue) -> crate::world::SharedWorld {
         crate::mounts::MountCatalogue::default(),
     );
     world.data_mut().items = items;
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn run_maintenance_callbacks(

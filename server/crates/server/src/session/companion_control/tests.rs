@@ -1,17 +1,13 @@
 use super::handle;
 use crate::world::companion_control::{test_scene, Order};
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
-use tokio::sync::Mutex;
+use std::time::{Duration, Instant};
 use xlqy3_shared::models::{C2sMsg, PendingResourceAction, PendingSkillCast};
 
 #[tokio::test]
 async fn dispatch_clears_owner_combat_object_without_owner_movement() {
     // Arrange
     let (world, mut player, target) = test_scene();
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     player.basic_attack_target = "previous".into();
     let mut writer = crate::session::Out::new();
     // Act
@@ -29,7 +25,7 @@ async fn dispatch_clears_owner_combat_object_without_owner_movement() {
     assert!(player.basic_attack_target.is_empty());
     assert_eq!((player.x, player.y, player.life), (160, 80, 100));
     assert_eq!(
-        world.lock().await.maps["test"]
+        world.lease().await.maps["test"]
             .find_npc("pet")
             .unwrap()
             .owned_target_id,
@@ -42,7 +38,7 @@ async fn dispatch_clears_owner_combat_object_without_owner_movement() {
 async fn first_companion_click_cancels_resource_action_without_sending_pet() {
     // Arrange
     let (world, mut player, _) = test_scene();
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     player.pending_resource_action = Some(PendingResourceAction {
         npc_id: "ore".into(),
         map_id: "test".into(),
@@ -61,7 +57,7 @@ async fn first_companion_click_cancels_resource_action_without_sending_pet() {
     .unwrap();
     // Assert
     assert!(player.pending_resource_action.is_none());
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(
         world.maps["test"].find_npc("pet").unwrap().owned_target_id,
         "old-target"
@@ -73,7 +69,7 @@ async fn first_companion_click_cancels_resource_action_without_sending_pet() {
 async fn stale_map_cannot_cancel_current_resource_work() {
     // Arrange
     let (world, mut player, _) = test_scene();
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     player.pending_resource_action = Some(PendingResourceAction::default());
     // Act
     handle(
@@ -89,7 +85,7 @@ async fn stale_map_cannot_cancel_current_resource_work() {
     // Assert
     assert!(player.pending_resource_action.is_some());
     assert_eq!(
-        world.lock().await.maps["test"]
+        world.lease().await.maps["test"]
             .find_npc("pet")
             .unwrap()
             .owned_target_id,
@@ -102,7 +98,7 @@ async fn final_cast_second_blocks_click_while_earlier_companion_order_does_not_c
     for delay in [0, 999, 1000, 1001, 2000] {
         // Arrange
         let (world, mut player, target) = test_scene();
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
         let now = Instant::now();
         let cast = PendingSkillCast {
             skill_id: "skill".into(),
@@ -134,7 +130,7 @@ async fn final_cast_second_blocks_click_while_earlier_companion_order_does_not_c
         // Assert
         assert_eq!(player.pending_skill_cast, Some(cast));
         assert_eq!(
-            world.lock().await.maps["test"]
+            world.lease().await.maps["test"]
                 .find_npc("pet")
                 .unwrap()
                 .owned_target_id,
@@ -167,9 +163,9 @@ fn companion_orders_are_not_owner_movement_or_assistant_stop_commands() {
 async fn shift_order_drops_a_plain_click_combat_object() {
     // Arrange: GameMain.cpp:700 leaves `m_Spc.m_Object` NULL after Shift.
     let (world, mut player, target) = test_scene();
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     world
-        .lock()
+        .lease()
         .await
         .online
         .insert(player.name.clone(), player.clone());
@@ -188,5 +184,5 @@ async fn shift_order_drops_a_plain_click_combat_object() {
     .unwrap();
     // Assert
     assert!(player.combat_object.is_empty());
-    assert!(world.lock().await.online["owner"].combat_object.is_empty());
+    assert!(world.lease().await.online["owner"].combat_object.is_empty());
 }

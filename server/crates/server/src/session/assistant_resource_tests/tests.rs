@@ -6,7 +6,7 @@ use xlqy3_shared::models::*;
 async fn source_corpse_is_observed_as_skinnable_without_changing_its_interaction() {
     // Arrange
     let fixture = Fixture::new().await;
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let npc = &world.maps[&fixture.player.map].npcs[0];
     assert_eq!(npc.template.name, "雪貂");
     assert!(matches!(
@@ -35,7 +35,7 @@ async fn source_corpse_with_unlearned_or_underlevel_skill_is_not_a_skin_target()
         } else {
             fixture.player.skills.clear();
         }
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         // Act
         let observed = assistant::observe_world(&fixture.player, &world);
         // Assert
@@ -51,7 +51,7 @@ async fn arrange_ranked_source_resource(
     interaction: EntityInteraction,
 ) -> (String, String, u8) {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let mut world = fixture.world.lock().await;
+    let mut world = fixture.world.lease().await;
     world.data_mut().npc_templates.extend(
         crate::world::load_npc_templates(&data)
             .unwrap()
@@ -100,7 +100,7 @@ async fn unlearned_or_underlevel_gathering_skills_do_not_select_source_nodes() {
         fixture.player.skills.clear();
 
         // Act / Assert: a missing learned entry is filtered before pursuit.
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let observed = assistant::observe_world(&fixture.player, &world);
         assert!(!observed
             .targets
@@ -115,7 +115,7 @@ async fn unlearned_or_underlevel_gathering_skills_do_not_select_source_nodes() {
             level: required_level - 1,
             ..Default::default()
         }];
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let observed = assistant::observe_world(&fixture.player, &world);
         assert!(!observed
             .targets
@@ -136,7 +136,7 @@ async fn exact_required_gathering_skill_level_selects_the_source_node() {
             level: required_level,
             ..Default::default()
         }];
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
 
         // Act
         let observed = assistant::observe_world(&fixture.player, &world);
@@ -161,7 +161,7 @@ async fn real_session_does_not_pursue_or_use_an_underlevel_gathering_node() {
         ..Default::default()
     }];
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world
             .assistant_runtimes
             .get_mut(&fixture.player.name)
@@ -192,7 +192,7 @@ async fn real_session_does_not_pursue_or_use_an_underlevel_gathering_node() {
         message,
         S2cMsg::ActionResult { target_id: actual, .. } if actual == &target_id
     )));
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert!(runtime
         .target
@@ -214,7 +214,7 @@ async fn living_unknown_wrong_kind_or_inconsistent_dead_state_is_not_skinnable()
     for boundary in ["alive", "unknown-table", "pet", "wrong-state"] {
         // Arrange
         let fixture = Fixture::new().await;
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         let npc = &mut world.maps.get_mut(&fixture.player.map).unwrap().npcs[0];
         match boundary {
             "alive" => {
@@ -262,7 +262,7 @@ async fn actual_assistant_session_starts_the_normal_five_second_peeling_action()
     assert_eq!(pending.interaction, EntityInteraction::Item);
     assert_eq!(pending.ticks_remaining, 5);
     assert_eq!(fixture.player.entity_state, EntityState::Gather);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     assert_eq!(
         world.online[&fixture.player.name].entity_state,
         EntityState::Gather
@@ -286,12 +286,12 @@ async fn mounted_assistant_dismounts_before_starting_the_source_resource_action(
     });
     fixture.player.mount_active = true;
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         assert!(world.data.mounts.synchronize_player(&mut fixture.player));
     }
     assert!(fixture.player.is_mounted());
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         let online = world.online.get_mut(&fixture.player.name).unwrap();
         online.mount_active = true;
         online.mount_id = 1;
@@ -345,7 +345,7 @@ async fn arrange_resource_counterattack(
     });
     fixture.player.quick_skill_ids[0] = attack_id.clone();
     let (attacker_id, attacker_view) = {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world.data_mut().skills = skills;
         world.data_mut().npc_templates.insert(
             "source-resource-attacker".into(),
@@ -479,7 +479,7 @@ async fn real_session_cancels_an_active_peeling_bar_then_releases_the_counteratt
         fixture.corpse_id
     );
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         let attacker = world
             .maps
             .get_mut(&fixture.player.map)
@@ -569,7 +569,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
                 EntityInteraction::Dig => assistant::ActivityKind::Mine,
                 _ => unreachable!(),
             };
-            let mut world = fixture.world.lock().await;
+            let mut world = fixture.world.lease().await;
             world
                 .assistant_runtimes
                 .get_mut(&fixture.player.name)
@@ -612,7 +612,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
                 pending.npc_id == resource_id && pending.ticks_remaining > 1
             }));
         {
-            let mut world = fixture.world.lock().await;
+            let mut world = fixture.world.lease().await;
             let map = world.maps.get_mut(&fixture.player.map).unwrap();
             map.npcs.retain(|npc| npc.id != resource_id);
             let attacker = map
@@ -667,7 +667,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
             )),
             "{interaction:?}: {messages:?}"
         );
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         assert!(
             world.assistant_runtimes[&fixture.player.name]
                 .pending_action_id
@@ -706,7 +706,7 @@ async fn assistant_started_peeling_completes_through_the_ordinary_effect_timer()
     } if target_id == &fixture.corpse_id && skill_id == "生活/剥取")),
         "{messages:?}"
     );
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     assert_eq!(
         world.online[&fixture.player.name].entity_state,
         EntityState::Stand
@@ -722,7 +722,7 @@ async fn peeling_checks_skill_level_without_a_gathering_player_level_gate() {
     fixture.player.skills[0].level = 2;
     let (sheep_id, sheep_view) = {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world.data_mut().npc_templates.extend(
             crate::world::load_npc_templates(&data)
                 .unwrap()
@@ -806,7 +806,7 @@ async fn resource_removed_mid_preparation_retires_the_correlated_action() {
     fixture.step(0).await;
     fixture.step(1_000).await;
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world
             .maps
             .get_mut(&fixture.player.map)
@@ -842,7 +842,7 @@ async fn resource_removed_mid_preparation_retires_the_correlated_action() {
         )),
         "{messages:?}"
     );
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     assert_eq!(
         world.online[&fixture.player.name].entity_state,
         EntityState::Stand
@@ -862,7 +862,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         ..Default::default()
     }];
     let (target_id, target_view) = {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         world.data_mut().npc_templates.extend(
             crate::world::load_npc_templates(&data)
@@ -921,7 +921,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
     // m_AttackCount on every failed DoRun. It must not reacquire with count 0.
     for expected_failures in 1..=5 {
         fixture.step(1_000).await;
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!(
             runtime
@@ -949,7 +949,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
     // issuing a sixth route attempt.
     fixture.step(1_000).await;
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert!(runtime.target.is_none());
         assert_eq!(
@@ -979,7 +979,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
 
     // Assert: suppression is private to this assistant run. The authoritative
     // world row remains available to every other player.
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert!(runtime.target.is_none());
     assert_eq!(
@@ -1001,7 +1001,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
 async fn complete_peel_with_odds(fixture: &mut Fixture, odds: u16) -> Vec<S2cMsg> {
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .source_gathering
         .set_reward_odds_for_test(EntityInteraction::Item, "雪貂", odds);

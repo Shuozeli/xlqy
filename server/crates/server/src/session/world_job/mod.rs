@@ -27,7 +27,7 @@ pub(crate) async fn run<R>(
     player: &mut PlayerState,
     job: impl FnOnce(&mut World, &str) -> R,
 ) -> R {
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let name = player.name.clone();
     if world.online.contains_key(&name) {
         let result = job(&mut world, &name);
@@ -65,7 +65,7 @@ pub(crate) fn run_in<R>(
 /// (stage 3a-5): every direct world lock becomes such a job, so the lock can
 /// be replaced by the world's owner without touching the callers again.
 pub(crate) async fn on_world<R>(world: &SharedWorld, job: impl FnOnce(&mut World) -> R) -> R {
-    job(&mut *world.lock().await)
+    job(&mut *world.lease().await)
 }
 
 /// Run `body` with the world and a working copy of `name`'s player, written
@@ -92,7 +92,7 @@ pub(crate) fn with_player<R>(
 /// world, where jobs read it (the session's copy is a cache).
 #[cfg(test)]
 pub(crate) async fn publish(world: &SharedWorld, player: &PlayerState) {
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     if world.online.contains_key(&player.name) {
         world.online.insert(player.name.clone(), player.clone());
     }

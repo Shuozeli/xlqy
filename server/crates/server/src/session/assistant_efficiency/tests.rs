@@ -1,6 +1,6 @@
 use super::*;
 use crate::{assistant, skills::SkillCatalogue, world::World};
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 use xlqy3_shared::models::*;
 
 #[tokio::test]
@@ -43,7 +43,7 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
     world
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
@@ -80,7 +80,7 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
             ..
         } if reason == "item-cooldown"
     ));
-    let world = world.lock().await;
+    let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&player.name];
     assert_eq!(runtime.charm_wait_for_test(), (6, true));
     assert_eq!(runtime.item_use_attempts.get("随机传送符"), Some(&1));
@@ -166,7 +166,7 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
         },
     );
     let mut peer = world.maps[&player.map].subscribe();
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();

@@ -166,7 +166,7 @@ pub(crate) async fn forward_map_event(
     event: S2cMsg,
 ) {
     let stats = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         crate::effects::effective_player_stats(player, &world.data.skills)
     };
     let player_changed = crate::session::world_job::run(world, player, |job_world, job_player| {

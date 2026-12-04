@@ -9,8 +9,7 @@ use crate::{
 };
 use engine_clock::controlled_clock_at;
 use rand::{rngs::SmallRng, SeedableRng};
-use std::{collections::HashMap, sync::Arc, time::Duration};
-use tokio::sync::Mutex;
+use std::{collections::HashMap, time::Duration};
 use xlqy3_shared::models::{EntityState, NpcTemplate, PlayerState, S2cMsg};
 
 const START_MS: u64 = 1_000_000;
@@ -22,7 +21,7 @@ async fn natural_tick(
     revision: &mut i64,
 ) -> Vec<S2cMsg> {
     world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(Duration::from_millis(100))
@@ -121,7 +120,7 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
         .collect::<Vec<_>>();
     let mut visibility =
         SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     let mut player = player;
     let mut revision = 0;
     assert!(visibility.source_npc_visible(&player.map, &npc_id));
@@ -142,9 +141,9 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     }
     let first_plan =
         first_plan.expect("first natural RandomMove creates a blocked-before-NPC route");
-    let first_route = world.lock().await.assistant_navigations[&player.name].clone();
+    let first_route = world.lease().await.assistant_navigations[&player.name].clone();
     let initial_npc_position = {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let npc = &mut w.maps.get_mut(&player.map).unwrap().npcs[0];
         let position = (npc.x, npc.y);
         npc.state = EntityState::Run;
@@ -166,7 +165,7 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     // Assert: no debug AI step, direct planner call, actor displacement, or
     // Assistant restart is involved. The same introduced NPC vacated only by
     // changing pose, and the new source path crosses its former obstacle cell.
-    let w = world.lock().await;
+    let w = world.lease().await;
     let second_route = &w.assistant_navigations[&player.name];
     let same_npc = &w.maps[&player.map].npcs[0];
     assert_eq!(same_npc.id, npc_id);

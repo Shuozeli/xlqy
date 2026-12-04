@@ -56,7 +56,7 @@ async fn arrive_at_xianxia_from_hangzhou() -> Fixture {
     let visibility = SessionVisibility::new(&player.name, HANGZHOU, player.x, player.y, &[]);
     let mut fixture = Fixture {
         player,
-        world: Arc::new(Mutex::new(world)),
+        world: crate::world::share(world),
         visibility,
     };
     let _ = send(

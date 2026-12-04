@@ -2042,7 +2042,7 @@ async fn process_player_npc_damage(
         source_script_before,
         mut source_outcome,
     ) = {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let source_team_exp_limit = w.source_team_exp_limit;
         let KillSnapshot {
             exp_reward,
@@ -2693,7 +2693,7 @@ impl Drop for KillSettlementHold {
         let (map_id, target_id) = (std::mem::take(&mut self.map_id), std::mem::take(&mut self.target_id));
         let release = async move {
             if let Some(npc) = world
-                .lock()
+                .lease()
                 .await
                 .maps
                 .get_mut(&map_id)
@@ -2884,7 +2884,7 @@ mod tests {
         let mut map = crate::world::MapInstance::new(map_id.into());
         map.npcs.extend([summon, target]);
         world.maps.insert(map_id.into(), map);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         let attack = crate::world::OwnedSummonAttack {
             owner_name: owner_name.into(),
             map_id: map_id.into(),
@@ -2903,7 +2903,7 @@ mod tests {
         // that the authoritative world already approved and delivered once.
         assert!(result.is_some());
         assert!(
-            world.lock().await.maps[map_id]
+            world.lease().await.maps[map_id]
                 .find_npc(target_id)
                 .unwrap()
                 .hp
@@ -2941,11 +2941,7 @@ mod tests {
         map.pk_mode = pk_mode;
         map.npcs.push(target);
         world.maps.insert(map_id.into(), map);
-        (
-            player,
-            Arc::new(tokio::sync::Mutex::new(world)),
-            target_id.to_string(),
-        )
+        (player, crate::world::share(world), target_id.to_string())
     }
 
     #[tokio::test]
@@ -3020,7 +3016,7 @@ mod tests {
 
         // Assert
         assert!(result.is_none());
-        let world = world.lock().await;
+        let world = world.lease().await;
         let npc = world.maps["近战结算图"].find_npc(&target_id).unwrap();
         assert_eq!(npc.hp, 10_000);
         assert!(npc.contributions.is_empty());

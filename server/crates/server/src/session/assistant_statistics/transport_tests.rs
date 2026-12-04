@@ -4,7 +4,6 @@
 use super::*;
 use crate::assistant::{Config, NavigationExecution};
 use crate::world::{SessionVisibility, SharedWorld};
-use std::sync::Arc;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 
 fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
@@ -68,7 +67,7 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
     world
         .assistant_navigations
         .insert(player.name.clone(), navigation.clone());
-    (player, Arc::new(tokio::sync::Mutex::new(world)), navigation)
+    (player, crate::world::share(world), navigation)
 }
 
 async fn dispatch(request: &C2sMsg, player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
@@ -114,7 +113,7 @@ async fn assert_preserved(
     assert!(!messages
         .iter()
         .any(|message| matches!(message, S2cMsg::ActorMotionStopped { .. })));
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(
         world.assistant_navigations.get(&player.name),
         Some(navigation)
@@ -235,7 +234,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     };
     partner.inventory.bag[0] = Some(catalogue.new_slot("暗龙冠", 1).unwrap());
     let runtime = world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .remove(&player.name)
@@ -257,7 +256,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     trade.right.offers[0] = partner.inventory.bag[0].clone();
     trade.right.gold = 200;
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world.data_mut().items = catalogue;
         world
             .assistant_runtimes
@@ -327,7 +326,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     assert!(player.inventory.source_item_receipts.is_empty());
     assert_eq!(player.gold, 1_000);
     assert_eq!((player.x, player.y, player.entity_state), position_before);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(world.direct_trades.get(&trade.id), Some(&trade));
     assert_eq!(
         world.direct_trade_by_player.get(&player.name),

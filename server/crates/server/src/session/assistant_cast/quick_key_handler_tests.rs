@@ -15,7 +15,7 @@ async fn fixture_with_key() -> NormalCommands {
         cooldown_ticks: 0,
     });
     port.player.quick_skill_ids[0] = id.into();
-    port.world.lock().await.data_mut().skills = catalogue;
+    port.world.lease().await.data_mut().skills = catalogue;
     port
 }
 
@@ -59,13 +59,13 @@ async fn manual_command(port: &mut NormalCommands, kind: SkillCommandKind, slot:
 async fn real_client_quick_assignment_preserves_running_assistant_and_broadcasts_f10() {
     // Arrange
     let mut port = fixture_with_key().await;
-    let revision = port.world.lock().await.assistant_runtimes[&port.player.name].revision;
+    let revision = port.world.lease().await.assistant_runtimes[&port.player.name].revision;
     // Act
     manual_command(&mut port, SkillCommandKind::AssignQuick, 9).await;
     // Assert
     assert!(port.player.quick_skill_ids[0].is_empty());
     assert_eq!(port.player.quick_skill_ids[9], "道家/符术/001");
-    let world = port.world.lock().await;
+    let world = port.world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
     assert_eq!(runtime.revision, revision);
     assert_ne!(runtime.phase, crate::assistant::Phase::Idle);
@@ -81,12 +81,12 @@ async fn real_client_quick_assignment_preserves_running_assistant_and_broadcasts
 async fn real_client_quick_clear_does_not_stop_the_assistant() {
     // Arrange
     let mut port = fixture_with_key().await;
-    let revision = port.world.lock().await.assistant_runtimes[&port.player.name].revision;
+    let revision = port.world.lease().await.assistant_runtimes[&port.player.name].revision;
     // Act
     manual_command(&mut port, SkillCommandKind::ClearQuick, 0).await;
     // Assert
     assert!(port.player.quick_skill_ids.iter().all(String::is_empty));
-    let world = port.world.lock().await;
+    let world = port.world.lease().await;
     assert_eq!(
         world.assistant_runtimes[&port.player.name].revision,
         revision

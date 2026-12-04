@@ -11,7 +11,7 @@ pub(super) async fn current(
     navigation: u64,
 ) -> bool {
     port.world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get(&port.player.name)

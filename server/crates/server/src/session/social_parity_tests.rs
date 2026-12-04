@@ -5,7 +5,6 @@
 use super::*;
 use crate::world::World;
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 
 const MAP: &str = "杭州城";
@@ -20,7 +19,7 @@ fn world() -> SharedWorld {
     world
         .maps
         .insert(MAP.into(), crate::world::MapInstance::new(MAP.into()));
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn character(name: &str, level: u8, gold: u64) -> PlayerState {
@@ -47,7 +46,7 @@ async fn connect(
     player: &PlayerState,
 ) -> tokio::sync::mpsc::UnboundedReceiver<S2cMsg> {
     let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     world.online.insert(player.name.clone(), player.clone());
     world.mailboxes.messages.attach(player.name.clone(), sender);
     receiver
@@ -194,7 +193,7 @@ async fn legacy_marry_command_is_rejected_without_linking_partners() {
     )));
     assert!(!groom.married);
     assert_eq!(groom.gold, 50_000);
-    assert!(shared.lock().await.pending_marriage_proposals.is_empty());
+    assert!(shared.lease().await.pending_marriage_proposals.is_empty());
 }
 
 fn create_guild(name: &str) -> C2sMsg {
@@ -223,7 +222,7 @@ async fn guild_creation_is_free_for_a_level_one_player() {
     assert_eq!((founder.gold, founder.fame), (0, 0));
     assert_eq!(format!("{:?}", founder.inventory.bag), bag_before);
     assert_eq!(founder.guild_name, "青云会");
-    assert!(shared.lock().await.guilds.guilds.contains_key("青云会"));
+    assert!(shared.lease().await.guilds.guilds.contains_key("青云会"));
 }
 
 #[tokio::test]
@@ -242,7 +241,7 @@ async fn guild_creation_rejects_a_founder_already_in_a_guild() {
         frame,
         S2cMsg::GuildCommandResult { ok: false, reason, .. } if reason == "你已经在帮派里了"
     )));
-    assert!(!shared.lock().await.guilds.guilds.contains_key("青云会"));
+    assert!(!shared.lease().await.guilds.guilds.contains_key("青云会"));
 }
 
 #[tokio::test]
@@ -270,7 +269,7 @@ async fn friend_request_to_a_full_list_uses_the_source_capacity_message() {
     // Assert
     assert_eq!(system_texts(&frames), ["对方的好友人数已满"]);
     assert!(inbox.try_recv().is_err());
-    assert!(shared.lock().await.pending_friend_invites.is_empty());
+    assert!(shared.lease().await.pending_friend_invites.is_empty());
 }
 
 #[tokio::test]
@@ -300,7 +299,7 @@ async fn friend_request_to_a_target_who_already_lists_the_requester_commits_at_o
         .iter()
         .any(|frame| matches!(frame, S2cMsg::FriendList { .. })));
     assert!(inbox.try_recv().is_err());
-    assert!(shared.lock().await.pending_friend_invites.is_empty());
+    assert!(shared.lease().await.pending_friend_invites.is_empty());
 }
 
 #[tokio::test]
@@ -337,7 +336,7 @@ async fn guild_with_invitation(shared: &SharedWorld) -> (PlayerState, PlayerStat
     let mut leader = character("帮主甲", 20, 100_000);
     leader.fame = 30;
     let invited = character("新人乙", 20, 0);
-    let mut w = shared.lock().await;
+    let mut w = shared.lease().await;
     w.guilds.create(GUILD, &mut leader).expect("guild");
     w.guilds.guilds.get_mut(GUILD).unwrap().money = 10_000;
     w.guilds

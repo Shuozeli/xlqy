@@ -105,12 +105,12 @@ async fn world(player: &PlayerState, wall: Option<(usize, usize)>) -> SharedWorl
     let (epoch, now) = (world.movement_timer_epoch, world.simulation_clock.now());
     crate::movement::reset_runtime(&mut online, epoch, now);
     world.online.insert(player.name.clone(), online);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 /// The boss hit as queued at its start: the target position is snapshotted.
 async fn queued_hit(player: &PlayerState, world: &SharedWorld, kind: NpcAttackKind) -> NpcAggroHit {
-    let npc_id = world.lock().await.maps[MAP].npcs[0].id.clone();
+    let npc_id = world.lease().await.maps[MAP].npcs[0].id.clone();
     NpcAggroHit {
         map_id: MAP.into(),
         npc_id,
@@ -263,7 +263,7 @@ async fn accepted_jump_spends_stamina_broadcasts_and_does_not_teleport() {
     // Arrange
     let mut player = player();
     let world = world(&player, None).await;
-    let mut broadcasts = world.lock().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
 
     // Act
     send(&mut player, &world, jump(520, 320)).await;
@@ -350,10 +350,10 @@ async fn mounted_players_cannot_jump() {
     player.mount_id = 1;
     player.inventory.equip[8] = Some(Default::default());
     let world = world(&player, None).await;
-    let now = world.lock().await.simulation_clock.now();
+    let now = world.lease().await.simulation_clock.now();
 
     // Act
-    let decision = validate(&player, &*world.lock().await, (320, 320), (520, 320), now);
+    let decision = validate(&player, &*world.lease().await, (320, 320), (520, 320), now);
 
     // Assert
     assert_eq!(decision, Err(Rejection::Mounted));
@@ -366,7 +366,7 @@ async fn a_second_jump_inside_three_seconds_is_refused() {
     let world = world(&player, None).await;
     jump_east(&mut player, &world).await;
     world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(Duration::from_millis(1_500))
@@ -412,7 +412,7 @@ async fn an_off_line_checkpoint_stands_the_jumper_and_broadcasts_it() {
     let mut player = player();
     let world = world(&player, None).await;
     send(&mut player, &world, jump(520, 320)).await;
-    let mut broadcasts = world.lock().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
 
     // Act
     let messages = send(&mut player, &world, checkpoint(395, 360)).await;
@@ -434,7 +434,7 @@ async fn a_late_checkpoint_is_rolled_back() {
     send(&mut player, &world, jump(520, 320)).await;
     send(&mut player, &world, checkpoint(395, 320)).await;
     world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(Duration::from_millis(1_100))
@@ -540,7 +540,7 @@ async fn a_refused_jump_while_running_stands_and_broadcasts_it() {
         speed,
     };
     send(&mut player, &world, run).await;
-    let mut broadcasts = world.lock().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
 
     // Act
     let messages = send(&mut player, &world, jump(520, 320)).await;

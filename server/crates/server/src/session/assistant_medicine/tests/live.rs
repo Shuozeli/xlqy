@@ -39,11 +39,11 @@ async fn stopped_assistant_uses_real_bag_medicine_and_recovers_on_effect_tick() 
     );
     assert_eq!(fixture.player.life, 1 + rate);
     assert_eq!(
-        fixture.world.lock().await.assistant_runtimes[&fixture.player.name].phase,
+        fixture.world.lease().await.assistant_runtimes[&fixture.player.name].phase,
         crate::assistant::Phase::Idle
     );
     assert!(
-        fixture.world.lock().await.assistant_runtimes[&fixture.player.name]
+        fixture.world.lease().await.assistant_runtimes[&fixture.player.name]
             .item_use_attempts
             .is_empty()
     );
@@ -132,7 +132,7 @@ async fn disconnect_removes_protection_clock_and_reconnect_initializes_a_fresh_o
     assert!(removed);
     assert!(!fixture
         .world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .contains_key(&fixture.player.name));

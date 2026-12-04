@@ -331,7 +331,7 @@ impl SessionHandler for XlqySession<'_> {
                     return Flow::Leave;
                 }
                 if let Some(assistant_poll_ms) = assistant_poll_ms {
-                    let mut world = self.world.lock().await;
+                    let mut world = self.world.lease().await;
                     if let Some(poll) = world
                         .debug_assistant_poll_phase
                         .get_mut(&self.player.name)

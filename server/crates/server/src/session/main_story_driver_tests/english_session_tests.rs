@@ -186,7 +186,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
     story.player.map = "花雨洞二层".into();
     story.player.asc_class = xlqy3_shared::models::AscClass::Third;
     let outcome = {
-        let mut world = story.world.lock().await;
+        let mut world = story.world.lease().await;
         let world = &mut *world;
         let mut players = std::collections::HashMap::from([(
             story.player.name.clone(),
@@ -252,7 +252,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
     // The granted 魔魄 left a receipt; the session's next drain shows its
     // RecvSpcGetItem line.
     let drained = {
-        let mut world = story.world.lock().await;
+        let mut world = story.world.lease().await;
         crate::session::assistant_statistics::drain_receipts(&mut story.player, &mut world)
     };
     let mut bytes = Vec::new();

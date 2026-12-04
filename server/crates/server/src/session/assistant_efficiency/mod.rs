@@ -21,7 +21,7 @@ pub(super) async fn execute(
     selection: Selection,
 ) -> Result<()> {
     let current = world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get(&player.name)

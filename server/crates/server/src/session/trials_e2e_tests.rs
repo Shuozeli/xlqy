@@ -6,7 +6,6 @@ use super::*;
 use crate::pet_mount::trials_tests as fixture;
 use crate::world::ActiveCharacterSession;
 use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{DialogueChoice, DialogueNodeKind, DialogueResponseKind, NpcTemplate};
 use xlqy3_shared::pet_mount::Trial;
 
@@ -127,7 +126,7 @@ impl Scene {
         );
         let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
         Self {
-            world: Arc::new(Mutex::new(world)),
+            world: crate::world::share(world),
             player,
             inbox,
             ambassador,
@@ -309,7 +308,7 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
 
     // Act: the pets deal most of the damage; every stage falls.
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         world.online.insert(NAME.into(), scene.player.clone());
         crate::pet_mount::trials::record_damage(&mut world, &key, 900, true);
         crate::pet_mount::trials::record_damage(&mut world, &key, 100, false);
@@ -343,10 +342,10 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
     )));
     assert_eq!(in_bag_before_claim, 0);
     assert_eq!(bag_count(&scene.player, "灵泉露"), 3);
-    let today = crate::rewards::session::today(&*scene.world.lock().await);
+    let today = crate::rewards::session::today(&*scene.world.lease().await);
     assert_eq!(scene.player.trials.runs_on(Trial::BeastValley, today), 1);
     assert_eq!(scene.player.welfare.trial_points, 10);
-    let world = scene.world.lock().await;
+    let world = scene.world.lease().await;
     assert!(world.reward_ledger_recent.iter().any(|row| {
         row.account == ACCOUNT
             && row.source == "mail:beast_valley.clear:difficulty=普通 grade=S"
@@ -371,7 +370,7 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
     // Act: every checkpoint's guards fall while nobody rides.
     let mut stages = Vec::new();
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         world.online.insert(NAME.into(), scene.player.clone());
         let now = world.simulation_clock.now();
         for second in 1..=2 {
@@ -404,7 +403,7 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
 async fn a_finish_after_the_daily_runs_grants_nothing() {
     // Arrange
     let mut scene = Scene::new().await;
-    let today = crate::rewards::session::today(&*scene.world.lock().await);
+    let today = crate::rewards::session::today(&*scene.world.lease().await);
     scene.player.map = "天乾@beast_valley:9".into();
     scene.player.trials.record_run(Trial::BeastValley, today);
     scene.player.trials.record_run(Trial::BeastValley, today);

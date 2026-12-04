@@ -4,8 +4,7 @@ use crate::{
     session::assistant_cast::SessionPort,
     world::{SessionVisibility, World},
 };
-use std::{collections::HashMap, sync::Arc};
-use tokio::sync::Mutex;
+use std::collections::HashMap;
 use xlqy3_shared::models::{
     EntityState, ItemContainer, ItemSlot, PendingItemUse, PlayerState, S2cMsg,
 };
@@ -72,7 +71,7 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
         .insert(player.name.clone(), runtime);
     world.online.insert(player.name.clone(), player.clone());
     let mut peer_events = world.maps[&player.map].subscribe();
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     let mut revision = 0;
     let mut map_rx = None;
@@ -100,7 +99,7 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
         (96, 16)
     );
     assert!(port.player.pending_item_use.is_none());
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(!world.assistant_navigations.contains_key(&port.player.name));
     assert_eq!(world.online[&port.player.name].move_run_start_x, 96);
     assert_eq!(world.online[&port.player.name].move_run_start_y, 16);

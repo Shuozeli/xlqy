@@ -290,7 +290,7 @@ pub(super) async fn tick(
     now_ms: u64,
 ) -> anyhow::Result<Option<&'static str>> {
     let selection = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         let navigation_owner = world
             .assistant_navigations
             .get(&port.player.name)
@@ -313,7 +313,7 @@ pub(super) async fn tick(
     let selected = spec(selection.0);
 
     if port.player.map != "杭州城" {
-        let state = finish(&mut *port.world.lock().await, port.player, now_ms);
+        let state = finish(&mut *port.world.lease().await, port.player, now_ms);
         if let Some(state) = state {
             port.response.push(Outgoing::Message(state));
         }
@@ -324,7 +324,7 @@ pub(super) async fn tick(
         return Ok(None);
     }
     if !has_source_item(port.player, selected.item_name) {
-        let state = finish(&mut *port.world.lock().await, port.player, now_ms);
+        let state = finish(&mut *port.world.lease().await, port.player, now_ms);
         if let Some(state) = state {
             port.response.push(Outgoing::Message(state));
         }
@@ -334,7 +334,7 @@ pub(super) async fn tick(
     }
     if port
         .world
-        .lock()
+        .lease()
         .await
         .task_dialogues
         .contains_key(&port.player.name)
@@ -357,7 +357,7 @@ pub(super) async fn tick(
     mount::auto_mount(port).await?;
 
     let planned = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         let path = world
             .data
             .passability
@@ -473,7 +473,7 @@ pub(super) async fn tick(
         )
     {
         port.world
-            .lock()
+            .lease()
             .await
             .assistant_navigations
             .insert(port.player.name.clone(), execution);
@@ -481,7 +481,7 @@ pub(super) async fn tick(
     } else {
         if let Some(runtime) = port
             .world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .get_mut(&port.player.name)
@@ -499,7 +499,7 @@ pub(super) async fn tick(
 mod tests {
     use super::*;
     use crate::world::{SessionVisibility, World};
-    use std::{path::Path, sync::Arc, time::Duration};
+    use std::{path::Path, time::Duration};
     use xlqy3_shared::models::ItemSlot;
 
     fn production_world() -> World {
@@ -539,7 +539,7 @@ mod tests {
     ) -> Vec<S2cMsg> {
         if advance_ms > 0 {
             world
-                .lock()
+                .lease()
                 .await
                 .simulation_clock
                 .advance(Duration::from_millis(advance_ms))
@@ -587,7 +587,7 @@ mod tests {
         );
         player.inventory.normalize_source_item_order();
         crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-source-callback-cadence";
         crate::session::register_online_player(&world, session_id, &player)
             .await
@@ -648,7 +648,7 @@ mod tests {
         // script attempt on the next 100 ms navigation tick.
         player.effects.item_use_cooldown = 0;
         world
-            .lock()
+            .lease()
             .await
             .online
             .insert(player.name.clone(), player.clone());
@@ -706,13 +706,13 @@ mod tests {
             &mut runtime.data_mut().passability,
             crate::passability::PassabilityMap::new(),
         );
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-transient-path-failure";
         crate::session::register_online_player(&world, session_id, &player)
             .await
             .expect("register player");
         command(&player, &world, kind, true, 1_000_000).await;
-        let run_id = world.lock().await.assistant_exchanges[&player.name].run_id;
+        let run_id = world.lease().await.assistant_exchanges[&player.name].run_id;
         let mut revision = 0;
         let mut visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
@@ -740,12 +740,12 @@ mod tests {
         // Assert: AutoSwapItem still returns false, so no completion or
         // invented destination error is sent and the item remains available.
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
         assert_eq!(
-            world.lock().await.assistant_runtimes[&player.name].phase,
+            world.lease().await.assistant_runtimes[&player.name].phase,
             assistant::Phase::Exchanging
         );
         assert!(has_source_item(&player, selected.item_name));
@@ -760,7 +760,7 @@ mod tests {
 
         // Act / Assert: restoring the grid cannot start movement at an
         // intermediate navigation tick; the next source callback retries it.
-        world.lock().await.data_mut().passability = saved_passability;
+        world.lease().await.data_mut().passability = saved_passability;
         let early = tick_session(
             session_id,
             &mut revision,
@@ -789,7 +789,7 @@ mod tests {
                     (destination.x, destination.y) == selected.destination)
         )));
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -834,7 +834,7 @@ mod tests {
         world
             .assistant_runtimes
             .insert(player.name.clone(), assistant);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
 
         // Act: the exchange button replaces the running mode.
         let started = command(
@@ -845,7 +845,7 @@ mod tests {
             1_000_000,
         )
         .await;
-        let locked = world.lock().await;
+        let locked = world.lease().await;
         let runtime = locked.assistant_runtimes.get(&player.name).unwrap();
 
         // Assert: the same run remains active; there is no user-stop edge.
@@ -924,7 +924,7 @@ mod tests {
                 presentation_replan: None,
             },
         );
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
 
         // Act: press the source exchange Start button while still running.
         let messages = command(
@@ -942,7 +942,7 @@ mod tests {
             message,
             S2cMsg::ActorMotionStopped { .. } | S2cMsg::ActorMotionPlan { .. }
         )));
-        let locked = world.lock().await;
+        let locked = world.lease().await;
         let route = &locked.assistant_navigations[&player.name];
         let exchange = &locked.assistant_exchanges[&player.name];
         assert_eq!(route.movement_id, 55);
@@ -1007,7 +1007,7 @@ mod tests {
                 presentation_replan: None,
             },
         );
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         command(
             &player,
             &world,
@@ -1019,7 +1019,7 @@ mod tests {
 
         // Act: a real source ground click sends another Run while the actor is
         // still between waypoints, then the next Pos reports a checkpoint.
-        let mut locked = world.lock().await;
+        let mut locked = world.lease().await;
         let origin = assistant_motion::owned_checkpoint_origin(&player, &locked);
         let deferred = assistant_motion::defer_client_run(&player, &mut locked, (16_512, 9_088));
         assistant_motion::accept_client_checkpoint(&player, &mut locked, (16_192, 9_088));
@@ -1102,7 +1102,7 @@ mod tests {
                 presentation_replan: None,
             },
         );
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         let session_id = "assistant-exchange-retained-run-callback";
         crate::session::register_online_player(&world, session_id, &player)
             .await
@@ -1110,11 +1110,11 @@ mod tests {
         // Login initializes a fresh Assistant runtime; this fixture begins
         // after login, when the active source run has already been started.
         world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .insert(player.name.clone(), active_assistant);
-        let mut peer_messages = world.lock().await.maps[&player.map].subscribe();
+        let mut peer_messages = world.lease().await.maps[&player.map].subscribe();
         let started = command(&player, &world, kind, true, 1_000_000).await;
         assert!(started.iter().all(|message| !matches!(
             message,
@@ -1157,7 +1157,7 @@ mod tests {
                     == selected.destination));
         assert!(has_source_item(&player, selected.item_name));
         assert_eq!(
-            world.lock().await.assistant_runtimes[&player.name].phase,
+            world.lease().await.assistant_runtimes[&player.name].phase,
             assistant::Phase::Exchanging
         );
     }
@@ -1173,7 +1173,7 @@ mod tests {
             entity_state: EntityState::Dead,
             ..PlayerState::default()
         };
-        let world = Arc::new(tokio::sync::Mutex::new(production_world()));
+        let world = crate::world::share(production_world());
 
         // Act: press the original exchange Start button while dead.
         let response = command(
@@ -1187,7 +1187,7 @@ mod tests {
 
         // Assert: the mode is retained for a later live MainLoop callback;
         // the button itself never performs a script or requires a live pose.
-        let locked = world.lock().await;
+        let locked = world.lease().await;
         let runtime = &locked.assistant_runtimes[&player.name];
         assert_eq!(runtime.phase, assistant::Phase::Exchanging);
         assert_eq!(
@@ -1232,7 +1232,7 @@ mod tests {
         player.inventory.bag[0] = Some(runtime.data.items.new_slot(selected.item_name, 1).unwrap());
         player.inventory.normalize_source_item_order();
         crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-death-revival";
         crate::session::register_online_player(&world, session_id, &player)
             .await
@@ -1282,7 +1282,7 @@ mod tests {
         )
         .await;
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -1357,7 +1357,7 @@ mod tests {
         // AutoSwapItem returns false after sending the script. It stops only
         // on the following callback, when GetItem sees the item exhausted.
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -1528,7 +1528,7 @@ mod tests {
             .expect("source exchange NPC spawn");
         assert!(zang_xian.x.abs_diff(player.x) < 256);
         assert!(zang_xian.y.abs_diff(player.y) < 128);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = format!("assistant-exchange-{player_name}");
         crate::session::register_online_player(&world, &session_id, &player)
             .await
@@ -1545,7 +1545,7 @@ mod tests {
         let mut revision = 0;
         let mut visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
-        let mut nearby = world.lock().await.maps["杭州城"].subscribe();
+        let mut nearby = world.lease().await.maps["杭州城"].subscribe();
 
         // Act: initialize the lifetime MainLoop clock without taking a source
         // callback, then run its first admitted one-second exchange decision.
@@ -1619,7 +1619,7 @@ mod tests {
                 );
             }
         }
-        let online = world.lock().await.online[&player.name].clone();
+        let online = world.lease().await.online[&player.name].clone();
         assert_eq!(online.inventory.bag, player.inventory.bag);
         assert_eq!(online.effects.item_use_cooldown, expected_cooldown);
         assert_eq!(
@@ -1627,7 +1627,7 @@ mod tests {
             (player.exp, player.numen, player.gold, player.fame)
         );
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -1646,7 +1646,7 @@ mod tests {
             S2cMsg::Chat { text, .. } if text == selected.exhausted_text
         )));
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -1679,7 +1679,7 @@ mod tests {
             }
         )));
         assert!(!world
-            .lock()
+            .lease()
             .await
             .assistant_exchanges
             .contains_key(&player.name));
@@ -1710,7 +1710,7 @@ mod tests {
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = format!("assistant-capped-{player_name}");
         crate::session::register_online_player(&world, &session_id, &player)
             .await
@@ -1835,7 +1835,7 @@ mod tests {
         );
         player.inventory.normalize_source_item_order();
         crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-navigation-stop";
         crate::session::register_online_player(&world, session_id, &player)
             .await
@@ -1859,7 +1859,7 @@ mod tests {
         // until the source item is exchanged.
         for _ in 0..200 {
             world
-                .lock()
+                .lease()
                 .await
                 .simulation_clock
                 .advance(Duration::from_millis(100))
@@ -1904,7 +1904,7 @@ mod tests {
         assert!(!has_source_item(&player, selected.item_name));
         assert!(at_exchange_point(&player, selected.destination));
         assert!(!world
-            .lock()
+            .lease()
             .await
             .assistant_navigations
             .contains_key(&player.name));
@@ -1936,7 +1936,7 @@ mod tests {
         );
         player.inventory.normalize_source_item_order();
         crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-arrival-callback-order";
         crate::session::register_online_player(&world, session_id, &player)
             .await
@@ -2067,7 +2067,7 @@ mod tests {
         );
         player.inventory.normalize_source_item_order();
         crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
-        let world = Arc::new(tokio::sync::Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let session_id = "assistant-exchange-100ms-arrival-order";
         crate::session::register_online_player(&world, session_id, &player)
             .await

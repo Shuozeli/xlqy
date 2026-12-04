@@ -1,6 +1,6 @@
 use super::*;
 use crate::{assistant, skills::SkillCatalogue, world::World};
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 use xlqy3_shared::models::*;
 
 #[tokio::test]
@@ -43,7 +43,7 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
     world
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
     let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
@@ -79,7 +79,7 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
         } if reason == "item-cooldown"
     ));
     assert_eq!(
-        world.lock().await.assistant_runtimes[&player.name]
+        world.lease().await.assistant_runtimes[&player.name]
             .item_use_attempts
             .get("小破包"),
         Some(&1)

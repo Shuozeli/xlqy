@@ -18,7 +18,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 use xlqy3_shared::models::{
     ActionResultKind, C2sMsg, EntityInteraction, NpcTemplate, Profession, SkillEntry,
@@ -118,7 +117,7 @@ fn fixture(skill_id: &str, profession: Profession, monster_x: u16, monster_y: u1
     world.online.insert(player.name.clone(), player.clone());
     Fixture {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         monster_id,
     }
 }
@@ -166,7 +165,7 @@ async fn cast(f: &mut Fixture, skill_id: &str, target_x: u16, target_y: u16) -> 
     // 75 frames covers 距离/速度 of every skill below plus 发出 and delays.
     for _ in 0..90 {
         f.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(std::time::Duration::from_millis(40))
@@ -356,7 +355,7 @@ async fn server_cast(skill_id: &str, profession: Profession, dx: i32, dy: i32) -
                 ActionResultKind::Hit | ActionResultKind::Miss | ActionResultKind::Killed
             )
     });
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     (hit, monster.hp < MONSTER_LIFE)
 }
@@ -478,7 +477,7 @@ async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() 
     let mut f = fixture(skill_id, Profession::Taoist, monster_x, CASTER_Y);
     // Room for the whole flight: the map edge is an obstacle.
     f.world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability

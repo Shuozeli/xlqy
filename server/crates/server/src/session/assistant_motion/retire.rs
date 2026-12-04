@@ -60,7 +60,7 @@ pub(in crate::session) async fn retire(
     now_ms: u64,
 ) -> anyhow::Result<()> {
     let stopped = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         let matches = world
             .assistant_navigations
             .get(&port.player.name)

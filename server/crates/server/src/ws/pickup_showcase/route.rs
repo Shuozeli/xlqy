@@ -23,7 +23,7 @@ pub(in crate::ws) async fn arrange(
     State(state): State<AppState>,
     Query(query): Query<QueryParams>,
 ) -> impl IntoResponse {
-    let mut world = state.world.lock().await;
+    let mut world = state.world.lease().await;
     let result = match (
         query.unreachable,
         query.corner,

@@ -15,7 +15,7 @@ async fn assistant_use_and_dismount_obey_the_same_active_trade_barrier_as_client
         let mut fixture = Fixture::new().await;
         fixture
             .world
-            .lock()
+            .lease()
             .await
             .direct_trade_by_player
             .insert(fixture.player.name.clone(), "trade-fixture".into());

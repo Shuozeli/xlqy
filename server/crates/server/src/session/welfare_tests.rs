@@ -5,8 +5,6 @@ use crate::{
     passability::PassabilityMap,
     world::{ActiveCharacterSession, World},
 };
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{
     DialogueChoice, DialogueNodeKind, DialogueResponseKind, EntityInteraction, EntityKind,
     NpcTemplate,
@@ -134,7 +132,7 @@ pub(super) async fn scene(points: u16) -> Scene {
     );
     let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
     Scene {
-        world: Arc::new(Mutex::new(world)),
+        world: crate::world::share(world),
         player,
         npc_id,
         visibility,
@@ -233,7 +231,7 @@ async fn claiming_a_chest_from_the_ambassador_grants_it_and_records_the_ledger()
         .sum();
     // The 40 point chest: 强化宝石×2 and one rolled attribute gem.
     assert_eq!(gems, 2);
-    let world = scene.world.lock().await;
+    let world = scene.world.lease().await;
     let row = world.reward_ledger_recent.back().expect("ledger row");
     assert_eq!(
         (row.account.as_str(), row.source.as_str()),
@@ -262,7 +260,7 @@ async fn a_stale_ambassador_node_ends_the_conversation() {
     assert!(scene.player.welfare.pending_grants.is_empty());
     assert!(!scene
         .world
-        .lock()
+        .lease()
         .await
         .ambassador_dialogues
         .contains_key(&scene.player.name));
@@ -308,7 +306,7 @@ async fn the_ambassador_accepts_commissions_and_turns_offline_afk_on() {
     // Arrange
     let mut scene = scene(0).await;
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
             &world.data.items,
         ));
@@ -391,7 +389,7 @@ async fn the_weekly_page_claims_a_weekly_activity_chest_into_the_ledger() {
     assert_eq!(status[0].result, WelfareResult::Claimed);
     assert!(status[0].weekly_chests[0].claimed);
     assert_eq!(status[0].week_points, 320);
-    let world = scene.world.lock().await;
+    let world = scene.world.lease().await;
     let row = world.reward_ledger_recent.back().expect("ledger row");
     assert!(row.source.starts_with("weekly_activity:week="));
 }
@@ -500,7 +498,7 @@ fn task_snapshots(
 /// Open 今日日常 with today's 每日委托 rolled: (interaction, page choice ids).
 async fn open_daily(scene: &mut Scene) -> (String, Vec<String>) {
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
             &world.data.items,
         ));

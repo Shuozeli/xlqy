@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use xlqy3_shared::models::{EntityKind, NpcView, PlayerState, S2cMsg, SkillPresentationKind};
 
@@ -28,7 +27,7 @@ fn shared_world_with_map() -> SharedWorld {
         crate::mounts::MountCatalogue::default(),
     );
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn spawn_skill(message: &S2cMsg) -> Option<(&str, &str)> {
@@ -77,7 +76,7 @@ async fn login_spawn_effect_reaches_the_player_privately_and_nearby_players_by_m
     // Arrange
     let player = admitted_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lock().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].subscribe();
     let actor_view = NpcView {
         id: player_entity_id(&player.name),
         entity_kind: EntityKind::Player,

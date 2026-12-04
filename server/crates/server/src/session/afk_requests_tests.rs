@@ -2,7 +2,7 @@
 //! the production catalogues and fixed spawns, and of the refusal of the
 //! removed 任务挂机 actions.
 
-use std::{path::Path, sync::Arc};
+use std::path::Path;
 
 use xlqy3_shared::afk::{codec::decode_status_frame, AfkAction, AfkRequest, AfkResult};
 use xlqy3_shared::encode::decode_s2c;
@@ -85,7 +85,7 @@ struct Session {
 
 impl Session {
     async fn new(world: World, player: PlayerState) -> Self {
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         let account = format!("afk-{}", uuid::Uuid::new_v4().simple());
         let storage_dir =
             std::env::temp_dir().join(format!("xlqy3-afk-quest-{}", uuid::Uuid::new_v4()));
@@ -126,7 +126,7 @@ impl Session {
 
     async fn send(&mut self, msg: C2sMsg) -> Vec<u8> {
         self.world
-            .lock()
+            .lease()
             .await
             .online
             .insert(self.player.name.clone(), self.player.clone());
@@ -181,10 +181,16 @@ async fn removed_quest_mode_actions_are_refused_with_a_typed_status() {
         let status = afk_status(&bytes).expect("S2cAfkStatus");
         assert_eq!(status.result, AfkResult::Rejected, "{action:?}");
         assert_eq!(status.message, "任务挂机已移除，请使用仙侣助手挂机");
-        assert!(!session.player.afk.offline.enabled, "a refused request changes nothing");
-        let world = session.world.lock().await;
-        assert!(!world.assistant_runtimes.contains_key(&session.player.name)
-            || world.assistant_runtimes[&session.player.name].phase == crate::assistant::Phase::Idle);
+        assert!(
+            !session.player.afk.offline.enabled,
+            "a refused request changes nothing"
+        );
+        let world = session.world.lease().await;
+        assert!(
+            !world.assistant_runtimes.contains_key(&session.player.name)
+                || world.assistant_runtimes[&session.player.name].phase
+                    == crate::assistant::Phase::Idle
+        );
     }
 }
 

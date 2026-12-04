@@ -13,7 +13,7 @@ async fn check_guard(
     // action object. Source OnNormal also gates by the visible action state.
     let (mut player, world, mut visibility, item) = fixture().await;
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -48,7 +48,7 @@ async fn check_guard(
     );
     assert_eq!((player.x, player.y), (96, 48));
     assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(world.maps["test"].floor_items.len(), 1);
     assert_eq!(
         world.assistant_navigations.contains_key(&player.name),
@@ -93,7 +93,7 @@ async fn check_moving_interrupt(timer: usize) {
     // Arrange: start and advance the actual route, not a fabricated Run pose.
     let (mut player, world, mut visibility, item) = fixture().await;
     world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
@@ -113,7 +113,7 @@ async fn check_moving_interrupt(timer: usize) {
     assert_eq!(player.entity_state, EntityState::Run);
     assert!(player.move_running);
     assert!(world
-        .lock()
+        .lease()
         .await
         .assistant_navigations
         .contains_key(&player.name));
@@ -141,7 +141,7 @@ async fn check_moving_interrupt(timer: usize) {
         "{frames:?}"
     );
     assert_eq!(serde_json::to_value(&player.inventory).unwrap(), inventory);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(!world.assistant_navigations.contains_key(&player.name));
     assert_eq!(world.maps["test"].floor_items.len(), 1);
     assert_eq!(world.maps["test"].floor_items[0].id, item.id);
@@ -165,12 +165,12 @@ async fn check_attack_to_pickup(reachable: bool) {
     player.basic_attack_target = "npc/previous-target".into();
     player.basic_attack_phase = BASIC_ATTACK_WINDING_UP;
     player.basic_attack_action = 1;
-    let now = world.lock().await.simulation_clock.now();
+    let now = world.lease().await.simulation_clock.now();
     player.basic_attack_cycle_started = Some(now);
     player.basic_attack_action_until = Some(now + BASIC_ATTACK_ANIMATION);
     player.basic_attack_deadline = Some(now + BASIC_ATTACK_WIND_UP);
     let (identity, mut broadcasts) = {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         if reachable {
             w.data_mut()
                 .passability
@@ -228,7 +228,7 @@ async fn check_attack_to_pickup(reachable: bool) {
         );
     }
     assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
-    let w = world.lock().await;
+    let w = world.lease().await;
     let runtime = &w.assistant_runtimes[&player.name];
     assert_eq!((runtime.run_id, runtime.revision), identity);
     assert_ne!(

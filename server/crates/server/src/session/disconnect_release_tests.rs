@@ -4,7 +4,7 @@
 //! registers and the release path forgets grows for the life of the process.
 
 use crate::world::{MapInstance, SharedWorld, World};
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 use xlqy3_shared::models::PlayerState;
 
 fn world() -> SharedWorld {
@@ -20,7 +20,7 @@ fn world() -> SharedWorld {
         .maps
         .insert("测试地图".into(), MapInstance::new("测试地图".into()));
     world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn player(index: usize) -> PlayerState {
@@ -83,7 +83,7 @@ async fn a_disconnect_drops_the_open_upgrade_window_and_its_refine_roll() {
         .await
         .unwrap();
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .equipment_upgrade_windows
             .insert(player.name.clone(), player.map.clone());
@@ -98,7 +98,7 @@ async fn a_disconnect_drops_the_open_upgrade_window_and_its_refine_roll() {
 
     // Assert: the world.rs contract ("a disconnect drops them").
     assert!(released);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(!world.equipment_upgrade_windows.contains_key(&player.name));
     assert!(!world.equipment_refine_pending.contains_key(&player.name));
 }
@@ -115,7 +115,7 @@ async fn many_login_logout_cycles_leave_no_per_player_state_behind() {
             .await
             .unwrap();
         world
-            .lock()
+            .lease()
             .await
             .equipment_upgrade_windows
             .insert(player.name.clone(), player.map.clone());
@@ -126,7 +126,7 @@ async fn many_login_logout_cycles_leave_no_per_player_state_behind() {
     }
 
     // Assert
-    let world = world.lock().await;
+    let world = world.lease().await;
     let leftovers = per_player_sizes(&world)
         .into_iter()
         .filter(|(_, size)| *size > 0)

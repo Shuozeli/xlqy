@@ -13,7 +13,7 @@ pub(in crate::session) async fn prepare_combat(
     token: &CombatPreparation,
 ) -> Result<Vec<Intent>> {
     let current = world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get(&port.player().name)
@@ -24,7 +24,7 @@ pub(in crate::session) async fn prepare_combat(
     // On a map change, skip commands but let the reducer release the old lease.
     let ready = port.player().map == token.map_id && prepare(port).await?;
     let player = port.player();
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let observation = assistant::observe_world(player, &world);
     Ok(world
         .assistant_runtimes

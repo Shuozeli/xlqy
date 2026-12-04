@@ -2,9 +2,7 @@ use super::*;
 use crate::assistant::{Phase, Runtime};
 use crate::world::{ActiveCharacterSession, World};
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::AssistantNamedCount;
 
 fn world() -> World {
@@ -147,14 +145,14 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
 #[tokio::test]
 async fn all_transport_shared_admission_restores_saved_assistant_statistics() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let player = player();
     // Act
     let token = crate::session::register_online_player(&world, "owner", &player)
         .await
         .unwrap();
     // Assert
-    let world = world.lock().await;
+    let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&player.name];
     assert_eq!(runtime.phase, Phase::Idle);
     assert_eq!(
@@ -167,13 +165,13 @@ async fn all_transport_shared_admission_restores_saved_assistant_statistics() {
 #[tokio::test]
 async fn rejected_duplicate_admission_cannot_reset_current_statistics() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let player = player();
     crate::session::register_online_player(&world, "owner", &player)
         .await
         .unwrap();
     world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&player.name)
@@ -185,7 +183,7 @@ async fn rejected_duplicate_admission_cannot_reset_current_statistics() {
     // Assert
     assert!(result.is_err());
     assert_eq!(
-        world.lock().await.assistant_runtimes[&player.name]
+        world.lease().await.assistant_runtimes[&player.name]
             .statistics
             .kills,
         77
@@ -195,7 +193,7 @@ async fn rejected_duplicate_admission_cannot_reset_current_statistics() {
 #[tokio::test]
 async fn failed_disconnect_save_still_releases_admission_for_immediate_reconnect() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let player = player();
     let first_token = crate::session::register_online_player(&world, "owner", &player)
         .await
@@ -218,7 +216,7 @@ async fn failed_disconnect_save_still_releases_admission_for_immediate_reconnect
     // Assert
     assert!(save_result.is_err());
     assert_ne!(first_token, second_token);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(world.character_sessions[&player.name].token, second_token);
     assert_eq!(world.character_sessions[&player.name].account, "owner");
 }
@@ -314,7 +312,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
         .unwrap()
         .unwrap();
     crate::db::save_player(&save.url, "owner", &player).unwrap();
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let token = crate::session::register_online_player(&world, "owner", &player)
         .await
         .unwrap();
@@ -337,7 +335,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
         }
     });
     tokio::time::sleep(Duration::from_millis(300)).await;
-    let during = tokio::time::timeout(Duration::from_secs(1), world.lock())
+    let during = tokio::time::timeout(Duration::from_secs(1), world.lease())
         .await
         .map(|locked| {
             (
@@ -356,7 +354,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
         "the character stays registered and marked as saving until the write ends"
     );
     assert!(saved.unwrap() > 0);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(!world.character_sessions.contains_key(&player.name));
     assert!(world.disconnect_saves_in_flight.is_empty());
 }
@@ -364,7 +362,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
 #[tokio::test]
 async fn failed_disconnect_write_clears_the_in_flight_mark() {
     // Arrange: a relative storage path is refused, so the write fails.
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let player = player();
     let token = crate::session::register_online_player(&world, "owner", &player)
         .await
@@ -383,7 +381,7 @@ async fn failed_disconnect_write_clears_the_in_flight_mark() {
 
     // Assert
     assert!(result.is_err());
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(world.disconnect_saves_in_flight.is_empty());
     assert!(!world.character_sessions.contains_key(&player.name));
 }

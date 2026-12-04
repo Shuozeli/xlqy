@@ -57,7 +57,7 @@ async fn switch(
     clock: &dyn engine_clock::SimulationClock,
 ) -> Vec<Vec<u8>> {
     session_locale.set(locale);
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     if let Some(session) = world.character_sessions.get_mut(&player.name) {
         session.locale = locale;
     }

@@ -2,7 +2,7 @@ use crate::{
     assistant::{Config, Runtime},
     world::{SessionVisibility, SharedWorld, World},
 };
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{collections::HashMap, time::Duration};
 use xlqy3_shared::models::*;
 
 pub(super) struct Fixture {
@@ -57,7 +57,7 @@ impl Fixture {
         world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
         world.simulation_clock.pause().unwrap();
         world.debug_random_seed = Some(7);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         crate::session::register_online_player(&world, "protection-test", &player)
             .await
             .unwrap();
@@ -75,7 +75,7 @@ impl Fixture {
             )
             .unwrap();
         world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
@@ -103,7 +103,7 @@ impl Fixture {
     pub async fn step(&mut self, millis: u64) -> Vec<S2cMsg> {
         crate::session::world_job::publish(&self.world, &self.player).await;
         self.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(Duration::from_millis(millis))

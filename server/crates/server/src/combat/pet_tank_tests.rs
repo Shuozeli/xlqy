@@ -87,7 +87,7 @@ fn scene() -> SharedWorld {
     map.npcs
         .extend([pet, npc(TARGET, EntityKind::Enemy, 1_040)]);
     world.maps.insert(MAP.into(), map);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn pet_hit(world: &SharedWorld, owner: &mut PlayerState) {
@@ -105,7 +105,7 @@ async fn pet_hit(world: &SharedWorld, owner: &mut PlayerState) {
 }
 
 async fn target_lock(world: &SharedWorld) -> (String, NpcTargetKind, bool) {
-    let world = world.lock().await;
+    let world = world.lease().await;
     let npc = world.maps[MAP].find_npc(TARGET).unwrap();
     (npc.target_player.clone(), npc.target_kind, npc.active_ai)
 }
@@ -158,7 +158,7 @@ async fn another_player_takes_pet_aggro_only_with_the_greatest_damage_total() {
         let mut owner = player(OWNER);
         pet_hit(&world, &mut owner).await;
         world
-            .lock()
+            .lease()
             .await
             .maps
             .get_mut(MAP)

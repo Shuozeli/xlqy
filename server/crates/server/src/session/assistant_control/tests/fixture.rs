@@ -2,7 +2,7 @@ use crate::{
     assistant::{Config, Runtime},
     world::{SessionVisibility, SharedWorld, World},
 };
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 use xlqy3_shared::models::*;
 
 pub(super) struct Fixture {
@@ -59,13 +59,13 @@ impl Fixture {
                 )
                 .unwrap();
         }
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         crate::session::register_online_player(&world, "control-test", &player)
             .await
             .unwrap();
         // Admission restores an idle runtime; arrange the requested run after admission.
         {
-            let mut w = world.lock().await;
+            let mut w = world.lease().await;
             w.assistant_runtimes.insert(player.name.clone(), runtime);
             let arranged = &w.assistant_runtimes[&player.name];
             assert_eq!(
@@ -86,7 +86,7 @@ impl Fixture {
     }
 
     pub async fn mounted(&mut self) {
-        let w = self.world.lock().await;
+        let w = self.world.lease().await;
         self.player.inventory.equip[8] = Some(w.data.items.new_slot("浮云", 1).unwrap());
         self.player.mount_active = true;
         w.data.mounts.synchronize_player(&mut self.player);
@@ -94,7 +94,7 @@ impl Fixture {
     }
 
     pub async fn toggle(&self, running: bool) -> C2sMsg {
-        let w = self.world.lock().await;
+        let w = self.world.lease().await;
         let r = &w.assistant_runtimes[&self.player.name];
         if running {
             C2sMsg::AssistantStop {
@@ -113,7 +113,7 @@ impl Fixture {
 
     pub async fn send(&mut self, msg: C2sMsg) -> Vec<S2cMsg> {
         self.world
-            .lock()
+            .lease()
             .await
             .online
             .insert(self.player.name.clone(), self.player.clone());

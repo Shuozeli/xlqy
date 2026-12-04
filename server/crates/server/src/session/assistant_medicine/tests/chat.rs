@@ -26,7 +26,7 @@ async fn idle_or_dead_session_sends_through_real_chat_router_once() {
         let mut f = ready(dead, 0).await;
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         f.world
-            .lock()
+            .lease()
             .await
             .mailboxes
             .messages
@@ -44,7 +44,7 @@ async fn idle_or_dead_session_sends_through_real_chat_router_once() {
         assert!(receiver.try_recv().is_err());
         assert!(late.is_empty());
         assert_eq!(
-            f.world.lock().await.assistant_runtimes[&f.player.name].phase,
+            f.world.lease().await.assistant_runtimes[&f.player.name].phase,
             crate::assistant::Phase::Idle
         );
     }
@@ -68,7 +68,7 @@ async fn missing_party_or_guild_returns_normal_feedback_not_public_broadcast() {
         let mut f = ready(false, channel).await;
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         f.world
-            .lock()
+            .lease()
             .await
             .mailboxes
             .messages

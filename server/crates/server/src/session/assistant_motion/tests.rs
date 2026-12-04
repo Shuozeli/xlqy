@@ -5,8 +5,8 @@ use crate::{
     session::assistant_cast::SessionPort,
     world::{SessionVisibility, World},
 };
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
-use std::{collections::HashMap, sync::Arc};
 use tokio::sync::mpsc;
 use xlqy3_shared::models::*;
 
@@ -144,7 +144,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
     world
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut revision = 0;
     let mut map_rx = None;
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
@@ -161,7 +161,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
     chase(&mut port, &intent, 1_000).await.unwrap();
     assert!(!port.response.is_empty());
     let (movement_id, waypoints, run_start) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         let route = &world.assistant_navigations[&port.player.name];
         (
             route.movement_id,
@@ -169,11 +169,11 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
             (port.player.move_run_start_x, port.player.move_run_start_y),
         )
     };
-    world.lock().await.maps.get_mut("map").unwrap().npcs[0].x = 672;
-    let mut map_events = world.lock().await.maps["map"].subscribe();
+    world.lease().await.maps.get_mut("map").unwrap().npcs[0].x = 672;
+    let mut map_events = world.lease().await.maps["map"].subscribe();
     port.player.x = 128;
     world
-        .lock()
+        .lease()
         .await
         .online
         .get_mut(&port.player.name)
@@ -200,7 +200,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
             && reaffirmed.reaffirm_seq == 1
             && (reaffirmed.position.x, reaffirmed.position.y) == (128, 80)
             && (reaffirmed.destination.x, reaffirmed.destination.y) == (672, 80)));
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(route.movement_id, movement_id);
     assert_eq!(route.waypoints, waypoints);
@@ -301,7 +301,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
         receivers.remove(0),
         receivers.remove(0),
     );
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut revision = 0;
     let mut map_rx = None;
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
@@ -320,7 +320,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
     chase(&mut port, &intent, 1_000).await.unwrap();
 
     // Assert
-    let movement_id = world.lock().await.assistant_navigations[&port.player.name].movement_id;
+    let movement_id = world.lease().await.assistant_navigations[&port.player.name].movement_id;
     assert!(!port.response.is_empty());
     assert!(
         matches!(same_map.try_recv(), Ok(S2cMsg::ActorMotionPlan { plan })

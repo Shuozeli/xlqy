@@ -6,7 +6,6 @@ use crate::{
     passability::MAP_OBST,
     world::{floor_item_view, MapInstance, World},
 };
-use std::sync::Arc;
 use xlqy3_shared::models::{FloorItemView, ItemSlot};
 
 #[path = "assistant_pickup_guard_tests.rs"]
@@ -78,7 +77,7 @@ async fn fixture() -> (PlayerState, SharedWorld, SessionVisibility, FloorItemVie
         &[],
         std::slice::from_ref(&item),
     );
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     // The first session observation initializes the source callback clock;
     // the Act below must run at a subsequent admitted one-second callback.
     let initialized = tick(&mut player, &world, &mut visibility).await;
@@ -104,7 +103,7 @@ async fn tick_after(
 ) -> Vec<S2cMsg> {
     crate::session::world_job::publish(world, player).await;
     world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(elapsed)
@@ -137,13 +136,13 @@ async fn unreachable_pickup_is_removed_only_from_the_requesting_connection() {
         std::slice::from_ref(&item),
     );
     let before = serde_json::to_value(&player.inventory).unwrap();
-    let mut broadcasts = world.lock().await.maps["test"].subscribe();
+    let mut broadcasts = world.lease().await.maps["test"].subscribe();
     // Act
     let frames = tick(&mut player, &world, &mut visibility).await;
     // Assert
     assert!(frames.iter().any(|f| matches!(f, S2cMsg::FloorItem {item: removed, appeared: false} if removed.id == item.id)), "{frames:?}");
     assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
-    let state = world.lock().await;
+    let state = world.lease().await;
     assert_eq!(state.maps["test"].floor_items.len(), 1);
     assert_eq!(state.maps["test"].floor_items[0].item.quantity, 2);
     assert!(
@@ -166,7 +165,7 @@ async fn a_locally_deleted_drop_is_not_retried_until_a_new_visibility_introducti
     let (mut player, world, mut visibility, item) = fixture().await;
     tick(&mut player, &world, &mut visibility).await;
     world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
@@ -174,7 +173,7 @@ async fn a_locally_deleted_drop_is_not_retried_until_a_new_visibility_introducti
     // Act
     let frames = tick(&mut player, &world, &mut visibility).await;
     // Assert
-    let state = world.lock().await;
+    let state = world.lease().await;
     assert!(state.assistant_runtimes[&player.name]
         .target
         .as_ref()
@@ -192,7 +191,7 @@ async fn a_locally_deleted_drop_is_not_retried_until_a_new_visibility_introducti
 async fn owner_protection_does_not_hide_a_source_visible_pickup_candidate() {
     // Arrange: SendMapItem introduces nearby drops regardless of owner; PickUpItem rejects later.
     let (player, world, _, item) = fixture().await;
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     world.maps.get_mut("test").unwrap().floor_items[0].owner = "Other".into();
     // Act
     let observed = assistant::observe_world(&player, &world);
@@ -206,7 +205,7 @@ async fn a_new_item_introduction_restores_the_locally_deleted_candidate() {
     let (mut player, world, mut visibility, item) = fixture().await;
     tick(&mut player, &world, &mut visibility).await;
     world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
@@ -222,7 +221,7 @@ async fn a_new_item_introduction_restores_the_locally_deleted_candidate() {
         48,
     );
     // Assert
-    let world = world.lock().await;
+    let world = world.lease().await;
     let observed = super::assistant_pickup::observe(&player, &world, &visibility);
     assert!(observed
         .targets
@@ -234,7 +233,7 @@ async fn a_new_item_introduction_restores_the_locally_deleted_candidate() {
 async fn reintroduction_appends_after_existing_items_instead_of_world_birth_order() {
     // Arrange
     let (player, world, mut visibility, first) = fixture().await;
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let map = world.maps.get_mut("test").unwrap();
     map.drop_item(
         ItemSlot {
@@ -299,7 +298,7 @@ async fn duplicate_introduction_does_not_duplicate_or_reorder_the_client_list() 
     // Assert
     assert!(delivered.is_none());
     assert_eq!(visibility.source_floor_items("test")[0].name, "铁矿石");
-    let world = world.lock().await;
+    let world = world.lease().await;
     let observed = super::assistant_pickup::observe(&player, &world, &visibility);
     assert_eq!(observed.targets.len(), 1);
     assert_eq!(observed.targets[0].entity_id, item.id);
@@ -309,7 +308,7 @@ async fn duplicate_introduction_does_not_duplicate_or_reorder_the_client_list() 
 async fn first_colliding_world_id_matches_the_original_pickup_lookup() {
     // Arrange
     let (player, world, visibility, _) = fixture().await;
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let map = world.maps.get_mut("test").unwrap();
     let mut duplicate = map.floor_items[0].clone();
     duplicate.item.name = "孔雀石".into();
@@ -350,7 +349,7 @@ async fn a_stale_plan_cannot_delete_another_map_or_current_pickup() {
     ] {
         // Arrange
         let (mut player, world, mut visibility, item) = fixture().await;
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
         runtime.pending_navigation_id = Some(7);
         runtime.target = Some(assistant::TargetLease {
@@ -404,7 +403,7 @@ async fn npc_visibility_fixture() -> (
 ) {
     let (player, world, visibility, _) = fixture().await;
     let (id, view) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -437,7 +436,7 @@ async fn assistant_ignores_world_npc_without_session_introduction() {
     let (player, world, visibility, id, _) = npc_visibility_fixture().await;
 
     // Act
-    let observed = super::assistant_pickup::observe(&player, &*world.lock().await, &visibility);
+    let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);
 
     // Assert
     assert!(!observed.targets.iter().any(|target| target.entity_id == id));
@@ -451,7 +450,7 @@ async fn assistant_uses_introduced_npc_for_target_and_escape_scans() {
     visibility.filter_map_event(S2cMsg::NpcSpawned { npc: view }, "test", player.x, player.y);
 
     // Act
-    let observed = super::assistant_pickup::observe(&player, &*world.lock().await, &visibility);
+    let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);
 
     // Assert
     assert!(observed
@@ -474,12 +473,12 @@ async fn assistant_forgets_departed_npc_even_while_world_retains_it() {
     );
 
     // Act
-    let observed = super::assistant_pickup::observe(&player, &*world.lock().await, &visibility);
+    let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);
 
     // Assert
     assert!(!observed.targets.iter().any(|target| target.entity_id == id));
     assert_eq!(observed.player.protection.escape.within_700, [false; 4]);
-    assert!(world.lock().await.maps["test"].find_npc(&id).is_some());
+    assert!(world.lease().await.maps["test"].find_npc(&id).is_some());
 }
 
 #[tokio::test]
@@ -487,7 +486,7 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
     // Arrange: exactly 1024 horizontal and 768 vertical units are excluded.
     let (player, world, _, _) = fixture().await;
     let views = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -516,7 +515,7 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
     let visibility = SessionVisibility::new(&player.name, "test", player.x, player.y, &views);
 
     // Act
-    let observed = super::assistant_pickup::observe(&player, &*world.lock().await, &visibility);
+    let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);
     let enemies: Vec<_> = observed
         .targets
         .iter()

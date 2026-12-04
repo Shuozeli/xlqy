@@ -111,7 +111,7 @@ fn arena(skills: crate::skills::SkillCatalogue, npcs: Vec<NpcInstance>) -> Share
     let mut map = crate::world::MapInstance::new(MAP.into());
     map.npcs.extend(npcs);
     world.maps.insert(MAP.into(), map);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 /// A selected learnable area-capable attack skill (`func` 3).
@@ -167,7 +167,7 @@ async fn seconds_until_respawn(world: &SharedWorld, id: &str, max_secs: u32) -> 
     let mut rng = rand::rngs::SmallRng::seed_from_u64(11);
     let mut elapsed = 0;
     while elapsed < max_secs {
-        let mut guard = world.lock().await;
+        let mut guard = world.lease().await;
         let w = &mut *guard;
         w.maps
             .get_mut(MAP)
@@ -195,7 +195,7 @@ fn npc_died_count(result: &AttackResult) -> usize {
 }
 
 async fn pending(world: &SharedWorld, id: &str) -> bool {
-    world.lock().await.maps[MAP]
+    world.lease().await.maps[MAP]
         .find_npc(id)
         .is_some_and(|npc| npc.kill_settlement_pending)
 }
@@ -311,7 +311,7 @@ async fn an_area_skill_multi_kill_of_death_script_monsters_respawns_every_corpse
         seconds_until_respawn(&world, "npc/area-a", 120).await,
         Some(RESPAWN_SECS)
     );
-    let w = world.lock().await;
+    let w = world.lease().await;
     let other = w.maps[MAP].find_npc("npc/area-b").unwrap();
     assert_eq!(
         (other.state, other.hp),
@@ -355,7 +355,7 @@ async fn a_pet_kill_settles_for_its_owner_and_the_corpse_respawns() {
         Some(RESPAWN_SECS)
     );
     assert!(
-        world.lock().await.maps[MAP]
+        world.lease().await.maps[MAP]
             .find_npc("pet/结算宠物")
             .is_some(),
         "the owned pet is not a lifecycle member"
@@ -474,7 +474,7 @@ async fn the_lifecycle_pass_releases_a_leaked_settlement_hold_after_the_timeout(
     // Arrange: a corpse whose settlement hold was never released.
     let world = arena(Default::default(), vec![monster("npc/leaked", 1_032, "")]);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let npc = w
             .maps
             .get_mut(MAP)
@@ -500,7 +500,7 @@ async fn the_lifecycle_pass_keeps_a_pending_corpse_until_the_timeout() {
     // Arrange
     let world = arena(Default::default(), vec![monster("npc/waiting", 1_032, "")]);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let npc = w
             .maps
             .get_mut(MAP)
@@ -524,7 +524,7 @@ async fn the_lifecycle_pass_keeps_a_pending_corpse_until_the_timeout() {
         "a hold younger than the timeout is respected"
     );
     assert!(pending(&world, "npc/waiting").await);
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert_eq!(
         w.maps[MAP].find_npc("npc/waiting").unwrap().relive_timer,
         RESPAWN_SECS

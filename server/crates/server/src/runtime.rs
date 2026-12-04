@@ -2,7 +2,6 @@ use anyhow::Result;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::Mutex;
 
 use crate::{
     crafting, db, death_scripts, dungeon, equipment_lines, flowers, gathering, items, loot,
@@ -259,7 +258,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         "Loaded today's 活跃度 chest claimers from the reward ledger"
     );
     let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone());
-    let world: SharedWorld = Arc::new(Mutex::new({
+    let world: SharedWorld = crate::world::share({
         let mut runtime = World::new(npc_templates, skills, passability, mounts);
         runtime.debug_simulation = args.debug_simulation;
         // Deterministic E2E worlds keep monsters on their spawn cells.
@@ -346,10 +345,10 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
             }
         }
         runtime
-    }));
+    });
     let lock_watchdog = tokio::spawn(lock_watchdog::run(world.clone()));
     let tick_task = {
-        let world = Arc::clone(&world);
+        let world = world.clone();
         let storage = storage_url.clone();
         tokio::spawn(world::tick_loop(world, storage))
     };
@@ -420,7 +419,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         listener_result?;
         flush_result?;
         {
-            let world = world.lock().await;
+            let world = world.lease().await;
             anyhow::ensure!(
                 world.character_sessions.is_empty()
                     && world.managed_characters.is_empty()

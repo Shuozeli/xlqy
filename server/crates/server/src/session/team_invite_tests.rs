@@ -7,7 +7,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::models::C2sMsg;
 
 const MAP: &str = "team-invite-trial";
@@ -44,7 +43,7 @@ fn world_with_team(members: &[&str], outsider: &str) -> SharedWorld {
     for name in members.iter().copied().chain(std::iter::once(outsider)) {
         world.online.insert(name.into(), member(name));
     }
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn invite(player: &mut PlayerState, world: &SharedWorld, target: &str) -> Vec<String> {
@@ -128,7 +127,7 @@ async fn team_leader_can_invite_a_teamless_player_while_in_a_team() {
     assert_eq!(texts, vec!["已向路人丙发送组队邀请".to_string()]);
     assert_eq!(
         world
-            .lock()
+            .lease()
             .await
             .pending_party_invites
             .get("路人丙")
@@ -148,7 +147,7 @@ async fn a_full_team_refuses_the_invite_before_contacting_the_target() {
 
     // Assert
     assert_eq!(texts, vec!["队伍人数已满".to_string()]);
-    assert!(world.lock().await.pending_party_invites.is_empty());
+    assert!(world.lease().await.pending_party_invites.is_empty());
 }
 
 #[tokio::test]
@@ -162,14 +161,14 @@ async fn a_team_member_who_is_not_leader_cannot_invite() {
 
     // Assert
     assert_eq!(texts, vec!["你不是队长".to_string()]);
-    assert!(world.lock().await.pending_party_invites.is_empty());
+    assert!(world.lease().await.pending_party_invites.is_empty());
 }
 
 #[tokio::test]
 async fn a_teamless_player_cannot_invite_and_no_team_is_created() {
     // Arrange: source InviteJoinTeam requires an existing team.
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lock().await.parties.leave("队长甲");
+    world.lease().await.parties.leave("队长甲");
     let mut loner = member("队长甲");
 
     // Act
@@ -177,7 +176,7 @@ async fn a_teamless_player_cannot_invite_and_no_team_is_created() {
 
     // Assert
     assert_eq!(texts, vec!["你还没有创建队伍".to_string()]);
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert!(w.parties.find_by_member("队长甲").is_none());
     assert!(w.pending_party_invites.is_empty());
 }
@@ -186,7 +185,7 @@ async fn a_teamless_player_cannot_invite_and_no_team_is_created() {
 async fn a_target_on_another_map_cannot_be_invited() {
     // Arrange: the source looks the target up on the inviter's map only.
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lock().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
+    world.lease().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
     let mut leader = member("队长甲");
 
     // Act
@@ -194,7 +193,7 @@ async fn a_target_on_another_map_cannot_be_invited() {
 
     // Assert
     assert_eq!(texts, vec!["目标玩家不在同一地图".to_string()]);
-    assert!(world.lock().await.pending_party_invites.is_empty());
+    assert!(world.lease().await.pending_party_invites.is_empty());
 }
 
 #[tokio::test]
@@ -202,7 +201,7 @@ async fn accepting_after_the_inviter_left_refuses_without_creating_a_party() {
     // Arrange: 队长甲 invites, then leaves the team before the answer.
     let world = world_with_team(&["队长甲"], "路人丙");
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.pending_party_invites
             .insert("路人丙".into(), "队长甲".into());
         w.parties.leave("队长甲");
@@ -215,7 +214,7 @@ async fn accepting_after_the_inviter_left_refuses_without_creating_a_party() {
     // Assert
     assert_eq!(texts(&messages), vec!["对方没有组队".to_string()]);
     assert!(closes_prompt(&messages));
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert!(w.parties.find_by_member("路人丙").is_none());
     assert!(w.parties.find_by_member("队长甲").is_none());
     assert!(w.pending_party_invites.is_empty());
@@ -226,7 +225,7 @@ async fn accepting_after_the_inviter_handed_over_leadership_refuses() {
     // Arrange
     let world = world_with_team(&["队长甲", "队员乙"], "路人丙");
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.pending_party_invites
             .insert("路人丙".into(), "队长甲".into());
         w.parties
@@ -240,7 +239,7 @@ async fn accepting_after_the_inviter_handed_over_leadership_refuses() {
 
     // Assert: the real party is untouched and its index still points to it.
     assert_eq!(texts(&messages), vec!["对方不是队长".to_string()]);
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert!(w.parties.find_by_member("路人丙").is_none());
     let party = w.parties.find_by_member("队长甲").expect("inviter's team");
     assert_eq!(party.leader, "队员乙");
@@ -252,7 +251,7 @@ async fn accepting_into_a_full_team_says_the_team_is_full() {
     // Arrange
     let world = world_with_team(&["队长甲", "乙", "丙", "丁", "戊", "己"], "路人庚");
     world
-        .lock()
+        .lease()
         .await
         .pending_party_invites
         .insert("路人庚".into(), "队长甲".into());
@@ -265,7 +264,7 @@ async fn accepting_into_a_full_team_says_the_team_is_full() {
     assert_eq!(texts(&messages), vec!["队伍人数已满".to_string()]);
     assert!(closes_prompt(&messages));
     assert!(world
-        .lock()
+        .lease()
         .await
         .parties
         .find_by_member("路人庚")
@@ -277,7 +276,7 @@ async fn accepting_a_valid_invitation_joins_the_inviter_team() {
     // Arrange
     let world = world_with_team(&["队长甲"], "路人丙");
     world
-        .lock()
+        .lease()
         .await
         .pending_party_invites
         .insert("路人丙".into(), "队长甲".into());
@@ -291,7 +290,7 @@ async fn accepting_a_valid_invitation_joins_the_inviter_team() {
         message,
         S2cMsg::TeamUpdate { leader, members, .. } if leader == "队长甲" && members.len() == 2
     )));
-    let w = world.lock().await;
+    let w = world.lease().await;
     let party = w.parties.find_by_member("路人丙").expect("joined");
     assert_eq!(party.member_names(), vec!["队长甲", "路人丙"]);
 }
@@ -334,7 +333,7 @@ async fn attributes_inspect_any_player_on_the_same_map() {
 async fn a_teamless_viewer_inspects_equipment_with_an_empty_roster() {
     // Arrange
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lock().await.parties.leave("队长甲");
+    world.lease().await.parties.leave("队长甲");
     let mut viewer = member("队长甲");
 
     // Act
@@ -365,7 +364,7 @@ async fn coordinates_stay_teammate_only() {
 async fn inspection_refuses_a_player_on_another_map() {
     // Arrange
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lock().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
+    world.lease().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
     let mut viewer = member("队长甲");
 
     // Act

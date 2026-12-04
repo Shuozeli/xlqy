@@ -1,7 +1,5 @@
 use std::collections::HashMap;
-use std::sync::Arc;
 
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::*;
@@ -36,7 +34,7 @@ async fn a_job_runs_on_the_world_copy_and_the_session_takes_it_back() {
     // cache of it (another player's job changed the world's copy since).
     let mut world = world();
     world.online.insert("甲".into(), player("甲", 11));
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     let mut session_copy = player("甲", 10);
 
     // Act
@@ -52,13 +50,13 @@ async fn a_job_runs_on_the_world_copy_and_the_session_takes_it_back() {
     assert_eq!(seen, 11, "the job sees the world's copy");
     assert_eq!(session_copy.level, 11, "the session's cache is refreshed");
     assert_eq!(session_copy.gold, 77, "the session takes the result back");
-    assert_eq!(world.lock().await.online["甲"].gold, 77);
+    assert_eq!(world.lease().await.online["甲"].gold, 77);
 }
 
 #[tokio::test]
 async fn a_player_who_was_not_online_is_not_left_in_the_world() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let mut session_copy = player("乙", 10);
 
     // Act
@@ -69,7 +67,7 @@ async fn a_player_who_was_not_online_is_not_left_in_the_world() {
 
     // Assert
     assert_eq!(session_copy.gold, 5);
-    assert!(!world.lock().await.online.contains_key("乙"));
+    assert!(!world.lease().await.online.contains_key("乙"));
 }
 
 #[test]

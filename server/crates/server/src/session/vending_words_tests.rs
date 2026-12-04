@@ -1,14 +1,14 @@
 use super::*;
 use crate::{passability, world::World};
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 
 fn world() -> SharedWorld {
-    Arc::new(tokio::sync::Mutex::new(World::new(
+    crate::world::share(World::new(
         HashMap::new(),
         Default::default(),
         passability::PassabilityMap::new(),
         Default::default(),
-    )))
+    ))
 }
 
 #[tokio::test]
@@ -59,7 +59,7 @@ async fn remote_post_is_delivered_to_the_owner_session_and_echoed_to_the_buyer()
     let shared = world();
     let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
     {
-        let mut locked = shared.lock().await;
+        let mut locked = shared.lease().await;
         locked.online.insert(owner.name.clone(), owner.clone());
         locked.mailboxes.vending.attach(owner.name.clone(), sender);
     }

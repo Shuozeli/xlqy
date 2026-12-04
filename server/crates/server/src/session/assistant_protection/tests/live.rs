@@ -3,7 +3,7 @@ use crate::assistant::{NavigationExecution, Phase, StopReason};
 use xlqy3_shared::models::*;
 
 async fn equip_mount(f: &mut Fixture, mounted: bool) {
-    let w = f.world.lock().await;
+    let w = f.world.lease().await;
     f.player.inventory.equip[8] = Some(w.data.items.new_slot("浮云", 1).unwrap());
     f.player.mount_active = mounted;
     w.data.mounts.synchronize_player(&mut f.player);
@@ -11,7 +11,7 @@ async fn equip_mount(f: &mut Fixture, mounted: bool) {
 }
 
 async fn add_danger(f: &mut Fixture, chasing: bool) {
-    let mut w = f.world.lock().await;
+    let mut w = f.world.lease().await;
     w.data_mut().npc_templates.insert(
         "危险怪".into(),
         NpcTemplate {
@@ -80,7 +80,7 @@ async fn fresh_random_move_automounts_via_normal_handler_and_publishes_actual_mo
     // Assert
     assert!(f.player.is_mounted());
     assert!(f.player.last_mount_toggle.is_some());
-    assert!(f.world.lock().await.online[&f.player.name].mount_active);
+    assert!(f.world.lease().await.online[&f.player.name].mount_active);
     assert!(messages
         .iter()
         .any(|m| matches!(m, S2cMsg::ActorMotionPlan { plan } if plan.mounted)));
@@ -94,7 +94,7 @@ async fn refused_automount_keeps_real_on_foot_movement_and_reports_normal_cooldo
     f.player.assistant_profile.config.auto_mount = true;
     equip_mount(&mut f, false).await;
     f.step(0).await;
-    let now = f.world.lock().await.simulation_clock.now();
+    let now = f.world.lease().await.simulation_clock.now();
     f.player.last_mount_toggle = Some(now + std::time::Duration::from_millis(500));
     // Act
     let messages = f.step(1000).await;
@@ -190,7 +190,7 @@ async fn root_or_death_during_an_existing_run_retires_motion_before_any_further_
         );
         assert!(!f
             .world
-            .lock()
+            .lease()
             .await
             .assistant_navigations
             .contains_key(&f.player.name));
@@ -210,7 +210,7 @@ async fn ordinary_run_cancels_old_attack_without_a_second_legacy_teleport_presen
     f.player.assistant_profile.config.meditation.enabled = false;
     f.player.basic_attack_phase = 1;
     f.player.entity_state = EntityState::Attack;
-    let mut receiver = f.world.lock().await.maps[&f.player.map].subscribe();
+    let mut receiver = f.world.lease().await.maps[&f.player.map].subscribe();
     f.step(0).await;
     // Act
     let messages = f.step(1000).await;
@@ -255,7 +255,7 @@ async fn main_loop_entry_and_real_sit_are_separate_callbacks_with_no_instant_hea
     assert_eq!(f.player.life, 10);
     assert!(!f.player.move_running);
     assert_eq!(
-        f.world.lock().await.online[&f.player.name].entity_state,
+        f.world.lease().await.online[&f.player.name].entity_state,
         EntityState::Sit
     );
     assert!(messages.iter().any(|m| matches!(
@@ -273,7 +273,7 @@ async fn confirmed_stand_and_sit_retire_old_navigation_before_later_movement_tic
     let mut f = Fixture::new().await;
     f.step(0).await;
     {
-        let mut w = f.world.lock().await;
+        let mut w = f.world.lease().await;
         let path = w
             .data
             .passability
@@ -313,7 +313,7 @@ async fn confirmed_stand_and_sit_retire_old_navigation_before_later_movement_tic
     f.step(1000).await; // AutoSit entry leaves old motion alone until OnSiting.
     assert!(f
         .world
-        .lock()
+        .lease()
         .await
         .assistant_navigations
         .contains_key(&f.player.name));
@@ -326,12 +326,12 @@ async fn confirmed_stand_and_sit_retire_old_navigation_before_later_movement_tic
     assert_eq!((f.player.x, f.player.y), seated_position);
     assert!(!f
         .world
-        .lock()
+        .lease()
         .await
         .assistant_navigations
         .contains_key(&f.player.name));
     assert_eq!(
-        f.world.lock().await.assistant_runtimes[&f.player.name].pending_navigation_id,
+        f.world.lease().await.assistant_runtimes[&f.player.name].pending_navigation_id,
         None
     );
     assert!(stopped.iter().any(|m| matches!(
@@ -401,7 +401,7 @@ async fn death_does_not_sit_and_stop_does_not_reactivate_protection() {
     f.step(1000).await;
     assert_eq!(f.player.entity_state, EntityState::Dead);
     f.world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&f.player.name)
@@ -414,7 +414,7 @@ async fn death_does_not_sit_and_stop_does_not_reactivate_protection() {
     // Assert
     assert_eq!(f.player.entity_state, EntityState::Stand);
     assert_eq!(
-        f.world.lock().await.assistant_runtimes[&f.player.name].phase,
+        f.world.lease().await.assistant_runtimes[&f.player.name].phase,
         Phase::Idle
     );
 }

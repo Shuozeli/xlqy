@@ -27,7 +27,7 @@ async fn far_scene(points: u16) -> Scene {
 async fn open_dialogue(scene: &Scene) -> Option<String> {
     scene
         .world
-        .lock()
+        .lease()
         .await
         .ambassador_dialogues
         .get(&scene.player.name)

@@ -3,8 +3,6 @@
 //! with its relive timer and broadcasts `SendNpcDie` to the map.
 use super::*;
 use std::path::Path;
-use std::sync::Arc;
-use tokio::sync::Mutex;
 
 const MAP: &str = "开箱状态测试";
 
@@ -57,7 +55,7 @@ fn opening_world(chest_name: &str) -> (SharedWorld, String, PlayerState) {
         target_y: chest.y,
         ticks_remaining: 0,
     });
-    (Arc::new(Mutex::new(world)), chest.id, player)
+    (crate::world::share(world), chest.id, player)
 }
 
 #[tokio::test]
@@ -65,7 +63,7 @@ async fn completed_opening_broadcasts_the_source_die_state_for_every_elemental_c
     for chest_name in ["土宝箱", "金宝箱", "木宝箱", "水宝箱", "火宝箱"] {
         // Arrange
         let (world, chest_id, mut player) = opening_world(chest_name);
-        let mut events = world.lock().await.maps[MAP].subscribe();
+        let mut events = world.lease().await.maps[MAP].subscribe();
         let mut revision = 0;
         let mut writer = crate::session::Out::new();
 
@@ -81,7 +79,7 @@ async fn completed_opening_broadcasts_the_source_die_state_for_every_elemental_c
         .unwrap();
 
         // Assert
-        let w = world.lock().await;
+        let w = world.lease().await;
         let chest = w.maps[MAP].find_npc(&chest_id).unwrap();
         assert_eq!(chest.state, EntityState::Dead, "{chest_name}");
         assert_eq!(
@@ -118,12 +116,12 @@ async fn an_opened_chest_cannot_be_opened_again_until_it_relives() {
     )
     .await
     .unwrap();
-    let w = world.lock().await;
+    let w = world.lease().await;
     let chest = w.maps[MAP].find_npc(&chest_id).unwrap().clone();
     drop(w);
     player.inventory.bag[0] = Some(
         world
-            .lock()
+            .lease()
             .await
             .data
             .items
