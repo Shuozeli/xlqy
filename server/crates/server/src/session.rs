@@ -4487,7 +4487,13 @@ pub(crate) async fn advance_skill_deadline(
             return Err(error);
         }
     }
-    if skill_release::finish_due(player, now) {
+    if world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |_, player| {
+            skill_release::finish_due(player, now)
+        })
+    })
+    .await
+    {
         let stand = S2cMsg::PlayerStand {
             id: crate::world::player_entity_id(&player.name),
             x: player.x,
@@ -4747,7 +4753,13 @@ async fn advance_effect_tick_inner(
                 std::sync::Arc::clone(&world.data),
             )
         };
-        let outcome = match crate::task_state::reset_daily_values(player, today) {
+        let outcome = match world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                crate::task_state::reset_daily_values(player, today)
+            })
+        })
+        .await
+        {
             Ok(outcome) => outcome,
             Err(error) => {
                 world_job::run(world, player, |job_world, job_player| {
@@ -4802,7 +4814,12 @@ async fn advance_effect_tick_inner(
         );
     }
     let flag_outcome = if minute_boundary {
-        crate::source_flags::tick_minute(player)
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                crate::source_flags::tick_minute(player)
+            })
+        })
+        .await
     } else {
         crate::source_flags::MinuteOutcome::default()
     };
@@ -4824,7 +4841,12 @@ async fn advance_effect_tick_inner(
             let world = world.lock().await;
             crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms())
         };
-        crate::pet_mount::spring::expire(player, today)
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                crate::pet_mount::spring::expire(player, today)
+            })
+        })
+        .await
     } else {
         Vec::new()
     };
@@ -7489,11 +7511,21 @@ async fn execute_vending_words_command(
         let changed = match command {
             VendingCommand::ViewWords => false,
             VendingCommand::PostWord => {
-                crate::vending::post_word(player, &player.name.clone(), word)?;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |_, player| {
+                        crate::vending::post_word(player, &player.name.clone(), word)
+                    })
+                })
+                .await?;
                 true
             }
             VendingCommand::DeleteWord => {
-                crate::vending::delete_word(player, usize::from(index))?;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |_, player| {
+                        crate::vending::delete_word(player, usize::from(index))
+                    })
+                })
+                .await?;
                 true
             }
             _ => return Err(crate::vending::VendingError("invalid-vending-word-command")),
@@ -13518,7 +13550,12 @@ async fn commit_friend_mutation(
         if present {
             return Ok(false);
         }
-        set_ordinary_friend(player, target_name, false);
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                set_ordinary_friend(player, target_name, false)
+            })
+        })
+        .await;
         let mut world = world.lock().await;
         world.online.insert(player.name.clone(), player.clone());
         world.snapshot_player_nonblocking(account, revision, player);
@@ -16789,8 +16826,12 @@ async fn apply_source_skill_impact(
     writer: &mut Out,
     publications: &mut Vec<WorldMutationPublication>,
 ) -> Result<()> {
-    let Some(active_object) =
-        begin_source_skill_impact(player, impact.cast_token, impact.geometry_phase)
+    let Some(active_object) = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |_, player| {
+            begin_source_skill_impact(player, impact.cast_token, impact.geometry_phase)
+        })
+    })
+    .await
     else {
         return Ok(());
     };
@@ -16848,7 +16889,12 @@ async fn apply_source_skill_impact(
                     .map(|level| (template, level))
             })
     }) else {
-        finish_source_skill_impact(player, cast_token);
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                finish_source_skill_impact(player, cast_token)
+            })
+        })
+        .await;
         return Ok(());
     };
     let Some(function) = crate::skills::source_skill_function(&template) else {
@@ -19179,7 +19225,13 @@ async fn handle_msg_inner(
         C2sMsg::Move { dest_x, dest_y } => {
             if player.entity_state == EntityState::Jump {
                 let now = simulation_clock.now();
-                if let Err(rejection) = jump::accept_checkpoint(player, (dest_x, dest_y), now) {
+                if let Err(rejection) = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |_, player| {
+                        jump::accept_checkpoint(player, (dest_x, dest_y), now)
+                    })
+                })
+                .await
+                {
                     let point = (dest_x, dest_y);
                     return Box::pin(jump::reject_checkpoint(
                         player, world, writer, point, rejection,
@@ -21109,7 +21161,13 @@ async fn handle_msg_inner(
             writer.append(&mut job_out);
             result?;
         }
-        C2sMsg::SortBag => match crate::inventory::sort_bag(&mut player.inventory) {
+        C2sMsg::SortBag => match world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                crate::inventory::sort_bag(&mut player.inventory)
+            })
+        })
+        .await
+        {
             Ok(moved) => {
                 send!(
                     writer,
@@ -21694,19 +21752,27 @@ async fn handle_msg_inner(
             })
             .await;
         }
-        C2sMsg::DiscardGold { amount } => match crate::shop::discard_gold(player, amount) {
-            Ok(transaction) => {
-                send!(
+        C2sMsg::DiscardGold { amount } => {
+            match world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |_, player| {
+                    crate::shop::discard_gold(player, amount)
+                })
+            })
+            .await
+            {
+                Ok(transaction) => {
+                    send!(
+                        writer,
+                        currency_shop_result(player, "discard-gold", transaction.transferred)
+                    );
+                    send!(writer, inventory_update(player));
+                }
+                Err(error) => send!(
                     writer,
-                    currency_shop_result(player, "discard-gold", transaction.transferred)
-                );
-                send!(writer, inventory_update(player));
+                    rejected_shop_result(player, error.0, "", "discard-gold", 0)
+                ),
             }
-            Err(error) => send!(
-                writer,
-                rejected_shop_result(player, error.0, "", "discard-gold", 0)
-            ),
-        },
+        }
         C2sMsg::ItemService {
             service,
             container,
@@ -21986,10 +22052,24 @@ async fn handle_msg_inner(
                     })
                 })
                 .await;
-                match crate::vending::start(player, proximity, crate::inventory::source_local_day())
+                match world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |_, player| {
+                        crate::vending::start(
+                            player,
+                            proximity,
+                            crate::inventory::source_local_day(),
+                        )
+                    })
+                })
+                .await
                 {
                     Ok(()) => {
-                        clear_basic_attack(player);
+                        world_job::run(world, player, |job_world, job_player| {
+                            world_job::with_player(job_world, job_player, |_, player| {
+                                clear_basic_attack(player)
+                            })
+                        })
+                        .await;
                         player_state_publications.push(PlayerStatePublication {
                             player: player.clone(),
                         });
