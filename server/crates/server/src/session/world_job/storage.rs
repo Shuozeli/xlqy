@@ -13,8 +13,44 @@
 //! (`lease_for`, `run_for`) waits; everything else, including the holder's
 //! own jobs for its player, keeps running. Two requests never wait on each
 //! other: a request gates all its keys at once, only when none is gated.
+//!
+//! A task can act for a holder (a session or the offline-trust actor,
+//! [`acting_for`]): keys gated while acting for it are recorded as its own
+//! (`World::key_holders`), and a later request of the same holder re-enters
+//! them instead of waiting. A session holds its character's key for each
+//! handler ([`hold_character`]), so another party's change to the character
+//! waits until the handler ends and never lands between the handler's
+//! snapshot and its commit.
 
-use crate::world::SharedWorld;
+use crate::world::{SharedWorld, World};
+
+tokio::task_local! {
+    static HOLDER: u64;
+}
+
+/// A new holder identity, one per session or offline-trust actor.
+pub(crate) fn new_holder() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Run `body` acting for `holder` (see the module docs).
+pub(crate) async fn acting_for<F: std::future::Future>(holder: u64, body: F) -> F::Output {
+    HOLDER.scope(holder, body).await
+}
+
+fn current_holder() -> Option<u64> {
+    HOLDER.try_with(|holder| *holder).ok()
+}
+
+/// Whether `key` is gated by someone other than the current holder.
+fn held_by_another(world: &mut engine_host::Lease<'_, World, String>, key: &String) -> bool {
+    if !world.ctx().is_gated(key) {
+        return false;
+    }
+    let holder = current_holder();
+    holder.is_none() || world.key_holders.get(key).copied() != holder
+}
 
 /// Keys gated for a storage request, released when dropped.
 #[must_use = "the keys stay gated until the hold is dropped"]
@@ -38,22 +74,33 @@ impl KeyHold {
         }
     }
 
-    /// Gate `keys` from inside a lease when none of them is gated; `None`
-    /// when one is (the caller waits with `lease_for` and tries again).
+    /// Gate `keys` from inside a lease when none of them is held by another
+    /// holder; `None` when one is (the caller waits with `lease_for` and
+    /// tries again). Keys the current holder already holds are re-entered:
+    /// this hold does not release them.
     pub(crate) fn try_gate(
         world: &SharedWorld,
-        lease: &mut engine_host::Lease<'_, crate::world::World, String>,
+        lease: &mut engine_host::Lease<'_, World, String>,
         keys: Vec<String>,
     ) -> Option<Self> {
-        if keys.iter().any(|key| lease.ctx().is_gated(key)) {
+        if keys.iter().any(|key| held_by_another(lease, key)) {
             return None;
         }
-        for key in &keys {
+        let holder = current_holder();
+        let mut gated = Vec::with_capacity(keys.len());
+        for key in keys {
+            if lease.ctx().is_gated(&key) || gated.contains(&key) {
+                continue;
+            }
             lease.ctx().gate(key.clone());
+            if let Some(holder) = holder {
+                lease.key_holders.insert(key.clone(), holder);
+            }
+            gated.push(key);
         }
         Some(Self {
             world: world.clone(),
-            keys,
+            keys: gated,
         })
     }
 }
@@ -70,46 +117,97 @@ pub(crate) fn release_keys(world: &SharedWorld, keys: Vec<String>) {
     if keys.is_empty() {
         return;
     }
-    if let Some(mut lease) = world.try_lease() {
-        for key in &keys {
+    fn release(lease: &mut engine_host::Lease<'_, World, String>, keys: &[String]) {
+        for key in keys {
+            lease.key_holders.remove(key);
             lease.ctx().release(key);
         }
+    }
+    if let Some(mut lease) = world.try_lease() {
+        release(&mut lease, &keys);
         return;
     }
     let world = world.clone();
     match tokio::runtime::Handle::try_current() {
         Ok(runtime) => {
             runtime.spawn(async move {
-                let mut lease = world.lease().await;
-                for key in &keys {
-                    lease.ctx().release(key);
-                }
+                release(&mut world.lease().await, &keys);
             });
         }
-        Err(_) => {
-            let mut lease = world.blocking_lease();
-            for key in &keys {
-                lease.ctx().release(key);
-            }
-        }
+        Err(_) => release(&mut world.blocking_lease(), &keys),
     }
 }
 
-/// Gate `keys` once none of them is gated.
+/// Gate `keys` once none of them is held by another holder.
 pub(crate) async fn gate_keys(world: &SharedWorld, keys: Vec<String>) -> KeyHold {
     loop {
         let busy = {
             let mut lease = world.lease().await;
-            match keys.iter().find(|key| lease.ctx().is_gated(key)) {
+            match keys.iter().find(|key| held_by_another(&mut lease, key)) {
                 Some(key) => key.clone(),
                 None => {
                     return KeyHold::try_gate(world, &mut lease, keys)
-                        .expect("no key is gated in this lease");
+                        .expect("no key is held by another holder in this lease");
                 }
             }
         };
         drop(world.lease_for(&busy).await);
     }
+}
+
+/// Hold `name`'s key for a handler of its owner, acting for the current
+/// holder: wait while another party changes the character, then bring the
+/// owner's cached player and revision into step with the world's.
+pub(crate) async fn hold_character(
+    world: &SharedWorld,
+    player: &mut xlqy3_shared::models::PlayerState,
+    revision: &mut i64,
+) -> KeyHold {
+    let hold = gate_keys(world, vec![player.name.clone()]).await;
+    refresh_character(world, player, revision).await;
+    hold
+}
+
+/// Take the world's copy of the owner's character and bring the revisions
+/// into step, in one lease: the copy and its revision always move together,
+/// so a stale copy is never written with a newer revision.
+pub(crate) async fn refresh_character(
+    world: &SharedWorld,
+    player: &mut xlqy3_shared::models::PlayerState,
+    revision: &mut i64,
+) {
+    let mut lease = world.lease().await;
+    if let Some(current) = lease.online.get(&player.name) {
+        *player = current.clone();
+    }
+    sync_revision_in(&mut lease, &player.name, revision);
+}
+
+/// After a handler: record the owner's revision in the world, then release
+/// the hold.
+pub(crate) async fn settle_character(
+    world: &SharedWorld,
+    name: &str,
+    revision: &mut i64,
+    hold: KeyHold,
+) {
+    sync_revision_in(&mut *world.lease().await, name, revision);
+    drop(hold);
+}
+
+/// Bring `name`'s revision and the world's into step: both become the
+/// newer (revisions only grow). Only an online character has one.
+pub(crate) fn sync_revision_in(world: &mut World, name: &str, revision: &mut i64) {
+    if !world.online.contains_key(name) {
+        return;
+    }
+    let held = world
+        .storage_revisions
+        .entry(name.to_owned())
+        .or_insert(*revision);
+    let newest = (*held).max(*revision);
+    *held = newest;
+    *revision = newest;
 }
 
 /// Run `write` on the world's storage writer thread (after the storage

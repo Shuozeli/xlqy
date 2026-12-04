@@ -114,3 +114,103 @@ async fn a_failed_write_still_hands_back_the_hold() {
     assert!(result.is_err());
     assert!(waited_while_held);
 }
+
+#[tokio::test]
+async fn a_holder_re_enters_its_own_keys_and_keeps_them() {
+    // Arrange: a holder holds 甲.
+    let world = shared_world();
+    let (outer, inner_result) = acting_for(new_holder(), async {
+        let outer = gate_keys(&world, vec!["甲".to_owned()]).await;
+
+        // Act: a request of the same holder for 甲 and 乙, then its end.
+        let (result, inner) =
+            request(&world, vec!["甲".to_owned(), "乙".to_owned()], || Ok(1)).await;
+        drop(inner);
+        (outer, result)
+    })
+    .await;
+    let first_waits = keyed_lease_waits(&world, "甲").await;
+    let second_waits = keyed_lease_waits(&world, "乙").await;
+    drop(outer);
+
+    // Assert: the inner hold released only the key it gated.
+    assert_eq!(inner_result.unwrap(), 1);
+    assert!(first_waits);
+    assert!(!second_waits);
+}
+
+#[tokio::test]
+async fn another_holder_waits_for_a_held_key() {
+    // Arrange
+    let world = shared_world();
+    let first = acting_for(new_holder(), gate_keys(&world, vec!["甲".to_owned()])).await;
+
+    // Act
+    let second = tokio::spawn({
+        let world = world.clone();
+        acting_for(new_holder(), async move {
+            gate_keys(&world, vec!["甲".to_owned()]).await
+        })
+    });
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let waiting = !second.is_finished();
+    drop(first);
+    let second = tokio::time::timeout(Duration::from_secs(2), second)
+        .await
+        .expect("the key passes to the second holder")
+        .unwrap();
+    drop(second);
+
+    // Assert
+    assert!(waiting);
+}
+
+#[tokio::test]
+async fn a_held_character_takes_the_world_s_copy_and_the_newer_revision() {
+    // Arrange: the world changed the character and its revision meanwhile.
+    let world = shared_world();
+    let mut cached = xlqy3_shared::models::PlayerState {
+        name: "甲".into(),
+        level: 1,
+        ..Default::default()
+    };
+    {
+        let mut lease = world.lease().await;
+        let mut current = cached.clone();
+        current.level = 2;
+        lease.online.insert("甲".into(), current);
+        lease.storage_revisions.insert("甲".into(), 9);
+    }
+    let mut revision = 4;
+
+    // Act
+    let hold = acting_for(
+        new_holder(),
+        hold_character(&world, &mut cached, &mut revision),
+    )
+    .await;
+    let revision_while_held = revision;
+    revision = 12;
+    settle_character(&world, "甲", &mut revision, hold).await;
+
+    // Assert
+    assert_eq!(cached.level, 2);
+    assert_eq!(revision_while_held, 9);
+    assert_eq!(world.lease().await.storage_revisions["甲"], 12);
+    assert!(!keyed_lease_waits(&world, "甲").await);
+}
+
+#[test]
+fn an_offline_character_keeps_no_revision() {
+    // Arrange
+    let world = shared_world();
+    let mut lease = world.blocking_lease();
+    let mut revision = 3;
+
+    // Act
+    sync_revision_in(&mut lease, "无人", &mut revision);
+
+    // Assert
+    assert!(lease.storage_revisions.is_empty());
+    assert_eq!(revision, 3);
+}

@@ -3137,24 +3137,6 @@ pub struct IdentityRenameRequest {
     pub response: oneshot::Sender<std::result::Result<IdentityRenameProposal, String>>,
 }
 
-/// A reciprocal ordinary-friend mutation prepared by the target character's
-/// owning session.  The initiating session saves both player rows with one
-/// compare-and-swap transaction before either owner publishes the new lists.
-#[derive(Debug)]
-pub struct FriendMutationProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct FriendMutationRequest {
-    pub actor_name: String,
-    pub present: bool,
-    pub response: oneshot::Sender<std::result::Result<FriendMutationProposal, String>>,
-}
-
 /// Absolute guild identity projection delivered to the character's owning
 /// session after an authoritative registry mutation. This prevents the next
 /// ordinary player publication from restoring a stale guild_name/place copy.
@@ -3176,7 +3158,6 @@ pub enum RemoteRecallSessionEvent {
     PrepareGlobalExperience(GlobalExperienceRequest),
     PrepareGlobalItem(GlobalItemRequest),
     PrepareIdentityRename(IdentityRenameRequest),
-    PrepareFriendMutation(FriendMutationRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),
@@ -3780,6 +3761,15 @@ pub struct World {
     /// Storage jobs whose result a session waits for as an event
     /// (`engine_persist::writer`), run in order on one thread.
     pub(crate) storage_writer: engine_persist::writer::Writer,
+    /// Who holds each character key gated for a holder (a session or the
+    /// offline-trust actor, `session::world_job::storage`), so the holder
+    /// re-enters its own keys.
+    pub(crate) key_holders: HashMap<String, u64>,
+    /// The durable row revision of each character with an owner, the one
+    /// its next revision-checked commit compares against (stage 3a). An
+    /// owner keeps its own copy in step at every handler; revisions only
+    /// grow, so the newer of two copies is the larger.
+    pub(crate) storage_revisions: HashMap<String, i64>,
     /// 活跃度 chest claimers per account for the current day (decision 5),
     /// seeded from the reward ledger at startup.
     pub(crate) reward_claims: crate::rewards::AccountChestClaims,
@@ -3935,6 +3925,8 @@ impl World {
             snapshot_sink: None,
             storage_writer: engine_persist::writer::Writer::start("xlqy-storage")
                 .expect("start the storage writer thread"),
+            key_holders: HashMap::new(),
+            storage_revisions: HashMap::new(),
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
             event_overrides: HashMap::new(),
@@ -4267,6 +4259,7 @@ impl World {
         rekey_name_entry(&mut self.managed_characters, old_name, new_name);
         rekey_name_entry(&mut self.task_dialogues, old_name, new_name);
         rekey_name_entry(&mut self.client_script_variables, old_name, new_name);
+        rekey_name_entry(&mut self.storage_revisions, old_name, new_name);
 
         self.forget_pvp_hurts_of(old_name);
         for pending in &mut self.pending_npc_hits {
