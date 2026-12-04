@@ -7,6 +7,7 @@ members = [
     "engine/persist",
     "engine/session",
     "engine/space",
+    "engine/wire",
     "examples/demo-game",
     "crates/shared",
     "crates/server",

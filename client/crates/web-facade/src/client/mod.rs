@@ -18,6 +18,8 @@ pub use model::{WebClient, PING_INTERVAL_MS};
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod envelope_tests;
+#[cfg(test)]
 mod pk_tests;
 #[cfg(test)]
 mod pregame_tests;

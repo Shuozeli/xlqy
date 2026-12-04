@@ -3,20 +3,23 @@ mod equipment_upgrade;
 mod lifecycle;
 mod link;
 mod package_source;
+mod socket_link;
 mod socket_send;
 
 use link::{beat, set_conn};
 pub use link::{close_if_stalled, conn_display};
 pub use catalogue_asset::send_set_locale;
 pub use package_source::*;
+use socket_link::set_protocol;
 use socket_send::send_on_socket;
 pub use socket_send::{send_bytes, send_move, send_run, send_stand, send_use_portal, try_send_bytes};
+use engine_wire::protocol::{Protocol, SUBPROTOCOL};
 
 use super::{
     clock, ws_url, ConnStatus, MovementTransportEvent,
     ASSISTANT_SERVER_VIEW, CLOCK_COMMANDS, CMDS, FBS_CATALOGUE, FBS_WORLD,
     FBS_WORLD_REVISION, LAST_ACTION_OUTCOME, LAST_ACTION_OUTCOME_SEQ, MAP_INBOX,
-    MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, PATH_INBOX, PENDING_ANIM, PREVIEW, RECV_BUF, RENDER,
+    MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, PATH_INBOX, PENDING_ANIM, PREVIEW, RENDER,
     SCREEN_FADE_INBOX, SESSION_INBOX, SESSION_STATE, SKILL_PRESENTATION_INBOX, SNAPSHOT, UI_INBOX,
     UI_STATE, UI_TEXT,
 };
@@ -120,7 +123,7 @@ pub fn connect(account: String, password: String, character: Option<String>) {
         xlqy_core::ActorMotionEvent::Reset,
     ));
     AUTO_CHARACTER.with(|slot| *slot.borrow_mut() = character);
-    RECV_BUF.lock().unwrap().clear();
+    set_protocol(Protocol::Plain);
     link::begin_connection();
     catalogue_asset::prepare_then(move |hash| {
         open_socket(generation, account, password, resume_token, hash)
@@ -139,7 +142,10 @@ fn open_socket(
     if !link::is_current_generation(generation) {
         return;
     }
-    let Ok(ws) = web_sys::WebSocket::new(ws_url()) else {
+    set_protocol(Protocol::Plain);
+    // Offer the engine envelope; an older server ignores the offer and the
+    // socket stays plain.
+    let Ok(ws) = web_sys::WebSocket::new_with_str(ws_url(), SUBPROTOCOL) else {
         set_conn(ConnStatus::Lost);
         SESSION_INBOX.lock().unwrap().push(xlqy_app::SessionEvent::ConnectionInterrupted);
         return;
@@ -153,6 +159,7 @@ fn open_socket(
             link::detach_and_close(&login_ws);
             return;
         }
+        set_protocol(Protocol::from_handshake(Some(login_ws.protocol().as_bytes())));
         let (version, kind) = (xlqy_wire::LOGIN_VERSION, xlqy_core::OnlineClient::Desktop);
         let login = locale_pref::encode_login_with_resume(
             &account, &password, resume_token.as_ref(), version, kind, catalogue_hash,
@@ -178,6 +185,7 @@ fn open_socket(
     });
     ws.set_onerror(Some(onerror.as_ref().unchecked_ref()));
     onerror.forget();
+    let message_ws = ws.clone();
     let onmsg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
         if !link::is_current_generation(generation) {
             return;
@@ -185,17 +193,7 @@ fn open_socket(
         let Ok(buf) = e.data().dyn_into::<js_sys::ArrayBuffer>() else { return; };
         let bytes = js_sys::Uint8Array::new(&buf).to_vec();
         beat(); // every message, also one part of a split frame (see link::beat)
-        let mut rb = RECV_BUF.lock().unwrap();
-        rb.extend_from_slice(&bytes);
-        loop {
-            if rb.len() < 4 { break; }
-            let len = u32::from_le_bytes([rb[0], rb[1], rb[2], rb[3]]) as usize;
-            if len == 0 || len > 16 * 1024 * 1024 { rb.clear(); break; }
-            if rb.len() < 4 + len { break; }
-            let payload: Vec<u8> = rb[..4 + len].to_vec();
-            rb.drain(..4 + len);
-            link::dispatch_frame(&payload, dispatch_s2c);
-        }
+        socket_link::on_message(&message_ws, &bytes, |frame| link::dispatch_frame(frame, dispatch_s2c));
     });
     ws.set_onmessage(Some(onmsg.as_ref().unchecked_ref()));
     onmsg.forget();

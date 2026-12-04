@@ -20,11 +20,22 @@ from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 C2S_STAND = 31
 C2S_SIT = 47
 
-# Record every outbound frame's AnyC2s type and the time it was sent.
+# Record every outbound frame's AnyC2s type and the time it was sent. A
+# frame inside the engine envelope (identifier "ENG1", sent when the server
+# agreed to the subprotocol) is unwrapped to its GameMessage payload first;
+# other engine messages (pings) are not game frames and are skipped.
 CAPTURE_JS = """(()=>{if(window.__sitFrames)return true;window.__sitFrames=[];
 const send=WebSocket.prototype.send;
+const game=(bytes)=>{const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+if(bytes.byteLength<12||String.fromCharCode(bytes[8],bytes[9],bytes[10],bytes[11])!=='ENG1')return bytes;
+const t=4+v.getUint32(4,true),vt=t-v.getInt32(t,true),kind=v.getUint16(vt+4,true);
+if(!kind||v.getUint8(t+kind)!==1)return null;
+const mo=t+v.getUint16(vt+6,true),m=mo+v.getUint32(mo,true),mvt=m-v.getInt32(m,true);
+const po=m+v.getUint16(mvt+4,true),p=po+v.getUint32(po,true);
+return bytes.subarray(p+4,p+4+v.getUint32(p,true));};
 WebSocket.prototype.send=function(data){try{
-const bytes=data instanceof ArrayBuffer?new Uint8Array(data):new Uint8Array(data.buffer||data);
+const bytes=game(data instanceof ArrayBuffer?new Uint8Array(data):new Uint8Array(data.buffer||data));
+if(!bytes)return send.call(this,data);
 const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
 const base=view.getUint32(0,true)+4===bytes.byteLength?4:0;
 const table=base+view.getUint32(base,true);

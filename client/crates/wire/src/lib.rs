@@ -6,6 +6,9 @@
 //! `xlqy3/schema/protocol/*.fbs`) into `OUT_DIR` — always tracking the schema.
 #![allow(clippy::all, dead_code, unused_imports)]
 
+pub mod frames;
+pub use frames::split_frames;
+
 /// The complete protocol graph generated from wrapper.fbs and its includes.
 pub mod proto {
     pub mod wrapper {

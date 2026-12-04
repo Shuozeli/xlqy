@@ -113,6 +113,7 @@ no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对
 | `engine-session` | 1,745 | 在线事件循环 `drive` 与类型化 `Outbox`、命令表 `commands`（阶段、执行域、闸门）、登录与选角循环 `lobby`、顶号与升级 `takeover`、停机信号 `shutdown` |
 | `engine-host` | 513 | 状态所有者 `Owner`（串行任务、有界队列、按键加闸、帧 tick、统计）——#36 |
 | `engine-space` | 约 550 | 谁看得见谁：网格格子、视野矩形、每个观察者的已知集合；进入、移动、离开返回要发的"出现 / 消失 / 移动"——第 3c 阶段 |
+| `engine-wire` | 约 640 | 引擎信封 `engine.fbs`（`envelope`）、每条连接的协议 `protocol`（子协议协商、按第一帧判断、拆包装包）和客户端链路 `link`（重组服务端分段发送的帧、拆信封、回 ping、坏流断开）；只依赖 `flatbuffers`，服务端和客户端（原生、WASM）共用——第 4、6 阶段 |
 
 仙侣奇缘这边的变化：只读目录进 `GameData`（不在锁里也能读），每个角色一个类型化邮箱（`mailboxes`），在线存盘不再阻塞异步线程，登录、选角、WebSocket 入口、顶号、停机都跑在引擎上。
 
@@ -135,6 +136,8 @@ server/
     persist/    engine-persist    SQLite（WAL、busy timeout、0600 文件、版本化迁移）、
                                   版本化存档信封、账号与密码哈希、resume token、
                                   单写线程批量提交、只读加载连接、每角色待写表
+    wire/       engine-wire       引擎信封（engine.fbs）和每条连接的协议；不依赖运行时，
+                                  客户端也用
     host/       engine-host       串行所有者执行器（地图任务、realm 任务）：有界命令
                                   队列、所有者之间的消息、地图切换交接、类型化效果的
                                   执行、tick 统计与卡死看门狗
@@ -453,6 +456,7 @@ pub enum Effect<G: Game> {
 
 - 新增 `engine.fbs`，仙侣奇缘消息装进 `GameMessage`；服务端和客户端同版切换，`LOGIN_VERSION` 递增。
 - 2026-12-04 改为按连接选择、向后兼容：连接上的第一帧决定协议。带 "ENG1" 标识的引擎帧走信封（游戏帧拆包给游戏、引擎自己回 `Ping`、出站游戏帧装进 `GameMessage`、坏帧断开）；第一帧是普通游戏帧的客户端整条连接保持原协议。这样不需要客户端和服务端同版切换：4-1 先上服务端（`engine_net::envelope`），4-2 各客户端在自己的版本里改用信封，等不再有原协议客户端时再去掉原协议。
+- 2026-12-04 4-2 起：信封和协议判断搬进只依赖 `flatbuffers` 的 `engine-wire`，客户端直接依赖它。客户端打开 WebSocket 时提供子协议 `eng1`（`engine_wire::protocol::SUBPROTOCOL`）；新服务端（`engine_net::endpoint` 的路由）同意后这条连接从一开始就走信封，旧服务端忽略这个提供，客户端看到没有子协议就保持原协议。所以客户端可以先于服务端发布。服务端对没有协商、但第一帧是引擎帧的客户端仍按第一帧判断。原生客户端（tungstenite 遇到"提供了子协议但服务端没回"会拒绝握手）不带提供再连一次。一个 `GameMessage` 装的是游戏的一次写出：引擎不看里面，一次写出可以是几帧（必须一起到的批量回复），由游戏客户端按自己的分帧拆开（仙侣奇缘是带长度前缀的 FlatBuffers，`xlqy_wire::split_frames`）。
 - 完成标准：引擎只解析引擎消息；客户端和服务端的协议测试通过；浏览器 E2E 通过。
 
 ### 第 5 阶段：demo 游戏
@@ -464,6 +468,7 @@ pub enum Effect<G: Game> {
 ### 第 6 阶段：客户端侧
 
 - `client/crates` 里协议（wire）和核心逻辑（core）按同样的思路分出引擎部分，demo 游戏配一个最小客户端（可以是网页 Canvas）。服务端引擎拆出之后，在引擎仓库里做（§3.2）。
+- 2026-12-04 第一步（随 4-2）：客户端链路 `engine_wire::link::ClientLink`。服务端的连接泵会把大帧拆成几条 WebSocket 消息，所以每个客户端都要重组带长度前缀的流；以前 Bevy 网页版、原生版、WASM 门面各写了一份（行为还不一样：网页版遇到坏长度静默清空缓冲，另外两个断开）。现在三个客户端都用 `ClientLink`：重组、按协商的协议拆信封、回 ping，坏流一律断开重连。客户端只看到游戏的一次次写出，再用游戏自己的分帧拆开（`xlqy_wire::split_frames`）。
 
 ### 第 7 阶段：独立
 
@@ -507,9 +512,9 @@ pub enum Effect<G: Game> {
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
 - [ ] 第 3c 阶段：`engine-space`（已完成，demo-grid 已用）、`engine-sync`，仙侣奇缘改用、去掉每地图 broadcast 通道
-- [ ] 第 4 阶段：引擎协议层（4-1 `engine.fbs` 与按连接选择的信封已完成；4-2 客户端改用信封；4-3 去掉原协议）
+- [ ] 第 4 阶段：引擎协议层（4-1 `engine.fbs` 与按连接选择的信封已完成；4-2 客户端改用信封：`engine-wire`、Bevy 网页/原生客户端、WASM 门面（手机和网页伴侣客户端）已完成；4-3 等旧客户端都更新后去掉原协议）
 - [ ] 第 5 阶段：demo 游戏进 CI（提前完成骨架：`server/examples/demo-game`，登录、聊天、网格移动、存档、心跳；随引擎扩展补地图 / AOI / 快照）
-- [ ] 第 6 阶段：客户端侧引擎化
+- [ ] 第 6 阶段：客户端侧引擎化（客户端链路 `engine_wire::link` 已完成，三个客户端共用）
 - [ ] 第 7 阶段：定名与独立（服务端引擎在第 4 阶段完成后拆，§3.2）
 
 ## 9. 进展记录
@@ -542,3 +547,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：进程级 `OnceLock` 第一批：目标规则（`GameData::goals`，`goals`/`rewards`/`afk::commissions` 的计分函数改为接收规则）和任务标记表（`GameData::npc_task_marks`，`NpcTaskMarkWatch` 持有它）。剩下的目录和原因记在第 3 阶段。
 - 2026-12-04：`engine_session` 不再要求地图事件来自 tokio broadcast：`SessionHandler` 新增 `MapEvents: EventSource`，`Io::map_events` 是它的 `Option`。引擎为 `broadcast::Receiver` 实现 `EventSource`（落后的订阅者跳过丢失的事件并记日志，通道关闭即结束），另有不产生事件的 `NoEvents`。仙侣奇缘行为不变，demo-grid 用 `NoEvents`。
 - 2026-12-04：进程级 `OnceLock` 第二批：精灵目录（`GameData::sprites`）和坐骑渲染（`GameData::mount_render`）。快照和登录目录的编码、`player_view`、坐骑外观消息都从世界的数据读，测试不再需要先初始化全局。
+- 2026-12-04：第 4-2 步和第 6 阶段第一步：新 crate `engine-wire`（`engine.fbs`、`envelope`、`protocol`，只依赖 `flatbuffers`），`engine-net` 重新导出。路由同意子协议 `eng1`，同意了的连接从一开始就走信封。Bevy 客户端的网页版（`WebSocket::new_with_str`）和原生版（TCP 和 Unix socket）提供子协议，服务端同意就收发信封（入站拆包、回 `Ping`、坏帧断开重连），旧服务端照旧走原协议。WASM 门面 `xlqy-web-facade` 同样处理（`engine_subprotocol`、`set_socket_protocol`；`next_outgoing` 装包，`on_message` 拆包），手机客户端和网页伴侣客户端打开 socket 时提供它给的子协议、打开后把服务端同意的子协议告诉门面。入站上限加上信封的最大开销 `MAX_OVERHEAD`。三个客户端的帧重组合并成引擎的 `engine_wire::link::ClientLink`。

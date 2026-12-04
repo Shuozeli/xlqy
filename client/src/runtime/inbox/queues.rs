@@ -57,11 +57,6 @@ pub(crate) static CLOCK_COMMANDS: LazyLock<Mutex<Vec<clock::ClockCommand>>> =
     LazyLock::new(|| Mutex::new(Vec::new()));
 /// UI state-machine event strings dispatched from the console (`xlqy_ui("toggle:Inventory")`).
 pub(crate) static UI_INBOX: LazyLock<Mutex<Vec<String>>> = LazyLock::new(|| Mutex::new(Vec::new()));
-/// Reassembly buffer for the fbs wire: the server frames each message as
-/// `[u32 LE len][payload]`, and over WS the len + payload can arrive as separate
-/// binary messages — so we accumulate a byte stream and drain complete frames.
-#[cfg(target_arch = "wasm32")]
-pub(crate) static RECV_BUF: LazyLock<Mutex<Vec<u8>>> = LazyLock::new(|| Mutex::new(Vec::new()));
 /// Map descriptor fetched over HTTP from the fbs `/map/{name}` endpoint (A5),
 /// drained into the terrain grid by `ws_drain`.
 pub(crate) static MAP_INBOX: LazyLock<Mutex<Option<MapResource>>> =

@@ -1,5 +1,8 @@
 //! Outbound game-socket frames: one size-prefixed FlatBuffers blob per
-//! WebSocket message, plus the movement and portal command shortcuts.
+//! WebSocket message, plus the movement and portal command shortcuts. When
+//! the server agreed to the engine envelope, every frame goes out inside it
+//! (`socket_link`).
+use super::socket_link::outgoing;
 use super::WS;
 
 /// Send exactly one native size-prefixed FlatBuffers blob. WebSocket already
@@ -20,16 +23,22 @@ pub fn try_send_bytes(payload: &[u8]) -> Result<(), &'static str> {
         if socket.ready_state() != web_sys::WebSocket::OPEN {
             return Err("socket-not-open");
         }
-        let array = js_sys::Uint8Array::from(payload);
+        let array = js_sys::Uint8Array::from(outgoing(payload).as_slice());
         socket
             .send_with_array_buffer(&array.buffer())
             .map_err(|_| "socket-send-failed")
     })
 }
 
+/// Send one game frame, inside the envelope when the socket speaks it.
 pub(super) fn send_on_socket(ws: &web_sys::WebSocket, payload: &[u8]) {
+    send_raw(ws, &outgoing(payload));
+}
+
+/// Send `frame` exactly as it is (an engine frame, such as a pong).
+pub(super) fn send_raw(ws: &web_sys::WebSocket, frame: &[u8]) {
     if ws.ready_state() == web_sys::WebSocket::OPEN {
-        let arr = js_sys::Uint8Array::from(payload);
+        let arr = js_sys::Uint8Array::from(frame);
         let _ = ws.send_with_array_buffer(&arr.buffer());
     }
 }

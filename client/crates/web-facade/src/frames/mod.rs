@@ -1,9 +1,26 @@
-//! Size-prefixed FlatBuffers frames inside WebSocket messages. The server may
-//! batch several frames into one binary message.
+//! The game socket's engine link (`engine_wire::link`): reassembly of the
+//! server's size-prefixed frames and the wire protocol agreed at the
+//! upgrade (the engine envelope or plain).
 
-mod split;
+use engine_wire::link::ClientLink;
+use engine_wire::protocol::Protocol;
 
-pub use split::{FrameBuffer, FrameError, MAX_FRAME_BYTES};
+/// Largest accepted game frame body; anything bigger fails closed.
+pub const MAX_FRAME_BYTES: usize = 4 * 1024 * 1024;
 
-#[cfg(test)]
-mod tests;
+/// The engine's client link with the facade's frame limit: plain until a
+/// socket opens and agrees to the envelope.
+#[derive(Debug, Clone)]
+pub struct SocketLink(pub ClientLink);
+
+impl SocketLink {
+    pub fn new(protocol: Protocol) -> Self {
+        Self(ClientLink::new(protocol, MAX_FRAME_BYTES))
+    }
+}
+
+impl Default for SocketLink {
+    fn default() -> Self {
+        Self::new(Protocol::Plain)
+    }
+}

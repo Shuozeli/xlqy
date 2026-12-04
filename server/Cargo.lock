@@ -452,8 +452,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
- "flatbuffers",
- "flatc-rs-build",
+ "engine-wire",
  "futures-util",
  "tokio",
  "tracing",
@@ -486,6 +485,14 @@ dependencies = [
 [[package]]
 name = "engine-space"
 version = "0.1.0"
+
+[[package]]
+name = "engine-wire"
+version = "0.1.0"
+dependencies = [
+ "flatbuffers",
+ "flatc-rs-build",
+]
 
 [[package]]
 name = "errno"

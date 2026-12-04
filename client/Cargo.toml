@@ -15,6 +15,8 @@ xlqy-core = { path = "crates/core" }
 xlqy-movement = { path = "crates/movement" }
 xlqy-wire = { path = "crates/wire" }
 xlqy-testkit = { path = "crates/testkit" }
+# The engine's wire envelope and per-connection protocol (shared with the server).
+engine-wire = { path = "../server/engine/wire" }
 # Assistant 保存设置 writes the original ANSI/GBK config file bytes.
 encoding_rs = "0.8.35"
 bevy = { version = "0.19", default-features = false, features = [

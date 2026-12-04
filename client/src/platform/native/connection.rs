@@ -7,6 +7,8 @@
 #[path = "connection/unix.rs"]
 mod unix;
 
+use engine_wire::link::{ClientLink, Received};
+use engine_wire::protocol::{Protocol, SUBPROTOCOL};
 use std::io::{ErrorKind, Read, Write};
 #[cfg(unix)]
 use std::path::PathBuf;
@@ -15,11 +17,16 @@ use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
+use tungstenite::client::IntoClientRequest;
+use tungstenite::error::{ProtocolError, SubProtocolError};
+use tungstenite::handshake::client::{Request, Response};
+use tungstenite::http::header::SEC_WEBSOCKET_PROTOCOL;
+use tungstenite::http::HeaderValue;
 use tungstenite::protocol::WebSocketConfig;
 use tungstenite::stream::MaybeTlsStream;
 use tungstenite::{Error, Message, WebSocket};
 
-use super::framing::{validate_outbound, FrameDecoder, MAX_FRAME_BYTES};
+use super::framing::{validate_outbound, MAX_FRAME_BODY_BYTES, MAX_INBOUND_BYTES};
 
 const CONNECTING: u8 = 0;
 const OPEN: u8 = 1;
@@ -155,16 +162,21 @@ fn run_worker(
     last_frame: &Mutex<Option<Instant>>,
 ) -> Result<(), String> {
     // The server and Steam envelope both cap a complete game frame at 4 MiB
-    // plus its prefix. Reject a giant WebSocket message before tungstenite
-    // allocates it, then let FrameDecoder validate the FlatBuffers prefix.
+    // plus its prefix (and the engine envelope's few bytes). Reject a giant
+    // WebSocket message before tungstenite allocates it, then let
+    // the engine link validate each frame's prefix.
     let socket_config = WebSocketConfig::default()
-        .max_message_size(Some(MAX_FRAME_BYTES))
-        .max_frame_size(Some(MAX_FRAME_BYTES));
+        .max_message_size(Some(MAX_INBOUND_BYTES))
+        .max_frame_size(Some(MAX_INBOUND_BYTES));
     match target {
         ConnectionTarget::Tcp(url) => {
-            let (mut socket, _) =
-                tungstenite::client::connect_with_config(url, Some(socket_config), 0)
-                    .map_err(|error| error.to_string())?;
+            let (mut socket, protocol) = open_negotiated(|offer| {
+                tungstenite::client::connect_with_config(
+                    upgrade_request(url.as_str(), offer)?,
+                    Some(socket_config),
+                    0,
+                )
+            })?;
             // Both ws:// and wss:// need a bounded read so outbound messages
             // and cancellation are not held behind a stalled response.
             match socket.get_mut() {
@@ -179,6 +191,7 @@ fn run_worker(
             }
             run_socket(
                 socket,
+                protocol,
                 account,
                 password,
                 resume_token,
@@ -190,9 +203,10 @@ fn run_worker(
         }
         #[cfg(unix)]
         ConnectionTarget::Unix(path) => {
-            let socket = unix::connect_socket(path, socket_config, POLL_INTERVAL)?;
+            let (socket, protocol) = unix::connect_socket(path, socket_config, POLL_INTERVAL)?;
             run_socket(
                 socket,
+                protocol,
                 account,
                 password,
                 resume_token,
@@ -205,9 +219,48 @@ fn run_worker(
     }
 }
 
+/// The upgrade request for `url`, offering the engine envelope's
+/// subprotocol when `offer`.
+pub(super) fn upgrade_request(url: &str, offer: bool) -> Result<Request, Error> {
+    let mut request = url.into_client_request()?;
+    if offer {
+        request.headers_mut().insert(
+            SEC_WEBSOCKET_PROTOCOL,
+            HeaderValue::from_static(SUBPROTOCOL),
+        );
+    }
+    Ok(request)
+}
+
+/// Open a socket offering the engine envelope (`connect(true)`). A server
+/// that predates the envelope answers without a subprotocol, which
+/// tungstenite refuses; the socket is then opened again without the offer
+/// (`connect(false)`) and stays plain.
+pub(super) fn open_negotiated<S>(
+    mut connect: impl FnMut(bool) -> Result<(WebSocket<S>, Response), Error>,
+) -> Result<(WebSocket<S>, Protocol), String> {
+    match connect(true) {
+        Ok((socket, response)) => {
+            let selected = response.headers().get(SEC_WEBSOCKET_PROTOCOL);
+            Ok((
+                socket,
+                Protocol::from_handshake(selected.map(HeaderValue::as_bytes)),
+            ))
+        }
+        Err(Error::Protocol(ProtocolError::SecWebSocketSubProtocolError(
+            SubProtocolError::NoSubProtocol,
+        ))) => {
+            let (socket, _) = connect(false).map_err(|error| error.to_string())?;
+            Ok((socket, Protocol::Plain))
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn run_socket<S: Read + Write>(
     mut socket: WebSocket<S>,
+    protocol: Protocol,
     account: &str,
     password: &str,
     resume_token: Option<&xlqy_app::ResumeToken>,
@@ -220,8 +273,11 @@ fn run_socket<S: Read + Write>(
         let _ = socket.close(None);
         return Ok(());
     }
+    // The engine link reassembles the server's frames and speaks the
+    // protocol agreed at the upgrade.
+    let mut link = ClientLink::new(protocol, MAX_FRAME_BODY_BYTES);
     socket
-        .send(Message::binary(
+        .send(Message::binary(link.send(
             crate::runtime::locale_pref::encode_login_with_resume(
                 account,
                 password,
@@ -230,11 +286,10 @@ fn run_socket<S: Read + Write>(
                 xlqy_core::OnlineClient::Desktop,
                 0,
             ),
-        ))
+        )))
         .map_err(|error| error.to_string())?;
     state.store(OPEN, Ordering::Release);
 
-    let mut decoder = FrameDecoder::default();
     loop {
         if cancelled.load(Ordering::Acquire) {
             let _ = socket.close(None);
@@ -243,7 +298,7 @@ fn run_socket<S: Read + Write>(
         loop {
             match receiver.try_recv() {
                 Ok(Command::Frame(bytes)) => socket
-                    .send(Message::binary(bytes))
+                    .send(Message::binary(link.send(bytes)))
                     .map_err(|error| error.to_string())?,
                 Ok(Command::Close) | Err(TryRecvError::Disconnected) => {
                     let _ = socket.close(None);
@@ -256,16 +311,36 @@ fn run_socket<S: Read + Write>(
             Ok(Message::Binary(bytes)) => {
                 // Any message, also part of a split frame, proves the link alive.
                 *last_frame.lock().unwrap() = Some(Instant::now());
-                let frames = decoder
-                    .push(bytes.as_ref())
-                    .map_err(|error| format!("invalid binary frame: {error:?}"))?;
-                for frame in frames {
+                let received = match link.receive(bytes.as_ref()) {
+                    Ok(received) => received,
+                    Err(error) => {
+                        let _ = socket.close(None);
+                        return Err(format!("invalid server stream: {error}"));
+                    }
+                };
+                for item in received {
                     if cancelled.load(Ordering::Acquire) {
                         return Ok(());
                     }
-                    super::inbound::dispatch_s2c(&frame);
-                    for notice in xlqy_wire::take_entity_visual_fallback_notices() {
-                        bevy::log::warn!("{notice}");
+                    // One game write may be a batch of game frames.
+                    let write = match item {
+                        Received::Game(write) => write,
+                        Received::Reply(reply) => {
+                            socket
+                                .send(Message::binary(reply))
+                                .map_err(|error| error.to_string())?;
+                            continue;
+                        }
+                    };
+                    let Some(frames) = xlqy_wire::split_frames(&write) else {
+                        let _ = socket.close(None);
+                        return Err("server sent a malformed game write".into());
+                    };
+                    for frame in frames {
+                        super::inbound::dispatch_s2c(frame);
+                        for notice in xlqy_wire::take_entity_visual_fallback_notices() {
+                            bevy::log::warn!("{notice}");
+                        }
                     }
                 }
             }

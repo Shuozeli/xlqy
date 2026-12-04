@@ -28,7 +28,7 @@ async function start(root: HTMLElement): Promise<void> {
   const driver = new GameDriver({
     facade: new WebFacade(accounts.load()),
     url: gameServerUrl(),
-    createSocket: (url) => new WebSocket(url) as unknown as SocketLike,
+    createSocket: (url, protocol) => new WebSocket(url, protocol) as unknown as SocketLike,
     accounts,
     logins: browserLoginStore(),
     locales: browserLocaleStore(),

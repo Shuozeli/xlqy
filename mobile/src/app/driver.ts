@@ -182,13 +182,17 @@ export class GameDriver {
 
   private openSocket(): void {
     this.closeSocket();
-    const ws = new WebSocket(this.wsUrl);
+    // Offer the engine envelope; an older server ignores the offer.
+    const ws = new WebSocket(this.wsUrl, this.facade.engine_subprotocol());
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.connected = true;
-      this.act((f) => f.on_open());
+      this.act((f) => {
+        f.set_socket_protocol(ws.protocol);
+        f.on_open();
+      });
     };
     ws.onmessage = (event) => {
       if (this.ws !== ws || !(event.data instanceof ArrayBuffer)) return;

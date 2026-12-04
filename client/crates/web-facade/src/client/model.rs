@@ -4,7 +4,7 @@ use xlqy_app::{SessionEvent, SessionState};
 use xlqy_wire::session_link::WorldStore;
 
 use super::{TransportAction, WebUiEvent};
-use crate::frames::FrameBuffer;
+use crate::frames::SocketLink;
 use crate::game::GameState;
 
 /// Latency probe cadence; also keeps the server's 300 s idle guard happy.
@@ -15,7 +15,8 @@ pub const PING_INTERVAL_MS: u64 = 60_000;
 pub struct WebClient {
     pub(crate) session: SessionState,
     pub(crate) store: WorldStore,
-    pub(crate) frames: FrameBuffer,
+    /// The socket's engine link: reassembly and the agreed protocol.
+    pub(crate) link: SocketLink,
     pub(crate) outbox: VecDeque<Vec<u8>>,
     pub(crate) transport: VecDeque<TransportAction>,
     pub(crate) socket_open: bool,
@@ -37,6 +38,9 @@ pub struct WebClient {
     pub(crate) revoke_frames: VecDeque<Vec<u8>>,
     /// Item/NPC display names of this session's login catalogue.
     pub(crate) display_names: xlqy_core::i18n::DisplayNames,
+    /// Engine frames to send back as they are (answers to engine pings),
+    /// ahead of the game's own frames.
+    pub(crate) engine_replies: VecDeque<Vec<u8>>,
 }
 
 impl WebClient {
@@ -70,8 +74,27 @@ impl WebClient {
         self.rejected_frames
     }
 
+    /// The next frame for the socket, inside the engine envelope when the
+    /// socket speaks it.
     pub fn next_outgoing(&mut self) -> Option<Vec<u8>> {
-        self.outbox.pop_front()
+        if let Some(reply) = self.engine_replies.pop_front() {
+            return Some(reply);
+        }
+        let frame = self.outbox.pop_front()?;
+        Some(self.link.0.send(frame))
+    }
+
+    /// The subprotocol the page offers when it opens the socket.
+    pub fn engine_subprotocol() -> &'static str {
+        engine_wire::protocol::SUBPROTOCOL
+    }
+
+    /// The socket opened with `selected` as its subprotocol (empty when the
+    /// server chose none); call before [`Self::on_open`].
+    pub fn set_socket_protocol(&mut self, selected: &str) {
+        self.link = SocketLink::new(engine_wire::protocol::Protocol::from_handshake(Some(
+            selected.as_bytes(),
+        )));
     }
 
     pub fn next_transport(&mut self) -> Option<TransportAction> {
