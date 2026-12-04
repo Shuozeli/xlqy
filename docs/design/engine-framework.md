@@ -388,8 +388,8 @@ pub enum Effect<G: Game> {
 
   `Send` / `Broadcast` / `Persist` 分三步做（2026-12-04 定）。第 3a 阶段之前，所有游戏逻辑还在世界锁上串行执行；这时把效果攒到处理结束再执行，只会改变消息顺序，没有好处。所以这三步只做到"统一入口"：调用方按 id 指名目标，入口当场执行，行为和顺序都不变。第 3a 阶段只改入口的实现（改成所有者的效果队列），不再动调用方。
   - **2b-3 玩家邮箱（`Send` / `Event`）**：每个在线角色 7 条按业务分的通道（NPC 命中、战斗奖励、摆摊、金币更新、远程召回、好友列表、私有消息），收发两侧原来是 `World` 上的 14 个表、约 260 处直接使用。现在集中到 `world::mailboxes`：每种投递一条带类型的 `Lane<T>`（`open` / `take_receiver` / `close` / `post` / `address`），`Mailboxes` 负责整组的开、关和改名。按名字投递用 `post`；要在释放世界锁之后再投递的，取一个 `Address<T>`。通道、优先级和顺序不变。
-  - **2b-4 广播范围（`Broadcast`）**：地图、视野、队伍、帮派、世界这几种范围走一个入口。
-  - **2b-5 存盘请求（`Persist`）**：处理函数里的直接写库改为提交存盘请求，第 0 阶段的"锁外写盘"变成入口的职责。
+  - **2b-4 广播范围（`Broadcast`）**：盘点后不单独做（2026-12-04）。地图范围已经只有一个入口 `MapInstance::broadcast`（160 处调用）；视野、队伍、帮派、世界聊天只是游戏按成员名单在玩家邮箱上逐个 `post`（3 个循环）。这两样在第 3c 阶段一起换成 `engine-sync` 的范围投递，现在单独收口没有收益。
+  - **2b-5 存盘请求（`Persist`）**：后写缓冲进引擎，`engine_persist::write_behind`：游戏定义待写批次（`Batch`：吸收一条变更、是否为空、失败的行放回最前），引擎负责唯一的后台写任务、合并唤醒、在阻塞线程上写、失败重试和 `flush` 屏障。仙侣奇缘的 `storage_snapshot::SnapshotSink` 只剩记录类型（角色快照、帮派表、奖励流水）和写法；demo-grid 的自动存档也改用它，引擎接口有了第二个使用者。需要"写成功才回复"的交易类存盘（`save_two_players_if_revisions` 等）留到第 3a 阶段，随所有者一起改成存盘结果事件。
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
 - **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
@@ -454,7 +454,7 @@ pub enum Effect<G: Game> {
 - [x] 第 1b 阶段：`engine-persist` 只认 Argon2，明文兼容移到游戏层
 - [x] 第 1b 阶段：`engine-net` 的上限和超时改为可配置
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
-- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱已完成；2b-4 广播范围、2b-5 存盘请求待做）
+- [x] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱、2b-5 引擎后写缓冲；2b-4 并入 3c；交易类同步存盘随 3a）
 - [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
@@ -481,3 +481,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：梳理通用与游戏的划分（§2.1）：引擎 4 个 crate、2,772 行；找出引擎里残留的 3 处仙侣奇缘假设，新增第 1b 阶段；列出还在游戏层、按阶段迁出的通用部分。
 - 2026-12-04：第 1b 阶段完成：`engine_clock::pacing::Pacing` 由游戏给出帧长和最大落后量，仙侣奇缘用 `world::SOURCE_WORLD_PACING`（#23）；`engine_persist::password` 只认 Argon2，明文旧账号在 `db::local_sqlite` 里兼容和升级（#24）；`engine_net::liveness::Limits` 收拢链路上限，`connection::open` 接收游戏的配置，仙侣奇缘用 `ws::LINK_LIMITS`（#25）。
 - 2026-12-04：第 2b 阶段第三步：玩家邮箱 `world::mailboxes`。14 个收发表合成 7 条带类型的 `Lane`，约 260 处调用改走 `post` / `address` / `open` / `close`；登录、离线托管交接、收回托管、下线各自手写的开关列表改为 `open_all` / `close_link_lanes` / `close_all`。行为不变。
+- 2026-12-04：第 2b 阶段第五步：`engine_persist::write_behind`（`Batch`、`WriteBehind`、`Written`）。仙侣奇缘的 `SnapshotSink` 改为它的薄包装；demo-grid 的自动存档改为排队、离开时 `flush`。2b-4 不单独做，并入 3c。
