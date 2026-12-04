@@ -315,8 +315,10 @@ fn run_socket<S: Read + Write>(
                     if cancelled.load(Ordering::Acquire) {
                         return Ok(());
                     }
-                    let frame = match protocol.incoming(&frame) {
-                        Incoming::Game(frame) => frame,
+                    // One envelope carries one server write, which may be
+                    // a batch of game frames.
+                    let write = match protocol.incoming(&frame) {
+                        Incoming::Game(write) => write,
                         Incoming::Answer(reply) => {
                             socket
                                 .send(Message::binary(reply))
@@ -329,9 +331,15 @@ fn run_socket<S: Read + Write>(
                             return Err("server sent a malformed engine frame".into());
                         }
                     };
-                    super::inbound::dispatch_s2c(&frame);
-                    for notice in xlqy_wire::take_entity_visual_fallback_notices() {
-                        bevy::log::warn!("{notice}");
+                    let Some(frames) = xlqy_wire::split_frames(&write) else {
+                        let _ = socket.close(None);
+                        return Err("server sent a malformed game write".into());
+                    };
+                    for frame in frames {
+                        super::inbound::dispatch_s2c(frame);
+                        for notice in xlqy_wire::take_entity_visual_fallback_notices() {
+                            bevy::log::warn!("{notice}");
+                        }
                     }
                 }
             }

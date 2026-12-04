@@ -55,50 +55,59 @@ impl WebClient {
             }
         };
         for frame in frames {
-            // Inside the engine envelope when the server agreed to it.
-            let frame = match self.protocol.incoming(&frame) {
-                engine_wire::protocol::Incoming::Game(frame) => frame,
+            // Inside the engine envelope when the server agreed to it; one
+            // envelope carries one server write, which may be a batch.
+            let write = match self.protocol.incoming(&frame) {
+                engine_wire::protocol::Incoming::Game(write) => write,
                 engine_wire::protocol::Incoming::Answer(reply) => {
                     self.engine_replies.push_back(reply);
                     continue;
                 }
                 engine_wire::protocol::Incoming::Ignore => continue,
-                engine_wire::protocol::Incoming::Malformed => {
-                    self.rejected_frames += 1;
-                    self.apply(SessionEvent::ConnectionInterrupted);
-                    return;
-                }
+                engine_wire::protocol::Incoming::Malformed => Vec::new(),
             };
-            if let Some(event) = xlqy_wire::resume_link::session_event_of_frame(&frame) {
-                self.apply(event);
-                continue;
+            let Some(game_frames) = xlqy_wire::split_frames(&write) else {
+                self.rejected_frames += 1;
+                self.apply(SessionEvent::ConnectionInterrupted);
+                return;
+            };
+            for frame in game_frames {
+                self.receive_server_frame(frame);
             }
-            match xlqy_wire::decode_s2c(&frame) {
-                S2cKind::Other(kind) if xlqy_wire::is_player_log_kind(kind) => {
-                    self.receive_log_frame(&frame);
-                }
-                S2cKind::Other(kind) if xlqy_wire::is_welfare_kind(kind) => {
-                    self.receive_welfare_frame(&frame);
-                }
-                S2cKind::Other(kind) if xlqy_wire::is_mailbox_kind(kind) => {
-                    self.receive_mailbox_frame(&frame);
-                }
-                S2cKind::Other(kind) if xlqy_wire::is_stage_clear_kind(kind) => {
-                    self.receive_stage_clear_frame(&frame);
-                }
-                S2cKind::Other(kind) if xlqy_wire::is_afk_kind(kind) => {
-                    self.receive_afk_frame(&frame);
-                }
-                S2cKind::Other(kind) if xlqy_wire::is_npc_task_marks_kind(kind) => {
-                    self.receive_npc_task_marks_frame(&frame);
-                }
-                kind @ S2cKind::Catalogue(..) => {
-                    let names = xlqy_wire::i18n_link::display_names_of_frame(&frame);
-                    self.display_names = names.unwrap_or_default();
-                    self.receive_frame(kind);
-                }
-                kind => self.receive_frame(kind),
+        }
+    }
+
+    /// One complete size-prefixed game frame.
+    fn receive_server_frame(&mut self, frame: &[u8]) {
+        if let Some(event) = xlqy_wire::resume_link::session_event_of_frame(frame) {
+            self.apply(event);
+            return;
+        }
+        match xlqy_wire::decode_s2c(frame) {
+            S2cKind::Other(kind) if xlqy_wire::is_player_log_kind(kind) => {
+                self.receive_log_frame(frame);
             }
+            S2cKind::Other(kind) if xlqy_wire::is_welfare_kind(kind) => {
+                self.receive_welfare_frame(frame);
+            }
+            S2cKind::Other(kind) if xlqy_wire::is_mailbox_kind(kind) => {
+                self.receive_mailbox_frame(frame);
+            }
+            S2cKind::Other(kind) if xlqy_wire::is_stage_clear_kind(kind) => {
+                self.receive_stage_clear_frame(frame);
+            }
+            S2cKind::Other(kind) if xlqy_wire::is_afk_kind(kind) => {
+                self.receive_afk_frame(frame);
+            }
+            S2cKind::Other(kind) if xlqy_wire::is_npc_task_marks_kind(kind) => {
+                self.receive_npc_task_marks_frame(frame);
+            }
+            kind @ S2cKind::Catalogue(..) => {
+                let names = xlqy_wire::i18n_link::display_names_of_frame(frame);
+                self.display_names = names.unwrap_or_default();
+                self.receive_frame(kind);
+            }
+            kind => self.receive_frame(kind),
         }
     }
 

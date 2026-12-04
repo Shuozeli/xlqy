@@ -96,3 +96,18 @@ fn a_closed_socket_forgets_the_envelope() {
     assert_eq!(client.protocol, engine_wire::protocol::Protocol::Plain);
     assert!(client.engine_replies.is_empty());
 }
+
+#[test]
+fn every_frame_of_a_batched_write_is_received() {
+    // Arrange: one server write holding two frames, inside one envelope.
+    let mut client = opened_client(SUBPROTOCOL);
+    while client.next_outgoing().is_some() {}
+    let batch = [login_ok(&["网页角色"]), crate::testing::kick("顶号")].concat();
+
+    // Act
+    client.on_message(&wrap_game(batch));
+
+    // Assert: the kick after the login result was not dropped.
+    assert_eq!(client.rejected_frames(), 0);
+    assert_eq!(client.session().screen, SessionScreen::Login);
+}

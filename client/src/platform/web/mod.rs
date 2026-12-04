@@ -200,18 +200,23 @@ fn open_socket(
             if rb.len() < 4 + len { break; }
             let payload: Vec<u8> = rb[..4 + len].to_vec();
             rb.drain(..4 + len);
-            // Inside the engine envelope when the server agreed to it.
-            match socket_send::protocol().incoming(&payload) {
-                Incoming::Game(frame) => link::dispatch_frame(&frame, dispatch_s2c),
-                Incoming::Answer(reply) => send_raw(&message_ws, &reply),
-                Incoming::Ignore => {}
-                Incoming::Malformed => {
-                    // Fail closed: the close starts the normal reconnect.
-                    web_sys::console::error_1(&"malformed engine frame; closing the socket".into());
-                    rb.clear();
-                    let _ = message_ws.close();
-                    break;
-                }
+            // Inside the engine envelope when the server agreed to it; one
+            // envelope carries one server write, which may be a batch.
+            let write = match socket_send::protocol().incoming(&payload) {
+                Incoming::Game(write) => write,
+                Incoming::Answer(reply) => { send_raw(&message_ws, &reply); continue; }
+                Incoming::Ignore => continue,
+                Incoming::Malformed => Vec::new(),
+            };
+            let Some(frames) = xlqy_wire::split_frames(&write) else {
+                // Fail closed: the close starts the normal reconnect.
+                web_sys::console::error_1(&"malformed engine frame; closing the socket".into());
+                rb.clear();
+                let _ = message_ws.close();
+                break;
+            };
+            for frame in frames {
+                link::dispatch_frame(frame, dispatch_s2c);
             }
         }
     });
