@@ -11,7 +11,7 @@ const MOVEMENT_ID: u64 = 55;
 async fn session_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(elapsed)
@@ -46,7 +46,7 @@ async fn active_roam_session() -> Fixture {
     fixture.player.entity_state = EntityState::Run;
     fixture.player.move_running = true;
     {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world
             .online
             .insert(fixture.player.name.clone(), fixture.player.clone());
@@ -108,7 +108,7 @@ async fn assert_next_source_callback_continues(
     let early = session_tick(fixture, Duration::from_millis(999)).await;
     no_manual_stop(&early);
     assert_eq!(
-        fixture.world.lock().await.assistant_runtimes[&fixture.player.name]
+        fixture.world.lease().await.assistant_runtimes[&fixture.player.name]
             .statistics
             .running_ms,
         0
@@ -116,7 +116,7 @@ async fn assert_next_source_callback_continues(
 
     let callback = session_tick(fixture, Duration::from_millis(1)).await;
     no_manual_stop(&callback);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_ne!(runtime.phase, Phase::Idle);
@@ -135,11 +135,11 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
     // player ground click arrives during its physical Run (GameMain.cpp).
     let mut fixture = active_roam_session().await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lock().await.maps[&fixture.player.map].subscribe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].subscribe();
 
     // Act: dispatch the real C2s Run through the authenticated session.
     let response = fixture
@@ -157,7 +157,7 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
     no_manual_stop(&response);
     assert_eq!(fixture.player.entity_state, EntityState::Run);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
         assert_eq!(
@@ -183,11 +183,11 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
     // Arrange: a malformed speed cannot become a physical Run command.
     let mut fixture = active_roam_session().await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lock().await.maps[&fixture.player.map].subscribe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].subscribe();
 
     // Act: dispatch a speed-mismatched ground click through the same session.
     let response = fixture
@@ -216,7 +216,7 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
     assert!(std::iter::from_fn(|| map_events.try_recv().ok())
         .all(|event| !matches!(event, S2cMsg::PlayerRun { .. })));
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
         assert_eq!(
@@ -244,7 +244,7 @@ async fn accepted_manual_item_use_retains_assistant_through_next_natural_callbac
     let mut fixture = active_roam_session().await;
     let potion = fixture
         .world
-        .lock()
+        .lease()
         .await
         .data
         .items
@@ -252,7 +252,7 @@ async fn accepted_manual_item_use_retains_assistant_through_next_natural_callbac
         .unwrap();
     fixture.player.inventory.bag[0] = Some(potion);
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -283,7 +283,7 @@ async fn accepted_manual_item_use_retains_assistant_through_next_natural_callbac
     );
     assert!(fixture.player.effects.food_total[0] > 0);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -295,7 +295,7 @@ async fn rejected_manual_item_use_retains_assistant_through_next_natural_callbac
     // Arrange: a forged container is rejected before it can use a source item.
     let mut fixture = active_roam_session().await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -320,7 +320,7 @@ async fn rejected_manual_item_use_retains_assistant_through_next_natural_callbac
     )));
     no_manual_stop(&response);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -334,7 +334,7 @@ async fn accepted_manual_inventory_move_retains_assistant_through_next_natural_c
     let mut fixture = active_roam_session().await;
     let item = fixture
         .world
-        .lock()
+        .lease()
         .await
         .data
         .items
@@ -342,7 +342,7 @@ async fn accepted_manual_inventory_move_retains_assistant_through_next_natural_c
         .unwrap();
     fixture.player.inventory.bag[0] = Some(item);
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -374,7 +374,7 @@ async fn accepted_manual_inventory_move_retains_assistant_through_next_natural_c
     let moved = fixture.player.inventory.bag[1].as_ref().unwrap();
     assert_eq!((moved.name.as_str(), moved.quantity), ("小还丹", 2));
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -388,7 +388,7 @@ async fn rejected_manual_inventory_move_retains_assistant_through_next_natural_c
     let mut fixture = active_roam_session().await;
     let before_bag = fixture.player.inventory.bag.clone();
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -417,7 +417,7 @@ async fn rejected_manual_inventory_move_retains_assistant_through_next_natural_c
     no_manual_stop(&response);
     assert_eq!(fixture.player.inventory.bag, before_bag);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -431,7 +431,7 @@ async fn accepted_source_manual_sit_keeps_assistant_until_next_natural_callback(
     let mut fixture = Fixture::new(true).await;
     session_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -443,7 +443,7 @@ async fn accepted_source_manual_sit_keeps_assistant_until_next_natural_callback(
     assert_eq!(fixture.player.entity_state, EntityState::Sit);
     no_manual_stop(&response);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -451,14 +451,14 @@ async fn accepted_source_manual_sit_keeps_assistant_until_next_natural_callback(
     no_manual_stop(&early);
     assert_eq!(fixture.player.entity_state, EntityState::Sit);
     assert_eq!(
-        fixture.world.lock().await.assistant_runtimes[&fixture.player.name]
+        fixture.world.lease().await.assistant_runtimes[&fixture.player.name]
             .statistics
             .running_ms,
         0
     );
     let callback = session_tick(&mut fixture, Duration::from_millis(1)).await;
     no_manual_stop(&callback);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_eq!(runtime.statistics.running_ms, 1_000);
@@ -480,7 +480,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     fixture.player.inventory.equip[8] = Some(
         fixture
             .world
-            .lock()
+            .lease()
             .await
             .data
             .items
@@ -490,7 +490,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     fixture.player.entity_state = EntityState::Sit;
     session_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -507,7 +507,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     assert!(!fixture.player.is_mounted());
     no_manual_stop(&response);
     {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     }
@@ -516,7 +516,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     assert_eq!(fixture.player.entity_state, EntityState::Sit);
     let callback = session_tick(&mut fixture, Duration::from_millis(1)).await;
     no_manual_stop(&callback);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_eq!(runtime.statistics.running_ms, 1_000);
@@ -531,7 +531,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
     fixture.player.inventory.equip[8] = Some(
         fixture
             .world
-            .lock()
+            .lease()
             .await
             .data
             .items
@@ -543,7 +543,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
     cells[3 * 64 + 1] = crate::passability::LOW_OBST;
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
@@ -571,7 +571,7 @@ async fn mounted_stand_dismounts_without_stopping_assistant() {
     fixture.player.entity_state = EntityState::MountedStand;
     session_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -590,7 +590,7 @@ async fn mounted_stand_dismounts_without_stopping_assistant() {
     no_manual_stop(&early);
     let callback = session_tick(&mut fixture, Duration::from_millis(1)).await;
     no_manual_stop(&callback);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_eq!(runtime.statistics.running_ms, 1_000);

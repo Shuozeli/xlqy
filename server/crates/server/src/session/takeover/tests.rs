@@ -1,6 +1,4 @@
-use std::{collections::HashMap, sync::Arc, time::Duration};
-
-use tokio::sync::Mutex;
+use std::{collections::HashMap, time::Duration};
 
 use super::*;
 use crate::{
@@ -9,17 +7,17 @@ use crate::{
 };
 
 fn shared_world() -> SharedWorld {
-    Arc::new(Mutex::new(World::new(
+    crate::world::share(World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
-    )))
+    ))
 }
 
 async fn claim(world: &SharedWorld, account: &str, character: &str) -> SessionTakeover {
     let takeover = SessionTakeover::default();
-    world.lock().await.character_sessions.insert(
+    world.lease().await.character_sessions.insert(
         character.into(),
         ActiveCharacterSession {
             account: account.into(),
@@ -113,7 +111,7 @@ fn release_on_takeover(world: &SharedWorld, character: &str, takeover: SessionTa
     let (world, character) = (world.clone(), character.to_owned());
     tokio::spawn(async move {
         takeover.requested().await;
-        world.lock().await.character_sessions.remove(&character);
+        world.lease().await.character_sessions.remove(&character);
     });
 }
 
@@ -140,7 +138,7 @@ async fn web_login_with_the_right_password_takes_over_the_desktop_session() {
             ..
         } if account == "takeover"
     ));
-    assert!(world.lock().await.character_sessions.is_empty());
+    assert!(world.lease().await.character_sessions.is_empty());
 }
 
 #[tokio::test]
@@ -184,7 +182,7 @@ async fn takeover_forces_a_session_that_does_not_answer_the_request() {
         let (world, stuck) = (world.clone(), stuck.clone());
         tokio::spawn(async move {
             stuck.forced().await;
-            world.lock().await.character_sessions.remove("卡住的角色");
+            world.lease().await.character_sessions.remove("卡住的角色");
         });
     }
     let started = tokio::time::Instant::now();
@@ -194,7 +192,7 @@ async fn takeover_forces_a_session_that_does_not_answer_the_request() {
 
     // Assert
     assert!(free);
-    assert!(world.lock().await.character_sessions.is_empty());
+    assert!(world.lease().await.character_sessions.is_empty());
     assert!(
         started.elapsed() < Duration::from_millis(120) + TAKEOVER_FORCE_GRACE,
         "the forced release is not waited out"
@@ -214,8 +212,11 @@ async fn takeover_aborts_and_releases_a_session_that_ignores_every_signal() {
 
     // Assert
     assert!(free, "a newer login always gets the account");
-    assert!(world.lock().await.character_sessions.is_empty());
-    assert!(task.await.unwrap_err().is_cancelled(), "the stuck task is aborted");
+    assert!(world.lease().await.character_sessions.is_empty());
+    assert!(
+        task.await.unwrap_err().is_cancelled(),
+        "the stuck task is aborted"
+    );
 }
 
 #[tokio::test]
@@ -228,7 +229,7 @@ async fn legacy_client_login_takes_over_a_live_session() {
         let world = world.clone();
         async move {
             desktop.requested().await;
-            world.lock().await.character_sessions.remove("桌面角色");
+            world.lease().await.character_sessions.remove("桌面角色");
         }
     };
     let legacy = login(
@@ -256,7 +257,7 @@ async fn legacy_login_inside_the_reconnect_guard_is_refused() {
     let storage = TestStorage::with_account("takeover", "secret1");
     let world = shared_world();
     world
-        .lock()
+        .lease()
         .await
         .recent_takeovers
         .record("takeover", tokio::time::Instant::now());
@@ -291,7 +292,7 @@ async fn reconnect_guard_does_not_hold_back_clients_that_send_a_kind() {
     // Arrange
     let world = shared_world();
     world
-        .lock()
+        .lease()
         .await
         .recent_takeovers
         .record("takeover", tokio::time::Instant::now());
@@ -318,7 +319,11 @@ async fn reconnect_guard_expires_after_the_legacy_retry_sequence() {
     let long_ago = tokio::time::Instant::now()
         .checked_sub(LEGACY_RECONNECT_GUARD)
         .expect("monotonic clock is past the guard");
-    world.lock().await.recent_takeovers.record("takeover", long_ago);
+    world
+        .lease()
+        .await
+        .recent_takeovers
+        .record("takeover", long_ago);
 
     // Act
     let guarded = legacy_reconnect_guarded(
@@ -338,7 +343,7 @@ async fn forced_release_leaves_a_character_whose_disconnect_save_is_being_writte
     let world = shared_world();
     let _takeover = claim(&world, "owner", "存档中").await;
     world
-        .lock()
+        .lease()
         .await
         .disconnect_saves_in_flight
         .insert("存档中".into());
@@ -347,6 +352,6 @@ async fn forced_release_leaves_a_character_whose_disconnect_save_is_being_writte
     release_without_save(&world, "owner").await;
 
     // Assert: its own release task unregisters it once the write ends.
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(world.character_sessions["存档中"].token, "存档中-token");
 }

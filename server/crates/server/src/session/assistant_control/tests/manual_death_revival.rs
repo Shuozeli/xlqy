@@ -6,7 +6,7 @@ use xlqy3_shared::models::*;
 async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(elapsed)
@@ -42,7 +42,7 @@ async fn dead_assistant() -> (Fixture, u64, u64) {
     fixture.player.gold = 1_000;
     source_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -58,7 +58,7 @@ async fn death_pauses_but_does_not_stop_the_source_assistant_run() {
     let mut fixture = Fixture::new(true).await;
     source_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
-        let world = fixture.world.lock().await;
+        let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
@@ -68,7 +68,7 @@ async fn death_pauses_but_does_not_stop_the_source_assistant_run() {
     let response = source_tick(&mut fixture, Duration::from_secs(1)).await;
 
     // Assert: death is a pause, not an explicit Assistant Stop/Run reset.
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_eq!(runtime.phase, Phase::Suspended);
@@ -88,7 +88,7 @@ async fn accepted_paid_revival_resumes_the_same_run_on_next_natural_callback() {
     // work, but Assistant.cpp never cleared m_Running.
     let (mut fixture, run_id, revision) = dead_assistant().await;
     assert_eq!(
-        fixture.world.lock().await.assistant_runtimes[&fixture.player.name].phase,
+        fixture.world.lease().await.assistant_runtimes[&fixture.player.name].phase,
         Phase::Suspended
     );
 
@@ -122,7 +122,7 @@ async fn accepted_paid_revival_resumes_the_same_run_on_next_natural_callback() {
     assert!(!early
         .iter()
         .any(|message| matches!(message, S2cMsg::AssistantStateChanged { .. })));
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
     assert!(!fixture.player.dead);
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));

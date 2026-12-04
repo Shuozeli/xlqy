@@ -6,7 +6,7 @@ use xlqy3_shared::models::{EntityState, S2cMsg};
 async fn assistant_sit_reaches_owner_even_when_map_broadcast_excludes_self() {
     // Arrange: actual MainLoop entry, with a real map subscriber for the owner.
     let mut f = Fixture::new().await;
-    let mut receiver = f.world.lock().await.maps[&f.player.map].subscribe();
+    let mut receiver = f.world.lease().await.maps[&f.player.map].subscribe();
     let mut visibility =
         SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
     f.step(0).await;

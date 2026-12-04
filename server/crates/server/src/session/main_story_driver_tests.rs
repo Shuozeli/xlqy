@@ -12,8 +12,7 @@
 
 use super::*;
 use crate::world::{SessionVisibility, World};
-use std::{path::Path, sync::Arc, sync::OnceLock};
-use tokio::sync::Mutex;
+use std::{path::Path, sync::OnceLock};
 use xlqy3_shared::encode::decode_s2c;
 use xlqy3_shared::models::{AscPath, DialogueNodeKind, DialogueResponseKind, Gender, Profession};
 
@@ -173,7 +172,7 @@ impl Story {
                 Some(runtime.data.items.new_slot(item, *quantity).unwrap());
         }
         player.inventory.normalize_source_item_order();
-        let world = Arc::new(Mutex::new(runtime));
+        let world = crate::world::share(runtime);
         let account = format!("acct-{}", uuid::Uuid::new_v4().simple());
         let storage_dir =
             std::env::temp_dir().join(format!("xlqy3-main-story-driver-{}", uuid::Uuid::new_v4()));
@@ -276,7 +275,7 @@ impl Story {
     /// would) and return its runtime id.
     async fn approach(&mut self, map: &str, npc: &str) -> String {
         let (id, x, y) = {
-            let world = self.world.lock().await;
+            let world = self.world.lease().await;
             let instance = world
                 .maps
                 .get(map)
@@ -292,7 +291,7 @@ impl Story {
         self.player.y = y.saturating_add(12);
         self.visibility =
             SessionVisibility::new(&self.player.name, map, self.player.x, self.player.y, &[]);
-        let mut world = self.world.lock().await;
+        let mut world = self.world.lease().await;
         world
             .online
             .insert(self.player.name.clone(), self.player.clone());
@@ -428,7 +427,7 @@ impl Story {
 
     async fn give(&mut self, item: &str, quantity: u16) {
         let slot = {
-            let world = self.world.lock().await;
+            let world = self.world.lease().await;
             world.data.items.new_slot(item, quantity).unwrap()
         };
         let free = self
@@ -448,7 +447,7 @@ impl Story {
         for _ in 0..times {
             crate::task_objectives::record_kill(npc, &mut self.player).unwrap();
         }
-        let mut world = self.world.lock().await;
+        let mut world = self.world.lease().await;
         synchronize_source_client_variables(&mut world, &self.player);
     }
 }
@@ -683,7 +682,7 @@ async fn main_story_ten_tombs_siblings_and_reward_follow_source_scripts() {
     let lines = story.talk("天台山", "乩童", &[]).await;
     assert!(said(&lines, "只见乩童一阵灵动"), "{lines:?}");
     {
-        let world = story.world.lock().await;
+        let world = story.world.lease().await;
         let summoned = world.maps["天台山"]
             .npcs
             .iter()
@@ -1083,7 +1082,7 @@ async fn main_story_immortal_wilderness_guard_and_reconciliation_follow_source_s
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
     assert!(said(&lines, "小心！你的身后"), "{lines:?}");
     assert_eq!((story.var("尽释前嫌"), story.log("尽释前嫌")), (3, 2));
-    assert!(story.world.lock().await.maps["武陵源"]
+    assert!(story.world.lease().await.maps["武陵源"]
         .npcs
         .iter()
         .any(|npc| npc.template.name == "尸刀鬼魅"));

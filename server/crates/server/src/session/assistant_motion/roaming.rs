@@ -52,7 +52,7 @@ fn defer_running_destination(
 async fn reject(port: &SessionPort<'_>, navigation: u64) {
     if let Some(runtime) = port
         .world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&port.player.name)
@@ -83,7 +83,7 @@ pub(in crate::session) async fn roam(
         EntityState::Run | EntityState::MountedRun
     );
     if already_running {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         if !super::reaffirm::eligible(port.player, &world) {
             // Source DoRun returns before changing the current Run/path when
             // rooted, fainted, jumping, dead, or in the release-Magic state.
@@ -154,7 +154,7 @@ pub(in crate::session) async fn roam(
         return Ok(());
     }
     let planned = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world.next_assistant_movement_id =
             world.next_assistant_movement_id.saturating_add(1).max(1);
         let movement_id = world.next_assistant_movement_id;
@@ -176,7 +176,7 @@ pub(in crate::session) async fn roam(
             return Ok(());
         }
     };
-    let now = port.world.lock().await.simulation_clock.now();
+    let now = port.world.lease().await.simulation_clock.now();
     if !super::source_run::allowed(port.player, now) || port.player.on_sale {
         reject(port, *navigation_id).await;
         return Ok(());
@@ -209,7 +209,7 @@ pub(in crate::session) async fn roam(
         return Ok(());
     }
     {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world
             .assistant_navigations
             .insert(port.player.name.clone(), execution);

@@ -8,7 +8,7 @@ use xlqy3_shared::models::{
 
 async fn configured_port() -> (NormalCommands, CombatPreparation) {
     let port = fixture();
-    let mut world = port.world.lock().await;
+    let mut world = port.world.lease().await;
     world.data_mut().npc_templates.insert(
         "preparation-enemy".into(),
         NpcTemplate {
@@ -89,7 +89,7 @@ async fn assistant_combat_bridge_stands_and_dismounts_before_attempting_skill_se
             ..
         }]
     ));
-    assert!(!world.lock().await.assistant_runtimes[&port.player.name]
+    assert!(!world.lease().await.assistant_runtimes[&port.player.name]
         .accepts_combat_preparation(&token));
 }
 
@@ -98,7 +98,7 @@ async fn assistant_combat_bridge_preserves_normal_dismount_rejection_and_pursues
     // Arrange
     let (mut port, token) = configured_port().await;
     let world = port.world.clone();
-    port.player.last_mount_toggle = Some(world.lock().await.simulation_clock.now());
+    port.player.last_mount_toggle = Some(world.lease().await.simulation_clock.now());
     // Act
     let followups = super::super::prepare_combat(&mut port, &world, &token)
         .await
@@ -126,7 +126,7 @@ async fn assistant_combat_bridge_does_not_execute_commands_for_a_stale_run() {
     let (mut port, token) = configured_port().await;
     let world = port.world.clone();
     world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&port.player.name)
@@ -155,7 +155,7 @@ async fn assistant_combat_bridge_map_change_releases_preparation_without_command
     // Assert
     assert!(followups.is_empty());
     assert!(port.commands.is_empty());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
     assert!(runtime.target.is_none());
     assert!(!runtime.accepts_combat_preparation(&token));
@@ -182,7 +182,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     });
     port.player.quick_skill_ids[0] = support_id.into();
     let (enemy_id, visible_npcs) = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world.data_mut().skills = catalogue;
         world.data_mut().npc_templates.insert(
             "support-fallthrough-enemy".into(),
@@ -238,7 +238,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     let mut revision = 0;
     let mut response = crate::session::Out::new();
     {
-        let world = port.world.lock().await;
+        let world = port.world.lease().await;
         let observed = session::assistant_pickup::observe(&port.player, &world, &visibility);
         assert!(observed
             .targets
@@ -266,7 +266,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     .await
     .unwrap();
     {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world
             .simulation_clock
             .advance(std::time::Duration::from_secs(1))
@@ -297,7 +297,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     let replies = messages(&response);
     assert!(port.player.is_mounted());
     assert!(port.player.pending_skill_cast.is_none());
-    let world = port.world.lock().await;
+    let world = port.world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
     assert_eq!(
         runtime.target.as_ref().map(|target| &target.entity_id),

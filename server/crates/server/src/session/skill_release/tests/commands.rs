@@ -114,7 +114,7 @@ async fn original_on_normal_observes_released_magic_as_busy_not_as_idle() {
     let mut f = fixture();
     release(&mut f).await;
     // Act
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let observation = crate::assistant::observe_world(&f.player, &world);
     // Assert
     assert!(observation.player.casting_or_gathering);

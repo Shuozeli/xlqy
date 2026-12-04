@@ -132,7 +132,7 @@ pub(super) async fn phase(
     Query(query): Query<PhaseQuery>,
 ) -> impl IntoResponse {
     let snapshot = {
-        let world = state.world.lock().await;
+        let world = state.world.lease().await;
         read_phase(&world, &query)
     };
     match snapshot {
@@ -264,7 +264,7 @@ pub(super) async fn actor_state(
     Query(query): Query<ActorStateQuery>,
 ) -> impl IntoResponse {
     let snapshot = {
-        let world = state.world.lock().await;
+        let world = state.world.lease().await;
         read_actor_state(&world, &query)
     };
     match snapshot {
@@ -299,7 +299,7 @@ pub(super) async fn position(
     Query(query): Query<PositionQuery>,
 ) -> impl IntoResponse {
     let snapshot = {
-        let world = state.world.lock().await;
+        let world = state.world.lease().await;
         read_position(&world, &query)
     };
     match snapshot {
@@ -408,7 +408,7 @@ pub(super) async fn step(
     // AI decision before the first request checks its result.
     let _serial = STEP_SERIALIZER.get_or_init(|| Mutex::new(())).lock().await;
     let before = {
-        let world = state.world.lock().await;
+        let world = state.world.lease().await;
         check_before(&world, &query)
     };
     let result = match before {
@@ -425,7 +425,7 @@ pub(super) async fn step(
                     return debug_control_response(Err(error));
                 }
             }
-            let world = state.world.lock().await;
+            let world = state.world.lease().await;
             check_after(&world, &query, before)
         }
     };
@@ -457,8 +457,7 @@ mod tests {
         body::Body,
         http::{Request, StatusCode},
     };
-    use std::sync::Arc;
-    use tokio::sync::Mutex;
+
     use tower::ServiceExt;
 
     fn empty_world() -> crate::world::World {
@@ -485,7 +484,7 @@ mod tests {
         world
             .maps
             .insert("test".into(), crate::world::MapInstance::new("test".into()));
-        Arc::new(Mutex::new(world))
+        crate::world::share(world)
     }
 
     #[test]
@@ -558,7 +557,7 @@ mod tests {
         let world = world_with_map();
         let clock = engine_clock::controlled_clock_start_paused(Some(1_000_000));
         {
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             world.debug_simulation = true;
             world.simulation_clock = clock.clone();
         }
@@ -568,7 +567,7 @@ mod tests {
             async move {
                 tokio::time::timeout(std::time::Duration::from_secs(2), async {
                     loop {
-                        if world.lock().await.debug_world_tick_phase.completed_frames >= expected {
+                        if world.lease().await.debug_world_tick_phase.completed_frames >= expected {
                             break;
                         }
                         tokio::task::yield_now().await;
@@ -585,12 +584,12 @@ mod tests {
             .advance(std::time::Duration::from_millis(920))
             .unwrap();
         wait_for_frames(24).await;
-        let before_ai = read_phase(&*world.lock().await, &PhaseQuery::default()).unwrap();
+        let before_ai = read_phase(&*world.lease().await, &PhaseQuery::default()).unwrap();
         clock.advance(std::time::Duration::from_millis(80)).unwrap();
         wait_for_frames(26).await;
-        let after_ai = read_phase(&*world.lock().await, &PhaseQuery::default()).unwrap();
+        let after_ai = read_phase(&*world.lease().await, &PhaseQuery::default()).unwrap();
         crate::world::tick_once(&world).await;
-        let after_direct = read_phase(&*world.lock().await, &PhaseQuery::default()).unwrap();
+        let after_direct = read_phase(&*world.lease().await, &PhaseQuery::default()).unwrap();
         scheduler.abort();
 
         // Assert: 25 ordinary 40 ms frames separate natural 1 Hz AI passes;
@@ -640,7 +639,7 @@ mod tests {
         // Arrange
         let world = world_with_map();
         {
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             world.debug_simulation = true;
             world.simulation_clock =
                 engine_clock::controlled_clock_start_paused(Some(1_000_000));
@@ -764,7 +763,7 @@ mod tests {
         crate::world::tick_once(&world).await;
 
         // Assert: it did not run the 40 ms NPC motion scheduler.
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert_eq!(world.maps["test"].debug_last_npc_movement_pass_ms(), 0);
     }
 
@@ -777,7 +776,7 @@ mod tests {
         crate::world::tick_npc_movement(&world).await;
 
         // Assert
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert!(world.maps["test"].debug_last_npc_movement_pass_ms() > 0);
     }
 

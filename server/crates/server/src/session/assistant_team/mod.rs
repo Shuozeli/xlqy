@@ -281,7 +281,7 @@ pub(super) fn auto_accept_in(
 mod tests {
     use super::*;
     use crate::world::World;
-    use std::{collections::HashMap, sync::Arc};
+    use std::collections::HashMap;
     use tokio::sync::mpsc;
 
     #[test]
@@ -324,7 +324,7 @@ mod tests {
         world
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
 
         // Act
         let invitation = super::super::prepare_private_session_messages(
@@ -373,7 +373,7 @@ mod tests {
         world
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
 
         // Act: neither message has a matching pending capability.
         let invitation = super::super::prepare_private_session_messages(
@@ -437,7 +437,7 @@ mod tests {
         world
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         let invitation = S2cMsg::TeamInvitation {
             leader: leader.name.clone(),
             active: true,
@@ -456,7 +456,7 @@ mod tests {
                 S2cMsg::TeamUpdate { .. }
             ]
         ));
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert!(!world.pending_party_invites.contains_key(&player.name));
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(
@@ -540,7 +540,7 @@ mod tests {
             .mailboxes
             .messages
             .attach(nonmember.name.clone(), nonmember_sender);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
 
         // Act: source team invitation is accepted while the players remain
         // outside each other's ordinary nearby-entity rectangle.
@@ -643,7 +643,7 @@ mod tests {
         let mut moved = actor.clone();
         moved.map = "新地图".into();
         moved.x = 200;
-        let shared = Arc::new(tokio::sync::Mutex::new(world));
+        let shared = crate::world::share(world);
 
         // Act
         super::super::TeleportPublication {
@@ -710,7 +710,7 @@ mod tests {
         world
             .assistant_runtimes
             .insert(leader.name.clone(), runtime);
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         let application = S2cMsg::TeamApplication {
             applicant: applicant.name.clone(),
             active: true,
@@ -728,7 +728,7 @@ mod tests {
                 S2cMsg::TeamUpdate { .. }
             ]
         ));
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert!(!world.pending_party_applications.contains_key(&leader.name));
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(

@@ -6,7 +6,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use tokio::sync::mpsc::UnboundedReceiver;
 use xlqy3_shared::chat_channel;
 use xlqy3_shared::models::C2sMsg;
@@ -59,7 +58,7 @@ fn team_world(members: &[&str]) -> (SharedWorld, Vec<UnboundedReceiver<S2cMsg>>)
         .iter()
         .map(|name| connect(&mut world, &member(name)))
         .collect();
-    (Arc::new(tokio::sync::Mutex::new(world)), receivers)
+    (crate::world::share(world), receivers)
 }
 
 fn chat_lines(messages: impl IntoIterator<Item = S2cMsg>) -> Vec<(u8, String, String)> {
@@ -242,7 +241,7 @@ async fn applying_to_a_member_who_is_not_leader_reads_the_source_refusal() {
     // Arrange
     let (world, _receivers) = team_world(&["队长甲", "队员乙"]);
     world
-        .lock()
+        .lease()
         .await
         .online
         .insert("路人丙".into(), member("路人丙"));
@@ -265,7 +264,7 @@ async fn an_accepted_application_tells_the_whole_team_the_member_joined() {
     // Arrange
     let (world, mut receivers) = team_world(&["队长甲"]);
     let mut applicant_rx = {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.pending_party_applications
             .insert("队长甲".into(), "路人丙".into());
         connect(&mut w, &member("路人丙"))
@@ -290,7 +289,7 @@ async fn a_leader_accepting_an_application_while_full_reads_the_source_refusal()
     // Arrange
     let (world, _receivers) = team_world(&["队长甲", "乙", "丙", "丁", "戊", "己"]);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.pending_party_applications
             .insert("队长甲".into(), "路人庚".into());
         connect(&mut w, &member("路人庚"));
@@ -326,7 +325,7 @@ async fn guild_world(
         joined.push((player, receiver));
     }
     connect(&mut world, &founder);
-    (Arc::new(tokio::sync::Mutex::new(world)), founder, joined)
+    (crate::world::share(world), founder, joined)
 }
 
 #[tokio::test]
@@ -371,7 +370,7 @@ async fn refusing_a_guild_invitation_tells_the_inviter_on_the_same_map() {
         .guilds
         .invite(&master, &invitee, u64::MAX)
         .expect("invite");
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
 
     // Act
     send(
@@ -399,7 +398,7 @@ async fn refusing_a_friend_request_tells_the_requester() {
     world
         .pending_friend_invites
         .insert(acceptor.name.clone(), "好友乙".into());
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut response = crate::session::Out::new();
 
     // Act
@@ -432,7 +431,7 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
     other.friends.push("好友甲".into());
     let mut other_rx = connect(&mut world, &other);
     connect(&mut world, &actor);
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
     let mut response = crate::session::Out::new();
 
     // Act

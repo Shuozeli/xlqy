@@ -5,7 +5,7 @@ use crate::{
     skills::SkillCatalogue,
     world::{SharedWorld, World},
 };
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{collections::HashMap, time::Duration};
 use xlqy3_shared::{
     encode::decode_s2c,
     models::{
@@ -77,13 +77,13 @@ fn fixture() -> Fixture {
     };
     Fixture {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         cast,
     }
 }
 
 async fn release(f: &mut Fixture) -> Vec<S2cMsg> {
-    let now = f.world.lock().await.simulation_clock.now();
+    let now = f.world.lease().await.simulation_clock.now();
     let mut bytes = crate::session::Out::new();
     session::release_source_skill(
         f.cast.clone(),
@@ -103,7 +103,7 @@ async fn release(f: &mut Fixture) -> Vec<S2cMsg> {
 async fn effects_and_costs_release_now_but_actor_remains_magic_until_three_source_frames() {
     // Arrange
     let mut f = fixture();
-    let now = f.world.lock().await.simulation_clock.now();
+    let now = f.world.lease().await.simulation_clock.now();
     // Act
     let messages = release(&mut f).await;
     // Assert: no delaying effect/cost/cooldown to hide premature actor movement.
@@ -125,7 +125,7 @@ async fn effects_and_costs_release_now_but_actor_remains_magic_until_three_sourc
 
 async fn advance(f: &mut Fixture, milliseconds: u64) -> Vec<u8> {
     f.world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(Duration::from_millis(milliseconds))
@@ -160,7 +160,7 @@ async fn deadline_keeps_magic_at_239ms_and_stands_at_240ms_without_spending_agai
         let mut f = fixture();
         release(&mut f).await;
         f.world
-            .lock()
+            .lease()
             .await
             .online
             .insert(f.player.name.clone(), f.player.clone());
@@ -175,7 +175,7 @@ async fn deadline_keeps_magic_at_239ms_and_stands_at_240ms_without_spending_agai
         assert_eq!(f.player.entity_state, expected);
         assert_eq!(f.player.skill_release_tail.is_some(), elapsed < 240);
         assert_eq!(
-            f.world.lock().await.online[&f.player.name].entity_state,
+            f.world.lease().await.online[&f.player.name].entity_state,
             expected
         );
         assert_eq!(f.player.mana, 986);
@@ -234,7 +234,7 @@ async fn stale_release_cannot_resurrect_a_dead_actor_or_override_a_new_map_or_ca
             _ => f.player.entity_state = EntityState::Stand,
         }
         let expected = f.player.entity_state;
-        let now = f.world.lock().await.simulation_clock.now() + Duration::from_millis(240);
+        let now = f.world.lease().await.simulation_clock.now() + Duration::from_millis(240);
         // Act
         let finished = super::finish_due(&mut f.player, now);
         // Assert
@@ -250,7 +250,7 @@ async fn old_deadline_cannot_finish_a_newer_release_tail() {
     // Arrange
     let mut f = fixture();
     release(&mut f).await;
-    let start = f.world.lock().await.simulation_clock.now();
+    let start = f.world.lease().await.simulation_clock.now();
     super::begin(&mut f.player, start + Duration::from_millis(100));
     // Act
     let finished = super::finish_due(&mut f.player, start + Duration::from_millis(240));

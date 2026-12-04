@@ -2,7 +2,7 @@ use crate::{
     assistant::{ActivityConfig, ActivityKind, Config, Runtime},
     world::{SessionVisibility, SharedWorld, World},
 };
-use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
+use std::{collections::HashMap, path::Path, time::Duration};
 use xlqy3_shared::models::*;
 
 pub(super) const ACCOUNT: &str = "assistant-resource-native";
@@ -85,13 +85,13 @@ impl Fixture {
                 START,
             )
             .unwrap();
-        let world = Arc::new(tokio::sync::Mutex::new(world));
+        let world = crate::world::share(world);
         crate::session::register_online_player(&world, ACCOUNT, &player)
             .await
             .unwrap();
         // Admission restores an idle runtime; arrange the resource run afterward.
         {
-            let mut w = world.lock().await;
+            let mut w = world.lease().await;
             w.assistant_runtimes.insert(player.name.clone(), runtime);
             let arranged = &w.assistant_runtimes[&player.name];
             assert_eq!(arranged.phase, crate::assistant::Phase::Searching);
@@ -120,7 +120,7 @@ impl Fixture {
 
     pub async fn step(&mut self, millis: u64) -> Vec<S2cMsg> {
         self.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(Duration::from_millis(millis))
@@ -143,7 +143,7 @@ impl Fixture {
 
     pub async fn effect_second(&mut self) -> Vec<S2cMsg> {
         self.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(Duration::from_secs(1))

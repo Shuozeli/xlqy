@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::{item_commands::SOURCE_BIND_TOKEN, items::ItemCatalogue, world::World};
-use std::{path::Path, sync::Arc};
+use std::path::Path;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 
 fn fixture(bound: bool) -> (PlayerState, SharedWorld) {
@@ -25,7 +25,7 @@ fn fixture(bound: bool) -> (PlayerState, SharedWorld) {
         Default::default(),
     );
     world.data_mut().items = items;
-    (player, Arc::new(tokio::sync::Mutex::new(world)))
+    (player, crate::world::share(world))
 }
 
 async fn bind(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {

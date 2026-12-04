@@ -5,10 +5,10 @@ use crate::{
     session::assistant_cast::{CommandPort, SessionPort},
     world::{SessionVisibility, World},
 };
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 use xlqy3_shared::models::{C2sMsg, EntityState, NpcTemplate, PendingResourceAction, PlayerState};
 
-fn fixture() -> (Arc<tokio::sync::Mutex<World>>, PlayerState, String) {
+fn fixture() -> (crate::world::SharedWorld, PlayerState, String) {
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map("map", 32, 16, vec![0; 512]);
     let mut world = World::new(
@@ -68,7 +68,7 @@ fn fixture() -> (Arc<tokio::sync::Mutex<World>>, PlayerState, String) {
     world
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
-    (Arc::new(tokio::sync::Mutex::new(world)), player, target_id)
+    (crate::world::share(world), player, target_id)
 }
 
 fn chase_intent(runtime: &Runtime, navigation_id: u64, target_id: &str) -> Intent {
@@ -148,14 +148,14 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
         response: crate::session::Out::new(),
     };
     let first = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         chase_intent(&world.assistant_runtimes[&port.player.name], 1, &target_id)
     };
     chase(&mut port, &first, 1_000).await.unwrap();
-    let old_movement_id = world.lock().await.assistant_navigations[&port.player.name].movement_id;
+    let old_movement_id = world.lease().await.assistant_navigations[&port.player.name].movement_id;
     assert_eq!(port.player.entity_state, EntityState::Run);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.assistant_navigations.remove(&port.player.name); // CancelNavigation
         let runtime = w.assistant_runtimes.get_mut(&port.player.name).unwrap();
         runtime.pending_navigation_id = Some(2);
@@ -169,14 +169,14 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
     source_stand(&mut port).await;
     assert_eq!(port.player.entity_state, EntityState::Stand);
     let retry = {
-        let w = world.lock().await;
+        let w = world.lease().await;
         chase_intent(&w.assistant_runtimes[&port.player.name], 2, &target_id)
     };
     chase(&mut port, &retry, 2_000).await.unwrap();
 
     // Assert: this is a new FindPath, not NPC_RUN's destination-only update;
     // the assistant's queued Magic has not yet mutated player cast state.
-    let w = world.lock().await;
+    let w = world.lease().await;
     let route = &w.assistant_navigations[&port.player.name];
     assert_eq!(route.navigation_id, 2);
     assert_ne!(route.movement_id, old_movement_id);
@@ -211,12 +211,12 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
             response: crate::session::Out::new(),
         };
         let first = {
-            let w = world.lock().await;
+            let w = world.lease().await;
             chase_intent(&w.assistant_runtimes[&port.player.name], 1, &target_id)
         };
         chase(&mut port, &first, 1_000).await.unwrap();
         {
-            let mut w = world.lock().await;
+            let mut w = world.lease().await;
             w.assistant_navigations.remove(&port.player.name); // CancelNavigation
             let runtime = w.assistant_runtimes.get_mut(&port.player.name).unwrap();
             runtime.pending_navigation_id = Some(2);
@@ -226,7 +226,7 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
         source_stand(&mut port).await;
         port.player.effects.timers[effect] = 1;
         let retry = {
-            let w = world.lock().await;
+            let w = world.lease().await;
             chase_intent(&w.assistant_runtimes[&port.player.name], 2, &target_id)
         };
 
@@ -235,7 +235,7 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
 
         // Assert: the *new* DoRun rejects; no route is installed, and the
         // later queued Magic retains its own correlation for resolution.
-        let w = world.lock().await;
+        let w = world.lease().await;
         assert!(
             !w.assistant_navigations.contains_key(&port.player.name),
             "{effect}"

@@ -252,12 +252,12 @@ fn debug_control_response(result: anyhow::Result<()>) -> axum::response::Respons
 }
 
 async fn debug_simulation_pause(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lock().await.simulation_clock.clone();
+    let clock = state.world.lease().await.simulation_clock.clone();
     debug_control_response(clock.pause())
 }
 
 async fn debug_simulation_resume(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lock().await.simulation_clock.clone();
+    let clock = state.world.lease().await.simulation_clock.clone();
     debug_control_response(clock.resume())
 }
 
@@ -265,7 +265,7 @@ async fn debug_simulation_advance(
     AxumPath(milliseconds): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lock().await.simulation_clock.clone();
+    let clock = state.world.lease().await.simulation_clock.clone();
     debug_control_response(clock.advance(std::time::Duration::from_millis(milliseconds)))
 }
 
@@ -273,7 +273,7 @@ async fn debug_simulation_set_unix_ms(
     AxumPath(unix_ms): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lock().await.simulation_clock.clone();
+    let clock = state.world.lease().await.simulation_clock.clone();
     debug_control_response(clock.set_unix_time_ms(unix_ms))
 }
 
@@ -306,7 +306,7 @@ async fn debug_resource_showcase(
                 .into_response();
         }
     };
-    let result = state.world.lock().await.replace_debug_resource_showcase(
+    let result = state.world.lease().await.replace_debug_resource_showcase(
         &query.map,
         query.x,
         query.y,
@@ -330,7 +330,7 @@ async fn debug_resource_showcase_clear(
 ) -> impl IntoResponse {
     let result = state
         .world
-        .lock()
+        .lease()
         .await
         .clear_debug_resource_showcase(&query.map);
     debug_control_response(result.map(|_| ()))
@@ -347,7 +347,7 @@ async fn debug_source_map_restore(
 ) -> impl IntoResponse {
     let result = state
         .world
-        .lock()
+        .lease()
         .await
         .restore_debug_source_map(&query.map);
     debug_control_response(result.map(|_| ()))
@@ -374,7 +374,7 @@ async fn debug_combat_showcase(
     State(state): State<AppState>,
     Query(query): Query<DebugCombatShowcaseQuery>,
 ) -> impl IntoResponse {
-    let result = state.world.lock().await.replace_debug_combat_showcase(
+    let result = state.world.lease().await.replace_debug_combat_showcase(
         &query.map,
         &query.name,
         query.x,
@@ -406,7 +406,7 @@ async fn debug_stage_clear(
     State(state): State<AppState>,
     Query(query): Query<DebugStageClearQuery>,
 ) -> impl IntoResponse {
-    let world = state.world.lock().await;
+    let world = state.world.lease().await;
     let result = match world.maps.get(&query.map) {
         Some(map) => {
             map.broadcast(xlqy3_shared::models::S2cMsg::StageCleared {
@@ -459,8 +459,12 @@ async fn debug_mailbox_send(
         source: "debug.mail".into(),
         rewards,
     };
-    let world = state.world.lock().await;
-    let sent = crate::dungeon::dispatch(&world, &query.name, crate::dungeon::DungeonSessionEvent::Mail(order));
+    let world = state.world.lease().await;
+    let sent = crate::dungeon::dispatch(
+        &world,
+        &query.name,
+        crate::dungeon::DungeonSessionEvent::Mail(order),
+    );
     debug_control_response(if sent {
         Ok(())
     } else {
@@ -485,7 +489,7 @@ async fn debug_combat_relocate(
     State(state): State<AppState>,
     Query(query): Query<DebugCombatRelocateQuery>,
 ) -> impl IntoResponse {
-    let result = state.world.lock().await.relocate_debug_combat_showcase(
+    let result = state.world.lease().await.relocate_debug_combat_showcase(
         &query.map,
         &query.name,
         query.index,
@@ -513,7 +517,7 @@ async fn debug_dialogue_showcase(
     State(state): State<AppState>,
     Query(query): Query<DebugDialogueShowcaseQuery>,
 ) -> impl IntoResponse {
-    let result = state.world.lock().await.replace_debug_dialogue_showcase(
+    let result = state.world.lease().await.replace_debug_dialogue_showcase(
         &query.source_map,
         &query.map,
         &query.name,
@@ -540,7 +544,7 @@ async fn map_path(
     State(state): State<AppState>,
     Query(query): Query<MapPathQuery>,
 ) -> impl IntoResponse {
-    let world = state.world.lock().await;
+    let world = state.world.lease().await;
     let occupancy = crate::world::source_player_path_occupancy(&world, &query.map, query.mounted);
     let path = world.data.passability.find_source_path_with_occupancy(
         &query.map,
@@ -772,7 +776,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
                 "WebSocket origin is not allowed",
             ));
         }
-        if state.world.lock().await.restarting {
+        if state.world.lease().await.restarting {
             return Err(Refusal::new(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "server is restarting",
@@ -800,7 +804,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
             let locale = locale.clone();
             Arc::new(move |frame| xlqy3_shared::i18n::outbound::localize_frame(locale.get(), frame))
         };
-        let source_connection_id = self.0.world.lock().await.register_source_connection();
+        let source_connection_id = self.0.world.lease().await.register_source_connection();
         // The engine's I/O pump owns the socket and transport liveness (see
         // `engine_net::liveness`): a peer that stops reading or answering
         // pings is dropped, which ends the session through its normal save
@@ -860,7 +864,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
     }
 
     async fn finish(&self, connection: XlqyConnection) -> bool {
-        let mut world = self.0.world.lock().await;
+        let mut world = self.0.world.lease().await;
         world.unregister_source_connection(&connection.source_connection_id);
         // A restart closes with 1012 so the client reconnects quietly.
         world.restarting
@@ -1134,7 +1138,7 @@ where
 {
     let locale = session_locale.get();
     let (simulation_clock, debug_simulation) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
     let ownership = match crate::session::admit_character_session(
@@ -1167,7 +1171,7 @@ where
     }
     let session_token = ownership.session_token;
     let takeover = world
-        .lock()
+        .lease()
         .await
         .character_sessions
         .get_mut(&player.name)
@@ -1220,7 +1224,7 @@ where
         storage_rx,
     };
     let source_connection_associated = world
-        .lock()
+        .lease()
         .await
         .associate_source_connection(source_connection_id, &player.name);
     debug_assert!(
@@ -1229,7 +1233,7 @@ where
     );
     let (mut inbound_frames, inbound_reader_task) = xlqy3_shared::codec::spawn_frame_reader(recv);
     let mut loop_hooks = {
-        let data = std::sync::Arc::clone(&world.lock().await.data);
+        let data = std::sync::Arc::clone(&world.lease().await.data);
         crate::session::loop_hooks::SessionLoopHooks::new(&player, &data)
     };
     // A takeover that the loop does not answer (a handler stuck in an await)
@@ -1239,7 +1243,7 @@ where
     let session_body = Box::pin(async {
         let initial_view;
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
-            let w = world.lock().await;
+            let w = world.lease().await;
             initial_view = w.client_view(&player.map, player.x, player.y);
             match w.maps.get(&player.map) {
                 Some(map) => {
@@ -1258,7 +1262,7 @@ where
         };
         // Owned before the statement: a guard temporary would live through it.
         let portals = world
-            .lock()
+            .lease()
             .await
             .data
             .source_portals
@@ -1283,9 +1287,11 @@ where
         // with the same hash (`login_catalogue`); the per-tick snapshot never
         // carries it.
         let (catalogue, login_snapshot) = {
-            let world = world.lock().await;
-            let convo_msg =
-                world.task_dialogues.get(&player.name).and_then(|s| s.pending_message());
+            let world = world.lease().await;
+            let convo_msg = world
+                .task_dialogues
+                .get(&player.name)
+                .and_then(|s| s.pending_message());
             let convo = convo_msg.as_ref().and_then(crate::snapshot::dialogue_convo);
             (
                 crate::login_catalogue::frame_for_session(&world, locale, catalogue_hash),
@@ -1402,7 +1408,7 @@ where
         // In particular, the task snapshot is not part of S2cWorldSnapshot. It
         // must follow the baseline or a reconnecting client correctly discards
         // it and then renders an empty task log.
-        let login_data = std::sync::Arc::clone(&world.lock().await.data);
+        let login_data = std::sync::Arc::clone(&world.lease().await.data);
         write_frame(
             &mut send,
             &encode_s2c(&crate::session::loop_hooks::task_snapshot(
@@ -1413,7 +1419,7 @@ where
         )
         .await?;
         let assistant_snapshot = {
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             let runtime = world
                 .assistant_runtimes
                 .entry(player.name.clone())
@@ -1433,7 +1439,9 @@ where
         .await?;
         afk_settlement.deliver(&mut send).await?;
         // 邮箱: the full status, so the HUD button blinks for waiting rewards.
-        player.mailbox.prune(world.lock().await.simulation_clock.unix_time_ms() as i64);
+        player
+            .mailbox
+            .prune(world.lease().await.simulation_clock.unix_time_ms() as i64);
         write_frame(
             &mut send,
             &crate::mailbox::status_frame(
@@ -1456,7 +1464,7 @@ where
         let assistant_tick_deadline =
             simulation_clock.now() + std::time::Duration::from_millis(100);
         if debug_simulation {
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             world.debug_assistant_poll_phase.insert(
                 player.name.clone(),
                 crate::world::DebugAssistantPollPhase {
@@ -1538,7 +1546,7 @@ where
     // 退出游戏 leaves the team now; other exits keep the slot for a reconnect.
     if logged_out {
         world
-            .lock()
+            .lease()
             .await
             .team_leaves_on_logout
             .insert(player.name.clone());
@@ -1546,7 +1554,7 @@ where
     // Every exit path, including a write error, retires the delayed item use.
     loop_hooks.retire_on_disconnect(&world, &mut player).await;
     if debug_simulation {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         if world
             .debug_assistant_poll_phase
             .get(&player.name)
@@ -1709,8 +1717,6 @@ mod strict_source_path_tests {
         http::StatusCode,
         response::IntoResponse,
     };
-    use std::sync::Arc;
-    use tokio::sync::Mutex;
 
     async fn same_cell_path_status() -> StatusCode {
         let mut world = crate::world::World::new(
@@ -1724,7 +1730,7 @@ mod strict_source_path_tests {
             .passability
             .insert_test_map("test", 4, 4, vec![0; 16]);
         let state = AppState {
-            world: Arc::new(Mutex::new(world)),
+            world: crate::world::share(world),
             storage_url: String::new(),
             web_origins: super::web_origin_policy().expect("test origin policy"),
             desktop_drain: None,

@@ -3,8 +3,6 @@
 //! (`KmNpc.cpp:1137-1146`) adopts it while idle and runs/attacks at once.
 use super::test_scene as scene;
 use crate::world::{tick_once, World};
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{EntityInteraction, EntityState, PlayerState};
 
 fn online(world: &mut World, player: &PlayerState) {
@@ -12,9 +10,9 @@ fn online(world: &mut World, player: &PlayerState) {
 }
 
 async fn pet_after_tick(world: World) -> (String, EntityState, u16) {
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     tick_once(&world).await;
-    let world = world.lock().await;
+    let world = world.lease().await;
     let pet = world.maps["test"].find_npc("pet").unwrap();
     (pet.owned_target_id.clone(), pet.state, pet.x)
 }

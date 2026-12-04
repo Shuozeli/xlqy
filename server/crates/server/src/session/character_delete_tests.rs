@@ -131,7 +131,7 @@ async fn a_character_in_offline_trust_cannot_be_deleted() {
     let save = SqliteSave::new();
     let world = account_with_character(&save, "delete-account", "托管者").await;
     let (command_tx, _commands) = tokio::sync::mpsc::unbounded_channel();
-    world.lock().await.managed_characters.insert(
+    world.lease().await.managed_characters.insert(
         "托管者".into(),
         crate::world::ManagedCharacterHandle {
             account: "delete-account".into(),

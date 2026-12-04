@@ -6,8 +6,7 @@
 
 use super::*;
 use crate::world::{player_view, MapInstance, World};
-use std::{path::Path, sync::Arc};
-use tokio::sync::Mutex;
+use std::path::Path;
 use xlqy3_shared::encode::{decode_s2c, encode_s2c};
 
 pub(super) struct SqliteSave {
@@ -53,7 +52,7 @@ pub(super) fn creation_world() -> SharedWorld {
         db::SOURCE_CREATION_MAP_ID.into(),
         MapInstance::new(db::SOURCE_CREATION_MAP_ID.into()),
     );
-    Arc::new(Mutex::new(world))
+    crate::world::share(world)
 }
 
 pub(super) async fn create(world: &SharedWorld, url: &str, account: &str, name: &str) -> S2cMsg {
@@ -89,7 +88,7 @@ async fn chinese_name_round_trips_through_create_select_and_snapshot() {
     .selected
     .expect("selected character");
     let snapshot = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         decode_s2c(&encode_s2c(&S2cMsg::NpcSpawned {
             npc: player_view(&selected.player, &world.data),
         }))

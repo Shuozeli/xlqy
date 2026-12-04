@@ -1853,6 +1853,7 @@ dependencies = [
  "clap",
  "encoding_rs",
  "engine-clock",
+ "engine-host",
  "engine-net",
  "engine-persist",
  "engine-session",

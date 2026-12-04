@@ -8,7 +8,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 use xlqy3_shared::models::{C2sMsg, NpcTemplate, Profession, SkillEntry};
 
@@ -114,7 +113,7 @@ async fn catch_fixture(
     world.online.insert(player.name.clone(), player.clone());
     CatchFixture {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         target_id: npc.id,
         target_x: npc.x,
         target_y: npc.y,
@@ -164,7 +163,7 @@ async fn cast_catch(f: &mut CatchFixture) -> Vec<S2cMsg> {
     }
     for _ in 0..40 {
         f.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(std::time::Duration::from_millis(40))
@@ -201,7 +200,7 @@ async fn catch_skill_always_captures_an_eligible_full_hp_monster() {
         // Arrange
         let mut f = catch_fixture(seed, "山鸡", 3, 10).await;
         {
-            let world = f.world.lock().await;
+            let world = f.world.lease().await;
             let definition = world.data.items.definition("山鸡").expect("山鸡 pet item");
             assert_eq!(definition.kind.source_id, 8, "山鸡 is a source pet item");
             assert_eq!(bag_count(&f.player, "山鸡"), 0);
@@ -211,7 +210,7 @@ async fn catch_skill_always_captures_an_eligible_full_hp_monster() {
         let frames = cast_catch(&mut f).await;
 
         // Assert
-        let world = f.world.lock().await;
+        let world = f.world.lease().await;
         assert_eq!(bag_count(&f.player, "山鸡"), 1, "seed {seed}: {frames:?}");
         assert!(system_texts(&frames).is_empty(), "seed {seed}: {frames:?}");
         assert!(
@@ -239,7 +238,7 @@ async fn catch_skill_still_rejects_a_monster_above_the_caster_level() {
     let frames = cast_catch(&mut f).await;
 
     // Assert
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     assert_eq!(
         system_texts(&frames),
         vec!["不能捕捉比自己等级高的动物".to_string()]
@@ -257,7 +256,7 @@ async fn catch_skill_still_rejects_a_monster_with_no_pet_item() {
     let mut f = catch_fixture(3, "不可捕捉测试怪", 1, 10).await;
     assert!(f
         .world
-        .lock()
+        .lease()
         .await
         .data
         .items
@@ -268,7 +267,7 @@ async fn catch_skill_still_rejects_a_monster_with_no_pet_item() {
     let frames = cast_catch(&mut f).await;
 
     // Assert
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     assert_eq!(
         system_texts(&frames),
         vec!["此动物/怪物无法捕捉".to_string()]

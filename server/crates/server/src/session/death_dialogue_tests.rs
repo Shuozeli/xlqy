@@ -1,7 +1,5 @@
 use super::*;
 use std::path::Path;
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{DialogueNodeKind, Gender};
 
 fn dialogue_response() -> C2sMsg {
@@ -69,7 +67,7 @@ fn death_dialogue_world(player: &PlayerState) -> SharedWorld {
         crate::world::MapInstance::new("杭州城".into()),
     );
     world.online.insert(player.name.clone(), player.clone());
-    Arc::new(Mutex::new(world))
+    crate::world::share(world)
 }
 
 #[tokio::test]
@@ -120,7 +118,11 @@ async fn lethal_player_hit_starts_the_exact_source_revive_menu() {
     assert!(!allow_cancel);
     assert!(player.dead);
     assert_eq!(player.life, 0);
-    assert!(world.lock().await.task_dialogues.contains_key(&player.name));
+    assert!(world
+        .lease()
+        .await
+        .task_dialogues
+        .contains_key(&player.name));
 }
 
 #[test]
@@ -171,7 +173,7 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
     };
     let choice_id = choices[0].id.clone();
     let mut dialogue = world
-        .lock()
+        .lease()
         .await
         .task_dialogues
         .remove(&player.name)
@@ -179,7 +181,7 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
 
     // Act
     let suspended = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let online_players = world.source_connection_snapshot();
         let crate::world::World {
             data: game_data,
@@ -227,7 +229,7 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
         .expect("source revive effect delay");
     tokio::time::sleep(sleep_deadline.saturating_duration_since(Instant::now())).await;
     let response = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let online_players = world.source_connection_snapshot();
         let crate::world::World {
             data: game_data,
@@ -409,13 +411,13 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
     publication.synchronize_durable_variables(&player);
     publication.publish(&world).await;
     let mut dialogue = world
-        .lock()
+        .lease()
         .await
         .task_dialogues
         .remove(&player.name)
         .expect("published death dialogue");
     let paid_menu = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         respond_in_world(
             &mut world,
             &mut dialogue,
@@ -425,7 +427,7 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
         )
     };
     let weak = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         respond_in_world(
             &mut world,
             &mut dialogue,
@@ -442,7 +444,7 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
 
     // Act
     let resumed = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         resume_in_world(&mut world, &mut dialogue, &mut player)
     };
 

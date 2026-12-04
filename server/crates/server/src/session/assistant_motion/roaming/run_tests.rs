@@ -4,8 +4,8 @@ use crate::{
     session::assistant_cast::SessionPort,
     world::{npc_view, SessionVisibility, World},
 };
-use std::{collections::HashMap, sync::Arc};
-use tokio::sync::{mpsc, Mutex};
+use std::collections::HashMap;
+use tokio::sync::mpsc;
 use xlqy3_shared::models::{
     EntityState, ItemContainer, ItemSlot, NpcTemplate, PendingItemUse, PlayerState, S2cMsg,
 };
@@ -24,7 +24,12 @@ fn pending_item_use() -> PendingItemUse {
     }
 }
 
-fn fixture() -> (Arc<Mutex<World>>, PlayerState, SessionVisibility, Intent) {
+fn fixture() -> (
+    crate::world::SharedWorld,
+    PlayerState,
+    SessionVisibility,
+    Intent,
+) {
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map("漫游走廊", 7, 1, vec![0; 7]);
     let mut world = World::new(
@@ -96,7 +101,7 @@ fn fixture() -> (Arc<Mutex<World>>, PlayerState, SessionVisibility, Intent) {
         .map(npc_view)
         .collect::<Vec<_>>();
     let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
-    (Arc::new(Mutex::new(world)), player, visibility, intent)
+    (crate::world::share(world), player, visibility, intent)
 }
 
 #[tokio::test]
@@ -108,7 +113,7 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
     player.move_running = false;
     player.pending_item_use = Some(pending_item_use());
     let (mut map_events, mut peer_visibility) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -145,7 +150,7 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
         port.player.pending_item_use.is_none(),
         "accepted first Run cancels item preparation"
     );
-    assert!(world.lock().await.online[&port.player.name]
+    assert!(world.lease().await.online[&port.player.name]
         .pending_item_use
         .is_none());
     let events = std::iter::from_fn(|| map_events.try_recv().ok()).collect::<Vec<_>>();
@@ -172,7 +177,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
     player.entity_state = EntityState::Stand;
     player.move_running = false;
     let (mut distant_team, mut distant_other_map, mut distant_nonteam) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -230,7 +235,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
 
     // Assert: the distant teammate gets precisely the owner's movement ID;
     // a map-wide broadcast alone cannot reach either distant session.
-    let movement_id = world.lock().await.assistant_navigations[&port.player.name].movement_id;
+    let movement_id = world.lease().await.assistant_navigations[&port.player.name].movement_id;
     assert!(!port.response.is_empty(), "owner receives its first plan");
     assert!(matches!(
         distant_team.try_recv(),
@@ -251,7 +256,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
     player.entity_state = EntityState::Stand;
     player.move_running = false;
     let mut teammate_events = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world
             .data_mut()
             .passability
@@ -331,7 +336,7 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
     player.x = 96;
     player.pending_item_use = Some(pending_item_use());
     let mut peer_events = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
         world.maps[&player.map].subscribe()
     };
@@ -347,7 +352,7 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
         visibility: &mut visibility,
         response: crate::session::Out::new(),
     };
-    let original = world.lock().await.assistant_navigations[&port.player.name].clone();
+    let original = world.lease().await.assistant_navigations[&port.player.name].clone();
 
     // Act
     roam(&mut port, &intent, 2_000).await.unwrap();
@@ -374,7 +379,7 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
         if reaffirmed.movement_id == 55 && reaffirmed.reaffirm_seq == 2
             && (reaffirmed.position.x, reaffirmed.position.y) == (128, 16)
             && (reaffirmed.destination.x, reaffirmed.destination.y) == (288, 16)));
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(world.next_assistant_movement_id, 55);
     assert_eq!(route.movement_id, original.movement_id);
@@ -392,8 +397,8 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
     let (world, mut player, mut visibility, intent) = fixture();
     player.effects.timers[crate::effects::TIMER_FIXUP] = 1;
     player.pending_item_use = Some(pending_item_use());
-    let mut peer_events = world.lock().await.maps[&player.map].subscribe();
-    let original = world.lock().await.assistant_navigations[&player.name].clone();
+    let mut peer_events = world.lease().await.maps[&player.map].subscribe();
+    let original = world.lease().await.assistant_navigations[&player.name].clone();
     let mut revision = 0;
     let mut map_rx = None;
     let mut port = SessionPort {
@@ -414,7 +419,7 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
     assert!(port.response.is_empty());
     assert!(port.player.pending_item_use.is_some());
     assert!(peer_events.try_recv().is_err());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(runtime.pending_navigation_id, Some(8));
@@ -432,7 +437,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
     player.move_running = false;
     player.pending_item_use = Some(pending_item_use());
     let (intent, original, mut peer_events) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
         runtime.pending_navigation_id = Some(9);
         runtime.remember_roam_destination_for_test((416, 16));
@@ -468,7 +473,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
     assert!(port.response.is_empty());
     assert!(port.player.pending_item_use.is_some());
     assert!(peer_events.try_recv().is_err());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(route.movement_id, original.movement_id);
     assert_eq!(route.navigation_id, original.navigation_id);
@@ -484,7 +489,7 @@ async fn changed_random_destination_waits_for_the_next_waypoint() {
     // original path and browser plan are still active within this callback.
     let (world, mut player, mut visibility, intent) = fixture();
     world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get_mut(&player.name)
@@ -502,14 +507,14 @@ async fn changed_random_destination_waits_for_the_next_waypoint() {
         visibility: &mut visibility,
         response: crate::session::Out::new(),
     };
-    let original = world.lock().await.assistant_navigations[&port.player.name].clone();
+    let original = world.lease().await.assistant_navigations[&port.player.name].clone();
 
     // Act
     roam(&mut port, &intent, 2_000).await.unwrap();
 
     // Assert
     assert!(port.response.is_empty());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(world.next_assistant_movement_id, 55);
     assert_eq!(route.movement_id, original.movement_id);
@@ -525,7 +530,7 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
     // random coordinate or the latest manual click.
     let (world, mut player, mut visibility, intent) = fixture();
     let (original, mut peer_events, run_id, revision) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let original = world.assistant_navigations[&player.name].clone();
         let peer_events = world.maps[&player.map].subscribe();
         let runtime = &world.assistant_runtimes[&player.name];
@@ -563,7 +568,7 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
             && reaffirmed.run_id == run_id
             && reaffirmed.assistant_runtime_revision == revision)
     );
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(route.movement_id, original.movement_id);
     assert_eq!(route.waypoints, original.waypoints);
@@ -578,7 +583,7 @@ fn on_run_replans_the_deferred_roam_at_a_waypoint_with_live_occupancy() {
     // Arrange: the remembered destination changed while Run was active, and
     // a visible NPC stood on the route before OnRun reached its next point.
     let (world, mut player, visibility, _) = fixture();
-    let mut world = world.try_lock().unwrap();
+    let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     route.pending_destination = Some((416, 16));
     (player.x, player.y) = (96, 16);
@@ -608,7 +613,7 @@ async fn fresh_roam_id_adopts_a_running_chase_without_new_pathfinding() {
     // dropped it; the reducer now owns a fresh roam ID while Run continues.
     let (world, mut player, mut visibility, intent) = fixture();
     let (original_id, original_waypoints) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let target_id = world.maps["漫游走廊"].npcs[0].id.clone();
         let chase_intent = Intent::NavigateToEntity {
             run_id: 1,
@@ -647,7 +652,7 @@ async fn fresh_roam_id_adopts_a_running_chase_without_new_pathfinding() {
 
     // Assert
     assert!(port.response.is_empty());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
     assert_eq!(world.next_assistant_movement_id, 55);
     assert_eq!(route.navigation_id, 8);
@@ -663,7 +668,7 @@ fn final_waypoint_stands_before_consuming_deferred_destination() {
     // Arrange: source OnRun ends the current path at its final waypoint
     // before the deferred m_Dest can trigger a fresh FindPath.
     let (world, mut player, visibility, _) = fixture();
-    let mut world = world.try_lock().unwrap();
+    let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     let old_end = route.fixed_destination.unwrap();
     (player.x, player.y) = old_end;
@@ -686,7 +691,7 @@ fn deferred_replan_refreshes_arrival_target_within_a_multi_frame_batch() {
     // Arrange: the old endpoint lies on the new route. A cached old target
     // would falsely report Reached before the new destination is approached.
     let (world, mut player, visibility, _) = fixture();
-    let mut world = world.try_lock().unwrap();
+    let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     route.waypoints.truncate(2);
     route.fixed_destination = Some((160, 16));

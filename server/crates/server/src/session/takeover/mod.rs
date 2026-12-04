@@ -140,7 +140,7 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
         return true;
     }
     world
-        .lock()
+        .lease()
         .await
         .recent_takeovers
         .record(account, Instant::now());

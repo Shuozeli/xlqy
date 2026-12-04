@@ -42,14 +42,14 @@ impl ScriptGateHolder {
 /// Hold the gate for `character`, re-entering a hold it already has.
 pub(crate) async fn acquire(world: &SharedWorld, character: &str) -> ScriptGate {
     let lock = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         if let Some(gate) = world.source_script_gate_holder.held_by(character) {
             return gate;
         }
         world.source_death_script_lock.clone()
     };
     let gate = Arc::new(lock.lock_owned().await);
-    world.lock().await.source_script_gate_holder = ScriptGateHolder {
+    world.lease().await.source_script_gate_holder = ScriptGateHolder {
         character: character.to_owned(),
         gate: Arc::downgrade(&gate),
     };
@@ -63,12 +63,12 @@ mod tests {
     use std::time::Duration;
 
     fn shared_world() -> SharedWorld {
-        Arc::new(tokio::sync::Mutex::new(crate::world::World::new(
+        crate::world::share(crate::world::World::new(
             HashMap::new(),
             crate::skills::SkillCatalogue::default(),
             crate::passability::PassabilityMap::new(),
             crate::mounts::MountCatalogue::default(),
-        )))
+        ))
     }
 
     #[tokio::test]

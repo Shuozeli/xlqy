@@ -81,7 +81,7 @@ fn world(victim: &PlayerState, others: &[PlayerState]) -> SharedWorld {
     for player in std::iter::once(victim).chain(others) {
         online(&mut world, player);
     }
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn died_entries(player: &PlayerState) -> Vec<String> {
@@ -98,7 +98,7 @@ async fn monster_kill_logs_the_monster_as_killer_once() {
     // Arrange
     let mut player = victim();
     let world = world(&player, &[]);
-    let npc_id = world.lock().await.maps[MAP].npcs[0].id.clone();
+    let npc_id = world.lease().await.maps[MAP].npcs[0].id.clone();
     let mut watch = crate::player_log::PlayerLogWatch::new(&player);
     let hit = NpcAggroHit {
         map_id: MAP.into(),

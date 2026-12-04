@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::world::{player_entity_id, tick_once, NpcAggroHit, World};
-use std::{collections::HashMap, path::Path, sync::Arc};
+use std::{collections::HashMap, path::Path};
 use tokio::sync::{broadcast, mpsc};
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, EntityState, NpcTargetKind, PlayerState, S2cMsg,
@@ -86,7 +86,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
     let (hit_tx, hits) = mpsc::unbounded_channel();
     world.mailboxes.npc_hits.attach(player.name.clone(), hit_tx);
     Scenario {
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         npc_id,
         events,
         hits,

@@ -1,9 +1,8 @@
 //! GM operations commands through the session helpers.
 
 use std::collections::HashMap;
-use std::sync::Arc;
 
-use tokio::sync::{mpsc, Mutex};
+use tokio::sync::mpsc;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 use xlqy3_shared::welfare::RewardGrant;
 
@@ -58,7 +57,7 @@ fn gold_grant(gold: i64) -> RewardGrant {
 #[tokio::test]
 async fn a_player_account_cannot_use_operations_commands() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let mut player = PlayerState {
         name: "玩家".into(),
         ..PlayerState::default()
@@ -77,7 +76,7 @@ async fn ledger_lists_a_characters_rows_newest_first() {
     let mut inner = world();
     inner.record_reward_grants("acct", "目标", vec![gold_grant(10), gold_grant(20)]);
     inner.record_reward_grants("acct", "别人", vec![gold_grant(30)]);
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
 
     // Act
@@ -95,7 +94,7 @@ async fn revoking_an_own_row_takes_it_back_and_records_a_reversal() {
     // Arrange
     let mut inner = world();
     inner.record_reward_grants("acct", GM, vec![gold_grant(10_000)]);
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
 
     // Act
@@ -122,7 +121,7 @@ async fn a_revoked_row_cannot_be_revoked_twice() {
             ..RewardGrant::default()
         }],
     );
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
 
     // Act
@@ -140,7 +139,7 @@ async fn revoking_another_online_characters_row_goes_to_its_session() {
     inner.record_reward_grants("acct", "目标", vec![gold_grant(500)]);
     let (sender, mut receiver) = mpsc::unbounded_channel();
     inner.mailboxes.remote_recall.attach("目标".into(), sender);
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
 
     // Act
@@ -161,7 +160,7 @@ async fn revoking_for_an_offline_character_is_refused() {
     // Arrange
     let mut inner = world();
     inner.record_reward_grants("acct", "离线", vec![gold_grant(500)]);
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
 
     // Act
@@ -179,7 +178,7 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
     let (second, mut second_rx) = mpsc::unbounded_channel();
     inner.mailboxes.remote_recall.attach("甲".into(), first);
     inner.mailboxes.remote_recall.attach("乙".into(), second);
-    let world = Arc::new(Mutex::new(inner));
+    let world = crate::world::share(inner);
     let mut player = gm();
     let messages = command(&mut player, &world, " 全服奖励 元神 100").await;
     let Ok(RemoteRecallSessionEvent::Operations(event)) = first_rx.try_recv() else {
@@ -217,7 +216,7 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
 #[tokio::test]
 async fn an_unknown_grant_item_is_refused() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let mut player = gm();
 
     // Act
@@ -230,13 +229,13 @@ async fn an_unknown_grant_item_is_refused() {
 #[tokio::test]
 async fn event_commands_start_and_stop_a_timed_event() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let mut player = gm();
 
     // Act
     let started = command(&mut player, &world, " 活动 开始 七星洞二层").await;
     let running = world
-        .lock()
+        .lease()
         .await
         .event_overrides
         .get(&MinuteEvent::QiXingDong)
@@ -257,7 +256,7 @@ async fn event_commands_start_and_stop_a_timed_event() {
 #[tokio::test]
 async fn ordinary_chat_is_not_an_operations_command() {
     // Arrange
-    let world = Arc::new(Mutex::new(world()));
+    let world = crate::world::share(world());
     let mut player = gm();
     let mut written = crate::session::Out::new();
 

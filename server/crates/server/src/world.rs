@@ -220,7 +220,7 @@ pub(crate) async fn player_lifecycle_snapshot_for_event(
     event: &S2cMsg,
     viewer_name: &str,
 ) -> Option<PlayerLifecycleSnapshot> {
-    player_lifecycle_snapshot_for_event_in(&mut *world.lock().await, event, viewer_name)
+    player_lifecycle_snapshot_for_event_in(&mut *world.lease().await, event, viewer_name)
 }
 
 /// [`player_lifecycle_snapshot_for_event`] on the world itself (inside a world job).
@@ -6982,7 +6982,15 @@ impl World {
     }
 }
 
-pub type SharedWorld = Arc<Mutex<World>>;
+/// The world behind its owner (stage 3a-5): code takes the world with a
+/// lease (`lease().await`), queued with the owner's jobs. The owner is
+/// passive for now: it has no task and only grants leases.
+pub type SharedWorld = engine_host::Owner<World, String>;
+
+/// Put `world` behind its owner.
+pub fn share(world: World) -> SharedWorld {
+    engine_host::Owner::passive(world, "world")
+}
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -9112,7 +9120,7 @@ mod tests {
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = mpsc::unbounded_channel();
         world.mailboxes.combat.attach(target.name.clone(), sender);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
 
         tick_once(&world).await;
 
@@ -9260,10 +9268,10 @@ mod tests {
             remaining_ticks: 1,
             hit: hits[0].clone(),
         });
-        let shared = Arc::new(Mutex::new(world));
+        let shared = crate::world::share(world);
         tick_once(&shared).await;
 
-        let world = shared.lock().await;
+        let world = shared.lease().await;
         let map = &world.maps["测试地图"];
         let summon = map.find_npc(&summon_id).expect("killed summon slot");
         assert_eq!(summon.hp, 0);
@@ -10424,13 +10432,13 @@ mod tests {
         );
         let mut events = map.subscribe();
         source_world.maps.insert(map.name.clone(), map);
-        let world = Arc::new(Mutex::new(source_world));
+        let world = crate::world::share(source_world);
 
         for _ in 0..9 {
             tick_once(&world).await;
         }
         {
-            let world = world.lock().await;
+            let world = world.lease().await;
             let floor = &world.maps["测试地图"].floor_items[0];
             assert_eq!((floor.protect_ticks, floor.life_ticks), (30, 90));
             assert_eq!(floor.owner, "伤害最高者");
@@ -10438,7 +10446,7 @@ mod tests {
 
         tick_once(&world).await;
         {
-            let world = world.lock().await;
+            let world = world.lease().await;
             let floor = &world.maps["测试地图"].floor_items[0];
             assert_eq!((floor.protect_ticks, floor.life_ticks), (20, 80));
         }
@@ -10446,7 +10454,7 @@ mod tests {
             tick_once(&world).await;
         }
         {
-            let world = world.lock().await;
+            let world = world.lease().await;
             let floor = &world.maps["测试地图"].floor_items[0];
             assert!(floor.owner.is_empty());
             assert_eq!((floor.protect_ticks, floor.life_ticks), (0, 60));
@@ -10454,7 +10462,7 @@ mod tests {
         for _ in 0..60 {
             tick_once(&world).await;
         }
-        assert!(world.lock().await.maps["测试地图"].floor_items.is_empty());
+        assert!(world.lease().await.maps["测试地图"].floor_items.is_empty());
         // The ninety ticks cross minute-script passes, whose timed-event
         // broadcasts (world messages, depending on the local time the test
         // runs at) share the map channel; only floor events matter here.
@@ -11708,7 +11716,7 @@ mod tests {
         });
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far.clone());
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -11728,7 +11736,7 @@ mod tests {
         assert!(matches!(introduced.as_slice(), [S2cMsg::NpcSpawned { .. }]));
         // A later ordinary position update crosses the near boundary again
         // before the old map departure drains.
-        world.lock().await.online.get_mut(&far.name).unwrap().x = 240;
+        world.lease().await.online.get_mut(&far.name).unwrap().x = 240;
 
         // Act: cross-channel delivery reverses publication order.
         let late_departure = visibility
@@ -11784,7 +11792,7 @@ mod tests {
             .parties
             .accept_invite(&viewer.name, &near)
             .expect("source teammate");
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let new_spawn = visibility
             .filter_map_event_with_world(
                 S2cMsg::NpcSpawned {
@@ -11799,7 +11807,7 @@ mod tests {
         assert!(matches!(new_spawn, Some(S2cMsg::NpcChanged { .. })));
         // A later ordinary position update crosses back to far before the
         // old private departure drains.
-        world.lock().await.online.get_mut(&near.name).unwrap().x = 5_000;
+        world.lease().await.online.get_mut(&near.name).unwrap().x = 5_000;
 
         // Act
         let late_departure = crate::session::prepare_private_session_messages_with_visibility(
@@ -11852,7 +11860,7 @@ mod tests {
             .parties
             .accept_invite(&observer.name, &near)
             .expect("source teammate");
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = observer.clone();
         let mut visibility = SessionVisibility::new(
             &observer.name,
@@ -11947,7 +11955,7 @@ mod tests {
             .parties
             .accept_invite(&observer.name, &far)
             .expect("source teammate");
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = observer.clone();
         let mut visibility = SessionVisibility::new(
             &observer.name,
@@ -12010,7 +12018,7 @@ mod tests {
             .insert(view.id.clone());
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far);
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
 
         // Act
         let departure = visibility
@@ -12048,7 +12056,7 @@ mod tests {
         let far_view = player_view_with(&far, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far.clone());
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -12063,7 +12071,7 @@ mod tests {
             S2cMsg::NpcSpawned { npc: far_view },
         )
         .await;
-        world.lock().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
+        world.lease().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
 
         // Act
         let departure = visibility
@@ -12095,7 +12103,7 @@ mod tests {
         };
         let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
-        let world = Arc::new(Mutex::new(validation_world()));
+        let world = crate::world::share(validation_world());
 
         // Act
         let departure = visibility
@@ -12133,7 +12141,7 @@ mod tests {
         let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(near.name.clone(), near);
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -12150,7 +12158,7 @@ mod tests {
                 &world,
             )
             .await;
-        world.lock().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
+        world.lease().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
 
         // Act
         let departure = crate::session::prepare_private_session_messages_with_visibility(
@@ -12188,7 +12196,7 @@ mod tests {
         world_state
             .online
             .insert(current.name.clone(), current.clone());
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -12231,7 +12239,7 @@ mod tests {
         world_state
             .online
             .insert(former.name.clone(), former.clone());
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -12287,7 +12295,7 @@ mod tests {
         world_state
             .online
             .insert(teammate.name.clone(), teammate.clone());
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
             map: "杭州城".into(),
@@ -12326,7 +12334,7 @@ mod tests {
         let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far);
-        let world = Arc::new(Mutex::new(world_state));
+        let world = crate::world::share(world_state);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
 
         // Act
@@ -12751,18 +12759,18 @@ mod tests {
         world.online.insert(nearest.name.clone(), nearest);
         world.register_npc_detection_player("先到者", 0);
         world.register_npc_detection_player("最近者", 0);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
 
         for _ in 0..9 {
             tick_once(&world).await;
         }
-        assert!(world.lock().await.maps["杭州城"].npcs[0]
+        assert!(world.lease().await.maps["杭州城"].npcs[0]
             .target_player
             .is_empty());
 
         tick_once(&world).await;
 
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert_eq!(world.maps["杭州城"].npcs[0].target_player, "先到者",);
         assert_eq!(world.online["先到者"].life, 5);
         assert_eq!(world.online["最近者"].life, 5);
@@ -12812,14 +12820,14 @@ mod tests {
         world.online.insert(member.name.clone(), member);
         world.register_npc_detection_player("隔墙队长", 0);
         world.register_npc_detection_player("近处队员", 0);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
 
         for _ in 0..10 {
             tick_once(&world).await;
         }
 
         assert_eq!(
-            world.lock().await.maps["测试地图"].npcs[0].target_player,
+            world.lease().await.maps["测试地图"].npcs[0].target_player,
             "隔墙队长",
         );
     }
@@ -13078,7 +13086,7 @@ mod tests {
         world.online.insert(player.name.clone(), player);
         let (sender, mut receiver) = mpsc::unbounded_channel();
         world.mailboxes.npc_hits.attach("少侠".into(), sender);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
 
         tick_once(&world).await;
         assert!(receiver.try_recv().is_err());
@@ -13219,20 +13227,20 @@ mod tests {
         let id = npc.id.clone();
         map.npcs.push(npc);
         world.maps.insert("测试地图".into(), map);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
 
         for _ in 0..9 {
             tick_once(&world).await;
         }
         {
-            let locked = world.lock().await;
+            let locked = world.lease().await;
             let npc = locked.maps["测试地图"].find_npc(&id).unwrap();
             assert_eq!(npc.relive_timer, 10);
             assert_eq!(npc.state, EntityState::Dead);
         }
 
         tick_once(&world).await;
-        let locked = world.lock().await;
+        let locked = world.lease().await;
         let npc = locked.maps["测试地图"].find_npc(&id).unwrap();
         assert_eq!(npc.relive_timer, 0);
         assert_eq!(npc.state, EntityState::Stand);
@@ -13873,11 +13881,11 @@ mod tests {
             0,
             0,
         ));
-        let world = Arc::new(Mutex::new(source_world));
+        let world = crate::world::share(source_world);
 
         tick_once(&world).await;
 
-        let world = world.lock().await;
+        let world = world.lease().await;
         assert_eq!(world.source_reward_timer_ticks, 0);
         assert_eq!(world.source_death_scripts.task_reward_count(), 0);
     }
@@ -14060,7 +14068,7 @@ mod tests {
 
 pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
     let (source_reward_lock, source_global_experience) = {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         // Team slots held for a reconnect (60 s) that ran out.
         crate::session::expire_team_grace(&mut w);
         w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
@@ -14259,7 +14267,11 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
         // character save commits. Waiting here prevents the global 24-hour
         // clear from being resurrected by a failed-script state rollback.
         let _guard = lock.lock_owned().await;
-        world.lock().await.source_death_scripts.clear_task_rewards();
+        world
+            .lease()
+            .await
+            .source_death_scripts
+            .clear_task_rewards();
     }
     source_global_experience
 }
@@ -14288,7 +14300,7 @@ pub(crate) fn source_global_experience_at(time: chrono::NaiveTime) -> Option<i32
 }
 
 pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
-    let mut w = world.lock().await;
+    let mut w = world.lease().await;
     let now_ms = w.simulation_clock.unix_time_ms();
     let now = w.simulation_clock.now();
     let mut owners_by_map: HashMap<String, HashSet<String>> = HashMap::new();
@@ -14321,7 +14333,7 @@ pub(crate) const SOURCE_WORLD_PACING: engine_clock::pacing::Pacing =
 
 pub async fn tick_loop(world: SharedWorld, storage_url: String) {
     let (clock, debug_simulation) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
     let mut deadline = clock.now();
@@ -14379,7 +14391,7 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
             // Acknowledge after movement, the ordinary 1 Hz AI pass, and any
             // resulting transaction. Direct debug tick_once calls cannot
             // advance this marker or manufacture natural timer evidence.
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             let phase = &mut world.debug_world_tick_phase;
             phase.completed_frames = phase.completed_frames.saturating_add(1);
             if decision_due {

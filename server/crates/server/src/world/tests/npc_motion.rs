@@ -263,14 +263,14 @@ async fn movement_clock_does_not_advance_world_timers_or_follow_calendar_jumps()
     owner.name = "主人".into();
     owner.map = "测试地图".into();
     world.online.insert(owner.name.clone(), owner);
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     clock.advance(Duration::from_millis(40)).unwrap();
     // Act
     tick_npc_movement(&world).await;
     clock.set_unix_time_ms(1_000_000).unwrap();
     tick_npc_movement(&world).await;
     // Assert
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert_eq!(w.maps["测试地图"].npcs[0].x, 164);
     assert_eq!(w.source_reward_timer_ticks, 0);
     assert_eq!(w.npc_map_ticks, 0);
@@ -409,7 +409,7 @@ async fn every_entity_introduction_writes_flatbuffer_projection_before_its_activ
         let expected = xlqy3_shared::encode::encode_s2c(&projection);
         let mut world = validation_world();
         world.maps.insert(map.name.clone(), map);
-        let world = Arc::new(Mutex::new(world));
+        let world = crate::world::share(world);
         let mut output = crate::session::Out::new();
         // Act
         crate::session::npc_motion::write_projection(&world, "测试地图", &mut output, projection)
@@ -446,7 +446,7 @@ async fn projection_replay_does_not_leak_paths_for_unintroduced_or_wrong_map_act
     };
     let mut world = validation_world();
     world.maps.insert(map.name.clone(), map);
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     // Act
     let hidden = crate::session::npc_motion::plans_for_projection(
         &world,
@@ -464,7 +464,7 @@ async fn projection_replay_does_not_leak_paths_for_unintroduced_or_wrong_map_act
 async fn wait_world(world: &SharedWorld, condition: impl Fn(&World) -> bool) {
     tokio::time::timeout(Duration::from_secs(2), async {
         loop {
-            if condition(&*world.lock().await) {
+            if condition(&*world.lease().await) {
                 break;
             }
             tokio::task::yield_now().await;
@@ -485,7 +485,7 @@ async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25
     world
         .maps
         .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     let task = tokio::spawn(tick_loop(
         world.clone(),
         "unused-before-minute-boundary".into(),
@@ -494,11 +494,11 @@ async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25
     // Act
     clock.advance(Duration::from_millis(960)).unwrap();
     wait_world(&world, |w| w.maps["测试地图"].motion_time_ms == 10_960).await;
-    let before_second = world.lock().await.source_reward_timer_ticks;
+    let before_second = world.lease().await.source_reward_timer_ticks;
     clock.advance(Duration::from_millis(40)).unwrap();
     wait_world(&world, |w| w.source_reward_timer_ticks == 2).await;
     task.abort();
     // Assert
     assert_eq!(before_second, 1);
-    assert_eq!(world.lock().await.npc_map_ticks, 2);
+    assert_eq!(world.lease().await.npc_map_ticks, 2);
 }

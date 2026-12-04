@@ -20,7 +20,7 @@ pub(in crate::session) async fn interrupt(
     }
     let owner = port
         .world
-        .lock()
+        .lease()
         .await
         .assistant_navigations
         .get(&port.player.name)

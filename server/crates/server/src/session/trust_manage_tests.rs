@@ -2,8 +2,6 @@
 //! client clears its pending logout instead of disconnecting (SYS-01).
 
 use super::*;
-use std::sync::Arc;
-use tokio::sync::Mutex;
 
 fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
     crate::session::outgoing::game_messages(bytes)
@@ -20,7 +18,7 @@ fn trust_world(player: &PlayerState) -> SharedWorld {
         player.map.clone(),
         crate::world::MapInstance::new(player.map.clone()),
     );
-    Arc::new(Mutex::new(world))
+    crate::world::share(world)
 }
 
 #[tokio::test]

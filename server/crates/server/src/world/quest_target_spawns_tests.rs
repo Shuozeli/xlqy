@@ -5,7 +5,6 @@ use crate::world::{
     load_npc_templates, MapInstance, NpcInstance, SharedWorld, SourceMapNpcCatalogue, World,
 };
 use rand::SeedableRng;
-use std::sync::Arc;
 use xlqy3_shared::models::{EntityState, NpcSpawnOrigin, PlayerState};
 
 const ELING_MAPS: [&str; 3] = ["天台山", "天目山", "雁荡山"];
@@ -342,7 +341,7 @@ async fn killing_a_fixed_spawn_completes_the_kill_count_step() {
         .task_state
         .source_kill_counts
         .insert("锤象魔".into(), 3);
-    let world: SharedWorld = Arc::new(tokio::sync::Mutex::new(world));
+    let world: SharedWorld = crate::world::share(world);
 
     // Act
     let mut result = None;
@@ -368,7 +367,7 @@ async fn killing_a_fixed_spawn_completes_the_kill_count_step() {
     // Assert
     assert!(result.is_some());
     assert_eq!(player.task_state.source_kill_counts.get("锤象魔"), Some(&4));
-    let world = world.lock().await;
+    let world = world.lease().await;
     let npc = world.maps["巫山秘道"]
         .find_npc(&target_id)
         .expect("a killed fixed spawn waits to respawn instead of being deleted");

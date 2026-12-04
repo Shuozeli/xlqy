@@ -11,10 +11,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld, World},
 };
 use anyhow::Result;
-use std::{
-    collections::{HashMap, HashSet},
-    sync::Arc,
-};
+use std::collections::{HashMap, HashSet};
 use xlqy3_shared::models::{C2sMsg, EntityState, ItemSlot, PlayerState, S2cMsg};
 
 struct NormalCommands {
@@ -132,7 +129,7 @@ fn fixture() -> NormalCommands {
         .insert(player.name.clone(), runtime);
     NormalCommands {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         commands: Vec::new(),
         response: crate::session::Out::new(),
         reject_stand: false,
@@ -157,7 +154,7 @@ async fn assistant_stands_then_dismounts_through_normal_handlers_without_stoppin
     assert!(!port.player.move_running);
     assert_eq!(port.player.entity_state, EntityState::Stand);
     assert!(port.player.last_mount_toggle.is_some());
-    let world = port.world.lock().await;
+    let world = port.world.lease().await;
     assert!(!world.online[&port.player.name].is_mounted());
     assert_eq!(world.assistant_runtimes[&port.player.name].run_id, 7);
     assert_ne!(
@@ -174,7 +171,7 @@ async fn assistant_stands_then_dismounts_through_normal_handlers_without_stoppin
 async fn dismount_cooldown_failure_cannot_be_mistaken_for_cast_readiness() {
     // Arrange
     let mut port = fixture();
-    port.player.last_mount_toggle = Some(port.world.lock().await.simulation_clock.now());
+    port.player.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
@@ -190,7 +187,7 @@ async fn low_obstacle_keeps_the_mount_and_preserves_the_normal_failure_prompt() 
     // Arrange
     let mut port = fixture();
     port.world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
@@ -294,7 +291,7 @@ async fn in_progress_resource_action_is_preserved_without_sending_stand() {
 async fn cooldown_expiry_allows_later_dismount_using_the_controlled_clock() {
     // Arrange
     let mut port = fixture();
-    let clock = port.world.lock().await.simulation_clock.clone();
+    let clock = port.world.lease().await.simulation_clock.clone();
     port.player.last_mount_toggle = Some(clock.now());
     assert!(!prepare(&mut port).await.unwrap());
     clock.advance(std::time::Duration::from_secs(1)).unwrap();

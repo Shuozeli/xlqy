@@ -1239,7 +1239,7 @@ async fn try_reconnect_managed_character(
     client_kind: xlqy3_shared::models::ClientKind,
 ) -> Result<Option<ConnectedCharacterOwnership>> {
     let (claim_token, command_tx) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let Some(managed) = world.managed_characters.get_mut(character) else {
             if world
                 .managed_characters
@@ -1265,7 +1265,7 @@ async fn try_reconnect_managed_character(
         })
         .is_err()
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         if let Some(managed) = world.managed_characters.get_mut(character) {
             if managed.claim_token.as_deref() == Some(claim_token.as_str()) {
                 managed.claim_token = None;
@@ -1276,7 +1276,7 @@ async fn try_reconnect_managed_character(
     let mut transfer = match response_rx.await {
         Ok(transfer) => transfer,
         Err(_) => {
-            let mut world = world.lock().await;
+            let mut world = world.lease().await;
             if let Some(managed) = world.managed_characters.get_mut(character) {
                 if managed.claim_token.as_deref() == Some(claim_token.as_str()) {
                     managed.claim_token = None;
@@ -1287,7 +1287,7 @@ async fn try_reconnect_managed_character(
     };
     transfer.player.trust_manage_requested = false;
 
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let valid_claim = world
         .managed_characters
         .get(character)
@@ -1570,7 +1570,7 @@ pub(crate) async fn save_and_unregister_online_player(
     player: &PlayerState,
 ) -> Result<i64> {
     let persisted = {
-        let mut locked = world.lock().await;
+        let mut locked = world.lease().await;
         match prepare_connected_disconnect_save(&mut locked, account, session_token, player) {
             Ok(persisted) => {
                 locked
@@ -1598,7 +1598,7 @@ pub(crate) async fn save_and_unregister_online_player(
                 })
                 .await
             };
-            let mut locked = world.lock().await;
+            let mut locked = world.lease().await;
             locked.disconnect_saves_in_flight.remove(&player.name);
             unregister_online_player_locked(&mut locked, &account, &player, &session_token);
             saved
@@ -1627,7 +1627,7 @@ pub(crate) async fn transition_connected_to_managed(
     let actor_token = uuid::Uuid::new_v4().to_string();
     let (command_tx, command_rx) = tokio::sync::mpsc::unbounded_channel();
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let owns_session = world
             .character_sessions
             .get(&player.name)
@@ -1728,7 +1728,7 @@ async fn expire_managed_character(
     player: &PlayerState,
 ) -> bool {
     let save_result = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let eligible = world
             .managed_characters
             .get(&player.name)
@@ -1772,7 +1772,7 @@ async fn expire_managed_character(
     };
     *revision = next_revision;
 
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let eligible = world
         .managed_characters
         .get(&player.name)
@@ -1836,9 +1836,9 @@ async fn run_managed_character(
     >,
     mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,
 ) {
-    let clock = world.lock().await.simulation_clock.clone();
+    let clock = world.lease().await.simulation_clock.clone();
     let (mut map_rx, mut visibility) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         let view = world.client_view(&player.map, player.x, player.y);
         let npcs = world.visible_entities_in(&player.map, &view, &player.name);
         let items = world.visible_floor_items_at(&player.map, player.x, player.y);
@@ -1891,7 +1891,7 @@ async fn run_managed_character(
                         response,
                     } => {
                         let valid_claim = world
-                            .lock()
+                            .lease()
                             .await
                             .managed_characters
                             .get(&player.name)
@@ -1918,7 +1918,7 @@ async fn run_managed_character(
                                 combat_reward_rx = returned.combat_reward_rx;
                                 vending_rx = returned.vending_rx;
                                 remote_recall_rx = returned.remote_recall_rx;
-                                let mut world = world.lock().await;
+                                let mut world = world.lease().await;
                                 if let Some(managed) =
                                     world.managed_characters.get_mut(&player.name)
                                 {
@@ -1954,7 +1954,7 @@ async fn run_managed_character(
                 }
                 player.manage_time_seconds =
                     player.manage_time_seconds.saturating_sub(1).max(0);
-                let mut world = world.lock().await;
+                let mut world = world.lease().await;
                 if world
                     .managed_characters
                     .get(&player.name)
@@ -2039,7 +2039,7 @@ async fn wait_for_connected_selection_release(
     let saving_deadline = tokio::time::Instant::now() + DISCONNECT_SAVE_WAIT_LIMIT;
     loop {
         let (waiting_for_same_owner, saving) = {
-            let world = world.lock().await;
+            let world = world.lease().await;
             let saving = world.disconnect_saves_in_flight.contains(character);
             let waiting = match world.character_sessions.get(character) {
                 Some(active) if active.account == account => true,
@@ -2077,12 +2077,12 @@ const DISCONNECT_SAVE_WAIT_LIMIT: Duration = Duration::from_secs(15);
 #[tokio::test]
 async fn same_owner_character_selection_waits_for_disconnect_release() {
     // Arrange
-    let world = std::sync::Arc::new(tokio::sync::Mutex::new(crate::world::World::new(
+    let world = crate::world::share(crate::world::World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
-    )));
+    ));
     let player = PlayerState {
         name: "刷新少侠".into(),
         ..PlayerState::default()
@@ -2109,19 +2109,19 @@ async fn same_owner_character_selection_waits_for_disconnect_release() {
     // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(release.await.expect("release task"));
-    assert!(world.lock().await.character_sessions.is_empty());
+    assert!(world.lease().await.character_sessions.is_empty());
 }
 
 #[cfg(test)]
 #[tokio::test]
 async fn character_selection_does_not_wait_for_a_different_owner() {
     // Arrange
-    let world = std::sync::Arc::new(tokio::sync::Mutex::new(crate::world::World::new(
+    let world = crate::world::share(crate::world::World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
-    )));
+    ));
     let player = PlayerState {
         name: "占用角色".into(),
         ..PlayerState::default()
@@ -2555,7 +2555,7 @@ pub(crate) async fn create_authenticated_character(
         }));
     }
     let (name_error, has_source_map) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         (
             source_character_creation_name_error(&name),
             world.maps.contains_key(db::SOURCE_CREATION_MAP_ID),
@@ -2590,7 +2590,7 @@ pub(crate) async fn create_authenticated_character(
         spawn_index,
     };
     let prepared = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         db::prepare_source_character_with_onboarding(&spec, |player| {
             new_character::onboard(&world, player)
         })?
@@ -2983,7 +2983,7 @@ async fn account_online_after_grace(world: &SharedWorld, account: &str, grace: D
 
 #[cfg(test)]
 async fn enter_stand_state(player: &mut PlayerState, w: &crate::world::SharedWorld, direction: u8) {
-    enter_stand_state_in(player, &mut *w.lock().await, direction)
+    enter_stand_state_in(player, &mut *w.lease().await, direction)
 }
 
 fn enter_stand_state_in(player: &mut PlayerState, w: &mut crate::world::World, direction: u8) {
@@ -4396,7 +4396,7 @@ pub(crate) async fn advance_basic_attack(
             })
         })
         .await;
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         if before.map != player.map {
             if let Some(map) = world.maps.get(&before.map) {
                 map.broadcast(S2cMsg::NpcDespawned {
@@ -5372,7 +5372,7 @@ async fn advance_effect_tick_inner(
     };
     if after_durable != before_durable {
         world
-            .lock()
+            .lease()
             .await
             .snapshot_player_nonblocking(account, revision, player);
     }
@@ -6443,7 +6443,7 @@ pub(crate) async fn advance_npc_hit(
     };
 
     world
-        .lock()
+        .lease()
         .await
         .snapshot_player_nonblocking(account, revision, player);
     let death_dialogue = if let Some((mut publication, advance)) = death_dialogue_start {
@@ -7975,7 +7975,7 @@ async fn advance_direct_trade_event(
     }
 
     let partner_name = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         let Some(session) = world.direct_trades.get(&request.session_id) else {
             let _ = request.response.send(Err("trade-session-missing"));
             return Ok(Vec::new());
@@ -8221,7 +8221,7 @@ async fn advance_remote_recall_event(
     *revision = next_revision;
 
     let (view, npcs, items, pk_mode, destination_rx) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         let map = world
             .maps
             .get(&player.map)
@@ -8249,7 +8249,7 @@ async fn advance_remote_recall_event(
     );
     // Owned before the statement: a guard temporary would live through it.
     let portals = world
-        .lock()
+        .lease()
         .await
         .data
         .source_portals
@@ -8339,7 +8339,7 @@ async fn advance_remote_teammate_mutation_event(
     }
 
     let (eligible, actor_snapshot, mut dialogue_after) = {
-        let world = world.lock().await;
+        let world = world.lease().await;
         let actor_snapshot = world.online.get(&actor_name).cloned();
         let actor_party = world.parties.find_by_member(&actor_name);
         let target_party = world.parties.find_by_member(&player.name);
@@ -8631,7 +8631,7 @@ async fn advance_remote_teammate_mutation_event(
             }
             crate::task_ir::TaskTeammateMutation::GrantSourceItem { item }
             | crate::task_ir::TaskTeammateMutation::GrantTaskItem { item } => {
-                let world = world.lock().await;
+                let world = world.lease().await;
                 if let Err(error) = crate::inventory::receive_source_item_to_bag(
                     &mut target.inventory,
                     &world.data.items,
@@ -8956,7 +8956,7 @@ async fn advance_global_item_event(
     let mut post_commit_messages = Vec::new();
     let mut save_required = false;
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let current_connected = match &owner_scope {
             crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
                 .source_connected_player_owners()?
@@ -9199,7 +9199,7 @@ pub(crate) async fn commit_global_experience_to_all(
             && (!proposal.leveled_up
                 || proposal.target.level
                     > world
-                        .lock()
+                        .lease()
                         .await
                         .online
                         .get(&expected_name)
@@ -9343,7 +9343,7 @@ async fn advance_remote_client_team_variable_event(
         return Ok(Vec::new());
     }
 
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     let still_owned = world
         .character_sessions
         .get(&player.name)
@@ -9720,7 +9720,7 @@ async fn advance_identity_rename_event(
     })
     .await;
     *revision = next_revision;
-    let mut world = world.lock().await;
+    let mut world = world.lease().await;
     if world.online.contains_key(&player.name) {
         world.online.insert(player.name.clone(), player.clone());
     }
@@ -10147,7 +10147,7 @@ async fn handle_direct_trade_command(
     match command {
         TradeCommand::Request => {
             let requested = {
-                let mut world = world.lock().await;
+                let mut world = world.lease().await;
                 let target = if !target_id.is_empty() {
                     world
                         .online
@@ -10216,7 +10216,7 @@ async fn handle_direct_trade_command(
                         .is_err()
                     {
                         world
-                            .lock()
+                            .lease()
                             .await
                             .pending_trade_invites
                             .remove(&target_name);
@@ -10242,7 +10242,7 @@ async fn handle_direct_trade_command(
         }
         TradeCommand::Accept => {
             let accepted = {
-                let mut world = world.lock().await;
+                let mut world = world.lease().await;
                 let requester = world.pending_trade_invites.get(&player.name).cloned();
                 let result = (|| -> std::result::Result<_, &'static str> {
                     let requester = requester.ok_or("trade-invitation-missing")?;
@@ -10293,7 +10293,7 @@ async fn handle_direct_trade_command(
                 Err(reason) => {
                     if reason != "trade-invitation-mismatch" {
                         world
-                            .lock()
+                            .lease()
                             .await
                             .pending_trade_invites
                             .remove(&player.name);
@@ -10331,7 +10331,7 @@ async fn handle_direct_trade_command(
             };
             let Some(requester) = requester else {
                 let reason = if world
-                    .lock()
+                    .lease()
                     .await
                     .pending_trade_invites
                     .contains_key(&player.name)
@@ -10363,7 +10363,7 @@ async fn handle_direct_trade_command(
         }
         TradeCommand::Cancel => {
             let (session_id, pending_partners) = {
-                let mut world = world.lock().await;
+                let mut world = world.lease().await;
                 let session_id = world.direct_trade_by_player.get(&player.name).cloned();
                 let mut pending_partners = Vec::new();
                 if session_id.is_none() {
@@ -10452,7 +10452,7 @@ async fn handle_direct_trade_command(
         .as_ref()
         .and_then(|result| result.as_ref().ok().cloned());
     let update = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         (|| -> std::result::Result<
             (
                 crate::direct_trade::DirectTradeSession,
@@ -12850,7 +12850,7 @@ async fn prepare_global_item_intents(
 
     let mut batches = Vec::<Batch>::new();
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         for (intent_index, intent) in intents.iter().enumerate() {
             anyhow::ensure!(
                 intent.actor_name == actor.name,
@@ -13655,7 +13655,7 @@ pub async fn handle_authenticated_msg(
     }
     if matches!(msg, xlqy3_shared::models::C2sMsg::TrustManage) {
         if world
-            .lock()
+            .lease()
             .await
             .direct_trade_by_player
             .contains_key(&player.name)
@@ -13822,7 +13822,7 @@ async fn commit_friend_mutation(
             })
         })
         .await;
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
         world.snapshot_player_nonblocking(account, revision, player);
         return Ok(true);
@@ -13899,7 +13899,7 @@ async fn commit_friend_mutation(
     *revision = actor_revision;
     let _ = proposal.commit.send(Some(target_revision));
     world
-        .lock()
+        .lease()
         .await
         .online
         .insert(player.name.clone(), player.clone());
@@ -14191,7 +14191,7 @@ pub(crate) async fn handle_assistant_tick(
     if !active {
         // The callback has already run AutoEatItem and observed Running=false.
         // Starting later at this same timestamp must not replay that callback.
-        if let Some(runtime) = world.lock().await.assistant_runtimes.get_mut(&player.name) {
+        if let Some(runtime) = world.lease().await.assistant_runtimes.get_mut(&player.name) {
             runtime.take_main_loop_callback(now_ms);
         }
         return Ok(());
@@ -14354,7 +14354,7 @@ pub(crate) async fn handle_assistant_tick(
     }
     if moved {
         world
-            .lock()
+            .lease()
             .await
             .snapshot_player_nonblocking(account, revision, player);
     }
@@ -14410,7 +14410,7 @@ pub(crate) async fn handle_assistant_tick(
     }
 
     let exchange_active = world
-        .lock()
+        .lease()
         .await
         .assistant_exchanges
         .contains_key(&player.name);
@@ -14680,7 +14680,7 @@ pub(crate) async fn handle_assistant_tick(
                 revision: runtime_revision,
             } => {
                 let owned = world
-                    .lock()
+                    .lease()
                     .await
                     .assistant_runtimes
                     .get(&player.name)
@@ -14775,7 +14775,7 @@ pub(crate) async fn handle_assistant_tick(
                 };
                 crate::session::outgoing::push_batch(writer, &mut preparation_response);
                 if !ready {
-                    let mut w = world.lock().await;
+                    let mut w = world.lease().await;
                     let observation = assistant_pickup::observe(player, &w, visibility);
                     if let Some(runtime) = w.assistant_runtimes.get_mut(&player.name) {
                         if let Some(followups) = runtime.support_preparation_failed(
@@ -14877,7 +14877,7 @@ pub(crate) async fn handle_assistant_tick(
                     };
                     crate::session::outgoing::push_batch(writer, &mut preparation_response);
                     if !ready {
-                        let mut w = world.lock().await;
+                        let mut w = world.lease().await;
                         if let Some(runtime) = w.assistant_runtimes.get_mut(&player.name) {
                             runtime.action_resolved(action_id, false, false, now_ms);
                         }
@@ -15037,7 +15037,7 @@ async fn handle_authenticated_input(
     }
     if let AuthenticatedInput::Client(msg) | AuthenticatedInput::Assistant(msg) = &input {
         let active_trade = world
-            .lock()
+            .lease()
             .await
             .direct_trade_by_player
             .contains_key(&player.name);
@@ -15063,7 +15063,7 @@ async fn handle_authenticated_input(
             if category < 5 {
                 // The stored characters come from the storage writer; the
                 // page goes out when its result arrives (`StorageResult`).
-                let world = world.lock().await;
+                let world = world.lease().await;
                 let mailbox = world.mailboxes.storage.address(&player.name);
                 let storage_url = storage_url.to_owned();
                 world.storage_writer.submit(
@@ -15148,7 +15148,7 @@ async fn handle_authenticated_input(
         | AuthenticatedInput::ScreenFadeDeadline
         | AuthenticatedInput::Client(xlqy3_shared::models::C2sMsg::ScreenFadeComplete { .. }) => {
             world
-                .lock()
+                .lease()
                 .await
                 .task_dialogues
                 .get(&player.name)
@@ -15225,7 +15225,7 @@ async fn handle_authenticated_input(
     };
     let assistant_exchange_requires_character_catalogue = match &input {
         AuthenticatedInput::AssistantExchangeScript(script_id) => world
-            .lock()
+            .lease()
             .await
             .data
             .task_ir
@@ -16167,7 +16167,7 @@ async fn handle_authenticated_input(
     } else if actor_changed || !restore_names.is_empty() {
         if actor_changed && restore_names.is_empty() {
             world
-                .lock()
+                .lease()
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {
@@ -18829,7 +18829,7 @@ async fn handle_msg_inner(
         && matches!(msg, C2sMsg::DialogueResponse { .. })
     {
         world
-            .lock()
+            .lease()
             .await
             .task_dialogues
             .get(&player.name)
@@ -23902,7 +23902,7 @@ async fn handle_msg_inner(
             | TeamControlKind::InspectCoordinates => {
                 let target = target.trim();
                 let response = {
-                    let w = world.lock().await;
+                    let w = world.lease().await;
                     (|| {
                         if target.is_empty() || target == player.name {
                             return None;
@@ -24685,7 +24685,7 @@ async fn handle_msg_inner(
                     );
                     let retry_node = dialogue.pending_message();
                     world
-                        .lock()
+                        .lease()
                         .await
                         .task_dialogues
                         .insert(player.name.clone(), dialogue);
@@ -27596,7 +27596,7 @@ async fn complete_pending_item_use(
     } else if actor_changed || !restore_names.is_empty() {
         if actor_changed && restore_names.is_empty() {
             world
-                .lock()
+                .lease()
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {

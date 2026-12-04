@@ -51,7 +51,7 @@ impl Drop for ReleaseOnPanic {
         let token = std::mem::take(&mut self.token);
         runtime.spawn(async move {
             let player = world
-                .lock()
+                .lease()
                 .await
                 .online
                 .get(&character)

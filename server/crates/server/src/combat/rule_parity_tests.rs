@@ -77,7 +77,7 @@ fn fixture(
     map.pk_mode = 1;
     map.npcs.push(npc);
     world.maps.insert(MAP.into(), map);
-    (player, Arc::new(tokio::sync::Mutex::new(world)))
+    (player, crate::world::share(world))
 }
 
 #[tokio::test]
@@ -115,7 +115,7 @@ async fn a_stun_skill_restuns_a_surviving_monster_after_clearing_the_old_stun() 
     // Assert: NpcBeAttackBySpc clears the old 眩晕 (GameMain.cpp:4560-4564),
     // then SetNpcStateEffect stores the new one (4460-4462, 2447-2449).
     assert!(result.is_some());
-    let world = world.lock().await;
+    let world = world.lease().await;
     let npc = world.maps[MAP].find_npc(TARGET).unwrap();
     assert!(npc.hp > 0);
     assert_eq!(npc.effects.timers[effects::TIMER_FAINT], faint);

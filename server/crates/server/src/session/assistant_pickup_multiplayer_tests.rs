@@ -33,7 +33,7 @@ impl TwoPlayers {
         };
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let runtime = {
-            let mut state = world.lock().await;
+            let mut state = world.lease().await;
             state.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
             let source_item = state.data.items.new_slot("铁矿石", 2).unwrap();
             state.maps.get_mut("test").unwrap().floor_items[0].item = source_item;
@@ -55,7 +55,7 @@ impl TwoPlayers {
             .unwrap();
         // Login restores idle runtime: arrange the already-initialized A run afterward.
         world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .insert(actor.name.clone(), runtime);
@@ -78,7 +78,7 @@ impl TwoPlayers {
 
     async fn reject_actor_route(&mut self) -> Vec<S2cMsg> {
         {
-            let state = self.world.lock().await;
+            let state = self.world.lease().await;
             assert!(
                 state
                     .data
@@ -139,7 +139,7 @@ async fn authenticated(
 async fn near_attack_fixture(phase: u8, owner: &str) -> TwoPlayers {
     let mut fixture = TwoPlayers::new().await;
     let now = {
-        let mut world = fixture.world.lock().await;
+        let mut world = fixture.world.lease().await;
         world
             .simulation_clock
             .advance(Duration::from_millis(800))
@@ -175,7 +175,7 @@ async fn near_attack_fixture(phase: u8, owner: &str) -> TwoPlayers {
     });
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .online
         .insert(fixture.actor.name.clone(), fixture.actor.clone());
@@ -231,7 +231,7 @@ async fn check_near_assistant_pickup_preserves_attack(phase: u8, owner: &str, ac
         .iter()
         .any(|frame| matches!(frame, S2cMsg::ActorMotionPlan { .. })));
     assert_attack_unchanged(&fixture.actor, &before);
-    let world = fixture.world.lock().await;
+    let world = fixture.world.lease().await;
     assert_attack_unchanged(&world.online[&fixture.actor.name], &before);
     assert!(!world
         .assistant_navigations
@@ -325,7 +325,7 @@ async fn failed_route_for_a_does_not_prevent_b_from_picking_the_same_drop_into_b
     // Arrange: real disconnected passability cells and two registered owners.
     let mut fixture = TwoPlayers::new().await;
     let actor_inventory = serde_json::to_value(&fixture.actor.inventory).unwrap();
-    let mut broadcasts = fixture.world.lock().await.maps["test"].subscribe();
+    let mut broadcasts = fixture.world.lease().await.maps["test"].subscribe();
 
     // Act: A's actual assistant callback attempts and rejects the route.
     fixture.reject_actor_route().await;
@@ -340,7 +340,7 @@ async fn failed_route_for_a_does_not_prevent_b_from_picking_the_same_drop_into_b
         fixture.item.id
     );
     assert_eq!(
-        fixture.world.lock().await.maps["test"].floor_items[0].id,
+        fixture.world.lease().await.maps["test"].floor_items[0].id,
         fixture.item.id
     );
     assert!(fixture.peer.inventory.bag.iter().all(Option::is_none));
@@ -376,7 +376,7 @@ async fn failed_route_for_a_does_not_prevent_b_from_picking_the_same_drop_into_b
         serde_json::to_value(&fixture.actor.inventory).unwrap(),
         actor_inventory
     );
-    let state = fixture.world.lock().await;
+    let state = fixture.world.lease().await;
     assert!(state.maps["test"].floor_items.is_empty());
     let mut removals = 0;
     while let Ok(frame) = broadcasts.try_recv() {
@@ -409,7 +409,7 @@ async fn same_map_nearby_refresh_does_not_resurrect_a_failed_route_item() {
         .actor_visibility
         .suppress_floor_item("test", &fixture.item.id)
         .is_none());
-    let items = fixture.world.lock().await.maps["test"].floor_item_views();
+    let items = fixture.world.lease().await.maps["test"].floor_item_views();
 
     // Act: ordinary movement uses this same-map nearby projection operation.
     let response = fixture
@@ -426,7 +426,10 @@ async fn same_map_nearby_refresh_does_not_resurrect_a_failed_route_item() {
         fixture.peer_visibility.source_floor_items("test")[0].id,
         fixture.item.id
     );
-    assert_eq!(fixture.world.lock().await.maps["test"].floor_items.len(), 1);
+    assert_eq!(
+        fixture.world.lease().await.maps["test"].floor_items.len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -478,7 +481,10 @@ async fn same_map_skill_relocation_refresh_keeps_a_failed_route_item_hidden() {
         fixture.peer_visibility.source_floor_items("test")[0].id,
         fixture.item.id
     );
-    assert_eq!(fixture.world.lock().await.maps["test"].floor_items.len(), 1);
+    assert_eq!(
+        fixture.world.lease().await.maps["test"].floor_items.len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -487,7 +493,7 @@ async fn stop_and_restart_preserve_a_failed_route_item_hide() {
     let mut fixture = TwoPlayers::new().await;
     fixture.reject_actor_route().await;
     let (run_id, revision) = {
-        let state = fixture.world.lock().await;
+        let state = fixture.world.lease().await;
         let runtime = &state.assistant_runtimes[&fixture.actor.name];
         (runtime.run_id, runtime.revision)
     };
@@ -505,7 +511,7 @@ async fn stop_and_restart_preserve_a_failed_route_item_hide() {
         &mut fixture.actor_visibility,
     )
     .await;
-    let revision = fixture.world.lock().await.assistant_runtimes[&fixture.actor.name].revision;
+    let revision = fixture.world.lease().await.assistant_runtimes[&fixture.actor.name].revision;
     let restarted = authenticated(
         C2sMsg::AssistantStart {
             client_request_id: 11,
@@ -540,7 +546,7 @@ async fn stop_and_restart_preserve_a_failed_route_item_hide() {
         frame,
         S2cMsg::ActorMotionPlan { .. } | S2cMsg::FloorItem { .. }
     )));
-    let state = fixture.world.lock().await;
+    let state = fixture.world.lease().await;
     assert!(!state
         .assistant_navigations
         .contains_key(&fixture.actor.name));
@@ -553,7 +559,7 @@ async fn debug_skill_visibility_refresh_preserves_a_failed_route_item_hide() {
     let mut fixture = TwoPlayers::new().await;
     fixture.reject_actor_route().await;
     let skill_id = {
-        let mut state = fixture.world.lock().await;
+        let mut state = fixture.world.lease().await;
         state.debug_simulation = true;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         state.data_mut().skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
@@ -596,7 +602,10 @@ async fn debug_skill_visibility_refresh_preserves_a_failed_route_item_hide() {
         fixture.peer_visibility.source_floor_items("test")[0].id,
         fixture.item.id
     );
-    assert_eq!(fixture.world.lock().await.maps["test"].floor_items.len(), 1);
+    assert_eq!(
+        fixture.world.lease().await.maps["test"].floor_items.len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -606,7 +615,7 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
     let mut fixture = TwoPlayers::new().await;
     fixture.reject_actor_route().await;
     let skill_id = {
-        let mut state = fixture.world.lock().await;
+        let mut state = fixture.world.lease().await;
         state.debug_simulation = true;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         state.data_mut().skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
@@ -664,7 +673,10 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
         fixture.peer_visibility.source_floor_items("test")[0].id,
         fixture.item.id
     );
-    assert_eq!(fixture.world.lock().await.maps["test"].floor_items.len(), 1);
+    assert_eq!(
+        fixture.world.lease().await.maps["test"].floor_items.len(),
+        1
+    );
 }
 
 async fn publish_map_entry(fixture: &mut TwoPlayers, destination: &str) -> Vec<S2cMsg> {
@@ -704,7 +716,7 @@ async fn true_map_leave_and_return_reintroduces_a_failed_route_item() {
     fixture.reject_actor_route().await;
     fixture
         .world
-        .lock()
+        .lease()
         .await
         .maps
         .insert("other".into(), MapInstance::new("other".into()));
@@ -766,10 +778,13 @@ async fn genuine_item_introduction_releases_local_failed_route_suppression() {
         96,
         48,
     );
-    let items = fixture.world.lock().await.maps["test"].floor_item_views();
-    let refreshed = fixture
-        .actor_visibility
-        .replace_with_items("test", crate::world::ClientView::player_centred(96, 400), &[], &items);
+    let items = fixture.world.lease().await.maps["test"].floor_item_views();
+    let refreshed = fixture.actor_visibility.replace_with_items(
+        "test",
+        crate::world::ClientView::player_centred(96, 400),
+        &[],
+        &items,
+    );
 
     // Assert: suppression must not reapply on the next nearby refresh.
     assert!(introduced.is_some());

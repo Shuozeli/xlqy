@@ -1,6 +1,4 @@
 use super::*;
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::pet_mount::Trial;
 
 fn traveller() -> PlayerState {
@@ -19,7 +17,7 @@ fn traveller() -> PlayerState {
 #[tokio::test]
 async fn hub_trial_key_enters_the_trial_with_the_picked_difficulty() {
     // Arrange
-    let world: SharedWorld = Arc::new(Mutex::new(crate::pet_mount::trials_tests::world()));
+    let world: SharedWorld = crate::world::share(crate::pet_mount::trials_tests::world());
     let mut player = traveller();
 
     // Act
@@ -28,13 +26,17 @@ async fn hub_trial_key_enters_the_trial_with_the_picked_difficulty() {
     // Assert
     assert_eq!(outcome.tower, Some(TowerAction::Trial(Trial::WindTerrace, 1)));
     assert!(outcome.frames.is_empty());
-    assert!(world.lock().await.ambassador_dialogues.contains_key("试炼者"));
+    assert!(world
+        .lease()
+        .await
+        .ambassador_dialogues
+        .contains_key("试炼者"));
 }
 
 #[tokio::test]
 async fn hub_trial_key_with_an_unknown_difficulty_fails_closed() {
     // Arrange
-    let world: SharedWorld = Arc::new(Mutex::new(crate::pet_mount::trials_tests::world()));
+    let world: SharedWorld = crate::world::share(crate::pet_mount::trials_tests::world());
     let mut player = traveller();
 
     // Act

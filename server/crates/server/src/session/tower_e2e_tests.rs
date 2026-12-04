@@ -6,7 +6,6 @@ use super::*;
 use crate::dungeon::tests as fixture;
 use crate::world::ActiveCharacterSession;
 use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{DialogueChoice, DialogueNodeKind, DialogueResponseKind, NpcTemplate};
 
 const MAP: &str = "杭州城";
@@ -116,7 +115,7 @@ impl Scene {
         );
         let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
         Self {
-            world: Arc::new(Mutex::new(world)),
+            world: crate::world::share(world),
             clock,
             player,
             inbox,
@@ -190,7 +189,7 @@ impl Scene {
     /// Stand next to `npc_id` on the current map.
     async fn step_next_to(&mut self, npc_id: &str) {
         let (x, y) = {
-            let world = self.world.lock().await;
+            let world = self.world.lease().await;
             let npc = world.maps[&self.player.map].find_npc(npc_id).expect("npc");
             (npc.x, npc.y)
         };
@@ -198,7 +197,7 @@ impl Scene {
         self.player.y = y.saturating_add(32);
         self.player.entity_state = EntityState::Stand;
         self.world
-            .lock()
+            .lease()
             .await
             .online
             .insert(self.player.name.clone(), self.player.clone());
@@ -218,12 +217,12 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     scene.deliver().await;
     assert!(xlqy3_shared::map_key::is_instance_key(&scene.player.map));
     let boss = {
-        let world = scene.world.lock().await;
+        let world = scene.world.lease().await;
         scene.tower_run(&world).boss_id
     };
     scene.step_next_to(&boss).await;
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         let map = scene.player.map.clone();
         world
             .maps
@@ -237,7 +236,7 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     // floor, the session applies it, and the portal starts floor 2.
     for _ in 0..60 {
         let alive = {
-            let world = scene.world.lock().await;
+            let world = scene.world.lease().await;
             world.maps[&scene.player.map]
                 .find_npc(&boss)
                 .is_some_and(xlqy3_shared::models::NpcInstance::is_alive)
@@ -266,13 +265,13 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
         .expect("basic attack");
     }
     {
-        let mut world = scene.world.lock().await;
+        let mut world = scene.world.lease().await;
         let now = scene.clock.now();
         crate::dungeon::tick(&mut world, now);
     }
     let cleared = scene.deliver().await;
     let portal = {
-        let world = scene.world.lock().await;
+        let world = scene.world.lease().await;
         scene.tower_run(&world).portal_id
     };
     scene.step_next_to(&portal).await;
@@ -295,7 +294,7 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     assert_eq!(scene.player.tower.week.best_floor, 1);
     assert_eq!(scene.player.welfare.tower_points, 10);
     assert_eq!(scene.player.welfare.points, 10);
-    let world = scene.world.lock().await;
+    let world = scene.world.lease().await;
     assert_eq!(
         scene.tower_run(&world).floor,
         2,

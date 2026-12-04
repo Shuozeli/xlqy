@@ -96,7 +96,7 @@ async fn world_with_caster(player: &PlayerState) -> SharedWorld {
     let (epoch, now) = (world.movement_timer_epoch, world.simulation_clock.now());
     crate::movement::reset_runtime(&mut online, epoch, now);
     world.online.insert(player.name.clone(), online);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn npc_hit(
@@ -104,7 +104,7 @@ async fn npc_hit(
     world: &SharedWorld,
     attack_kind: NpcAttackKind,
 ) -> Vec<S2cMsg> {
-    let npc_id = world.lock().await.maps[MAP].npcs[0].id.clone();
+    let npc_id = world.lease().await.maps[MAP].npcs[0].id.clone();
     let hit = NpcAggroHit {
         map_id: MAP.into(),
         npc_id,
@@ -194,7 +194,7 @@ async fn expired_root_projects_zero_seconds() {
     let mut player = player();
     let world = world_with_caster(&player).await;
     npc_hit(&mut player, &world, NpcAttackKind::Magic).await;
-    let skills = world.lock().await.data.skills.clone();
+    let skills = world.lease().await.data.skills.clone();
 
     // Act: three source SpcOnTimer seconds.
     tick_player_effects(&mut player, &skills, 3);

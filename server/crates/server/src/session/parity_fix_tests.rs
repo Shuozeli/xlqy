@@ -7,23 +7,21 @@ use crate::{
     passability::PassabilityMap,
     world::{ActiveCharacterSession, World},
 };
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{EntityInteraction, EntityKind, NpcTemplate};
 
 const ACCOUNT: &str = "parityaccount";
 
 fn shared_world() -> SharedWorld {
-    Arc::new(Mutex::new(World::new(
+    crate::world::share(World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
-    )))
+    ))
 }
 
 async fn claim_account(world: &SharedWorld, character: &str) {
-    world.lock().await.character_sessions.insert(
+    world.lease().await.character_sessions.insert(
         character.into(),
         ActiveCharacterSession {
             account: ACCOUNT.into(),
@@ -74,7 +72,7 @@ async fn legacy_login_right_after_a_takeover_is_refused_as_already_online() {
     let world = shared_world();
     claim_account(&world, "在线角色").await;
     world
-        .lock()
+        .lease()
         .await
         .recent_takeovers
         .record(ACCOUNT, tokio::time::Instant::now());
@@ -121,7 +119,7 @@ async fn account_grace_accepts_a_previous_session_released_within_the_grace() {
     let release = tokio::spawn(async move {
         tokio::time::sleep(Duration::from_millis(100)).await;
         releasing
-            .lock()
+            .lease()
             .await
             .character_sessions
             .remove("旧连接角色");
@@ -194,7 +192,7 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
         ..PlayerState::default()
     };
     world.online.insert(player.name.clone(), player.clone());
-    let world = Arc::new(Mutex::new(world));
+    let world = crate::world::share(world);
     let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
     let before = player.clone();
     let mut bytes = crate::session::Out::new();
@@ -233,5 +231,9 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
     assert_eq!(player.exp, before.exp);
     assert_eq!(player.task_vars, before.task_vars);
     assert!(player.inventory.bag.iter().all(Option::is_none));
-    assert!(!world.lock().await.task_dialogues.contains_key(&player.name));
+    assert!(!world
+        .lease()
+        .await
+        .task_dialogues
+        .contains_key(&player.name));
 }

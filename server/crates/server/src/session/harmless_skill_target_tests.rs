@@ -11,7 +11,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 use xlqy3_shared::models::{
     ActionResultKind, C2sMsg, EntityInteraction, NpcTemplate, Profession, SkillEntry,
@@ -141,7 +140,7 @@ fn fixture() -> Fixture {
     world.online.insert(ALLY.into(), caster(ALLY, 540));
     Fixture {
         player,
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         talk_npc_id,
         monster_id,
     }
@@ -154,7 +153,7 @@ async fn cast_at(f: &mut Fixture, target_id: &str, x: u16) -> Vec<S2cMsg> {
 /// Give the caster `skill_id` at rank 1 on quick slot 1 (profession set to
 /// the skill's school) so a test can release any player skill.
 async fn learn(f: &mut Fixture, skill_id: &str, profession: Profession) {
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let template = world.data.skills.get_by_id(skill_id).unwrap().clone();
     drop(world);
     f.player.profession = profession;
@@ -170,7 +169,7 @@ async fn learn(f: &mut Fixture, skill_id: &str, profession: Profession) {
     }];
     f.player.quick_skill_ids[1] = template.id.clone();
     f.world
-        .lock()
+        .lease()
         .await
         .online
         .insert(f.player.name.clone(), f.player.clone());
@@ -217,7 +216,7 @@ async fn cast_skill_at(f: &mut Fixture, skill_id: &str, target_id: &str, x: u16)
     }
     for _ in 0..60 {
         f.world
-            .lock()
+            .lease()
             .await
             .simulation_clock
             .advance(std::time::Duration::from_millis(40))
@@ -252,7 +251,7 @@ fn skill_results(frames: &[S2cMsg]) -> Vec<(ActionResultKind, String)> {
 async fn warrior_skill_at_a_talk_npc_casts_charges_and_cools_down_without_damage() {
     // Arrange
     let mut f = fixture();
-    let npc_before = f.world.lock().await.maps[MAP]
+    let npc_before = f.world.lease().await.maps[MAP]
         .find_npc(&f.talk_npc_id)
         .unwrap()
         .clone();
@@ -277,7 +276,7 @@ async fn warrior_skill_at_a_talk_npc_casts_charges_and_cools_down_without_damage
     );
     assert!(f.player.thew < 1000, "source RecvSpcMagic charges the cost");
     assert!(f.player.skills[0].cooldown_ticks > 0, "cooldown starts");
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let npc = world.maps[MAP].find_npc(&f.talk_npc_id).unwrap();
     assert_eq!(npc.hp, npc_before.hp, "a talk NPC never takes damage");
     assert_eq!(npc.state, npc_before.state);
@@ -308,7 +307,7 @@ async fn warrior_skill_at_another_player_casts_but_never_damages_without_pvp() {
     );
     assert!(f.player.thew < 1000);
     assert!(f.player.skills[0].cooldown_ticks > 0);
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let ally = &world.online[ALLY];
     assert_eq!(ally.life, 1000, "no skill PvP damage");
     assert!(!ally.dead);
@@ -324,7 +323,7 @@ async fn warrior_skill_at_a_hostile_monster_still_damages_it() {
     cast_at(&mut f, &target, 440).await;
 
     // Assert
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     assert!(
         monster.hp < monster.template.life_max,
@@ -336,7 +335,7 @@ async fn warrior_skill_at_a_hostile_monster_still_damages_it() {
 async fn can_damage_allows_hostile_monsters_only() {
     // Arrange
     let f = fixture();
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let talk = world.maps[MAP].find_npc(&f.talk_npc_id).unwrap();
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     let ally = &world.online[ALLY];
@@ -387,7 +386,7 @@ async fn tracking_projectile_at_a_talk_npc_blows_on_it_without_damage() {
     // ACT_TALK, so the talk NPC 接住 the skill and takes nothing.
     let mut f = fixture();
     learn(&mut f, BUDDHIST_TRACKING_SKILL, Profession::Buddhist).await;
-    let npc_before = f.world.lock().await.maps[MAP]
+    let npc_before = f.world.lease().await.maps[MAP]
         .find_npc(&f.talk_npc_id)
         .unwrap()
         .clone();
@@ -412,7 +411,7 @@ async fn tracking_projectile_at_a_talk_npc_blows_on_it_without_damage() {
             .all(|(explode, x, y)| *explode && x.abs_diff(560) <= 64 && y.abs_diff(400) <= 32),
         "every object blows on the talk NPC: {retired:?}"
     );
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let npc = world.maps[MAP].find_npc(&f.talk_npc_id).unwrap();
     assert_eq!(npc.hp, npc_before.hp, "a talk NPC never takes damage");
     assert_eq!(npc.state, npc_before.state);
@@ -432,7 +431,7 @@ async fn skill_never_damages_a_monster_whose_action_is_talk() {
     // it ACT_INIT.
     let mut f = fixture();
     {
-        let mut world = f.world.lock().await;
+        let mut world = f.world.lease().await;
         let map = world.maps.get_mut(MAP).unwrap();
         let monster = map
             .npcs
@@ -447,7 +446,7 @@ async fn skill_never_damages_a_monster_whose_action_is_talk() {
     cast_at(&mut f, &target, 440).await;
 
     // Assert
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     assert_eq!(monster.hp, monster.template.life_max);
 }
@@ -469,7 +468,7 @@ async fn tracking_projectile_at_a_monster_still_blows_and_damages_it() {
             .any(|(explode, _, _)| *explode),
         "{frames:?}"
     );
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     assert!(monster.hp < monster.template.life_max, "monster is hit");
 }
@@ -485,7 +484,7 @@ async fn tracking_objects_after_a_kill_fly_past_the_corpse_without_blowing() {
     let mut f = fixture();
     learn(&mut f, BUDDHIST_TRACKING_SKILL, Profession::Buddhist).await;
     {
-        let mut world = f.world.lock().await;
+        let mut world = f.world.lease().await;
         let map = world.maps.get_mut(MAP).unwrap();
         let monster = map
             .npcs
@@ -512,7 +511,7 @@ async fn tracking_objects_after_a_kill_fly_past_the_corpse_without_blowing() {
             .all(|(explode, x, _)| !explode && *x < 440),
         "the later objects fly past the corpse at x 440: {retired:?}"
     );
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     assert!(!world.maps[MAP].find_npc(&f.monster_id).unwrap().is_alive());
 }
 
@@ -535,7 +534,7 @@ async fn assert_default_attack_hits_monster(skill_id: &str, profession: Professi
             .all(|(kind, _)| *kind != ActionResultKind::Rejected),
         "{skill_id}: {results:?}"
     );
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     let monster = world.maps[MAP].find_npc(&f.monster_id).unwrap();
     assert!(
         monster.hp < monster.template.life_max,
@@ -592,7 +591,7 @@ fn production_fixture(map_name: &str) -> SharedWorld {
     let mut map = MapInstance::new(map_name.to_string());
     map.npcs = npcs;
     world.maps.insert(map_name.to_string(), map);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 #[tokio::test]
@@ -600,7 +599,7 @@ async fn production_talk_npcs_catch_every_target_skill_without_damage() {
     // Arrange
     let map_name = "杭州城";
     let world = production_fixture(map_name);
-    let talk: Vec<_> = world.lock().await.maps[map_name]
+    let talk: Vec<_> = world.lease().await.maps[map_name]
         .npcs
         .iter()
         .filter(|npc| {
@@ -639,7 +638,7 @@ async fn production_talk_npcs_catch_every_target_skill_without_damage() {
                 && retired.iter().all(|(explode, x, y)| {
                     *explode && x.abs_diff(npc.x) <= 64 && y.abs_diff(npc.y) <= 32
                 });
-            let after = f.world.lock().await.maps[map_name]
+            let after = f.world.lease().await.maps[map_name]
                 .find_npc(&npc.id)
                 .unwrap()
                 .clone();
@@ -649,7 +648,7 @@ async fn production_talk_npcs_catch_every_target_skill_without_damage() {
                     npc.template.name, npc.x, npc.y
                 ));
             }
-            f.world.lock().await.online.remove("production-caster");
+            f.world.lease().await.online.remove("production-caster");
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

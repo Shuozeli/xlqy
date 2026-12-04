@@ -227,7 +227,7 @@ pub(crate) async fn enter_tower(
     world: &SharedWorld,
 ) -> Result<TowerAttempt> {
     let messages = refresh_tower_progress(player, world).await?;
-    let mut w = world.lock().await;
+    let mut w = world.lease().await;
     if player.on_sale {
         return Ok(TowerAttempt {
             messages,
@@ -377,7 +377,7 @@ pub(crate) async fn tower_top_ten(
     })
     .await;
     let stored = stored_players(storage_url);
-    let w = world.lock().await;
+    let w = world.lease().await;
     let Some(tower) = w.dungeons.tower.as_ref() else {
         return Vec::new();
     };
@@ -795,9 +795,8 @@ fn transfer_player_in(
 mod tests {
     use super::*;
     use crate::dungeon::tests as fixture;
-    use std::sync::Arc;
+
     use std::time::Instant;
-    use tokio::sync::Mutex;
 
     fn frames(buffer: &crate::session::Out) -> Vec<S2cMsg> {
         crate::session::outgoing::game_messages(buffer)
@@ -809,7 +808,7 @@ mod tests {
         drop(inbox);
         let entry = fixture::enter(&mut world, "甲", Instant::now());
         let player = world.online["甲"].clone();
-        (Arc::new(Mutex::new(world)), player, entry)
+        (crate::world::share(world), player, entry)
     }
 
     #[tokio::test]
@@ -838,7 +837,7 @@ mod tests {
         // Assert
         assert_eq!(player.map, entry.key);
         assert!(map_rx.is_some());
-        assert_eq!(world.lock().await.online["甲"].map, entry.key);
+        assert_eq!(world.lease().await.online["甲"].map, entry.key);
         let messages = frames(&writer);
         let (map_id, visible) = messages
             .iter()
@@ -861,7 +860,7 @@ mod tests {
         let (world, mut player, entry) = shared_with_entry();
         player.map = entry.key.clone();
         world
-            .lock()
+            .lease()
             .await
             .online
             .insert(player.name.clone(), player.clone());
@@ -895,7 +894,7 @@ mod tests {
         .await
         .expect("repeat clear");
         let claimed = {
-            let w = world.lock().await;
+            let w = world.lease().await;
             let now = super::now_ms(&w);
             crate::mailbox::perform(
                 &mut player,
@@ -929,7 +928,7 @@ mod tests {
         let mut writer = crate::session::Out::new();
         let mut map_rx = None;
         let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
-        let exit = dungeon::exit_transfer(&*world.lock().await, false, "离开");
+        let exit = dungeon::exit_transfer(&*world.lease().await, false, "离开");
 
         // Act
         deliver_dungeon_event(

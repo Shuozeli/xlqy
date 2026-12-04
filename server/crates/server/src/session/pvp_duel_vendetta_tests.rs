@@ -10,7 +10,7 @@ use crate::world::{
     CombatSessionEvent, MapInstance, PvpHit, PvpHitSource, PvpKillCredit, RemoteRecallSessionEvent,
     SessionVisibility, World,
 };
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 use tokio::sync::{broadcast, mpsc};
 use xlqy3_shared::wu_xing::WuXing;
 
@@ -120,7 +120,7 @@ fn arena_with(
     let map_events = world.maps[MAP].subscribe();
     prepare(&mut world);
     Arena {
-        world: Arc::new(tokio::sync::Mutex::new(world)),
+        world: crate::world::share(world),
         killer_events,
         killer_remote,
         map_events,
@@ -892,7 +892,7 @@ async fn resolved_skill_hit_damages_the_duelling_victim_session() {
         panic!("skill hit");
     };
     let damage = hit.damage.min(1_000);
-    let shared = Arc::new(tokio::sync::Mutex::new(world));
+    let shared = crate::world::share(world);
     let mut revision = 0;
 
     // Act

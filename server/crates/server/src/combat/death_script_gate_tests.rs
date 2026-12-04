@@ -81,7 +81,7 @@ fn arena() -> (PlayerState, SharedWorld) {
     map.npcs
         .extend([scripted_monster("npc/first", 1_032), scripted_monster("npc/second", 968)]);
     world.maps.insert(MAP.into(), map);
-    (player, Arc::new(tokio::sync::Mutex::new(world)))
+    (player, crate::world::share(world))
 }
 
 async fn kill(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
@@ -110,8 +110,11 @@ async fn one_cast_can_kill_two_death_script_monsters_before_publishing() {
 
     // Assert
     assert!(first.publication.is_some() && second.publication.is_some());
-    let lock = world.lock().await.source_death_script_lock.clone();
-    assert!(lock.try_lock().is_err(), "the unpublished kills keep the gate");
+    let lock = world.lease().await.source_death_script_lock.clone();
+    assert!(
+        lock.try_lock().is_err(),
+        "the unpublished kills keep the gate"
+    );
     for result in [first, second] {
         result.publication.unwrap().publish(&world).await;
     }

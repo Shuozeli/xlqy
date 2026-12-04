@@ -6,7 +6,6 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use std::sync::Arc;
 use xlqy3_shared::models::C2sMsg;
 
 const MAP: &str = "chat-command-trial";
@@ -62,7 +61,7 @@ async fn an_unknown_slash_command_is_neither_relayed_nor_charged() {
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     world.online.insert(speaker.name.clone(), speaker.clone());
     world.mailboxes.messages.attach("听众".into(), listener_tx);
-    let world = Arc::new(tokio::sync::Mutex::new(world));
+    let world = crate::world::share(world);
 
     // Act
     let response = say(&mut speaker, &world, "/解散帮派").await;

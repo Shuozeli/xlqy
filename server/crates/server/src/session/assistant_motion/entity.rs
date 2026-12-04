@@ -59,7 +59,7 @@ pub(in crate::session) async fn chase(
         port.player.entity_state,
         EntityState::Run | EntityState::MountedRun
     ) {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         if !super::reaffirm::eligible(port.player, &world) {
             return Ok(());
         }
@@ -110,7 +110,7 @@ pub(in crate::session) async fn chase(
         }
     }
     let planned = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world.next_assistant_movement_id =
             world.next_assistant_movement_id.saturating_add(1).max(1);
         let movement_id = world.next_assistant_movement_id;
@@ -156,7 +156,7 @@ pub(in crate::session) async fn chase(
         return reject(port, intent, "movement-disabled").await;
     }
     {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         world
             .assistant_navigations
             .insert(port.player.name.clone(), execution);
@@ -188,7 +188,7 @@ async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> any
         );
     }
     let hidden = {
-        let mut world = port.world.lock().await;
+        let mut world = port.world.lease().await;
         assistant_pickup::reject_plan(&mut world, port.player, port.visibility, intent, error)
     };
     if let Some(message) = hidden {

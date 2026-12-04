@@ -3,17 +3,15 @@
 
 use super::*;
 use crate::{passability::PassabilityMap, world::World};
-use std::sync::Arc;
-use tokio::sync::Mutex;
 use xlqy3_shared::player_log::{PlayerLogCategory, PlayerLogKind};
 
 fn shared_world() -> SharedWorld {
-    Arc::new(Mutex::new(World::new(
+    crate::world::share(World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
-    )))
+    ))
 }
 
 fn reward(kill_credit: bool) -> crate::world::CombatReward {

@@ -7,7 +7,7 @@ use crate::{
     assistant::{self, ActivityConfig, ActivityKind, Config, NavigationExecution, Phase, Runtime},
     world::{SessionVisibility, SharedWorld, World},
 };
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{collections::HashMap, time::Duration};
 use tokio::sync::mpsc;
 use xlqy3_shared::models::{
     AssistantRuntimePhase, EntityInteraction, EntityKind, EntityState, FloorItem, ItemSlot,
@@ -22,7 +22,7 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
     let (mut player, world) = fixture(500);
     let target_id;
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.data_mut().npc_templates.insert(
             "moving-enemy".into(),
             xlqy3_shared::models::NpcTemplate {
@@ -69,7 +69,7 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
         w.online.insert(player.name.clone(), player.clone());
     }
     let endpoint = (player.x, player.y);
-    let mut map_events = world.lock().await.maps[&player.map].subscribe();
+    let mut map_events = world.lease().await.maps[&player.map].subscribe();
     let mut revision = 0;
     // Act: one real session tick, before the next admitted decision callback.
     let messages = step(&mut player, &world, &mut revision).await;
@@ -99,7 +99,7 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
     assert_eq!((player.x, player.y), endpoint);
     assert_eq!(player.entity_state, EntityState::Stand);
     assert!(!player.move_running);
-    let w = world.lock().await;
+    let w = world.lease().await;
     let runtime = &w.assistant_runtimes[&player.name];
     assert_eq!(runtime.target.as_ref().unwrap().entity_id, target_id);
     assert_eq!(runtime.phase, Phase::Searching);
@@ -119,7 +119,7 @@ async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route(
     player.y = 66;
     player.speed = 2;
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let mut cells = vec![0; 64 * 64];
         cells[2 * 64 + 3] = crate::passability::MAP_OBST;
         world
@@ -147,7 +147,7 @@ async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route(
     assert!(messages
         .iter()
         .all(|message| !matches!(message, S2cMsg::ActorMotionStopped { .. })));
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(world.assistant_navigations.contains_key(&player.name));
     let online = &world.online[&player.name];
     assert_eq!((online.x, online.y), (196, 62));
@@ -161,7 +161,7 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
     // Arrange: a 400x200 rectangle contains a point outside source distance 400.
     let (mut player, world) = fixture(500);
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let navigation = world.assistant_navigations.get_mut(&player.name).unwrap();
         navigation.fixed_destination = Some((500, 300));
         navigation.waypoints = vec![(500, 300)];
@@ -178,7 +178,7 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
             .iter()
             .all(|message| matches!(message, S2cMsg::AssistantSnapshot { .. })));
         assert!(world
-            .lock()
+            .lease()
             .await
             .assistant_navigations
             .contains_key(&player.name));
@@ -197,7 +197,7 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
         ]
     ));
     assert!(!world
-        .lock()
+        .lease()
         .await
         .assistant_navigations
         .contains_key(&player.name));
@@ -294,7 +294,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
     world
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
-    (player, Arc::new(tokio::sync::Mutex::new(world)))
+    (player, crate::world::share(world))
 }
 
 async fn step(player: &mut PlayerState, world: &SharedWorld, revision: &mut i64) -> Vec<S2cMsg> {
@@ -309,7 +309,7 @@ async fn step_with_visibility(
     visibility: &mut SessionVisibility,
 ) -> Vec<S2cMsg> {
     world
-        .lock()
+        .lease()
         .await
         .simulation_clock
         .advance(Duration::from_millis(100))
@@ -334,7 +334,7 @@ async fn step_with_visibility(
 fn approaching_source_refresh_fixture(start_x: u16) -> (PlayerState, SharedWorld) {
     let (mut player, world) = fixture(800);
     player.x = start_x;
-    let mut guard = world.try_lock().expect("fresh fixture is not in use");
+    let mut guard = world.try_lease().expect("fresh fixture is not in use");
     guard
         .data_mut()
         .passability
@@ -354,7 +354,7 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     let drop_id = "drop/locally-rejected";
     let mut visibility;
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.data_mut().npc_templates.insert(
             "newly-near-enemy".into(),
             NpcTemplate {
@@ -417,7 +417,7 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     );
     assert!(visibility.source_npc_visible(&player.map, &target_id));
     assert!(visibility.source_floor_items(&player.map).is_empty());
-    let w = world.lock().await;
+    let w = world.lease().await;
     let observation = super::assistant_pickup::observe(&player, &w, &visibility);
     assert!(observation
         .targets
@@ -465,7 +465,7 @@ async fn assistant_navigation_advances_each_100ms_between_decisions() {
     assert!(player.move_running);
     assert_eq!(player.entity_state, EntityState::Run);
     assert_eq!(revision, 1);
-    assert_eq!(world.lock().await.online[&player.name].x, 120);
+    assert_eq!(world.lease().await.online[&player.name].x, 120);
 
     // Act / Assert: the remaining 20ms carries into the next three frames.
     let second = step(&mut player, &world, &mut revision).await;
@@ -482,7 +482,7 @@ async fn assistant_navigation_advances_each_100ms_between_decisions() {
         "{second:?}"
     );
     assert_eq!(revision, 2);
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert_eq!(world.assistant_navigations[&player.name].navigation_id, 1);
     assert_eq!(
         world.assistant_runtimes[&player.name].pending_navigation_id,
@@ -496,7 +496,7 @@ async fn waypoint_retarget_replaces_the_browser_motion_plan_without_restarting_r
     // waypoint. This uses the real session tick and encoded owner messages.
     let (mut player, world) = fixture(300);
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let route = world.assistant_navigations.get_mut(&player.name).unwrap();
         route.route_destination = (300, 100);
         route.pending_destination = Some((120, 200));
@@ -505,7 +505,7 @@ async fn waypoint_retarget_replaces_the_browser_motion_plan_without_restarting_r
         route.waypoint_index = 0;
         route.last_advanced_at_ms = START_MS;
     }
-    let mut map_events = world.lock().await.maps[&player.map].subscribe();
+    let mut map_events = world.lease().await.maps[&player.map].subscribe();
     let mut revision = 0;
     let first = step(&mut player, &world, &mut revision).await;
     assert_eq!((player.x, player.y), (120, 100));
@@ -559,7 +559,7 @@ async fn waypoint_retarget_replaces_the_browser_motion_plan_without_restarting_r
         ),
         "{peer_motion:?}"
     );
-    let world = world.lock().await;
+    let world = world.lease().await;
     let route = &world.assistant_navigations[&player.name];
     assert_eq!(route.movement_id, 2);
     assert_eq!(route.route_destination, (120, 200));
@@ -571,7 +571,7 @@ async fn waypoint_replan_relays_stop_then_new_plan_to_distant_same_map_teammate_
     // distant same-map teammate and two negative delivery controls.
     let (mut player, world) = fixture(300);
     let (mut teammate, mut other_map, mut nonteam) = {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         let route = world.assistant_navigations.get_mut(&player.name).unwrap();
         route.route_destination = (300, 100);
         route.pending_destination = Some((120, 200));
@@ -642,7 +642,7 @@ async fn assistant_arrival_is_processed_before_the_next_decision() {
     // Assistant's next decision callback.
     let (mut player, world) = fixture(120);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let epoch = w.simulation_clock.now();
         w.movement_timer_epoch = epoch;
         crate::movement::reset_runtime(&mut player, epoch, epoch);
@@ -679,7 +679,7 @@ async fn assistant_arrival_is_processed_before_the_next_decision() {
         ),
         "{messages:?}"
     );
-    let world = world.lock().await;
+    let world = world.lease().await;
     assert!(!world.assistant_navigations.contains_key(&player.name));
     let runtime = &world.assistant_runtimes[&player.name];
     assert!(runtime.pending_navigation_id.is_none());
@@ -692,7 +692,7 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
     // sent on the next OnRun frame after this second's speed budget is spent.
     let (mut player, world) = fixture(120);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         let epoch = w.simulation_clock.now();
         w.movement_timer_epoch = epoch;
         crate::movement::reset_runtime(&mut player, epoch, epoch);
@@ -730,7 +730,7 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
             ..
         }
     )));
-    let w = world.lock().await;
+    let w = world.lease().await;
     assert!(!w.assistant_navigations.contains_key(&player.name));
     assert!(w.assistant_runtimes[&player.name]
         .pending_navigation_id
@@ -747,7 +747,7 @@ async fn assistant_action_completion_is_processed_before_the_next_decision() {
     // Arrange: emulate an accepted action whose player-side operation has ended.
     let (mut player, world) = fixture(300);
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world.assistant_navigations.remove(&player.name);
         let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
         runtime.pending_navigation_id = None;
@@ -764,7 +764,7 @@ async fn assistant_action_completion_is_processed_before_the_next_decision() {
     }] if current_skill_id.is_empty()),
         "{messages:?}"
     );
-    let world = world.lock().await;
+    let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&player.name];
     assert!(runtime.pending_action_id.is_none());
     assert!(runtime.current_skill_id.is_empty());

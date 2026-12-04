@@ -14,7 +14,6 @@ use crate::{
 use anyhow::{bail, ensure, Context, Result};
 use std::{
     collections::HashMap,
-    sync::Arc,
     time::{Duration, Instant},
 };
 use xlqy3_shared::models::{
@@ -210,7 +209,7 @@ impl Session {
 
     /// The `EnterMap` projection and map subscription `ws::game_loop` builds.
     async fn enter_map(&mut self, world: &SharedWorld) {
-        let w = world.lock().await;
+        let w = world.lease().await;
         let player = &self.player;
         let map = w.maps.get(&player.map).expect("scenario map is loaded");
         let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
@@ -697,7 +696,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         );
     }
     let clock = world.simulation_clock.clone();
-    let world: SharedWorld = Arc::new(tokio::sync::Mutex::new(world));
+    let world: SharedWorld = crate::world::share(world);
 
     // A private SQLite save stands in for the account database.
     let storage_dir = std::env::temp_dir().join(format!(
@@ -718,7 +717,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
 
     // Post-admission state overrides (admission recomputes pools).
     {
-        let w = world.lock().await;
+        let w = world.lease().await;
         let state = &scenario.state;
         let p = &mut main.player;
         setup::apply_pool(&mut p.life, p.life_max, state.life_percent, "life")?;
@@ -728,7 +727,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     }
     let (start_life, start_mana) = (main.player.life, main.player.mana);
     {
-        let mut w = world.lock().await;
+        let mut w = world.lease().await;
         w.online
             .insert(main.player.name.clone(), main.player.clone());
     }
@@ -748,7 +747,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         position: (main.player.x, main.player.y),
     };
     {
-        let w = world.lock().await;
+        let w = world.lease().await;
         observer.state(0, &w, &main.player);
         observer.trace.clear();
     }
@@ -756,11 +755,11 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     // Start through the ordinary assistant controls.
     let recorder = IntentRecorder::install(&main.player.name);
     let config = {
-        let w = world.lock().await;
+        let w = world.lease().await;
         setup::stored_config(&w, &main.player, &scenario.assistant)?
     };
     let (runtime_revision, config_revision) = {
-        let w = world.lock().await;
+        let w = world.lease().await;
         (
             w.assistant_runtimes
                 .get(&main.player.name)
@@ -783,7 +782,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         )
         .await?;
     {
-        let w = world.lock().await;
+        let w = world.lease().await;
         observer.messages(0, &w, &main.player, &replies);
     }
     let update_accepted = replies.iter().any(|reply| {
@@ -797,7 +796,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     });
     if update_accepted && scenario.run.start {
         let runtime_revision = world
-            .lock()
+            .lease()
             .await
             .assistant_runtimes
             .get(&main.player.name)
@@ -813,7 +812,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
                 },
             )
             .await?;
-        let w = world.lock().await;
+        let w = world.lease().await;
         observer.messages(0, &w, &main.player, &replies);
     }
 
@@ -845,7 +844,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
                     .map(|(id, _)| id.clone())
                     .with_context(|| format!("unknown NPC label {}", command.resource_action))?;
                 let interaction = {
-                    let w = world.lock().await;
+                    let w = world.lease().await;
                     w.maps[&session.player.map]
                         .find_npc(&id)
                         .map(|npc| npc.interaction)
@@ -867,7 +866,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         }
         let messages = main.pump(&world, &storage, now).await?;
         {
-            let w = world.lock().await;
+            let w = world.lease().await;
             for intent in recorder.drain() {
                 if let Some((kind, target, detail)) = describe(&intent) {
                     let target = target.map(|id| observer.names.target(&w, &main.player.map, id));
@@ -893,7 +892,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     }
 
     let final_phase = {
-        let w = world.lock().await;
+        let w = world.lease().await;
         match w
             .assistant_runtimes
             .get(&main.player.name)

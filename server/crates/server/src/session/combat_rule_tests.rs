@@ -87,12 +87,12 @@ async fn a_rider_losing_life_is_knocked_off_on_a_one_in_five_roll() {
     let map = "坐骑击落测试图";
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map(map, 64, 64, vec![0; 64 * 64]);
-    let world = std::sync::Arc::new(tokio::sync::Mutex::new(crate::world::World::new(
+    let world = crate::world::share(crate::world::World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
         passability,
         crate::mounts::MountCatalogue::default(),
-    )));
+    ));
     let mut player = PlayerState {
         name: "骑手".into(),
         map: map.into(),

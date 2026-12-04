@@ -13,7 +13,7 @@ async fn install_trap(fixture: &Fixture) {
     // server region with the same script keeps the typed transition.
     const QUAD: [[i32; 2]; 4] = [[704, 288], [672, 320], [704, 352], [736, 320]];
     const SCRIPT: &str = "\\trap\\test\\checkpoint-trap.txt";
-    let mut world = fixture.world.lock().await;
+    let mut world = fixture.world.lease().await;
     world.data_mut().source_portals = SourcePortalCatalogue::test_region(
         "portal/region/checkpoint-trap",
         MAP,
@@ -50,7 +50,7 @@ async fn manual_rejected_checkpoint_leaves_the_stand_broadcast_to_the_client_dos
     // Arrange
     let mut f = fixture();
     start_run(&mut f).await;
-    let mut observer = f.world.lock().await.maps[MAP].subscribe();
+    let mut observer = f.world.lease().await.maps[MAP].subscribe();
 
     // Act
     let frames = move_to(&mut f, START.0 + 129, START.1).await;
@@ -68,7 +68,7 @@ async fn client_stand_after_rejected_checkpoint_stops_the_run_and_broadcasts_pla
     start_run(&mut f).await;
     let rejected = move_result(&move_to(&mut f, START.0 + 129, START.1).await);
     assert_eq!(rejected, Some((START.0, START.1, false)));
-    let mut observer = f.world.lock().await.maps[MAP].subscribe();
+    let mut observer = f.world.lease().await.maps[MAP].subscribe();
 
     // Act
     let _ = send(
@@ -88,7 +88,7 @@ async fn client_stand_after_rejected_checkpoint_stops_the_run_and_broadcasts_pla
     assert_eq!(f.player.entity_state, EntityState::Stand);
     assert_eq!((f.player.x, f.player.y), START);
     assert_eq!(drain_player_stands(&mut observer), vec![START]);
-    let world = f.world.lock().await;
+    let world = f.world.lease().await;
     assert!(!world.online[&f.player.name].move_running);
     assert_eq!(
         world.online[&f.player.name].entity_state,
@@ -103,14 +103,14 @@ async fn manual_checkpoint_on_a_map_obstacle_is_accepted_like_source_recv_spc_po
     let mut values = vec![0; 64 * 64];
     values[usize::from(START.1 / 32) * 64 + usize::from((START.0 + 64) / 64)] = MAP_OBST;
     f.world
-        .lock()
+        .lease()
         .await
         .data_mut()
         .passability
         .insert_test_map(MAP, 64, 64, values);
     assert!(!f
         .world
-        .lock()
+        .lease()
         .await
         .data
         .passability

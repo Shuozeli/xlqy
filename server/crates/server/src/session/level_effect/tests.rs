@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use xlqy3_shared::models::{EntityKind, NpcView, PlayerState, S2cMsg, SkillPresentationKind};
 
@@ -28,7 +27,7 @@ fn shared_world_with_map() -> SharedWorld {
         crate::mounts::MountCatalogue::default(),
     );
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn view_of(id: &str, kind: EntityKind, x: u16, y: u16) -> NpcView {
@@ -87,8 +86,13 @@ async fn level_up_effect_reaches_the_actor_privately_and_nearby_players_by_map()
     // Arrange
     let player = leveled_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lock().await.maps[MAP].subscribe();
-    let actor_view = view_of(&player_entity_id(&player.name), EntityKind::Player, 1_000, 1_000);
+    let mut map_events = world.lease().await.maps[MAP].subscribe();
+    let actor_view = view_of(
+        &player_entity_id(&player.name),
+        EntityKind::Player,
+        1_000,
+        1_000,
+    );
     let mut nearby = SessionVisibility::new("旁观者", MAP, 1_100, 1_050, &[actor_view.clone()]);
     let mut distant = SessionVisibility::new("远方客", MAP, 6_000, 6_000, &[actor_view]);
     let mut own = SessionVisibility::new(&player.name, MAP, 1_000, 1_000, &[]);
@@ -126,7 +130,7 @@ async fn task_level_up_messages_carry_level_and_effect_and_broadcast_it() {
     // Arrange
     let mut player = leveled_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lock().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].subscribe();
     let effects = crate::task_ir::TaskMutationEffects {
         leveled_up: true,
         ..Default::default()
@@ -189,7 +193,7 @@ async fn every_level_up_sends_the_source_congratulation_to_nearby_players() {
     let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
     let (far_sender, mut far_receiver) = tokio::sync::mpsc::unbounded_channel();
     {
-        let mut world = world.lock().await;
+        let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
         world.mailboxes.messages.attach(player.name.clone(), sender);
         let far = PlayerState {

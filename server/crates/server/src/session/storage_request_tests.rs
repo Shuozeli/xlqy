@@ -1,8 +1,6 @@
 //! A storage job a session submits (`World::storage_writer`) answers the
 //! client when its result comes back on the session's `storage` lane.
 
-use std::sync::Arc;
-
 use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
 
 use super::*;
@@ -29,7 +27,7 @@ fn hero(name: &str, level: u8) -> PlayerState {
 #[tokio::test]
 async fn a_ranking_page_is_sent_when_its_storage_job_returns() {
     // Arrange: two stored characters and one of them online.
-    let world: SharedWorld = Arc::new(tokio::sync::Mutex::new(world()));
+    let world: SharedWorld = crate::world::share(world());
     let storage_dir =
         std::env::temp_dir().join(format!("xlqy3-storage-request-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&storage_dir).unwrap();
@@ -42,7 +40,7 @@ async fn a_ranking_page_is_sent_when_its_storage_job_returns() {
         .await
         .unwrap();
     let mut results = world
-        .lock()
+        .lease()
         .await
         .mailboxes
         .storage

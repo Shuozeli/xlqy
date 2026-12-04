@@ -20,7 +20,7 @@ pub(super) async fn execute(
     selection: Selection,
 ) -> Result<()> {
     let current = world
-        .lock()
+        .lease()
         .await
         .assistant_runtimes
         .get(&player.name)
@@ -47,7 +47,7 @@ pub(super) async fn execute(
     )
     .await?;
     crate::session::outgoing::push_batch(writer, &mut response);
-    if let Some(runtime) = world.lock().await.assistant_runtimes.get_mut(&player.name) {
+    if let Some(runtime) = world.lease().await.assistant_runtimes.get_mut(&player.name) {
         // Source AddUseItemStat follows the void UseItem call, so a
         // server-side rejection is still an attempted use.
         runtime.record_item_use_attempt(&selection.item_name);

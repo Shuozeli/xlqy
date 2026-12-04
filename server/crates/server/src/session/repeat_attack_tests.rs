@@ -29,7 +29,7 @@ fn shared_world(npcs: Vec<NpcInstance>) -> SharedWorld {
     let mut map = MapInstance::new(MAP.into());
     map.npcs = npcs;
     world.maps.insert(MAP.into(), map);
-    Arc::new(tokio::sync::Mutex::new(world))
+    crate::world::share(world)
 }
 
 fn monster(id: &str, x: u16, y: u16) -> NpcInstance {

@@ -6,8 +6,7 @@
 
 use super::*;
 use crate::world::{MapInstance, World};
-use std::{path::Path, sync::Arc};
-use tokio::sync::Mutex;
+use std::path::Path;
 use xlqy3_shared::proto::wrapper::xlqy3::proto::S2cWrapper;
 
 const MAP: &str = "试炼幻境";
@@ -172,7 +171,7 @@ fn shared(world: World, player: &PlayerState) -> SharedWorld {
     let mut online = player.clone();
     movement::reset_runtime(&mut online, epoch, now);
     world.online.insert(player.name.clone(), online);
-    Arc::new(Mutex::new(world))
+    crate::world::share(world)
 }
 
 async fn assert_client_speed_matches_server_and_run_is_accepted(mounted: bool) {
