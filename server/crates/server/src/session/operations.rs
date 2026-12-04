@@ -342,45 +342,54 @@ pub(crate) async fn deliver_event(
     writer: &mut Out,
     event: OperationsSessionEvent,
 ) -> Result<()> {
-    let w = world.lock().await;
-    let day = today(&w);
-    let mut messages = match event {
-        OperationsSessionEvent::Revoke { entry, by } => {
-            if entry.character != player.name {
-                return Ok(());
-            }
-            let revoked = operations::revoke(player, &entry, day);
-            tracing::info!(character = %player.name, %by, id = entry.id, "ledger row revoked");
-            vec![system_text(xlqy3_shared::tr!(
-                "GM撤销了一笔奖励（{}）：{}",
-                entry.source,
-                revoked.describe()
-            ))]
-        }
-        OperationsSessionEvent::Grant {
-            detail,
-            rewards,
-            by,
-        } => {
-            let source = RewardSource {
-                kind: operations::SOURCE_GRANT_ALL,
-                detail,
-                day,
-            };
-            match grant_reward(player, &w.data.items, &source, &rewards) {
-                Ok(outcome) => vec![system_text(xlqy3_shared::tr!(
-                    "全服奖励：{}",
-                    outcome.describe()
-                ))],
-                Err(error) => {
-                    tracing::warn!(character = %player.name, %by, %error, "GM grant refused");
-                    return Ok(());
+    // A world job (stage 3a, `session::world_job`).
+    let messages = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let w = &mut *job_world;
+            let day = today(&w);
+            let messages = match event {
+                OperationsSessionEvent::Revoke { entry, by } => {
+                    if entry.character != player.name {
+                        return None;
+                    }
+                    let revoked = operations::revoke(player, &entry, day);
+                    tracing::info!(character = %player.name, %by, id = entry.id, "ledger row revoked");
+                    vec![system_text(xlqy3_shared::tr!(
+                        "GM撤销了一笔奖励（{}）：{}",
+                        entry.source,
+                        revoked.describe()
+                    ))]
                 }
-            }
-        }
+                OperationsSessionEvent::Grant {
+                    detail,
+                    rewards,
+                    by,
+                } => {
+                    let source = RewardSource {
+                        kind: operations::SOURCE_GRANT_ALL,
+                        detail,
+                        day,
+                    };
+                    match grant_reward(player, &w.data.items, &source, &rewards) {
+                        Ok(outcome) => vec![system_text(xlqy3_shared::tr!(
+                            "全服奖励：{}",
+                            outcome.describe()
+                        ))],
+                        Err(error) => {
+                            tracing::warn!(character = %player.name, %by, %error, "GM grant refused");
+                            return None;
+                        }
+                    }
+                }
+            };
+            w.snapshot_player_nonblocking(account, revision, player);
+            Some(messages)
+        })
+    })
+    .await;
+    let Some(mut messages) = messages else {
+        return Ok(());
     };
-    w.snapshot_player_nonblocking(account, revision, player);
-    drop(w);
     crate::session::world_job::run(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
             if w.online.contains_key(&player.name) {

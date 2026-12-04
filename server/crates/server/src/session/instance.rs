@@ -162,50 +162,62 @@ pub(crate) async fn refresh_tower_progress(
         return Ok(Vec::new());
     }
     let stored = stored_players(storage_url);
-    let w = world.lock().await;
-    let Some(tower) = w.dungeons.tower.as_ref() else {
-        return Ok(Vec::new());
-    };
-    let players = players_for_ranking(&w, stored, player);
-    let mut messages = Vec::new();
-    for record in pending {
-        let board = dungeon::leaderboard(
-            &players,
-            record.week_id,
-            usize::from(tower.leaderboard.size),
-        );
-        let rank = board
-            .iter()
-            .position(|row| row.name == player.name)
-            .map(|index| index + 1);
-        let (bundles, title) = dungeon::settlement_bundles(tower, &record, rank);
-        let day = ledger_day(&w);
-        messages.extend(mail_bundles(player, now_ms(&w) as i64, &bundles, |bundle| {
-            if bundle.source == "tower.leaderboard" {
-                xlqy3_shared::tr!("通天塔周排行第{}名奖励", rank.unwrap_or(0))
-            } else {
-                xlqy3_shared::tr!("通天塔周结算（最高第{}层）", record.best_floor)
+    // A world job (stage 3a, `session::world_job`): the stored players are
+    // read before it, outside the world.
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let w = &*job_world;
+            let Some(tower) = w.dungeons.tower.as_ref() else {
+                return Ok(Vec::new());
+            };
+            let players = players_for_ranking(&w, stored, player);
+            let mut messages = Vec::new();
+            for record in pending {
+                let board = dungeon::leaderboard(
+                    &players,
+                    record.week_id,
+                    usize::from(tower.leaderboard.size),
+                );
+                let rank = board
+                    .iter()
+                    .position(|row| row.name == player.name)
+                    .map(|index| index + 1);
+                let (bundles, title) = dungeon::settlement_bundles(tower, &record, rank);
+                let day = ledger_day(&w);
+                messages.extend(mail_bundles(
+                    player,
+                    now_ms(&w) as i64,
+                    &bundles,
+                    |bundle| {
+                        if bundle.source == "tower.leaderboard" {
+                            xlqy3_shared::tr!("通天塔周排行第{}名奖励", rank.unwrap_or(0))
+                        } else {
+                            xlqy3_shared::tr!("通天塔周结算（最高第{}层）", record.best_floor)
+                        }
+                    },
+                ));
+                if let Some(title) = title {
+                    player
+                        .welfare
+                        .pending_grants
+                        .push(xlqy3_shared::welfare::RewardGrant {
+                            source: format!("tower.weekly_title:week={} {title}", record.week_id),
+                            day,
+                            ..Default::default()
+                        });
+                    player.tower.weekly_title = title.clone();
+                    player.tower.weekly_title_week_id = record.week_id;
+                    messages.push(system_text(xlqy3_shared::tr!(fmt "获得周称号「{title}」")));
+                }
+                player.tower.settled_week_id = record.week_id;
             }
-        }));
-        if let Some(title) = title {
-            player
-                .welfare
-                .pending_grants
-                .push(xlqy3_shared::welfare::RewardGrant {
-                    source: format!("tower.weekly_title:week={} {title}", record.week_id),
-                    day,
-                    ..Default::default()
-                });
-            player.tower.weekly_title = title.clone();
-            player.tower.weekly_title_week_id = record.week_id;
-            messages.push(system_text(xlqy3_shared::tr!(fmt "获得周称号「{title}」")));
-        }
-        player.tower.settled_week_id = record.week_id;
-    }
-    if !messages.is_empty() {
-        messages.push(inventory_message(player));
-    }
-    Ok(messages)
+            if !messages.is_empty() {
+                messages.push(inventory_message(player));
+            }
+            Ok(messages)
+        })
+    })
+    .await
 }
 
 /// 活动大使「进入通天塔」: open or join the caller's tower instance and send
@@ -266,31 +278,37 @@ pub(crate) async fn sweep_tower(
     world: &SharedWorld,
 ) -> Result<TowerAttempt> {
     let mut messages = refresh_tower_progress(player, world).await?;
-    let result = {
-        let w = world.lock().await;
-        let Some(tower) = w.dungeons.tower.as_ref() else {
-            return Ok(TowerAttempt {
-                messages,
-                result: Err("通天塔暂未开放".into()),
-            });
-        };
-        let now = now_ms(&w);
-        let today = dungeon::local_day_at(now);
-        let mut next = player.tower.clone();
-        match dungeon::sweep(&mut next, tower, today, now as i64) {
-            Ok((reached, bundles)) => {
-                let mut granted = player.clone();
-                granted.tower = next;
-                let lines = mail_bundles(&mut granted, now as i64, &bundles, |bundle| {
-                    xlqy3_shared::tr!("扫荡奖励（{}）", bundle.detail)
-                });
-                *player = granted;
-                messages.extend(lines);
-                messages.push(inventory_message(player));
-                Ok(xlqy3_shared::tr!(fmt "扫荡完成，本周进度第{reached}层"))
-            }
-            Err(reason) => Err(reason),
-        }
+    // A world job (stage 3a, `session::world_job`); `None` when the tower
+    // is closed.
+    let swept = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let w = &*job_world;
+            let tower = w.dungeons.tower.as_ref()?;
+            let now = now_ms(w);
+            let today = dungeon::local_day_at(now);
+            let mut next = player.tower.clone();
+            Some(match dungeon::sweep(&mut next, tower, today, now as i64) {
+                Ok((reached, bundles)) => {
+                    let mut granted = player.clone();
+                    granted.tower = next;
+                    let lines = mail_bundles(&mut granted, now as i64, &bundles, |bundle| {
+                        xlqy3_shared::tr!("扫荡奖励（{}）", bundle.detail)
+                    });
+                    *player = granted;
+                    messages.extend(lines);
+                    messages.push(inventory_message(player));
+                    Ok(xlqy3_shared::tr!(fmt "扫荡完成，本周进度第{reached}层"))
+                }
+                Err(reason) => Err(reason),
+            })
+        })
+    })
+    .await;
+    let Some(result) = swept else {
+        return Ok(TowerAttempt {
+            messages,
+            result: Err("通天塔暂未开放".into()),
+        });
     };
     if let Ok(text) = &result {
         messages.push(system_text(text.clone()));
@@ -558,58 +576,69 @@ pub(super) async fn apply_floor_clear(
     }
     let before = player.clone();
     let mut messages = refresh_tower_progress(player, world).await?;
-    let w = world.lock().await;
-    let Some(tower) = w.dungeons.tower.as_ref() else {
+    // A world job (stage 3a, `session::world_job`); `None` when the tower
+    // is closed.
+    let task_log_changed =
+        crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+                let w = &mut *job_world;
+                let tower = w.dungeons.tower.as_ref()?;
+                let now = now_ms(&w) as i64;
+                let day = ledger_day(&w);
+                let mut next = player.clone();
+                let bundles =
+                    dungeon::record_floor_clear(&mut next.tower, tower, floor, elapsed_ms, now);
+                // 活跃度: one cleared floor a day (real clears only, not 扫荡).
+                crate::rewards::credit_tower_clear(&mut next, w.data.goals.as_deref(), day);
+                // 活动任务: an accepted 每日通天塔 goal counts real clears.
+                let activity_texts = crate::afk::activity::record(
+                    &mut next,
+                    w.data.afk_display.as_deref(),
+                    &w.data.items,
+                    crate::afk::declaration::ActivityEvent::TowerFloorClear,
+                    day,
+                );
+                // 赛季积分 for a floor cleared for the first time this week (batch 4).
+                if bundles
+                    .iter()
+                    .any(|bundle| bundle.source == "tower.first_clear")
+                {
+                    crate::goals::credit_tower_first_clear(&mut next, w.data.goals.as_deref(), day);
+                }
+                let lines = mail_bundles(&mut next, now, &bundles, |bundle| match bundle.source {
+                    "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
+                    _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
+                });
+                *player = next;
+                // 过关特效: fireworks and a banner; the top floor is the finale.
+                let top = tower.top_floor();
+                messages.push(S2cMsg::StageCleared {
+                    activity: xlqy3_shared::stage_clear::TOWER,
+                    stage: u16::from(floor),
+                    stages: u16::from(top),
+                    finished: floor >= top,
+                    title: if floor >= top {
+                        xlqy3_shared::tr!("通天塔登顶！").to_owned()
+                    } else {
+                        xlqy3_shared::tr!(fmt "通天塔第{floor}层通关")
+                    },
+                });
+                messages.push(system_text(xlqy3_shared::tr!(
+                    "通天塔第{floor}层通关，用时{}秒",
+                    elapsed_ms / 1_000
+                )));
+                messages.extend(lines);
+                messages.extend(activity_texts.into_iter().map(system_text));
+                let task_log_changed =
+                    player.task_state.transition_seq != before.task_state.transition_seq;
+                w.snapshot_player_nonblocking(account, revision, player);
+                Some(task_log_changed)
+            })
+        })
+        .await;
+    let Some(task_log_changed) = task_log_changed else {
         return Ok(messages);
     };
-    let now = now_ms(&w) as i64;
-    let day = ledger_day(&w);
-    let mut next = player.clone();
-    let bundles = dungeon::record_floor_clear(&mut next.tower, tower, floor, elapsed_ms, now);
-    // 活跃度: one cleared floor a day (real clears only, not 扫荡).
-    crate::rewards::credit_tower_clear(&mut next, w.data.goals.as_deref(), day);
-    // 活动任务: an accepted 每日通天塔 goal counts real clears.
-    let activity_texts = crate::afk::activity::record(
-        &mut next,
-        w.data.afk_display.as_deref(),
-        &w.data.items,
-        crate::afk::declaration::ActivityEvent::TowerFloorClear,
-        day,
-    );
-    // 赛季积分 for a floor cleared for the first time this week (batch 4).
-    if bundles
-        .iter()
-        .any(|bundle| bundle.source == "tower.first_clear")
-    {
-        crate::goals::credit_tower_first_clear(&mut next, w.data.goals.as_deref(), day);
-    }
-    let lines = mail_bundles(&mut next, now, &bundles, |bundle| match bundle.source {
-        "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
-        _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
-    });
-    *player = next;
-    // 过关特效: fireworks and a banner; the top floor is the finale.
-    let top = tower.top_floor();
-    messages.push(S2cMsg::StageCleared {
-        activity: xlqy3_shared::stage_clear::TOWER,
-        stage: u16::from(floor),
-        stages: u16::from(top),
-        finished: floor >= top,
-        title: if floor >= top {
-            xlqy3_shared::tr!("通天塔登顶！").to_owned()
-        } else {
-            xlqy3_shared::tr!(fmt "通天塔第{floor}层通关")
-        },
-    });
-    messages.push(system_text(xlqy3_shared::tr!(
-        "通天塔第{floor}层通关，用时{}秒",
-        elapsed_ms / 1_000
-    )));
-    messages.extend(lines);
-    messages.extend(activity_texts.into_iter().map(system_text));
-    let task_log_changed = player.task_state.transition_seq != before.task_state.transition_seq;
-    w.snapshot_player_nonblocking(account, revision, player);
-    drop(w);
     crate::session::world_job::run(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
             if w.online.contains_key(&player.name) {
