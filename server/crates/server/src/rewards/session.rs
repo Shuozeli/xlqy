@@ -333,11 +333,6 @@ fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -
 }
 
 /// The player talked to the 活动大使 (target already validated).
-pub(crate) async fn talk(player: &mut PlayerState, world: &SharedWorld, npc_id: &str) -> Outcome {
-    talk_in(player, &mut *world.lock().await, npc_id)
-}
-
-/// [`talk`] on the world itself (inside a world job).
 pub(crate) fn talk_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -376,6 +371,7 @@ pub(crate) fn talk_in(
 /// on that row; anything else (unknown, 离开, a page not offered today) and a
 /// dead character fail closed with a status frame and open nothing. Any
 /// previous 活动大使 conversation is replaced, so its answers turn stale.
+#[cfg(test)]
 pub(crate) async fn open_remote(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -471,15 +467,6 @@ pub(crate) fn open_remote_in(
 }
 
 /// Whether `interaction_id` belongs to this character's open 活动大使 menu.
-pub(crate) async fn owns_interaction(
-    player: &PlayerState,
-    world: &SharedWorld,
-    interaction_id: &str,
-) -> bool {
-    owns_interaction_in(player, &mut *world.lock().await, interaction_id)
-}
-
-/// [`owns_interaction`] on the world itself (inside a world job).
 pub(crate) fn owns_interaction_in(
     player: &PlayerState,
     world: &mut crate::world::World,
@@ -494,17 +481,6 @@ pub(crate) fn owns_interaction_in(
 /// Answer one `C2sDialogueResponse` of the 活动大使 menu. The caller checked
 /// [`owns_interaction`]. An invalid response or a target out of range ends
 /// the conversation.
-pub(crate) async fn respond(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    node_id: &str,
-    kind: DialogueResponseKind,
-    choice_id: &str,
-) -> Outcome {
-    respond_in(player, &mut *world.lock().await, node_id, kind, choice_id)
-}
-
-/// [`respond`] on the world itself (inside a world job).
 pub(crate) fn respond_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,

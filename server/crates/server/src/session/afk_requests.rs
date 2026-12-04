@@ -125,15 +125,6 @@ pub(crate) fn can_gather(world: &World, player: &PlayerState, node: &str) -> boo
 /// Minute boundary of an authenticated character: sample the online
 /// assistant efficiency for 离线挂机 and draw today's 每日委托.
 /// Returns the 活动任务 completion messages of this minute (周活跃 goals).
-pub(crate) async fn minute(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    today: i32,
-) -> Vec<String> {
-    minute_in(player, &mut *world.lock().await, today)
-}
-
-/// [`minute`] on the world itself (inside a world job).
 pub(crate) fn minute_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,

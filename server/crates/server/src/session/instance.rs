@@ -415,16 +415,6 @@ pub(super) async fn handle_tower_chat_command(
 
 /// Talking to the tower portal advances the instance to the next floor (or
 /// leads out from the top floor). Returns false for every other NPC.
-pub(super) async fn handle_tower_portal_talk(
-    player: &PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    npc_id: &str,
-) -> Result<bool> {
-    handle_tower_portal_talk_in(player, &mut *world.lock().await, writer, npc_id)
-}
-
-/// [`handle_tower_portal_talk`] on the world itself (inside a world job).
 pub(super) fn handle_tower_portal_talk_in(
     player: &PlayerState,
     world: &mut crate::world::World,

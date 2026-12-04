@@ -1088,9 +1088,20 @@ pub(crate) async fn deliver_session_channel_event(
                 .context("vending transaction")?
         }
         SessionChannelEvent::GoldUpdate(event) => {
-            advance_gold_update_event(account, revision, player, world, storage_url, event)
-                .await
-                .context("gold update transaction")?
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    advance_gold_update_event_in(
+                        account,
+                        revision,
+                        player,
+                        job_world,
+                        storage_url,
+                        event,
+                    )
+                })
+            })
+            .await
+            .context("gold update transaction")?
         }
         SessionChannelEvent::RemoteRecall(event) => {
             return deliver_remote_recall_event(
@@ -1114,8 +1125,14 @@ pub(crate) async fn deliver_session_channel_event(
             storage_result_messages(player, world, result).await?
         }
         SessionChannelEvent::SessionMessage(message) => {
-            prepare_private_session_messages_with_visibility(player, world, visibility, message)
-                .await
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    prepare_private_session_messages_with_visibility_in(
+                        player, job_world, visibility, message,
+                    )
+                })
+            })
+            .await
         }
     };
     write_s2c_messages(writer, &messages).context("session channel delivery")
@@ -2915,11 +2932,11 @@ async fn account_online_after_grace(world: &SharedWorld, account: &str, grace: D
     }
 }
 
-async fn enter_stand_state(player: &mut PlayerState, world: &SharedWorld, direction: u8) {
-    enter_stand_state_in(player, &mut *world.lock().await, direction);
+#[cfg(test)]
+async fn enter_stand_state(player: &mut PlayerState, w: &crate::world::SharedWorld, direction: u8) {
+    enter_stand_state_in(player, &mut *w.lock().await, direction)
 }
 
-/// [`enter_stand_state`] on the world itself (inside a world job).
 fn enter_stand_state_in(player: &mut PlayerState, w: &mut crate::world::World, direction: u8) {
     clear_basic_attack(player);
     cancel_pending_skill_cast(player);
@@ -2989,17 +3006,6 @@ pub(crate) fn stand_after_enter_map(player: &mut PlayerState) {
     }
 }
 
-async fn enter_current_stand_state(player: &mut PlayerState, world: &SharedWorld) {
-    let direction = player.move_direction;
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |job_world, player| {
-            enter_stand_state_in(player, job_world, direction)
-        })
-    })
-    .await;
-}
-
-/// [`enter_current_stand_state`] on the world itself (inside a world job).
 fn enter_current_stand_state_in(player: &mut PlayerState, w: &mut crate::world::World) {
     let direction = player.move_direction;
     enter_stand_state_in(player, w, direction);
@@ -4584,7 +4590,12 @@ async fn advance_effect_tick_inner(
     );
     // Grants queued by already-committed events (offline-trust characters
     // have no per-iteration hook) become ledger rows first.
-    crate::rewards::session::flush_pending_grants(player, world).await;
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            crate::rewards::session::flush_pending_grants_in(player, job_world)
+        })
+    })
+    .await;
     let before = player.clone();
     let before_durable = serde_json::to_vec(player)?;
     let before_resources = (player.life, player.thew, player.mana, player.dander);
@@ -4607,7 +4618,12 @@ async fn advance_effect_tick_inner(
         let outcome = match crate::task_state::reset_daily_values(player, today) {
             Ok(outcome) => outcome,
             Err(error) => {
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -4617,7 +4633,12 @@ async fn advance_effect_tick_inner(
         crate::rewards::reconcile_cycle(player, data.goals.as_deref(), today);
         crate::rewards::queue_exp_conversion_grant(player, today);
         // 离线挂机 efficiency sample of this minute; today's 每日委托.
-        activity_messages = afk_requests::minute(player, world, today).await;
+        activity_messages = world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                afk_requests::minute_in(player, job_world, today)
+            })
+        })
+        .await;
         outcome
     } else {
         crate::task_state::DailyResetOutcome::default()
@@ -4834,7 +4855,12 @@ async fn advance_effect_tick_inner(
         .and_then(|_| crate::task_objectives::reconcile_party_progress(player, party_members))
         .and_then(|_| crate::task_objectives::advance_timers(player, 1));
     if let Err(error) = objective_result {
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
     let pet_recovery_changed = if player.entity_state == EntityState::Sit && !player.dead {
@@ -4934,8 +4960,25 @@ async fn advance_effect_tick_inner(
             .await?;
         }
         if resource_action_ready {
-            complete_pending_resource_action(account, revision, player, world, storage_url, writer)
-                .await?;
+            {
+                let mut job_out = Out::new();
+                let result = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        let writer = &mut job_out;
+                        complete_pending_resource_action_in(
+                            account,
+                            revision,
+                            player,
+                            job_world,
+                            storage_url,
+                            writer,
+                        )
+                    })
+                })
+                .await;
+                writer.append(&mut job_out);
+                result
+            }?;
         }
         return Ok(());
     }
@@ -4949,7 +4992,12 @@ async fn advance_effect_tick_inner(
     let after_durable = match serde_json::to_vec(&durable_comparison) {
         Ok(after) => after,
         Err(error) => {
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -5022,8 +5070,12 @@ async fn advance_effect_tick_inner(
             level: player.level,
             base_pts: player.base_pts,
         }));
-        let level_effect =
-            crate::session::level_effect::publish_player_level_effect(player, world).await;
+        let level_effect = world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                crate::session::level_effect::publish_player_level_effect_in(player, job_world)
+            })
+        })
+        .await;
         writer.push(Outgoing::Message(level_effect));
     }
     if flag_outcome.attributes_changed {
@@ -5163,8 +5215,25 @@ async fn advance_effect_tick_inner(
         .await?;
     }
     if resource_action_ready {
-        complete_pending_resource_action(account, revision, player, world, storage_url, writer)
-            .await?;
+        {
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    let writer = &mut job_out;
+                    complete_pending_resource_action_in(
+                        account,
+                        revision,
+                        player,
+                        job_world,
+                        storage_url,
+                        writer,
+                    )
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result
+        }?;
     }
     Ok(())
 }
@@ -5399,25 +5468,6 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
 /// The world mutex keeps reward-key order, node life/reset, cursor/floor
 /// destination, and skill proficiency in one in-memory commit. The accepted
 /// player state is mirrored to storage afterward without blocking gameplay.
-async fn complete_pending_resource_action(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    _storage_url: &str,
-    writer: &mut Out,
-) -> Result<()> {
-    complete_pending_resource_action_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        writer,
-    )
-}
-
-/// [`complete_pending_resource_action`] on the world itself (inside a world job).
 fn complete_pending_resource_action_in(
     account: &str,
     revision: &mut i64,
@@ -7240,25 +7290,6 @@ async fn execute_vending_words_command(
 /// Adopt a currency snapshot produced by a transaction owned by another
 /// player. The event carries absolute balances so multiple refunds/credits can
 /// be queued without applying a stale delta twice.
-pub(crate) async fn advance_gold_update_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    _storage_url: &str,
-    event: crate::world::GoldUpdateSessionEvent,
-) -> Result<Vec<S2cMsg>> {
-    advance_gold_update_event_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        event,
-    )
-}
-
-/// [`advance_gold_update_event`] on the world itself (inside a world job).
 pub(crate) fn advance_gold_update_event_in(
     account: &str,
     revision: &mut i64,
@@ -10702,11 +10733,10 @@ fn restore_staged_offers_after_trade_end_in(
     (moved > 0).then(|| inventory_update(player))
 }
 
-/// Retain private team introductions across the next whole-map near-list
-/// snapshot on every playable transport.
+#[cfg(test)]
 pub(crate) async fn prepare_private_session_messages_with_visibility(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
     visibility: &mut SessionVisibility,
     message: S2cMsg,
 ) -> Vec<S2cMsg> {
@@ -10718,7 +10748,8 @@ pub(crate) async fn prepare_private_session_messages_with_visibility(
     )
 }
 
-/// [`prepare_private_session_messages_with_visibility`] on the world itself (inside a world job).
+/// Retain private team introductions across the next whole-map near-list
+/// snapshot on every playable transport.
 pub(crate) fn prepare_private_session_messages_with_visibility_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -10731,21 +10762,6 @@ pub(crate) fn prepare_private_session_messages_with_visibility_in(
 
 /// Also used by immediate team-accept replies: these introductions can race
 /// with a teammate's map event just like queued private packets can.
-pub(crate) async fn reconcile_private_session_messages_with_visibility(
-    player: &PlayerState,
-    world: &SharedWorld,
-    visibility: &mut SessionVisibility,
-    messages: Vec<S2cMsg>,
-) -> Vec<S2cMsg> {
-    reconcile_private_session_messages_with_visibility_in(
-        player,
-        &mut *world.lock().await,
-        visibility,
-        messages,
-    )
-}
-
-/// [`reconcile_private_session_messages_with_visibility`] on the world itself (inside a world job).
 pub(crate) fn reconcile_private_session_messages_with_visibility_in(
     player: &PlayerState,
     world: &mut crate::world::World,
@@ -13441,7 +13457,12 @@ pub(crate) async fn handle_assistant_tick(
         false
     };
     let exchange_run_issued_before_navigation = if source_callback.is_some() {
-        assistant_exchange::before_navigation_callback(player, world, now_ms).await
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                assistant_exchange::before_navigation_callback_in(player, job_world, now_ms)
+            })
+        })
+        .await
     } else {
         false
     };
@@ -14528,56 +14549,68 @@ async fn handle_authenticated_input(
             .await
         }
         AuthenticatedInput::AssistantExchangeScript(script_id) => {
-            execute_source_detached_client_script(
-                script_id,
-                "assistant-exchange",
-                player,
-                world,
-                visibility,
-                &mut response,
-                &mut teleport_publications,
-                &mut session_teleport_publications,
-                &mut player_state_publications,
-                &mut task_dialogue_publications,
-                &mut task_world_publications,
-                &deleted_character_counts,
-                &active_character_names,
-                &mut task_database_actions,
-            )
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    execute_source_detached_client_script_in(
+                        script_id,
+                        "assistant-exchange",
+                        player,
+                        job_world,
+                        visibility,
+                        &mut response,
+                        &mut teleport_publications,
+                        &mut session_teleport_publications,
+                        &mut player_state_publications,
+                        &mut task_dialogue_publications,
+                        &mut task_world_publications,
+                        &deleted_character_counts,
+                        &active_character_names,
+                        &mut task_database_actions,
+                    )
+                })
+            })
             .await
         }
         AuthenticatedInput::SourceSleep => {
-            handle_source_sleep_inner(
-                player,
-                world,
-                &mut response,
-                visibility,
-                &mut teleport_publications,
-                &mut session_teleport_publications,
-                &mut player_state_publications,
-                &mut task_dialogue_publications,
-                &mut task_world_publications,
-                &deleted_character_counts,
-                &active_character_names,
-                &mut task_database_actions,
-            )
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    handle_source_sleep_inner_in(
+                        player,
+                        job_world,
+                        &mut response,
+                        visibility,
+                        &mut teleport_publications,
+                        &mut session_teleport_publications,
+                        &mut player_state_publications,
+                        &mut task_dialogue_publications,
+                        &mut task_world_publications,
+                        &deleted_character_counts,
+                        &active_character_names,
+                        &mut task_database_actions,
+                    )
+                })
+            })
             .await
         }
         AuthenticatedInput::ScreenFadeDeadline => {
-            handle_screen_fade_deadline_inner(
-                player,
-                world,
-                &mut response,
-                visibility,
-                &mut teleport_publications,
-                &mut session_teleport_publications,
-                &mut player_state_publications,
-                &mut task_dialogue_publications,
-                &mut task_world_publications,
-                &deleted_character_counts,
-                &active_character_names,
-                &mut task_database_actions,
-            )
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    handle_screen_fade_deadline_inner_in(
+                        player,
+                        job_world,
+                        &mut response,
+                        visibility,
+                        &mut teleport_publications,
+                        &mut session_teleport_publications,
+                        &mut player_state_publications,
+                        &mut task_dialogue_publications,
+                        &mut task_world_publications,
+                        &deleted_character_counts,
+                        &active_character_names,
+                        &mut task_database_actions,
+                    )
+                })
+            })
             .await
         }
     };
@@ -14597,7 +14630,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
     // 活跃度: a finished 循环任务 raised `Day/循环活动` inside this command.
@@ -14646,7 +14684,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
     let task_data = std::sync::Arc::clone(&world.lock().await.data);
@@ -14671,7 +14714,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
 
@@ -14741,7 +14789,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
     if let Some(new_name) = identity_target.as_deref() {
@@ -14775,7 +14828,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -14811,7 +14869,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         anyhow::bail!("distinct remote-owner action families cannot share one command");
     }
     if remote_owner_family_count != 0 && !restore_names.is_empty() {
@@ -14830,7 +14893,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         anyhow::bail!("remote owner mutation cannot share a command with character restoration");
     }
     let prepared_identity_rename = if let Some(new_name) = identity_target.as_deref() {
@@ -14852,7 +14920,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -14880,7 +14953,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -14909,7 +14987,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
@@ -14937,7 +15020,12 @@ async fn handle_authenticated_input(
             source_drop_before.as_ref(),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Ok(());
     }
     resolve_remote_teammate_audits(
@@ -14970,7 +15058,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
@@ -14996,7 +15089,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -15023,7 +15121,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -15062,7 +15165,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
         player_identity_publication = Some(PlayerIdentityPublication {
@@ -15097,7 +15205,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if !prepared_remote_recalls.is_empty() {
@@ -15125,7 +15238,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if !prepared_remote_teammate_mutations.is_empty() {
@@ -15155,7 +15273,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -15183,7 +15306,12 @@ async fn handle_authenticated_input(
                 source_drop_before.as_ref(),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if actor_changed || !restore_names.is_empty() {
@@ -15236,7 +15364,12 @@ async fn handle_authenticated_input(
                     source_drop_before.as_ref(),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -15296,44 +15429,18 @@ async fn handle_authenticated_input(
     .await;
     let write_result = receipts.deliver(writer).await;
     // The command committed: its 福利 grants become ledger rows.
-    crate::rewards::session::flush_pending_grants(player, world).await;
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            crate::rewards::session::flush_pending_grants_in(player, job_world)
+        })
+    })
+    .await;
     drop(source_reward_guard);
     write_result?;
     Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn handle_source_sleep_inner(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    visibility: &SessionVisibility,
-    teleport_publications: &mut Vec<TeleportPublication>,
-    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
-    player_state_publications: &mut Vec<PlayerStatePublication>,
-    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
-    task_world_publications: &mut Vec<TaskWorldPublication>,
-    deleted_character_counts: &HashMap<String, u32>,
-    active_character_names: &HashSet<String>,
-    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
-) -> Result<()> {
-    handle_source_sleep_inner_in(
-        player,
-        &mut *world.lock().await,
-        writer,
-        visibility,
-        teleport_publications,
-        session_teleport_publications,
-        player_state_publications,
-        task_dialogue_publications,
-        task_world_publications,
-        deleted_character_counts,
-        active_character_names,
-        task_database_actions,
-    )
-}
-
-/// [`handle_source_sleep_inner`] on the world itself (inside a world job).
 fn handle_source_sleep_inner_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -15472,37 +15579,6 @@ fn handle_source_sleep_inner_in(
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn handle_screen_fade_deadline_inner(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    visibility: &SessionVisibility,
-    teleport_publications: &mut Vec<TeleportPublication>,
-    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
-    player_state_publications: &mut Vec<PlayerStatePublication>,
-    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
-    task_world_publications: &mut Vec<TaskWorldPublication>,
-    deleted_character_counts: &HashMap<String, u32>,
-    active_character_names: &HashSet<String>,
-    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
-) -> Result<()> {
-    handle_screen_fade_deadline_inner_in(
-        player,
-        &mut *world.lock().await,
-        writer,
-        visibility,
-        teleport_publications,
-        session_teleport_publications,
-        player_state_publications,
-        task_dialogue_publications,
-        task_world_publications,
-        deleted_character_counts,
-        active_character_names,
-        task_database_actions,
-    )
-}
-
-/// [`handle_screen_fade_deadline_inner`] on the world itself (inside a world job).
 fn handle_screen_fade_deadline_inner_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -15659,27 +15735,6 @@ fn source_skill_entry_index(
     matches.next().is_none().then_some(first)
 }
 
-async fn validate_source_skill_target(
-    player: &PlayerState,
-    world: &SharedWorld,
-    template: &crate::skills::SkillTemplate,
-    level: &crate::skills::SkillLevel,
-    target_id: &str,
-    target_x: u16,
-    target_y: u16,
-) -> std::result::Result<(String, u16, u16), &'static str> {
-    validate_source_skill_target_in(
-        player,
-        &mut *world.lock().await,
-        template,
-        level,
-        target_id,
-        target_x,
-        target_y,
-    )
-}
-
-/// [`validate_source_skill_target`] on the world itself (inside a world job).
 fn validate_source_skill_target_in(
     player: &PlayerState,
     world: &mut crate::world::World,
@@ -16550,6 +16605,7 @@ fn apply_source_enhance_relocation_with_rng(
     (player.x, player.y) != before
 }
 
+#[cfg(test)]
 async fn prepare_source_skill_visibility_refresh(
     player: &PlayerState,
     visibility: &SessionVisibility,
@@ -17129,41 +17185,6 @@ fn assistant_learning_uses_only_the_four_source_allowlisted_scripts() {
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn execute_source_detached_client_script(
-    script_id: &str,
-    interaction_id: &str,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    visibility: &SessionVisibility,
-    writer: &mut Out,
-    teleport_publications: &mut Vec<TeleportPublication>,
-    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
-    player_state_publications: &mut Vec<PlayerStatePublication>,
-    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
-    task_world_publications: &mut Vec<TaskWorldPublication>,
-    deleted_character_counts: &HashMap<String, u32>,
-    active_character_names: &HashSet<String>,
-    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
-) -> Result<()> {
-    execute_source_detached_client_script_in(
-        script_id,
-        interaction_id,
-        player,
-        &mut *world.lock().await,
-        visibility,
-        writer,
-        teleport_publications,
-        session_teleport_publications,
-        player_state_publications,
-        task_dialogue_publications,
-        task_world_publications,
-        deleted_character_counts,
-        active_character_names,
-        task_database_actions,
-    )
-}
-
-/// [`execute_source_detached_client_script`] on the world itself (inside a world job).
 fn execute_source_detached_client_script_in(
     script_id: &str,
     interaction_id: &str,
@@ -17558,10 +17579,27 @@ async fn handle_msg_inner(
     // RecvTradeCancel, GameMain.cpp:4214-4231, keeps them in the list for the
     // player to drag back). Items that do not fit stay retrievable there.
     if origin == CommandOrigin::Client {
-        restore_idle_staged_trade_offers(player, world, writer).await?;
+        {
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    let writer = &mut job_out;
+                    restore_idle_staged_trade_offers_in(player, job_world, writer)
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result
+        }?;
         // 自动回收: equipment received since the last action is decomposed
         // before this one runs, so the bag the command sees is settled.
-        for message in equipment_recycle::auto_recycle(player, world).await {
+        for message in world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                equipment_recycle::auto_recycle_in(player, job_world)
+            })
+        })
+        .await
+        {
             send!(writer, message);
         }
     }
@@ -18617,7 +18655,12 @@ async fn handle_msg_inner(
                 // retire an independently versioned Assistant motion plan.
                 player.x = vx;
                 player.y = vy;
-                enter_stand_state(player, world, player.move_direction).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        enter_stand_state_in(player, job_world, player.move_direction)
+                    })
+                })
+                .await;
                 player.pending_item_use = None;
             }
             // Both accepted positions and source rollback are authoritative for
@@ -19706,33 +19749,38 @@ async fn handle_msg_inner(
                 return Ok(());
             }
 
-            let (target_id, target_x, target_y) = match validate_source_skill_target(
-                player,
-                world,
-                &skill_template,
-                &skill_level,
-                &target_id,
-                target_x,
-                target_y,
-            )
-            .await
-            {
-                Ok(target) => target,
-                Err(reason) => {
-                    send!(
-                        writer,
-                        rejected_skill_action(
+            let (target_id, target_x, target_y) =
+                match world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        validate_source_skill_target_in(
                             player,
+                            job_world,
+                            &skill_template,
+                            &skill_level,
                             &target_id,
-                            &entry.name,
-                            &entry.skill_id,
-                            client_action_id,
-                            reason,
+                            target_x,
+                            target_y,
                         )
-                    );
-                    return Ok(());
-                }
-            };
+                    })
+                })
+                .await
+                {
+                    Ok(target) => target,
+                    Err(reason) => {
+                        send!(
+                            writer,
+                            rejected_skill_action(
+                                player,
+                                &target_id,
+                                &entry.name,
+                                &entry.skill_id,
+                                client_action_id,
+                                reason,
+                            )
+                        );
+                        return Ok(());
+                    }
+                };
             // A valid active skill owns the next actor action. The quick bar
             // must be usable during the repeating basic-attack cycle instead
             // of waiting for a sub-frame idle gap between recovery and retry.
@@ -19842,14 +19890,24 @@ async fn handle_msg_inner(
                 if (player.x, player.y) != position_before_release
                     && visibility.needs_refresh(&player.map, player.x, player.y)
                 {
-                    prepare_source_skill_visibility_refresh(
-                        player,
-                        visibility,
-                        world,
-                        writer,
-                        session_teleport_publications,
-                    )
-                    .await?;
+                    {
+                        let mut job_out = Out::new();
+                        let result = world_job::run(world, player, |job_world, job_player| {
+                            world_job::with_player(job_world, job_player, |job_world, player| {
+                                let writer = &mut job_out;
+                                prepare_source_skill_visibility_refresh_in(
+                                    player,
+                                    visibility,
+                                    job_world,
+                                    writer,
+                                    session_teleport_publications,
+                                )
+                            })
+                        })
+                        .await;
+                        writer.append(&mut job_out);
+                        result
+                    }?;
                 }
             }
         }
@@ -20096,7 +20154,18 @@ async fn handle_msg_inner(
                 admitted
             };
             match admitted {
-                Ok(()) => deliver_source_chat(player, world, writer, channel, text, to).await?,
+                Ok(()) => {
+                    let mut job_out = Out::new();
+                    let result = world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            let writer = &mut job_out;
+                            deliver_source_chat_in(player, job_world, writer, channel, text, to)
+                        })
+                    })
+                    .await;
+                    writer.append(&mut job_out);
+                    result
+                }?,
                 Err(reason) => write_private_system_text(writer, &reason)?,
             }
         }
@@ -22353,11 +22422,21 @@ async fn handle_msg_inner(
                 }
             }
             TeamControlKind::AcceptApplication => {
-                match assistant_team::accept_application(player, world, &target).await {
+                match world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        assistant_team::accept_application_in(player, job_world, &target)
+                    })
+                })
+                .await
+                {
                     Ok(messages) => {
-                        let messages = reconcile_private_session_messages_with_visibility(
-                            player, world, visibility, messages,
-                        )
+                        let messages = world_job::run(world, player, |job_world, job_player| {
+                            world_job::with_player(job_world, job_player, |job_world, player| {
+                                reconcile_private_session_messages_with_visibility_in(
+                                    player, job_world, visibility, messages,
+                                )
+                            })
+                        })
                         .await;
                         write_s2c_messages(writer, &messages)?;
                     }
@@ -23041,16 +23120,38 @@ async fn handle_msg_inner(
             choice_id,
             input_value,
         } => {
-            if crate::rewards::session::owns_interaction(player, world, &interaction_id).await {
+            if world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    crate::rewards::session::owns_interaction_in(player, job_world, &interaction_id)
+                })
+            })
+            .await
+            {
                 // Weekly 通天塔 rollover/settlement first, so the menu shows
                 // this week's floor.
                 let settled = instance::refresh_tower_progress(player, world).await?;
                 write_s2c_messages(writer, &settled)?;
-                let mut outcome =
-                    crate::rewards::session::respond(player, world, &node_id, kind, &choice_id)
-                        .await;
+                let mut outcome = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        crate::rewards::session::respond_in(
+                            player, job_world, &node_id, kind, &choice_id,
+                        )
+                    })
+                })
+                .await;
                 let tower = outcome.tower.take();
-                write_welfare_outcome(player, world, writer, outcome).await?;
+                {
+                    let mut job_out = Out::new();
+                    let result = world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            let writer = &mut job_out;
+                            write_welfare_outcome_in(player, job_world, writer, outcome)
+                        })
+                    })
+                    .await;
+                    writer.append(&mut job_out);
+                    result
+                }?;
                 if let Some(action) = tower {
                     instance::ambassador_tower_action(player, world, writer, action).await?;
                 }
@@ -23185,19 +23286,37 @@ async fn handle_msg_inner(
                         send!(writer, message);
                     }
                     if travel_changed {
-                        prepare_source_task_teleport(
-                            &player_before_response,
-                            player,
-                            &interaction_id,
-                            world,
-                            writer,
-                            teleport_publications,
-                            session_teleport_publications,
-                        )
-                        .await?;
+                        {
+                            let mut job_out = Out::new();
+                            let result = world_job::run(world, player, |job_world, job_player| {
+                                world_job::with_player(
+                                    job_world,
+                                    job_player,
+                                    |job_world, player| {
+                                        let writer = &mut job_out;
+                                        prepare_source_task_teleport_in(
+                                            &player_before_response,
+                                            player,
+                                            &interaction_id,
+                                            job_world,
+                                            writer,
+                                            teleport_publications,
+                                            session_teleport_publications,
+                                        )
+                                    },
+                                )
+                            })
+                            .await;
+                            writer.append(&mut job_out);
+                            result
+                        }?;
                     }
-                    let task_messages =
-                        task_mutation_messages(player, world, &advance.effects).await;
+                    let task_messages = world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            task_mutation_messages_in(player, job_world, &advance.effects)
+                        })
+                    })
+                    .await;
                     if mutated && !travel_changed {
                         player_state_publications.push(PlayerStatePublication {
                             player: player.clone(),
@@ -23620,7 +23739,12 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::TalkToNpc { npc_id } => {
-            enter_current_stand_state(player, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    enter_current_stand_state_in(player, job_world)
+                })
+            })
+            .await;
             // Commands identify the runtime entity. Quest data may still use
             // legacy display names internally, so resolve that server-side.
             let target = if !player.dead {
@@ -23676,7 +23800,12 @@ async fn handle_msg_inner(
                 i32::from(npc_x) - i32::from(player.x),
                 i32::from(npc_y) - i32::from(player.y),
             );
-            enter_stand_state(player, world, direction).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    enter_stand_state_in(player, job_world, direction)
+                })
+            })
+            .await;
             let action = player_action_result(
                 player,
                 ActionKind::Interact,
@@ -23699,7 +23828,18 @@ async fn handle_msg_inner(
                 })
             })
             .await;
-            if instance::handle_tower_portal_talk(player, world, writer, &npc_id).await? {
+            if {
+                let mut job_out = Out::new();
+                let result = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        let writer = &mut job_out;
+                        instance::handle_tower_portal_talk_in(player, job_world, writer, &npc_id)
+                    })
+                })
+                .await;
+                writer.append(&mut job_out);
+                result
+            }? {
                 return Ok(());
             }
 
@@ -23708,8 +23848,24 @@ async fn handle_msg_inner(
             if crate::rewards::ambassador::is_ambassador(&player.map, &npc_name) {
                 let settled = instance::refresh_tower_progress(player, world).await?;
                 write_s2c_messages(writer, &settled)?;
-                let outcome = crate::rewards::session::talk(player, world, &npc_id).await;
-                return write_welfare_outcome(player, world, writer, outcome).await;
+                let outcome = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        crate::rewards::session::talk_in(player, job_world, &npc_id)
+                    })
+                })
+                .await;
+                return {
+                    let mut job_out = Out::new();
+                    let result = world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            let writer = &mut job_out;
+                            write_welfare_outcome_in(player, job_world, writer, outcome)
+                        })
+                    })
+                    .await;
+                    writer.append(&mut job_out);
+                    result
+                };
             }
 
             // Prefer the selected-client map/NPC talk script for every
@@ -24926,9 +25082,25 @@ async fn handle_msg_inner(
         } => {
             let settled = instance::refresh_tower_progress(player, world).await?;
             write_s2c_messages(writer, &settled)?;
-            let mut outcome = crate::rewards::session::open_remote(player, world, &key).await;
+            let mut outcome = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    crate::rewards::session::open_remote_in(player, job_world, &key)
+                })
+            })
+            .await;
             let tower = outcome.tower.take();
-            write_welfare_outcome(player, world, writer, outcome).await?;
+            {
+                let mut job_out = Out::new();
+                let result = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        let writer = &mut job_out;
+                        write_welfare_outcome_in(player, job_world, writer, outcome)
+                    })
+                })
+                .await;
+                writer.append(&mut job_out);
+                result
+            }?;
             if let Some(action) = tower {
                 instance::ambassador_tower_action(player, world, writer, action).await?;
             }
@@ -24988,16 +25160,6 @@ async fn handle_msg_inner(
 
 /// Write a 福利 outcome; a granted claim also refreshes the bag, gold and
 /// the 元神/元宝 state like every other reward path.
-async fn write_welfare_outcome(
-    player: &PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    outcome: crate::rewards::session::Outcome,
-) -> Result<()> {
-    write_welfare_outcome_in(player, &mut *world.lock().await, writer, outcome)
-}
-
-/// [`write_welfare_outcome`] on the world itself (inside a world job).
 fn write_welfare_outcome_in(
     player: &PlayerState,
     world: &mut crate::world::World,
@@ -25176,39 +25338,6 @@ pub(crate) fn publish_private_team_message(
     true
 }
 
-async fn execute_source_item_use(
-    intent: crate::inventory::ItemScriptUse,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    visibility: &SessionVisibility,
-    teleport_publications: &mut Vec<TeleportPublication>,
-    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
-    player_state_publications: &mut Vec<PlayerStatePublication>,
-    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
-    task_world_publications: &mut Vec<TaskWorldPublication>,
-    deleted_character_counts: &HashMap<String, u32>,
-    active_character_names: &HashSet<String>,
-    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
-) -> Result<()> {
-    execute_source_item_use_in(
-        intent,
-        player,
-        &mut *world.lock().await,
-        writer,
-        visibility,
-        teleport_publications,
-        session_teleport_publications,
-        player_state_publications,
-        task_dialogue_publications,
-        task_world_publications,
-        deleted_character_counts,
-        active_character_names,
-        task_database_actions,
-    )
-}
-
-/// [`execute_source_item_use`] on the world itself (inside a world job).
 fn execute_source_item_use_in(
     intent: crate::inventory::ItemScriptUse,
     player: &mut PlayerState,
@@ -25584,21 +25713,25 @@ async fn complete_pending_item_use(
                     "item-use-selection-changed",
                 )
             );
-        } else if let Err(error) = execute_source_item_use(
-            intent,
-            player,
-            world,
-            &mut response,
-            visibility,
-            &mut teleport_publications,
-            &mut session_teleport_publications,
-            &mut player_state_publications,
-            &mut task_dialogue_publications,
-            &mut task_world_publications,
-            &deleted_character_counts,
-            &active_character_names,
-            &mut task_database_actions,
-        )
+        } else if let Err(error) = world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                execute_source_item_use_in(
+                    intent,
+                    player,
+                    job_world,
+                    &mut response,
+                    visibility,
+                    &mut teleport_publications,
+                    &mut session_teleport_publications,
+                    &mut player_state_publications,
+                    &mut task_dialogue_publications,
+                    &mut task_world_publications,
+                    &deleted_character_counts,
+                    &active_character_names,
+                    &mut task_database_actions,
+                )
+            })
+        })
         .await
         {
             tracing::warn!(player = %player.name, %error, "delayed source item script rejected");
@@ -25657,7 +25790,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
     let task_data = std::sync::Arc::clone(&world.lock().await.data);
@@ -25676,7 +25814,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
 
@@ -25692,7 +25835,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -25712,7 +25860,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         anyhow::bail!("player rename is not reachable from a delayed source item");
     }
     let restore_names: Vec<String> = task_database_actions
@@ -25746,7 +25899,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         anyhow::bail!("distinct remote-owner action families cannot share one command");
     }
     if remote_owner_family_count != 0 && !restore_names.is_empty() {
@@ -25759,7 +25917,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         anyhow::bail!("remote owner mutation cannot share a command with character restoration");
     }
     let prepared_remote_recalls =
@@ -25777,7 +25940,12 @@ async fn complete_pending_item_use(
                     Some(&source_drop_before),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -25800,7 +25968,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
@@ -25819,7 +25992,12 @@ async fn complete_pending_item_use(
             Some(&source_drop_before),
         )
         .await;
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Ok(());
     }
     resolve_remote_teammate_audits(
@@ -25846,7 +26024,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
@@ -25866,7 +26049,12 @@ async fn complete_pending_item_use(
                     Some(&source_drop_before),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -25887,7 +26075,12 @@ async fn complete_pending_item_use(
                     Some(&source_drop_before),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         };
@@ -25918,7 +26111,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if !prepared_remote_recalls.is_empty() {
@@ -25940,7 +26138,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if !prepared_remote_teammate_mutations.is_empty() {
@@ -25964,7 +26167,12 @@ async fn complete_pending_item_use(
                     Some(&source_drop_before),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -25986,7 +26194,12 @@ async fn complete_pending_item_use(
                 Some(&source_drop_before),
             )
             .await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     } else if actor_changed || !restore_names.is_empty() {
@@ -26031,7 +26244,12 @@ async fn complete_pending_item_use(
                     Some(&source_drop_before),
                 )
                 .await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -26081,6 +26299,7 @@ fn task_item_selection<'a>(
         .filter(|item| *item == &intent.selected_item)
 }
 
+#[cfg(test)]
 async fn prepare_source_task_teleport(
     before: &PlayerState,
     player: &mut PlayerState,
@@ -26219,15 +26438,15 @@ fn task_presentation_messages(effects: &crate::task_ir::TaskMutationEffects) -> 
         .collect()
 }
 
+#[cfg(test)]
 async fn task_mutation_messages(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
     effects: &crate::task_ir::TaskMutationEffects,
 ) -> Vec<S2cMsg> {
     task_mutation_messages_in(player, &mut *world.lock().await, effects)
 }
 
-/// [`task_mutation_messages`] on the world itself (inside a world job).
 fn task_mutation_messages_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,

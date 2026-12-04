@@ -2,7 +2,6 @@
 use super::projection::{attr_update_with, inventory_update};
 use crate::equipment_progression::recycle::{self, RecycleContext};
 use crate::equipment_progression::recycle_decompose::{self, DecomposeContext, DecomposeFilter};
-use crate::world::SharedWorld;
 use xlqy3_shared::equipment_recycle::{AutoRecycleRequest, EquipmentRecycleAction};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
@@ -50,11 +49,6 @@ fn system_line(text: String) -> S2cMsg {
 
 /// 自动回收 on the player's next action (`handle_msg_inner`): the bag update,
 /// the materials line and, when the panel is open, nothing else is needed.
-pub(super) async fn auto_recycle(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
-    auto_recycle_in(player, &mut *world.lock().await)
-}
-
-/// [`auto_recycle`] on the world itself (inside a world job).
 pub(super) fn auto_recycle_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,

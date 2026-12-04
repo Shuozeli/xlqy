@@ -8,7 +8,7 @@ use crate::{
     assistant::{self, NavigationExecution},
     session::assistant_cast::{CommandPort, SessionPort},
     session::assistant_motion,
-    world::{SharedWorld, World},
+    world::World,
 };
 mod mount;
 
@@ -99,7 +99,7 @@ fn finish(world: &mut World, player: &PlayerState, now_ms: u64) -> Option<S2cMsg
 #[cfg(test)]
 pub(super) async fn command(
     player: &PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
     kind: AssistantExchangeKind,
     running: bool,
     now_ms: u64,
@@ -222,15 +222,6 @@ pub(super) fn command_in(
 /// frame. For a retained NPC_RUN path, emit its DoRun reaffirm and defer the
 /// exchange destination *before* advancing that frame's waypoint cursor.
 /// Returns true when this callback already performed its one exchange action.
-pub(super) async fn before_navigation_callback(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    now_ms: u64,
-) -> bool {
-    before_navigation_callback_in(player, &mut *world.lock().await, now_ms)
-}
-
-/// [`before_navigation_callback`] on the world itself (inside a world job).
 pub(super) fn before_navigation_callback_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -539,7 +530,7 @@ mod tests {
         session_id: &str,
         revision: &mut i64,
         player: &mut PlayerState,
-        world: &SharedWorld,
+        world: &crate::world::SharedWorld,
         visibility: &mut SessionVisibility,
         advance_ms: u64,
     ) -> Vec<S2cMsg> {
