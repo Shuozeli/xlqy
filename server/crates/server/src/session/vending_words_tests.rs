@@ -61,7 +61,7 @@ async fn remote_post_is_delivered_to_the_owner_session_and_echoed_to_the_buyer()
     {
         let mut locked = shared.lock().await;
         locked.online.insert(owner.name.clone(), owner.clone());
-        locked.vending_senders.insert(owner.name.clone(), sender);
+        locked.mailboxes.vending.attach(owner.name.clone(), sender);
     }
     let owner_world = shared.clone();
     let owner_task = tokio::spawn(async move {

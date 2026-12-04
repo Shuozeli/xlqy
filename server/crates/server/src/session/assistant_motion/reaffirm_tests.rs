@@ -84,7 +84,7 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
         }
         world.online.insert(name.into(), peer);
         let (sender, receiver) = mpsc::unbounded_channel();
-        world.session_message_senders.insert(name.into(), sender);
+        world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
     let mut map_events = world.maps[&actor.map].subscribe();
@@ -224,8 +224,9 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
     actor.speed = 4;
     let (owner_sender, mut owner_receiver) = mpsc::unbounded_channel();
     world
-        .session_message_senders
-        .insert(actor.name.clone(), owner_sender);
+        .mailboxes
+        .messages
+        .attach(actor.name.clone(), owner_sender);
     let mut map_events = world.maps[&actor.map].subscribe();
     let actor_view = player_view(&actor, &world.skills);
     let mut peer_visibility = SessionVisibility::new("旁观者", &actor.map, 128, 16, &[actor_view]);
@@ -289,7 +290,7 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         world.parties.accept_invite(&actor.name, &peer).unwrap();
         world.online.insert(name.into(), peer);
         let (sender, receiver) = mpsc::unbounded_channel();
-        world.session_message_senders.insert(name.into(), sender);
+        world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
     let mut events = world.maps[&actor.map].subscribe();

@@ -428,11 +428,10 @@ pub struct DungeonTransfer {
 
 /// Send one dungeon event to the character's owning session.
 pub(crate) fn dispatch(world: &World, name: &str, event: DungeonSessionEvent) -> bool {
-    world.remote_recall_senders.get(name).is_some_and(|sender| {
-        sender
-            .send(crate::world::RemoteRecallSessionEvent::Dungeon(event))
-            .is_ok()
-    })
+    world
+        .mailboxes
+        .remote_recall
+        .post(name, crate::world::RemoteRecallSessionEvent::Dungeon(event))
 }
 
 /// Saves never contain an instance key: a character inside an instance is

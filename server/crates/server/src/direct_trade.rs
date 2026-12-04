@@ -182,9 +182,10 @@ pub fn cancel_for(world: &mut crate::world::World, name: &str, reason: &str) {
     for (target, requester) in drain_pending_invitations_for(&mut world.pending_trade_invites, name)
     {
         for (viewer, partner) in [(&target, &requester), (&requester, &target)] {
-            if let Some(sender) = world.session_message_senders.get(viewer) {
-                let _ = sender.send(terminal_message(partner, false, reason));
-            }
+            world
+                .mailboxes
+                .messages
+                .post(viewer, terminal_message(partner, false, reason));
         }
     }
 
@@ -198,9 +199,10 @@ pub fn cancel_for(world: &mut crate::world::World, name: &str, reason: &str) {
         (&session.left.name, &session.right.name),
         (&session.right.name, &session.left.name),
     ] {
-        if let Some(sender) = world.session_message_senders.get(viewer) {
-            let _ = sender.send(terminal_message(partner, false, reason));
-        }
+        world
+            .mailboxes
+            .messages
+            .post(viewer, terminal_message(partner, false, reason));
     }
 }
 

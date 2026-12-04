@@ -28,8 +28,9 @@ async fn idle_or_dead_session_sends_through_real_chat_router_once() {
         f.world
             .lock()
             .await
-            .session_message_senders
-            .insert("测试听众".into(), sender);
+            .mailboxes
+            .messages
+            .attach("测试听众".into(), sender);
         // Act
         let messages = f.step(1_000).await;
         let late = f.step(100).await;
@@ -69,8 +70,9 @@ async fn missing_party_or_guild_returns_normal_feedback_not_public_broadcast() {
         f.world
             .lock()
             .await
-            .session_message_senders
-            .insert("无关听众".into(), sender);
+            .mailboxes
+            .messages
+            .attach("无关听众".into(), sender);
         // Act
         let messages = f.step(1_000).await;
         // Assert

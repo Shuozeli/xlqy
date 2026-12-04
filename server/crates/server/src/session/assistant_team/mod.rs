@@ -203,7 +203,7 @@ pub(super) async fn accept_application(
     );
     if let Some(joiner) = world.online.get(&applicant) {
         let introductions = world.introduce_distant_same_map_teammates(joiner);
-        if let Some(sender) = world.session_message_senders.get(&applicant) {
+        if let Some(sender) = world.mailboxes.messages.address(&applicant) {
             for introduction in introductions {
                 let _ = sender.send(introduction);
             }
@@ -508,16 +508,19 @@ mod tests {
             .insert(joiner.name.clone(), leader.name.clone());
         let (leader_sender, mut leader_receiver) = mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(leader.name.clone(), leader_sender);
+            .mailboxes
+            .messages
+            .attach(leader.name.clone(), leader_sender);
         let (other_map_sender, mut other_map_receiver) = mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(other_map_teammate.name.clone(), other_map_sender);
+            .mailboxes
+            .messages
+            .attach(other_map_teammate.name.clone(), other_map_sender);
         let (nonmember_sender, mut nonmember_receiver) = mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(nonmember.name.clone(), nonmember_sender);
+            .mailboxes
+            .messages
+            .attach(nonmember.name.clone(), nonmember_sender);
         let world = Arc::new(tokio::sync::Mutex::new(world));
 
         // Act: source team invitation is accepted while the players remain
@@ -610,7 +613,7 @@ mod tests {
             }
             world.online.insert(name.into(), peer);
             let (sender, receiver) = mpsc::unbounded_channel();
-            world.session_message_senders.insert(name.into(), sender);
+            world.mailboxes.messages.attach(name.into(), sender);
             receivers.push(receiver);
         }
         let (mut old_peer, mut new_peer, mut nonteam) = (

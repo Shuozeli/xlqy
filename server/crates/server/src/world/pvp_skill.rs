@@ -204,9 +204,9 @@ impl World {
         });
         for pending in due {
             if let Some(hit) = self.resolve_pvp_hurt(&pending, rng) {
-                if let Some(sender) = self.combat_reward_senders.get(&pending.victim) {
-                    let _ = sender.send(CombatSessionEvent::PlayerHit(hit));
-                }
+                self.mailboxes
+                    .combat
+                    .post(&pending.victim, CombatSessionEvent::PlayerHit(hit));
             }
         }
     }

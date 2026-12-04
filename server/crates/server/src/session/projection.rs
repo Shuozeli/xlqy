@@ -13,8 +13,9 @@ pub(super) fn friend_list_message(world: &crate::world::World, player: &PlayerSt
             .iter()
             .map(|name| {
                 let target = world
-                    .session_message_senders
-                    .contains_key(name)
+                    .mailboxes
+                    .messages
+                    .is_open(name)
                     .then(|| world.online.get(name))
                     .flatten();
                 xlqy3_shared::models::FriendEntry {

@@ -538,15 +538,16 @@ fn queue_guild_projection(
     // `SetSpcTitle` repaints the actor label for everyone nearby, so a changed
     // label must reach the map and not only the owning session.
     republish_guild_label(world, target_name);
-    if let Some(sender) = world.remote_recall_senders.get(target_name) {
-        let _ = sender.send(crate::world::RemoteRecallSessionEvent::GuildProjection(
+    world.mailboxes.remote_recall.post(
+        target_name,
+        crate::world::RemoteRecallSessionEvent::GuildProjection(
             crate::world::GuildProjectionSessionEvent {
                 guild_name,
                 guild_place,
                 guild_title,
             },
-        ));
-    }
+        ),
+    );
 }
 
 pub(crate) fn visible_appearance_poses(
@@ -622,55 +623,7 @@ pub(crate) async fn register_online_player(
             locale: Default::default(),
         },
     );
-    let (npc_hit_tx, npc_hit_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .npc_hit_senders
-        .insert(player.name.clone(), npc_hit_tx);
-    world
-        .npc_hit_receivers
-        .insert(player.name.clone(), npc_hit_rx);
-    let (combat_reward_tx, combat_reward_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .combat_reward_senders
-        .insert(player.name.clone(), combat_reward_tx);
-    world
-        .combat_reward_receivers
-        .insert(player.name.clone(), combat_reward_rx);
-    let (vending_tx, vending_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .vending_senders
-        .insert(player.name.clone(), vending_tx);
-    world
-        .vending_receivers
-        .insert(player.name.clone(), vending_rx);
-    let (gold_update_tx, gold_update_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .gold_update_senders
-        .insert(player.name.clone(), gold_update_tx);
-    world
-        .gold_update_receivers
-        .insert(player.name.clone(), gold_update_rx);
-    let (remote_recall_tx, remote_recall_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .remote_recall_senders
-        .insert(player.name.clone(), remote_recall_tx);
-    world
-        .remote_recall_receivers
-        .insert(player.name.clone(), remote_recall_rx);
-    let (friend_list_tx, friend_list_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .friend_list_senders
-        .insert(player.name.clone(), friend_list_tx);
-    world
-        .friend_list_receivers
-        .insert(player.name.clone(), friend_list_rx);
-    let (session_message_tx, session_message_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .session_message_senders
-        .insert(player.name.clone(), session_message_tx);
-    world
-        .session_message_receivers
-        .insert(player.name.clone(), session_message_rx);
+    world.mailboxes.open_all(&player.name);
     let mut client_variables = player
         .task_vars
         .iter()
@@ -762,8 +715,9 @@ pub(crate) async fn take_npc_hit_receiver(
         .is_some_and(|active| active.account == account && active.token == token);
     anyhow::ensure!(owns_session, "NPC hit receiver session owner mismatch");
     world
-        .npc_hit_receivers
-        .remove(&player.name)
+        .mailboxes
+        .npc_hits
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("NPC hit receiver already taken"))
 }
 
@@ -783,8 +737,9 @@ pub(crate) async fn take_combat_reward_receiver(
         "combat reward receiver session owner mismatch"
     );
     world
-        .combat_reward_receivers
-        .remove(&player.name)
+        .mailboxes
+        .combat
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("combat reward receiver already taken"))
 }
 
@@ -801,8 +756,9 @@ pub(crate) async fn take_vending_receiver(
         .is_some_and(|active| active.account == account && active.token == token);
     anyhow::ensure!(owns_session, "vending receiver session owner mismatch");
     world
-        .vending_receivers
-        .remove(&player.name)
+        .mailboxes
+        .vending
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("vending receiver already taken"))
 }
 
@@ -819,8 +775,9 @@ pub(crate) async fn take_gold_update_receiver(
         .is_some_and(|active| active.account == account && active.token == token);
     anyhow::ensure!(owns_session, "gold update receiver session owner mismatch");
     world
-        .gold_update_receivers
-        .remove(&player.name)
+        .mailboxes
+        .gold_updates
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("gold update receiver already taken"))
 }
 
@@ -840,8 +797,9 @@ pub(crate) async fn take_remote_recall_receiver(
         "remote recall receiver session owner mismatch"
     );
     world
-        .remote_recall_receivers
-        .remove(&player.name)
+        .mailboxes
+        .remote_recall
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("remote recall receiver already taken"))
 }
 
@@ -858,8 +816,9 @@ pub(crate) async fn take_friend_list_receiver(
         .is_some_and(|active| active.account == account && active.token == token);
     anyhow::ensure!(owns_session, "friend list receiver session owner mismatch");
     world
-        .friend_list_receivers
-        .remove(&player.name)
+        .mailboxes
+        .friend_list
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("friend list receiver already taken"))
 }
 
@@ -876,8 +835,9 @@ pub(crate) async fn take_session_message_receiver(
         .is_some_and(|active| active.account == account && active.token == token);
     anyhow::ensure!(owns_session, "session message receiver owner mismatch");
     world
-        .session_message_receivers
-        .remove(&player.name)
+        .mailboxes
+        .messages
+        .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("session message receiver already taken"))
 }
 
@@ -1162,25 +1122,12 @@ async fn try_reconnect_managed_character(
         },
     );
     world.managed_characters.remove(character);
-    let (npc_hit_tx, npc_hit_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .npc_hit_senders
-        .insert(character.to_string(), npc_hit_tx);
-    let (gold_update_tx, gold_update_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .gold_update_senders
-        .insert(character.to_string(), gold_update_tx);
-    let (friend_list_tx, friend_list_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .friend_list_senders
-        .insert(character.to_string(), friend_list_tx);
-    world
-        .friend_list_receivers
-        .insert(character.to_string(), friend_list_rx);
-    let (session_message_tx, session_message_rx) = tokio::sync::mpsc::unbounded_channel();
-    world
-        .session_message_senders
-        .insert(character.to_string(), session_message_tx);
+    // Reattaching a client reopens the lanes that exist only with a link;
+    // the friend-list receiver waits in the mailbox like at login.
+    let npc_hit_rx = world.mailboxes.npc_hits.open_owned(character);
+    let gold_update_rx = world.mailboxes.gold_updates.open_owned(character);
+    world.mailboxes.friend_list.open(character);
+    let session_message_rx = world.mailboxes.messages.open_owned(character);
     world.client_script_variables.insert(
         character.to_string(),
         source_client_variables(&transfer.player),
@@ -1332,20 +1279,7 @@ fn unregister_online_player_locked(
     }
     crate::direct_trade::cancel_for(world, &player.name, "partner-disconnected");
     world.character_sessions.remove(&player.name);
-    world.npc_hit_senders.remove(&player.name);
-    world.npc_hit_receivers.remove(&player.name);
-    world.combat_reward_senders.remove(&player.name);
-    world.combat_reward_receivers.remove(&player.name);
-    world.gold_update_senders.remove(&player.name);
-    world.gold_update_receivers.remove(&player.name);
-    world.vending_senders.remove(&player.name);
-    world.vending_receivers.remove(&player.name);
-    world.remote_recall_senders.remove(&player.name);
-    world.remote_recall_receivers.remove(&player.name);
-    world.friend_list_senders.remove(&player.name);
-    world.friend_list_receivers.remove(&player.name);
-    world.session_message_senders.remove(&player.name);
-    world.session_message_receivers.remove(&player.name);
+    world.mailboxes.close_all(&player.name);
     world.assistant_runtimes.remove(&player.name);
     world.assistant_navigations.remove(&player.name);
     world.assistant_exchanges.remove(&player.name);
@@ -1488,14 +1422,7 @@ pub(crate) async fn transition_connected_to_managed(
 
         crate::direct_trade::cancel_for(&mut world, &player.name, "partner-unavailable");
         world.character_sessions.remove(&player.name);
-        world.npc_hit_senders.remove(&player.name);
-        world.npc_hit_receivers.remove(&player.name);
-        world.gold_update_senders.remove(&player.name);
-        world.gold_update_receivers.remove(&player.name);
-        world.friend_list_senders.remove(&player.name);
-        world.friend_list_receivers.remove(&player.name);
-        world.session_message_senders.remove(&player.name);
-        world.session_message_receivers.remove(&player.name);
+        world.mailboxes.close_link_lanes(&player.name);
         world.assistant_runtimes.remove(&player.name);
         world.assistant_navigations.remove(&player.name);
         world.assistant_exchanges.remove(&player.name);
@@ -1619,18 +1546,7 @@ async fn expire_managed_character(
         return false;
     }
     world.managed_characters.remove(&player.name);
-    world.npc_hit_senders.remove(&player.name);
-    world.npc_hit_receivers.remove(&player.name);
-    world.combat_reward_senders.remove(&player.name);
-    world.combat_reward_receivers.remove(&player.name);
-    world.vending_senders.remove(&player.name);
-    world.vending_receivers.remove(&player.name);
-    world.remote_recall_senders.remove(&player.name);
-    world.remote_recall_receivers.remove(&player.name);
-    world.friend_list_senders.remove(&player.name);
-    world.friend_list_receivers.remove(&player.name);
-    world.session_message_senders.remove(&player.name);
-    world.session_message_receivers.remove(&player.name);
+    world.mailboxes.close_all(&player.name);
     world.assistant_runtimes.remove(&player.name);
     world.assistant_navigations.remove(&player.name);
     world.assistant_exchanges.remove(&player.name);
@@ -4407,9 +4323,7 @@ async fn advance_effect_tick_inner(
                 let notice = xlqy3_shared::chat_channel::guild_notice(&guild_name, xlqy3_shared::tr!("帮派升级了"));
                 if let Some(guild) = w.guilds.guilds.get(&guild_name) {
                     for member in &guild.member_order {
-                        if let Some(sender) = w.session_message_senders.get(member) {
-                            let _ = sender.send(notice.clone());
-                        }
+                        w.mailboxes.messages.post(member, notice.clone());
                     }
                 }
             }
@@ -6272,67 +6186,63 @@ pub(crate) async fn advance_pvp_hit(
         }
 
         if reaction.reflected_damage > 0 {
-            if let Some(sender) = world.combat_reward_senders.get(&attacker.name) {
-                let _ = sender.send(crate::world::CombatSessionEvent::PlayerHit(
-                    crate::world::PvpHit {
-                        target_player: attacker.name.clone(),
-                        attacker_name: player.name.clone(),
-                        attacker_entity_id: crate::world::player_entity_id(&player.name),
-                        map_id: player.map.clone(),
-                        action_kind: hit.action_kind,
-                        ability: String::new(),
-                        attacker_x: player.x,
-                        attacker_y: player.y,
-                        direction: crate::movement::source_direction_from_vector(
-                            i32::from(attacker.x) - i32::from(player.x),
-                            i32::from(attacker.y) - i32::from(player.y),
-                        ),
-                        damage: reaction.reflected_damage,
-                        shield_remaining: attacker.effects.values[crate::effects::VALUE_SUCK]
-                            .max(0),
-                        critical: false,
-                        is_miss: false,
-                        element: hit.element,
-                        source: crate::world::PvpHitSource::Rebound,
-                    },
-                ));
-            }
+            world.mailboxes.combat.post(
+                &attacker.name,
+                crate::world::CombatSessionEvent::PlayerHit(crate::world::PvpHit {
+                    target_player: attacker.name.clone(),
+                    attacker_name: player.name.clone(),
+                    attacker_entity_id: crate::world::player_entity_id(&player.name),
+                    map_id: player.map.clone(),
+                    action_kind: hit.action_kind,
+                    ability: String::new(),
+                    attacker_x: player.x,
+                    attacker_y: player.y,
+                    direction: crate::movement::source_direction_from_vector(
+                        i32::from(attacker.x) - i32::from(player.x),
+                        i32::from(attacker.y) - i32::from(player.y),
+                    ),
+                    damage: reaction.reflected_damage,
+                    shield_remaining: attacker.effects.values[crate::effects::VALUE_SUCK].max(0),
+                    critical: false,
+                    is_miss: false,
+                    element: hit.element,
+                    source: crate::world::PvpHitSource::Rebound,
+                }),
+            );
         }
         if died {
             // `AddSpcHonor(Mpc, 1)` is owned by the killer's session.
             if honor_gain != 0 {
-                if let Some(sender) = world.remote_recall_senders.get(&attacker.name) {
-                    let _ = sender.send(crate::world::RemoteRecallSessionEvent::PvpKill(
-                        crate::world::PvpKillCredit {
-                            killer: attacker.name.clone(),
-                            victim: player.name.clone(),
-                            map_id: player.map.clone(),
-                            honor: honor_gain,
-                        },
-                    ));
-                }
+                world.mailboxes.remote_recall.post(
+                    &attacker.name,
+                    crate::world::RemoteRecallSessionEvent::PvpKill(crate::world::PvpKillCredit {
+                        killer: attacker.name.clone(),
+                        victim: player.name.clone(),
+                        map_id: player.map.clone(),
+                        honor: honor_gain,
+                    }),
+                );
             }
             // Personal arena: `AddSpcExp(Mpc, Exp)` and a world announcement.
             if arena_exp > 0 {
-                if let Some(sender) = world.combat_reward_senders.get(&attacker.name) {
-                    let _ = sender.send(crate::world::CombatSessionEvent::Reward(
-                        crate::world::CombatReward {
-                            target_player: attacker.name.clone(),
-                            map_id: player.map.clone(),
-                            npc_name: player.name.clone(),
-                            pet_exp_calls: Vec::new(),
-                            exp: arena_exp,
-                            numen: 0,
-                            favor: 0,
-                            honor: 0,
-                            kill_credit: false,
-                            fetch_on_kill: false,
-                            script_operations: Vec::new(),
-                            script_messages: Vec::new(),
-                            message: String::new(),
-                        },
-                    ));
-                }
+                world.mailboxes.combat.post(
+                    &attacker.name,
+                    crate::world::CombatSessionEvent::Reward(crate::world::CombatReward {
+                        target_player: attacker.name.clone(),
+                        map_id: player.map.clone(),
+                        npc_name: player.name.clone(),
+                        pet_exp_calls: Vec::new(),
+                        exp: arena_exp,
+                        numen: 0,
+                        favor: 0,
+                        honor: 0,
+                        kill_credit: false,
+                        fetch_on_kill: false,
+                        script_operations: Vec::new(),
+                        script_messages: Vec::new(),
+                        message: String::new(),
+                    }),
+                );
                 pvp::announce_to_world(
                     &mut world,
                     xlqy3_shared::tr!(
@@ -6726,9 +6636,9 @@ async fn execute_vending_words_command(
             })
             .and_then(|seller| {
                 world
-                    .vending_senders
-                    .get(&seller.name)
-                    .cloned()
+                    .mailboxes
+                    .vending
+                    .address(&seller.name)
                     .map(|sender| (seller.name.clone(), sender))
             })
     };
@@ -8354,8 +8264,7 @@ async fn advance_friend_mutation_event(
     }
     let eligible = {
         let world = world.lock().await;
-        world.session_message_senders.contains_key(&actor_name)
-            && world.online.contains_key(&actor_name)
+        world.mailboxes.messages.is_open(&actor_name) && world.online.contains_key(&actor_name)
     };
     if !eligible {
         let _ = response.send(Err("friend mutation actor is no longer online".into()));
@@ -8646,12 +8555,7 @@ async fn deliver_direct_trade_state(
     let partner_name = partner.name.clone();
     let partner_message = crate::direct_trade::state_message(session, &partner_name, reason)
         .ok_or_else(|| anyhow::anyhow!("direct-trade partner is not a participant"))?;
-    let partner_sender = world
-        .lock()
-        .await
-        .session_message_senders
-        .get(&partner_name)
-        .cloned();
+    let partner_sender = world.lock().await.mailboxes.messages.address(&partner_name);
 
     send!(writer, own);
     if let Some(sender) = partner_sender {
@@ -8708,7 +8612,7 @@ async fn abort_direct_trade_session(
                         .sides(viewer)
                         .map(|(_, partner)| partner.name.clone())
                         .unwrap_or_else(|| partner_hint.to_string());
-                    let sender = world.session_message_senders.get(&partner_name).cloned();
+                    let sender = world.mailboxes.messages.address(&partner_name);
                     (partner_name, sender)
                 } else {
                     (partner_hint.to_string(), None)
@@ -8735,7 +8639,7 @@ async fn finalize_direct_trade(
     storage_url: &str,
     writer: &mut Out,
     session: crate::direct_trade::DirectTradeSession,
-    partner_channel: tokio::sync::mpsc::UnboundedSender<crate::world::VendingSessionEvent>,
+    partner_channel: crate::world::mailboxes::Address<crate::world::VendingSessionEvent>,
 ) -> Result<()> {
     let (_, partner_side) = session
         .sides(&player.name)
@@ -8996,9 +8900,9 @@ async fn handle_direct_trade_command(
                         return Err("trade-request-pending");
                     }
                     let sender = world
-                        .session_message_senders
-                        .get(&target.name)
-                        .cloned()
+                        .mailboxes
+                        .messages
+                        .address(&target.name)
                         .ok_or("trade-target-unavailable")?;
                     world
                         .pending_trade_invites
@@ -9122,8 +9026,7 @@ async fn handle_direct_trade_command(
                 }
                 let sender = requester
                     .as_ref()
-                    .and_then(|requester| world.session_message_senders.get(requester))
-                    .cloned();
+                    .and_then(|requester| world.mailboxes.messages.address(requester));
                 (requester, sender)
             };
             let Some(requester) = requester else {
@@ -9173,13 +9076,10 @@ async fn handle_direct_trade_command(
                         } else {
                             target
                         };
-                        if let Some(sender) = world.session_message_senders.get(&pending_partner) {
-                            let _ = sender.send(crate::direct_trade::terminal_message(
-                                &player.name,
-                                false,
-                                "cancelled",
-                            ));
-                        }
+                        world.mailboxes.messages.post(
+                            &pending_partner,
+                            crate::direct_trade::terminal_message(&player.name, false, "cancelled"),
+                        );
                         pending_partners.push(pending_partner);
                     }
                 }
@@ -9249,7 +9149,7 @@ async fn handle_direct_trade_command(
                 crate::direct_trade::DirectTradeSession,
                 bool,
                 Option<
-                    tokio::sync::mpsc::UnboundedSender<crate::world::VendingSessionEvent>,
+                    crate::world::mailboxes::Address<crate::world::VendingSessionEvent>,
                 >,
             ),
             &'static str,
@@ -9385,9 +9285,7 @@ async fn handle_direct_trade_command(
             let partner_channel = if finalize {
                 Some(
                     world
-                        .vending_senders
-                        .get(&partner_name)
-                        .cloned()
+                        .mailboxes.vending.address(&partner_name)
                         .ok_or("partner-unavailable")?,
                 )
             } else {
@@ -9477,8 +9375,7 @@ async fn handle_vending_purchase(
             .online
             .values()
             .find(|seller| crate::world::player_entity_id(&seller.name) == seller_id)
-            .and_then(|seller| world.vending_senders.get(&seller.name))
-            .cloned()
+            .and_then(|seller| world.mailboxes.vending.address(&seller.name))
     };
     let Some(seller_channel) = seller_channel else {
         send!(
@@ -10391,10 +10288,11 @@ impl WorldMutationPublication {
             Self::MapEvent(publication) => publication.publish(world).await,
             Self::PlayerSkillEffect(effect) => {
                 let world = world.lock().await;
-                if let Some(sender) = world.combat_reward_senders.get(&effect.target_player) {
-                    let _ =
-                        sender.send(crate::world::CombatSessionEvent::PlayerSkillEffect(effect));
-                }
+                let target = effect.target_player.clone();
+                world.mailboxes.combat.post(
+                    &target,
+                    crate::world::CombatSessionEvent::PlayerSkillEffect(effect),
+                );
             }
             Self::PvpSkill(cast) => world.lock().await.queue_spc_pk_mpc(&cast),
             Self::SkillRelocation(publication) => publication.publish(world).await,
@@ -10904,9 +10802,8 @@ async fn prepare_identity_rename(
             world
                 .online
                 .contains_key(&partner_name)
-                .then(|| world.remote_recall_senders.get(&partner_name))
-                .flatten()
-                .cloned(),
+                .then(|| world.mailboxes.remote_recall.address(&partner_name))
+                .flatten(),
             world
                 .process_player_account(&partner_name)
                 .map(str::to_string),
@@ -11027,9 +10924,8 @@ async fn prepare_remote_recall_intents(
             let sender = world
                 .online
                 .contains_key(&intent.target_name)
-                .then(|| world.remote_recall_senders.get(&intent.target_name))
-                .flatten()
-                .cloned();
+                .then(|| world.mailboxes.remote_recall.address(&intent.target_name))
+                .flatten();
             let account = world
                 .process_player_account(&intent.target_name)
                 .map(str::to_string);
@@ -11248,9 +11144,8 @@ async fn prepare_remote_teammate_mutation_intents(
             let sender = world
                 .online
                 .contains_key(&batch.target_name)
-                .then(|| world.remote_recall_senders.get(&batch.target_name))
-                .flatten()
-                .cloned();
+                .then(|| world.mailboxes.remote_recall.address(&batch.target_name))
+                .flatten();
             let account = world
                 .process_player_account(&batch.target_name)
                 .map(str::to_string);
@@ -11419,9 +11314,8 @@ async fn prepare_remote_client_team_variable_intents(
             let sender = world
                 .online
                 .contains_key(&batch.target_name)
-                .then(|| world.remote_recall_senders.get(&batch.target_name))
-                .flatten()
-                .cloned();
+                .then(|| world.mailboxes.remote_recall.address(&batch.target_name))
+                .flatten();
             let account = world
                 .process_player_account(&batch.target_name)
                 .map(str::to_string);
@@ -11516,7 +11410,7 @@ async fn prepare_global_item_intents(
     struct Batch {
         target_name: String,
         expected_account: String,
-        sender: tokio::sync::mpsc::UnboundedSender<crate::world::RemoteRecallSessionEvent>,
+        sender: crate::world::mailboxes::Address<crate::world::RemoteRecallSessionEvent>,
         owner_scope: crate::task_ir::TaskGlobalItemOwnerScope,
         expected_connected: bool,
         operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
@@ -12078,7 +11972,7 @@ async fn deliver_source_chat(
         match world.source_chat_route(player, channel, private_target) {
             crate::world::SourceChatRoute::Recipients(names) => Ok(names
                 .into_iter()
-                .filter_map(|name| world.session_message_senders.get(&name).cloned())
+                .filter_map(|name| world.mailboxes.messages.address(&name))
                 .collect::<Vec<_>>()),
             crate::world::SourceChatRoute::Unavailable(reason) => Err(reason),
         }
@@ -12371,7 +12265,7 @@ async fn commit_friend_mutation(
     let (sender, expected_account) = {
         let world = world.lock().await;
         (
-            world.remote_recall_senders.get(target_name).cloned(),
+            world.mailboxes.remote_recall.address(target_name),
             world
                 .process_player_account(target_name)
                 .map(str::to_string),
@@ -12482,7 +12376,7 @@ async fn handle_authoritative_friend_command(
                 }
                 (
                     valid
-                        .then(|| world.session_message_senders.get(&requester).cloned())
+                        .then(|| world.mailboxes.messages.address(&requester))
                         .flatten(),
                     valid,
                 )
@@ -12551,11 +12445,13 @@ async fn handle_authoritative_friend_command(
                 if removed {
                     // DelSpcFriend (GameMain.cpp:10307-10316) pushes 删除好友
                     // to the online friend, whose client logs DelFriend.
-                    if let Some(sender) = world.session_message_senders.get(&name) {
-                        let _ = sender.send(xlqy3_shared::chat_channel::system_text(
-                            xlqy3_shared::tr!("{}已不是你的好友", player.name),
-                        ));
-                    }
+                    world.mailboxes.messages.post(
+                        &name,
+                        xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
+                            "{}已不是你的好友",
+                            player.name
+                        )),
+                    );
                 }
                 friend_list_message(&world, player)
             };
@@ -20655,7 +20551,7 @@ async fn handle_msg_inner(
                         .insert(target.clone(), player.name.clone());
                 }
                 let target_sender = (!blocked_by_target)
-                    .then(|| w.session_message_senders.get(&target).cloned())
+                    .then(|| w.mailboxes.messages.address(&target))
                     .flatten();
                 (reason.is_none(), target_sender, reason)
             };
@@ -20780,9 +20676,9 @@ async fn handle_msg_inner(
                     };
                     sync_party_online_projection(&mut w, &member_names, leader);
                     publish_private_team_update(&w, &member_names, &player.name, &msg);
-                    if let Some(sender) = w.session_message_senders.get(&target) {
-                        let _ = sender.send(crate::party::Party::dissolved_msg());
-                    }
+                    w.mailboxes
+                        .messages
+                        .post(&target, crate::party::Party::dissolved_msg());
                     drop(w);
                     visibility.observe_private_event(&msg);
                     writer.push(Outgoing::Message(msg));
@@ -20834,7 +20730,7 @@ async fn handle_msg_inner(
                             .get(target)
                             .is_some_and(|inviter| inviter.map == player.map);
                         same_map
-                            .then(|| w.session_message_senders.get(target).cloned())
+                            .then(|| w.mailboxes.messages.address(target))
                             .flatten()
                     }
                 };
@@ -20891,7 +20787,7 @@ async fn handle_msg_inner(
                     }
                     let sender = reason
                         .is_none()
-                        .then(|| w.session_message_senders.get(&leader).cloned())
+                        .then(|| w.mailboxes.messages.address(&leader))
                         .flatten();
                     (sender, reason)
                 };
@@ -20935,7 +20831,7 @@ async fn handle_msg_inner(
                         .is_some_and(|pending| pending == &applicant);
                     if pending {
                         w.pending_party_applications.remove(&player.name);
-                        w.session_message_senders.get(&applicant).cloned()
+                        w.mailboxes.messages.address(&applicant)
                     } else {
                         None
                     }
@@ -21119,7 +21015,7 @@ async fn handle_msg_inner(
                         Some(xlqy3_shared::tr!("不能添加自己为好友").to_string())
                     } else if player.friends.iter().any(|friend| friend == &name) {
                         Some(xlqy3_shared::tr!("对方已经在好友列表中").to_string())
-                    } else if !w.session_message_senders.contains_key(&name) {
+                    } else if !w.mailboxes.messages.is_open(&name) {
                         Some(xlqy3_shared::tr!("目标玩家不在线").to_string())
                     } else if let Some(reason) = w.online.get(&name).and_then(|target| {
                         crate::social::friend_request_capacity_error(player, target)
@@ -21138,7 +21034,7 @@ async fn handle_msg_inner(
                         None
                     };
                 let target_sender = if reason.is_none() && !blocked_by_target {
-                    w.session_message_senders.get(&name).cloned()
+                    w.mailboxes.messages.address(&name)
                 } else {
                     None
                 };
@@ -21175,7 +21071,7 @@ async fn handle_msg_inner(
                     (None, None, None, false)
                 } else {
                     w.pending_friend_invites.remove(&player.name);
-                    let sender = w.session_message_senders.get(&requester).cloned();
+                    let sender = w.mailboxes.messages.address(&requester);
                     if !accept {
                         (sender, None, None, false)
                     } else {
@@ -21314,8 +21210,9 @@ async fn handle_msg_inner(
                     .iter()
                     .any(|friend| friend == &name)
                     .then(|| {
-                        w.session_message_senders
-                            .contains_key(&name)
+                        w.mailboxes
+                            .messages
+                            .is_open(&name)
                             .then(|| w.online.get(&name))
                             .flatten()
                     })
@@ -22458,9 +22355,7 @@ async fn handle_msg_inner(
                             .iter()
                             .filter(|name| **name != player.name)
                         {
-                            if let Some(sender) = w.session_message_senders.get(member) {
-                                let _ = sender.send(notice.clone());
-                            }
+                            w.mailboxes.messages.post(member, notice.clone());
                         }
                     }
                     send!(writer, notice);
@@ -22581,9 +22476,7 @@ async fn handle_msg_inner(
                         String::new(),
                         String::new(),
                     );
-                    if let Some(sender) = w.session_message_senders.get(&target) {
-                        let _ = sender.send(empty_guild_info());
-                    }
+                    w.mailboxes.messages.post(&target, empty_guild_info());
                     w.snapshot_guilds_nonblocking();
                     w.publish_guild_info(&guild_name);
                     send!(
@@ -22724,15 +22617,16 @@ async fn handle_msg_inner(
             }
             match w.guilds.invite(player, &target_state, expires_at_unix_ms) {
                 Ok(guild_name) => {
-                    if let Some(sender) = w.session_message_senders.get(&target) {
-                        let _ = sender.send(S2cMsg::GuildInvitation {
+                    w.mailboxes.messages.post(
+                        &target,
+                        S2cMsg::GuildInvitation {
                             request_id: client_request_id,
                             guild_name,
                             inviter: player.name.clone(),
                             expires_at_unix_ms,
                             guild_revision: w.guild_revision(),
-                        });
-                    }
+                        },
+                    );
                     send!(
                         writer,
                         guild_command_result(
@@ -22783,15 +22677,16 @@ async fn handle_msg_inner(
                 };
             match result {
                 Ok(guild_name) => {
-                    if let Some(sender) = w.session_message_senders.get(&officer) {
-                        let _ = sender.send(S2cMsg::GuildApplication {
+                    w.mailboxes.messages.post(
+                        &officer,
+                        S2cMsg::GuildApplication {
                             request_id: client_request_id,
                             guild_name,
                             applicant: player.name.clone(),
                             applicant_level: player.level,
                             expires_at_unix_ms,
-                        });
-                    }
+                        },
+                    );
                     send!(
                         writer,
                         guild_command_result(
@@ -23266,9 +23161,7 @@ async fn handle_msg_inner(
                             String::new(),
                             String::new(),
                         );
-                        if let Some(sender) = w.session_message_senders.get(&member_name) {
-                            let _ = sender.send(empty_guild_info());
-                        }
+                        w.mailboxes.messages.post(&member_name, empty_guild_info());
                     }
                     player.guild_name.clear();
                     player.guild_place.clear();
@@ -23503,9 +23396,10 @@ fn notify_same_map_player(world: &crate::world::World, name: &str, map: &str, te
     if !world.online.get(name).is_some_and(|target| target.map == map) {
         return;
     }
-    if let Some(sender) = world.session_message_senders.get(name) {
-        let _ = sender.send(xlqy3_shared::chat_channel::system_text(text));
-    }
+    world
+        .mailboxes
+        .messages
+        .post(name, xlqy3_shared::chat_channel::system_text(text));
 }
 
 /// Team.cpp's leader-only buttons: a member who is not the leader reads
@@ -23527,9 +23421,7 @@ fn publish_private_team_update(
         if member == exclude {
             continue;
         }
-        if let Some(sender) = world.session_message_senders.get(member) {
-            let _ = sender.send(message.clone());
-        }
+        world.mailboxes.messages.post(member, message.clone());
     }
 }
 

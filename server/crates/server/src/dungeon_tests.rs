@@ -163,7 +163,7 @@ pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
     };
     world.online.insert(name.into(), player);
     let (sender, receiver) = mpsc::unbounded_channel();
-    world.remote_recall_senders.insert(name.into(), sender);
+    world.mailboxes.remote_recall.attach(name.into(), sender);
     receiver
 }
 

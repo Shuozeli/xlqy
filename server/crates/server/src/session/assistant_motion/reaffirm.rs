@@ -159,9 +159,7 @@ pub(in crate::session) fn existing_run(
     // peers; deliver it once on the authenticated session channel. The map
     // filter and team loop below still exclude this actor, so neither route
     // duplicates the owner's event.
-    if let Some(sender) = world.session_message_senders.get(&player.name) {
-        let _ = sender.send(event.clone());
-    }
+    world.mailboxes.messages.post(&player.name, event.clone());
 
     // BroadCastMap excludes the actor and limits delivery to nearby visible
     // players at each recipient's visibility filter.

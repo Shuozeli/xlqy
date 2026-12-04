@@ -201,7 +201,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
             }
             world.online.insert(name.into(), peer);
             let (sender, receiver) = mpsc::unbounded_channel();
-            world.session_message_senders.insert(name.into(), sender);
+            world.mailboxes.messages.attach(name.into(), sender);
             receivers.push(receiver);
         }
         (
@@ -269,8 +269,9 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
             .insert(player.name.clone(), teammate.name.clone());
         let (sender, receiver) = mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(teammate.name.clone(), sender);
+            .mailboxes
+            .messages
+            .attach(teammate.name.clone(), sender);
         receiver
     };
     let accepted =

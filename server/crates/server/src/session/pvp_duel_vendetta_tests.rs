@@ -109,12 +109,14 @@ fn arena_with(
     put_online(&mut world, killer);
     let (events_tx, killer_events) = mpsc::unbounded_channel();
     world
-        .combat_reward_senders
-        .insert(killer.name.clone(), events_tx);
+        .mailboxes
+        .combat
+        .attach(killer.name.clone(), events_tx);
     let (remote_tx, killer_remote) = mpsc::unbounded_channel();
     world
-        .remote_recall_senders
-        .insert(killer.name.clone(), remote_tx);
+        .mailboxes
+        .remote_recall
+        .attach(killer.name.clone(), remote_tx);
     let map_events = world.maps[MAP].subscribe();
     prepare(&mut world);
     Arena {
@@ -416,13 +418,9 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     let teammate = fighter("队友", 35, 0, 600);
     let victim_state = target.clone();
     let mut arena = arena_with(&target, &attacker, 1, |world| {
-        world
-            .session_message_senders
-            .insert("好友".into(), friend_tx);
-        world.session_message_senders.insert("队友".into(), mate_tx);
-        world
-            .session_message_senders
-            .insert("帮友".into(), guild_tx);
+        world.mailboxes.messages.attach("好友".into(), friend_tx);
+        world.mailboxes.messages.attach("队友".into(), mate_tx);
+        world.mailboxes.messages.attach("帮友".into(), guild_tx);
         world.parties.create(&victim_state);
         world.parties.accept_invite(VICTIM, &teammate);
         world.guilds.guilds.insert(
@@ -822,7 +820,7 @@ async fn attack_skill_on_a_duelling_player_resolves_into_a_victim_hit() {
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
     let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
-    world.combat_reward_senders.insert(VICTIM.into(), victim_tx);
+    world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
 
     // Act
@@ -864,7 +862,7 @@ async fn skill_hurt_misses_a_victim_who_moved_out_of_range() {
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
     let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
-    world.combat_reward_senders.insert(VICTIM.into(), victim_tx);
+    world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     world.queue_spc_pk_mpc(&locked_cast(&caster));
     world.online.get_mut(VICTIM).unwrap().x = 2_000;
@@ -885,7 +883,7 @@ async fn resolved_skill_hit_damages_the_duelling_victim_session() {
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
     let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
-    world.combat_reward_senders.insert(VICTIM.into(), victim_tx);
+    world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     world.queue_spc_pk_mpc(&locked_cast(&caster));
     world.resolve_due_pvp_hurts(&mut rng);

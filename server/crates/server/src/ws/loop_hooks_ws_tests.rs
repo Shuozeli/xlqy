@@ -470,7 +470,7 @@ async fn ws_death_cancels_the_item_preparation_effect() {
         let world = world.lock().await;
         (
             npc_id(&world, HITTER),
-            world.npc_hit_senders[&victim.name].clone(),
+            world.mailboxes.npc_hits.address(&victim.name).unwrap(),
         )
     };
     let hit = NpcAggroHit {
@@ -549,7 +549,11 @@ fn npc_id(world: &World, template: &str) -> String {
 /// Deliver one 缚身减速咒 magic hit through the owner's NPC-hit channel.
 async fn bind(world: &SharedWorld, name: &str) {
     let world = world.lock().await;
-    world.npc_hit_senders[name]
+    world
+        .mailboxes
+        .npc_hits
+        .address(name)
+        .unwrap()
         .send(NpcAggroHit {
             map_id: MAP.into(),
             npc_id: npc_id(&world, CASTER),

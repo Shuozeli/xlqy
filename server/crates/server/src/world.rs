@@ -34,6 +34,7 @@ mod combat_rules;
 pub(crate) mod companion_control;
 mod floor_projection;
 mod forced_attack;
+pub(crate) mod mailboxes;
 pub(crate) mod npc_magic_presentation;
 mod near_notice;
 mod npc_navigation;
@@ -3180,21 +3181,21 @@ pub struct PvpKillCredit {
 pub(crate) struct SourceProcessPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mpsc::UnboundedSender<RemoteRecallSessionEvent>,
+    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct SourceConnectedPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mpsc::UnboundedSender<RemoteRecallSessionEvent>,
+    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct SourceMapPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mpsc::UnboundedSender<RemoteRecallSessionEvent>,
+    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
     pub connected: bool,
 }
 
@@ -3555,41 +3556,19 @@ pub struct World {
     /// Source `m_Top1000` (全区排名), name to 1-based level rank, reloaded
     /// at start-up and hourly; login copies it into `PlayerState::rank`.
     pub(crate) source_level_ranks: HashMap<String, i32>,
-    /// Private world-tick intents. The owning authenticated session applies
-    /// and persists each hit before any public combat event is released.
-    pub npc_hit_senders: HashMap<String, mpsc::UnboundedSender<NpcAggroHit>>,
-    pub npc_hit_receivers: HashMap<String, mpsc::UnboundedReceiver<NpcAggroHit>>,
+    /// Every online character's typed delivery lanes (`world::mailboxes`).
+    pub(crate) mailboxes: mailboxes::Mailboxes,
     pending_npc_hits: Vec<PendingNpcHit>,
     /// Source `KsSpc::m_HurtList` entries queued by `SpcPkMpc` for player
     /// skills; `tick_once` resolves them like `DelSpcHurt`.
     pub(crate) pending_pvp_hurts: Vec<crate::world::pvp_skill::PendingPvpHurt>,
     /// Selected `GameServer.ini` PK switches (`data/social/pk.json`).
     pub pk_rules: crate::social::PkRules,
-    pub combat_reward_senders: HashMap<String, mpsc::UnboundedSender<CombatSessionEvent>>,
-    pub combat_reward_receivers: HashMap<String, mpsc::UnboundedReceiver<CombatSessionEvent>>,
-    /// Cross-player stall purchases are prepared by the seller's owning
-    /// session, atomically committed by the buyer, then acknowledged back to
-    /// the seller so neither connection keeps a stale character revision.
-    pub vending_senders: HashMap<String, mpsc::UnboundedSender<VendingSessionEvent>>,
-    pub vending_receivers: HashMap<String, mpsc::UnboundedReceiver<VendingSessionEvent>>,
     /// Process-local invitation and active state for selected-client direct
     /// player trade. Durable character rows change only at final two-row CAS.
     pub pending_trade_invites: HashMap<String, String>,
     pub direct_trades: HashMap<String, crate::direct_trade::DirectTradeSession>,
     pub direct_trade_by_player: HashMap<String, String>,
-    pub gold_update_senders: HashMap<String, mpsc::UnboundedSender<GoldUpdateSessionEvent>>,
-    pub gold_update_receivers: HashMap<String, mpsc::UnboundedReceiver<GoldUpdateSessionEvent>>,
-    /// Shared-player task operations and process-player rewards are prepared
-    /// and adopted by each character's owning session, with the initiating
-    /// command or world timer coordinating the durable commit.
-    pub remote_recall_senders: HashMap<String, mpsc::UnboundedSender<RemoteRecallSessionEvent>>,
-    pub remote_recall_receivers: HashMap<String, mpsc::UnboundedReceiver<RemoteRecallSessionEvent>>,
-    pub friend_list_senders: HashMap<String, mpsc::UnboundedSender<FriendListSessionEvent>>,
-    pub friend_list_receivers: HashMap<String, mpsc::UnboundedReceiver<FriendListSessionEvent>>,
-    /// Private transport delivery used by scoped chat channels. Unlike map
-    /// broadcasts, these messages are never exposed to unrelated clients.
-    pub session_message_senders: HashMap<String, mpsc::UnboundedSender<S2cMsg>>,
-    pub session_message_receivers: HashMap<String, mpsc::UnboundedReceiver<S2cMsg>>,
     /// Process-local server-owned assistant execution state. Durable user
     /// configuration remains in `PlayerState::assistant_profile` and is
     /// snapshotted independently through the storage layer.
@@ -3786,26 +3765,13 @@ impl World {
             npc_random_run: false,
             npc_random_run_ticks: 0,
             source_level_ranks: HashMap::new(),
-            npc_hit_senders: HashMap::new(),
-            npc_hit_receivers: HashMap::new(),
+            mailboxes: Default::default(),
             pending_npc_hits: Vec::new(),
             pending_pvp_hurts: Vec::new(),
             pk_rules: crate::social::PkRules::default(),
-            combat_reward_senders: HashMap::new(),
-            combat_reward_receivers: HashMap::new(),
-            vending_senders: HashMap::new(),
-            vending_receivers: HashMap::new(),
             pending_trade_invites: HashMap::new(),
             direct_trades: HashMap::new(),
             direct_trade_by_player: HashMap::new(),
-            gold_update_senders: HashMap::new(),
-            gold_update_receivers: HashMap::new(),
-            remote_recall_senders: HashMap::new(),
-            remote_recall_receivers: HashMap::new(),
-            friend_list_senders: HashMap::new(),
-            friend_list_receivers: HashMap::new(),
-            session_message_senders: HashMap::new(),
-            session_message_receivers: HashMap::new(),
             assistant_runtimes: HashMap::new(),
             item_receipt_line_watermarks: HashMap::new(),
             next_assistant_run_id: 0,
@@ -3952,9 +3918,7 @@ impl World {
             if member_name == exclude {
                 continue;
             }
-            if let Some(sender) = self.session_message_senders.get(member_name) {
-                let _ = sender.send(message.clone());
-            }
+            self.mailboxes.messages.post(member_name, message.clone());
         }
     }
 
@@ -4014,7 +3978,7 @@ impl World {
 
     /// Resolve the exact single-process selected-Windows chat topology.
     ///
-    /// `session_message_senders` is the accepted-link population. Managed
+    /// The `messages` mailbox lane is the accepted-link population. Managed
     /// offline-trust characters intentionally remain in `online`, maps,
     /// parties, and guilds, but have no attached client and are therefore not
     /// recipients. Near chat uses the source `BroadCastMap` strict rectangle.
@@ -4033,17 +3997,19 @@ impl World {
             return SourceChatRoute::Unavailable(xlqy3_shared::tr!("10级以下不能使用区域频道"));
         }
 
-        let connected = |name: &str| self.session_message_senders.contains_key(name);
+        let connected = |name: &str| self.mailboxes.messages.is_open(name);
         let mut recipients = match channel {
             WORLD => self
-                .session_message_senders
-                .keys()
+                .mailboxes
+                .messages
+                .names()
                 .filter(|name| name.as_str() != actor.name)
                 .cloned()
                 .collect::<Vec<_>>(),
             MAP => self
-                .session_message_senders
-                .keys()
+                .mailboxes
+                .messages
+                .names()
                 .filter(|name| name.as_str() != actor.name)
                 .filter(|name| {
                     self.online
@@ -4053,8 +4019,9 @@ impl World {
                 .cloned()
                 .collect::<Vec<_>>(),
             NEAR => self
-                .session_message_senders
-                .keys()
+                .mailboxes
+                .messages
+                .names()
                 .filter(|name| name.as_str() != actor.name)
                 .filter(|name| {
                     self.online.get(name.as_str()).is_some_and(|player| {
@@ -4153,20 +4120,7 @@ impl World {
         self.source_player_maps
             .insert(new_name.to_string(), player.map.clone());
 
-        rekey_name_entry(&mut self.npc_hit_senders, old_name, new_name);
-        rekey_name_entry(&mut self.npc_hit_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.combat_reward_senders, old_name, new_name);
-        rekey_name_entry(&mut self.combat_reward_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.vending_senders, old_name, new_name);
-        rekey_name_entry(&mut self.vending_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.gold_update_senders, old_name, new_name);
-        rekey_name_entry(&mut self.gold_update_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.remote_recall_senders, old_name, new_name);
-        rekey_name_entry(&mut self.remote_recall_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.friend_list_senders, old_name, new_name);
-        rekey_name_entry(&mut self.friend_list_receivers, old_name, new_name);
-        rekey_name_entry(&mut self.session_message_senders, old_name, new_name);
-        rekey_name_entry(&mut self.session_message_receivers, old_name, new_name);
+        self.mailboxes.rekey(old_name, new_name);
         rekey_name_entry(&mut self.assistant_runtimes, old_name, new_name);
         rekey_name_entry(&mut self.assistant_navigations, old_name, new_name);
         rekey_name_entry(&mut self.assistant_exchanges, old_name, new_name);
@@ -4249,9 +4203,7 @@ impl World {
         }
         if let Some((message, members)) = party_update {
             for member in members {
-                if let Some(sender) = self.session_message_senders.get(&member) {
-                    let _ = sender.send(message.clone());
-                }
+                self.mailboxes.messages.post(&member, message.clone());
             }
         }
         if let Some(guild_name) = renamed_guild {
@@ -4325,11 +4277,10 @@ impl World {
             if !self.online.contains_key(name) {
                 bail!("process player '{name}' has no authoritative online projection");
             }
-            let sender = self
-                .remote_recall_senders
-                .get(name)
-                .cloned()
-                .ok_or_else(|| anyhow::anyhow!("process player '{name}' has no owner channel"))?;
+            let sender =
+                self.mailboxes.remote_recall.address(name).ok_or_else(|| {
+                    anyhow::anyhow!("process player '{name}' has no owner channel")
+                })?;
             owners.push(SourceProcessPlayerOwner {
                 name: name.clone(),
                 account: account.to_string(),
@@ -4412,9 +4363,9 @@ impl World {
                 .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no authoritative owner"))?
                 .to_string();
             let sender = self
-                .remote_recall_senders
-                .get(&name)
-                .cloned()
+                .mailboxes
+                .remote_recall
+                .address(&name)
                 .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no owner channel"))?;
             owners.push(SourceMapPlayerOwner {
                 connected: self.character_sessions.contains_key(&name),
@@ -4454,11 +4405,10 @@ impl World {
             if !self.online.contains_key(&name) {
                 bail!("connected player '{name}' has no authoritative online projection");
             }
-            let sender = self
-                .remote_recall_senders
-                .get(&name)
-                .cloned()
-                .ok_or_else(|| anyhow::anyhow!("connected player '{name}' has no owner channel"))?;
+            let sender =
+                self.mailboxes.remote_recall.address(&name).ok_or_else(|| {
+                    anyhow::anyhow!("connected player '{name}' has no owner channel")
+                })?;
             owners.push(SourceConnectedPlayerOwner {
                 name,
                 account: session.account.clone(),
@@ -4665,10 +4615,10 @@ impl World {
     pub(crate) fn publish_friend_status(&self, changed_name: &str) -> usize {
         let mut sent = 0;
         // Presence is a private typed session projection. Every production
-        // transport drains `session_message_senders`; the older dedicated
+        // transport drains the `messages` mailbox lane; the older dedicated
         // friend-list receiver was never consumed by WebSocket, which made
         // disconnect updates silently disappear for the Rust/WASM client.
-        for (player_name, sender) in &self.session_message_senders {
+        for (player_name, sender) in self.mailboxes.messages.addresses() {
             let Some(player) = self.online.get(player_name) else {
                 continue;
             };
@@ -4680,8 +4630,9 @@ impl World {
                 .iter()
                 .map(|name| {
                     let target = self
-                        .session_message_senders
-                        .contains_key(name)
+                        .mailboxes
+                        .messages
+                        .is_open(name)
                         .then(|| self.online.get(name))
                         .flatten();
                     xlqy3_shared::models::FriendEntry {
@@ -6856,9 +6807,7 @@ impl World {
             {
                 continue;
             }
-            if let Some(sender) = self.session_message_senders.get(&member.name) {
-                let _ = sender.send(event.clone());
-            }
+            self.mailboxes.messages.post(&member.name, event.clone());
         }
     }
 
@@ -6895,11 +6844,12 @@ impl World {
             {
                 continue;
             }
-            if let Some(sender) = self.session_message_senders.get(&peer.name) {
-                let _ = sender.send(S2cMsg::NpcSpawned {
+            self.mailboxes.messages.post(
+                &peer.name,
+                S2cMsg::NpcSpawned {
                     npc: actor_view.clone(),
-                });
-            }
+                },
+            );
         }
         introductions
     }
@@ -6923,9 +6873,7 @@ impl World {
             {
                 continue;
             }
-            if let Some(sender) = self.session_message_senders.get(&peer.name) {
-                let _ = sender.send(event.clone());
-            }
+            self.mailboxes.messages.post(&peer.name, event.clone());
         }
     }
 }
@@ -7875,9 +7823,7 @@ mod tests {
         player.life_max = 100;
         world.online.insert(name.to_string(), player.clone());
         let (sender, _receiver) = tokio::sync::mpsc::unbounded_channel();
-        world
-            .session_message_senders
-            .insert(name.to_string(), sender);
+        world.mailboxes.messages.attach(name.to_string(), sender);
         player
     }
 
@@ -8090,12 +8036,14 @@ mod tests {
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(observer.name.clone(), sender);
+            .mailboxes
+            .messages
+            .attach(observer.name.clone(), sender);
         let (target_sender, _target_receiver) = tokio::sync::mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(target.name.clone(), target_sender);
+            .mailboxes
+            .messages
+            .attach(target.name.clone(), target_sender);
 
         assert_eq!(world.publish_friend_status(&target.name), 1);
         let S2cMsg::FriendList { friends } = receiver.try_recv().expect("online friend refresh")
@@ -8118,7 +8066,7 @@ mod tests {
 
         // The durable/in-memory player copy intentionally survives a dropped
         // connection. Only the accepted-session map defines online presence.
-        world.session_message_senders.remove(&target.name);
+        world.mailboxes.messages.close(&target.name);
         assert_eq!(world.publish_friend_status(&target.name), 1);
         let S2cMsg::FriendList { friends } = receiver.try_recv().expect("offline friend refresh")
         else {
@@ -8143,12 +8091,14 @@ mod tests {
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(observer.name.clone(), sender);
+            .mailboxes
+            .messages
+            .attach(observer.name.clone(), sender);
         let (target_sender, _target_receiver) = tokio::sync::mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(target.name.clone(), target_sender);
+            .mailboxes
+            .messages
+            .attach(target.name.clone(), target_sender);
 
         // Act
         world.publish_friend_status(&target.name);
@@ -8240,33 +8190,43 @@ mod tests {
         );
 
         let (npc_hit_tx, npc_hit_rx) = mpsc::unbounded_channel();
-        world.npc_hit_senders.insert(actor.name.clone(), npc_hit_tx);
         world
-            .npc_hit_receivers
-            .insert(actor.name.clone(), npc_hit_rx);
+            .mailboxes
+            .npc_hits
+            .attach(actor.name.clone(), npc_hit_tx);
+        world
+            .mailboxes
+            .npc_hits
+            .leave_receiver(actor.name.clone(), npc_hit_rx);
         let (combat_tx, combat_rx) = mpsc::unbounded_channel();
+        world.mailboxes.combat.attach(actor.name.clone(), combat_tx);
         world
-            .combat_reward_senders
-            .insert(actor.name.clone(), combat_tx);
-        world
-            .combat_reward_receivers
-            .insert(actor.name.clone(), combat_rx);
+            .mailboxes
+            .combat
+            .leave_receiver(actor.name.clone(), combat_rx);
         let (vending_tx, vending_rx) = mpsc::unbounded_channel();
-        world.vending_senders.insert(actor.name.clone(), vending_tx);
         world
-            .vending_receivers
-            .insert(actor.name.clone(), vending_rx);
+            .mailboxes
+            .vending
+            .attach(actor.name.clone(), vending_tx);
+        world
+            .mailboxes
+            .vending
+            .leave_receiver(actor.name.clone(), vending_rx);
         let (recall_tx, recall_rx) = mpsc::unbounded_channel();
         world
-            .remote_recall_senders
-            .insert(actor.name.clone(), recall_tx);
+            .mailboxes
+            .remote_recall
+            .attach(actor.name.clone(), recall_tx);
         world
-            .remote_recall_receivers
-            .insert(actor.name.clone(), recall_rx);
+            .mailboxes
+            .remote_recall
+            .leave_receiver(actor.name.clone(), recall_rx);
         let (session_tx, mut session_rx) = mpsc::unbounded_channel();
         world
-            .session_message_senders
-            .insert(actor.name.clone(), session_tx);
+            .mailboxes
+            .messages
+            .attach(actor.name.clone(), session_tx);
         world.pending_npc_hits.push(PendingNpcHit {
             remaining_ticks: 1,
             hit: NpcAggroHit {
@@ -8304,36 +8264,36 @@ mod tests {
         assert_eq!(world.client_script_variables["新名"]["临时变量"], 4);
         for (has_old, has_new) in [
             (
-                world.npc_hit_senders.contains_key("旧名"),
-                world.npc_hit_senders.contains_key("新名"),
+                world.mailboxes.npc_hits.is_open("旧名"),
+                world.mailboxes.npc_hits.is_open("新名"),
             ),
             (
-                world.npc_hit_receivers.contains_key("旧名"),
-                world.npc_hit_receivers.contains_key("新名"),
+                world.mailboxes.npc_hits.has_receiver("旧名"),
+                world.mailboxes.npc_hits.has_receiver("新名"),
             ),
             (
-                world.combat_reward_senders.contains_key("旧名"),
-                world.combat_reward_senders.contains_key("新名"),
+                world.mailboxes.combat.is_open("旧名"),
+                world.mailboxes.combat.is_open("新名"),
             ),
             (
-                world.combat_reward_receivers.contains_key("旧名"),
-                world.combat_reward_receivers.contains_key("新名"),
+                world.mailboxes.combat.has_receiver("旧名"),
+                world.mailboxes.combat.has_receiver("新名"),
             ),
             (
-                world.vending_senders.contains_key("旧名"),
-                world.vending_senders.contains_key("新名"),
+                world.mailboxes.vending.is_open("旧名"),
+                world.mailboxes.vending.is_open("新名"),
             ),
             (
-                world.vending_receivers.contains_key("旧名"),
-                world.vending_receivers.contains_key("新名"),
+                world.mailboxes.vending.has_receiver("旧名"),
+                world.mailboxes.vending.has_receiver("新名"),
             ),
             (
-                world.remote_recall_senders.contains_key("旧名"),
-                world.remote_recall_senders.contains_key("新名"),
+                world.mailboxes.remote_recall.is_open("旧名"),
+                world.mailboxes.remote_recall.is_open("新名"),
             ),
             (
-                world.remote_recall_receivers.contains_key("旧名"),
-                world.remote_recall_receivers.contains_key("新名"),
+                world.mailboxes.remote_recall.has_receiver("旧名"),
+                world.mailboxes.remote_recall.has_receiver("新名"),
             ),
         ] {
             assert_eq!((has_old, has_new), (false, true));
@@ -8983,9 +8943,7 @@ mod tests {
         world.online.insert(owner.name.clone(), owner.clone());
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = mpsc::unbounded_channel();
-        world
-            .combat_reward_senders
-            .insert(target.name.clone(), sender);
+        world.mailboxes.combat.attach(target.name.clone(), sender);
         let world = Arc::new(Mutex::new(world));
 
         tick_once(&world).await;
@@ -9355,7 +9313,7 @@ mod tests {
                 },
             );
             let (sender, _receiver) = mpsc::unbounded_channel();
-            world.remote_recall_senders.insert(name.into(), sender);
+            world.mailboxes.remote_recall.attach(name.into(), sender);
         }
 
         let owners = world
@@ -9409,7 +9367,7 @@ mod tests {
         );
         for name in ["先入图", "后入图", "托管宾客"] {
             let (sender, _receiver) = mpsc::unbounded_channel();
-            world.remote_recall_senders.insert(name.into(), sender);
+            world.mailboxes.remote_recall.attach(name.into(), sender);
         }
 
         let owners = world
@@ -10711,9 +10669,7 @@ mod tests {
             .expect("source teammate");
         world.parties.leave(&peer.name).expect("leave source team");
         let (sender, mut receiver) = mpsc::unbounded_channel();
-        world
-            .session_message_senders
-            .insert(peer.name.clone(), sender);
+        world.mailboxes.messages.attach(peer.name.clone(), sender);
         let run = S2cMsg::PlayerRun {
             id: player_entity_id(&actor.name),
             x: 100,
@@ -12938,7 +12894,7 @@ mod tests {
         player.life_max = 100;
         world.online.insert(player.name.clone(), player);
         let (sender, mut receiver) = mpsc::unbounded_channel();
-        world.npc_hit_senders.insert("少侠".into(), sender);
+        world.mailboxes.npc_hits.attach("少侠".into(), sender);
         let world = Arc::new(Mutex::new(world));
 
         tick_once(&world).await;
@@ -13934,9 +13890,8 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
         for hit in due_hits {
             match hit.target_kind {
                 NpcTargetKind::Player | NpcTargetKind::Pet => {
-                    if let Some(sender) = w.npc_hit_senders.get(&hit.target_player) {
-                        let _ = sender.send(hit);
-                    }
+                    let target = hit.target_player.clone();
+                    w.mailboxes.npc_hits.post(&target, hit);
                 }
                 NpcTargetKind::Summon => {
                     if let Some(map) = w.maps.get_mut(&hit.map_id) {
@@ -14056,18 +14011,19 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
             match attack.target_kind {
                 EntityKind::Player => {
                     if let Some(hit) = crate::combat::prepare_owned_summon_pvp_hit(&w, &attack) {
-                        if let Some(sender) = w.combat_reward_senders.get(&attack.target_player) {
-                            let _ = sender.send(CombatSessionEvent::PlayerHit(hit));
-                        }
+                        w.mailboxes
+                            .combat
+                            .post(&attack.target_player, CombatSessionEvent::PlayerHit(hit));
                     }
                 }
                 EntityKind::Summon => {
                     crate::combat::apply_owned_summon_target_hit(&mut w, &attack);
                 }
                 EntityKind::Enemy => {
-                    if let Some(sender) = w.combat_reward_senders.get(&attack.owner_name) {
-                        let _ = sender.send(CombatSessionEvent::OwnedSummonAttack(attack));
-                    }
+                    let owner = attack.owner_name.clone();
+                    w.mailboxes
+                        .combat
+                        .post(&owner, CombatSessionEvent::OwnedSummonAttack(attack));
                 }
                 _ => {}
             }

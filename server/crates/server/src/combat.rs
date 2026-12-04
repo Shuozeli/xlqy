@@ -949,9 +949,11 @@ impl AttackPublication {
     pub(crate) async fn publish(self, world: &SharedWorld) {
         let mut world = world.lock().await;
         for reward in self.remote_rewards {
-            if let Some(sender) = world.combat_reward_senders.get(&reward.target_player) {
-                let _ = sender.send(crate::world::CombatSessionEvent::Reward(reward));
-            }
+            let target = reward.target_player.clone();
+            world
+                .mailboxes
+                .combat
+                .post(&target, crate::world::CombatSessionEvent::Reward(reward));
         }
 
         let mut rng = rand::thread_rng();
@@ -1115,7 +1117,7 @@ pub async fn process_pvp_basic_attack(
     if !world.player_can_damage_player(player, &target) {
         return Ok(false);
     }
-    let Some(sender) = world.combat_reward_senders.get(&target.name) else {
+    let Some(sender) = world.mailboxes.combat.address(&target.name) else {
         return Ok(false);
     };
 

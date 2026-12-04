@@ -15,7 +15,7 @@ impl World {
                 player.map == map
                     && player.x.abs_diff(x) < SOURCE_PLAYER_BROADCAST_WIDTH
                     && player.y.abs_diff(y) < SOURCE_PLAYER_BROADCAST_HEIGHT
-                    && self.session_message_senders.contains_key(&player.name)
+                    && self.mailboxes.messages.is_open(&player.name)
             })
             .map(|player| player.name.clone())
             .collect();
@@ -27,9 +27,7 @@ impl World {
     pub(crate) fn send_system_near(&self, map: &str, x: u16, y: u16, text: &str) {
         let message = xlqy3_shared::chat_channel::system_text(text);
         for name in self.source_near_recipients(map, x, y) {
-            if let Some(sender) = self.session_message_senders.get(&name) {
-                let _ = sender.send(message.clone());
-            }
+            self.mailboxes.messages.post(&name, message.clone());
         }
     }
 }

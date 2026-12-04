@@ -180,7 +180,7 @@ pub(crate) fn join(world: &mut World, name: &str, aptitude: u8, tier: u8) -> Inb
     player.inventory.equip[MOUNT_SLOT] = Some(mount(tier));
     world.online.insert(name.into(), player);
     let (sender, receiver) = mpsc::unbounded_channel();
-    world.remote_recall_senders.insert(name.into(), sender);
+    world.mailboxes.remote_recall.attach(name.into(), sender);
     receiver
 }
 

@@ -61,9 +61,7 @@ async fn an_unknown_slash_command_is_neither_relayed_nor_charged() {
     );
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     world.online.insert(speaker.name.clone(), speaker.clone());
-    world
-        .session_message_senders
-        .insert("听众".into(), listener_tx);
+    world.mailboxes.messages.attach("听众".into(), listener_tx);
     let world = Arc::new(tokio::sync::Mutex::new(world));
 
     // Act
