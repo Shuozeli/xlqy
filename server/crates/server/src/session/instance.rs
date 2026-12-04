@@ -542,7 +542,7 @@ pub(super) async fn apply_floor_clear(
     let mut next = player.clone();
     let bundles = dungeon::record_floor_clear(&mut next.tower, tower, floor, elapsed_ms, now);
     // 活跃度: one cleared floor a day (real clears only, not 扫荡).
-    crate::rewards::credit_tower_clear(&mut next, day);
+    crate::rewards::credit_tower_clear(&mut next, w.data.goals.as_deref(), day);
     // 活动任务: an accepted 每日通天塔 goal counts real clears.
     let activity_texts = crate::afk::activity::record(
         &mut next,
@@ -555,7 +555,7 @@ pub(super) async fn apply_floor_clear(
         .iter()
         .any(|bundle| bundle.source == "tower.first_clear")
     {
-        crate::goals::credit_tower_first_clear(&mut next, day);
+        crate::goals::credit_tower_first_clear(&mut next, w.data.goals.as_deref(), day);
     }
     let lines = mail_bundles(&mut next, now, &bundles, |bundle| match bundle.source {
         "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),

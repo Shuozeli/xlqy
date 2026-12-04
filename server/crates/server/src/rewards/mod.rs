@@ -105,24 +105,33 @@ pub(crate) fn roll(state: &mut WelfareState, today: i32) -> bool {
 
 /// Add 活跃度 under the daily cap and pass what was actually gained to the
 /// batch-4 周活跃 and 赛季 counters. Call [`roll`] first.
-fn add_points(player: &mut PlayerState, points: u16, today: i32) {
+fn add_points(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    points: u16,
+    today: i32,
+) {
     let state = &mut player.welfare;
     let before = state.points;
     state.points = state.points.saturating_add(points).min(POINTS_CAP);
     let gained = state.points - before;
-    crate::goals::credit_activity(player, gained, today);
+    crate::goals::credit_activity(player, goals, gained, today);
 }
 
 /// Convert newly finished 循环任务 (the source `Day/循环活动` counter, which
 /// the ten-a-day scripts raise by one per completion) into points.
-pub(crate) fn reconcile_cycle(player: &mut PlayerState, today: i32) -> bool {
+pub(crate) fn reconcile_cycle(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    today: i32,
+) -> bool {
     let mut changed = roll(&mut player.welfare, today);
     let done = cycle_done_today(player, today);
     if done > player.welfare.cycle_counted {
         let fresh = done - player.welfare.cycle_counted;
         player.welfare.cycle_counted = done;
         crate::goals::record_cycle(player, fresh);
-        add_points(player, u16::from(fresh) * CYCLE_POINTS, today);
+        add_points(player, goals, u16::from(fresh) * CYCLE_POINTS, today);
         changed = true;
     }
     changed |= crate::goals::reconcile_maze(player, today);
@@ -140,7 +149,11 @@ pub(crate) fn cycle_done_today(player: &PlayerState, today: i32) -> u8 {
 }
 
 /// One online minute: count it and award each full hour (two at most).
-pub(crate) fn tick_online_minute(player: &mut PlayerState, today: i32) -> bool {
+pub(crate) fn tick_online_minute(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    today: i32,
+) -> bool {
     roll(&mut player.welfare, today);
     let state = &mut player.welfare;
     state.online_secs = state.online_secs.saturating_add(60);
@@ -150,7 +163,7 @@ pub(crate) fn tick_online_minute(player: &mut PlayerState, today: i32) -> bool {
     if earned > state.online_points {
         let fresh = earned - state.online_points;
         state.online_points = earned;
-        add_points(player, fresh, today);
+        add_points(player, goals, fresh, today);
     }
     true
 }
@@ -169,6 +182,7 @@ pub(crate) enum KillClass {
 /// gives the world-boss points. Each is granted once a day.
 pub(crate) fn credit_kill(
     player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
     npc_name: &str,
     today: i32,
     manual: bool,
@@ -181,49 +195,61 @@ pub(crate) fn credit_kill(
     let mut changed = npc_name == crate::goals::GHOST_KING;
     if player.welfare.event_points == 0 {
         player.welfare.event_points = EVENT_POINTS;
-        add_points(player, EVENT_POINTS, today);
+        add_points(player, goals, EVENT_POINTS, today);
         changed = true;
     }
     if class == KillClass::Boss && manual && player.welfare.boss_points == 0 {
         player.welfare.boss_points = BOSS_POINTS;
-        add_points(player, BOSS_POINTS, today);
+        add_points(player, goals, BOSS_POINTS, today);
         changed = true;
     }
     changed
 }
 
 /// A cleared 通天塔 floor (real clear, not 扫荡): 10 points once a day.
-pub(crate) fn credit_tower_clear(player: &mut PlayerState, today: i32) -> bool {
+pub(crate) fn credit_tower_clear(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    today: i32,
+) -> bool {
     roll(&mut player.welfare, today);
     if player.welfare.tower_points >= TOWER_POINTS {
         return false;
     }
     player.welfare.tower_points = TOWER_POINTS;
-    add_points(player, TOWER_POINTS, today);
+    add_points(player, goals, TOWER_POINTS, today);
     true
 }
 
 /// A finished 灵兽谷 or 御风台 run: 10 points once a day for either.
-pub(crate) fn credit_trial_clear(player: &mut PlayerState, today: i32) -> bool {
+pub(crate) fn credit_trial_clear(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    today: i32,
+) -> bool {
     roll(&mut player.welfare, today);
     if player.welfare.trial_points >= TRIAL_POINTS {
         return false;
     }
     player.welfare.trial_points = TRIAL_POINTS;
-    add_points(player, TRIAL_POINTS, today);
+    add_points(player, goals, TRIAL_POINTS, today);
     true
 }
 
 /// A finished 每日委托 (`afk::commissions`): 10 points, at most 30 a day.
-pub(crate) fn credit_commission(player: &mut PlayerState, today: i32) -> bool {
+pub(crate) fn credit_commission(
+    player: &mut PlayerState,
+    goals: Option<&crate::goals::GoalRules>,
+    today: i32,
+) -> bool {
     roll(&mut player.welfare, today);
     // 赛季积分 for every finished commission (batch 4).
-    crate::goals::credit_commission(player, today);
+    crate::goals::credit_commission(player, goals, today);
     if player.welfare.commission_points >= COMMISSION_MAX_POINTS {
         return false;
     }
     player.welfare.commission_points += COMMISSION_POINTS;
-    add_points(player, COMMISSION_POINTS, today);
+    add_points(player, goals, COMMISSION_POINTS, today);
     true
 }
 

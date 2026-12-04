@@ -19,8 +19,6 @@ mod declaration;
 #[cfg(test)]
 mod tests;
 
-use std::sync::OnceLock;
-
 use xlqy3_shared::models::PlayerState;
 use xlqy3_shared::welfare::{
     AchievementStatus, SeasonLevelStatus, WeeklyChestStatus, WelfareResult, WelfareStatus,
@@ -38,28 +36,34 @@ pub(crate) const SOURCE_WEEKLY: &str = "weekly_activity";
 pub(crate) const SOURCE_SEASON: &str = "season.level";
 pub(crate) const SOURCE_ACHIEVEMENT: &str = "achievement";
 
-static RULES: OnceLock<GoalRules> = OnceLock::new();
-
-/// Publish the validated rules (once, at startup).
-pub(crate) fn install(rules: GoalRules) {
-    if RULES.set(rules).is_err() {
-        tracing::warn!("batch-4 goal rules were already installed");
-    }
-}
-
-/// The installed rules. Tests read the production declarations.
-pub(crate) fn rules() -> Option<&'static GoalRules> {
+/// The rules a new world starts with (`GameData::goals`): none until
+/// start-up loads the declarations; unit tests read the production ones.
+pub(crate) fn initial_rules() -> Option<std::sync::Arc<GoalRules>> {
     #[cfg(test)]
     {
-        Some(RULES.get_or_init(|| {
-            let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-            GoalRules::load(&data, crate::pet_mount::test_items()).expect("production goals")
-        }))
+        Some(std::sync::Arc::clone(test_rules_shared()))
     }
     #[cfg(not(test))]
     {
-        RULES.get()
+        None
     }
+}
+
+/// The production declarations, loaded once for unit tests.
+#[cfg(test)]
+pub(crate) fn test_rules() -> &'static GoalRules {
+    test_rules_shared()
+}
+
+#[cfg(test)]
+fn test_rules_shared() -> &'static std::sync::Arc<GoalRules> {
+    static RULES: std::sync::OnceLock<std::sync::Arc<GoalRules>> = std::sync::OnceLock::new();
+    RULES.get_or_init(|| {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        std::sync::Arc::new(
+            GoalRules::load(&data, crate::pet_mount::test_items()).expect("production goals"),
+        )
+    })
 }
 
 /// Bring the season fields to the season running on `day`. A different (or
@@ -75,8 +79,13 @@ pub(crate) fn roll_season(player: &mut PlayerState, rules: &GoalRules, day: i32)
 }
 
 /// Add 赛季积分 earned on `day` (nothing between seasons).
-pub(crate) fn credit_season_points(player: &mut PlayerState, points: u32, day: i32) {
-    let Some(rules) = rules() else {
+pub(crate) fn credit_season_points(
+    player: &mut PlayerState,
+    rules: Option<&GoalRules>,
+    points: u32,
+    day: i32,
+) {
+    let Some(rules) = rules else {
         return;
     };
     if points == 0 || rules.season_at(day).is_none() {
@@ -88,7 +97,12 @@ pub(crate) fn credit_season_points(player: &mut PlayerState, points: u32, day: i
 
 /// 活跃度 actually gained (after the daily cap): 周活跃 and 赛季积分.
 /// Called by `rewards` after `roll`, so `week_points` belongs to this week.
-pub(crate) fn credit_activity(player: &mut PlayerState, gained: u16, day: i32) {
+pub(crate) fn credit_activity(
+    player: &mut PlayerState,
+    rules: Option<&GoalRules>,
+    gained: u16,
+    day: i32,
+) {
     if gained == 0 {
         return;
     }
@@ -97,26 +111,30 @@ pub(crate) fn credit_activity(player: &mut PlayerState, gained: u16, day: i32) {
         .week_points
         .saturating_add(u32::from(gained))
         .min(7 * u32::from(crate::rewards::POINTS_CAP));
-    let per_point = rules().map_or(0, |rules| rules.sources.activity_point);
-    credit_season_points(player, u32::from(gained) * per_point, day);
+    let per_point = rules.map_or(0, |rules| rules.sources.activity_point);
+    credit_season_points(player, rules, u32::from(gained) * per_point, day);
 }
 
 /// One 通天塔 floor cleared for the first time this week (not 扫荡).
-pub(crate) fn credit_tower_first_clear(player: &mut PlayerState, day: i32) {
-    let points = rules().map_or(0, |rules| rules.sources.tower_first_clear);
-    credit_season_points(player, points, day);
+pub(crate) fn credit_tower_first_clear(
+    player: &mut PlayerState,
+    rules: Option<&GoalRules>,
+    day: i32,
+) {
+    let points = rules.map_or(0, |rules| rules.sources.tower_first_clear);
+    credit_season_points(player, rules, points, day);
 }
 
 /// One 灵兽谷 / 御风台 reward run.
-pub(crate) fn credit_trial_clear(player: &mut PlayerState, day: i32) {
-    let points = rules().map_or(0, |rules| rules.sources.trial_clear);
-    credit_season_points(player, points, day);
+pub(crate) fn credit_trial_clear(player: &mut PlayerState, rules: Option<&GoalRules>, day: i32) {
+    let points = rules.map_or(0, |rules| rules.sources.trial_clear);
+    credit_season_points(player, rules, points, day);
 }
 
 /// One finished 每日委托.
-pub(crate) fn credit_commission(player: &mut PlayerState, day: i32) {
-    let points = rules().map_or(0, |rules| rules.sources.commission);
-    credit_season_points(player, points, day);
+pub(crate) fn credit_commission(player: &mut PlayerState, rules: Option<&GoalRules>, day: i32) {
+    let points = rules.map_or(0, |rules| rules.sources.commission);
+    credit_season_points(player, rules, points, day);
 }
 
 /// A credited kill: counts 攻城 幽冥鬼王分身 for its achievement.
@@ -183,8 +201,13 @@ pub(crate) fn progress(player: &PlayerState, items: &ItemCatalogue, kind: Condit
 
 /// Record every achievement whose condition holds. Returns the names of the
 /// newly reached ones.
-pub(crate) fn evaluate(player: &mut PlayerState, items: &ItemCatalogue, day: i32) -> Vec<String> {
-    let Some(rules) = rules() else {
+pub(crate) fn evaluate(
+    player: &mut PlayerState,
+    items: &ItemCatalogue,
+    rules: Option<&GoalRules>,
+    day: i32,
+) -> Vec<String> {
+    let Some(rules) = rules else {
         return Vec::new();
     };
     let mut reached = Vec::new();
@@ -242,10 +265,11 @@ fn grant(
 pub(crate) fn claim_weekly(
     player: &mut PlayerState,
     items: &ItemCatalogue,
+    rules: Option<&GoalRules>,
     tier: u8,
     day: i32,
 ) -> Result<String, WelfareResult> {
-    let rules = rules().ok_or(WelfareResult::Unavailable)?;
+    let rules = rules.ok_or(WelfareResult::Unavailable)?;
     let chest = rules
         .weekly_chests
         .get(usize::from(tier))
@@ -273,10 +297,11 @@ pub(crate) fn claim_weekly(
 pub(crate) fn claim_season(
     player: &mut PlayerState,
     items: &ItemCatalogue,
+    rules: Option<&GoalRules>,
     level: u8,
     day: i32,
 ) -> Result<String, WelfareResult> {
-    let rules = rules().ok_or(WelfareResult::Unavailable)?;
+    let rules = rules.ok_or(WelfareResult::Unavailable)?;
     let season = rules.season_at(day).ok_or(WelfareResult::NoSeason)?;
     roll_season(player, rules, day);
     let reached = level_for(rules, player.goals.season_points);
@@ -322,12 +347,13 @@ pub(crate) fn claim_season(
 pub(crate) fn claim_achievement(
     player: &mut PlayerState,
     items: &ItemCatalogue,
+    rules: Option<&GoalRules>,
     id: &str,
     day: i32,
 ) -> Result<String, WelfareResult> {
-    let rules = rules().ok_or(WelfareResult::Unavailable)?;
+    let rules = rules.ok_or(WelfareResult::Unavailable)?;
     let achievement = rules.achievement(id).ok_or(WelfareResult::UnknownKey)?;
-    evaluate(player, items, day);
+    evaluate(player, items, Some(rules), day);
     match player.goals.achievement(id) {
         None => return Err(WelfareResult::NotReached),
         Some(record) if record.claimed => return Err(WelfareResult::AlreadyClaimed),
@@ -351,9 +377,10 @@ pub(crate) fn fill_status(
     status: &mut WelfareStatus,
     player: &PlayerState,
     items: &ItemCatalogue,
+    rules: Option<&GoalRules>,
     day: i32,
 ) {
-    let Some(rules) = rules() else {
+    let Some(rules) = rules else {
         return;
     };
     let week_live = player.welfare.week == crate::rewards::week_of(day);

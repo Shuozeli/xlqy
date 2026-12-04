@@ -5,6 +5,11 @@ use xlqy3_shared::welfare::{WelfareResult, WelfareStatus};
 
 use super::*;
 
+/// The production goal rules (`GameData::goals` of a test world).
+fn goal_rules() -> Option<&'static crate::goals::GoalRules> {
+    Some(crate::goals::test_rules())
+}
+
 /// 2026-11-19, a Thursday inside 第一赛季 (2026-11-16 .. 2026-12-13).
 const TODAY: i32 = 20_776;
 /// 2026-11-16, the Monday the first season starts.
@@ -43,7 +48,7 @@ fn wear(player: &mut PlayerState, slot: usize, item: ItemSlot) {
 #[test]
 fn season_constants_match_the_declaration() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules();
 
     // Act
     let season = rules.season_at(TODAY).unwrap();
@@ -60,8 +65,8 @@ fn activity_points_feed_week_and_season_one_to_one() {
     let mut player = character();
 
     // Act
-    crate::rewards::credit_tower_clear(&mut player, TODAY);
-    crate::rewards::credit_trial_clear(&mut player, TODAY);
+    crate::rewards::credit_tower_clear(&mut player, goal_rules(), TODAY);
+    crate::rewards::credit_trial_clear(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.welfare.week_points, 20);
@@ -76,7 +81,7 @@ fn capped_daily_points_do_not_count_for_the_week() {
     player.welfare.points = 95;
 
     // Act
-    crate::rewards::credit_tower_clear(&mut player, TODAY);
+    crate::rewards::credit_tower_clear(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.welfare.points, 100);
@@ -119,8 +124,8 @@ fn weekly_chest_claims_once_through_the_ledger() {
     player.welfare.week_points = 320;
 
     // Act
-    let first = claim_weekly(&mut player, items(), 0, TODAY);
-    let again = claim_weekly(&mut player, items(), 0, TODAY);
+    let first = claim_weekly(&mut player, items(), goal_rules(), 0, TODAY);
+    let again = claim_weekly(&mut player, items(), goal_rules(), 0, TODAY);
 
     // Assert
     assert!(first.unwrap().contains("周活跃300点"));
@@ -149,7 +154,7 @@ fn weekly_chest_below_its_threshold_is_refused() {
     player.welfare.week_points = 499;
 
     // Act
-    let result = claim_weekly(&mut player, items(), 1, TODAY);
+    let result = claim_weekly(&mut player, items(), goal_rules(), 1, TODAY);
 
     // Assert
     assert_eq!(result, Err(WelfareResult::NotReached));
@@ -160,10 +165,10 @@ fn weekly_chest_below_its_threshold_is_refused() {
 fn season_level_ten_grants_an_upgrade_gem_set() {
     // Arrange
     let mut player = character();
-    credit_season_points(&mut player, 1_000, TODAY);
+    credit_season_points(&mut player, goal_rules(), 1_000, TODAY);
 
     // Act
-    let result = claim_season(&mut player, items(), 10, TODAY);
+    let result = claim_season(&mut player, items(), goal_rules(), 10, TODAY);
 
     // Assert
     assert!(result.is_ok());
@@ -180,10 +185,10 @@ fn season_level_ten_grants_an_upgrade_gem_set() {
 fn season_level_above_the_reached_level_is_refused() {
     // Arrange
     let mut player = character();
-    credit_season_points(&mut player, 999, TODAY);
+    credit_season_points(&mut player, goal_rules(), 999, TODAY);
 
     // Act
-    let result = claim_season(&mut player, items(), 10, TODAY);
+    let result = claim_season(&mut player, items(), goal_rules(), 10, TODAY);
 
     // Assert
     assert_eq!(result, Err(WelfareResult::NotReached));
@@ -193,11 +198,11 @@ fn season_level_above_the_reached_level_is_refused() {
 fn claim_all_takes_every_reached_unclaimed_level() {
     // Arrange
     let mut player = character();
-    credit_season_points(&mut player, 350, TODAY);
-    claim_season(&mut player, items(), 2, TODAY).unwrap();
+    credit_season_points(&mut player, goal_rules(), 350, TODAY);
+    claim_season(&mut player, items(), goal_rules(), 2, TODAY).unwrap();
 
     // Act
-    let result = claim_season(&mut player, items(), 0, TODAY);
+    let result = claim_season(&mut player, items(), goal_rules(), 0, TODAY);
 
     // Assert
     assert!(result.unwrap().contains("1级"));
@@ -209,11 +214,11 @@ fn claim_all_takes_every_reached_unclaimed_level() {
 fn a_new_season_resets_points_and_unclaimed_levels_expire() {
     // Arrange
     let mut player = character();
-    credit_season_points(&mut player, 2_000, TODAY);
+    credit_season_points(&mut player, goal_rules(), 2_000, TODAY);
     let next_season = SEASON_ONE_START + 28;
 
     // Act
-    let result = claim_season(&mut player, items(), 10, next_season);
+    let result = claim_season(&mut player, items(), goal_rules(), 10, next_season);
 
     // Assert
     assert_eq!(result, Err(WelfareResult::NotReached));
@@ -227,8 +232,8 @@ fn no_season_refuses_claims_and_earns_nothing() {
     let before = SEASON_ONE_START - 3;
 
     // Act
-    credit_season_points(&mut player, 500, before);
-    let result = claim_season(&mut player, items(), 1, before);
+    credit_season_points(&mut player, goal_rules(), 500, before);
+    let result = claim_season(&mut player, items(), goal_rules(), 1, before);
 
     // Assert
     assert_eq!(result, Err(WelfareResult::NoSeason));
@@ -239,12 +244,12 @@ fn no_season_refuses_claims_and_earns_nothing() {
 fn tower_trial_and_commission_sources_add_season_points() {
     // Arrange
     let mut player = character();
-    let sources = rules().unwrap().sources;
+    let sources = test_rules().sources;
 
     // Act
-    credit_tower_first_clear(&mut player, TODAY);
-    credit_trial_clear(&mut player, TODAY);
-    crate::rewards::credit_commission(&mut player, TODAY);
+    credit_tower_first_clear(&mut player, goal_rules(), TODAY);
+    credit_trial_clear(&mut player, goal_rules(), TODAY);
+    crate::rewards::credit_commission(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(
@@ -272,7 +277,7 @@ fn enhanced_worn_item_reaches_the_star_achievement() {
     );
 
     // Act
-    let reached = evaluate(&mut player, items(), TODAY);
+    let reached = evaluate(&mut player, items(), goal_rules(), TODAY);
 
     // Assert
     assert!(reached.contains(&"初露锋芒".to_owned()));
@@ -291,8 +296,8 @@ fn achievement_claim_grants_rewards_and_title_once() {
     player.tower.all_time_best_floor = 30;
 
     // Act
-    let first = claim_achievement(&mut player, items(), "tower_30", TODAY);
-    let again = claim_achievement(&mut player, items(), "tower_30", TODAY);
+    let first = claim_achievement(&mut player, items(), goal_rules(), "tower_30", TODAY);
+    let again = claim_achievement(&mut player, items(), goal_rules(), "tower_30", TODAY);
 
     // Assert
     assert!(first.unwrap().contains("登塔三十层"));
@@ -311,8 +316,8 @@ fn unreached_and_unknown_achievements_are_refused() {
     let mut player = character();
 
     // Act
-    let unreached = claim_achievement(&mut player, items(), "ascension_5", TODAY);
-    let unknown = claim_achievement(&mut player, items(), "no_such", TODAY);
+    let unreached = claim_achievement(&mut player, items(), goal_rules(), "ascension_5", TODAY);
+    let unknown = claim_achievement(&mut player, items(), goal_rules(), "no_such", TODAY);
 
     // Assert
     assert_eq!(unreached, Err(WelfareResult::NotReached));
@@ -325,8 +330,8 @@ fn ghost_king_kill_counts_for_its_achievement() {
     let mut player = character();
 
     // Act
-    crate::rewards::credit_kill(&mut player, GHOST_KING, TODAY, true);
-    let reached = evaluate(&mut player, items(), TODAY);
+    crate::rewards::credit_kill(&mut player, goal_rules(), GHOST_KING, TODAY, true);
+    let reached = evaluate(&mut player, items(), goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.goals.ghost_king_kills, 1);
@@ -341,7 +346,7 @@ fn cycle_tasks_accumulate_across_days() {
     crate::task_state::set_source_value(&mut player, "Day", "循环活动", 4).unwrap();
 
     // Act
-    crate::rewards::reconcile_cycle(&mut player, TODAY);
+    crate::rewards::reconcile_cycle(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.goals.cycle_total, 101);
@@ -393,11 +398,11 @@ fn status_reports_week_season_and_achievements() {
     let mut player = character();
     player.welfare.week_points = 520;
     player.welfare.week_chests_claimed = 1;
-    credit_season_points(&mut player, 1_050, TODAY);
+    credit_season_points(&mut player, goal_rules(), 1_050, TODAY);
     let mut status = WelfareStatus::default();
 
     // Act
-    fill_status(&mut status, &player, items(), TODAY);
+    fill_status(&mut status, &player, items(), goal_rules(), TODAY);
 
     // Assert
     let chests: Vec<_> = status
@@ -414,8 +419,5 @@ fn status_reports_week_season_and_achievements() {
     assert_eq!(status.season_levels.len(), 50);
     assert!(status.season_levels[9].major && status.season_levels[9].claimable);
     assert!(!status.season_levels[10].claimable);
-    assert_eq!(
-        status.achievements.len(),
-        rules().unwrap().achievements.len()
-    );
+    assert_eq!(status.achievements.len(), test_rules().achievements.len());
 }

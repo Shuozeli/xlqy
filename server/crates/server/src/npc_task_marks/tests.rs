@@ -215,7 +215,7 @@ fn npc_without_any_task_role_is_not_listed() {
 #[test]
 fn new_character_in_hangzhou_sees_the_starter_offer_and_vip_marks() {
     // Arrange
-    let catalogue = catalogue().expect("production tables");
+    let catalogue = test_catalogue();
     let mut player = player(1, &[]);
     player.map = "杭州城".into();
 
@@ -230,7 +230,7 @@ fn new_character_in_hangzhou_sees_the_starter_offer_and_vip_marks() {
 #[test]
 fn watch_pushes_once_per_input_change() {
     // Arrange
-    let mut watch = NpcTaskMarkWatch::default();
+    let mut watch = NpcTaskMarkWatch::new(Some(std::sync::Arc::clone(test_catalogue())));
     let mut player = player(1, &[]);
     player.map = "杭州城".into();
 

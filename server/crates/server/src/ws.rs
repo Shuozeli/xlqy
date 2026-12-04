@@ -1228,7 +1228,10 @@ where
         "authenticated source connection must remain registered",
     );
     let (mut inbound_frames, inbound_reader_task) = xlqy3_shared::codec::spawn_frame_reader(recv);
-    let mut loop_hooks = crate::session::loop_hooks::SessionLoopHooks::new(&player);
+    let mut loop_hooks = {
+        let data = std::sync::Arc::clone(&world.lock().await.data);
+        crate::session::loop_hooks::SessionLoopHooks::new(&player, &data)
+    };
     // A takeover that the loop does not answer (a handler stuck in an await)
     // is forced: the body below is dropped wherever it waits, and the normal
     // save/leave path after it runs with this session's own state.

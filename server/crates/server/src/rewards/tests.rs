@@ -12,6 +12,11 @@ use super::ledger::RewardLedgerEntry;
 use super::*;
 use crate::items::ItemCatalogue;
 
+/// The production goal rules (`GameData::goals` of a test world).
+fn goal_rules() -> Option<&'static crate::goals::GoalRules> {
+    Some(crate::goals::test_rules())
+}
+
 /// 2026-11-19 (a Thursday).
 const TODAY: i32 = 20_776;
 
@@ -116,11 +121,11 @@ fn each_cycle_completion_gives_five_points_up_to_ten() {
     // Arrange
     let mut player = character("循环");
     crate::task_state::set_source_value(&mut player, "Day", "循环活动", 3).unwrap();
-    reconcile_cycle(&mut player, TODAY);
+    reconcile_cycle(&mut player, goal_rules(), TODAY);
     crate::task_state::set_source_value(&mut player, "Day", "循环活动", 11).unwrap();
 
     // Act
-    reconcile_cycle(&mut player, TODAY);
+    reconcile_cycle(&mut player, goal_rules(), TODAY);
 
     // Assert: 特殊奖励 sets the counter to 11; only ten completions count.
     assert_eq!(player.welfare.cycle_counted, 10);
@@ -136,7 +141,7 @@ fn yesterdays_cycle_counter_gives_no_points_before_the_daily_reset() {
     player.task_state.source_day = TODAY - 1;
 
     // Act
-    reconcile_cycle(&mut player, TODAY);
+    reconcile_cycle(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.welfare.points, 0);
@@ -150,7 +155,7 @@ fn online_hours_give_five_points_each_for_at_most_two_hours() {
 
     // Act
     for _ in 0..(3 * 60) {
-        tick_online_minute(&mut player, TODAY);
+        tick_online_minute(&mut player, goal_rules(), TODAY);
     }
 
     // Assert
@@ -162,10 +167,10 @@ fn online_hours_give_five_points_each_for_at_most_two_hours() {
 fn event_kill_counts_once_a_day() {
     // Arrange
     let mut player = character("活动");
-    credit_kill(&mut player, "小金猪", TODAY, true);
+    credit_kill(&mut player, goal_rules(), "小金猪", TODAY, true);
 
     // Act
-    let again = credit_kill(&mut player, "灵鼠", TODAY, true);
+    let again = credit_kill(&mut player, goal_rules(), "灵鼠", TODAY, true);
 
     // Assert
     assert!(!again);
@@ -178,7 +183,7 @@ fn manual_boss_kill_counts_as_event_and_boss() {
     let mut player = character("首领");
 
     // Act
-    credit_kill(&mut player, "九幽魔君", TODAY, true);
+    credit_kill(&mut player, goal_rules(), "九幽魔君", TODAY, true);
 
     // Assert
     assert_eq!(player.welfare.event_points, EVENT_POINTS);
@@ -192,7 +197,7 @@ fn boss_killed_by_the_assistant_gives_only_event_points() {
     let mut player = character("挂机");
 
     // Act
-    credit_kill(&mut player, "邪灵瘟王", TODAY, false);
+    credit_kill(&mut player, goal_rules(), "邪灵瘟王", TODAY, false);
 
     // Assert
     assert_eq!(player.welfare.boss_points, 0);
@@ -205,7 +210,7 @@ fn ordinary_monsters_give_no_points() {
     let mut player = character("野外");
 
     // Act
-    let credited = credit_kill(&mut player, "野猪", TODAY, true);
+    let credited = credit_kill(&mut player, goal_rules(), "野猪", TODAY, true);
 
     // Assert
     assert!(!credited);
@@ -249,7 +254,7 @@ fn points_never_exceed_the_daily_cap() {
     crate::task_state::set_source_value(&mut player, "Day", "循环活动", 2).unwrap();
 
     // Act
-    reconcile_cycle(&mut player, TODAY);
+    reconcile_cycle(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert_eq!(player.welfare.points, POINTS_CAP);
@@ -960,8 +965,8 @@ fn a_cleared_tower_floor_gives_ten_points_once_a_day() {
     let mut player = with_points("爬塔", 95);
 
     // Act
-    let first = credit_tower_clear(&mut player, TODAY);
-    let second = credit_tower_clear(&mut player, TODAY);
+    let first = credit_tower_clear(&mut player, goal_rules(), TODAY);
+    let second = credit_tower_clear(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert!(first);
@@ -1203,8 +1208,8 @@ fn a_trial_clear_credits_ten_points_once_a_day() {
     let mut player = with_points("灵兽", 0);
 
     // Act
-    let first = credit_trial_clear(&mut player, TODAY);
-    let second = credit_trial_clear(&mut player, TODAY);
+    let first = credit_trial_clear(&mut player, goal_rules(), TODAY);
+    let second = credit_trial_clear(&mut player, goal_rules(), TODAY);
 
     // Assert
     assert!(first && !second);

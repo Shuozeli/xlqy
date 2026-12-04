@@ -10,6 +10,11 @@ use super::declaration::{CommissionCatalogue, EntryKind, SpawnIndex};
 use super::{commissions, offline};
 use crate::items::ItemCatalogue;
 
+/// The production goal rules (`GameData::goals` of a test world).
+fn goal_rules() -> Option<&'static crate::goals::GoalRules> {
+    Some(crate::goals::test_rules())
+}
+
 const DAY: i32 = 20_400;
 
 /// Every declared target spawns (unit tests do not load maps).
@@ -158,11 +163,35 @@ fn kills_count_only_after_acceptance_and_on_the_declared_map() {
     let target = player.afk.commissions[0].clone();
 
     // Act
-    commissions::record_kill(&mut player, &catalogue, &items, &target.target, &target.map, DAY);
+    commissions::record_kill(
+        &mut player,
+        &catalogue,
+        &items,
+        goal_rules(),
+        &target.target,
+        &target.map,
+        DAY,
+    );
     let before_accept = player.afk.commissions[0].progress;
     commissions::accept_all(&mut player, DAY);
-    commissions::record_kill(&mut player, &catalogue, &items, &target.target, "别的地图", DAY);
-    commissions::record_kill(&mut player, &catalogue, &items, &target.target, &target.map, DAY);
+    commissions::record_kill(
+        &mut player,
+        &catalogue,
+        &items,
+        goal_rules(),
+        &target.target,
+        "别的地图",
+        DAY,
+    );
+    commissions::record_kill(
+        &mut player,
+        &catalogue,
+        &items,
+        goal_rules(),
+        &target.target,
+        &target.map,
+        DAY,
+    );
 
     // Assert
     assert_eq!(before_accept, 0);
@@ -195,12 +224,21 @@ fn reaching_the_count_completes_rewards_ledgers_and_credits_activity() {
             &mut player,
             &catalogue,
             items,
+            goal_rules(),
             &target.target,
             &target.map,
             DAY,
         ));
     }
-    let extra = commissions::record_kill(&mut player, &catalogue, items, &target.target, &target.map, DAY);
+    let extra = commissions::record_kill(
+        &mut player,
+        &catalogue,
+        items,
+        goal_rules(),
+        &target.target,
+        &target.map,
+        DAY,
+    );
 
     // Assert
     assert_eq!(completed.len(), 1);
@@ -227,7 +265,15 @@ fn instance_kills_count_for_their_base_map() {
     let instance = xlqy3_shared::map_key::instance_key(&target.map, "tower", "1");
 
     // Act
-    commissions::record_kill(&mut player, &catalogue, &items, &target.target, &instance, DAY);
+    commissions::record_kill(
+        &mut player,
+        &catalogue,
+        &items,
+        goal_rules(),
+        &target.target,
+        &instance,
+        DAY,
+    );
 
     // Assert
     assert_eq!(player.afk.commissions[0].progress, 1);

@@ -4276,9 +4276,12 @@ async fn advance_effect_tick_inner(
     let minute_boundary = player.online_time_secs.rem_euclid(60) == 0;
     let mut activity_messages = Vec::new();
     let daily_reset = if minute_boundary {
-        let today = {
+        let (today, data) = {
             let world = world.lock().await;
-            crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms())
+            (
+                crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms()),
+                std::sync::Arc::clone(&world.data),
+            )
         };
         let outcome = match crate::task_state::reset_daily_values(player, today) {
             Ok(outcome) => outcome,
@@ -4289,8 +4292,8 @@ async fn advance_effect_tick_inner(
         };
         // 活跃度: online minutes (5 points per full hour, two hours a day),
         // 循环任务 catch-up, and 元神 minted from capped EXP to the ledger.
-        crate::rewards::tick_online_minute(player, today);
-        crate::rewards::reconcile_cycle(player, today);
+        crate::rewards::tick_online_minute(player, data.goals.as_deref(), today);
+        crate::rewards::reconcile_cycle(player, data.goals.as_deref(), today);
         crate::rewards::queue_exp_conversion_grant(player, today);
         // 离线挂机 efficiency sample of this minute; today's 每日委托.
         activity_messages = afk_requests::minute(player, world, today).await;
@@ -5230,6 +5233,7 @@ async fn complete_pending_resource_action(
                         player,
                         catalogue,
                         &w.data.items,
+                        w.data.goals.as_deref(),
                         &npc_before.template.name,
                         &pending.map_id,
                         today,
@@ -9684,14 +9688,21 @@ pub(crate) async fn advance_combat_reward(
         crate::task_objectives::record_kill(&reward.npc_name, player)?;
         crate::player_log::kill(player, &reward.npc_name, &reward.map_id, reward.exp);
         // 活跃度: timed-event and world-boss kills of a contributor.
-        let (today, manual) = {
+        let (today, manual, data) = {
             let world = world.lock().await;
             (
                 crate::rewards::session::today(&world),
                 !crate::rewards::session::assistant_running(&world, &player.name),
+                std::sync::Arc::clone(&world.data),
             )
         };
-        crate::rewards::credit_kill(player, &reward.npc_name, today, manual);
+        crate::rewards::credit_kill(
+            player,
+            data.goals.as_deref(),
+            &reward.npc_name,
+            today,
+            manual,
+        );
     }
     // 每日委托: kill progress; a reached count grants its reward at once.
     let commission_texts: Vec<String> = if reward.kill_credit {
@@ -9706,6 +9717,7 @@ pub(crate) async fn advance_combat_reward(
                     player,
                     catalogue,
                     &world.data.items,
+                    world.data.goals.as_deref(),
                     &reward.npc_name,
                     &reward.map_id,
                     today,
@@ -13862,8 +13874,9 @@ async fn handle_authenticated_input(
     }
     // 活跃度: a finished 循环任务 raised `Day/循环活动` inside this command.
     {
-        let today = crate::rewards::session::today(&*world.lock().await);
-        crate::rewards::reconcile_cycle(player, today);
+        let world = world.lock().await;
+        let today = crate::rewards::session::today(&world);
+        crate::rewards::reconcile_cycle(player, world.data.goals.as_deref(), today);
     }
 
     let (objective_result, party_members) = {

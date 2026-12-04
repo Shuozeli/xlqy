@@ -50,14 +50,14 @@ pub(crate) struct SessionLoopHooks {
 impl SessionLoopHooks {
     /// The login baseline already carried the player's speed and no 聚气
     /// presentation is attached yet.
-    pub(crate) fn new(player: &PlayerState) -> Self {
+    pub(crate) fn new(player: &PlayerState, data: &crate::world::GameData) -> Self {
         Self {
             item_preparation: item_preparation::ItemPreparationWatch::default(),
             item_preparation_tick: false,
             speed_announcement: SpeedAnnouncement::announced(player),
             log_watch: crate::player_log::PlayerLogWatch::new(player),
             log_requests: crate::player_log::LogRequestLimiter::new(),
-            task_marks: crate::npc_task_marks::NpcTaskMarkWatch::default(),
+            task_marks: crate::npc_task_marks::NpcTaskMarkWatch::new(data.npc_task_marks.clone()),
         }
     }
 
