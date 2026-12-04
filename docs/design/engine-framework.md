@@ -69,7 +69,7 @@
 | `engine_clock::pacing::FRAME` | 帧长写死 40 ms（原版每秒 25 帧） | 帧长和最大落后量由游戏传入 |
 | `engine_persist::password::Check::LegacyMatch` | 兼容"加哈希之前的明文行"，这是仙侣奇缘的账号历史 | 引擎只认 Argon2，明文兼容移到游戏层 |
 | `engine_net` 的常数 | 单条消息 32 KB、写超时的基数和带宽下限、心跳间隔 | 保留为默认值，由游戏的配置覆盖 |
-| `engine_session` 的地图事件源 | 每个玩家订阅所在地图的广播通道 | 第 3c 阶段换成 AOI 同步时一起改 |
+| `engine_session` 的地图事件源 | 每个玩家订阅所在地图的广播通道 | 2026-12-04 改成游戏自选的 `SessionHandler::MapEvents: EventSource`（仙侣奇缘仍用广播订阅，demo-grid 用 `NoEvents`）；仙侣奇缘在第 3c 阶段换成 AOI 投递 |
 
 no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对外的承诺，保留在引擎里。
 
@@ -442,7 +442,7 @@ pub enum Effect<G: Game> {
 - **3c `engine-space`、`engine-sync`**：网格 AOI、已知集合比对、按格编码、复制标记（§4.9），去掉每地图 broadcast 通道。`passability` / `movement` / `snapshot` 只依赖实体和地图。
   - 2026-12-04 第一步 `engine-space`：`Interest<K>` 把一张地图的实体放在格子里（格子边长取视野半宽高，查询最多碰 3×3 格），给每个观察者记已知集合，也反向记"谁知道这个实体"。`enter` / `move_to` / `leave` 更新集合并返回 `Changes`：`appeared`（给谁介绍谁）、`vanished`（谁要忘掉谁）、`moved_for`（看着这次移动的观察者）；其他事件发给 `viewers_of`。视野对所有观察者相同，所以看见是对称的；NPC、物品这类实体可以只被看见、不当观察者。结果按键排序，重放时消息顺序一样。随机游走测试每一步都核对已知集合和逐个计算的可见性一致。
   - demo-grid 改用它：房间（`engine_host::Owner` 持有）记每个玩家的邮箱和 `Interest`，移动只发给看得见的玩家，走进视野收到 `Appeared`、走出收到 `Vanished`，聊天仍发给所有在线玩家；不再有所有人订阅的广播通道（`drive` 的地图事件源传 `None`）。
-  - 接下来：仙侣奇缘的视野（`SessionVisibility`，带原版的"画面缩放""队伍介绍"等规则）改成在 `Interest` 之上；`engine_session::drive` 的地图事件源从 tokio broadcast 改成通用的 `EventSource`；`engine-sync` 的按格编码和复制标记。
+  - 接下来：仙侣奇缘的视野（`SessionVisibility`，带原版的"画面缩放""队伍介绍"等规则）改成在 `Interest` 之上；`engine_session::drive` 的地图事件源从 tokio broadcast 改成通用的 `EventSource`（已完成：`SessionHandler::MapEvents`，引擎给 tokio broadcast 和"从不产生事件"的 `NoEvents` 提供实现）；`engine-sync` 的按格编码和复制标记。
 - 进程级 `OnceLock` 并入 `G::Data`。2026-12-04 盘点：启动时从 `data/` 加载、运行时只读的有目标规则（周活跃、赛季、成就）、任务标记表、宠物坐骑规则、坐骑渲染目录、精灵目录、AFK 显示表；另有不算数据目录的：编译进程序的常量表（对话头像路径、内嵌的镶嵌规则）、只在测试里用的缓存、调试路由的串行锁。逐个并入：
   - 已完成：目标规则 `GameData::goals`、任务标记表 `GameData::npc_task_marks`（会话循环钩子在登录时拿到 `Arc<GameData>`，不再读全局）。单元测试的世界从生产数据加载（和原来测试里的懒加载一样），生产的世界在启动时填入。
   - 待做：精灵和坐骑渲染目录（快照编码要拿到 `&GameData`）、AFK 显示表（任务快照 `task_state::snapshot_at` 要拿到它）、宠物坐骑规则（物品属性计算 `EffectiveItemStats::from_source` 要拿到它，调用面最大，最后做）；共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）随宠物坐骑规则一起改。
@@ -539,3 +539,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 4 阶段第一步：`server/engine/net/schema/engine.fbs`（标识 "ENG1"：`Frame` 装 `GameMessage` / `Ping` / `Pong`）和 `engine_net::envelope`；连接泵按客户端第一帧选择协议（`liveness::Protocol`）。现有客户端都是原协议，不受影响；demo-grid 的测试用引擎协议客户端跑通。
 - 2026-12-04：第 3c 阶段第一步：新 crate `engine-space`（`Interest<K>`：网格、视野矩形、已知集合，返回出现 / 消失 / 移动的接收者）。demo-grid 的房间改用它和每个玩家的邮箱，移动只发给看得见的玩家，去掉了广播通道；新增"视野内外"和"离开时消失"两个真服务器测试。
 - 2026-12-04：进程级 `OnceLock` 第一批：目标规则（`GameData::goals`，`goals`/`rewards`/`afk::commissions` 的计分函数改为接收规则）和任务标记表（`GameData::npc_task_marks`，`NpcTaskMarkWatch` 持有它）。剩下的目录和原因记在第 3 阶段。
+- 2026-12-04：`engine_session` 不再要求地图事件来自 tokio broadcast：`SessionHandler` 新增 `MapEvents: EventSource`，`Io::map_events` 是它的 `Option`。引擎为 `broadcast::Receiver` 实现 `EventSource`（落后的订阅者跳过丢失的事件并记日志，通道关闭即结束），另有不产生事件的 `NoEvents`。仙侣奇缘行为不变，demo-grid 用 `NoEvents`。
