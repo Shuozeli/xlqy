@@ -151,7 +151,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         missing = source_death_scripts.missing_count(),
         "Loaded source NPC death scripts"
     );
-    let items = items::ItemCatalogue::load(&args.data)?;
+    let mut items = items::ItemCatalogue::load(&args.data)?;
     tracing::info!(
         items = items.len(),
         scaled_potions = items.potion_scaling().len(),
@@ -172,7 +172,8 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     let mut equipment_lines = equipment_lines::EquipmentLineCatalogue::load(&args.data, &items)?;
     // 坐骑升级 60→90 (pet/mount progression) rides the same line mechanism.
     equipment_lines.install_mount_lines(&pet_mount_rules, &items)?;
-    crate::pet_mount::install(pet_mount_rules);
+    crate::pet_mount::publish_spring_display(&pet_mount_rules);
+    items.attach_pet_mount_rules(std::sync::Arc::new(pet_mount_rules));
     // Item frames date timed effects (有效期至) in the server's local calendar.
     xlqy3_shared::equipment_progression::install_local_day(|unix_secs| {
         crate::inventory::source_local_day_at(unix_secs.saturating_mul(1_000))

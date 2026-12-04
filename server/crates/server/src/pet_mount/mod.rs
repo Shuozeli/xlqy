@@ -31,6 +31,7 @@ mod spring_tests;
 #[cfg(test)]
 pub(crate) mod trials_tests;
 
+#[cfg(test)]
 use std::sync::OnceLock;
 
 pub(crate) use declaration::{
@@ -46,38 +47,26 @@ pub(crate) const PET_KIND: u8 = 8;
 pub(crate) const MOUNT_SLOT: usize = 8;
 pub(crate) const PET_SLOT: usize = 9;
 
-static RULES: OnceLock<PetMountRules> = OnceLock::new();
-
-/// Publish the validated progression rules (once, at startup).
-pub(crate) fn install(rules: PetMountRules) {
-    publish_spring_display(&rules);
-    if RULES.set(rules).is_err() {
-        tracing::warn!("pet/mount progression rules were already installed");
-    }
-}
-
-/// Item frames carry the declared heal beside a pet's 灵泉 expiry.
-fn publish_spring_display(rules: &PetMountRules) {
+/// Item frames carry the declared heal beside a pet's 灵泉 expiry (the
+/// shared crate encodes item frames; start-up publishes it with the rules,
+/// which it attaches to the item catalogue).
+pub(crate) fn publish_spring_display(rules: &PetMountRules) {
     xlqy3_shared::pet_mount::install_spring_display(xlqy3_shared::pet_mount::SpringDisplay {
         heal: rules.spring.heal,
         interval_secs: rules.spring.interval_secs,
     });
 }
 
-/// The installed rules. Tests read the production declaration.
-pub(crate) fn rules() -> Option<&'static PetMountRules> {
-    #[cfg(test)]
-    {
-        Some(RULES.get_or_init(|| {
-            let rules = test_rules();
-            publish_spring_display(&rules);
-            rules
-        }))
-    }
-    #[cfg(not(test))]
-    {
-        RULES.get()
-    }
+/// The production declaration, loaded once for unit tests (what a test
+/// item catalogue without attached rules answers).
+#[cfg(test)]
+pub(crate) fn test_rules_shared() -> &'static PetMountRules {
+    static RULES: OnceLock<PetMountRules> = OnceLock::new();
+    RULES.get_or_init(|| {
+        let rules = test_rules();
+        publish_spring_display(&rules);
+        rules
+    })
 }
 
 #[cfg(test)]
@@ -99,8 +88,12 @@ pub(crate) fn test_items() -> &'static crate::items::ItemCatalogue {
 /// Apply 宠物资质 / 坐骑升阶 to an item's derived stats. Called last by
 /// `EffectiveItemStats::from_source`, so the bonus sits on top of every
 /// source rule (level growth, class, binding, stars).
-pub(crate) fn apply_item_bonus(item: &ItemSlot, stats: &mut crate::equipment::EffectiveItemStats) {
-    let Some(rules) = rules() else {
+pub(crate) fn apply_item_bonus(
+    rules: Option<&PetMountRules>,
+    item: &ItemSlot,
+    stats: &mut crate::equipment::EffectiveItemStats,
+) {
+    let Some(rules) = rules else {
         return;
     };
     if item.kind == PET_KIND && item.pet_aptitude > 0 {
@@ -133,11 +126,11 @@ pub(crate) fn apply_item_bonus(item: &ItemSlot, stats: &mut crate::equipment::Ef
 
 /// 坐骑升阶 maximum-life bonus of a worn mount (added unconditionally by
 /// `equipment::recalculate_player`).
-pub(crate) fn mount_tier_life(item: &ItemSlot) -> i32 {
+pub(crate) fn mount_tier_life(rules: Option<&PetMountRules>, item: &ItemSlot) -> i32 {
     if item.kind != MOUNT_KIND {
         return 0;
     }
-    rules()
+    rules
         .and_then(|rules| rules.mount_tier_bonus(item.mount_tier))
         .map_or(0, |bonus| bonus.life)
 }
@@ -146,9 +139,9 @@ pub(crate) fn mount_tier_life(item: &ItemSlot) -> i32 {
 /// effect itself is a later client task; clients derive it from
 /// `mount_tier`).
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn mount_has_tier_effect(item: &ItemSlot) -> bool {
+pub(crate) fn mount_has_tier_effect(rules: Option<&PetMountRules>, item: &ItemSlot) -> bool {
     item.kind == MOUNT_KIND
-        && rules().is_some_and(|rules| item.mount_tier >= rules.mount_tier.visual_effect_tier)
+        && rules.is_some_and(|rules| item.mount_tier >= rules.mount_tier.visual_effect_tier)
 }
 
 /// Validate the durable pet/mount values of a save (fail closed): the daily

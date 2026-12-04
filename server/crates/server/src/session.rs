@@ -4542,7 +4542,7 @@ async fn advance_effect_tick_inner(
     let spring_changed = {
         let world = world.lock().await;
         let today = crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms());
-        crate::pet_mount::rules().is_some_and(|rules| {
+        world.data.items.pet_mount_rules().is_some_and(|rules| {
             crate::pet_mount::spring::tick_player(player, &world.data.items, &rules.spring, today)
         })
     };

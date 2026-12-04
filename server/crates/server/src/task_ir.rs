@@ -4368,7 +4368,7 @@ fn source_relive_pet_item(
             item.name
         )
     })?;
-    let life_max = crate::crafting::source_pet_life_max(item, definition);
+    let life_max = crate::crafting::source_pet_life_max(item, definition, items.pet_mount_rules());
     let life = i64::from(life_max)
         .checked_mul(i64::from(percent))
         .context("pet revival life overflow")?

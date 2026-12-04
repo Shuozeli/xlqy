@@ -1378,7 +1378,12 @@ fn refresh_wear(item: &mut ItemSlot, definition: &ItemDefinition, refill: bool) 
     }
 }
 
-pub(crate) fn source_pet_life_max(item: &ItemSlot, definition: &ItemDefinition) -> i32 {
+/// `pet_mount`: the 宠物资质 rules (`ItemCatalogue::pet_mount_rules`).
+pub(crate) fn source_pet_life_max(
+    item: &ItemSlot,
+    definition: &ItemDefinition,
+    pet_mount: Option<&crate::pet_mount::PetMountRules>,
+) -> i32 {
     let mut life = definition.stats.life;
     life += i32::from(item.pet_level) * life * 10 / 100;
     let score = item.item_class * 5 + item.quality;
@@ -1395,7 +1400,7 @@ pub(crate) fn source_pet_life_max(item: &ItemSlot, definition: &ItemDefinition) 
     // 宠物资质 (remake progression) raises the maximum the same way it raises
     // the live pet's derived life (`pet_mount::apply_item_bonus`).
     if item.pet_aptitude > 0 {
-        if let Some(rules) = crate::pet_mount::rules() {
+        if let Some(rules) = pet_mount {
             let pct = i64::from(rules.aptitude_bonus_pct(item.pet_aptitude));
             life = (i64::from(life) * (100 + pct) / 100).min(i64::from(i32::MAX)) as i32;
         }
@@ -2087,7 +2092,7 @@ fn sublime_pet(
         item.pet_exp = 0;
     }
     refresh_wear(item, definition, false);
-    item.pet_life = source_pet_life_max(item, definition);
+    item.pet_life = source_pet_life_max(item, definition, items.pet_mount_rules());
     player.gold -= gold as u64;
     player.numen -= numen;
     outcome.ok = true;
@@ -2130,7 +2135,7 @@ fn revive_pets(
         }
         player.gold -= cost;
         let definition = items.definition(&item.name).expect("validated pet");
-        item.pet_life = source_pet_life_max(item, definition);
+        item.pet_life = source_pet_life_max(item, definition, items.pet_mount_rules());
         changed += 1;
     }
     outcome.quantity = changed;
@@ -2485,7 +2490,11 @@ mod tests {
         assert!(player.inventory.craft[0]
             .as_ref()
             .is_some_and(|pet| pet.pet_life
-                == source_pet_life_max(pet, items.definition(&pet.name).expect("validated pet"),)));
+                == source_pet_life_max(
+                    pet,
+                    items.definition(&pet.name).expect("validated pet"),
+                    Some(crate::pet_mount::test_rules_shared())
+                )));
 
         // Selected `TamePet`: faith 50 and 51 both cost 100; the next point
         // costs 200. Each completed service invocation advances one point.

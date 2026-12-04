@@ -259,12 +259,16 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
     Ok(forged)
 }
 
-fn stat_rows(item: &ItemSlot, definition: &ItemDefinition) -> Vec<EquipmentUpgradeStatChange> {
+fn stat_rows(
+    item: &ItemSlot,
+    definition: &ItemDefinition,
+    pet_mount: Option<&crate::pet_mount::PetMountRules>,
+) -> Vec<EquipmentUpgradeStatChange> {
     let Ok(forged) = forged_item(item, definition, item.appearance_flags & ALL_ROLL_BITS) else {
         return Vec::new();
     };
-    let before = EffectiveItemStats::from_source(item, definition);
-    let after = EffectiveItemStats::from_source(&forged, definition);
+    let before = EffectiveItemStats::from_source(item, definition, pet_mount);
+    let after = EffectiveItemStats::from_source(&forged, definition, pet_mount);
     let level = definition.requirements.level + i32::from(item.enchant) * 2;
     [
         (EquipmentUpgradeStat::PhysicalAttack, before.attack[0], after.attack[0]),
@@ -292,7 +296,7 @@ pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> Equi
         (Some((_, item)), Some(_)) => context
             .items
             .definition(&item.name)
-            .map(|definition| stat_rows(item, definition))
+            .map(|definition| stat_rows(item, definition, context.items.pet_mount_rules()))
             .unwrap_or_default(),
         _ => Vec::new(),
     };

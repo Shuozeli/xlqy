@@ -30,7 +30,7 @@ pub fn apply(player: &mut PlayerState, seed: &PoolSeed, items: &ItemCatalogue) -
             .context("fixture pet definition missing")?;
         checked(
             seed.pet_life,
-            crate::crafting::source_pet_life_max(pet, definition),
+            crate::crafting::source_pet_life_max(pet, definition, items.pet_mount_rules()),
             false,
         )?
     } else {

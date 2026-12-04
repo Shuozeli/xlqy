@@ -105,7 +105,11 @@ fn merchant_relive_revives_every_affordable_dead_carried_pet() {
     let definition = items.definition(&revived.name).unwrap();
     assert_eq!(
         revived.pet_life,
-        crate::crafting::source_pet_life_max(revived, definition)
+        crate::crafting::source_pet_life_max(
+            revived,
+            definition,
+            Some(crate::pet_mount::test_rules_shared())
+        )
     );
     assert_eq!(player.inventory.bag[2].as_ref().unwrap().pet_life, 5);
 }

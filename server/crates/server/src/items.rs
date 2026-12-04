@@ -216,9 +216,33 @@ pub struct ItemCatalogue {
     /// Level-scaled restore floor (the versioned potion scaling declaration),
     /// validated against this catalogue when it loads.
     potion_scaling: crate::potion_scaling::PotionScaling,
+    /// 宠物资质 / 坐骑升阶 rules (the pet/mount declaration), validated
+    /// against this catalogue and attached at start-up; they change the
+    /// derived stats of pets and mounts.
+    pet_mount: Option<std::sync::Arc<crate::pet_mount::PetMountRules>>,
 }
 
 impl ItemCatalogue {
+    /// Attach the pet/mount progression rules (start-up, after loading them
+    /// against this catalogue).
+    pub(crate) fn attach_pet_mount_rules(
+        &mut self,
+        rules: std::sync::Arc<crate::pet_mount::PetMountRules>,
+    ) {
+        self.pet_mount = Some(rules);
+    }
+
+    /// The pet/mount progression rules: none until start-up attaches them
+    /// (pets and mounts then get no progression bonus); unit tests read the
+    /// production declaration.
+    pub(crate) fn pet_mount_rules(&self) -> Option<&crate::pet_mount::PetMountRules> {
+        #[cfg(test)]
+        if self.pet_mount.is_none() {
+            return Some(crate::pet_mount::test_rules_shared());
+        }
+        self.pet_mount.as_deref()
+    }
+
     pub fn load(data_root: &Path) -> Result<Self> {
         let path = data_root.join("items/catalogue.fbs");
         let raw = std::fs::read(&path)
@@ -252,6 +276,7 @@ impl ItemCatalogue {
             by_id,
             cash_shop_names: std::sync::OnceLock::new(),
             potion_scaling: crate::potion_scaling::PotionScaling::default(),
+            pet_mount: None,
         };
         catalogue.potion_scaling =
             crate::potion_scaling::PotionScaling::load(data_root, &catalogue)?;

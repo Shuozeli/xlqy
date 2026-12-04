@@ -399,7 +399,12 @@ pub(crate) fn apply_combat_exp(
         let definition = items
             .definition(&pet.name)
             .with_context(|| format!("pet item '{}' is absent from source catalogue", pet.name))?;
-        pet.pet_life = crate::equipment::EffectiveItemStats::from_source(pet, definition).life;
+        pet.pet_life = crate::equipment::EffectiveItemStats::from_source(
+            pet,
+            definition,
+            items.pet_mount_rules(),
+        )
+        .life;
     }
     Ok(PetCombatExpOutcome {
         changed: true,
@@ -501,7 +506,12 @@ mod tests {
         assert_eq!(pet.pet_faith, 52);
         assert_eq!(
             pet.pet_life,
-            crate::equipment::EffectiveItemStats::from_source(pet, &definition).life
+            crate::equipment::EffectiveItemStats::from_source(
+                pet,
+                &definition,
+                Some(crate::pet_mount::test_rules_shared())
+            )
+            .life
         );
     }
 

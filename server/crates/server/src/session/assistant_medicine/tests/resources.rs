@@ -49,7 +49,11 @@ async fn all_four_resources_use_real_food_from_bag_and_quick_then_recover_the_co
                 .unwrap();
             let mut pet = items().new_slot(&pet_definition.name, 1).unwrap();
             pet.pet_life = 1;
-            let pet_max = crate::crafting::source_pet_life_max(&pet, pet_definition);
+            let pet_max = crate::crafting::source_pet_life_max(
+                &pet,
+                pet_definition,
+                Some(crate::pet_mount::test_rules_shared()),
+            );
             fixture.player.inventory.equip[9] = Some(pet);
             fixture.player.inventory.normalize_source_item_order();
             fixture.step(0).await;
