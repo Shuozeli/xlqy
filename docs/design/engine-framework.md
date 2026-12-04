@@ -391,7 +391,13 @@ pub enum Effect<G: Game> {
   - **2b-4 广播范围（`Broadcast`）**：盘点后不单独做（2026-12-04）。地图范围已经只有一个入口 `MapInstance::broadcast`（160 处调用）；视野、队伍、帮派、世界聊天只是游戏按成员名单在玩家邮箱上逐个 `post`（3 个循环）。这两样在第 3c 阶段一起换成 `engine-sync` 的范围投递，现在单独收口没有收益。
   - **2b-5 存盘请求（`Persist`）**：后写缓冲进引擎，`engine_persist::write_behind`：游戏定义待写批次（`Batch`：吸收一条变更、是否为空、失败的行放回最前），引擎负责唯一的后台写任务、合并唤醒、在阻塞线程上写、失败重试和 `flush` 屏障。仙侣奇缘的 `storage_snapshot::SnapshotSink` 只剩记录类型（角色快照、帮派表、奖励流水）和写法；demo-grid 的自动存档也改用它，引擎接口有了第二个使用者。需要"写成功才回复"的交易类存盘（`save_two_players_if_revisions` 等）留到第 3a 阶段，随所有者一起改成存盘结果事件。
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
+  2026-12-04 定：2c 先做"命令表 + 阶段闸门"，不搬处理函数。盘点后在线分派比原计划大得多：`handle_authenticated_input`（1,111 行）之后还有 `handle_msg_inner`（6,819 行，45 个顶层分支），两者之间是任务 VM 准备、发布顺序和事务提交。把这 8,000 行分支拆进模块只是游戏内部的代码组织，不是引擎和游戏的边界，风险却很大。引擎边界需要的是：引擎知道有哪些命令、各自允许在哪些会话阶段、将来在哪个执行域运行，并由引擎的闸门挡住阶段不对的命令。
+  - **2c-1 命令表（`engine_session::commands`）**：`Registry<H>` 登记命令名、`Phases`（登录 / 选角 / 在线）、`Domain`（连接 / 地图 / realm）和游戏自己的处理标记 `H`；`route(name, phase)` 给出 `Run` / `WrongPhase` / `Unregistered`。仙侣奇缘的 `commands::COMMANDS` 登记全部 108 个 `C2sMsg`（`C2sMsg::name()` / `C2sMsg::NAMES`，测试保证一个不漏），三个入口（登录循环、选角循环、在线 `on_frame`）先查表再分派，取代原来"逐个探测"的写法。阶段不对或未登记的命令照旧忽略（原来的各阶段代码就是忽略）；改成断开连接是单独的一步。demo-grid 也用命令表。
+  - **2c-2（以后）**：阶段不对的命令断开连接（Veloren）；第 3b 阶段按 `Domain` 把命令送到地图或 realm 所有者。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
+  - **2d-2 顶号与停机（`engine_session::takeover`、`engine_session::shutdown`）**：`Takeover` 信号（请求、重启标记、强制、中止任务，实现驱动器的 `Signal`）；`escalate(sessions, reason, grace, force_grace, still_held)` 统一了顶号和平滑重启的"请求 → 等待 → 强制 → 等待"，报告 `Released` / `ReleasedAfterForce` / `Stuck`；`stop_requested()` 等 SIGTERM 或 Ctrl-C。游戏保留策略：哪些会话属于一个账号、旧客户端重连保护、踢下线文字，以及 `Stuck` 时怎么办（仙侣奇缘：中止任务，在没有断线存档正在写入时不存档释放角色）。
+  - **2d-3 登录与选角循环（`engine_session::lobby`）**：引擎跑登录阶段和选角阶段：取帧、用游戏的解码器解码、查命令表，只把本阶段允许的命令交给游戏的 `login` / `select` 钩子；钩子自己回复并说明下一步（`LoginStep::{Continue, Authenticated, Entered, Leave}`、`SelectStep::{Continue, Selected, Leave}`）。`lobby::allowed` 是唯一的阶段闸门，在线阶段的 `on_frame` 也用它。仙侣奇缘的 `ws::login_phase` 改为 `XlqyLobby`；demo-grid 登录后直接 `Entered`（没有选角）。
+  - **以后**：账号级在线表（现在是仙侣奇缘 `World` 里的 `character_sessions`，按角色存、带账号）和"顶号 = 重新绑定常驻玩家"随第 3a 阶段进引擎。
 - **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
 
 原有的第 2 阶段要点：
@@ -455,8 +461,9 @@ pub enum Effect<G: Game> {
 - [x] 第 1b 阶段：`engine-net` 的上限和超时改为可配置
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [x] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱、2b-5 引擎后写缓冲；2b-4 并入 3c；交易类同步存盘随 3a）
-- [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
-- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
+- [x] 第 2c 阶段：命令注册表（2c-1：命令表、会话阶段、执行域和阶段闸门；处理函数不搬，见 2c 说明）
+- [ ] 第 2c-2 阶段：阶段不对的命令断开连接
+- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环已完成；账号级在线表随 3a）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
@@ -482,3 +489,6 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 1b 阶段完成：`engine_clock::pacing::Pacing` 由游戏给出帧长和最大落后量，仙侣奇缘用 `world::SOURCE_WORLD_PACING`（#23）；`engine_persist::password` 只认 Argon2，明文旧账号在 `db::local_sqlite` 里兼容和升级（#24）；`engine_net::liveness::Limits` 收拢链路上限，`connection::open` 接收游戏的配置，仙侣奇缘用 `ws::LINK_LIMITS`（#25）。
 - 2026-12-04：第 2b 阶段第三步：玩家邮箱 `world::mailboxes`。14 个收发表合成 7 条带类型的 `Lane`，约 260 处调用改走 `post` / `address` / `open` / `close`；登录、离线托管交接、收回托管、下线各自手写的开关列表改为 `open_all` / `close_link_lanes` / `close_all`。行为不变。
 - 2026-12-04：第 2b 阶段第五步：`engine_persist::write_behind`（`Batch`、`WriteBehind`、`Written`）。仙侣奇缘的 `SnapshotSink` 改为它的薄包装；demo-grid 的自动存档改为排队、离开时 `flush`。2b-4 不单独做，并入 3c。
+- 2026-12-04：第 2c 阶段第一步：命令表进引擎，`engine_session::commands`（`Registry`、`Phases`、`Domain`、`Route`）。仙侣奇缘 `commands::COMMANDS` 登记全部 108 个 `C2sMsg`（`C2sMsg::name()` / `NAMES`，测试保证不漏），登录、选角、在线三个入口查表分派；demo-grid 也有命令表。
+- 2026-12-04：第 2d 阶段第二步：`engine_session::takeover`（`Takeover`、`escalate`、`Reason`、`Escalation`）和 `engine_session::shutdown::stop_requested`；仙侣奇缘的 `take_over_account` 和 `restart::save_everyone` 改用 `escalate`。
+- 2026-12-04：第 2d 阶段第三步：`engine_session::lobby`（`Lobby`、`run`、`LoginStep`、`SelectStep`、`Admitted`、`allowed`）。仙侣奇缘登录改为 `XlqyLobby`，demo-grid 登录后直接进入世界。
