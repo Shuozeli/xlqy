@@ -536,6 +536,36 @@ fn legacy_plaintext_password_row_is_upgraded_to_a_hash_on_strict_login() {
 }
 
 #[test]
+fn legacy_plaintext_password_row_rejects_a_wrong_password_and_stays_unchanged() {
+    // Arrange
+    let db = TestDatabase::new();
+    register_account(&db.url, "legacy", "placeholder")
+        .unwrap()
+        .unwrap();
+    let connection = rusqlite::Connection::open(&db.path).unwrap();
+    connection
+        .execute(
+            "UPDATE accounts SET password = 'old-plain' WHERE account = 'legacy'",
+            [],
+        )
+        .unwrap();
+
+    // Act
+    let accepted = local_sqlite::verify_account_strict(&db.url, "legacy", "old-plai").unwrap();
+
+    // Assert
+    assert!(!accepted);
+    let stored: String = connection
+        .query_row(
+            "SELECT password FROM accounts WHERE account = 'legacy'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(stored, "old-plain");
+}
+
+#[test]
 fn source_account_rule_accepts_letters_digits_and_five_symbols_only() {
     // Arrange
     let valid = ["alice", "a.b@c#d-e_f", "abc123"];
