@@ -3062,25 +3062,6 @@ pub struct RemoteTeammateMutationRequest {
 }
 
 #[derive(Debug)]
-pub struct RemoteClientTeamVariableProposal {
-    pub target_name: String,
-    pub target_account: String,
-    /// The actor acknowledges only after its own authenticated command has
-    /// crossed the durable save boundary. `false` discards the tentative
-    /// connection-local client VM update.
-    pub commit: oneshot::Sender<bool>,
-}
-
-#[derive(Debug)]
-pub struct RemoteClientTeamVariableRequest {
-    pub actor_name: String,
-    pub actor_map: String,
-    pub party_id: String,
-    pub variables: Vec<(String, i32)>,
-    pub response: oneshot::Sender<std::result::Result<RemoteClientTeamVariableProposal, String>>,
-}
-
-#[derive(Debug)]
 pub struct GlobalExperienceProposal {
     pub target: PlayerState,
     pub target_account: String,
@@ -3120,23 +3101,6 @@ pub struct GlobalItemRequest {
     pub response: oneshot::Sender<std::result::Result<GlobalItemProposal, String>>,
 }
 
-#[derive(Debug)]
-pub struct IdentityRenameProposal {
-    pub partner: PlayerState,
-    pub partner_account: String,
-    pub partner_revision: i64,
-    /// `Some(revision)` adopts the reciprocal name after the actor-key and
-    /// partner rows commit together. `None` discards the private proposal.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct IdentityRenameRequest {
-    pub actor_old_name: String,
-    pub actor_new_name: String,
-    pub response: oneshot::Sender<std::result::Result<IdentityRenameProposal, String>>,
-}
-
 /// Absolute guild identity projection delivered to the character's owning
 /// session after an authoritative registry mutation. This prevents the next
 /// ordinary player publication from restoring a stale guild_name/place copy.
@@ -3154,10 +3118,8 @@ pub struct GuildProjectionSessionEvent {
 pub enum RemoteRecallSessionEvent {
     Prepare(RemoteRecallRequest),
     PrepareTeammateMutation(RemoteTeammateMutationRequest),
-    PrepareClientTeamVariable(RemoteClientTeamVariableRequest),
     PrepareGlobalExperience(GlobalExperienceRequest),
     PrepareGlobalItem(GlobalItemRequest),
-    PrepareIdentityRename(IdentityRenameRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),

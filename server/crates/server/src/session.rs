@@ -120,6 +120,10 @@ mod friend_owner_tests;
 #[cfg(test)]
 mod takeover_rebind_tests;
 #[cfg(test)]
+mod team_variable_owner_tests;
+#[cfg(test)]
+mod rename_owner_tests;
+#[cfg(test)]
 mod tower_e2e_tests;
 mod treasure;
 #[cfg(test)]
@@ -9448,102 +9452,6 @@ pub(crate) async fn commit_global_experience_to_all(
     Ok(committed)
 }
 
-/// Prepare the selected-client `组队变量`/`TaskVar` delivery inside the live
-/// teammate's owning session. Unlike the server mutation family, this updates
-/// only the connection-local client script variable table and any active or
-/// suspended client VM. The actor decides commit only after its own command
-/// save succeeds.
-async fn advance_remote_client_team_variable_event(
-    account: &str,
-    player: &PlayerState,
-    world: &SharedWorld,
-    request: crate::world::RemoteClientTeamVariableRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::RemoteClientTeamVariableRequest {
-        actor_name,
-        actor_map,
-        party_id,
-        variables,
-        response,
-    } = request;
-    if actor_name == player.name || variables.is_empty() {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
-    }
-
-    let (eligible, mut client_variables_after, mut dialogue_after) = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            let actor_party = world.parties.find_by_member(&actor_name);
-            let target_party = world.parties.find_by_member(&player.name);
-            let eligible = world.online.contains_key(&actor_name)
-                && player.map == actor_map
-                && actor_party.is_some_and(|party| {
-                    party.id == party_id
-                        && party.members.len() == 2
-                        && party.members.iter().any(|member| member.name == actor_name)
-                        && party
-                            .members
-                            .iter()
-                            .any(|member| member.name == player.name)
-                })
-                && target_party.is_some_and(|party| party.id == party_id);
-            {
-                (
-                    eligible,
-                    world.client_script_variables.get(&player.name).cloned(),
-                    world.task_dialogues.get(&player.name).cloned(),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    let Some(client_variables_after) = client_variables_after.as_mut() else {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
-    };
-    if !eligible {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
-    }
-    for (name, value) in &variables {
-        client_variables_after.insert(name.clone(), i64::from(*value));
-        if let Some(dialogue) = dialogue_after.as_mut() {
-            dialogue.apply_remote_client_task_variable(name, *value);
-        }
-    }
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::RemoteClientTeamVariableProposal {
-        target_name: player.name.clone(),
-        target_account: account.to_string(),
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() || !matches!(committed.await, Ok(true)) {
-        return Ok(Vec::new());
-    }
-
-    let mut world = world.lease().await;
-    let still_owned = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|session| session.account == account)
-        && world.online.contains_key(&player.name);
-    if !still_owned {
-        return Ok(Vec::new());
-    }
-    world
-        .client_script_variables
-        .insert(player.name.clone(), client_variables_after.clone());
-    world.task_dialogues.remove(&player.name);
-    if let Some(dialogue) = dialogue_after {
-        world.task_dialogues.insert(player.name.clone(), dialogue);
-    }
-    Ok(Vec::new())
-}
-
 /// Prepare one side of the original ordinary-friend relationship inside the
 /// remote character's owning session.  The mutation remains private until the
 /// initiating owner atomically commits both durable player rows.
@@ -9664,11 +9572,6 @@ pub(crate) async fn deliver_remote_recall_event(
             .await?;
             write_s2c_messages(writer, &messages)
         }
-        crate::world::RemoteRecallSessionEvent::PrepareClientTeamVariable(request) => {
-            let messages =
-                advance_remote_client_team_variable_event(account, player, world, request).await?;
-            write_s2c_messages(writer, &messages)
-        }
         crate::world::RemoteRecallSessionEvent::PrepareGlobalExperience(request) => {
             // Keep the large cloned-player prepare state out of the shared
             // session-event future. Inlining it here inflates every unrelated
@@ -9690,21 +9593,6 @@ pub(crate) async fn deliver_remote_recall_event(
             // boxed so this rare host does not inflate every session-event
             // future on the runtime stack.
             let messages = Box::pin(advance_global_item_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            ))
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareIdentityRename(request) => {
-            // A reciprocal proposal retains one complete cloned player across
-            // its owner-commit wait. Box this rare branch so every ordinary
-            // authenticated session does not inherit that stack cost.
-            let messages = Box::pin(advance_identity_rename_event(
                 account,
                 revision,
                 player,
@@ -9745,92 +9633,6 @@ pub(crate) async fn deliver_remote_recall_event(
             job_result
         }
     }
-}
-
-/// Prepare the selected server's online-partner reciprocal rename inside that
-/// character's owning session. The initiating actor commits both rows before
-/// this owner adopts the proposal or emits the private `结缘` presentation.
-async fn advance_identity_rename_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::IdentityRenameRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::IdentityRenameRequest {
-        actor_old_name,
-        actor_new_name,
-        response,
-    } = request;
-    let eligible = world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            actor_old_name != player.name
-                && actor_old_name != actor_new_name
-                && world
-                    .online
-                    .get(&actor_old_name)
-                    .is_some_and(|actor| actor.partner == player.name)
-                && world.process_player_account(&player.name) == Some(account)
-        })
-    })
-    .await;
-    if !eligible {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
-    }
-
-    let mut partner = player.clone();
-    partner.partner = actor_new_name.clone();
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::IdentityRenameProposal {
-        partner: partner.clone(),
-        partner_account: account.to_string(),
-        partner_revision: *revision,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
-    }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            // The initiating socket can vanish after storage committed but
-            // before acknowledging. Adopt only a newer row containing the
-            // exact reciprocal name; otherwise the private proposal vanished.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| {
-                loaded.revision > *revision && loaded.player.partner == actor_new_name
-            }) else {
-                return Ok(Vec::new());
-            };
-            partner = loaded.player;
-            loaded.revision
-        }
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = partner;
-        })
-    })
-    .await;
-    *revision = next_revision;
-    let mut world = world.lease().await;
-    if world.online.contains_key(&player.name) {
-        world.online.insert(player.name.clone(), player.clone());
-    }
-    drop(world);
-    Ok(vec![S2cMsg::PlayerRenamed {
-        old_name: actor_old_name,
-        new_name: actor_new_name,
-        self_renamed: false,
-    }])
 }
 
 fn direct_trade_blocks_client_command(msg: &xlqy3_shared::models::C2sMsg) -> bool {
@@ -12043,8 +11845,13 @@ struct RemoteTeammatePlayerPublication {
     player: PlayerState,
 }
 
+/// Client team variables to set on a teammate once the actor's change is
+/// committed (stage 3a: checked and applied in the world, without asking the
+/// teammate's owner).
 struct PreparedRemoteClientTeamVariable {
-    proposal: crate::world::RemoteClientTeamVariableProposal,
+    target_name: String,
+    target_account: String,
+    variables: Vec<(String, i32)>,
 }
 
 struct PreparedGlobalItem {
@@ -12053,9 +11860,20 @@ struct PreparedGlobalItem {
     positions: Vec<(usize, usize)>,
 }
 
+/// The partner's side of a rename, planned in the world (stage 3a): its row
+/// is written with the actor's, and its key is held until the rename ends.
 struct PreparedIdentityRename {
-    proposal: Box<crate::world::IdentityRenameProposal>,
+    partner: Box<PlayerState>,
+    partner_account: String,
+    partner_revision: i64,
+    actor_old_name: String,
+    actor_new_name: String,
+    _hold: world_job::storage::KeyHold,
 }
+
+/// How long a rename waits for the partner's owner to finish a handler (the
+/// old proposal round trip's limit).
+const RENAME_PARTNER_WAIT: Duration = Duration::from_secs(5);
 
 struct RemoteTeammateMutationBatch {
     target_name: String,
@@ -12310,64 +12128,53 @@ async fn prepare_identity_rename(
         return Ok(None);
     }
     let partner_name = actor_before.partner.clone();
-    let (sender, expected_account) = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            {
-                (
-                    world
-                        .online
-                        .contains_key(&partner_name)
-                        .then(|| world.mailboxes.remote_recall.address(&partner_name))
-                        .flatten(),
-                    world
-                        .process_player_account(&partner_name)
-                        .map(str::to_string),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
-        // Source updates only a partner still present in m_PlayerList.
+    // Hold the partner from the plan to the end of the rename: its owner
+    // runs no handler meanwhile. Source updates only a partner still
+    // present in m_PlayerList; one that does not come free in time is left.
+    let Ok(hold) = tokio::time::timeout(
+        RENAME_PARTNER_WAIT,
+        world_job::storage::gate_keys(world, vec![partner_name.clone()]),
+    )
+    .await
+    else {
         return Ok(None);
     };
-    let (response, proposal) = tokio::sync::oneshot::channel();
-    let request = crate::world::IdentityRenameRequest {
-        actor_old_name: actor_before.name.clone(),
-        actor_new_name: new_name.to_string(),
-        response,
-    };
-    if sender
-        .send(crate::world::RemoteRecallSessionEvent::PrepareIdentityRename(request))
-        .is_err()
-    {
+    let planned = world_job::on_world(world, |world| {
+        let partner = world.online.get(&partner_name)?;
+        world.mailboxes.remote_recall.address(&partner_name)?;
+        let account = world.process_player_account(&partner_name)?.to_owned();
+        let revision = world.storage_revisions.get(&partner_name).copied()?;
+        let eligible = actor_before.name != partner_name
+            && actor_before.name != new_name
+            && world
+                .online
+                .get(&actor_before.name)
+                .is_some_and(|actor| actor.partner == partner_name);
+        if !eligible {
+            return None;
+        }
+        let mut planned = partner.clone();
+        planned.partner = new_name.to_owned();
+        Some((planned, account, revision))
+    })
+    .await;
+    let Some((partner, partner_account, partner_revision)) = planned else {
         return Ok(None);
-    }
-    let proposal = match tokio::time::timeout(Duration::from_secs(5), proposal).await {
-        Ok(Ok(Ok(proposal))) => proposal,
-        Ok(Ok(Err(_))) | Ok(Err(_)) | Err(_) => return Ok(None),
     };
-    let valid = proposal.partner.name == partner_name
-        && proposal.partner_account == expected_account
-        && proposal.partner_revision >= 0
-        && proposal.partner.partner == new_name;
-    if !valid {
-        let _ = proposal.commit.send(None);
-        anyhow::bail!("identity rename returned an invalid partner-owner proposal");
-    }
     Ok(Some(PreparedIdentityRename {
-        proposal: Box::new(proposal),
+        partner: Box::new(partner),
+        partner_account,
+        partner_revision,
+        actor_old_name: actor_before.name.clone(),
+        actor_new_name: new_name.to_owned(),
+        _hold: hold,
     }))
 }
 
+/// Nothing was asked of the partner: dropping the plan (and its hold on
+/// the partner) is the rejection.
 fn reject_identity_rename(prepared: Option<PreparedIdentityRename>) {
-    if let Some(prepared) = prepared {
-        let proposal = *prepared.proposal;
-        let _ = proposal.commit.send(None);
-    }
+    drop(prepared);
 }
 
 async fn commit_identity_rename(
@@ -12383,11 +12190,11 @@ async fn commit_identity_rename(
     // stay gated until the caller drops the hold.
     let mut keys = vec![actor_old_name.to_owned(), player.name.clone()];
     let partner = prepared.as_ref().map(|prepared| {
-        keys.push(prepared.proposal.partner.name.clone());
+        keys.push(prepared.partner.name.clone());
         (
-            prepared.proposal.partner_account.clone(),
-            prepared.proposal.partner_revision,
-            prepared.proposal.partner.clone(),
+            prepared.partner_account.clone(),
+            prepared.partner_revision,
+            (*prepared.partner).clone(),
         )
     });
     let (storage_url, account, old_name, expected, actor) = (
@@ -12417,33 +12224,44 @@ async fn commit_identity_rename(
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<()> {
-        *revision = actor_revision;
-        if let Some(prepared) = prepared {
-            let proposal = *prepared.proposal;
-            let expected_revision = proposal.partner_revision + 1;
-            debug_assert_eq!(
-                partner_revision,
-                Some(expected_revision),
-                "committed identity rename returned the wrong partner revision",
-            );
-            // storage has already committed both rows. Publication must therefore
-            // be infallible even if a future storage adapter violates the return
-            // shape; the owner can safely adopt the revision implied by the
-            // compare-and-swap it prepared.
-            let _ = proposal
-                .commit
-                .send(Some(partner_revision.unwrap_or(expected_revision)));
-        } else {
-            debug_assert!(
-                partner_revision.is_none(),
-                "actor-only identity rename returned a partner revision",
-            );
-        }
-        Ok(())
-    })();
-    (result, hold)
+    *revision = actor_revision;
+    if let Some(prepared) = prepared {
+        let expected_revision = prepared.partner_revision + 1;
+        debug_assert_eq!(
+            partner_revision,
+            Some(expected_revision),
+            "committed identity rename returned the wrong partner revision",
+        );
+        // Storage has already committed both rows, so the partner adopts the
+        // revision implied by the compare-and-swap even if a future storage
+        // adapter violates the return shape.
+        let partner_revision = partner_revision.unwrap_or(expected_revision);
+        world_job::on_world(world, |world| {
+            let name = &prepared.partner.name;
+            if let Some(partner) = world.online.get_mut(name) {
+                partner.partner = prepared.actor_new_name.clone();
+                // The partner's copy and revision move together.
+                world
+                    .storage_revisions
+                    .insert(name.clone(), partner_revision);
+                world.mailboxes.messages.post(
+                    name,
+                    S2cMsg::PlayerRenamed {
+                        old_name: prepared.actor_old_name.clone(),
+                        new_name: prepared.actor_new_name.clone(),
+                        self_renamed: false,
+                    },
+                );
+            }
+        })
+        .await;
+    } else {
+        debug_assert!(
+            partner_revision.is_none(),
+            "actor-only identity rename returned a partner revision",
+        );
+    }
+    (Ok(()), hold)
 }
 
 async fn prepare_remote_recall_intents(
@@ -12874,66 +12692,84 @@ async fn prepare_remote_client_team_variable_intents(
         }
     }
 
-    let mut prepared = Vec::with_capacity(batches.len());
-    for batch in batches {
-        let (sender, expected_account) = {
-            // A world job (stage 3a-5, `session::world_job`).
-            let job_result = world_job::on_world(world, |job_world| {
-                let world = &mut *job_world;
-                let sender = world
-                    .online
-                    .contains_key(&batch.target_name)
-                    .then(|| world.mailboxes.remote_recall.address(&batch.target_name))
-                    .flatten();
-                let account = world
-                    .process_player_account(&batch.target_name)
-                    .map(str::to_string);
-                (sender, account)
+    // The source checks the teammate where it stands: both are online,
+    // the teammate is on the actor's map and they are the two members of
+    // the same team.
+    let prepared = world_job::on_world(world, |world| {
+        batches
+            .into_iter()
+            .filter_map(|batch| {
+                let target = world.online.get(&batch.target_name)?;
+                let target_account = world
+                    .character_sessions
+                    .get(&batch.target_name)?
+                    .account
+                    .clone();
+                let in_pair = |party: &crate::party::Party| {
+                    party.id == batch.party_id
+                        && party.members.len() == 2
+                        && party.members.iter().any(|member| member.name == actor.name)
+                        && party
+                            .members
+                            .iter()
+                            .any(|member| member.name == batch.target_name)
+                };
+                let eligible = world.online.contains_key(&actor.name)
+                    && target.map == batch.actor_map
+                    && world
+                        .parties
+                        .find_by_member(&actor.name)
+                        .is_some_and(in_pair)
+                    && world
+                        .parties
+                        .find_by_member(&batch.target_name)
+                        .is_some_and(|party| party.id == batch.party_id)
+                    && world
+                        .client_script_variables
+                        .contains_key(&batch.target_name);
+                eligible.then_some(PreparedRemoteClientTeamVariable {
+                    target_name: batch.target_name,
+                    target_account,
+                    variables: batch.variables,
+                })
             })
-            .await;
-            job_result
-        };
-        let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
-            continue;
-        };
-
-        let (proposal_tx, proposal_rx) = tokio::sync::oneshot::channel();
-        let request = crate::world::RemoteClientTeamVariableRequest {
-            actor_name: actor.name.clone(),
-            actor_map: batch.actor_map,
-            party_id: batch.party_id,
-            variables: batch.variables,
-            response: proposal_tx,
-        };
-        if sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareClientTeamVariable(request))
-            .is_err()
-        {
-            continue;
-        }
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), proposal_rx).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) if message.is_empty() => continue,
-            Ok(Ok(Err(message))) => {
-                reject_remote_client_team_variable_proposals(prepared);
-                anyhow::bail!("remote client team variable rejected: {message}");
-            }
-            Ok(Err(_)) | Err(_) => continue,
-        };
-        if proposal.target_name != batch.target_name || proposal.target_account != expected_account
-        {
-            let _ = proposal.commit.send(false);
-            reject_remote_client_team_variable_proposals(prepared);
-            anyhow::bail!("remote client team variable returned an invalid owner proposal");
-        }
-        prepared.push(PreparedRemoteClientTeamVariable { proposal });
-    }
+            .collect::<Vec<_>>()
+    })
+    .await;
     Ok(prepared)
 }
 
+/// Nothing was asked of the teammates: dropping the plan is the rejection.
 fn reject_remote_client_team_variable_proposals(prepared: Vec<PreparedRemoteClientTeamVariable>) {
+    drop(prepared);
+}
+
+/// Set the teammates' client team variables (and their open dialogue's
+/// copy) on their current state; a teammate who left meanwhile is skipped.
+fn apply_remote_client_team_variables_in(
+    world: &mut crate::world::World,
+    prepared: Vec<PreparedRemoteClientTeamVariable>,
+) {
     for prepared in prepared {
-        let _ = prepared.proposal.commit.send(false);
+        let still_owned = world
+            .character_sessions
+            .get(&prepared.target_name)
+            .is_some_and(|session| session.account == prepared.target_account)
+            && world.online.contains_key(&prepared.target_name);
+        if !still_owned {
+            continue;
+        }
+        let Some(variables) = world.client_script_variables.get_mut(&prepared.target_name) else {
+            continue;
+        };
+        for (name, value) in &prepared.variables {
+            variables.insert(name.clone(), i64::from(*value));
+        }
+        if let Some(dialogue) = world.task_dialogues.get_mut(&prepared.target_name) {
+            for (name, value) in &prepared.variables {
+                dialogue.apply_remote_client_task_variable(name, *value);
+            }
+        }
     }
 }
 
@@ -12947,9 +12783,10 @@ async fn commit_remote_client_team_variable_proposals(
     prepared: Vec<PreparedRemoteClientTeamVariable>,
 ) -> (Result<()>, world_job::storage::KeyHold) {
     if prepared.is_empty() || !actor_changed {
-        for prepared in prepared {
-            let _ = prepared.proposal.commit.send(true);
-        }
+        world_job::on_world(world, |world| {
+            apply_remote_client_team_variables_in(world, prepared)
+        })
+        .await;
         return (Ok(()), world_job::storage::KeyHold::empty(world));
     }
     // A storage request (stage 3a-1b): the actor stays gated until the
@@ -12973,9 +12810,10 @@ async fn commit_remote_client_team_variable_proposals(
             return (Err(error), hold);
         }
     }
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(true);
-    }
+    world_job::on_world(world, |world| {
+        apply_remote_client_team_variables_in(world, prepared)
+    })
+    .await;
     (Ok(()), hold)
 }
 
