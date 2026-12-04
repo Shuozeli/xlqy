@@ -138,6 +138,7 @@ async fn a_character_in_offline_trust_cannot_be_deleted() {
             actor_token: "trust-actor".into(),
             claim_token: None,
             command_tx,
+            detached_until: None,
         },
     );
 

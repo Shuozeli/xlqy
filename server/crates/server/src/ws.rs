@@ -1240,6 +1240,7 @@ where
     // is forced: the body below is dropped wherever it waits, and the normal
     // save/leave path after it runs with this session's own state.
     let mut logged_out = false;
+    let mut taken_over = false;
     let session_body = Box::pin(async {
         let initial_view;
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
@@ -1487,6 +1488,7 @@ where
             visibility: &mut visibility,
             loop_hooks: &mut loop_hooks,
             logged_out: &mut logged_out,
+            taken_over: &mut taken_over,
             resource_limiter: resource_requests::ResourceRequestLimiter::new(),
             ping_limiter: latency_probe::PingLimiter::new(),
             simulation_clock: simulation_clock.clone(),
@@ -1515,10 +1517,10 @@ where
         result = session_body => result,
         _ = takeover.forced() => Err(anyhow::Error::new(engine_net::disconnect::ForcedRelease)),
     };
-    if session_result
+    let forced_release = session_result
         .as_ref()
-        .is_err_and(|error| error.is::<engine_net::disconnect::ForcedRelease>())
-    {
+        .is_err_and(|error| error.is::<engine_net::disconnect::ForcedRelease>());
+    if forced_release {
         tracing::warn!(
             "[ws] '{}' did not answer a takeover; cancelled its pending work to save it",
             player.name
@@ -1564,7 +1566,13 @@ where
             world.debug_assistant_poll_phase.remove(&player.name);
         }
     }
-    if player.trust_manage_requested {
+    // A newer login took the account over (stage 3a): park the character
+    // for it instead of saving it here and loading it there; selecting the
+    // character again rebinds it, anything else saves and releases it.
+    // A session that had to be forced is saved instead.
+    let detached_until = (taken_over && !forced_release && !player.trust_manage_requested)
+        .then(|| std::time::Instant::now() + crate::session::TAKEOVER_DETACH_GRACE);
+    if player.trust_manage_requested || detached_until.is_some() {
         match crate::session::transition_connected_to_managed(
             &world,
             &storage_url,
@@ -1575,12 +1583,17 @@ where
             channels.combat_reward_rx,
             channels.vending_rx,
             channels.remote_recall_rx,
+            detached_until,
         )
         .await
         {
             Ok(()) => {
                 session_result?;
-                tracing::info!("[ws] '{}' entered process-local offline trust", player.name);
+                if detached_until.is_some() {
+                    tracing::info!("[ws] '{}' waits for the newer login", player.name);
+                } else {
+                    tracing::info!("[ws] '{}' entered process-local offline trust", player.name);
+                }
                 return Ok(());
             }
             Err(error) => {

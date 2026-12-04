@@ -5770,6 +5770,80 @@ async fn production_guild_capabilities_expire_on_the_controlled_server_clock() -
     server.shutdown().await
 }
 
+/// A newer login of the same account takes the session over (stage 3a): the
+/// old link is told why it closes, and the character, parked for the newer
+/// login, continues where it stood when it is selected again.
+#[tokio::test]
+async fn production_websocket_takeover_continues_the_same_character() -> Result<()> {
+    let server = ProductionServer::spawn().await?;
+    let account = "takeover-harness-account";
+    let password = "takeover-harness-password";
+    let character = "顶号甲";
+    let login = || C2sMsg::Login {
+        account: account.into(),
+        password: password.into(),
+        version: xlqy3_shared::LOGIN_VERSION,
+        client_kind: xlqy3_shared::models::ClientKind::Web,
+        locale: Default::default(),
+    };
+
+    let mut first = server.connect().await?;
+    first.send(login()).await?;
+    match first.receive().await? {
+        S2cMsg::LoginOk { chars } if chars.is_empty() => {}
+        other => return Err(anyhow!("unexpected initial login response: {other:?}")),
+    }
+    first
+        .send(C2sMsg::CreateChar {
+            name: character.into(),
+            gender: 0,
+            portrait: 0,
+            profession: 0,
+        })
+        .await?;
+    let (start_x, start_y, start_map) = match first
+        .receive_until(|message| matches!(message, S2cMsg::EnterMap { .. }))
+        .await?
+    {
+        S2cMsg::EnterMap { x, y, map_id, .. } => (x, y, map_id),
+        _ => unreachable!(),
+    };
+
+    // A newer login of the account.
+    let mut second = server.connect().await?;
+    second.send(login()).await?;
+    let kicked = first
+        .receive_until(|message| matches!(message, S2cMsg::Kick { .. }))
+        .await?;
+    match second
+        .receive_until(|message| matches!(message, S2cMsg::LoginOk { .. }))
+        .await?
+    {
+        S2cMsg::LoginOk { chars } if chars.iter().any(|entry| entry.name == character) => {}
+        other => return Err(anyhow!("unexpected takeover login response: {other:?}")),
+    }
+    second
+        .send(C2sMsg::SelectChar {
+            name: character.into(),
+        })
+        .await?;
+    let entered = second
+        .receive_until(|message| matches!(message, S2cMsg::EnterMap { .. }))
+        .await?;
+
+    assert!(
+        matches!(&kicked, S2cMsg::Kick { reason } if reason == "您的帐号已在别处登录"),
+        "{kicked:?}"
+    );
+    match entered {
+        S2cMsg::EnterMap { x, y, map_id, .. } => {
+            assert_eq!((map_id, x, y), (start_map, start_x, start_y));
+        }
+        _ => unreachable!(),
+    }
+    server.shutdown().await
+}
+
 #[tokio::test]
 async fn production_websocket_create_move_snapshot_and_reconnect() -> Result<()> {
     let server = ProductionServer::spawn().await?;

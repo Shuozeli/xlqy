@@ -36,6 +36,8 @@ pub(super) struct XlqySession<'a> {
     pub loop_hooks: &'a mut crate::session::loop_hooks::SessionLoopHooks,
     /// Set when the client asked to log out (退出游戏).
     pub logged_out: &'a mut bool,
+    /// Set when a newer login of the account took this session over.
+    pub taken_over: &'a mut bool,
     pub resource_limiter: resource_requests::ResourceRequestLimiter,
     pub ping_limiter: latency_probe::PingLimiter,
     pub simulation_clock: SharedSimulationClock,
@@ -105,8 +107,9 @@ impl SessionHandler for XlqySession<'_> {
             return Flow::Leave;
         }
         // A newer login of this account took over: tell this client why,
-        // then leave through the normal save path.
+        // then leave; the character waits for the newer login (stage 3a).
         tracing::info!("[ws] '{}' taken over by a newer login", self.player.name);
+        *self.taken_over = true;
         let kick = S2cMsg::Kick {
             reason: crate::session::takeover::TAKEN_OVER.into(),
         };

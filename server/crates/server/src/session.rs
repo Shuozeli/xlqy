@@ -118,6 +118,8 @@ mod storage_request_tests;
 #[cfg(test)]
 mod friend_owner_tests;
 #[cfg(test)]
+mod takeover_rebind_tests;
+#[cfg(test)]
 mod tower_e2e_tests;
 mod treasure;
 #[cfg(test)]
@@ -1627,9 +1629,10 @@ pub(crate) async fn transition_connected_to_managed(
     combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
     vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
+    detached_until: Option<std::time::Instant>,
 ) -> Result<()> {
     anyhow::ensure!(
-        player.trust_manage_requested,
+        player.trust_manage_requested || detached_until.is_some(),
         "offline-trust handoff was not requested"
     );
     let actor_token = uuid::Uuid::new_v4().to_string();
@@ -1646,6 +1649,11 @@ pub(crate) async fn transition_connected_to_managed(
             "character '{}' already has a managed owner",
             player.name
         );
+        // The world's copy is the character (stage 3a-3); the session's may
+        // lag a change another party made since its last handler.
+        if let Some(current) = world.online.get(&player.name) {
+            player = current.clone();
+        }
 
         // The connection is gone: no client receives RecvSpcGetItem lines.
         let _ = assistant_statistics::drain_receipts(&mut player, &mut world);
@@ -1679,6 +1687,7 @@ pub(crate) async fn transition_connected_to_managed(
                 actor_token: actor_token.clone(),
                 claim_token: None,
                 command_tx,
+                detached_until,
             },
         );
     }
@@ -1698,10 +1707,48 @@ pub(crate) async fn transition_connected_to_managed(
             vending_rx,
             remote_recall_rx,
             command_rx,
+            detached_until,
         )
         .await;
     });
     Ok(())
+}
+
+/// How long a character parked by a takeover waits for the newer login to
+/// take it back before it is saved and released.
+pub(crate) const TAKEOVER_DETACH_GRACE: Duration = Duration::from_secs(60);
+
+/// A newer login of this account is about to choose `selected`: save and
+/// release the account's other characters parked by a takeover first (one
+/// account plays one character).
+pub(crate) async fn release_detached_characters(
+    world: &SharedWorld,
+    account: &str,
+    selected: &str,
+) {
+    let parked = world_job::on_world(world, |world| {
+        world
+            .managed_characters
+            .iter()
+            .filter(|(name, managed)| {
+                managed.account == account
+                    && managed.detached_until.is_some()
+                    && managed.claim_token.is_none()
+                    && name.as_str() != selected
+            })
+            .map(|(_, managed)| managed.command_tx.clone())
+            .collect::<Vec<_>>()
+    })
+    .await;
+    for command_tx in parked {
+        let (response, released) = tokio::sync::oneshot::channel();
+        if command_tx
+            .send(crate::world::ManagedCharacterCommand::Release { response })
+            .is_ok()
+        {
+            let _ = tokio::time::timeout(Duration::from_secs(5), released).await;
+        }
+    }
 }
 
 async fn managed_character_still_active(
@@ -1734,6 +1781,7 @@ async fn expire_managed_character(
     actor_token: &str,
     revision: &mut i64,
     player: &PlayerState,
+    detached: bool,
 ) -> bool {
     let shared = world;
     let (expired, _hold) = {
@@ -1761,15 +1809,17 @@ async fn expire_managed_character(
         // No client link remains for RecvSpcGetItem lines.
         let _ = assistant_statistics::drain_receipts(&mut committed, &mut world);
         let mut expired = player_for_disconnect_save(&world, &committed);
-        expired.manage_time_seconds = 0;
-        expired.trust_manage_requested = false;
-        // 离线托管 ended: from now on the character is offline (离线挂机).
-        let now_ms = world.simulation_clock.unix_time_ms();
-        crate::afk::offline::begin(
-            &mut expired,
-            now_ms,
-            crate::inventory::source_local_day_at(now_ms),
-        );
+        if !detached {
+            expired.manage_time_seconds = 0;
+            expired.trust_manage_requested = false;
+            // 离线托管 ended: from now on the character is offline (离线挂机).
+            let now_ms = world.simulation_clock.unix_time_ms();
+            crate::afk::offline::begin(
+                &mut expired,
+                now_ms,
+                crate::inventory::source_local_day_at(now_ms),
+            );
+        }
         (expired, hold)
     };
     let save_result = {
@@ -1857,6 +1907,7 @@ async fn run_managed_character(
         crate::world::RemoteRecallSessionEvent,
     >,
     mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,
+    detached_until: Option<std::time::Instant>,
 ) {
     let clock = world.lease().await.simulation_clock.clone();
     // The actor's one-second timer holds the character's key like a
@@ -1891,21 +1942,32 @@ async fn run_managed_character(
             return;
         }
         log_watch.observe(&mut player);
-        if player.manage_time_seconds <= 0 {
-            player.manage_time_seconds = 0;
-            if expire_managed_character(
+        let expired = match detached_until {
+            // Parked by a takeover: released when nobody took it back.
+            Some(until) => std::time::Instant::now() >= until,
+            None => {
+                if player.manage_time_seconds <= 0 {
+                    player.manage_time_seconds = 0;
+                }
+                player.manage_time_seconds <= 0
+            }
+        };
+        if expired
+            && expire_managed_character(
                 &world,
                 &storage_url,
                 &account,
                 &actor_token,
                 &mut revision,
                 &player,
+                detached_until.is_some(),
             )
             .await
-            {
-                return;
-            }
+        {
+            return;
         }
+        // Only polled for a parked character.
+        let release_at = detached_until.unwrap_or_else(std::time::Instant::now);
 
         tokio::select! {
             biased;
@@ -1957,8 +2019,27 @@ async fn run_managed_character(
                             }
                         }
                     }
+                    crate::world::ManagedCharacterCommand::Release { response } => {
+                        let released = detached_until.is_some()
+                            && expire_managed_character(
+                                &world,
+                                &storage_url,
+                                &account,
+                                &actor_token,
+                                &mut revision,
+                                &player,
+                                true,
+                            )
+                            .await;
+                        let _ = response.send(released);
+                        if released {
+                            return;
+                        }
+                    }
                 }
             }
+            _ = tokio::time::sleep_until(tokio::time::Instant::from_std(release_at)),
+                if detached_until.is_some() => {}
             _ = wait_for_effect_tick(clock.as_ref(), effect_tick_deadline) => {
                 effect_tick_deadline += Duration::from_secs(1);
                 world_job::storage::acting_for(holder, async {
@@ -1981,8 +2062,10 @@ async fn run_managed_character(
                             "offline-trust one-second player timer failed"
                         );
                     }
-                    player.manage_time_seconds =
-                        player.manage_time_seconds.saturating_sub(1).max(0);
+                    if detached_until.is_none() {
+                        player.manage_time_seconds =
+                            player.manage_time_seconds.saturating_sub(1).max(0);
+                    }
                     {
                         let mut world = world.lease().await;
                         if world
@@ -2749,6 +2832,7 @@ pub(crate) async fn handle_authenticated_lobby(
 
     match message {
         C2sMsg::SelectChar { name } => {
+            release_detached_characters(world, account, &name).await;
             if let Err(error) = wait_for_connected_selection_release(
                 world,
                 account,
