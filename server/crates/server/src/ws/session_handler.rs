@@ -132,7 +132,9 @@ impl SessionHandler for XlqySession<'_> {
         let holder = self.holder;
         storage::acting_for(holder, async {
             let hold = storage::hold_character(self.world, self.player, self.revision).await;
+            self.take_view(io.map_events).await;
             let flow = self.frame(io, buf).await;
+            self.put_view(io.map_events).await;
             storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
             flow
         })
@@ -140,7 +142,8 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
-        if let Err(error) = crate::session::deliver_session_channel_event(
+        self.take_view(io.map_events).await;
+        let delivered = crate::session::deliver_session_channel_event(
             event,
             self.account,
             self.revision,
@@ -151,8 +154,9 @@ impl SessionHandler for XlqySession<'_> {
             io.map_events,
             self.visibility,
         )
-        .await
-        {
+        .await;
+        self.put_view(io.map_events).await;
+        if let Err(error) = delivered {
             tracing::warn!("[ws] session channel: {error:#}");
             return Flow::Leave;
         }
@@ -183,7 +187,9 @@ impl SessionHandler for XlqySession<'_> {
         let holder = self.holder;
         storage::acting_for(holder, async {
             let hold = storage::hold_character(self.world, self.player, self.revision).await;
+            self.take_view(io.map_events).await;
             let flow = self.timer(io, index).await;
+            self.put_view(io.map_events).await;
             storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
             flow
         })
@@ -212,6 +218,20 @@ impl SessionHandler for XlqySession<'_> {
 }
 
 impl XlqySession<'_> {
+    /// Take this session's view from the world for a handler (stage 3c,
+    /// `world::SessionView`); a change made in the world while it rested
+    /// there is now the session's.
+    async fn take_view(&mut self, subscription: &mut Option<crate::world::MapSubscription>) {
+        crate::world::take_view(self.world, &self.player.name, self.visibility, subscription).await;
+    }
+
+    /// Put this session's view back into the world after a handler. A view
+    /// the world put there while the handler ran (one that moved the
+    /// character to another map) is newer than the handler's and stays.
+    async fn put_view(&mut self, subscription: &mut Option<crate::world::MapSubscription>) {
+        crate::world::put_view(self.world, self.player, self.visibility, subscription).await;
+    }
+
     /// A client frame, holding this character's key (see `on_frame`).
     async fn frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
         let msg = match decode_c2s(&buf) {

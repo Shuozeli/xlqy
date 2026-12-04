@@ -982,6 +982,96 @@ impl MapSubscription {
     }
 }
 
+/// A connected session's view of its map (stage 3c): what its client was
+/// told ([`SessionVisibility`]) and which map events it takes
+/// ([`MapSubscription`]). It rests in the world between the session's
+/// handlers, so a change made in the world can update it; the session takes
+/// it for each handler and puts it back.
+#[derive(Debug)]
+pub(crate) struct SessionView {
+    pub visibility: SessionVisibility,
+    pub subscription: Option<MapSubscription>,
+}
+
+impl SessionView {
+    /// Move a session's view out of its handler so it can rest in the world:
+    /// the handler keeps an empty placeholder until it takes the view back.
+    pub(crate) fn rest(
+        player: &PlayerState,
+        visibility: &mut SessionVisibility,
+        subscription: &mut Option<MapSubscription>,
+    ) -> Self {
+        let placeholder = SessionVisibility::new_with_items(
+            &player.name,
+            &player.map,
+            ClientView::at(None, player.x, player.y),
+            &[],
+            &[],
+        );
+        Self {
+            visibility: std::mem::replace(visibility, placeholder),
+            subscription: subscription.take(),
+        }
+    }
+}
+
+impl World {
+    /// An owner's first view (a session entering the game, the offline-trust
+    /// actor taking a character over). It replaces whatever an earlier owner
+    /// of the character left.
+    pub(crate) fn start_session_view(&mut self, name: &str, view: SessionView) {
+        self.session_views.insert(name.to_owned(), view);
+    }
+
+    /// Take a session's view for a handler (see [`SessionView`]).
+    pub(crate) fn take_session_view(&mut self, name: &str) -> Option<SessionView> {
+        self.session_views.remove(name)
+    }
+
+    /// Put a session's view back after a handler. A view the world put there
+    /// while the handler ran (one that moved the character to another map)
+    /// is newer than the handler's, so it stays and the handler's is dropped.
+    pub(crate) fn rest_session_view(&mut self, name: &str, view: SessionView) {
+        self.session_views.entry(name.to_owned()).or_insert(view);
+    }
+}
+
+/// Take `name`'s view from the world for a handler (see [`SessionView`]).
+pub(crate) async fn take_view(
+    world: &SharedWorld,
+    name: &str,
+    visibility: &mut SessionVisibility,
+    subscription: &mut Option<MapSubscription>,
+) {
+    if let Some(view) = world.lease().await.take_session_view(name) {
+        *visibility = view.visibility;
+        *subscription = view.subscription;
+    }
+}
+
+/// Put `player`'s view back into the world after a handler.
+pub(crate) async fn put_view(
+    world: &SharedWorld,
+    player: &PlayerState,
+    visibility: &mut SessionVisibility,
+    subscription: &mut Option<MapSubscription>,
+) {
+    let view = SessionView::rest(player, visibility, subscription);
+    world.lease().await.rest_session_view(&player.name, view);
+}
+
+/// Give `player`'s first view to the world (see
+/// [`World::start_session_view`]).
+pub(crate) async fn start_view(
+    world: &SharedWorld,
+    player: &PlayerState,
+    visibility: &mut SessionVisibility,
+    subscription: &mut Option<MapSubscription>,
+) {
+    let view = SessionView::rest(player, visibility, subscription);
+    world.lease().await.start_session_view(&player.name, view);
+}
+
 /// One map event delivered to a player by the world.
 #[derive(Debug, Clone)]
 pub(crate) struct MapEventDelivery {
@@ -3684,6 +3774,9 @@ pub struct World {
     pub(crate) storage_revisions: HashMap<String, i64>,
     /// `MAP_EVENTS_BROADCAST` when the world last delivered map events.
     map_events_delivered: u64,
+    /// Each connected session's view, while the session is not in a
+    /// handler ([`SessionView`]).
+    pub(crate) session_views: HashMap<String, SessionView>,
     /// 活跃度 chest claimers per account for the current day (decision 5),
     /// seeded from the reward ledger at startup.
     pub(crate) reward_claims: crate::rewards::AccountChestClaims,
@@ -3842,6 +3935,7 @@ impl World {
             key_holders: HashMap::new(),
             storage_revisions: HashMap::new(),
             map_events_delivered: 0,
+            session_views: HashMap::new(),
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
             event_overrides: HashMap::new(),
@@ -4175,6 +4269,7 @@ impl World {
         rekey_name_entry(&mut self.task_dialogues, old_name, new_name);
         rekey_name_entry(&mut self.client_script_variables, old_name, new_name);
         rekey_name_entry(&mut self.storage_revisions, old_name, new_name);
+        rekey_name_entry(&mut self.session_views, old_name, new_name);
 
         self.forget_pvp_hurts_of(old_name);
         for pending in &mut self.pending_npc_hits {
@@ -6938,6 +7033,9 @@ pub fn share(world: World) -> SharedWorld {
 
 #[cfg(test)]
 mod map_delivery_tests;
+
+#[cfg(test)]
+mod session_view_tests;
 
 impl World {
     /// Deliver what the maps broadcast since the last world access (stage

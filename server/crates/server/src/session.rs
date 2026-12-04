@@ -1552,6 +1552,7 @@ fn unregister_online_player_locked(
     world.set_guild_member_presence(player, false);
     world.online.remove(&player.name);
     world.storage_revisions.remove(&player.name);
+    world.session_views.remove(&player.name);
     world.publish_friend_status(&player.name);
     social_notices::publish_partner_presence(world, player, false);
     world.clear_marriage_proposals_for(&player.name);
@@ -1690,6 +1691,7 @@ pub(crate) async fn transition_connected_to_managed(
 
         crate::direct_trade::cancel_for(&mut world, &player.name, "partner-unavailable");
         world.character_sessions.remove(&player.name);
+        world.session_views.remove(&player.name);
         world.mailboxes.close_link_lanes(&player.name);
         world.assistant_runtimes.remove(&player.name);
         world.assistant_navigations.remove(&player.name);
@@ -1897,6 +1899,7 @@ async fn expire_managed_character(
     world.set_guild_member_presence(player, false);
     world.online.remove(&player.name);
     world.storage_revisions.remove(&player.name);
+    world.session_views.remove(&player.name);
     world.publish_friend_status(&player.name);
     world.clear_party_invites_for(&player.name);
     world.clear_friend_invites_for(&player.name);
@@ -1958,6 +1961,9 @@ async fn run_managed_character(
             ),
         )
     };
+    // The view rests in the world between handlers (stage 3c,
+    // `world::SessionView`), like a session's.
+    crate::world::start_view(&world, &player, &mut visibility, &mut map_rx).await;
     // No client is attached: what the handlers queue for it is dropped
     // every turn.
     let mut writer = Out::new();
@@ -2075,6 +2081,8 @@ async fn run_managed_character(
                     let hold =
                         world_job::storage::hold_character(&world, &mut player, &mut revision)
                             .await;
+                    crate::world::take_view(&world, &player.name, &mut visibility, &mut map_rx)
+                        .await;
                     if let Err(error) = advance_effect_tick(
                         &account,
                         &mut revision,
@@ -2091,6 +2099,7 @@ async fn run_managed_character(
                             "offline-trust one-second player timer failed"
                         );
                     }
+                    crate::world::put_view(&world, &player, &mut visibility, &mut map_rx).await;
                     if detached_until.is_none() {
                         player.manage_time_seconds =
                             player.manage_time_seconds.saturating_sub(1).max(0);
@@ -2134,7 +2143,8 @@ async fn run_managed_character(
                 }
             }
             Some(event) = remote_recall_rx.recv() => {
-                if let Err(error) = deliver_remote_recall_event(
+                crate::world::take_view(&world, &player.name, &mut visibility, &mut map_rx).await;
+                let delivered = deliver_remote_recall_event(
                     &account,
                     &mut revision,
                     &mut player,
@@ -2144,7 +2154,9 @@ async fn run_managed_character(
                     &mut map_rx,
                     &mut visibility,
                     event,
-                ).await {
+                ).await;
+                crate::world::put_view(&world, &player, &mut visibility, &mut map_rx).await;
+                if let Err(error) = delivered {
                     tracing::warn!(character = %player.name, %error, "managed remote-owner event failed");
                 }
             }
