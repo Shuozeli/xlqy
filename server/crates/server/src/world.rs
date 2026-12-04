@@ -20,7 +20,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
-use tokio::sync::{broadcast, mpsc, oneshot, Mutex};
+use tokio::sync::{broadcast, mpsc, oneshot};
 use uuid::Uuid;
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, AscClass, BossKind, EntityInteraction, EntityKind, EntityState,
@@ -3713,10 +3713,8 @@ pub struct World {
     /// Selected `TMainForm::m_AddTeamExp`: process-volatile contributor-count
     /// cap for the NPC-kill activity multiplier. Zero and one both disable it.
     pub(crate) source_team_exp_limit: i32,
-    /// A death script may mutate the global VM and several player sessions in
-    /// one kill. Hold this gate until the attacker's durable save commits.
-    pub source_death_script_lock: Arc<Mutex<()>>,
-    /// Which character holds that gate, so its own kills re-enter it.
+    /// Which character holds the source-script gate (`script_gate::KEY`
+    /// among the world owner's gates), so its own kills re-enter it.
     pub(crate) source_script_gate_holder: crate::script_gate::ScriptGateHolder,
     /// Players whose 欧冶子 upgrade window is open, keyed by name, with the
     /// map the dialogue opened it on. Transient; never persisted.
@@ -3882,7 +3880,6 @@ impl World {
             source_reward_timer_ticks: 0,
             source_monster_siege_state: 0,
             source_team_exp_limit: 0,
-            source_death_script_lock: Arc::new(Mutex::new(())),
             source_script_gate_holder: Default::default(),
             equipment_upgrade_windows: HashMap::new(),
             equipment_refine_pending: HashMap::new(),
@@ -14067,14 +14064,13 @@ mod tests {
 // ── World tick loop ───────────────────────────────────────────────────────────
 
 pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
-    let (source_reward_lock, source_global_experience) = {
+    let (reset_source_rewards, source_global_experience) = {
         let mut w = world.lease().await;
         // Team slots held for a reconnect (60 s) that ran out.
         crate::session::expire_team_grace(&mut w);
         w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
         let run_source_minute_script = w.source_reward_timer_ticks % 60 == 0;
         let reset_source_rewards = w.source_reward_timer_ticks == 0;
-        let source_reward_lock = reset_source_rewards.then(|| w.source_death_script_lock.clone());
 
         // `DelSpcHurt` runs before the next `ProcessActNpc` pass. Attacks queued
         // with source delay 1 therefore resolve on this boundary, before target
@@ -14256,22 +14252,20 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
             // are not ported), each gated by the event calendar and the GM
             // start/stop overrides (`operations`).
             let source_global_experience = w.run_source_minute_events(source_local_datetime);
-            (source_reward_lock, source_global_experience)
+            (reset_source_rewards, source_global_experience)
         } else {
-            (source_reward_lock, None)
+            (reset_source_rewards, None)
         }
     };
 
-    if let Some(lock) = source_reward_lock {
+    if reset_source_rewards {
         // Death scripts and task scripts retain this gate until their owning
         // character save commits. Waiting here prevents the global 24-hour
         // clear from being resurrected by a failed-script state rollback.
-        let _guard = lock.lock_owned().await;
-        world
-            .lease()
-            .await
-            .source_death_scripts
-            .clear_task_rewards();
+        crate::script_gate::when_free(world, |world| {
+            world.source_death_scripts.clear_task_rewards();
+        })
+        .await;
     }
     source_global_experience
 }

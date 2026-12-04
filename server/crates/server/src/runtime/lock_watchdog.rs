@@ -53,7 +53,6 @@ const SCRIPT_GATE_REPORT_AFTER: Duration = Duration::from_secs(30);
 pub(super) async fn run(world: SharedWorld) {
     let start = tokio::time::Instant::now();
     let mut held = HeldLock::default();
-    let script_gate = world.lease().await.source_death_script_lock.clone();
     let mut gate_held = HeldLock::default();
     let mut interval = tokio::time::interval(SAMPLE_EVERY);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -76,7 +75,9 @@ pub(super) async fn run(world: SharedWorld) {
                 HELD_REPORT_AFTER.as_secs()
             );
         }
-        let gate_free = script_gate.try_lock().is_ok();
+        // While the world is leased the gate cannot be read; it counts as
+        // held only when it is seen held.
+        let gate_free = crate::script_gate::is_held(&world) != Some(true);
         if let Some(duration) = gate_held.observe_after(now, gate_free, SCRIPT_GATE_REPORT_AFTER) {
             tracing::error!(
                 held_ms = duration.as_millis() as u64,
