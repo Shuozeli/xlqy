@@ -72,7 +72,6 @@ async fn remote_post_is_delivered_to_the_owner_session_and_echoed_to_the_buyer()
             &mut revision,
             &mut owner,
             &owner_world,
-            "invalid://unused-vending-word-storage",
             event,
         )
         .await

@@ -2920,28 +2920,6 @@ pub enum CombatSessionEvent {
 }
 
 #[derive(Debug)]
-pub struct VendingPurchaseProposal {
-    pub buyer: PlayerState,
-    pub seller: PlayerState,
-    pub outcome: crate::vending::PurchaseOutcome,
-    pub seller_account: String,
-    pub seller_revision: i64,
-    /// The buyer sends the seller's new revision only after the two-row storage
-    /// transaction commits. `None` rejects the tentative mutation.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct VendingPurchaseRequest {
-    pub buyer: PlayerState,
-    pub slot: u8,
-    pub quantity: u16,
-    pub expected_unit_price: u64,
-    pub response:
-        oneshot::Sender<std::result::Result<VendingPurchaseProposal, crate::vending::VendingError>>,
-}
-
-#[derive(Debug)]
 pub enum VendingWordsOperation {
     View,
     Post { author: String, word: String },
@@ -2956,30 +2934,7 @@ pub struct VendingWordsRequest {
 }
 
 #[derive(Debug)]
-pub struct DirectTradeCommit {
-    pub player: PlayerState,
-    pub revision: i64,
-}
-
-#[derive(Debug)]
-pub struct DirectTradeProposal {
-    pub player: PlayerState,
-    pub account: String,
-    pub revision: i64,
-    pub commit: oneshot::Sender<Option<DirectTradeCommit>>,
-}
-
-#[derive(Debug)]
-pub struct DirectTradePrepareRequest {
-    pub session_id: String,
-    pub partner_name: String,
-    pub response: oneshot::Sender<std::result::Result<DirectTradeProposal, &'static str>>,
-}
-
-#[derive(Debug)]
 pub enum VendingSessionEvent {
-    PreparePurchase(VendingPurchaseRequest),
-    PrepareDirectTrade(DirectTradePrepareRequest),
     Words(VendingWordsRequest),
 }
 
