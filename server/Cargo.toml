@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "engine/clock",
+    "engine/host",
     "engine/net",
     "engine/persist",
     "engine/session",
