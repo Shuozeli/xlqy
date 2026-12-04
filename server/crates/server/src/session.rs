@@ -156,7 +156,7 @@ pub(crate) fn friend_relations_snapshot(player: &PlayerState) -> S2cMsg {
 
 use crate::{
     combat::{
-        process_attack, process_pvp_basic_attack, process_summon_target_attack,
+        process_attack, process_pvp_basic_attack_in, process_summon_target_attack_in,
         resolve_npc_player_hit,
     },
     db, movement,
@@ -2941,6 +2941,7 @@ fn enter_stand_state_in(player: &mut PlayerState, w: &mut crate::world::World, d
 
 /// Server-owned `RecvSpcLife` mount knock-off (GameClient GameMain.cpp:
 /// 1259-1263): a rider that lost life is dismounted on a 1-in-5 roll.
+#[cfg(test)]
 pub(crate) async fn knock_off_mount_after_hit(
     player: &mut PlayerState,
     life_before: i32,
@@ -2990,7 +2991,12 @@ pub(crate) fn stand_after_enter_map(player: &mut PlayerState) {
 
 async fn enter_current_stand_state(player: &mut PlayerState, world: &SharedWorld) {
     let direction = player.move_direction;
-    enter_stand_state(player, world, direction).await;
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            enter_stand_state_in(player, job_world, direction)
+        })
+    })
+    .await;
 }
 
 /// [`enter_current_stand_state`] on the world itself (inside a world job).
@@ -3472,6 +3478,7 @@ fn currency_shop_result(player: &PlayerState, operation: &str, transferred: u64)
     }
 }
 
+#[cfg(test)]
 async fn begin_basic_attack_cycle(
     target_id: &str,
     require_source_approach_range: bool,
@@ -3967,8 +3974,17 @@ async fn advance_basic_attack_inner(
             }
 
             if player_target {
-                if process_pvp_basic_attack(&target_id, player, world, basic_attack_ability(action))
-                    .await?
+                if world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        process_pvp_basic_attack_in(
+                            &target_id,
+                            player,
+                            job_world,
+                            basic_attack_ability(action),
+                        )
+                    })
+                })
+                .await?
                 {
                     // Weapon wear (SubWeaponWear) may have changed durability.
                     send!(writer, inventory_update(player));
@@ -3992,13 +4008,17 @@ async fn advance_basic_attack_inner(
                     );
                 }
             } else if let Some(mut result) = if summon_target {
-                process_summon_target_attack(
-                    &target_id,
-                    player,
-                    world,
-                    ActionKind::BasicAttack,
-                    basic_attack_ability(action),
-                )
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        process_summon_target_attack_in(
+                            &target_id,
+                            player,
+                            job_world,
+                            ActionKind::BasicAttack,
+                            basic_attack_ability(action),
+                        )
+                    })
+                })
                 .await?
             } else {
                 process_attack(
@@ -4016,7 +4036,12 @@ async fn advance_basic_attack_inner(
                 // does not; run the same hash-pinned Moon Box completion edge
                 // here before the enclosing transaction is serialized.
                 let moon_box_recheck = if result.killed {
-                    run_moon_box_kill_recheck(player, world, &result.npc_name).await?
+                    world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            run_moon_box_kill_recheck_in(player, job_world, &result.npc_name)
+                        })
+                    })
+                    .await?
                 } else {
                     None
                 };
@@ -4044,8 +4069,14 @@ async fn advance_basic_attack_inner(
                     );
                     send!(
                         writer,
-                        crate::session::level_effect::publish_player_level_effect(player, world)
-                            .await
+                        world_job::run(world, player, |job_world, job_player| {
+                            world_job::with_player(job_world, job_player, |job_world, player| {
+                                crate::session::level_effect::publish_player_level_effect_in(
+                                    player, job_world,
+                                )
+                            })
+                        })
+                        .await
                     );
                 }
                 if let Some(publication) = result.publication.as_mut() {
@@ -4091,7 +4122,20 @@ async fn advance_basic_attack_inner(
             if forced {
                 return Ok(publications);
             }
-            let _ = begin_basic_attack_cycle(&target_id, true, now, player, world, writer).await?;
+            let _ = {
+                let mut job_out = Out::new();
+                let result = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        let writer = &mut job_out;
+                        begin_basic_attack_cycle_in(
+                            &target_id, true, now, player, job_world, writer,
+                        )
+                    })
+                })
+                .await;
+                writer.append(&mut job_out);
+                result
+            }?;
         }
         _ => clear_basic_attack(player),
     }
@@ -4119,7 +4163,12 @@ pub(crate) async fn advance_basic_attack(
     let publications = match advance_basic_attack_inner(now, player, world, &mut response).await {
         Ok(publications) => publications,
         Err(error) => {
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
@@ -4133,7 +4182,12 @@ pub(crate) async fn advance_basic_attack(
         for publication in publications.iter().rev() {
             publication.rollback(world).await;
         }
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
 
@@ -4143,7 +4197,12 @@ pub(crate) async fn advance_basic_attack(
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -4241,25 +4300,39 @@ pub(crate) async fn advance_skill_deadline(
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
         if (player.x, player.y) != position_before_release
             && visibility.needs_refresh(&player.map, player.x, player.y)
         {
-            if let Err(error) = prepare_source_skill_visibility_refresh(
-                player,
-                visibility,
-                world,
-                &mut response,
-                &mut session_relocation_publications,
-            )
+            if let Err(error) = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    prepare_source_skill_visibility_refresh_in(
+                        player,
+                        visibility,
+                        job_world,
+                        &mut response,
+                        &mut session_relocation_publications,
+                    )
+                })
+            })
             .await
             {
                 for publication in publications.iter().rev() {
                     publication.rollback(world).await;
                 }
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -4282,7 +4355,12 @@ pub(crate) async fn advance_skill_deadline(
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     }
@@ -4322,7 +4400,12 @@ pub(crate) async fn advance_skill_deadline(
         for publication in publications.iter().rev() {
             publication.rollback(world).await;
         }
-        restore_authenticated_player(player, &before, world).await;
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                restore_authenticated_player_in(player, &before, job_world)
+            })
+        })
+        .await;
         return Err(error);
     }
 
@@ -4332,7 +4415,12 @@ pub(crate) async fn advance_skill_deadline(
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -5629,25 +5717,6 @@ fn complete_pending_resource_action_in(
 /// This is intentionally separate from the public map broadcast path: the
 /// player and owned-pet map state commit together in memory, then the player
 /// snapshot is mirrored without blocking the world tick.
-async fn advance_owned_pet_hit(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    _storage_url: &str,
-    hit: crate::world::NpcAggroHit,
-) -> Result<Vec<S2cMsg>> {
-    advance_owned_pet_hit_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        hit,
-    )
-}
-
-/// [`advance_owned_pet_hit`] on the world itself (inside a world job).
 fn advance_owned_pet_hit_in(
     account: &str,
     revision: &mut i64,
@@ -5720,7 +5789,12 @@ pub(crate) async fn advance_npc_hit(
         "authenticated session has no account"
     );
     if hit.target_kind == xlqy3_shared::models::NpcTargetKind::Pet {
-        return advance_owned_pet_hit(account, revision, player, world, _storage_url, hit).await;
+        return world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                advance_owned_pet_hit_in(account, revision, player, job_world, _storage_url, hit)
+            })
+        })
+        .await;
     }
     if hit.target_kind != xlqy3_shared::models::NpcTargetKind::Player
         || hit.target_entity_id != crate::world::player_entity_id(&player.name)
@@ -5826,14 +5900,24 @@ pub(crate) async fn advance_npc_hit(
     {
         Ok(result) => result,
         Err(error) => {
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error);
         }
     };
 
     let died = applied.killed && crate::death::finish_npc_death(player, true);
-    let knocked_off_mount =
-        !died && knock_off_mount_after_hit(player, before.life, world, &mut rng).await;
+    let knocked_off_mount = !died
+        && world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                knock_off_mount_after_hit_in(player, before.life, job_world, &mut rng)
+            })
+        })
+        .await;
     if died {
         let killer = xlqy3_shared::player_log::KILLER_MONSTER;
         crate::player_log::killed_by(player, &hit.npc_name, killer);
@@ -5849,10 +5933,21 @@ pub(crate) async fn advance_npc_hit(
     }
 
     let death_dialogue_start = if died {
-        match begin_source_player_death_dialogue(player, world).await {
+        match world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                begin_source_player_death_dialogue_in(player, job_world)
+            })
+        })
+        .await
+        {
             Ok(started) => Some(started),
             Err(error) => {
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error).context("selected source player-death dialogue failed");
             }
         }
@@ -5860,7 +5955,12 @@ pub(crate) async fn advance_npc_hit(
         None
     };
     let death_task_messages = if let Some((_, advance)) = death_dialogue_start.as_ref() {
-        task_mutation_messages(player, world, &advance.effects).await
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                task_mutation_messages_in(player, job_world, &advance.effects)
+            })
+        })
+        .await
     } else {
         Vec::new()
     };
@@ -6019,7 +6119,14 @@ pub(crate) async fn advance_npc_hit(
                 base_pts: player.base_pts,
             });
             direct.push(
-                crate::session::level_effect::publish_player_level_effect(player, world).await,
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        crate::session::level_effect::publish_player_level_effect_in(
+                            player, job_world,
+                        )
+                    })
+                })
+                .await,
             );
         }
         if let Some(publication) = rebound.publication.take() {
@@ -6037,6 +6144,7 @@ const SOURCE_PLAYER_DEATH_SCRIPT_SHA256: &str =
 /// script chain. `GameMain.cpp::SpcDie` invokes this client script after the
 /// authoritative death transition; keeping it here makes every transport use
 /// the same session-bound dialogue capability.
+#[cfg(test)]
 async fn begin_source_player_death_dialogue(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -6195,6 +6303,7 @@ fn preserves_assistant_for_dead_detached_dialogue(
 /// both death punishment and public combat packets behind the victim's CAS
 /// commit, matching the synchronous source order without cross-session state
 /// mutation.
+#[cfg(test)]
 pub(crate) async fn advance_pvp_hit(
     account: &str,
     revision: &mut i64,
@@ -6729,39 +6838,49 @@ pub(crate) async fn advance_combat_event(
 ) -> Result<Vec<S2cMsg>> {
     match event {
         crate::world::CombatSessionEvent::Reward(reward) => {
-            advance_combat_reward(account, revision, player, world, storage_url, reward).await
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    advance_combat_reward_in(
+                        account,
+                        revision,
+                        player,
+                        job_world,
+                        storage_url,
+                        reward,
+                    )
+                })
+            })
+            .await
         }
         crate::world::CombatSessionEvent::PlayerHit(hit) => {
-            advance_pvp_hit(account, revision, player, world, storage_url, hit).await
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    advance_pvp_hit_in(account, revision, player, job_world, storage_url, hit)
+                })
+            })
+            .await
         }
         crate::world::CombatSessionEvent::OwnedSummonAttack(attack) => {
             advance_owned_summon_attack(account, revision, player, world, storage_url, attack).await
         }
         crate::world::CombatSessionEvent::PlayerSkillEffect(effect) => {
-            advance_player_skill_effect(account, revision, player, world, storage_url, effect).await
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    advance_player_skill_effect_in(
+                        account,
+                        revision,
+                        player,
+                        job_world,
+                        storage_url,
+                        effect,
+                    )
+                })
+            })
+            .await
         }
     }
 }
 
-async fn advance_player_skill_effect(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    _storage_url: &str,
-    effect: crate::world::PlayerSkillEffect,
-) -> Result<Vec<S2cMsg>> {
-    advance_player_skill_effect_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        effect,
-    )
-}
-
-/// [`advance_player_skill_effect`] on the world itself (inside a world job).
 fn advance_player_skill_effect_in(
     account: &str,
     revision: &mut i64,
@@ -6920,11 +7039,22 @@ async fn advance_owned_summon_attack(
         .take()
         .expect("an accepted summon hit owns a deferred publication");
     let moon_box_recheck = if result.killed {
-        match run_moon_box_kill_recheck(player, world, &result.npc_name).await {
+        match world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |job_world, player| {
+                run_moon_box_kill_recheck_in(player, job_world, &result.npc_name)
+            })
+        })
+        .await
+        {
             Ok(advance) => advance,
             Err(error) => {
                 publication.rollback(world).await;
-                restore_authenticated_player(player, &before, world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
                 return Err(error);
             }
         }
@@ -6941,7 +7071,12 @@ async fn advance_owned_summon_attack(
         Ok(after) => after,
         Err(error) => {
             publication.rollback(world).await;
-            restore_authenticated_player(player, &before, world).await;
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    restore_authenticated_player_in(player, &before, job_world)
+                })
+            })
+            .await;
             return Err(error.into());
         }
     };
@@ -6970,7 +7105,14 @@ async fn advance_owned_summon_attack(
             level: result.new_level,
             base_pts: player.base_pts,
         });
-        direct.push(crate::session::level_effect::publish_player_level_effect(player, world).await);
+        direct.push(
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    crate::session::level_effect::publish_player_level_effect_in(player, job_world)
+                })
+            })
+            .await,
+        );
     }
     if result.killed {
         direct.push(attr_update(player, world).await);
@@ -10090,6 +10232,7 @@ async fn handle_vending_purchase(
 /// Commit an EXP/numen/task-credit share produced by another contributor's
 /// NPC kill. The reward is private until the target session has persisted it,
 /// which prevents `World::online` from outrunning that character's CAS row.
+#[cfg(test)]
 pub(crate) async fn advance_combat_reward(
     account: &str,
     revision: &mut i64,
@@ -10383,15 +10526,6 @@ pub(crate) fn advance_combat_reward_in(
 /// authoritative guardian subscription becomes complete. The source client
 /// never emits a second RunTask for state 3, making its intermediate box grant
 /// unreachable without this server-owned completion edge.
-async fn run_moon_box_kill_recheck(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    killed_npc: &str,
-) -> Result<Option<crate::task_ir::DialogueAdvance>> {
-    run_moon_box_kill_recheck_in(player, &mut *world.lock().await, killed_npc)
-}
-
-/// [`run_moon_box_kill_recheck`] on the world itself (inside a world job).
 fn run_moon_box_kill_recheck_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -11090,14 +11224,6 @@ impl SummonSacrificePublication {
     }
 }
 
-async fn reserve_owned_summon_sacrifice(
-    owner: &PlayerState,
-    world: &SharedWorld,
-) -> Option<SummonSacrificePublication> {
-    reserve_owned_summon_sacrifice_in(owner, &mut *world.lock().await)
-}
-
-/// [`reserve_owned_summon_sacrifice`] on the world itself (inside a world job).
 fn reserve_owned_summon_sacrifice_in(
     owner: &PlayerState,
     world: &mut crate::world::World,
@@ -15667,17 +15793,6 @@ struct SourceSkillImpactTargets {
     explode: bool,
 }
 
-async fn source_skill_enemy_impacts(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    template: &crate::skills::SkillTemplate,
-    level: &crate::skills::SkillLevel,
-    impact: &PendingSkillImpact,
-) -> SourceSkillImpactTargets {
-    source_skill_enemy_impacts_in(player, &mut *world.lock().await, template, level, impact)
-}
-
-/// [`source_skill_enemy_impacts`] on the world itself (inside a world job).
 fn source_skill_enemy_impacts_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -16073,23 +16188,6 @@ fn source_catch_succeeds_for_eligible_target(_target: &xlqy3_shared::models::Npc
     true
 }
 
-async fn process_source_catch_with_rng<R: Rng>(
-    target_id: &str,
-    skill_index: usize,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    rng: &mut R,
-) -> Result<SourceCatchResolution> {
-    process_source_catch_with_rng_in(
-        target_id,
-        skill_index,
-        player,
-        &mut *world.lock().await,
-        rng,
-    )
-}
-
-/// [`process_source_catch_with_rng`] on the world itself (inside a world job).
 fn process_source_catch_with_rng_in<R: Rng>(
     target_id: &str,
     skill_index: usize,
@@ -16250,7 +16348,12 @@ async fn apply_source_skill_impact(
         return Ok(());
     }
 
-    let targets = source_skill_enemy_impacts(player, world, &template, &level, &impact).await;
+    let targets = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            source_skill_enemy_impacts_in(player, job_world, &template, &level, &impact)
+        })
+    })
+    .await;
     for npc in &targets.resync_npcs {
         send!(writer, S2cMsg::NpcChanged { npc: npc.clone() });
     }
@@ -16281,13 +16384,17 @@ async fn apply_source_skill_impact(
     );
     for target_id in targets.target_ids {
         if function == crate::skills::SourceSkillFunction::Catch {
-            let resolution = process_source_catch_with_rng(
-                &target_id,
-                skill_index,
-                player,
-                world,
-                &mut catch_rng,
-            )
+            let resolution = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    process_source_catch_with_rng_in(
+                        &target_id,
+                        skill_index,
+                        player,
+                        job_world,
+                        &mut catch_rng,
+                    )
+                })
+            })
             .await?;
             for message in resolution.messages {
                 send!(writer, message);
@@ -16314,8 +16421,18 @@ async fn apply_source_skill_impact(
             continue;
         }
         let result = if target_id.starts_with("entity/summon/") {
-            process_summon_target_attack(&target_id, player, world, ActionKind::Skill, &entry.name)
-                .await?
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    process_summon_target_attack_in(
+                        &target_id,
+                        player,
+                        job_world,
+                        ActionKind::Skill,
+                        &entry.name,
+                    )
+                })
+            })
+            .await?
         } else {
             process_attack(&target_id, player, world, ActionKind::Skill, &entry.name).await?
         };
@@ -16323,7 +16440,12 @@ async fn apply_source_skill_impact(
             continue;
         };
         let moon_box_recheck = if result.killed {
-            run_moon_box_kill_recheck(player, world, &result.npc_name).await?
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    run_moon_box_kill_recheck_in(player, job_world, &result.npc_name)
+                })
+            })
+            .await?
         } else {
             None
         };
@@ -16363,7 +16485,14 @@ async fn apply_source_skill_impact(
             );
             send!(
                 writer,
-                crate::session::level_effect::publish_player_level_effect(player, world).await
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        crate::session::level_effect::publish_player_level_effect_in(
+                            player, job_world,
+                        )
+                    })
+                })
+                .await
             );
         }
         if let Some(publication) = result.publication.take() {
@@ -16742,7 +16871,13 @@ async fn release_source_skill(
             .get("summon_life")
             .is_some_and(|value| *value > 0);
         if sacrifices_summon {
-            if let Some(publication) = reserve_owned_summon_sacrifice(player, world).await {
+            if let Some(publication) = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| {
+                    reserve_owned_summon_sacrifice_in(player, job_world)
+                })
+            })
+            .await
+            {
                 let maximum = world_job::run(world, player, |world, job_player| {
                     world_job::with_player(world, job_player, |world, player| {
                         crate::effects::effective_player_stats(player, &world.data.skills).life_max
