@@ -14328,11 +14328,14 @@ pub(crate) fn tick_npc_movement_in(w: &mut World) {
 }
 
 /// The source server's 25 Hz world frame. Like its frame loop, which never
-/// replayed lost frames, the system clock drops a backlog of more than 1 s.
+/// replayed lost frames, the system clock catches up at most two frames
+/// after a stall and drops the rest (stage 3a, §4.10 of
+/// docs/design/engine-framework.md); a longer catch-up ran up to 25 passes
+/// back to back and stretched the stall it was recovering from.
 pub(crate) const SOURCE_WORLD_PACING: engine_clock::pacing::Pacing =
     engine_clock::pacing::Pacing::new(
         std::time::Duration::from_millis(40),
-        std::time::Duration::from_secs(1),
+        std::time::Duration::from_millis(80),
     );
 
 pub async fn tick_loop(world: SharedWorld, storage_url: String) {
@@ -14341,7 +14344,10 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
         (world.simulation_clock.clone(), world.debug_simulation)
     };
     let mut deadline = clock.now();
-    let mut frame = 0_u8;
+    // The 1 Hz decision pass is due by clock time, so frames dropped after
+    // a stall do not delay it: on schedule it still falls on every 25th
+    // frame, and a replayed debug advance runs it exactly as often.
+    let mut next_decision = deadline;
     // Source QueryTop1000 runs at start-up and every 3600 s.
     crate::ranking::refresh_level_ranks(&world, &storage_url).await;
     let mut rank_refresh_passes = 0_u32;
@@ -14358,10 +14364,13 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
                 "world tick loop fell behind; resuming from now instead of replaying missed frames"
             );
         }
+        let frame_at = deadline;
         deadline = next;
         tick_npc_movement(&world).await;
-        let decision_due = frame == 0;
-        frame = (frame + 1) % 25;
+        let decision_due = frame_at >= next_decision;
+        if decision_due {
+            next_decision = frame_at + std::time::Duration::from_secs(1);
+        }
         if decision_due {
             rank_refresh_passes = (rank_refresh_passes + 1) % 3_600;
             if rank_refresh_passes == 0 {
@@ -14402,9 +14411,7 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
                 phase.completed_ai_passes = phase.completed_ai_passes.saturating_add(1);
             }
             phase.next_frame_deadline = Some(deadline);
-            phase.next_ai_deadline = Some(
-                deadline + std::time::Duration::from_millis(u64::from((25 - frame) % 25) * 40),
-            );
+            phase.next_ai_deadline = Some(next_decision);
         }
     }
 }
