@@ -350,7 +350,11 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     let tick_task = {
         let world = world.clone();
         let storage = storage_url.clone();
-        tokio::spawn(world::tick_loop(world, storage))
+        tokio::spawn(world::tick_loop(
+            world,
+            storage,
+            crate::session::tick_hooks(),
+        ))
     };
     if args.desktop_local {
         // The native client uses this same authoritative FlatBuffers session

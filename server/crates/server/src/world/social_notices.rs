@@ -12,7 +12,7 @@ fn send_to(world: &World, name: &str, message: &S2cMsg) {
 
 /// Source `SendTeamMsg` (GameServer GameMain.cpp:10810): CH_TEAM from
 /// 组队消息 to every online member of the roster.
-pub(super) fn publish_team_notice(world: &World, members: &[String], text: impl Into<String>) {
+pub(crate) fn publish_team_notice(world: &World, members: &[String], text: impl Into<String>) {
     let notice = chat_channel::team_notice(text);
     for member in members {
         send_to(world, member, &notice);
@@ -22,7 +22,7 @@ pub(super) fn publish_team_notice(world: &World, members: &[String], text: impl 
 /// Source `LeaveTeam` (GameMain.cpp:10370-10403): a leaving leader first
 /// hands the team over (`%s把队长移交给了%s`), then the team, the leaver
 /// included, reads `%s离开了队伍`. A sole member dismisses the team silently.
-pub(super) fn leave_team_with_notices(
+pub(crate) fn leave_team_with_notices(
     world: &mut World,
     name: &str,
 ) -> Option<(S2cMsg, Vec<String>, bool)> {
@@ -49,7 +49,7 @@ pub(super) fn leave_team_with_notices(
 /// A member's link dropped: keep their slot for the team grace. A dropped
 /// leader hands the team to the next present member at once, so the team
 /// reads `LeaveTeam`'s `%s把队长移交给了%s` now, naming that member.
-pub(super) fn suspend_with_notices(
+pub(crate) fn suspend_with_notices(
     world: &mut World,
     name: &str,
     now: std::time::Instant,
@@ -74,7 +74,7 @@ pub(super) fn suspend_with_notices(
 
 /// A team grace period ran out: the member leaves (`%s离开了队伍`). A
 /// leader's handover was already announced when the link dropped.
-pub(super) fn announce_expired_absence(world: &World, expired: &crate::party::ExpiredAbsence) {
+pub(crate) fn announce_expired_absence(world: &World, expired: &crate::party::ExpiredAbsence) {
     let Some((_, recipients)) = &expired.team else {
         return;
     };
@@ -83,7 +83,7 @@ pub(super) fn announce_expired_absence(world: &World, expired: &crate::party::Ex
 
 /// Source `SendGroupMsg` (GameMain.cpp:10184): CH_GROUP from 帮派消息 to
 /// every online member on the guild's current roster.
-pub(super) fn publish_guild_notice(world: &World, guild_name: &str, text: impl Into<String>) {
+pub(crate) fn publish_guild_notice(world: &World, guild_name: &str, text: impl Into<String>) {
     let Some(guild) = world.guilds.guilds.get(guild_name) else {
         return;
     };
@@ -95,7 +95,7 @@ pub(super) fn publish_guild_notice(world: &World, guild_name: &str, text: impl I
 
 /// Source `SpcPartnerOnline` (GameMain.cpp:11704-11722), called at login and
 /// logout: the online partner reads `您的情侣『X』上线了。/下线了。`.
-pub(super) fn publish_partner_presence(world: &World, player: &PlayerState, online: bool) {
+pub(crate) fn publish_partner_presence(world: &World, player: &PlayerState, online: bool) {
     if player.partner.is_empty() {
         return;
     }

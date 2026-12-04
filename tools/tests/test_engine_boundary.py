@@ -58,3 +58,22 @@ def test_an_example_game_may_depend_only_on_engine_crates(tmp_path: Path) -> Non
 
     # Assert
     assert found == ["server/examples/demo: dependencies.game reaches outside the engine"]
+
+
+def test_the_world_naming_the_session_layer_is_reported(tmp_path: Path) -> None:
+    # Arrange: world code calls into session; its test module may.
+    src = tmp_path / "server" / "crates" / "server" / "src"
+    (src / "world").mkdir(parents=True)
+    (src / "world.rs").write_text(
+        "fn tick() {\n    crate::session::expire(1);\n}\n\n"
+        "#[cfg(test)]\nmod tests {\n    fn t() {\n        crate::session::help();\n    }\n}\n",
+        encoding="utf-8",
+    )
+    (src / "world" / "lanes_tests.rs").write_text("use crate::session::x;\n", encoding="utf-8")
+    (src / "world" / "lanes.rs").write_text("// see crate::session::y\n", encoding="utf-8")
+
+    # Act
+    found = SUBJECT.violations(tmp_path)
+
+    # Assert
+    assert found == ["server/crates/server/src/world.rs:2: the world names the session layer"]

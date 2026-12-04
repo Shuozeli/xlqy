@@ -6,7 +6,10 @@ Rules (docs/design/engine-framework.md §3):
 - no engine source or manifest mentions the game (`xlqy`, 仙侣);
 - every engine crate is `publish = false` until the engine is named;
 - the example games (`server/examples/*`) obey the same rules: they prove
-  the engine works without XLQY, so they may depend on engine crates only.
+  the engine works without XLQY, so they may depend on engine crates only;
+- inside the game, the world (`world.rs`, `world/`) does not name the session
+  layer (`crate::session`) outside test code: sessions use the world, never
+  the other way round (§3, stage 3 completion).
 
 Usage: check_engine_boundary.py [repository root]. Exit status 1 lists the
 violations.
@@ -20,12 +23,50 @@ import tomllib
 from pathlib import Path
 
 GAME_NAME = re.compile(r"xlqy|仙侣", re.IGNORECASE)
+SESSION_PATH = re.compile(r"\bcrate::session\b")
+TEST_FILE = re.compile(r"(^|_)tests?\.rs$")
 
 
 def violations(root: Path) -> list[str]:
     found: list[str] = []
     for tree in ("engine", "examples"):
         found += tree_violations(root, root / "server" / tree)
+    found += world_layer_violations(root, root / "server" / "crates" / "server" / "src")
+    return found
+
+
+def without_test_modules(lines: list[str]) -> list[tuple[int, str]]:
+    """The numbered lines outside `#[cfg(test)] mod name { ... }` blocks."""
+    kept: list[tuple[int, str]] = []
+    skip_until: str | None = None
+    pending_cfg_test = False
+    for number, line in enumerate(lines, 1):
+        if skip_until is not None:
+            if line == skip_until:
+                skip_until = None
+            continue
+        stripped = line.strip()
+        if pending_cfg_test and re.match(r"(pub(\([a-z]+\))? )?mod \w+ \{$", stripped):
+            indent = line[: len(line) - len(line.lstrip())]
+            skip_until = indent + "}"
+            pending_cfg_test = False
+            continue
+        pending_cfg_test = stripped == "#[cfg(test)]"
+        kept.append((number, line))
+    return kept
+
+
+def world_layer_violations(root: Path, src: Path) -> list[str]:
+    found: list[str] = []
+    files = [src / "world.rs"] + sorted((src / "world").rglob("*.rs")) if src.is_dir() else []
+    for path in files:
+        relative = path.relative_to(src)
+        if not path.is_file() or TEST_FILE.search(path.name) or "tests" in relative.parts:
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in without_test_modules(lines):
+            if SESSION_PATH.search(line) and not line.lstrip().startswith("//"):
+                found.append(f"{path.relative_to(root)}:{number}: the world names the session layer")
     return found
 
 

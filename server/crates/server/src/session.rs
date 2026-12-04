@@ -34,7 +34,11 @@ pub(crate) mod operations;
 pub(crate) mod outgoing;
 pub(crate) mod pvp;
 mod skill_release;
-mod social_notices;
+pub(crate) use crate::player_targets::clear_basic_attack;
+use crate::player_targets::{cancel_pending_skill_cast, clear_npc_target_references};
+use crate::world::social_notices;
+pub(crate) use crate::world::team_projection::publish_private_team_message;
+use crate::world::team_projection::{publish_private_team_update, sync_party_online_projection};
 pub(crate) mod source_receipt_context;
 pub(crate) mod speed_announcement;
 pub(crate) mod takeover;
@@ -355,19 +359,9 @@ fn task_snapshot_coalescer_appends_the_final_changed_state_once() {
 pub(crate) const BASIC_ATTACK_WIND_UP: Duration = Duration::from_millis(560);
 pub(crate) const BASIC_ATTACK_ANIMATION: Duration = Duration::from_millis(800);
 pub(crate) const BASIC_ATTACK_RECOVERY: Duration = Duration::from_millis(600);
-const BASIC_ATTACK_IDLE: u8 = 0;
+use crate::player_targets::BASIC_ATTACK_IDLE;
 const BASIC_ATTACK_WINDING_UP: u8 = 1;
 const BASIC_ATTACK_RECOVERING: u8 = 2;
-
-pub(crate) fn clear_basic_attack(player: &mut PlayerState) {
-    player.basic_attack_target.clear();
-    player.basic_attack_phase = BASIC_ATTACK_IDLE;
-    player.basic_attack_action = 0;
-    player.basic_attack_cycle_started = None;
-    player.basic_attack_action_until = None;
-    player.basic_attack_deadline = None;
-    player.basic_attack_forced = false;
-}
 
 fn interrupt_basic_attack_for_skill(player: &mut PlayerState) {
     clear_basic_attack(player);
@@ -397,12 +391,6 @@ fn accepted_active_skill_interrupts_the_basic_attack_cycle() {
     assert!(player.basic_attack_cycle_started.is_none());
     assert!(player.basic_attack_action_until.is_none());
     assert!(player.basic_attack_deadline.is_none());
-}
-
-fn cancel_pending_skill_cast(player: &mut PlayerState) -> bool {
-    // Explicit Stand/death/relocation also end the actor tail, not its released effects.
-    player.skill_release_tail = None;
-    player.pending_skill_cast.take().is_some()
 }
 
 fn interrupt_pending_resource_action(player: &mut PlayerState, reason: &str) -> Option<S2cMsg> {
@@ -455,50 +443,6 @@ fn movement_interrupts_and_retires_a_pending_peeling_action() {
             && skill_id == "生活/剥取"
             && reason == "interrupted-by-movement"
     ));
-}
-
-fn clear_npc_target_references(player: &mut PlayerState, removed: impl Fn(&str) -> bool) -> bool {
-    let mut changed = false;
-    if removed(&player.basic_attack_target) {
-        clear_basic_attack(player);
-        changed = true;
-    }
-    // KmGame::DeleteSpcObj (GameMain.cpp:4146) clears `m_Spc.m_Object`.
-    if removed(&player.combat_object) {
-        player.combat_object.clear();
-        changed = true;
-    }
-    if player
-        .pending_skill_cast
-        .as_ref()
-        .is_some_and(|cast| removed(&cast.target_id))
-    {
-        changed |= cancel_pending_skill_cast(player);
-    }
-    let previous_impacts = player.pending_skill_impacts.len();
-    player
-        .pending_skill_impacts
-        .retain(|impact| !removed(&impact.target_id));
-    changed |= player.pending_skill_impacts.len() != previous_impacts;
-
-    let retained_tokens = player
-        .pending_skill_impacts
-        .iter()
-        .map(|impact| impact.cast_token)
-        .collect::<HashSet<_>>();
-    let previous_budgets = player.pending_skill_impact_budgets.len();
-    player
-        .pending_skill_impact_budgets
-        .retain(|budget| retained_tokens.contains(&budget.cast_token));
-    changed |= player.pending_skill_impact_budgets.len() != previous_budgets;
-    changed
-}
-
-pub(crate) fn clear_removed_npc_targets(
-    player: &mut PlayerState,
-    removed: &HashSet<String>,
-) -> bool {
-    clear_npc_target_references(player, |target| removed.contains(target))
 }
 
 fn basic_attack_ability(action: u8) -> &'static str {
@@ -726,24 +670,6 @@ fn resume_team_slot(world: &mut crate::world::World, player: &PlayerState) {
     }
     publish_private_team_update(world, &members, "", &team_update);
     tracing::info!(character = %player.name, "rejoined the team after a reconnect");
-}
-
-/// End the team grace periods that ran out: the member leaves with the
-/// leave notice (a leader's handover was announced at the drop); a team
-/// nobody is present in dissolves silently.
-pub(crate) fn expire_team_grace(world: &mut crate::world::World) {
-    let now = world.simulation_clock.now();
-    for expired in world.parties.expire_absent(now) {
-        social_notices::announce_expired_absence(world, &expired);
-        if let Some((team_update, members)) = &expired.team {
-            let leader = match team_update {
-                S2cMsg::TeamUpdate { leader, .. } => leader.clone(),
-                _ => String::new(),
-            };
-            sync_party_online_projection(world, members, &leader);
-            publish_private_team_update(world, members, "", team_update);
-        }
-    }
 }
 
 pub(crate) async fn take_npc_hit_receiver(
@@ -8375,6 +8301,21 @@ async fn save_players_request(
         db::save_players_if_revisions(&storage_url, &rows)
     })
     .await
+}
+
+/// The world tick's hooks into session code (`world::TickHooks`).
+pub(crate) fn tick_hooks() -> crate::world::TickHooks {
+    crate::world::TickHooks {
+        global_experience: global_experience_pass,
+    }
+}
+
+fn global_experience_pass(
+    world: SharedWorld,
+    storage_url: String,
+    value: i32,
+) -> crate::world::TickPass {
+    Box::pin(async move { commit_global_experience_to_all(&world, &storage_url, value).await })
 }
 
 /// The minute script's `AddExpToAll(value)` for every character a session or
@@ -26040,22 +25981,6 @@ async fn handle_msg(
     result
 }
 
-fn sync_party_online_projection(
-    world: &mut crate::world::World,
-    member_names: &[String],
-    leader: &str,
-) {
-    for member_name in member_names {
-        if let Some(member) = world.online.get_mut(member_name) {
-            member.party_leader = if member_name == leader {
-                String::new()
-            } else {
-                leader.to_string()
-            };
-        }
-    }
-}
-
 /// A chat line that starts with `/` after the server commands have had
 /// their turn (source `m_ChatBox.m_Text[0] == '/'`).
 fn is_unknown_chat_command(text: &str) -> bool {
@@ -26081,36 +26006,6 @@ fn non_leader_team_member(world: &crate::world::World, name: &str) -> bool {
         .parties
         .find_by_member(name)
         .is_some_and(|party| party.leader != name)
-}
-
-fn publish_private_team_update(
-    world: &crate::world::World,
-    members: &[String],
-    exclude: &str,
-    message: &S2cMsg,
-) {
-    for member in members {
-        if member == exclude {
-            continue;
-        }
-        world.mailboxes.messages.post(member, message.clone());
-    }
-}
-
-pub(crate) fn publish_private_team_message(
-    world: &crate::world::World,
-    exclude: &str,
-    message: &S2cMsg,
-) -> bool {
-    let S2cMsg::TeamUpdate { members, .. } = message else {
-        return false;
-    };
-    let recipients = members
-        .iter()
-        .map(|member| member.name.clone())
-        .collect::<Vec<_>>();
-    publish_private_team_update(world, &recipients, exclude, message);
-    true
 }
 
 fn execute_source_item_use_in(

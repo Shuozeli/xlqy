@@ -489,6 +489,7 @@ async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25
     let task = tokio::spawn(tick_loop(
         world.clone(),
         "unused-before-minute-boundary".into(),
+        crate::session::tick_hooks(),
     ));
     wait_world(&world, |w| w.source_reward_timer_ticks == 1).await;
     // Act
@@ -513,7 +514,11 @@ async fn the_world_tick_runs_on_the_world_owner() {
     let world = crate::world::share(world);
 
     // Act
-    let task = tokio::spawn(tick_loop(world.clone(), "unused".into()));
+    let task = tokio::spawn(tick_loop(
+        world.clone(),
+        "unused".into(),
+        crate::session::tick_hooks(),
+    ));
     wait_world(&world, |w| w.source_reward_timer_ticks == 1).await;
     let posted = world.run(|w, _| w.source_reward_timer_ticks).await;
     task.abort();
