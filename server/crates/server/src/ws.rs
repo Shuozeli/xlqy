@@ -1487,6 +1487,9 @@ where
                 },
             );
         }
+        // The view rests in the world between handlers (stage 3c): each handler
+        // takes it and puts it back (`XlqySession::take_view`).
+        crate::world::start_view(&world, &player, &mut visibility, &mut map_rx).await;
         let inbound_idle = session_guard::inbound_idle_timeout(&player.name);
         let mut handler = session_handler::XlqySession {
             world: &world,
