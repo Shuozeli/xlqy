@@ -895,10 +895,12 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
     Ok(())
 }
 
-/// The entry point that handles `msg` in `phase` ([`crate::commands`]);
-/// `None` for a command this phase ignores.
-pub(super) fn command_handler(msg: &xlqy3_shared::models::C2sMsg, phase: Phase) -> Option<Handler> {
-    engine_session::lobby::allowed(&crate::commands::COMMANDS, msg.name(), phase)
+/// What the phase gate does with `msg` in `phase` ([`crate::commands`]).
+pub(super) fn command_handler(
+    msg: &xlqy3_shared::models::C2sMsg,
+    phase: Phase,
+) -> engine_session::lobby::Gate<Handler> {
+    engine_session::lobby::gate(&crate::commands::COMMANDS, msg.name(), phase)
 }
 
 /// Answer a ping before the session loop runs: the login phase writes

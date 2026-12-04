@@ -420,7 +420,7 @@ pub enum Effect<G: Game> {
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
   2026-12-04 定：2c 先做"命令表 + 阶段闸门"，不搬处理函数。盘点后在线分派比原计划大得多：`handle_authenticated_input`（1,111 行）之后还有 `handle_msg_inner`（6,819 行，45 个顶层分支），两者之间是任务 VM 准备、发布顺序和事务提交。把这 8,000 行分支拆进模块只是游戏内部的代码组织，不是引擎和游戏的边界，风险却很大。引擎边界需要的是：引擎知道有哪些命令、各自允许在哪些会话阶段、将来在哪个执行域运行，并由引擎的闸门挡住阶段不对的命令。
   - **2c-1 命令表（`engine_session::commands`）**：`Registry<H>` 登记命令名、`Phases`（登录 / 选角 / 在线）、`Domain`（连接 / 地图 / realm）和游戏自己的处理标记 `H`；`route(name, phase)` 给出 `Run` / `WrongPhase` / `Unregistered`。仙侣奇缘的 `commands::COMMANDS` 登记全部 108 个 `C2sMsg`（`C2sMsg::name()` / `C2sMsg::NAMES`，测试保证一个不漏），三个入口（登录循环、选角循环、在线 `on_frame`）先查表再分派，取代原来"逐个探测"的写法。阶段不对或未登记的命令照旧忽略（原来的各阶段代码就是忽略）；改成断开连接是单独的一步。demo-grid 也用命令表。
-  - **2c-2（以后）**：阶段不对的命令断开连接（Veloren）；第 3b 阶段按 `Domain` 把命令送到地图或 realm 所有者。
+  - **2c-2 阶段不对的命令（2026-12-05）**：引擎的命令表可以选 `OutOfPhase::Ignore`（丢掉，保留连接）或 `OutOfPhase::Disconnect`（断开，Veloren 的做法），`lobby::gate` 是唯一的闸门，返回 `Gate::{Run, Ignore, Disconnect}`；登录、选角循环和在线的 `on_frame` 都用它。demo-grid 选断开，有两个真服务器测试（登录前发聊天、在线时再登录都被断开）。仙侣奇缘先保持忽略：审计三个客户端发现手机和网页伴侣客户端只在当前连接进入世界之后才发在线命令，但 Bevy 客户端（网页和原生）会在角色列表、创建角色和登录界面发在线命令（快捷键 Z 坐下、Q 上下坐骑、G 商城、J 日志、两次 R 取消交易都不看当前界面；J 还会让日志请求一直挂着，进游戏后日志窗口不再加载），自动重连时新连接还没进入世界，界面和快捷键却仍然可用，走路、技能、聊天、语言切换都可能在登录或选角阶段到达。现在就断开会把这些玩家踢下线。先在 Bevy 客户端加发送闸门（当前连接进入世界之前不发在线命令），等旧客户端都更新后再把仙侣奇缘的命令表改成断开。第 3b 阶段（如果做）按 `Domain` 把命令送到地图或 realm 所有者。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
   - **2d-2 顶号与停机（`engine_session::takeover`、`engine_session::shutdown`）**：`Takeover` 信号（请求、重启标记、强制、中止任务，实现驱动器的 `Signal`）；`escalate(sessions, reason, grace, force_grace, still_held)` 统一了顶号和平滑重启的"请求 → 等待 → 强制 → 等待"，报告 `Released` / `ReleasedAfterForce` / `Stuck`；`stop_requested()` 等 SIGTERM 或 Ctrl-C。游戏保留策略：哪些会话属于一个账号、旧客户端重连保护、踢下线文字，以及 `Stuck` 时怎么办（仙侣奇缘：中止任务，在没有断线存档正在写入时不存档释放角色）。
   - **2d-3 登录与选角循环（`engine_session::lobby`）**：引擎跑登录阶段和选角阶段：取帧、用游戏的解码器解码、查命令表，只把本阶段允许的命令交给游戏的 `login` / `select` 钩子；钩子自己回复并说明下一步（`LoginStep::{Continue, Authenticated, Entered, Leave}`、`SelectStep::{Continue, Selected, Leave}`）。`lobby::allowed` 是唯一的阶段闸门，在线阶段的 `on_frame` 也用它。仙侣奇缘的 `ws::login_phase` 改为 `XlqyLobby`；demo-grid 登录后直接 `Entered`（没有选角）。
@@ -524,7 +524,8 @@ pub enum Effect<G: Game> {
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [x] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱、2b-5 引擎后写缓冲；2b-4 并入 3c；交易类同步存盘随 3a）
 - [x] 第 2c 阶段：命令注册表（2c-1：命令表、会话阶段、执行域和阶段闸门；处理函数不搬，见 2c 说明）
-- [ ] 第 2c-2 阶段：阶段不对的命令断开连接
+- [x] 第 2c-2 阶段：阶段不对的命令断开连接（引擎：`Registry::out_of_phase`（`OutOfPhase::Ignore` / `Disconnect`）和统一的闸门 `lobby::gate`，登录、选角、在线三处都走它；demo-grid 断开；仙侣奇缘暂时忽略，原因见 2c-2 说明）
+- [ ] 旧客户端都更新之后（发布节奏，不是引擎工作）：仙侣奇缘的命令表改为 `OutOfPhase::Disconnect`（先修 Bevy 客户端的发送闸门），第 4-3 步去掉原协议
 - [x] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint`、账号级在线表 `engine_session::online`；顶号改为重新绑定在 3a 完成，#77）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
@@ -599,3 +600,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：第 2d 阶段收尾：账号级在线表进引擎（`engine_session::online::Online`）。仙侣奇缘原来在 `World` 上有两张表（连着客户端的 `character_sessions` 和离线托管的 `managed_characters`），"角色已经在线""帐号已经在线"、令牌校验、托管交接和重连各自写一遍；现在是一张 `World::owners`，登录用 `claim`，令牌校验用 `owns`，重连用 `unpark`，改名用 `rekey`，整张表的账号检查用 `account_online`。demo-grid 的房间也换成它。行为不变。
 - 2026-12-05：第 3 阶段完成标准之一：`world` 不再引用 `session`。原来世界代码有 8 处直接调用会话层：组队投影和过期（`expire_team_grace` 等）、删掉 NPC 时清玩家的目标、顶号记录 `RecentTakeovers`、自动换物的运行记录、世界 tick 里的任务入口和全服经验提交。现在组队投影、社交通知、顶号记录、换物记录放进 `world/` 的子模块，玩家目标清理放进独立的 `player_targets`，会话层从那里引用；全服经验仍是会话层的代码，由启动世界 tick 的一方通过 `TickHooks` 传进来（`session::tick_hooks`）。边界检查脚本新增一条：`world.rs` 和 `world/` 的非测试代码不能出现 `crate::session`。行为不变。
 - 2026-12-05：第 3c 阶段收尾：新 crate `engine-sync`，`Known<K>` 记一个客户端被介绍过的实体。`engine_space::Interest` 每个观察者的集合和仙侣奇缘 `SessionVisibility` 的 `visible_ids` / `source_ids` 都换成它。按格缩小投递、每格只编码一次按测量暂缓，字段级复制标记不做（理由见第 3 阶段 3c）。第 3a、3c 阶段完成；3b 是扩容步骤，按测量暂缓。行为不变。
+- 2026-12-05：第 2c-2 阶段：引擎命令表加 `OutOfPhase`，闸门 `lobby::gate` 统一处理阶段不对和没登记的命令（忽略或断开）。demo-grid 断开；仙侣奇缘先忽略：审计发现 Bevy 客户端会在大厅界面和自动重连期间发在线命令（细节见 2c-2 说明），等客户端加发送闸门、旧客户端更新后再改。行为不变。
