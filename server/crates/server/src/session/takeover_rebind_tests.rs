@@ -51,12 +51,11 @@ async fn parked(until: Instant) -> Parked {
     let token = register_online_player(&world, ACCOUNT, &stored)
         .await
         .unwrap();
-    let (combat, vending, remote_recall) = {
+    let (combat, remote_recall) = {
         let mut world = world.lease().await;
         world.online.get_mut(&stored.name).unwrap().level = 31;
         (
             world.mailboxes.combat.take_receiver(&stored.name).unwrap(),
-            world.mailboxes.vending.take_receiver(&stored.name).unwrap(),
             world
                 .mailboxes
                 .remote_recall
@@ -72,7 +71,6 @@ async fn parked(until: Instant) -> Parked {
         revision,
         &token,
         combat,
-        vending,
         remote_recall,
         Some(until),
     )

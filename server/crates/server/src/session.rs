@@ -130,6 +130,8 @@ mod team_variable_owner_tests;
 #[cfg(test)]
 mod rename_owner_tests;
 #[cfg(test)]
+mod remote_recall_owner_tests;
+#[cfg(test)]
 mod tower_e2e_tests;
 mod treasure;
 #[cfg(test)]
@@ -825,38 +827,6 @@ pub(crate) fn take_combat_reward_receiver_in(
         .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("combat reward receiver already taken"))
 }
-
-pub(crate) async fn take_vending_receiver(
-    world: &SharedWorld,
-    account: &str,
-    player: &PlayerState,
-    token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
-    world_job::on_world(world, |job_world| {
-        take_vending_receiver_in(&mut *job_world, account, player, token)
-    })
-    .await
-}
-
-/// [`take_vending_receiver`] on the world itself (inside a world job).
-pub(crate) fn take_vending_receiver_in(
-    world: &mut crate::world::World,
-    account: &str,
-    player: &PlayerState,
-    token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
-    anyhow::ensure!(owns_session, "vending receiver session owner mismatch");
-    world
-        .mailboxes
-        .vending
-        .take_receiver(&player.name)
-        .ok_or_else(|| anyhow::anyhow!("vending receiver already taken"))
-}
-
 pub(crate) async fn take_gold_update_receiver(
     world: &SharedWorld,
     account: &str,
@@ -1027,7 +997,6 @@ pub(crate) struct ConnectedCharacterOwnership {
     pub session_token: String,
     pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
     pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
         tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
@@ -1042,7 +1011,6 @@ pub(crate) struct ConnectedCharacterOwnership {
 pub(crate) struct SessionChannels {
     pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
     pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
         tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
@@ -1058,7 +1026,6 @@ pub(crate) struct SessionChannels {
 pub(crate) enum SessionChannelEvent {
     NpcHit(crate::world::NpcAggroHit),
     CombatReward(crate::world::CombatSessionEvent),
-    Vending(crate::world::VendingSessionEvent),
     GoldUpdate(crate::world::GoldUpdateSessionEvent),
     RemoteRecall(crate::world::RemoteRecallSessionEvent),
     FriendList(crate::world::FriendListSessionEvent),
@@ -1081,7 +1048,6 @@ impl SessionChannels {
             Some(message) = self.session_message_rx.recv() => Some(SessionChannelEvent::SessionMessage(message)),
             Some(hit) = self.npc_hit_rx.recv() => Some(SessionChannelEvent::NpcHit(hit)),
             Some(reward) = self.combat_reward_rx.recv() => Some(SessionChannelEvent::CombatReward(reward)),
-            Some(event) = self.vending_rx.recv() => Some(SessionChannelEvent::Vending(event)),
             Some(event) = self.gold_update_rx.recv() => Some(SessionChannelEvent::GoldUpdate(event)),
             Some(event) = self.remote_recall_rx.recv() => Some(SessionChannelEvent::RemoteRecall(event)),
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
@@ -1144,11 +1110,6 @@ pub(crate) async fn deliver_session_channel_event(
                 .await
                 .context("combat reward transaction")?
         }
-        SessionChannelEvent::Vending(event) => {
-            advance_vending_event(account, revision, player, world, event)
-                .await
-                .context("vending transaction")?
-        }
         SessionChannelEvent::GoldUpdate(event) => {
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| {
@@ -1167,15 +1128,7 @@ pub(crate) async fn deliver_session_channel_event(
         }
         SessionChannelEvent::RemoteRecall(event) => {
             return deliver_remote_recall_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                writer,
-                map_rx,
-                visibility,
-                event,
+                account, revision, player, world, writer, map_rx, visibility, event,
             )
             .await
             .context("remote recall transaction");
@@ -1386,7 +1339,6 @@ async fn try_reconnect_managed_character(
         session_token,
         npc_hit_rx,
         combat_reward_rx: transfer.combat_reward_rx,
-        vending_rx: transfer.vending_rx,
         gold_update_rx,
         remote_recall_rx: transfer.remote_recall_rx,
         session_message_rx,
@@ -1429,7 +1381,6 @@ pub(crate) async fn admit_character_session(
             npc_hit_rx: take_npc_hit_receiver(world, account, &player, &session_token).await?,
             combat_reward_rx: take_combat_reward_receiver(world, account, &player, &session_token)
                 .await?,
-            vending_rx: take_vending_receiver(world, account, &player, &session_token).await?,
             gold_update_rx: take_gold_update_receiver(world, account, &player, &session_token)
                 .await?,
             remote_recall_rx: take_remote_recall_receiver(world, account, &player, &session_token)
@@ -1657,7 +1608,6 @@ pub(crate) async fn transition_connected_to_managed(
     revision: i64,
     session_token: &str,
     combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
     detached_until: Option<std::time::Instant>,
 ) -> Result<()> {
@@ -1735,7 +1685,6 @@ pub(crate) async fn transition_connected_to_managed(
             player,
             revision,
             combat_reward_rx,
-            vending_rx,
             remote_recall_rx,
             command_rx,
             detached_until,
@@ -1934,7 +1883,6 @@ async fn run_managed_character(
     mut player: PlayerState,
     mut revision: i64,
     mut combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    mut vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     mut remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<
         crate::world::RemoteRecallSessionEvent,
     >,
@@ -2029,7 +1977,6 @@ async fn run_managed_character(
                             player,
                             revision,
                             combat_reward_rx,
-                            vending_rx,
                             remote_recall_rx,
                         };
                         match response.send(transfer) {
@@ -2038,7 +1985,6 @@ async fn run_managed_character(
                                 player = returned.player;
                                 revision = returned.revision;
                                 combat_reward_rx = returned.combat_reward_rx;
-                                vending_rx = returned.vending_rx;
                                 remote_recall_rx = returned.remote_recall_rx;
                                 let mut world = world.lease().await;
                                 if let Some(managed) =
@@ -2119,46 +2065,52 @@ async fn run_managed_character(
                 })
                 .await;
             }
+            // Events hold the character's key like the timer does (stage 3a).
             Some(event) = combat_reward_rx.recv() => {
-                if let Err(error) = advance_combat_event(
-                    &account,
-                    &mut revision,
-                    &mut player,
-                    &world,
-                    &storage_url,
-                    event,
-                ).await {
-                    tracing::warn!(character = %player.name, %error, "managed combat reward failed");
-                }
-            }
-            Some(event) = vending_rx.recv() => {
-                if let Err(error) = advance_vending_event(
-                    &account,
-                    &mut revision,
-                    &mut player,
-                    &world,
-                    event,
-                ).await {
-                    tracing::warn!(character = %player.name, %error, "managed vending event failed");
-                }
+                world_job::storage::acting_for(holder, async {
+                    let hold =
+                        world_job::storage::hold_character(&world, &mut player, &mut revision)
+                            .await;
+                    if let Err(error) = advance_combat_event(
+                        &account,
+                        &mut revision,
+                        &mut player,
+                        &world,
+                        &storage_url,
+                        event,
+                    ).await {
+                        tracing::warn!(character = %player.name, %error, "managed combat reward failed");
+                    }
+                    world_job::storage::settle_character(&world, &player.name, &mut revision, hold)
+                        .await;
+                })
+                .await;
             }
             Some(event) = remote_recall_rx.recv() => {
-                crate::world::take_view(&world, &player.name, &mut visibility, &mut map_rx).await;
-                let delivered = deliver_remote_recall_event(
-                    &account,
-                    &mut revision,
-                    &mut player,
-                    &world,
-                    &storage_url,
-                    &mut writer,
-                    &mut map_rx,
-                    &mut visibility,
-                    event,
-                ).await;
-                crate::world::put_view(&world, &player, &mut visibility, &mut map_rx).await;
-                if let Err(error) = delivered {
-                    tracing::warn!(character = %player.name, %error, "managed remote-owner event failed");
-                }
+                world_job::storage::acting_for(holder, async {
+                    let hold =
+                        world_job::storage::hold_character(&world, &mut player, &mut revision)
+                            .await;
+                    crate::world::take_view(&world, &player.name, &mut visibility, &mut map_rx)
+                        .await;
+                    let delivered = deliver_remote_recall_event(
+                        &account,
+                        &mut revision,
+                        &mut player,
+                        &world,
+                        &mut writer,
+                        &mut map_rx,
+                        &mut visibility,
+                        event,
+                    ).await;
+                    crate::world::put_view(&world, &player, &mut visibility, &mut map_rx).await;
+                    if let Err(error) = delivered {
+                        tracing::warn!(character = %player.name, %error, "managed remote-owner event failed");
+                    }
+                    world_job::storage::settle_character(&world, &player.name, &mut revision, hold)
+                        .await;
+                })
+                .await;
             }
         }
     }
@@ -7807,6 +7759,43 @@ fn vending_result(
     }
 }
 
+/// A buyer's word on another seller's stall, in the world: the seller's copy
+/// and row revision move together and its client sees the new list.
+fn post_seller_word_in(
+    world: &mut crate::world::World,
+    seller_name: &str,
+    author: &str,
+    word: &str,
+) -> std::result::Result<Vec<xlqy3_shared::models::VendingWord>, crate::vending::VendingError> {
+    let unavailable = crate::vending::VendingError("seller-unavailable");
+    let mut seller = world.online.get(seller_name).cloned().ok_or(unavailable)?;
+    let account = world
+        .process_player_account(seller_name)
+        .ok_or(unavailable)?
+        .to_owned();
+    let mut revision = world
+        .storage_revisions
+        .get(seller_name)
+        .copied()
+        .ok_or(unavailable)?;
+    crate::vending::post_word(&mut seller, author, word)?;
+    world.snapshot_player_nonblocking(&account, &mut revision, &seller);
+    let words = crate::vending::words(&seller);
+    world.mailboxes.messages.post(
+        seller_name,
+        S2cMsg::VendingWords {
+            seller_id: crate::world::player_entity_id(seller_name),
+            seller_name: seller_name.to_owned(),
+            words: words.clone(),
+        },
+    );
+    world.online.insert(seller_name.to_owned(), seller);
+    world
+        .storage_revisions
+        .insert(seller_name.to_owned(), revision);
+    Ok(words)
+}
+
 async fn execute_vending_words_command(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -7852,7 +7841,10 @@ async fn execute_vending_words_command(
     if command == VendingCommand::DeleteWord {
         return Err(crate::vending::VendingError("vending-word-owner-only"));
     }
-    let remote = world_job::run(world, player, |world, job_player| {
+    // Another seller's words live on the world's copy of that seller (stage
+    // 3a): read there; a post holds the seller like a purchase does, then
+    // changes its copy, queues its row and tells its client.
+    let seller_name = world_job::run(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             world
                 .online
@@ -7861,39 +7853,37 @@ async fn execute_vending_words_command(
                     crate::world::player_entity_id(&seller.name) == target_id
                         && seller.map == player.map
                 })
-                .and_then(|seller| {
-                    world
-                        .mailboxes
-                        .vending
-                        .address(&seller.name)
-                        .map(|sender| (seller.name.clone(), sender))
-                })
+                .filter(|seller| world.mailboxes.has_owner(&seller.name))
+                .map(|seller| seller.name.clone())
         })
     })
     .await;
-    let Some((seller_name, sender)) = remote else {
+    let Some(seller_name) = seller_name else {
         return Err(crate::vending::VendingError("seller-unavailable"));
     };
-    let operation = match command {
-        VendingCommand::ViewWords => crate::world::VendingWordsOperation::View,
-        VendingCommand::PostWord => crate::world::VendingWordsOperation::Post {
-            author: player.name.clone(),
-            word: word.to_owned(),
-        },
+    let words = match command {
+        VendingCommand::ViewWords => world_job::on_world(world, |world| {
+            world.online.get(&seller_name).map(crate::vending::words)
+        })
+        .await
+        .ok_or(crate::vending::VendingError("seller-unavailable"))?,
+        VendingCommand::PostWord => {
+            let Ok(_hold) = tokio::time::timeout(
+                VENDING_SELLER_WAIT,
+                world_job::storage::gate_keys(world, vec![seller_name.clone()]),
+            )
+            .await
+            else {
+                return Err(crate::vending::VendingError("seller-unavailable"));
+            };
+            let author = player.name.clone();
+            world_job::on_world(world, |world| {
+                post_seller_word_in(world, &seller_name, &author, word)
+            })
+            .await?
+        }
         _ => return Err(crate::vending::VendingError("invalid-vending-word-command")),
     };
-    let (response, receiver) = tokio::sync::oneshot::channel();
-    sender
-        .send(crate::world::VendingSessionEvent::Words(
-            crate::world::VendingWordsRequest {
-                operation,
-                response,
-            },
-        ))
-        .map_err(|_| crate::vending::VendingError("seller-unavailable"))?;
-    let words = receiver
-        .await
-        .map_err(|_| crate::vending::VendingError("seller-unavailable"))??;
     Ok((target_id.to_owned(), seller_name, words, false))
 }
 
@@ -7937,77 +7927,6 @@ pub(crate) fn advance_gold_update_event_in(
     }
     Ok(messages)
 }
-
-/// Apply a tentative purchase inside the seller's owning session. The seller
-/// does not publish or adopt it until the buyer acknowledges that the atomic
-/// two-row storage transaction committed.
-pub(crate) async fn advance_vending_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    event: crate::world::VendingSessionEvent,
-) -> Result<Vec<S2cMsg>> {
-    match event {
-        crate::world::VendingSessionEvent::Words(request) => {
-            advance_vending_words_event(account, revision, player, world, request).await
-        }
-    }
-}
-
-async fn advance_vending_words_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    request: crate::world::VendingWordsRequest,
-) -> Result<Vec<S2cMsg>> {
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |job_world, player| {
-            advance_vending_words_event_in(account, revision, player, job_world, request)
-        })
-    })
-    .await
-}
-
-/// [`advance_vending_words_event`] on the world itself (inside a world job).
-fn advance_vending_words_event_in(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &mut crate::world::World,
-    request: crate::world::VendingWordsRequest,
-) -> Result<Vec<S2cMsg>> {
-    let mut changed = false;
-    let result = match request.operation {
-        crate::world::VendingWordsOperation::View => Ok(crate::vending::words(player)),
-        crate::world::VendingWordsOperation::Post { author, word } => {
-            crate::vending::post_word(player, &author, &word).map(|_| {
-                changed = true;
-                crate::vending::words(player)
-            })
-        }
-    };
-    if changed {
-        world.snapshot_player_nonblocking(account, revision, player);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-    }
-    let outgoing = result.as_ref().ok().map(|words| S2cMsg::VendingWords {
-        seller_id: crate::world::player_entity_id(&player.name),
-        seller_name: player.name.clone(),
-        words: words.clone(),
-    });
-    let response = result.clone();
-    let _ = request.response.send(response);
-    Ok(if changed {
-        outgoing.into_iter().collect()
-    } else {
-        Vec::new()
-    })
-}
-
 struct RemoteRecallAdvance {
     messages: Vec<S2cMsg>,
     session_publication: Option<SessionTeleportPublication>,
@@ -8022,230 +7941,6 @@ impl RemoteRecallAdvance {
             world_publication: None,
         }
     }
-}
-
-/// Prepare a source `SendSpcRecall` relocation inside the target character's
-/// owning session. The tentative player stays private until the initiating
-/// session acknowledges an atomic database commit.
-async fn advance_remote_recall_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    event: crate::world::RemoteRecallSessionEvent,
-) -> Result<RemoteRecallAdvance> {
-    let crate::world::RemoteRecallSessionEvent::Prepare(request) = event else {
-        anyhow::bail!("non-recall event reached the recall advance");
-    };
-    let crate::world::RemoteRecallRequest {
-        actor_name,
-        destination_map,
-        destination_x,
-        destination_y,
-        interaction_id,
-        policy,
-        response,
-    } = request;
-    if actor_name == player.name {
-        let _ = response.send(Err("recall target is the initiating character".into()));
-        return Ok(RemoteRecallAdvance::empty());
-    }
-    let rejection = world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| match policy {
-            crate::task_ir::TaskRemoteRecallPolicy::RandomFate { actor_gender } => {
-                (!world.maps.contains_key(&destination_map)
-                    || player.gender == actor_gender
-                    || !player.partner.is_empty()
-                    || !world
-                        .maps
-                        .get(&player.map)
-                        .is_some_and(|map| map.pk_mode < 2))
-                .then(|| xlqy3_shared::tr!("没有找到和你有缘分的人").to_string())
-            }
-            crate::task_ir::TaskRemoteRecallPolicy::NamedPlayer => {
-                if !world
-                    .maps
-                    .get(&destination_map)
-                    .is_some_and(|map| map.pk_mode < 2)
-                {
-                    Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
-                } else if !world
-                    .maps
-                    .get(&player.map)
-                    .is_some_and(|map| map.pk_mode < 2)
-                {
-                    Some(xlqy3_shared::tr!("对方所在的地图不能召唤").into())
-                } else if player.on_sale {
-                    Some(xlqy3_shared::tr!("不能召唤正在摆摊的角色").into())
-                } else if crate::source_flags::active(player, crate::source_flags::PUNISH) {
-                    Some(xlqy3_shared::tr!("不能召唤正在流放的角色").into())
-                } else {
-                    None
-                }
-            }
-            crate::task_ir::TaskRemoteRecallPolicy::NamedRedPlayer => {
-                if !world
-                    .maps
-                    .get(&destination_map)
-                    .is_some_and(|map| map.pk_mode < 2)
-                {
-                    Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
-                } else if player.honor < crate::social::RED_NAME_VALUE {
-                    Some(xlqy3_shared::tr!("不能召唤白名的角色").into())
-                } else if crate::source_flags::active(player, crate::source_flags::PUNISH) {
-                    Some(xlqy3_shared::tr!("不能召唤正在流放的角色").into())
-                } else if !world
-                    .maps
-                    .get(&player.map)
-                    .is_some_and(|map| map.pk_mode < 2)
-                {
-                    Some(xlqy3_shared::tr!("对方所在的地图不能召唤").into())
-                } else {
-                    None
-                }
-            }
-            crate::task_ir::TaskRemoteRecallPolicy::TeamMember { party_id } => {
-                if !world
-                    .maps
-                    .get(&destination_map)
-                    .is_some_and(|map| map.pk_mode < 2)
-                {
-                    Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
-                } else {
-                    let actor_party = world.parties.find_by_member(&actor_name);
-                    let target_party = world.parties.find_by_member(&player.name);
-                    let same_live_party = actor_party
-                        .is_some_and(|party| party.id == party_id && party.leader == actor_name)
-                        && target_party.is_some_and(|party| party.id == party_id);
-                    (!same_live_party
-                        || !world
-                            .data
-                            .source_portals
-                            .source_recall_region_matches(&destination_map, &player.map))
-                    .then(String::new)
-                }
-            }
-        })
-    })
-    .await;
-    if let Some(message) = rejection {
-        let _ = response.send(Err(message));
-        return Ok(RemoteRecallAdvance::empty());
-    }
-
-    let before = player.clone();
-    let mut target = before.clone();
-    target.map = destination_map;
-    target.x = destination_x;
-    target.y = destination_y;
-    // The recall's EnterMap makes the source client DoStand.
-    stand_after_enter_map(&mut target);
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::RemoteRecallProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(RemoteRecallAdvance::empty());
-    }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(RemoteRecallAdvance::empty()),
-        Err(_) => {
-            // The initiating connection may disappear after committing but
-            // before acknowledging. Reconcile only when the CAS row advanced;
-            // otherwise the private proposal was never durable.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(RemoteRecallAdvance::empty());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = target;
-        })
-    })
-    .await;
-    *revision = next_revision;
-
-    let (view, npcs, items, pk_mode, destination_rx) = {
-        let world = world.lease().await;
-        let map = world
-            .maps
-            .get(&player.map)
-            .ok_or_else(|| anyhow::anyhow!("committed recall destination map is unavailable"))?;
-        (
-            world.client_view(&player.map, player.x, player.y),
-            world.visible_entities_at(&player.map, player.x, player.y, &player.name),
-            world.visible_floor_items_at(&player.map, player.x, player.y),
-            map.pk_mode,
-            Some(map.subscribe()),
-        )
-    };
-    let action = player_action_result(
-        player,
-        ActionKind::Teleport,
-        ActionResultKind::Accepted,
-        &crate::world::player_entity_id(&actor_name),
-        &format!("task-recall/{interaction_id}"),
-        player.x,
-        player.y,
-        "",
-        0,
-        &player.map,
-        "",
-    );
-    // Owned before the statement: a guard temporary would live through it.
-    let portals = world
-        .lease()
-        .await
-        .data
-        .source_portals
-        .portal_markers(&player.map);
-    let enter_map = S2cMsg::EnterMap {
-        map_id: player.map.clone(),
-        x: player.x,
-        y: player.y,
-        direction: Some(player.move_direction),
-        npcs: npcs.clone(),
-        items: items.clone(),
-        pk_mode,
-        portals,
-    };
-    let motion_plans = npc_motion::plans_for_projection(world, &player.map, &enter_map).await;
-    let mut messages = vec![action.clone(), enter_map];
-    messages.extend(motion_plans);
-    Ok(RemoteRecallAdvance {
-        messages,
-        session_publication: Some(SessionTeleportPublication {
-            map_rx: destination_rx,
-            visibility: SessionVisibility::new_with_items(
-                &player.name,
-                &player.map,
-                view,
-                &npcs,
-                &items,
-            ),
-        }),
-        world_publication: Some(TeleportPublication {
-            old_map: before.map.clone(),
-            old_player: before,
-            player: player.clone(),
-            action,
-        }),
-    })
 }
 
 /// One teammate's side of a remote teammate mutation, planned on its world
@@ -8983,7 +8678,6 @@ pub(crate) async fn deliver_remote_recall_event(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    storage_url: &str,
     writer: &mut Out,
     map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
@@ -9007,25 +8701,6 @@ pub(crate) async fn deliver_remote_recall_event(
                 account, revision, player, world, writer, map_rx, visibility, event,
             ))
             .await
-        }
-        crate::world::RemoteRecallSessionEvent::Prepare(request) => {
-            let advance = advance_remote_recall_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                crate::world::RemoteRecallSessionEvent::Prepare(request),
-            )
-            .await?;
-            let write_result = write_s2c_messages(writer, &advance.messages);
-            if let Some(publication) = advance.session_publication {
-                publication.publish(map_rx, visibility);
-            }
-            if let Some(publication) = advance.world_publication {
-                publication.publish(world).await;
-            }
-            write_result
         }
         crate::world::RemoteRecallSessionEvent::GuildProjection(event) => {
             world_job::run(world, player, |job_world, job_player| {
@@ -9879,7 +9554,7 @@ async fn handle_direct_trade_command(
                 }
                 (session.clone(), finalize, partner_name)
             };
-            if finalize && world.mailboxes.vending.address(&partner_name).is_none() {
+            if finalize && !world.mailboxes.has_owner(&partner_name) {
                 return Err("partner-unavailable");
             }
             Ok((snapshot, finalize))
@@ -9997,7 +9672,7 @@ async fn handle_vending_purchase(
             .online
             .values()
             .find(|seller| crate::world::player_entity_id(&seller.name) == seller_id)
-            .filter(|seller| world.mailboxes.vending.address(&seller.name).is_some())
+            .filter(|seller| world.mailboxes.has_owner(&seller.name))
             .map(|seller| seller.name.clone())
     })
     .await;
@@ -11184,9 +10859,27 @@ struct PlayerIdentityPublication {
     player: Box<PlayerState>,
 }
 
+/// One recalled character, planned in the world (stage 3a): its row is
+/// written with the actor's, and its key is held until the command ends.
 struct PreparedRemoteRecall {
-    proposal: crate::world::RemoteRecallProposal,
+    recall: PlannedRemoteRecall,
+    target_account: String,
+    target_revision: i64,
+    _hold: world_job::storage::KeyHold,
 }
+
+/// What a committed recall applies to the world.
+struct PlannedRemoteRecall {
+    /// The character as it was, and as it is written (moved).
+    before: PlayerState,
+    target: PlayerState,
+    actor_name: String,
+    interaction_id: String,
+}
+
+/// How long a recall waits for the target's owner to finish a handler (the
+/// old proposal round trip's limit).
+const RECALL_TARGET_WAIT: Duration = Duration::from_secs(5);
 
 /// One teammate's planned mutation (stage 3a): its row is written with the
 /// actor's, and its key is held until the command ends.
@@ -11662,48 +11355,24 @@ async fn prepare_remote_recall_intents(
             append_remote_recall_failure(response, &intent.unavailable_message).await?;
             continue;
         }
-        let (sender, expected_account) = {
-            // A world job (stage 3a-5, `session::world_job`).
-            let job_result = world_job::on_world(world, |job_world| {
-                let world = &mut *job_world;
-                let sender = world
-                    .online
-                    .contains_key(&intent.target_name)
-                    .then(|| world.mailboxes.remote_recall.address(&intent.target_name))
-                    .flatten();
-                let account = world
-                    .process_player_account(&intent.target_name)
-                    .map(str::to_string);
-                (sender, account)
-            })
-            .await;
-            job_result
-        };
-        let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
+        // Hold the target: its owner runs no handler until the command ends;
+        // one that does not come free in time is unavailable, as before.
+        let Ok(hold) = tokio::time::timeout(
+            RECALL_TARGET_WAIT,
+            world_job::storage::gate_keys(world, vec![intent.target_name.clone()]),
+        )
+        .await
+        else {
             append_remote_recall_failure(response, &intent.unavailable_message).await?;
             continue;
         };
-
-        let (proposal_tx, proposal_rx) = tokio::sync::oneshot::channel();
-        let request = crate::world::RemoteRecallRequest {
-            actor_name: actor.name.clone(),
-            destination_map: intent.destination_map.clone(),
-            destination_x: intent.destination_x,
-            destination_y: intent.destination_y,
-            interaction_id: intent.interaction_id,
-            policy: intent.policy,
-            response: proposal_tx,
-        };
-        if sender
-            .send(crate::world::RemoteRecallSessionEvent::Prepare(request))
-            .is_err()
-        {
-            append_remote_recall_failure(response, &intent.unavailable_message).await?;
-            continue;
-        }
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), proposal_rx).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) => {
+        let planned = world_job::on_world(world, |world| {
+            plan_remote_recall_in(world, &actor.name, &intent)
+        })
+        .await;
+        let (before, target_account, target_revision) = match planned {
+            Ok(planned) => planned,
+            Err(message) => {
                 append_remote_recall_failure(
                     response,
                     if message.is_empty() {
@@ -11715,34 +11384,159 @@ async fn prepare_remote_recall_intents(
                 .await?;
                 continue;
             }
-            Ok(Err(_)) | Err(_) => {
-                append_remote_recall_failure(response, &intent.unavailable_message).await?;
-                continue;
-            }
         };
-        let valid = proposal.target.name == intent.target_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && proposal.target.map == intent.destination_map
-            && proposal.target.x == intent.destination_x
-            && proposal.target.y == intent.destination_y;
-        if !valid {
-            let _ = proposal.commit.send(None);
-            append_remote_recall_failure(response, &intent.unavailable_message).await?;
-            continue;
-        }
-        prepared.push(PreparedRemoteRecall { proposal });
+        let mut target = before.clone();
+        target.map = intent.destination_map;
+        target.x = intent.destination_x;
+        target.y = intent.destination_y;
+        // The recall's EnterMap makes the source client DoStand.
+        stand_after_enter_map(&mut target);
+        prepared.push(PreparedRemoteRecall {
+            recall: PlannedRemoteRecall {
+                before,
+                target,
+                actor_name: actor.name.clone(),
+                interaction_id: intent.interaction_id,
+            },
+            target_account,
+            target_revision,
+            _hold: hold,
+        });
     }
     Ok(prepared)
 }
 
-fn reject_remote_recall_proposals(prepared: Vec<PreparedRemoteRecall>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
+/// The target's side of a source `SendSpcRecall`, checked on the world's
+/// copy: the character as it is, its account and its row revision, or the
+/// message the actor sees (empty: the intent's own "unavailable" line).
+fn plan_remote_recall_in(
+    world: &crate::world::World,
+    actor_name: &str,
+    intent: &crate::task_ir::TaskRemoteRecallIntent,
+) -> std::result::Result<(PlayerState, String, i64), String> {
+    let name = &intent.target_name;
+    // Only a character with an owner (a session or offline trust) is
+    // recalled, as before.
+    world
+        .mailboxes
+        .remote_recall
+        .address(name)
+        .ok_or_else(String::new)?;
+    let target = world.online.get(name).ok_or_else(String::new)?;
+    let account = world
+        .process_player_account(name)
+        .ok_or_else(String::new)?
+        .to_owned();
+    let revision = world
+        .storage_revisions
+        .get(name)
+        .copied()
+        .ok_or_else(String::new)?;
+    if let Some(message) = remote_recall_rejection_in(
+        world,
+        actor_name,
+        target,
+        &intent.policy,
+        &intent.destination_map,
+    ) {
+        return Err(message);
+    }
+    Ok((target.clone(), account, revision))
+}
+
+/// Why `player` cannot be recalled under `policy` (an empty message uses the
+/// intent's own line), or `None`.
+fn remote_recall_rejection_in(
+    world: &crate::world::World,
+    actor_name: &str,
+    player: &PlayerState,
+    policy: &crate::task_ir::TaskRemoteRecallPolicy,
+    destination_map: &str,
+) -> Option<String> {
+    match policy {
+        crate::task_ir::TaskRemoteRecallPolicy::RandomFate { actor_gender } => {
+            (!world.maps.contains_key(destination_map)
+                || player.gender == *actor_gender
+                || !player.partner.is_empty()
+                || !world
+                    .maps
+                    .get(&player.map)
+                    .is_some_and(|map| map.pk_mode < 2))
+            .then(|| xlqy3_shared::tr!("没有找到和你有缘分的人").to_string())
+        }
+        crate::task_ir::TaskRemoteRecallPolicy::NamedPlayer => {
+            if !world
+                .maps
+                .get(destination_map)
+                .is_some_and(|map| map.pk_mode < 2)
+            {
+                Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
+            } else if !world
+                .maps
+                .get(&player.map)
+                .is_some_and(|map| map.pk_mode < 2)
+            {
+                Some(xlqy3_shared::tr!("对方所在的地图不能召唤").into())
+            } else if player.on_sale {
+                Some(xlqy3_shared::tr!("不能召唤正在摆摊的角色").into())
+            } else if crate::source_flags::active(player, crate::source_flags::PUNISH) {
+                Some(xlqy3_shared::tr!("不能召唤正在流放的角色").into())
+            } else {
+                None
+            }
+        }
+        crate::task_ir::TaskRemoteRecallPolicy::NamedRedPlayer => {
+            if !world
+                .maps
+                .get(destination_map)
+                .is_some_and(|map| map.pk_mode < 2)
+            {
+                Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
+            } else if player.honor < crate::social::RED_NAME_VALUE {
+                Some(xlqy3_shared::tr!("不能召唤白名的角色").into())
+            } else if crate::source_flags::active(player, crate::source_flags::PUNISH) {
+                Some(xlqy3_shared::tr!("不能召唤正在流放的角色").into())
+            } else if !world
+                .maps
+                .get(&player.map)
+                .is_some_and(|map| map.pk_mode < 2)
+            {
+                Some(xlqy3_shared::tr!("对方所在的地图不能召唤").into())
+            } else {
+                None
+            }
+        }
+        crate::task_ir::TaskRemoteRecallPolicy::TeamMember { party_id } => {
+            if !world
+                .maps
+                .get(destination_map)
+                .is_some_and(|map| map.pk_mode < 2)
+            {
+                Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
+            } else {
+                let actor_party = world.parties.find_by_member(actor_name);
+                let target_party = world.parties.find_by_member(&player.name);
+                let same_live_party = actor_party
+                    .is_some_and(|party| party.id == *party_id && party.leader == actor_name)
+                    && target_party.is_some_and(|party| party.id == *party_id);
+                (!same_live_party
+                    || !world
+                        .data
+                        .source_portals
+                        .source_recall_region_matches(destination_map, &player.map))
+                .then(String::new)
+            }
+        }
     }
 }
 
-async fn commit_remote_recall_proposals(
+/// Nothing was asked of the targets: dropping the plans (and their holds on
+/// the targets) is the rejection.
+fn reject_remote_recalls(prepared: Vec<PreparedRemoteRecall>) {
+    drop(prepared);
+}
+
+async fn commit_remote_recalls(
     world: &SharedWorld,
     account: &str,
     revision: &mut i64,
@@ -11763,9 +11557,9 @@ async fn commit_remote_recall_proposals(
         }
         for prepared in &prepared {
             rows.push((
-                prepared.proposal.target_account.as_str(),
-                prepared.proposal.target_revision,
-                &prepared.proposal.target,
+                prepared.target_account.as_str(),
+                prepared.target_revision,
+                &prepared.recall.target,
             ));
         }
         save_players_request(world, storage_url, &rows).await
@@ -11773,28 +11567,118 @@ async fn commit_remote_recall_proposals(
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
-            reject_remote_recall_proposals(prepared);
+            reject_remote_recalls(prepared);
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<()> {
-        anyhow::ensure!(
-            revisions.len() == prepared.len() + usize::from(actor_changed),
-            "atomic recall save returned an incomplete revision set"
+    if revisions.len() != prepared.len() + usize::from(actor_changed) {
+        reject_remote_recalls(prepared);
+        return (
+            Err(anyhow::anyhow!(
+                "atomic recall save returned an incomplete revision set"
+            )),
+            hold,
         );
-        let mut revisions = revisions.into_iter();
-        if actor_changed {
-            *revision = revisions
-                .next()
-                .expect("validated atomic recall actor revision");
+    }
+    let mut revisions = revisions.into_iter();
+    if actor_changed {
+        *revision = revisions
+            .next()
+            .expect("validated atomic recall actor revision");
+    }
+    // The plans' own holds go after the world job: the storage hold covers
+    // the targets until the caller drops it.
+    let mut holds = Vec::with_capacity(prepared.len());
+    let mut recalled = Vec::with_capacity(prepared.len());
+    for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
+        holds.push(prepared._hold);
+        recalled.push((prepared.recall, target_revision));
+    }
+    world_job::on_world(world, |world| {
+        for (recall, target_revision) in recalled {
+            apply_remote_recall_in(world, recall, target_revision);
         }
-        for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
-            let _ = prepared.proposal.commit.send(Some(target_revision));
-        }
-        Ok(())
-    })();
-    (result, hold)
+    })
+    .await;
+    drop(holds);
+    (Ok(()), hold)
+}
+
+/// A committed recall, in the world (stages 3a and 3c): the target's copy
+/// and revision move together, its owner's view moves to the destination
+/// (the owner takes it with its next handler), its client gets the recall
+/// and the new map on its message lane, which the session reads before map
+/// events, and the players on both maps see it leave and arrive.
+fn apply_remote_recall_in(
+    world: &mut crate::world::World,
+    recall: PlannedRemoteRecall,
+    target_revision: i64,
+) {
+    let PlannedRemoteRecall {
+        before,
+        target,
+        actor_name,
+        interaction_id,
+    } = recall;
+    let name = target.name.clone();
+    // A character that left meanwhile is already saved where it went.
+    if !world.online.contains_key(&name) {
+        return;
+    }
+    world.online.insert(name.clone(), target.clone());
+    world
+        .storage_revisions
+        .insert(name.clone(), target_revision);
+    let Some(map) = world.maps.get(&target.map) else {
+        tracing::error!(character = %name, map = %target.map, "recall destination map is unavailable");
+        return;
+    };
+    let pk_mode = map.pk_mode;
+    let subscription = map.subscribe();
+    let view = world.client_view(&target.map, target.x, target.y);
+    let npcs = world.visible_entities_at(&target.map, target.x, target.y, &name);
+    let items = world.visible_floor_items_at(&target.map, target.x, target.y);
+    let action = player_action_result(
+        &target,
+        ActionKind::Teleport,
+        ActionResultKind::Accepted,
+        &crate::world::player_entity_id(&actor_name),
+        &format!("task-recall/{interaction_id}"),
+        target.x,
+        target.y,
+        "",
+        0,
+        &target.map,
+        "",
+    );
+    let enter_map = S2cMsg::EnterMap {
+        map_id: target.map.clone(),
+        x: target.x,
+        y: target.y,
+        direction: Some(target.move_direction),
+        npcs: npcs.clone(),
+        items: items.clone(),
+        pk_mode,
+        portals: world.data.source_portals.portal_markers(&target.map),
+    };
+    let motion_plans = npc_motion::plans_in(world, &target.map, &enter_map);
+    world.start_session_view(
+        &name,
+        crate::world::SessionView {
+            visibility: SessionVisibility::new_with_items(&name, &target.map, view, &npcs, &items),
+            subscription: Some(subscription),
+        },
+    );
+    for message in [action.clone(), enter_map].into_iter().chain(motion_plans) {
+        world.mailboxes.messages.post(&name, message);
+    }
+    TeleportPublication {
+        old_map: before.map.clone(),
+        old_player: before,
+        player: target,
+        action,
+    }
+    .publish_in(world);
 }
 
 async fn prepare_remote_teammate_mutation_intents(
@@ -15369,7 +15253,7 @@ async fn handle_authenticated_input(
     {
         Ok(prepared) => prepared,
         Err(error) => {
-            reject_remote_recall_proposals(prepared_remote_recalls);
+            reject_remote_recalls(prepared_remote_recalls);
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
@@ -15401,7 +15285,7 @@ async fn handle_authenticated_input(
         // Pair creation is indivisible. A target that vanishes or rejects
         // after the VM snapshot rolls the whole actor command and interpreter
         // state back, but is a source-silent no-op rather than a disconnect.
-        reject_remote_recall_proposals(prepared_remote_recalls);
+        reject_remote_recalls(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         for publication in publications.iter().rev() {
             publication.rollback(world).await;
@@ -15439,7 +15323,7 @@ async fn handle_authenticated_input(
     {
         Ok(prepared) => prepared,
         Err(error) => {
-            reject_remote_recall_proposals(prepared_remote_recalls);
+            reject_remote_recalls(prepared_remote_recalls);
             reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
@@ -15469,7 +15353,7 @@ async fn handle_authenticated_input(
         match prepare_global_item_intents(player, world, &global_item_intents).await {
             Ok(prepared) => prepared,
             Err(error) => {
-                reject_remote_recall_proposals(prepared_remote_recalls);
+                reject_remote_recalls(prepared_remote_recalls);
                 reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
                 reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
                 for publication in publications.iter().rev() {
@@ -15500,7 +15384,7 @@ async fn handle_authenticated_input(
         match global_item_audit_actions(&global_item_intents, &prepared_global_items) {
             Ok(actions) => actions,
             Err(error) => {
-                reject_remote_recall_proposals(prepared_remote_recalls);
+                reject_remote_recalls(prepared_remote_recalls);
                 reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
                 reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
                 reject_global_item_proposals(prepared_global_items);
@@ -15536,7 +15420,7 @@ async fn handle_authenticated_input(
     let mut remote_teammate_player_publications = Vec::new();
     let mut player_identity_publication = None;
     if let Some(new_name) = identity_target.as_deref() {
-        reject_remote_recall_proposals(prepared_remote_recalls);
+        reject_remote_recalls(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
         reject_global_item_proposals(prepared_global_items);
@@ -15580,7 +15464,7 @@ async fn handle_authenticated_input(
             player: Box::new(player.clone()),
         });
     } else if !prepared_global_items.is_empty() {
-        reject_remote_recall_proposals(prepared_remote_recalls);
+        reject_remote_recalls(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
         let (committed, _commit_hold) = commit_global_item_proposals(
@@ -15619,7 +15503,7 @@ async fn handle_authenticated_input(
         }
     } else if !prepared_remote_recalls.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        let (committed, _commit_hold) = commit_remote_recall_proposals(
+        let (committed, _commit_hold) = commit_remote_recalls(
             world,
             account,
             revision,
@@ -26934,7 +26818,7 @@ async fn complete_pending_item_use(
     {
         Ok(prepared) => prepared,
         Err(error) => {
-            reject_remote_recall_proposals(prepared_remote_recalls);
+            reject_remote_recalls(prepared_remote_recalls);
             for publication in &task_dialogue_publications {
                 publication.rollback(world).await;
             }
@@ -26957,7 +26841,7 @@ async fn complete_pending_item_use(
         &required_remote_teammate_targets,
         &prepared_remote_teammate_mutations,
     ) {
-        reject_remote_recall_proposals(prepared_remote_recalls);
+        reject_remote_recalls(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         for publication in &task_dialogue_publications {
             publication.rollback(world).await;
@@ -26989,7 +26873,7 @@ async fn complete_pending_item_use(
     {
         Ok(prepared) => prepared,
         Err(error) => {
-            reject_remote_recall_proposals(prepared_remote_recalls);
+            reject_remote_recalls(prepared_remote_recalls);
             reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
             for publication in &task_dialogue_publications {
                 publication.rollback(world).await;
@@ -27013,7 +26897,7 @@ async fn complete_pending_item_use(
         match prepare_global_item_intents(player, world, &global_item_intents).await {
             Ok(prepared) => prepared,
             Err(error) => {
-                reject_remote_recall_proposals(prepared_remote_recalls);
+                reject_remote_recalls(prepared_remote_recalls);
                 reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
                 reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
                 for publication in &task_dialogue_publications {
@@ -27038,7 +26922,7 @@ async fn complete_pending_item_use(
         match global_item_audit_actions(&global_item_intents, &prepared_global_items) {
             Ok(actions) => actions,
             Err(error) => {
-                reject_remote_recall_proposals(prepared_remote_recalls);
+                reject_remote_recalls(prepared_remote_recalls);
                 reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
                 reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
                 reject_global_item_proposals(prepared_global_items);
@@ -27067,7 +26951,7 @@ async fn complete_pending_item_use(
     }
     let mut remote_teammate_player_publications = Vec::new();
     if !prepared_global_items.is_empty() {
-        reject_remote_recall_proposals(prepared_remote_recalls);
+        reject_remote_recalls(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
         let (committed, _commit_hold) = commit_global_item_proposals(
@@ -27100,7 +26984,7 @@ async fn complete_pending_item_use(
         }
     } else if !prepared_remote_recalls.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        let (committed, _commit_hold) = commit_remote_recall_proposals(
+        let (committed, _commit_hold) = commit_remote_recalls(
             world,
             account,
             revision,

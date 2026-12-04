@@ -56,7 +56,6 @@ fn per_player_sizes(world: &World) -> Vec<(&'static str, usize)> {
             "mailboxes.gold_updates",
             world.mailboxes.gold_updates.open_count(),
         ),
-        ("mailboxes.vending", world.mailboxes.vending.open_count()),
         (
             "mailboxes.remote_recall",
             world.mailboxes.remote_recall.open_count(),

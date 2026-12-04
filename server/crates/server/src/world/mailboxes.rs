@@ -19,7 +19,7 @@ use xlqy3_shared::models::S2cMsg;
 
 use super::{
     CombatSessionEvent, FriendListSessionEvent, GoldUpdateSessionEvent, NpcAggroHit,
-    RemoteRecallSessionEvent, StorageResult, VendingSessionEvent,
+    RemoteRecallSessionEvent, StorageResult,
 };
 
 /// A character's address on one lane, kept to post after the world lock is
@@ -152,10 +152,6 @@ pub(crate) struct Mailboxes {
     /// Open only while a link is attached.
     pub npc_hits: Lane<NpcAggroHit>,
     pub combat: Lane<CombatSessionEvent>,
-    /// Cross-player stall purchases are prepared by the seller's owning
-    /// session, atomically committed by the buyer, then acknowledged back to
-    /// the seller so neither connection keeps a stale character revision.
-    pub vending: Lane<VendingSessionEvent>,
     /// Open only while a link is attached.
     pub gold_updates: Lane<GoldUpdateSessionEvent>,
     /// Shared-player task operations and process-player rewards are prepared
@@ -180,11 +176,16 @@ pub(crate) struct Mailboxes {
 }
 
 impl Mailboxes {
+    /// Whether a session or offline trust owns `name`: the owner lanes
+    /// (combat, remote recall) are open exactly while one does.
+    pub(crate) fn has_owner(&self, name: &str) -> bool {
+        self.combat.is_open(name)
+    }
+
     /// Open every lane of a character whose session just took ownership.
     pub(crate) fn open_all(&mut self, name: &str) {
         self.npc_hits.open(name);
         self.combat.open(name);
-        self.vending.open(name);
         self.gold_updates.open(name);
         self.remote_recall.open(name);
         self.friend_list.open(name);
@@ -194,7 +195,7 @@ impl Mailboxes {
     }
 
     /// Close the lanes that exist only while a client is attached; the
-    /// offline-trust loop keeps combat, vending and remote recall.
+    /// offline-trust loop keeps combat and remote recall.
     pub(crate) fn close_link_lanes(&mut self, name: &str) {
         self.npc_hits.close(name);
         self.gold_updates.close(name);
@@ -208,7 +209,6 @@ impl Mailboxes {
     pub(crate) fn close_all(&mut self, name: &str) {
         self.close_link_lanes(name);
         self.combat.close(name);
-        self.vending.close(name);
         self.remote_recall.close(name);
     }
 
@@ -216,7 +216,6 @@ impl Mailboxes {
     pub(crate) fn rekey(&mut self, old_name: &str, new_name: &str) {
         self.npc_hits.rekey(old_name, new_name);
         self.combat.rekey(old_name, new_name);
-        self.vending.rekey(old_name, new_name);
         self.gold_updates.rekey(old_name, new_name);
         self.remote_recall.rekey(old_name, new_name);
         self.friend_list.rekey(old_name, new_name);
@@ -308,13 +307,12 @@ mod tests {
         let open = [
             mailboxes.npc_hits.is_open("甲"),
             mailboxes.combat.is_open("甲"),
-            mailboxes.vending.is_open("甲"),
             mailboxes.gold_updates.is_open("甲"),
             mailboxes.remote_recall.is_open("甲"),
             mailboxes.friend_list.is_open("甲"),
             mailboxes.messages.is_open("甲"),
         ];
-        assert_eq!(open, [false, true, true, false, true, false, false]);
+        assert_eq!(open, [false, true, false, true, false, false]);
         assert!(!mailboxes.storage.is_open("甲"));
     }
 
@@ -330,7 +328,7 @@ mod tests {
         // Assert
         assert!(!mailboxes.messages.is_open("旧名"));
         assert!(mailboxes.messages.is_open("新名"));
-        assert!(mailboxes.vending.take_receiver("新名").is_some());
+        assert!(mailboxes.remote_recall.take_receiver("新名").is_some());
         assert!(mailboxes.combat.take_receiver("旧名").is_none());
     }
 }

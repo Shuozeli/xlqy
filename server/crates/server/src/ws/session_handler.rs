@@ -142,25 +142,21 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
-        self.take_view(io.map_events).await;
-        let delivered = crate::session::deliver_session_channel_event(
-            event,
-            self.account,
-            self.revision,
-            self.player,
-            self.world,
-            self.storage_url,
-            &mut *io.send,
-            io.map_events,
-            self.visibility,
-        )
-        .await;
-        self.put_view(io.map_events).await;
-        if let Err(error) = delivered {
-            tracing::warn!("[ws] session channel: {error:#}");
-            return Flow::Leave;
+        // Map events change the character only inside world jobs. Every
+        // other event holds its key like a frame does (stage 3a), so what
+        // another player changes in the world (a recall, a trade) lands
+        // between handlers, never under one working on an older copy.
+        if matches!(event, SessionChannelEvent::MapEvent(_)) {
+            return self.event(io, event).await;
         }
-        Flow::Continue
+        let holder = self.holder;
+        storage::acting_for(holder, async {
+            let hold = storage::hold_character(self.world, self.player, self.revision).await;
+            let flow = self.event(io, event).await;
+            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            flow
+        })
+        .await
     }
 
     async fn on_map_event(&mut self, io: &mut MapIo<'_>, ev: S2cMsg) -> Flow {
@@ -218,6 +214,29 @@ impl SessionHandler for XlqySession<'_> {
 }
 
 impl XlqySession<'_> {
+    /// A session event (see `on_event`).
+    async fn event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
+        self.take_view(io.map_events).await;
+        let delivered = crate::session::deliver_session_channel_event(
+            event,
+            self.account,
+            self.revision,
+            self.player,
+            self.world,
+            self.storage_url,
+            &mut *io.send,
+            io.map_events,
+            self.visibility,
+        )
+        .await;
+        self.put_view(io.map_events).await;
+        if let Err(error) = delivered {
+            tracing::warn!("[ws] session channel: {error:#}");
+            return Flow::Leave;
+        }
+        Flow::Continue
+    }
+
     /// Take this session's view from the world for a handler (stage 3c,
     /// `world::SessionView`); a change made in the world while it rested
     /// there is now the session's.

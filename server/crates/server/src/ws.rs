@@ -1227,7 +1227,6 @@ where
     let mut channels = crate::session::SessionChannels {
         npc_hit_rx: ownership.npc_hit_rx,
         combat_reward_rx: ownership.combat_reward_rx,
-        vending_rx: ownership.vending_rx,
         gold_update_rx: ownership.gold_update_rx,
         remote_recall_rx: ownership.remote_recall_rx,
         friend_list_rx,
@@ -1596,7 +1595,6 @@ where
             revision,
             &session_token,
             channels.combat_reward_rx,
-            channels.vending_rx,
             channels.remote_recall_rx,
             detached_until,
         )
