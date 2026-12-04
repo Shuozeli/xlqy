@@ -17,16 +17,6 @@ fn target<'a>(map: &'a str, npc: &'a NpcInstance) -> crate::treasure::Target<'a>
     }
 }
 
-pub(super) async fn try_begin(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    npc_id: &str,
-    writer: &mut Out,
-) -> Result<bool> {
-    try_begin_in(player, &mut *world.lock().await, npc_id, writer)
-}
-
-/// [`try_begin`] on the world itself (inside a world job).
 pub(super) fn try_begin_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,

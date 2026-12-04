@@ -3349,7 +3349,26 @@ async fn begin_basic_attack_cycle(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<bool> {
-    begin_attack_cycle(
+    begin_basic_attack_cycle_in(
+        target_id,
+        require_source_approach_range,
+        now,
+        player,
+        &mut *world.lock().await,
+        writer,
+    )
+}
+
+/// [`begin_basic_attack_cycle`] on the world itself (inside a world job).
+fn begin_basic_attack_cycle_in(
+    target_id: &str,
+    require_source_approach_range: bool,
+    now: Instant,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+) -> Result<bool> {
+    begin_attack_cycle_in(
         target_id,
         require_source_approach_range,
         None,
@@ -3358,7 +3377,6 @@ async fn begin_basic_attack_cycle(
         world,
         writer,
     )
-    .await
 }
 
 /// Source action index `NPC_ATTACK`: the plain swing a transformed player's
@@ -3370,6 +3388,7 @@ const SOURCE_NPC_ATTACK_ACTION: u8 = 6;
 /// (blade2/src/KmNpc.cpp:319-370). The server picks whatever that swing
 /// would hit ([`crate::world::World::forced_attack_victim`]; players only
 /// through `combat::can_damage`) and runs one swing, never an auto-repeat.
+#[cfg(test)]
 async fn begin_forced_attack(
     x: u16,
     y: u16,
@@ -3378,16 +3397,26 @@ async fn begin_forced_attack(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<bool> {
+    begin_forced_attack_in(x, y, now, player, &mut *world.lock().await, writer)
+}
+
+/// [`begin_forced_attack`] on the world itself (inside a world job).
+fn begin_forced_attack_in(
+    x: u16,
+    y: u16,
+    now: Instant,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+) -> Result<bool> {
     let direction = movement::source_direction_from_vector(
         i32::from(x) - i32::from(player.x),
         i32::from(y) - i32::from(player.y),
     );
     let victim = world
-        .lock()
-        .await
         .forced_attack_victim(player, direction)
         .unwrap_or_default();
-    begin_attack_cycle(&victim, false, Some((x, y)), now, player, world, writer).await
+    begin_attack_cycle_in(&victim, false, Some((x, y)), now, player, world, writer)
 }
 
 /// Whether the source client AI swings again after a basic attack. The
@@ -3426,13 +3455,13 @@ fn source_repeat_attack_in_reach(
         .is_none()
 }
 
-async fn begin_attack_cycle(
+fn begin_attack_cycle_in(
     target_id: &str,
     require_source_approach_range: bool,
     forced_point: Option<(u16, u16)>,
     now: Instant,
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     writer: &mut Out,
 ) -> Result<bool> {
     if player.is_mounted() {
@@ -3522,7 +3551,6 @@ async fn begin_attack_cycle(
     let target = if let (Some(point), true) = (forced_point, target_id.is_empty()) {
         Ok(point)
     } else {
-        let world = world.lock().await;
         match world.validate_basic_attack_target(&player.map, player.x, player.y, target_id) {
             Ok(target) => {
                 if require_source_approach_range
@@ -3593,7 +3621,7 @@ async fn begin_attack_cycle(
     // A forced swing faces the clicked cell, not the victim it found there.
     let (target_x, target_y) = forced_point.unwrap_or((target_x, target_y));
 
-    enter_current_stand_state(player, world).await;
+    enter_current_stand_state_in(player, world);
     player.move_direction = movement::source_direction_from_vector(
         i32::from(target_x) - i32::from(player.x),
         i32::from(target_y) - i32::from(player.y),
@@ -3626,7 +3654,7 @@ async fn begin_attack_cycle(
         &player.map,
         "",
     );
-    world_job::run(world, player, |world, job_player| {
+    world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             if let Some(online) = world.online.get_mut(&player.name) {
                 online.move_direction = player.move_direction;
@@ -3636,8 +3664,7 @@ async fn begin_attack_cycle(
                 map.broadcast(accepted.clone());
             }
         })
-    })
-    .await;
+    });
     send!(writer, accepted);
     Ok(true)
 }
@@ -10234,10 +10261,25 @@ pub(crate) async fn reconcile_private_session_messages_with_visibility(
     visibility: &mut SessionVisibility,
     messages: Vec<S2cMsg>,
 ) -> Vec<S2cMsg> {
+    reconcile_private_session_messages_with_visibility_in(
+        player,
+        &mut *world.lock().await,
+        visibility,
+        messages,
+    )
+}
+
+/// [`reconcile_private_session_messages_with_visibility`] on the world itself (inside a world job).
+pub(crate) fn reconcile_private_session_messages_with_visibility_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    visibility: &mut SessionVisibility,
+    messages: Vec<S2cMsg>,
+) -> Vec<S2cMsg> {
     let mut reconciled = Vec::with_capacity(messages.len());
     for message in messages {
         let authoritative =
-            crate::world::player_lifecycle_snapshot_for_event(world, &message, &player.name).await;
+            crate::world::player_lifecycle_snapshot_for_event_in(world, &message, &player.name);
         if let Some(message) = visibility.reconcile_private_player_lifecycle(
             message,
             authoritative.as_ref(),
@@ -17708,100 +17750,106 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::SetMount { mounted } => {
-            let now = simulation_clock.now();
-            let had_equipped_item = player.has_mount_equipped();
-            let known_mount = world_job::run(world, player, |w, job_player| {
-                world_job::with_player(w, job_player, |w, player| {
-                    w.data.mounts.synchronize_player(player)
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let now = simulation_clock.now();
+                    let had_equipped_item = player.has_mount_equipped();
+                    let known_mount = world_job::run_in(job_world, player, |w, job_player| {
+                        world_job::with_player(w, job_player, |w, player| {
+                            w.data.mounts.synchronize_player(player)
+                        })
+                    });
+                    let (map_pk_mode, arena_name, ground_obstructed) = {
+                        let w = &mut *job_world;
+                        (
+                            w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
+                            player.map.contains("比武场"),
+                            !w.data
+                                .passability
+                                .is_passable(&player.map, player.x, player.y, false),
+                        )
+                    };
+                    let currently_mounted = player.is_mounted();
+                    let mut state_changed = false;
+                    let reason = if currently_mounted == mounted {
+                        None
+                    } else if player
+                        .last_mount_toggle
+                        .is_some_and(|last| now.duration_since(last) < Duration::from_secs(1))
+                    {
+                        Some(xlqy3_shared::tr!("上下坐骑过于频繁"))
+                    } else if player.dead {
+                        Some(xlqy3_shared::tr!("死亡状态不能上下坐骑"))
+                    } else if mounted && !had_equipped_item {
+                        Some(xlqy3_shared::tr!("你还没有装备坐骑"))
+                    } else if mounted && !known_mount {
+                        Some(xlqy3_shared::tr!("装备的坐骑数据无效"))
+                    } else if mounted && player.pk != 0 {
+                        Some(xlqy3_shared::tr!("PK时不能上坐骑"))
+                    } else if mounted && arena_name {
+                        Some(xlqy3_shared::tr!("比武场不能上坐骑"))
+                    } else if mounted && map_pk_mode >= 3 {
+                        Some(xlqy3_shared::tr!("比武地图不能上坐骑"))
+                    } else if player.on_sale {
+                        Some(xlqy3_shared::tr!("摆摊时不能上坐骑"))
+                    } else if player.is_body_transformed() {
+                        Some(xlqy3_shared::tr!("该状态不能上坐骑"))
+                    } else if ground_obstructed {
+                        // GameMain::GetDownMount checks the ground before NPC_STAND,
+                        // including an attempt to mount rather than dismount.
+                        Some(xlqy3_shared::tr!("不能在这里下坐骑"))
+                    } else if !matches!(
+                        player.entity_state,
+                        EntityState::Stand | EntityState::MountedStand
+                    ) || player.move_running
+                        || player.basic_attack_phase != BASIC_ATTACK_IDLE
+                    {
+                        Some(xlqy3_shared::tr!("只能在站立状态上下坐骑"))
+                    } else if player.effects.timers[crate::effects::TIMER_SPEED_TIME] > 0 {
+                        Some(xlqy3_shared::tr!("变速时不能上下坐骑"))
+                    } else {
+                        None
+                    };
+
+                    if let Some(reason) = reason {
+                        send!(
+                            writer,
+                            S2cMsg::Chat {
+                                channel: xlqy3_shared::chat_channel::SYSTEM,
+                                from: String::new(),
+                                to: String::new(),
+                                text: reason.into(),
+                            }
+                        );
+                    } else if currently_mounted != mounted {
+                        enter_current_stand_state_in(player, job_world);
+                        player.mount_active = mounted;
+                        player.last_mount_toggle = Some(now);
+                        state_changed = true;
+                    }
+                    let w = &mut *job_world;
+                    w.data.mounts.synchronize_player(player);
+                    if let Some(online) = w.online.get_mut(&player.name) {
+                        online.mount_active = player.mount_active;
+                        online.mount_id = player.mount_id;
+                        online.speed = player.speed;
+                        online.last_mount_toggle = player.last_mount_toggle;
+                    }
+                    if state_changed {
+                        if let Some(map) = w.maps.get(&player.map) {
+                            map.broadcast(S2cMsg::NpcChanged {
+                                npc: crate::world::player_view(player, &w.data),
+                            });
+                        }
+                    }
+                    send!(writer, mount_appearance(player, &job_world.data));
+                    send!(writer, state_update_with(player, &job_world.data));
+                    Ok(())
                 })
             })
             .await;
-            let (map_pk_mode, arena_name, ground_obstructed) = {
-                let w = world.lock().await;
-                (
-                    w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
-                    player.map.contains("比武场"),
-                    !w.data
-                        .passability
-                        .is_passable(&player.map, player.x, player.y, false),
-                )
-            };
-            let currently_mounted = player.is_mounted();
-            let mut state_changed = false;
-            let reason = if currently_mounted == mounted {
-                None
-            } else if player
-                .last_mount_toggle
-                .is_some_and(|last| now.duration_since(last) < Duration::from_secs(1))
-            {
-                Some(xlqy3_shared::tr!("上下坐骑过于频繁"))
-            } else if player.dead {
-                Some(xlqy3_shared::tr!("死亡状态不能上下坐骑"))
-            } else if mounted && !had_equipped_item {
-                Some(xlqy3_shared::tr!("你还没有装备坐骑"))
-            } else if mounted && !known_mount {
-                Some(xlqy3_shared::tr!("装备的坐骑数据无效"))
-            } else if mounted && player.pk != 0 {
-                Some(xlqy3_shared::tr!("PK时不能上坐骑"))
-            } else if mounted && arena_name {
-                Some(xlqy3_shared::tr!("比武场不能上坐骑"))
-            } else if mounted && map_pk_mode >= 3 {
-                Some(xlqy3_shared::tr!("比武地图不能上坐骑"))
-            } else if player.on_sale {
-                Some(xlqy3_shared::tr!("摆摊时不能上坐骑"))
-            } else if player.is_body_transformed() {
-                Some(xlqy3_shared::tr!("该状态不能上坐骑"))
-            } else if ground_obstructed {
-                // GameMain::GetDownMount checks the ground before NPC_STAND,
-                // including an attempt to mount rather than dismount.
-                Some(xlqy3_shared::tr!("不能在这里下坐骑"))
-            } else if !matches!(
-                player.entity_state,
-                EntityState::Stand | EntityState::MountedStand
-            ) || player.move_running
-                || player.basic_attack_phase != BASIC_ATTACK_IDLE
-            {
-                Some(xlqy3_shared::tr!("只能在站立状态上下坐骑"))
-            } else if player.effects.timers[crate::effects::TIMER_SPEED_TIME] > 0 {
-                Some(xlqy3_shared::tr!("变速时不能上下坐骑"))
-            } else {
-                None
-            };
-
-            if let Some(reason) = reason {
-                send!(
-                    writer,
-                    S2cMsg::Chat {
-                        channel: xlqy3_shared::chat_channel::SYSTEM,
-                        from: String::new(),
-                        to: String::new(),
-                        text: reason.into(),
-                    }
-                );
-            } else if currently_mounted != mounted {
-                enter_current_stand_state(player, world).await;
-                player.mount_active = mounted;
-                player.last_mount_toggle = Some(now);
-                state_changed = true;
-            }
-            let mut w = world.lock().await;
-            w.data.mounts.synchronize_player(player);
-            if let Some(online) = w.online.get_mut(&player.name) {
-                online.mount_active = player.mount_active;
-                online.mount_id = player.mount_id;
-                online.speed = player.speed;
-                online.last_mount_toggle = player.last_mount_toggle;
-            }
-            if state_changed {
-                if let Some(map) = w.maps.get(&player.map) {
-                    map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &w.data),
-                    });
-                }
-            }
-            drop(w);
-            send!(writer, mount_appearance(player, &world.lock().await.data));
-            send!(writer, state_update(player, world).await);
+            result?;
         }
         C2sMsg::SetPkMode { mode } => {
             // A world job (stage 3a): it runs on the world's copy of the
@@ -18115,206 +18163,231 @@ async fn handle_msg_inner(
             expected_actor_x,
             expected_actor_y,
         } => {
-            let (view, npcs, items) = {
-                let mut w = world.lock().await;
-                anyhow::ensure!(
-                    w.debug_simulation,
-                    "debug actor-bar setup is disabled on this server"
-                );
-                if engage_existing_actor {
-                    anyhow::ensure!(
-                        template_id.is_empty() && !pet_combat && !lethal_preview,
-                        "existing-actor engagement cannot replace or reset the actor"
-                    );
-                    debug_fixture::engage_existing_showcase_pet_combat(
-                        &mut w,
-                        player,
-                        &expected_actor_id,
-                        expected_actor_x,
-                        expected_actor_y,
-                    )?;
-                    return Ok(());
-                }
-                anyhow::ensure!(
-                    expected_actor_id.is_empty() && expected_actor_x == 0 && expected_actor_y == 0,
-                    "expected actor coordinates require existing-actor engagement"
-                );
-                let retired_local_target = clear_npc_target_references(player, |target| {
-                    target.starts_with("entity/npc-spawn/debug-preview/")
-                });
-                if retired_local_target {
-                    if let Some(online) = w.online.get_mut(&player.name) {
-                        *online = player.clone();
-                    }
-                }
-                if template_id.is_empty() {
-                    for (name, slot, x, y) in [
-                        // Blue-grade map monster: explicitly not a BOSS. Keep
-                        // it inside the selected client's 128-unit
-                        // MAGIC_LOCK_REGION boundary so melee skill scenarios
-                        // use the production range gate and the original rich
-                        // snapshot can retain its sprite declaration.
-                        (
-                            "七彩锦鸡",
-                            "bar-monster",
-                            player.x.saturating_sub(96),
-                            player.y.saturating_add(16),
-                        ),
-                        // Current explicit BOSS candidate used by the bar matrix.
-                        (
-                            "九尾狐妖",
-                            "bar-boss",
-                            player.x.saturating_add(160),
-                            player.y.saturating_add(48),
-                        ),
-                    ] {
-                        let template_id = crate::world::template_id_for_name(name);
-                        w.replace_debug_actor_preview(&player.map, &template_id, slot, x, y)?;
-                    }
-                } else {
-                    let (preview_x, preview_y) = if pet_combat {
-                        debug_fixture::pet_combat_preview_position(
-                            &w.data.passability,
-                            &player.map,
-                            player.x,
-                            player.y,
-                        )
-                        .context("debug pet combat has no reachable preview position")?
-                    } else if lethal_preview {
-                        debug_fixture::lethal_preview_position(
-                            &w.data.passability,
-                            &player.map,
-                            player.x,
-                            player.y,
-                        )
-                        .context("debug lethal preview has no clear melee position")?
-                    } else {
-                        let (offset_x, offset_y) =
-                            debug_fixture::actor_preview_offset(false, lethal_preview);
-                        (
-                            player.x.saturating_add(offset_x),
-                            player.y.saturating_add(offset_y),
-                        )
-                    };
-                    w.replace_debug_actor_preview(
-                        &player.map,
-                        &template_id,
-                        "actor",
-                        preview_x,
-                        preview_y,
-                    )?;
-                }
-                // Keep the typed single-target fixture deterministic. Map
-                // backgrounds, scene sprites, resource actors, and friendly
-                // NPCs remain visible, while ordinary source enemies are
-                // removed so an area skill cannot spend its first/only hit on
-                // a nearby population spawn instead of the selected preview
-                // monster. Every requested enemy is installed as that preview
-                // in its own matrix case below.
-                if let Some(map) = w.maps.get_mut(&player.map) {
-                    map.npcs.retain(|npc| {
-                        let is_preview = npc.id.starts_with("entity/npc-spawn/debug-preview/");
-                        let is_owned_actor = npc.owner_name == player.name
-                            && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon);
-                        npc.entity_kind != EntityKind::Enemy || is_preview || is_owned_actor
-                    });
-                    if lethal_preview {
-                        let preview = map
-                            .npcs
-                            .iter_mut()
-                            .find(|npc| npc.id == "entity/npc-spawn/debug-preview/actor")
-                            .context("debug lethal preview actor missing")?;
-                        preview.hp = 1;
-                        preview.contributions.clear();
-                        preview.clear_target();
-                    }
-                }
-                if pet_combat {
-                    let pet_id = w
-                        .maps
-                        .get(&player.map)
-                        .and_then(|map| {
-                            map.npcs
-                                .iter()
-                                .find(|npc| {
-                                    npc.entity_kind == EntityKind::Pet
-                                        && npc.owner_name == player.name
-                                        && npc.is_alive()
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let (view, npcs, items) = {
+                        let w = &mut *job_world;
+                        anyhow::ensure!(
+                            w.debug_simulation,
+                            "debug actor-bar setup is disabled on this server"
+                        );
+                        if engage_existing_actor {
+                            anyhow::ensure!(
+                                template_id.is_empty() && !pet_combat && !lethal_preview,
+                                "existing-actor engagement cannot replace or reset the actor"
+                            );
+                            debug_fixture::engage_existing_showcase_pet_combat(
+                                &mut *w,
+                                player,
+                                &expected_actor_id,
+                                expected_actor_x,
+                                expected_actor_y,
+                            )?;
+                            return Ok(());
+                        }
+                        anyhow::ensure!(
+                            expected_actor_id.is_empty()
+                                && expected_actor_x == 0
+                                && expected_actor_y == 0,
+                            "expected actor coordinates require existing-actor engagement"
+                        );
+                        let retired_local_target = clear_npc_target_references(player, |target| {
+                            target.starts_with("entity/npc-spawn/debug-preview/")
+                        });
+                        if retired_local_target {
+                            if let Some(online) = w.online.get_mut(&player.name) {
+                                *online = player.clone();
+                            }
+                        }
+                        if template_id.is_empty() {
+                            for (name, slot, x, y) in [
+                                // Blue-grade map monster: explicitly not a BOSS. Keep
+                                // it inside the selected client's 128-unit
+                                // MAGIC_LOCK_REGION boundary so melee skill scenarios
+                                // use the production range gate and the original rich
+                                // snapshot can retain its sprite declaration.
+                                (
+                                    "七彩锦鸡",
+                                    "bar-monster",
+                                    player.x.saturating_sub(96),
+                                    player.y.saturating_add(16),
+                                ),
+                                // Current explicit BOSS candidate used by the bar matrix.
+                                (
+                                    "九尾狐妖",
+                                    "bar-boss",
+                                    player.x.saturating_add(160),
+                                    player.y.saturating_add(48),
+                                ),
+                            ] {
+                                let template_id = crate::world::template_id_for_name(name);
+                                w.replace_debug_actor_preview(
+                                    &player.map,
+                                    &template_id,
+                                    slot,
+                                    x,
+                                    y,
+                                )?;
+                            }
+                        } else {
+                            let (preview_x, preview_y) = if pet_combat {
+                                debug_fixture::pet_combat_preview_position(
+                                    &w.data.passability,
+                                    &player.map,
+                                    player.x,
+                                    player.y,
+                                )
+                                .context("debug pet combat has no reachable preview position")?
+                            } else if lethal_preview {
+                                debug_fixture::lethal_preview_position(
+                                    &w.data.passability,
+                                    &player.map,
+                                    player.x,
+                                    player.y,
+                                )
+                                .context("debug lethal preview has no clear melee position")?
+                            } else {
+                                let (offset_x, offset_y) =
+                                    debug_fixture::actor_preview_offset(false, lethal_preview);
+                                (
+                                    player.x.saturating_add(offset_x),
+                                    player.y.saturating_add(offset_y),
+                                )
+                            };
+                            w.replace_debug_actor_preview(
+                                &player.map,
+                                &template_id,
+                                "actor",
+                                preview_x,
+                                preview_y,
+                            )?;
+                        }
+                        // Keep the typed single-target fixture deterministic. Map
+                        // backgrounds, scene sprites, resource actors, and friendly
+                        // NPCs remain visible, while ordinary source enemies are
+                        // removed so an area skill cannot spend its first/only hit on
+                        // a nearby population spawn instead of the selected preview
+                        // monster. Every requested enemy is installed as that preview
+                        // in its own matrix case below.
+                        if let Some(map) = w.maps.get_mut(&player.map) {
+                            map.npcs.retain(|npc| {
+                                let is_preview =
+                                    npc.id.starts_with("entity/npc-spawn/debug-preview/");
+                                let is_owned_actor = npc.owner_name == player.name
+                                    && matches!(
+                                        npc.entity_kind,
+                                        EntityKind::Pet | EntityKind::Summon
+                                    );
+                                npc.entity_kind != EntityKind::Enemy || is_preview || is_owned_actor
+                            });
+                            if lethal_preview {
+                                let preview = map
+                                    .npcs
+                                    .iter_mut()
+                                    .find(|npc| npc.id == "entity/npc-spawn/debug-preview/actor")
+                                    .context("debug lethal preview actor missing")?;
+                                preview.hp = 1;
+                                preview.contributions.clear();
+                                preview.clear_target();
+                            }
+                        }
+                        if pet_combat {
+                            let pet_id = w
+                                .maps
+                                .get(&player.map)
+                                .and_then(|map| {
+                                    map.npcs
+                                        .iter()
+                                        .find(|npc| {
+                                            npc.entity_kind == EntityKind::Pet
+                                                && npc.owner_name == player.name
+                                                && npc.is_alive()
+                                        })
+                                        .map(|npc| npc.id.clone())
                                 })
-                                .map(|npc| npc.id.clone())
-                        })
-                        .context("debug pet combat requires a living equipped pet")?;
-                    let target_id = "entity/npc-spawn/debug-preview/actor";
-                    let map = w.maps.get_mut(&player.map).context("debug map missing")?;
-                    let target_index = map
-                        .npcs
-                        .iter()
-                        .position(|npc| npc.id == target_id)
-                        .context("debug pet combat target missing")?;
-                    let pet_index = map
-                        .npcs
-                        .iter()
-                        .position(|npc| npc.id == pet_id)
-                        .context("debug equipped pet missing")?;
-                    // The test-build starter pet is intentionally much
-                    // stronger than early source NPCs. Keep this one preview
-                    // alive long enough to expose its own ordinary AI attack;
-                    // pet damage still travels through the normal resolver.
-                    debug_fixture::protect_pet_combat_preview(&mut map.npcs[target_index].effects);
-                    anyhow::ensure!(
-                        map.reset_debug_owned_actor_position(&pet_id, player.x, player.y),
-                        "debug equipped pet could not be reset"
-                    );
-                    map.npcs[pet_index].owned_target_id = target_id.into();
-                    map.npcs[target_index]
-                        .target_player
-                        .clone_from(&player.name);
-                    map.npcs[target_index].target_kind = NpcTargetKind::Pet;
-                    map.npcs[target_index].active_ai = true;
-                } else if let Some(map) = w.maps.get_mut(&player.map) {
-                    // `previewpetcombat` deliberately leaves both actors
-                    // engaged so their ordinary AI can prove outgoing and
-                    // incoming pet damage. A later single-skill fixture must
-                    // explicitly end that engagement; otherwise the pet can
-                    // overwrite the one-slot authoritative action outcome
-                    // between 100 ms samples and make the matrix flaky.
-                    for npc in &mut map.npcs {
-                        if npc.owner_name == player.name
-                            && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-                        {
-                            npc.owned_target_id.clear();
+                                .context("debug pet combat requires a living equipped pet")?;
+                            let target_id = "entity/npc-spawn/debug-preview/actor";
+                            let map = w.maps.get_mut(&player.map).context("debug map missing")?;
+                            let target_index = map
+                                .npcs
+                                .iter()
+                                .position(|npc| npc.id == target_id)
+                                .context("debug pet combat target missing")?;
+                            let pet_index = map
+                                .npcs
+                                .iter()
+                                .position(|npc| npc.id == pet_id)
+                                .context("debug equipped pet missing")?;
+                            // The test-build starter pet is intentionally much
+                            // stronger than early source NPCs. Keep this one preview
+                            // alive long enough to expose its own ordinary AI attack;
+                            // pet damage still travels through the normal resolver.
+                            debug_fixture::protect_pet_combat_preview(
+                                &mut map.npcs[target_index].effects,
+                            );
+                            anyhow::ensure!(
+                                map.reset_debug_owned_actor_position(&pet_id, player.x, player.y),
+                                "debug equipped pet could not be reset"
+                            );
+                            map.npcs[pet_index].owned_target_id = target_id.into();
+                            map.npcs[target_index]
+                                .target_player
+                                .clone_from(&player.name);
+                            map.npcs[target_index].target_kind = NpcTargetKind::Pet;
+                            map.npcs[target_index].active_ai = true;
+                        } else if let Some(map) = w.maps.get_mut(&player.map) {
+                            // `previewpetcombat` deliberately leaves both actors
+                            // engaged so their ordinary AI can prove outgoing and
+                            // incoming pet damage. A later single-skill fixture must
+                            // explicitly end that engagement; otherwise the pet can
+                            // overwrite the one-slot authoritative action outcome
+                            // between 100 ms samples and make the matrix flaky.
+                            for npc in &mut map.npcs {
+                                if npc.owner_name == player.name
+                                    && matches!(
+                                        npc.entity_kind,
+                                        EntityKind::Pet | EntityKind::Summon
+                                    )
+                                {
+                                    npc.owned_target_id.clear();
+                                }
+                                if npc.id.starts_with("entity/npc-spawn/debug-preview/") {
+                                    npc.clear_target();
+                                }
+                            }
                         }
-                        if npc.id.starts_with("entity/npc-spawn/debug-preview/") {
-                            npc.clear_target();
+                        if lethal_preview {
+                            let preview = w
+                                .maps
+                                .get_mut(&player.map)
+                                .and_then(|map| {
+                                    map.npcs.iter_mut().find(|npc| {
+                                        npc.id == "entity/npc-spawn/debug-preview/actor"
+                                    })
+                                })
+                                .context("debug lethal preview actor missing after target reset")?;
+                            // A source idle pass heals one third of an untargeted
+                            // monster every ten seconds. Keep this debug-only lethal
+                            // fixture attached to the player but with AI disabled so
+                            // long reward matrices cannot heal or move the 1-HP target
+                            // before an ordinary attack wind-up resolves.
+                            preview.target_player.clone_from(&player.name);
+                            preview.target_kind = NpcTargetKind::Player;
+                            preview.active_ai = false;
                         }
-                    }
-                }
-                if lethal_preview {
-                    let preview = w
-                        .maps
-                        .get_mut(&player.map)
-                        .and_then(|map| {
-                            map.npcs
-                                .iter_mut()
-                                .find(|npc| npc.id == "entity/npc-spawn/debug-preview/actor")
-                        })
-                        .context("debug lethal preview actor missing after target reset")?;
-                    // A source idle pass heals one third of an untargeted
-                    // monster every ten seconds. Keep this debug-only lethal
-                    // fixture attached to the player but with AI disabled so
-                    // long reward matrices cannot heal or move the 1-HP target
-                    // before an ordinary attack wind-up resolves.
-                    preview.target_player.clone_from(&player.name);
-                    preview.target_kind = NpcTargetKind::Player;
-                    preview.active_ai = false;
-                }
-                let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-                let items = w.visible_floor_items_at(&player.map, player.x, player.y);
-                (w.client_view(&player.map, player.x, player.y), npcs, items)
-            };
-            let snapshot =
-                visibility.replace_with_items(&player.map, view, &npcs, &items);
-            npc_motion::write_projection(world, &player.map, writer, snapshot).await?;
+                        let npcs =
+                            w.visible_entities_at(&player.map, player.x, player.y, &player.name);
+                        let items = w.visible_floor_items_at(&player.map, player.x, player.y);
+                        (w.client_view(&player.map, player.x, player.y), npcs, items)
+                    };
+                    let snapshot = visibility.replace_with_items(&player.map, view, &npcs, &items);
+                    npc_motion::write_projection_in(job_world, &player.map, writer, snapshot)?;
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::DebugSkillFixture {
             skill_id,
@@ -18323,301 +18396,313 @@ async fn handle_msg_inner(
             player_level,
             learned,
         } => {
-            let (template, required_item) =
-                {
-                    let w = world.lock().await;
-                    anyhow::ensure!(
-                        w.debug_simulation,
-                        "debug skill fixture is disabled on this server"
-                    );
-                    let template =
-                        w.data.skills.get_by_id(&skill_id).cloned().ok_or_else(|| {
-                            anyhow::anyhow!("unknown debug skill fixture {skill_id}")
-                        })?;
-                    let runtime_level = level.clamp(1, template.max_level.max(1));
-                    let required_item = template
-                        .levels
-                        .get(usize::from(runtime_level.saturating_sub(1)))
-                        .map(|level| level.req_item.clone())
-                        .unwrap_or_default();
-                    let item = if !learned || required_item.is_empty() {
-                        None
-                    } else {
-                        Some(w.data.items.new_slot(&required_item, 20)?)
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let (template, required_item) = {
+                        let w = &mut *job_world;
+                        anyhow::ensure!(
+                            w.debug_simulation,
+                            "debug skill fixture is disabled on this server"
+                        );
+                        let template =
+                            w.data.skills.get_by_id(&skill_id).cloned().ok_or_else(|| {
+                                anyhow::anyhow!("unknown debug skill fixture {skill_id}")
+                            })?;
+                        let runtime_level = level.clamp(1, template.max_level.max(1));
+                        let required_item = template
+                            .levels
+                            .get(usize::from(runtime_level.saturating_sub(1)))
+                            .map(|level| level.req_item.clone())
+                            .unwrap_or_default();
+                        let item = if !learned || required_item.is_empty() {
+                            None
+                        } else {
+                            Some(w.data.items.new_slot(&required_item, 20)?)
+                        };
+                        (template, item)
                     };
-                    (template, item)
-                };
 
-            player.profession = match template.req_profession.as_str() {
-                "释家" => Profession::Buddhist,
-                "道家" => Profession::Taoist,
-                "儒家" => Profession::Scholar,
-                _ => player.profession,
-            };
-            // Every visual fixture is profession-correct and 三飞; callers may
-            // lower the character level explicitly to exercise source gates.
-            // Do not let one persistent avatar accumulate cross-profession state.
-            player.asc_class = xlqy3_shared::models::AscClass::Third;
-            let fixture_player_level = player_level.clamp(1, 90);
-            player.level = fixture_player_level;
-            player.strength = 10_000;
-            player.celerity = 10_000;
-            player.body = 10_000;
-            player.soul = 10_000;
-            player.numen = i32::MAX / 4;
-            player.fight_pts = i32::MAX / 4;
-            player.live_pts = i32::MAX / 4;
-            player.dead = false;
-            player.mount_id = 0;
-            player.entity_state = EntityState::Stand;
-            player.pending_skill_cast = None;
-            player.pending_item_use = None;
-            player.effects = Default::default();
-            player.skill_cast_attempts_this_second = 0;
-            player.skills.retain(|entry| {
-                entry.skill_id.starts_with("生活/")
-                    || entry
-                        .skill_id
-                        .starts_with(&format!("{}/", template.req_profession))
-            });
-            player.inventory.equip.fill(None);
-            {
-                let w = world.lock().await;
-                let profession = i32::from(player.profession as u8);
-                let gender = match player.gender {
-                    xlqy3_shared::models::Gender::Male => 1,
-                    xlqy3_shared::models::Gender::Female => 2,
-                };
-                for equip_slot in 0_u8..=7 {
-                    let Some(kind) = crate::equipment::expected_kind(equip_slot) else {
-                        continue;
+                    player.profession = match template.req_profession.as_str() {
+                        "释家" => Profession::Buddhist,
+                        "道家" => Profession::Taoist,
+                        "儒家" => Profession::Scholar,
+                        _ => player.profession,
                     };
-                    let best = w
-                        .data
-                        .items
-                        .definitions()
-                        .filter(|definition| {
-                            definition.kind.source_id == kind
-                                && definition.requirements.level <= i32::from(fixture_player_level)
-                                && (definition.requirements.profession == 0
-                                    || definition.requirements.profession == profession)
-                                && (definition.requirements.gender == 0
-                                    || definition.requirements.gender == gender)
-                        })
-                        .max_by_key(|definition| {
-                            let combat = definition.stats.attack.iter().sum::<i32>()
-                                + definition.stats.defend.iter().sum::<i32>()
-                                + definition.stats.life
-                                + definition.stats.thew
-                                + definition.stats.mana;
-                            (definition.requirements.level, combat)
-                        });
-                    if let Some(definition) = best {
-                        let mut item = w.data.items.new_slot(&definition.name, 1)?;
-                        item.item_class = 4;
-                        item.quality = 4;
-                        player.inventory.equip[usize::from(equip_slot)] = Some(item);
-                    }
-                }
-                crate::equipment::recalculate_player(
-                    player,
-                    &w.data.items,
-                    crate::inventory::source_local_day(),
-                );
-            }
-            let runtime_level = level.clamp(1, template.max_level.max(1));
-            if learned {
-                if let Some(entry) = player
-                    .skills
-                    .iter_mut()
-                    .find(|entry| entry.skill_id == template.id)
-                {
-                    entry.name.clone_from(&template.name);
-                    entry.level = runtime_level;
-                    entry.cooldown_ticks = 0;
-                } else {
-                    player.skills.push(SkillEntry {
-                        skill_id: template.id.clone(),
-                        name: template.name.clone(),
-                        level: runtime_level,
-                        exp: 0,
-                        cooldown_ticks: 0,
+                    // Every visual fixture is profession-correct and 三飞; callers may
+                    // lower the character level explicitly to exercise source gates.
+                    // Do not let one persistent avatar accumulate cross-profession state.
+                    player.asc_class = xlqy3_shared::models::AscClass::Third;
+                    let fixture_player_level = player_level.clamp(1, 90);
+                    player.level = fixture_player_level;
+                    player.strength = 10_000;
+                    player.celerity = 10_000;
+                    player.body = 10_000;
+                    player.soul = 10_000;
+                    player.numen = i32::MAX / 4;
+                    player.fight_pts = i32::MAX / 4;
+                    player.live_pts = i32::MAX / 4;
+                    player.dead = false;
+                    player.mount_id = 0;
+                    player.entity_state = EntityState::Stand;
+                    player.pending_skill_cast = None;
+                    player.pending_item_use = None;
+                    player.effects = Default::default();
+                    player.skill_cast_attempts_this_second = 0;
+                    player.skills.retain(|entry| {
+                        entry.skill_id.starts_with("生活/")
+                            || entry
+                                .skill_id
+                                .starts_with(&format!("{}/", template.req_profession))
                     });
-                }
-            } else {
-                player.skills.retain(|entry| entry.skill_id != template.id);
-            }
-            player.quick_skill_ids.fill(String::new());
-            if learned {
-                player.quick_skill_ids[0] = debug_fixture::quick_skill_id(&template).to_owned();
-            }
-            if let Some(item) = required_item {
-                let _ = player.inventory.add_to_bag(item);
-            }
-            let maxima = world_job::run(world, player, |w, job_player| {
-                world_job::with_player(w, job_player, |w, player| {
-                    crate::effects::effective_player_stats(player, &w.data.skills)
+                    player.inventory.equip.fill(None);
+                    {
+                        let w = &mut *job_world;
+                        let profession = i32::from(player.profession as u8);
+                        let gender = match player.gender {
+                            xlqy3_shared::models::Gender::Male => 1,
+                            xlqy3_shared::models::Gender::Female => 2,
+                        };
+                        for equip_slot in 0_u8..=7 {
+                            let Some(kind) = crate::equipment::expected_kind(equip_slot) else {
+                                continue;
+                            };
+                            let best = w
+                                .data
+                                .items
+                                .definitions()
+                                .filter(|definition| {
+                                    definition.kind.source_id == kind
+                                        && definition.requirements.level
+                                            <= i32::from(fixture_player_level)
+                                        && (definition.requirements.profession == 0
+                                            || definition.requirements.profession == profession)
+                                        && (definition.requirements.gender == 0
+                                            || definition.requirements.gender == gender)
+                                })
+                                .max_by_key(|definition| {
+                                    let combat = definition.stats.attack.iter().sum::<i32>()
+                                        + definition.stats.defend.iter().sum::<i32>()
+                                        + definition.stats.life
+                                        + definition.stats.thew
+                                        + definition.stats.mana;
+                                    (definition.requirements.level, combat)
+                                });
+                            if let Some(definition) = best {
+                                let mut item = w.data.items.new_slot(&definition.name, 1)?;
+                                item.item_class = 4;
+                                item.quality = 4;
+                                player.inventory.equip[usize::from(equip_slot)] = Some(item);
+                            }
+                        }
+                        crate::equipment::recalculate_player(
+                            player,
+                            &w.data.items,
+                            crate::inventory::source_local_day(),
+                        );
+                    }
+                    let runtime_level = level.clamp(1, template.max_level.max(1));
+                    if learned {
+                        if let Some(entry) = player
+                            .skills
+                            .iter_mut()
+                            .find(|entry| entry.skill_id == template.id)
+                        {
+                            entry.name.clone_from(&template.name);
+                            entry.level = runtime_level;
+                            entry.cooldown_ticks = 0;
+                        } else {
+                            player.skills.push(SkillEntry {
+                                skill_id: template.id.clone(),
+                                name: template.name.clone(),
+                                level: runtime_level,
+                                exp: 0,
+                                cooldown_ticks: 0,
+                            });
+                        }
+                    } else {
+                        player.skills.retain(|entry| entry.skill_id != template.id);
+                    }
+                    player.quick_skill_ids.fill(String::new());
+                    if learned {
+                        player.quick_skill_ids[0] =
+                            debug_fixture::quick_skill_id(&template).to_owned();
+                    }
+                    if let Some(item) = required_item {
+                        let _ = player.inventory.add_to_bag(item);
+                    }
+                    let maxima = world_job::run_in(job_world, player, |w, job_player| {
+                        world_job::with_player(w, job_player, |w, player| {
+                            crate::effects::effective_player_stats(player, &w.data.skills)
+                        })
+                    });
+                    player.life = maxima.life_max;
+                    player.mana = maxima.mana_max;
+                    player.thew = maxima.thew_max;
+                    player.dander = maxima.dander_max;
+                    if let Some(skill_level) = learned
+                        .then(|| {
+                            template
+                                .levels
+                                .get(usize::from(runtime_level.saturating_sub(1)))
+                        })
+                        .flatten()
+                    {
+                        // Some source ultimates spend more dander than a fresh
+                        // character's nominal maximum. The production resource gate
+                        // remains unchanged; the debug fixture merely primes every
+                        // required pool so a visual review reaches the real cast.
+                        player.life = player.life.max(skill_level.costs.life);
+                        player.mana = player.mana.max(skill_level.costs.mana);
+                        player.thew = player.thew.max(skill_level.costs.thew);
+                        player.dander = player.dander.max(skill_level.costs.dander);
+                    }
+                    if player_dead {
+                        player.dead = true;
+                        player.life = 0;
+                        player.entity_state = EntityState::Dead;
+                    }
+                    // Debug fixtures mutate the same authoritative in-memory player
+                    // that production commands do. Keep the online registry coherent
+                    // so the next periodic projection cannot restore the pre-fixture
+                    // life/state over the selected client.
+                    {
+                        let w = &mut *job_world;
+                        if w.online.contains_key(&player.name) {
+                            w.online.insert(player.name.clone(), player.clone());
+                        }
+                        let view = crate::world::player_view(player, &w.data);
+                        if let Some(map) = w.maps.get(&player.map) {
+                            map.broadcast(S2cMsg::NpcChanged { npc: view });
+                        }
+                    }
+
+                    let debug_target_visibility = if crate::skills::source_skill_function(&template)
+                        == Some(crate::skills::SourceSkillFunction::Catch)
+                    {
+                        let w = &mut *job_world;
+                        let template_id = xlqy3_shared::tr!("npc-template/npc-list/红蝴蝶");
+                        w.replace_debug_actor_preview(
+                            &player.map,
+                            template_id,
+                            "skill-target",
+                            player.x.saturating_add(96),
+                            player.y.saturating_add(32),
+                        )?;
+                        if let Some(map) = w.maps.get_mut(&player.map) {
+                            if let Some(target) = map
+                                .npcs
+                                .iter_mut()
+                                .find(|npc| npc.spawn_id == "npc-spawn/debug-preview/skill-target")
+                            {
+                                target.hp = (target.template.life_max / 2).max(1);
+                            }
+                        }
+                        let npcs =
+                            w.visible_entities_at(&player.map, player.x, player.y, &player.name);
+                        let items = w.visible_floor_items_at(&player.map, player.x, player.y);
+                        Some((w.client_view(&player.map, player.x, player.y), npcs, items))
+                    } else if crate::skills::source_skill_function(&template)
+                        == Some(crate::skills::SourceSkillFunction::Relive)
+                    {
+                        // A review fixture must not depend on a second browser's
+                        // persisted/random spawn point. Keep a deterministic dead
+                        // player beside the caster so the real RELIVE validation and
+                        // presentation path can be sampled repeatably.
+                        let w = &mut *job_world;
+                        let mut target = PlayerState::default();
+                        target.name = xlqy3_shared::tr!("回魂测试目标").into();
+                        target.map.clone_from(&player.map);
+                        target.x = player.x.saturating_add(96);
+                        target.y = player.y.saturating_add(32);
+                        target.life = 0;
+                        target.dead = true;
+                        target.entity_state = EntityState::Dead;
+                        w.online.insert(target.name.clone(), target);
+                        let npcs =
+                            w.visible_entities_at(&player.map, player.x, player.y, &player.name);
+                        let items = w.visible_floor_items_at(&player.map, player.x, player.y);
+                        Some((w.client_view(&player.map, player.x, player.y), npcs, items))
+                    } else if crate::skills::source_skill_function(&template)
+                        == Some(crate::skills::SourceSkillFunction::Recover)
+                        && template.target_code == "1"
+                    {
+                        let w = &mut *job_world;
+                        let mut target = PlayerState::default();
+                        target.name = xlqy3_shared::tr!("恢复测试目标").into();
+                        target.map.clone_from(&player.map);
+                        target.x = player.x.saturating_add(96);
+                        target.y = player.y.saturating_add(32);
+                        target.life = 25;
+                        target.life_max = 100;
+                        target.entity_state = EntityState::Stand;
+                        w.online.insert(target.name.clone(), target);
+                        let npcs =
+                            w.visible_entities_at(&player.map, player.x, player.y, &player.name);
+                        let items = w.visible_floor_items_at(&player.map, player.x, player.y);
+                        Some((w.client_view(&player.map, player.x, player.y), npcs, items))
+                    } else if crate::skills::source_skill_function(&template)
+                        .is_some_and(crate::skills::SourceSkillFunction::is_offensive)
+                        && (template.target == "SELF_OR_CASTER_AREA" || template.move_code == 30)
+                    {
+                        // Caster-area skills use their source AoE around the player,
+                        // not around the selected entity. Source move 30 is the
+                        // close-range physical lock and must also remain inside its
+                        // 128x64 lock region. Keep the preview monster visible but
+                        // place it inside the relevant source geometry so this
+                        // controlled fixture proves a real impact.
+                        let w = &mut *job_world;
+                        let aoe_range = template
+                            .levels
+                            .get(usize::from(runtime_level.saturating_sub(1)))
+                            .map(|skill_level| skill_level.timing.aoe_range)
+                            .unwrap_or(0)
+                            .max(8);
+                        let offset = if template.move_code == 30 {
+                            96
+                        } else {
+                            u16::try_from(aoe_range.saturating_sub(2).clamp(4, 64)).unwrap_or(4)
+                        };
+                        if let Some(map) = w.maps.get_mut(&player.map) {
+                            if let Some(target) = map
+                                .npcs
+                                .iter_mut()
+                                .find(|npc| npc.id == "entity/npc-spawn/debug-preview/actor")
+                            {
+                                target.x = player.x.saturating_add(offset);
+                                target.y = player.y;
+                                target.home_x = target.x;
+                                target.home_y = target.y;
+                            }
+                        }
+                        let npcs =
+                            w.visible_entities_at(&player.map, player.x, player.y, &player.name);
+                        let items = w.visible_floor_items_at(&player.map, player.x, player.y);
+                        Some((w.client_view(&player.map, player.x, player.y), npcs, items))
+                    } else {
+                        None
+                    };
+
+                    send!(writer, attr_update_with(player, &job_world.data));
+                    send!(writer, state_update_with(player, &job_world.data));
+                    send!(
+                        writer,
+                        S2cMsg::SkillList {
+                            skills: player.skills.clone(),
+                            quick_skill_ids: player.quick_skill_ids.to_vec(),
+                        }
+                    );
+                    send!(writer, inventory_update(player));
+                    if let Some((view, npcs, items)) = debug_target_visibility {
+                        let snapshot =
+                            visibility.replace_with_items(&player.map, view, &npcs, &items);
+                        npc_motion::write_projection_in(job_world, &player.map, writer, snapshot)?;
+                    }
+                    Ok(())
                 })
             })
             .await;
-            player.life = maxima.life_max;
-            player.mana = maxima.mana_max;
-            player.thew = maxima.thew_max;
-            player.dander = maxima.dander_max;
-            if let Some(skill_level) = learned
-                .then(|| {
-                    template
-                        .levels
-                        .get(usize::from(runtime_level.saturating_sub(1)))
-                })
-                .flatten()
-            {
-                // Some source ultimates spend more dander than a fresh
-                // character's nominal maximum. The production resource gate
-                // remains unchanged; the debug fixture merely primes every
-                // required pool so a visual review reaches the real cast.
-                player.life = player.life.max(skill_level.costs.life);
-                player.mana = player.mana.max(skill_level.costs.mana);
-                player.thew = player.thew.max(skill_level.costs.thew);
-                player.dander = player.dander.max(skill_level.costs.dander);
-            }
-            if player_dead {
-                player.dead = true;
-                player.life = 0;
-                player.entity_state = EntityState::Dead;
-            }
-            // Debug fixtures mutate the same authoritative in-memory player
-            // that production commands do. Keep the online registry coherent
-            // so the next periodic projection cannot restore the pre-fixture
-            // life/state over the selected client.
-            {
-                let mut w = world.lock().await;
-                if w.online.contains_key(&player.name) {
-                    w.online.insert(player.name.clone(), player.clone());
-                }
-                let view = crate::world::player_view(player, &w.data);
-                if let Some(map) = w.maps.get(&player.map) {
-                    map.broadcast(S2cMsg::NpcChanged { npc: view });
-                }
-            }
-
-            let debug_target_visibility = if crate::skills::source_skill_function(&template)
-                == Some(crate::skills::SourceSkillFunction::Catch)
-            {
-                let mut w = world.lock().await;
-                let template_id = xlqy3_shared::tr!("npc-template/npc-list/红蝴蝶");
-                w.replace_debug_actor_preview(
-                    &player.map,
-                    template_id,
-                    "skill-target",
-                    player.x.saturating_add(96),
-                    player.y.saturating_add(32),
-                )?;
-                if let Some(map) = w.maps.get_mut(&player.map) {
-                    if let Some(target) = map
-                        .npcs
-                        .iter_mut()
-                        .find(|npc| npc.spawn_id == "npc-spawn/debug-preview/skill-target")
-                    {
-                        target.hp = (target.template.life_max / 2).max(1);
-                    }
-                }
-                let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-                let items = w.visible_floor_items_at(&player.map, player.x, player.y);
-                Some((w.client_view(&player.map, player.x, player.y), npcs, items))
-            } else if crate::skills::source_skill_function(&template)
-                == Some(crate::skills::SourceSkillFunction::Relive)
-            {
-                // A review fixture must not depend on a second browser's
-                // persisted/random spawn point. Keep a deterministic dead
-                // player beside the caster so the real RELIVE validation and
-                // presentation path can be sampled repeatably.
-                let mut w = world.lock().await;
-                let mut target = PlayerState::default();
-                target.name = xlqy3_shared::tr!("回魂测试目标").into();
-                target.map.clone_from(&player.map);
-                target.x = player.x.saturating_add(96);
-                target.y = player.y.saturating_add(32);
-                target.life = 0;
-                target.dead = true;
-                target.entity_state = EntityState::Dead;
-                w.online.insert(target.name.clone(), target);
-                let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-                let items = w.visible_floor_items_at(&player.map, player.x, player.y);
-                Some((w.client_view(&player.map, player.x, player.y), npcs, items))
-            } else if crate::skills::source_skill_function(&template)
-                == Some(crate::skills::SourceSkillFunction::Recover)
-                && template.target_code == "1"
-            {
-                let mut w = world.lock().await;
-                let mut target = PlayerState::default();
-                target.name = xlqy3_shared::tr!("恢复测试目标").into();
-                target.map.clone_from(&player.map);
-                target.x = player.x.saturating_add(96);
-                target.y = player.y.saturating_add(32);
-                target.life = 25;
-                target.life_max = 100;
-                target.entity_state = EntityState::Stand;
-                w.online.insert(target.name.clone(), target);
-                let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-                let items = w.visible_floor_items_at(&player.map, player.x, player.y);
-                Some((w.client_view(&player.map, player.x, player.y), npcs, items))
-            } else if crate::skills::source_skill_function(&template)
-                .is_some_and(crate::skills::SourceSkillFunction::is_offensive)
-                && (template.target == "SELF_OR_CASTER_AREA" || template.move_code == 30)
-            {
-                // Caster-area skills use their source AoE around the player,
-                // not around the selected entity. Source move 30 is the
-                // close-range physical lock and must also remain inside its
-                // 128x64 lock region. Keep the preview monster visible but
-                // place it inside the relevant source geometry so this
-                // controlled fixture proves a real impact.
-                let mut w = world.lock().await;
-                let aoe_range = template
-                    .levels
-                    .get(usize::from(runtime_level.saturating_sub(1)))
-                    .map(|skill_level| skill_level.timing.aoe_range)
-                    .unwrap_or(0)
-                    .max(8);
-                let offset = if template.move_code == 30 {
-                    96
-                } else {
-                    u16::try_from(aoe_range.saturating_sub(2).clamp(4, 64)).unwrap_or(4)
-                };
-                if let Some(map) = w.maps.get_mut(&player.map) {
-                    if let Some(target) = map
-                        .npcs
-                        .iter_mut()
-                        .find(|npc| npc.id == "entity/npc-spawn/debug-preview/actor")
-                    {
-                        target.x = player.x.saturating_add(offset);
-                        target.y = player.y;
-                        target.home_x = target.x;
-                        target.home_y = target.y;
-                    }
-                }
-                let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-                let items = w.visible_floor_items_at(&player.map, player.x, player.y);
-                Some((w.client_view(&player.map, player.x, player.y), npcs, items))
-            } else {
-                None
-            };
-
-            send!(writer, attr_update(player, world).await);
-            send!(writer, state_update(player, world).await);
-            send!(
-                writer,
-                S2cMsg::SkillList {
-                    skills: player.skills.clone(),
-                    quick_skill_ids: player.quick_skill_ids.to_vec(),
-                }
-            );
-            send!(writer, inventory_update(player));
-            if let Some((view, npcs, items)) = debug_target_visibility {
-                let snapshot =
-                    visibility.replace_with_items(&player.map, view, &npcs, &items);
-                npc_motion::write_projection(world, &player.map, writer, snapshot).await?;
-            }
+            result?;
         }
         C2sMsg::CompanionAttack { map_id, target_id } => {
             companion_control::handle(
@@ -18645,19 +18730,46 @@ async fn handle_msg_inner(
             .await?;
         }
         C2sMsg::Attack { target_id } => {
-            let _ = begin_basic_attack_cycle(
-                &target_id,
-                false,
-                simulation_clock.now(),
-                player,
-                world,
-                writer,
-            )
-            .await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let _ = begin_basic_attack_cycle_in(
+                        &target_id,
+                        false,
+                        simulation_clock.now(),
+                        player,
+                        job_world,
+                        writer,
+                    )?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::ForcedAttack { x, y } => {
-            let _ =
-                begin_forced_attack(x, y, simulation_clock.now(), player, world, writer).await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let _ = begin_forced_attack_in(
+                        x,
+                        y,
+                        simulation_clock.now(),
+                        player,
+                        job_world,
+                        writer,
+                    )?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::UseSkill {
             skill_id,
@@ -19315,61 +19427,99 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::UseItem { container, slot } => {
-            // Resolve correlation identity from the authoritative slot before
-            // any early return.  ItemUse is a slot-based wire command, so a
-            // rejection still needs to name the server-selected item; clients
-            // must not infer it from an earlier or later bag snapshot.
-            let selected_item_name = match container {
-                ItemContainer::Bag => Some(&player.inventory.bag),
-                ItemContainer::Quick => Some(&player.inventory.quick),
-                _ => None,
-            }
-            .and_then(|slots| slots.get(usize::from(slot)))
-            .and_then(Option::as_ref)
-            .map(|item| item.name.clone())
-            .unwrap_or_default();
-            if world.lock().await.task_dialogues.contains_key(&player.name) {
-                send!(
-                    writer,
-                    player_action_result(
-                        player,
-                        ActionKind::ItemUse,
-                        ActionResultKind::Rejected,
-                        "",
-                        "",
-                        0,
-                        0,
-                        &selected_item_name,
-                        0,
-                        &player.map,
-                        "script-running",
-                    )
-                );
-                return Ok(());
-            }
-            let outcome = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    crate::inventory::use_item(
-                        player,
-                        &world.data.items,
-                        container,
-                        slot,
-                        crate::inventory::source_local_day(),
-                    )
-                })
-            })
-            .await;
-            match outcome {
-                Ok(mut outcome) => {
-                    if let Some(intent) = outcome.script.take() {
-                        if intent.delay_ticks > 0 {
-                            player.pending_item_use = Some(xlqy3_shared::models::PendingItemUse {
-                                container: intent.container,
-                                slot: intent.slot,
-                                expected_item: intent.selected_item.clone(),
-                                script_file: intent.script_file.clone(),
-                                ticks_remaining: intent.delay_ticks,
-                            });
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    // Resolve correlation identity from the authoritative slot before
+                    // any early return.  ItemUse is a slot-based wire command, so a
+                    // rejection still needs to name the server-selected item; clients
+                    // must not infer it from an earlier or later bag snapshot.
+                    let selected_item_name = match container {
+                        ItemContainer::Bag => Some(&player.inventory.bag),
+                        ItemContainer::Quick => Some(&player.inventory.quick),
+                        _ => None,
+                    }
+                    .and_then(|slots| slots.get(usize::from(slot)))
+                    .and_then(Option::as_ref)
+                    .map(|item| item.name.clone())
+                    .unwrap_or_default();
+                    if job_world.task_dialogues.contains_key(&player.name) {
+                        send!(
+                            writer,
+                            player_action_result(
+                                player,
+                                ActionKind::ItemUse,
+                                ActionResultKind::Rejected,
+                                "",
+                                "",
+                                0,
+                                0,
+                                &selected_item_name,
+                                0,
+                                &player.map,
+                                "script-running",
+                            )
+                        );
+                        return Ok(());
+                    }
+                    let outcome = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            crate::inventory::use_item(
+                                player,
+                                &world.data.items,
+                                container,
+                                slot,
+                                crate::inventory::source_local_day(),
+                            )
+                        })
+                    });
+                    match outcome {
+                        Ok(mut outcome) => {
+                            if let Some(intent) = outcome.script.take() {
+                                if intent.delay_ticks > 0 {
+                                    player.pending_item_use =
+                                        Some(xlqy3_shared::models::PendingItemUse {
+                                            container: intent.container,
+                                            slot: intent.slot,
+                                            expected_item: intent.selected_item.clone(),
+                                            script_file: intent.script_file.clone(),
+                                            ticks_remaining: intent.delay_ticks,
+                                        });
+                                    send!(
+                                        writer,
+                                        player_action_result(
+                                            player,
+                                            ActionKind::ItemUse,
+                                            ActionResultKind::Accepted,
+                                            "",
+                                            "",
+                                            0,
+                                            0,
+                                            &intent.selected_item.name,
+                                            0,
+                                            &player.map,
+                                            "item-use-preparing",
+                                        )
+                                    );
+                                } else {
+                                    execute_source_item_use_in(
+                                        intent,
+                                        player,
+                                        job_world,
+                                        writer,
+                                        visibility,
+                                        teleport_publications,
+                                        session_teleport_publications,
+                                        player_state_publications,
+                                        task_dialogue_publications,
+                                        task_world_publications,
+                                        deleted_character_counts,
+                                        active_character_names,
+                                        task_database_actions,
+                                    )?;
+                                }
+                                return Ok(());
+                            }
                             send!(
                                 writer,
                                 player_action_result(
@@ -19380,79 +19530,48 @@ async fn handle_msg_inner(
                                     "",
                                     0,
                                     0,
-                                    &intent.selected_item.name,
-                                    0,
+                                    &outcome.item.name,
+                                    u32::from(outcome.item.quantity),
                                     &player.map,
-                                    "item-use-preparing",
+                                    "",
                                 )
                             );
-                        } else {
-                            execute_source_item_use(
-                                intent,
-                                player,
-                                world,
+                            send!(
                                 writer,
-                                visibility,
-                                teleport_publications,
-                                session_teleport_publications,
-                                player_state_publications,
-                                task_dialogue_publications,
-                                task_world_publications,
-                                deleted_character_counts,
-                                active_character_names,
-                                task_database_actions,
-                            )
-                            .await?;
+                                S2cMsg::Inventory {
+                                    inv: player.inventory.clone(),
+                                    gold: player.gold,
+                                    store_gold: player.store_gold,
+                                    item_gold: player.item_gold,
+                                    cloth_appearance: player.cloth_appearance,
+                                    weapon_appearance: player.weapon_appearance,
+                                }
+                            );
                         }
-                        return Ok(());
+                        Err(error) => {
+                            send!(
+                                writer,
+                                player_action_result(
+                                    player,
+                                    ActionKind::ItemUse,
+                                    ActionResultKind::Rejected,
+                                    "",
+                                    "",
+                                    0,
+                                    0,
+                                    &selected_item_name,
+                                    0,
+                                    &player.map,
+                                    error.0,
+                                )
+                            );
+                        }
                     }
-                    send!(
-                        writer,
-                        player_action_result(
-                            player,
-                            ActionKind::ItemUse,
-                            ActionResultKind::Accepted,
-                            "",
-                            "",
-                            0,
-                            0,
-                            &outcome.item.name,
-                            u32::from(outcome.item.quantity),
-                            &player.map,
-                            "",
-                        )
-                    );
-                    send!(
-                        writer,
-                        S2cMsg::Inventory {
-                            inv: player.inventory.clone(),
-                            gold: player.gold,
-                            store_gold: player.store_gold,
-                            item_gold: player.item_gold,
-                            cloth_appearance: player.cloth_appearance,
-                            weapon_appearance: player.weapon_appearance,
-                        }
-                    );
-                }
-                Err(error) => {
-                    send!(
-                        writer,
-                        player_action_result(
-                            player,
-                            ActionKind::ItemUse,
-                            ActionResultKind::Rejected,
-                            "",
-                            "",
-                            0,
-                            0,
-                            &selected_item_name,
-                            0,
-                            &player.map,
-                            error.0,
-                        )
-                    );
-                }
-            }
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::EquipmentUpgrade {
             action,
@@ -21303,28 +21422,38 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::TeamAccept { leader } => {
-            match assistant_team::accept(player, world, &leader).await {
-                Ok(messages) => {
-                    let messages = reconcile_private_session_messages_with_visibility(
-                        player, world, visibility, messages,
-                    )
-                    .await;
-                    write_s2c_messages(writer, &messages)?;
-                }
-                Err(refusal) => {
-                    if let Some(reason) = refusal.reason {
-                        send!(writer, xlqy3_shared::chat_channel::system_text(reason));
-                    }
-                    // Close the MessageTip whatever the refusal was.
-                    send!(
-                        writer,
-                        S2cMsg::TeamInvitation {
-                            leader: leader.trim().to_string(),
-                            active: false,
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    match assistant_team::accept_in(player, job_world, &leader) {
+                        Ok(messages) => {
+                            let messages = reconcile_private_session_messages_with_visibility_in(
+                                player, job_world, visibility, messages,
+                            );
+                            write_s2c_messages(writer, &messages)?;
                         }
-                    );
-                }
-            }
+                        Err(refusal) => {
+                            if let Some(reason) = refusal.reason {
+                                send!(writer, xlqy3_shared::chat_channel::system_text(reason));
+                            }
+                            // Close the MessageTip whatever the refusal was.
+                            send!(
+                                writer,
+                                S2cMsg::TeamInvitation {
+                                    leader: leader.trim().to_string(),
+                                    active: false,
+                                }
+                            );
+                        }
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::TeamLeave => {
             // A world job (stage 3a, `session::world_job`).
@@ -22612,192 +22741,209 @@ async fn handle_msg_inner(
             npc_id,
             interaction,
         } => {
-            if interaction == EntityInteraction::Item
-                && treasure::try_begin(player, world, &npc_id, writer).await?
-            {
-                return Ok(());
-            }
-            let intent = match interaction {
-                EntityInteraction::Item => Some(EntityIntent::Item),
-                EntityInteraction::Dig => Some(EntityIntent::Dig),
-                EntityInteraction::Gather => Some(EntityIntent::Gather),
-                _ => None,
-            };
-            let expected_state = match interaction {
-                EntityInteraction::Item => EntityState::Gather,
-                EntityInteraction::Dig => EntityState::Dig,
-                EntityInteraction::Gather => EntityState::Gather,
-                _ => EntityState::Unspecified,
-            };
-            let idle = player.entity_state == EntityState::Stand
-                && !player.move_running
-                && player.pending_craft.is_none()
-                && player.pending_item_use.is_none()
-                && player.pending_resource_action.is_none()
-                && player.pending_skill_cast.is_none()
-                && player.basic_attack_phase == 0;
-            let target = if intent.is_none() {
-                Err("invalid-resource-interaction")
-            } else if player.dead
-                || player.is_mounted()
-                || player.is_body_transformed()
-                || player.on_sale
-                || !idle
-            {
-                Err("invalid-state")
-            } else {
-                let w = world.lock().await;
-                w.validate_entity_target(
-                    &player.map,
-                    player.x,
-                    player.y,
-                    &npc_id,
-                    intent.expect("validated resource intent"),
-                )
-                .map_err(|_| "invalid-target-or-range")
-                .and_then(|npc| {
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
                     if interaction == EntityInteraction::Item
-                        && (npc.state != EntityState::Dead || npc.hp > 0)
+                        && treasure::try_begin_in(player, job_world, &npc_id, writer)?
                     {
-                        return Err("peeling-target-not-dead");
+                        return Ok(());
                     }
-                    if interaction != EntityInteraction::Item && npc.hp <= 0 {
-                        return Err("resource-depleted");
+                    let intent = match interaction {
+                        EntityInteraction::Item => Some(EntityIntent::Item),
+                        EntityInteraction::Dig => Some(EntityIntent::Dig),
+                        EntityInteraction::Gather => Some(EntityIntent::Gather),
+                        _ => None,
+                    };
+                    let expected_state = match interaction {
+                        EntityInteraction::Item => EntityState::Gather,
+                        EntityInteraction::Dig => EntityState::Dig,
+                        EntityInteraction::Gather => EntityState::Gather,
+                        _ => EntityState::Unspecified,
+                    };
+                    let idle = player.entity_state == EntityState::Stand
+                        && !player.move_running
+                        && player.pending_craft.is_none()
+                        && player.pending_item_use.is_none()
+                        && player.pending_resource_action.is_none()
+                        && player.pending_skill_cast.is_none()
+                        && player.basic_attack_phase == 0;
+                    let target = if intent.is_none() {
+                        Err("invalid-resource-interaction")
+                    } else if player.dead
+                        || player.is_mounted()
+                        || player.is_body_transformed()
+                        || player.on_sale
+                        || !idle
+                    {
+                        Err("invalid-state")
+                    } else {
+                        let w = &mut *job_world;
+                        w.validate_entity_target(
+                            &player.map,
+                            player.x,
+                            player.y,
+                            &npc_id,
+                            intent.expect("validated resource intent"),
+                        )
+                        .map_err(|_| "invalid-target-or-range")
+                        .and_then(|npc| {
+                            if interaction == EntityInteraction::Item
+                                && (npc.state != EntityState::Dead || npc.hp > 0)
+                            {
+                                return Err("peeling-target-not-dead");
+                            }
+                            if interaction != EntityInteraction::Item && npc.hp <= 0 {
+                                return Err("resource-depleted");
+                            }
+                            if !crate::gathering::source_client_resource_in_range(
+                                player.x, player.y, npc.x, npc.y,
+                            ) {
+                                return Err("resource-too-far");
+                            }
+                            let rule = w
+                                .source_gathering
+                                .rule(interaction, &npc.template.name)
+                                .ok_or("unknown-resource-table")?;
+                            Ok((rule, npc.template.name.clone(), npc.x, npc.y))
+                        })
+                    };
+                    let (rule, resource_name, target_x, target_y) = match target {
+                        Ok(target) => target,
+                        Err(reason) => {
+                            send!(
+                                writer,
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Interact,
+                                    &npc_id,
+                                    "",
+                                    reason,
+                                )
+                            );
+                            return Ok(());
+                        }
+                    };
+                    let learned = player
+                        .skills
+                        .iter()
+                        .find(|skill| skill.skill_id == rule.skill_id);
+                    let Some(learned) = learned else {
+                        send!(
+                            writer,
+                            correlate_skill_action(
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Interact,
+                                    &npc_id,
+                                    &rule.skill_display_name,
+                                    "life-skill-not-learned",
+                                ),
+                                &rule.skill_id,
+                                0,
+                            )
+                        );
+                        return Ok(());
+                    };
+                    if interaction != EntityInteraction::Item
+                        && player.level < rule.required_level.saturating_mul(10)
+                    {
+                        send!(
+                            writer,
+                            correlate_skill_action(
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Interact,
+                                    &npc_id,
+                                    &rule.skill_display_name,
+                                    // The original server names the required character
+                                    // level: "在这里采集挖矿需要角色达到%d级"
+                                    // (GameServer GameMain.cpp SendSpcExploreItem).
+                                    &format!(
+                                        "player-level-too-low:{}",
+                                        rule.required_level.saturating_mul(10)
+                                    ),
+                                ),
+                                &rule.skill_id,
+                                0,
+                            )
+                        );
+                        return Ok(());
                     }
-                    if !crate::gathering::source_client_resource_in_range(
-                        player.x, player.y, npc.x, npc.y,
-                    ) {
-                        return Err("resource-too-far");
+                    if learned.level < rule.required_level {
+                        send!(
+                            writer,
+                            correlate_skill_action(
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Interact,
+                                    &npc_id,
+                                    &rule.skill_display_name,
+                                    "life-skill-level-too-low",
+                                ),
+                                &rule.skill_id,
+                                0,
+                            )
+                        );
+                        return Ok(());
                     }
-                    let rule = w
-                        .source_gathering
-                        .rule(interaction, &npc.template.name)
-                        .ok_or("unknown-resource-table")?;
-                    Ok((rule, npc.template.name.clone(), npc.x, npc.y))
-                })
-            };
-            let (rule, resource_name, target_x, target_y) = match target {
-                Ok(target) => target,
-                Err(reason) => {
-                    send!(
-                        writer,
-                        rejected_player_action(player, ActionKind::Interact, &npc_id, "", reason,)
-                    );
-                    return Ok(());
-                }
-            };
-            let learned = player
-                .skills
-                .iter()
-                .find(|skill| skill.skill_id == rule.skill_id);
-            let Some(learned) = learned else {
-                send!(
-                    writer,
-                    correlate_skill_action(
-                        rejected_player_action(
-                            player,
-                            ActionKind::Interact,
-                            &npc_id,
-                            &rule.skill_display_name,
-                            "life-skill-not-learned",
-                        ),
-                        &rule.skill_id,
-                        0,
-                    )
-                );
-                return Ok(());
-            };
-            if interaction != EntityInteraction::Item
-                && player.level < rule.required_level.saturating_mul(10)
-            {
-                send!(
-                    writer,
-                    correlate_skill_action(
-                        rejected_player_action(
-                            player,
-                            ActionKind::Interact,
-                            &npc_id,
-                            &rule.skill_display_name,
-                            // The original server names the required character
-                            // level: "在这里采集挖矿需要角色达到%d级"
-                            // (GameServer GameMain.cpp SendSpcExploreItem).
-                            &format!(
-                                "player-level-too-low:{}",
-                                rule.required_level.saturating_mul(10)
-                            ),
-                        ),
-                        &rule.skill_id,
-                        0,
-                    )
-                );
-                return Ok(());
-            }
-            if learned.level < rule.required_level {
-                send!(
-                    writer,
-                    correlate_skill_action(
-                        rejected_player_action(
-                            player,
-                            ActionKind::Interact,
-                            &npc_id,
-                            &rule.skill_display_name,
-                            "life-skill-level-too-low",
-                        ),
-                        &rule.skill_id,
-                        0,
-                    )
-                );
-                return Ok(());
-            }
 
-            let direction = movement::source_direction_from_vector(
-                i32::from(target_x) - i32::from(player.x),
-                i32::from(target_y) - i32::from(player.y),
-            );
-            clear_basic_attack(player);
-            cancel_pending_skill_cast(player);
-            movement::stand(player, direction);
-            player.entity_state = expected_state;
-            player.pending_resource_action = Some(PendingResourceAction {
-                treasure: false,
-                interaction,
-                npc_id: npc_id.clone(),
-                map_id: player.map.clone(),
-                resource_name,
-                skill_id: rule.skill_id.clone(),
-                target_x,
-                target_y,
-                ticks_remaining: rule.ready_seconds,
-            });
-            let action = correlate_skill_action(
-                player_action_result(
-                    player,
-                    ActionKind::Interact,
-                    ActionResultKind::Accepted,
-                    &npc_id,
-                    &rule.server_command,
-                    target_x,
-                    target_y,
-                    "",
-                    0,
-                    &player.map,
-                    "preparing",
-                ),
-                &rule.skill_id,
-                0,
-            );
-            {
-                let mut w = world.lock().await;
-                if w.online.contains_key(&player.name) {
-                    w.online.insert(player.name.clone(), player.clone());
-                }
-                let view = crate::world::player_view(player, &w.data);
-                if let Some(map) = w.maps.get(&player.map) {
-                    map.broadcast(S2cMsg::NpcChanged { npc: view });
-                    map.broadcast(action.clone());
-                }
-            }
-            send!(writer, action);
+                    let direction = movement::source_direction_from_vector(
+                        i32::from(target_x) - i32::from(player.x),
+                        i32::from(target_y) - i32::from(player.y),
+                    );
+                    clear_basic_attack(player);
+                    cancel_pending_skill_cast(player);
+                    movement::stand(player, direction);
+                    player.entity_state = expected_state;
+                    player.pending_resource_action = Some(PendingResourceAction {
+                        treasure: false,
+                        interaction,
+                        npc_id: npc_id.clone(),
+                        map_id: player.map.clone(),
+                        resource_name,
+                        skill_id: rule.skill_id.clone(),
+                        target_x,
+                        target_y,
+                        ticks_remaining: rule.ready_seconds,
+                    });
+                    let action = correlate_skill_action(
+                        player_action_result(
+                            player,
+                            ActionKind::Interact,
+                            ActionResultKind::Accepted,
+                            &npc_id,
+                            &rule.server_command,
+                            target_x,
+                            target_y,
+                            "",
+                            0,
+                            &player.map,
+                            "preparing",
+                        ),
+                        &rule.skill_id,
+                        0,
+                    );
+                    {
+                        let w = &mut *job_world;
+                        if w.online.contains_key(&player.name) {
+                            w.online.insert(player.name.clone(), player.clone());
+                        }
+                        let view = crate::world::player_view(player, &w.data);
+                        if let Some(map) = w.maps.get(&player.map) {
+                            map.broadcast(S2cMsg::NpcChanged { npc: view });
+                            map.broadcast(action.clone());
+                        }
+                    }
+                    send!(writer, action);
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::TalkToNpc { npc_id } => {
             enter_current_stand_state(player, world).await;
@@ -24371,8 +24517,41 @@ async fn execute_source_item_use(
     active_character_names: &HashSet<String>,
     task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
 ) -> Result<()> {
+    execute_source_item_use_in(
+        intent,
+        player,
+        &mut *world.lock().await,
+        writer,
+        visibility,
+        teleport_publications,
+        session_teleport_publications,
+        player_state_publications,
+        task_dialogue_publications,
+        task_world_publications,
+        deleted_character_counts,
+        active_character_names,
+        task_database_actions,
+    )
+}
+
+/// [`execute_source_item_use`] on the world itself (inside a world job).
+fn execute_source_item_use_in(
+    intent: crate::inventory::ItemScriptUse,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    visibility: &SessionVisibility,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+    player_state_publications: &mut Vec<PlayerStatePublication>,
+    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
+    task_world_publications: &mut Vec<TaskWorldPublication>,
+    deleted_character_counts: &HashMap<String, u32>,
+    active_character_names: &HashSet<String>,
+    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
+) -> Result<()> {
     if crate::starter_pack::opens(&intent) {
-        return open_starter_pack(&intent, player, world, writer, player_state_publications).await;
+        return open_starter_pack_in(&intent, player, world, writer, player_state_publications);
     }
     if crate::task_ir::exp_pill::refused_at_cap(player, &intent) {
         send!(
@@ -24403,7 +24582,6 @@ async fn execute_source_item_use(
         return Ok(());
     }
     let script = {
-        let world = world.lock().await;
         let ir = world
             .data
             .task_ir
@@ -24445,7 +24623,7 @@ async fn execute_source_item_use(
         crate::task_ir::TaskDialogueSession::new_item_script(&script, player, &intent)?;
     dialogue.set_deleted_character_counts(deleted_character_counts.clone());
     dialogue.set_active_character_names(active_character_names.clone());
-    let advance = world_job::run(world, player, |world, job_player| {
+    let advance = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 dialogue.apply_always_open_time_window_scripts(world.always_open_entry_scripts());
@@ -24508,8 +24686,7 @@ async fn execute_source_item_use(
                 )
             })
         })
-    })
-    .await??;
+    })??;
     let consumed = dialogue.item_was_consumed().unwrap_or(false);
     send!(
         writer,
@@ -24536,7 +24713,7 @@ async fn execute_source_item_use(
         send!(writer, message);
     }
     if travel_changed {
-        prepare_source_task_teleport(
+        prepare_source_task_teleport_in(
             &player_before_source,
             player,
             &script.virtual_path,
@@ -24544,8 +24721,7 @@ async fn execute_source_item_use(
             writer,
             teleport_publications,
             session_teleport_publications,
-        )
-        .await?;
+        )?;
     }
     if !advance.complete {
         if let Some(message) = advance.message {
@@ -24560,7 +24736,7 @@ async fn execute_source_item_use(
         compact_selection: dialogue.connection_compact_selection(),
         after: (!advance.complete).then_some(dialogue),
     });
-    for message in task_mutation_messages(player, world, &advance.effects).await {
+    for message in task_mutation_messages_in(player, world, &advance.effects) {
         send!(writer, message);
     }
     if advance.mutated && !travel_changed {
@@ -24569,7 +24745,7 @@ async fn execute_source_item_use(
         });
     }
     if advance.mutated {
-        send!(writer, task_snapshot(player, world).await);
+        send!(writer, crate::task_state::snapshot(player, &world.data));
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -24583,22 +24759,21 @@ async fn execute_source_item_use(
 /// User decision 2026-11-18: the 新手大礼包 grants the starter pack
 /// (crate::starter_pack) instead of running its source script. All or
 /// nothing: a bag without room keeps the pack.
-async fn open_starter_pack(
+fn open_starter_pack_in(
     intent: &crate::inventory::ItemScriptUse,
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     writer: &mut Out,
     player_state_publications: &mut Vec<PlayerStatePublication>,
 ) -> Result<()> {
-    let opened = world_job::run(world, player, |world, job_player| {
+    let opened = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 let rules = crate::starter_pack::mount::MountRules::from_world(&world)?;
                 crate::starter_pack::open::open(player, &rules, intent, &mut rand::thread_rng())?
             })
         })
-    })
-    .await?;
+    })?;
     match opened {
         Ok(()) => {
             send!(

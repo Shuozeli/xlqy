@@ -220,8 +220,16 @@ pub(crate) async fn player_lifecycle_snapshot_for_event(
     event: &S2cMsg,
     viewer_name: &str,
 ) -> Option<PlayerLifecycleSnapshot> {
+    player_lifecycle_snapshot_for_event_in(&mut *world.lock().await, event, viewer_name)
+}
+
+/// [`player_lifecycle_snapshot_for_event`] on the world itself (inside a world job).
+pub(crate) fn player_lifecycle_snapshot_for_event_in(
+    world: &mut crate::world::World,
+    event: &S2cMsg,
+    viewer_name: &str,
+) -> Option<PlayerLifecycleSnapshot> {
     let name = player_lifecycle_event_id(event)?.strip_prefix("entity/player/")?;
-    let world = world.lock().await;
     let player = world.online.get(name)?;
     Some(PlayerLifecycleSnapshot {
         map_id: player.map.clone(),
