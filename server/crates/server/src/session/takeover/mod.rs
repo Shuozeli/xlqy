@@ -80,7 +80,10 @@ pub(crate) async fn legacy_reconnect_guarded(
     account: &str,
     kind: ClientKind,
 ) -> bool {
-    legacy_reconnect_guarded_in(&mut *world.lock().await, account, kind)
+    crate::session::world_job::on_world(world, |job_world| {
+        legacy_reconnect_guarded_in(&mut *job_world, account, kind)
+    })
+    .await
 }
 
 /// [`legacy_reconnect_guarded`] on the world itself (inside a world job).
@@ -96,13 +99,20 @@ pub(crate) fn legacy_reconnect_guarded_in(
 /// sessions were signalled.
 #[cfg(test)]
 pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str) -> usize {
-    let world = world.lock().await;
-    world
-        .character_sessions
-        .values()
-        .filter(|session| session.account == account)
-        .map(|session| session.takeover.request())
-        .count()
+    // A world job (stage 3a-5, `session::world_job`).
+    let job_result = crate::session::world_job::on_world(world, |job_world| {
+        let world = &mut *job_world;
+        {
+            world
+                .character_sessions
+                .values()
+                .filter(|session| session.account == account)
+                .map(|session| session.takeover.request())
+                .count()
+        }
+    })
+    .await;
+    job_result
 }
 
 fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, String, SessionTakeover)> {
@@ -119,10 +129,13 @@ fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, 
 /// `engine_session::takeover::escalate`). Returns once the account is free
 /// for the new login; that is always the outcome.
 pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace: Duration) -> bool {
-    let sessions: Vec<SessionTakeover> = account_sessions(&*world.lock().await, account)
-        .into_iter()
-        .map(|(_, _, takeover)| takeover)
-        .collect();
+    let sessions: Vec<SessionTakeover> = crate::session::world_job::on_world(world, |job_world| {
+        account_sessions(&*job_world, account)
+            .into_iter()
+            .map(|(_, _, takeover)| takeover)
+            .collect()
+    })
+    .await;
     if sessions.is_empty() {
         return true;
     }
@@ -160,7 +173,10 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
 /// storage busy timeout). Dropping it earlier would let the new login load
 /// the save before that write lands, so it is left alone.
 async fn release_without_save(world: &SharedWorld, account: &str) {
-    release_without_save_in(&mut *world.lock().await, account)
+    crate::session::world_job::on_world(world, |job_world| {
+        release_without_save_in(&mut *job_world, account)
+    })
+    .await
 }
 
 /// [`release_without_save`] on the world itself (inside a world job).

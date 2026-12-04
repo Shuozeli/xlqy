@@ -700,7 +700,10 @@ pub(crate) async fn tower_answer(
     action: TowerAction,
     result: Result<Option<String>, String>,
 ) -> Vec<Vec<u8>> {
-    tower_answer_in(player, &mut *world.lock().await, action, result)
+    crate::session::world_job::on_world(world, |job_world| {
+        tower_answer_in(player, &mut *job_world, action, result)
+    })
+    .await
 }
 
 /// [`tower_answer`] on the world itself (inside a world job).

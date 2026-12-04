@@ -85,7 +85,10 @@ pub async fn refresh_level_ranks(world: &crate::world::SharedWorld, storage_url:
     let loaded = tokio::task::spawn_blocking(move || crate::db::active_players(&url)).await;
     match loaded {
         Ok(Ok(players)) => {
-            world.lock().await.source_level_ranks = level_ranks(&players);
+            crate::session::world_job::on_world(world, |job_world| {
+                job_world.source_level_ranks = level_ranks(&players);
+            })
+            .await;
         }
         Ok(Err(error)) => tracing::warn!(%error, "level rank refresh failed"),
         Err(error) => tracing::warn!(%error, "level rank refresh task failed"),

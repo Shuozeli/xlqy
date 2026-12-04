@@ -61,6 +61,13 @@ pub(crate) fn run_in<R>(
     result
 }
 
+/// Run `job` on the world alone, for work that does not change a player
+/// (stage 3a-5): every direct world lock becomes such a job, so the lock can
+/// be replaced by the world's owner without touching the callers again.
+pub(crate) async fn on_world<R>(world: &SharedWorld, job: impl FnOnce(&mut World) -> R) -> R {
+    job(&mut *world.lock().await)
+}
+
 /// Run `body` with the world and a working copy of `name`'s player, written
 /// back to `world.online` when it ends: the shape a handler had with the
 /// world locked and the session's copy at hand, so a single-lock handler

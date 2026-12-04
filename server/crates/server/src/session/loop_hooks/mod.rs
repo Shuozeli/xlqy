@@ -207,7 +207,10 @@ pub(crate) async fn write_entry_motion_plans(
     writer: &mut Out,
     enter_map: &S2cMsg,
 ) -> Result<()> {
-    write_entry_motion_plans_in(&mut *world.lock().await, player, writer, enter_map)
+    crate::session::world_job::on_world(world, |job_world| {
+        write_entry_motion_plans_in(&mut *job_world, player, writer, enter_map)
+    })
+    .await
 }
 
 /// [`write_entry_motion_plans`] on the world itself (inside a world job).

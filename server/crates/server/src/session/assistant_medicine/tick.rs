@@ -22,23 +22,28 @@ pub(in crate::session) async fn tick(
         return Ok(None);
     }
     let (decision, chat, callback_counter) = {
-        let mut world = world.lock().await;
-        let observation = medicine::observe(player, &world.data.items, &world.data.skills);
-        let runtime = world
-            .assistant_runtimes
-            .entry(player.name.clone())
-            .or_default();
-        let decision = runtime.medicine_tick(
-            now_ms,
-            &player.assistant_profile.config.medicine,
-            &observation,
-            &player.inventory,
-        );
-        let chat = decision
-            .as_ref()
-            .and_then(|_| runtime.chat_callback(&player.assistant_profile.config.chat));
-        let callback_counter = runtime.pending_main_loop_counter(now_ms);
-        (decision, chat, callback_counter)
+        // A world job (stage 3a-5, `session::world_job`).
+        let job_result = crate::session::world_job::on_world(world, |job_world| {
+            let world = &mut *job_world;
+            let observation = medicine::observe(player, &world.data.items, &world.data.skills);
+            let runtime = world
+                .assistant_runtimes
+                .entry(player.name.clone())
+                .or_default();
+            let decision = runtime.medicine_tick(
+                now_ms,
+                &player.assistant_profile.config.medicine,
+                &observation,
+                &player.inventory,
+            );
+            let chat = decision
+                .as_ref()
+                .and_then(|_| runtime.chat_callback(&player.assistant_profile.config.chat));
+            let callback_counter = runtime.pending_main_loop_counter(now_ms);
+            (decision, chat, callback_counter)
+        })
+        .await;
+        job_result
     };
     let Some(decision) = decision else {
         return Ok(None);

@@ -178,7 +178,10 @@ pub(in crate::session) async fn publish(
     message: Option<S2cMsg>,
     interrupted: bool,
 ) {
-    publish_in(&mut *world.lock().await, player, message, interrupted)
+    crate::session::world_job::on_world(world, |job_world| {
+        publish_in(&mut *job_world, player, message, interrupted)
+    })
+    .await
 }
 
 /// [`publish`] on the world itself (inside a world job).
