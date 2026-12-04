@@ -5,27 +5,15 @@
 //! storage failures must not block or reject already-accepted server state
 //! changes.
 
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::collections::HashMap;
 
-use tokio::sync::{mpsc, oneshot};
+use engine_persist::write_behind::{Batch, WriteBehind, Written};
 use xlqy3_shared::models::PlayerState;
 
-#[derive(Debug, Clone)]
-pub(crate) struct SnapshotSink {
-    pending: Arc<Mutex<SnapshotBatch>>,
-    wake_tx: mpsc::Sender<Wake>,
-}
-
-#[derive(Debug)]
-enum Wake {
-    Hint,
-    /// A barrier is acknowledged only after all preceding and currently
-    /// pending snapshots have completed their storage writes.
-    Flush(oneshot::Sender<Result<(), String>>),
-}
+/// XLQY's durable snapshots, written behind gameplay by the engine's
+/// [`WriteBehind`] (latest snapshot per key, ledger rows in order).
+#[derive(Clone)]
+pub(crate) struct SnapshotSink(WriteBehind<SnapshotBatch>);
 
 #[derive(Debug, Clone)]
 enum SnapshotCommand {
@@ -44,56 +32,9 @@ enum SnapshotCommand {
 
 impl SnapshotSink {
     pub(crate) fn start(storage_url: String) -> Self {
-        let pending = Arc::new(Mutex::new(SnapshotBatch::default()));
-        let worker_pending = Arc::clone(&pending);
-        // A wakeup is only a hint. The pending map owns the latest snapshot
-        // for every character, so more queued notifications add no value.
-        let (wake_tx, mut wake_rx) = mpsc::channel(1);
-        tokio::spawn(async move {
-            let mut first_failure: Option<String> = None;
-            while let Some(wake) = wake_rx.recv().await {
-                let latest = {
-                    let mut pending = worker_pending
-                        .lock()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner());
-                    std::mem::take(&mut *pending)
-                };
-
-                if !latest.is_empty() {
-                    let storage_url = storage_url.clone();
-                    let join =
-                        tokio::task::spawn_blocking(move || mirror_batch(&storage_url, latest))
-                            .await;
-                    let result = match join {
-                        Ok((result, unwritten_ledger)) => {
-                            if !unwritten_ledger.is_empty() {
-                                // Keep unwritten ledger rows for the next
-                                // batch, ahead of anything queued since.
-                                let mut pending = worker_pending
-                                    .lock()
-                                    .unwrap_or_else(|poisoned| poisoned.into_inner());
-                                let newer = std::mem::replace(
-                                    &mut pending.reward_ledger,
-                                    unwritten_ledger,
-                                );
-                                pending.reward_ledger.extend(newer);
-                            }
-                            result
-                        }
-                        Err(error) => Err(format!("snapshot mirror worker panicked: {error}")),
-                    };
-                    if let Err(error) = result {
-                        tracing::warn!(%error, "snapshot mirror batch failed");
-                        first_failure.get_or_insert(error);
-                    }
-                }
-                if let Wake::Flush(reply) = wake {
-                    let result = first_failure.clone().map_or(Ok(()), Err);
-                    let _ = reply.send(result);
-                }
-            }
-        });
-        Self { pending, wake_tx }
+        Self(WriteBehind::start(move |batch| {
+            mirror_batch(&storage_url, batch)
+        }))
     }
 
     pub(crate) fn snapshot_player(
@@ -102,18 +43,11 @@ impl SnapshotSink {
         revision_hint: i64,
         player: &PlayerState,
     ) {
-        {
-            let mut pending = self
-                .pending
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            pending.absorb(SnapshotCommand::Player {
-                account: account.into(),
-                revision_hint,
-                player: player.clone(),
-            });
-        }
-        let _ = self.wake_tx.try_send(Wake::Hint);
+        self.0.queue(SnapshotCommand::Player {
+            account: account.into(),
+            revision_hint,
+            player: player.clone(),
+        });
     }
 
     pub(crate) fn snapshot_guild_registry(
@@ -121,17 +55,10 @@ impl SnapshotSink {
         revision_hint: i64,
         registry: &crate::guild::GuildRegistry,
     ) {
-        {
-            let mut pending = self
-                .pending
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            pending.absorb(SnapshotCommand::GuildRegistry {
-                revision_hint,
-                registry: registry.clone(),
-            });
-        }
-        let _ = self.wake_tx.try_send(Wake::Hint);
+        self.0.queue(SnapshotCommand::GuildRegistry {
+            revision_hint,
+            registry: registry.clone(),
+        });
     }
 
     /// Queue reward ledger rows behind the snapshots already pending.
@@ -142,38 +69,19 @@ impl SnapshotSink {
         if entries.is_empty() {
             return;
         }
-        {
-            let mut pending = self
-                .pending
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            pending.absorb(SnapshotCommand::RewardLedger(entries));
-        }
-        let _ = self.wake_tx.try_send(Wake::Hint);
+        self.0.queue(SnapshotCommand::RewardLedger(entries));
     }
 
     /// Call after snapshot producers have stopped. This is an actual storage
     /// completion barrier, not a timer or a check that the pending map is empty.
     pub(crate) async fn flush(&self) -> anyhow::Result<()> {
-        let (reply, ack) = oneshot::channel();
-        self.wake_tx
-            .send(Wake::Flush(reply))
-            .await
-            .map_err(|_| anyhow::anyhow!("snapshot mirror worker stopped before flush"))?;
-        ack.await
-            .map_err(|_| anyhow::anyhow!("snapshot mirror worker dropped flush acknowledgement"))?
-            .map_err(anyhow::Error::msg)
+        self.0.flush().await
     }
 }
 
-/// Returns the storage result and the ledger rows that were not written.
-fn mirror_batch(
-    storage_url: &str,
-    latest: SnapshotBatch,
-) -> (
-    Result<(), String>,
-    Vec<crate::rewards::ledger::RewardLedgerEntry>,
-) {
+/// Write one batch; ledger rows that were not written come back for a
+/// retry ahead of newer rows.
+fn mirror_batch(storage_url: &str, latest: SnapshotBatch) -> Written<SnapshotBatch> {
     let mut first_failure = None;
     let mut unwritten_ledger = Vec::new();
     if !latest.reward_ledger.is_empty() {
@@ -199,7 +107,13 @@ fn mirror_batch(
             first_failure.get_or_insert_with(|| error.to_string());
         }
     }
-    (first_failure.map_or(Ok(()), Err), unwritten_ledger)
+    Written {
+        result: first_failure.map_or(Ok(()), Err),
+        unwritten: SnapshotBatch {
+            reward_ledger: unwritten_ledger,
+            ..SnapshotBatch::default()
+        },
+    }
 }
 
 #[derive(Debug, Default)]
@@ -209,9 +123,17 @@ struct SnapshotBatch {
     reward_ledger: Vec<crate::rewards::ledger::RewardLedgerEntry>,
 }
 
-impl SnapshotBatch {
+impl Batch for SnapshotBatch {
+    type Item = SnapshotCommand;
+
     fn is_empty(&self) -> bool {
         self.players.is_empty() && self.guild_registry.is_none() && self.reward_ledger.is_empty()
+    }
+
+    /// Unwritten ledger rows go back ahead of anything queued since.
+    fn requeue(&mut self, unwritten: Self) {
+        let newer = std::mem::replace(&mut self.reward_ledger, unwritten.reward_ledger);
+        self.reward_ledger.extend(newer);
     }
 
     fn absorb(&mut self, command: SnapshotCommand) {
@@ -254,10 +176,7 @@ impl SnapshotBatch {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Arc, Mutex};
-
-    use super::{SnapshotBatch, SnapshotCommand, SnapshotSink, Wake};
-    use tokio::sync::mpsc;
+    use super::{Batch, SnapshotBatch, SnapshotCommand, SnapshotSink};
     use xlqy3_shared::models::PlayerState;
 
     #[test]
@@ -294,38 +213,6 @@ mod tests {
             .players
             .get(&("account-a".to_string(), "角色一".to_string()))
             .expect("latest player snapshot");
-        assert_eq!(player.gold, 99);
-    }
-
-    #[test]
-    fn snapshot_producer_bounds_wakeups_and_pending_state() {
-        let pending = Arc::new(Mutex::new(SnapshotBatch::default()));
-        let (wake_tx, mut wake_rx) = mpsc::channel(1);
-        let sink = SnapshotSink {
-            pending: Arc::clone(&pending),
-            wake_tx,
-        };
-        let mut player = PlayerState {
-            name: "角色一".to_string(),
-            gold: 1,
-            ..PlayerState::default()
-        };
-
-        sink.snapshot_player("account-a", 10, &player);
-        player.gold = 99;
-        sink.snapshot_player("account-a", 11, &player);
-
-        assert!(matches!(wake_rx.try_recv(), Ok(Wake::Hint)));
-        assert!(wake_rx.try_recv().is_err(), "only one wakeup is retained");
-        let pending = pending
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        assert_eq!(pending.players.len(), 1);
-        let (revision, player) = pending
-            .players
-            .get(&("account-a".to_string(), "角色一".to_string()))
-            .expect("latest pending player snapshot");
-        assert_eq!(*revision, 11);
         assert_eq!(player.gold, 99);
     }
 

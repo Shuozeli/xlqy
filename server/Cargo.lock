@@ -455,6 +455,8 @@ dependencies = [
  "rand 0.8.7",
  "rusqlite",
  "sha2",
+ "tokio",
+ "tracing",
  "uuid",
 ]
 
