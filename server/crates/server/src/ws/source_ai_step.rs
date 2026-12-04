@@ -512,6 +512,7 @@ mod tests {
             completed_ai_passes: 1,
             next_frame_deadline: Some(now + std::time::Duration::from_millis(40)),
             next_ai_deadline: Some(now + std::time::Duration::from_millis(80)),
+            ..Default::default()
         };
         let runner = "VacRun".to_owned();
         world
@@ -649,6 +650,7 @@ mod tests {
                 completed_ai_passes: 1,
                 next_frame_deadline: Some(now + std::time::Duration::from_millis(40)),
                 next_ai_deadline: Some(now + std::time::Duration::from_secs(1)),
+                ..Default::default()
             };
         }
         let router = super::super::app(world, String::new(), true).unwrap();
