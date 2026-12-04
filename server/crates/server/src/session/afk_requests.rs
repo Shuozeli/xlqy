@@ -38,15 +38,25 @@ pub(crate) fn status_frame(player: &PlayerState, world: &World, result: AfkResul
 
 /// `C2sAfkRequest`: apply and answer with one complete status. The removed
 /// 任务挂机 actions (an older client) get a typed `Rejected` status.
+#[cfg(test)]
 pub(super) async fn request(
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
     request: AfkRequest,
 ) -> Result<()> {
-    let mut world = world.lock().await;
+    request_in(player, &mut *world.lock().await, writer, request)
+}
+
+/// [`request`] on the world itself (inside a world job).
+pub(super) fn request_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    request: AfkRequest,
+) -> Result<()> {
     let today = crate::rewards::session::today(&world);
-    roll_commissions(player, &mut world, today);
+    roll_commissions(player, &mut *world, today);
     let (result, message) = match request.action {
         AfkAction::Status => (AfkResult::None, String::new()),
         AfkAction::SetQuestConfig | AfkAction::StartQuest | AfkAction::StopQuest => (
@@ -64,7 +74,6 @@ pub(super) async fn request(
         }
     };
     let frame = status_frame(player, &world, result, &message);
-    drop(world);
     writer.push(Outgoing::Encoded(frame));
     Ok(())
 }

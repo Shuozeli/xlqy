@@ -23,7 +23,17 @@ pub(super) async fn try_begin(
     npc_id: &str,
     writer: &mut Out,
 ) -> Result<bool> {
-    let mut w = world.lock().await;
+    try_begin_in(player, &mut *world.lock().await, npc_id, writer)
+}
+
+/// [`try_begin`] on the world itself (inside a world job).
+pub(super) fn try_begin_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    npc_id: &str,
+    writer: &mut Out,
+) -> Result<bool> {
+    let w = &mut *world;
     let Some(npc) = w
         .maps
         .get(&player.map)
@@ -103,7 +113,6 @@ pub(super) async fn try_begin(
             action
         }
     };
-    drop(w);
     writer.push(Outgoing::Message(action));
     Ok(true)
 }

@@ -1,7 +1,6 @@
 //! Uncapped single-attribute gem inlay session handler.
 use super::projection::inventory_update;
 use crate::equipment_progression::inlay::{self, InlayContext};
-use crate::world::SharedWorld;
 use xlqy3_shared::equipment_inlay::{EquipmentInlayAction, EquipmentInlayReject};
 use xlqy3_shared::equipment_progression::InlayStat;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
@@ -13,13 +12,12 @@ fn context(world: &crate::world::World) -> InlayContext<'_> {
     }
 }
 
-pub(super) async fn handle(
+pub(super) fn handle_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     action: EquipmentInlayAction,
     stat: Option<InlayStat>,
 ) -> Vec<S2cMsg> {
-    let world = world.lock().await;
     let ctx = context(&world);
     match action {
         EquipmentInlayAction::Close => Vec::new(),

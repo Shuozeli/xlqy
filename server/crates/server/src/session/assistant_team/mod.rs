@@ -75,9 +75,17 @@ pub(super) async fn accept(
     world: &SharedWorld,
     leader: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
+    accept_in(player, &mut *world.lock().await, leader)
+}
+
+/// [`accept`] on the world itself (inside a world job).
+pub(super) fn accept_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    leader: &str,
+) -> Result<Vec<S2cMsg>, AcceptRefusal> {
     let leader = leader.trim().to_string();
     let result = {
-        let mut world = world.lock().await;
         match accept_refusal(&world, player, &leader) {
             Some(refusal) => {
                 // The source has no pending state: every answer closes the
@@ -104,8 +112,7 @@ pub(super) async fn accept(
     };
     let (team_message, member_names) = result?;
     player.party_leader.clone_from(&leader);
-    let mut world = world.lock().await;
-    super::sync_party_online_projection(&mut world, &member_names, &leader);
+    super::sync_party_online_projection(&mut *world, &member_names, &leader);
     world.online.insert(player.name.clone(), player.clone());
     super::publish_private_team_update(&world, &member_names, &player.name, &team_message);
     // AcceptJoinTeam: `%s加入了队伍` to the whole team, the joiner included.
@@ -115,7 +122,6 @@ pub(super) async fn accept(
         xlqy3_shared::tr!("{}加入了队伍", player.name),
     );
     let introductions = world.introduce_distant_same_map_teammates(player);
-    drop(world);
     let mut messages = vec![
         S2cMsg::TeamInvitation {
             leader,
@@ -158,10 +164,18 @@ pub(super) async fn accept_application(
     world: &SharedWorld,
     applicant: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
+    accept_application_in(player, &mut *world.lock().await, applicant)
+}
+
+/// [`accept_application`] on the world itself (inside a world job).
+pub(super) fn accept_application_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    applicant: &str,
+) -> Result<Vec<S2cMsg>, AcceptRefusal> {
     let applicant = applicant.trim().to_string();
     let leader = player.name.clone();
     let result = {
-        let mut world = world.lock().await;
         let pending = world
             .pending_party_applications
             .get(&leader)
@@ -193,8 +207,7 @@ pub(super) async fn accept_application(
         }
     };
     let (team_message, member_names) = result?;
-    let mut world = world.lock().await;
-    super::sync_party_online_projection(&mut world, &member_names, &leader);
+    super::sync_party_online_projection(&mut *world, &member_names, &leader);
     super::publish_private_team_update(&world, &member_names, &player.name, &team_message);
     // AgreeJoinTeam: `%s加入了队伍` to the whole team, the joiner included.
     super::social_notices::publish_team_notice(
@@ -210,7 +223,6 @@ pub(super) async fn accept_application(
             }
         }
     }
-    drop(world);
     Ok(vec![
         S2cMsg::TeamApplication {
             applicant,

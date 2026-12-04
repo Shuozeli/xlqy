@@ -8,7 +8,6 @@
 //! map.
 use super::projection::inventory_update;
 use crate::equipment_progression::refine::{self, RefineContext};
-use crate::world::SharedWorld;
 use xlqy3_shared::equipment_refine::{EquipmentRefineAction, EquipmentRefineReject};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
@@ -20,13 +19,12 @@ fn context(world: &crate::world::World) -> RefineContext<'_> {
 }
 
 /// Handle one `C2sEquipmentRefine`; returns the messages to send in order.
-pub(super) async fn handle(
+pub(super) fn handle_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     action: EquipmentRefineAction,
     lock_mask: u8,
 ) -> Vec<S2cMsg> {
-    let mut world = world.lock().await;
     if !super::equipment_upgrade::window_open(&world, player) {
         world.equipment_refine_pending.remove(&player.name);
         let outcome = Some((EquipmentRefineReject::NotOpen, refine::NOT_OPEN.to_string()));

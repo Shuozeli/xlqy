@@ -224,14 +224,14 @@ pub(crate) fn perform(
 
 /// `C2sMailboxRequest`: apply it and answer with one complete status frame
 /// (a claim also refreshes the bag, gold and state through the 福利 writer).
-pub(crate) async fn request(
+pub(crate) fn request_in(
     player: &mut PlayerState,
-    world: &crate::world::SharedWorld,
+    world: &mut crate::world::World,
     action: MailboxAction,
     mail_id: u64,
 ) -> crate::rewards::session::Outcome {
     let handled = {
-        let w = world.lock().await;
+        let w = &mut *world;
         let now = w.simulation_clock.unix_time_ms();
         let day = crate::inventory::source_local_day_at(now);
         perform(player, &w.data.items, action, mail_id, day, now as i64)

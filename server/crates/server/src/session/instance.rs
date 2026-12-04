@@ -224,7 +224,12 @@ pub(crate) async fn enter_tower(
 
 /// Leave the current instance for the 杭州城 return point.
 pub(crate) async fn leave_tower(player: &PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
-    let w = world.lock().await;
+    leave_tower_in(player, &mut *world.lock().await)
+}
+
+/// [`leave_tower`] on the world itself (inside a world job).
+pub(crate) fn leave_tower_in(player: &PlayerState, world: &mut crate::world::World) -> Vec<S2cMsg> {
+    let w = &mut *world;
     if !is_instance_key(&player.map) {
         return vec![system_text(xlqy3_shared::tr!("你不在副本中"))];
     }
@@ -373,7 +378,7 @@ pub(super) async fn handle_tower_chat_command(
     })
     .await;
     if !allowed {
-        write_private_system_text(writer, xlqy3_shared::tr!("通天塔请通过杭州城活动大使进入")).await?;
+        write_private_system_text(writer, xlqy3_shared::tr!("通天塔请通过杭州城活动大使进入"))?;
         return Ok(true);
     }
     let messages = match rest.trim() {
@@ -416,13 +421,23 @@ pub(super) async fn handle_tower_portal_talk(
     writer: &mut Out,
     npc_id: &str,
 ) -> Result<bool> {
+    handle_tower_portal_talk_in(player, &mut *world.lock().await, writer, npc_id)
+}
+
+/// [`handle_tower_portal_talk`] on the world itself (inside a world job).
+pub(super) fn handle_tower_portal_talk_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    npc_id: &str,
+) -> Result<bool> {
     let outcome = {
-        let mut w = world.lock().await;
+        let w = &mut *world;
         if !dungeon::tower_portal_owner(&w, &player.map, npc_id) {
             return Ok(false);
         }
         let now = w.simulation_clock.now();
-        let outcome = dungeon::advance_tower_floor(&mut w, &player.map, now);
+        let outcome = dungeon::advance_tower_floor(&mut *w, &player.map, now);
         if matches!(outcome, Ok(PortalOutcome::Exit)) {
             let transfer = dungeon::exit_transfer(&w, false, xlqy3_shared::tr!("你登顶通天塔，返回杭州城"));
             dungeon::dispatch(&w, &player.name, DungeonSessionEvent::Transfer(transfer));
@@ -430,7 +445,7 @@ pub(super) async fn handle_tower_portal_talk(
         outcome
     };
     if let Err(reason) = outcome {
-        write_private_system_text(writer, &reason).await?;
+        write_private_system_text(writer, &reason)?;
     }
     Ok(true)
 }

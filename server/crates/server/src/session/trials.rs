@@ -44,7 +44,17 @@ pub(crate) async fn enter_trial(
     trial: Trial,
     difficulty: usize,
 ) -> TowerAttempt {
-    let mut w = world.lock().await;
+    enter_trial_in(player, &mut *world.lock().await, trial, difficulty)
+}
+
+/// [`enter_trial`] on the world itself (inside a world job).
+pub(crate) fn enter_trial_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    trial: Trial,
+    difficulty: usize,
+) -> TowerAttempt {
+    let w = &mut *world;
     if player.on_sale {
         return TowerAttempt {
             messages: Vec::new(),
@@ -53,7 +63,7 @@ pub(crate) async fn enter_trial(
     }
     let now = w.simulation_clock.now();
     let day = today(&w);
-    let result = trials::enter_trial(&mut w, player, trial, difficulty, day, now).map(|entry| {
+    let result = trials::enter_trial(&mut *w, player, trial, difficulty, day, now).map(|entry| {
         for name in &entry.participants {
             if !dungeon::dispatch(
                 &w,
