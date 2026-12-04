@@ -26,6 +26,7 @@ engine-host  = { path = "../../engine/host" }
 engine-net   = { path = "../../engine/net" }
 engine-persist = { path = "../../engine/persist" }
 engine-session = { path = "../../engine/session" }
+engine-sync    = { path = "../../engine/sync" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }

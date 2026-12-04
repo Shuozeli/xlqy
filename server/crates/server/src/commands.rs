@@ -3,14 +3,14 @@
 //! session phases it is accepted in, where it will run once state has owners
 //! (design stage 3b), and which of the server's entry points handles it.
 //!
-//! The connection's loops route each decoded command through this table. A
-//! command outside its phases, or one that is not registered, is ignored, as
-//! the per-phase code always did; `C2sMsg::NAMES` must all be registered
+//! The connection's loops route each decoded command through this table's
+//! gate (`engine_session::lobby::gate`). A command outside its phases, or
+//! one that is not registered, is ignored (see `COMMANDS` for why); `C2sMsg::NAMES` must all be registered
 //! (tested), so a new protocol message cannot be forgotten here.
 
 use std::sync::LazyLock;
 
-use engine_session::commands::{Domain, Phases, Registry};
+use engine_session::commands::{Domain, OutOfPhase, Phases, Registry};
 
 /// Which of the server's entry points handles a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,6 +175,13 @@ const CONNECTION_WORLD_COMMANDS: &[&str] = &["Quit"];
 /// XLQY's command table.
 pub(crate) static COMMANDS: LazyLock<Registry<Handler>> = LazyLock::new(|| {
     let mut registry = Registry::new();
+    // Commands outside their phases are ignored, not disconnected (stage
+    // 2c-2, 2026-12-05 audit): the Bevy client sends in-world commands from
+    // the character list and login screens (gameplay hotkeys such as Z, Q,
+    // G, J) and, during an automatic reconnect, before the new socket has
+    // entered the world. Switch to `OutOfPhase::Disconnect` once the client
+    // gates its sends and the old clients are gone.
+    registry.out_of_phase(OutOfPhase::Ignore);
     for &(name, phases, domain, handler) in SESSION_COMMANDS {
         registry.register(name, phases, domain, handler);
     }

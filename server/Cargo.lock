@@ -485,6 +485,13 @@ dependencies = [
 [[package]]
 name = "engine-space"
 version = "0.1.0"
+dependencies = [
+ "engine-sync",
+]
+
+[[package]]
+name = "engine-sync"
+version = "0.1.0"
 
 [[package]]
 name = "engine-wire"
@@ -1857,6 +1864,7 @@ dependencies = [
  "engine-net",
  "engine-persist",
  "engine-session",
+ "engine-sync",
  "flatbuffers",
  "futures-util",
  "image",

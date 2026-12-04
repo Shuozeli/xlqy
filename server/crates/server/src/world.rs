@@ -170,11 +170,11 @@ pub struct SessionVisibility {
     origin: ClientView,
     /// Actors introduced to the client: everything its clamped (画面缩放)
     /// camera can show. Wire filtering uses this set.
-    visible_ids: HashSet<String>,
+    visible_ids: engine_sync::Known<String>,
     /// The source `m_NpcList` subset of `visible_ids`: actors the original
     /// player-centred `SendMapNpc` box introduced. The assistant scans only
     /// these, exactly as before the zoomed view widened the wire set.
-    source_ids: HashSet<String>,
+    source_ids: engine_sync::Known<String>,
     /// Player actors introduced by source team packets. A roster removal
     /// stops future team relays but does not delete an already introduced
     /// actor; only a real map leave (or our own map change) does that.
@@ -269,14 +269,14 @@ impl SessionVisibility {
         npcs: &[NpcView],
         items: &[FloorItemView],
     ) -> Self {
-        let visible_ids: HashSet<String> = npcs
+        let visible_ids: engine_sync::Known<String> = npcs
             .iter()
             .filter(|npc| origin.introduces(npc.x, npc.y))
             .map(|npc| npc.id.clone())
             .collect();
         let source_ids = npcs
             .iter()
-            .filter(|npc| visible_ids.contains(&npc.id) && origin.source_introduces(npc.x, npc.y))
+            .filter(|npc| visible_ids.knows(&npc.id) && origin.source_introduces(npc.x, npc.y))
             .map(|npc| npc.id.clone())
             .collect();
         let visible_floor_items = Self::source_item_list(items);
@@ -345,26 +345,26 @@ impl SessionVisibility {
     /// the source player-centred subset, not the wider zoomed wire set.
     pub(crate) fn source_npc_visible(&self, map_id: &str, id: &str) -> bool {
         self.map_id == map_id
-            && (self.source_ids.contains(id) || self.team_introduced_players.contains_key(id))
+            && (self.source_ids.knows(id) || self.team_introduced_players.contains_key(id))
     }
 
     /// Whether the client itself has this actor (it may be drawn).
     #[cfg(test)]
     pub(crate) fn wire_visible(&self, map_id: &str, id: &str) -> bool {
         self.map_id == map_id
-            && (self.visible_ids.contains(id) || self.team_introduced_players.contains_key(id))
+            && (self.visible_ids.knows(id) || self.team_introduced_players.contains_key(id))
     }
 
     fn insert_visible(&mut self, id: &str, view: &ClientView, x: u16, y: u16) {
-        self.visible_ids.insert(id.to_owned());
+        self.visible_ids.introduce(id.to_owned());
         if view.source_introduces(x, y) {
-            self.source_ids.insert(id.to_owned());
+            self.source_ids.introduce(id.to_owned());
         }
     }
 
     fn remove_visible(&mut self, id: &str) -> bool {
-        self.source_ids.remove(id);
-        self.visible_ids.remove(id)
+        self.source_ids.forget(id);
+        self.visible_ids.forget(id)
     }
 
     /// Reconcile direct source team introduction/removal packets before a
@@ -426,7 +426,7 @@ impl SessionVisibility {
                 let current = authoritative
                     .filter(|current| current.map_id == self.map_id && current.npc.id == npc.id)?;
                 if !view.introduces(current.npc.x, current.npc.y)
-                    && self.visible_ids.contains(&npc.id)
+                    && self.visible_ids.knows(&npc.id)
                     && self
                         .visible_players
                         .get(&npc.name)
@@ -501,7 +501,7 @@ impl SessionVisibility {
                 } else {
                     npc
                 };
-                let was_near_actor = self.visible_ids.contains(&id);
+                let was_near_actor = self.visible_ids.knows(&id);
                 let introduced = self.filter_map_event(
                     S2cMsg::NpcSpawned { npc },
                     player_map,
@@ -680,9 +680,7 @@ impl SessionVisibility {
             .collect();
         self.source_ids = npcs
             .iter()
-            .filter(|npc| {
-                self.visible_ids.contains(&npc.id) && origin.source_introduces(npc.x, npc.y)
-            })
+            .filter(|npc| self.visible_ids.knows(&npc.id) && origin.source_introduces(npc.x, npc.y))
             .map(|npc| npc.id.clone())
             .collect();
         self.team_introduced_players.clear();
@@ -731,11 +729,11 @@ impl SessionVisibility {
         match event {
             S2cMsg::ActorMotionPlan { ref plan } => (plan.map_id == player_map
                 && plan.actor_id != self.viewer_id
-                && self.visible_ids.contains(&plan.actor_id))
+                && self.visible_ids.knows(&plan.actor_id))
             .then_some(event),
             S2cMsg::ActorRunReaffirmed { ref reaffirmed } => (reaffirmed.map_id == player_map
                 && reaffirmed.actor_id != self.viewer_id
-                && self.visible_ids.contains(&reaffirmed.actor_id))
+                && self.visible_ids.knows(&reaffirmed.actor_id))
             .then_some(event),
             S2cMsg::ActorMotionStopped {
                 ref map_id,
@@ -743,10 +741,10 @@ impl SessionVisibility {
                 ..
             } => (map_id == player_map
                 && actor_id != &self.viewer_id
-                && self.visible_ids.contains(actor_id))
+                && self.visible_ids.knows(actor_id))
             .then_some(event),
             S2cMsg::NpcUpdate { ref id, .. } | S2cMsg::NpcDied { ref id, .. } => {
-                self.visible_ids.contains(id).then_some(event)
+                self.visible_ids.knows(id).then_some(event)
             }
             S2cMsg::NpcSpawned { ref npc } => {
                 if npc.id == self.viewer_id {
@@ -772,7 +770,7 @@ impl SessionVisibility {
                 if npc.id == self.viewer_id {
                     return None;
                 }
-                let was_visible = self.visible_ids.contains(&npc.id);
+                let was_visible = self.visible_ids.knows(&npc.id);
                 let is_visible = view.introduces(npc.x, npc.y);
                 match (was_visible, is_visible) {
                     (true, true) => {
@@ -780,9 +778,9 @@ impl SessionVisibility {
                         // an actor leaving it is deleted from `m_NpcList`
                         // while the zoomed client still draws it.
                         if view.source_introduces(npc.x, npc.y) {
-                            self.source_ids.insert(npc.id.clone());
+                            self.source_ids.introduce(npc.id.clone());
                         } else {
-                            self.source_ids.remove(&npc.id);
+                            self.source_ids.forget(&npc.id);
                         }
                         if npc.entity_kind == xlqy3_shared::models::EntityKind::Player {
                             self.visible_players.insert(npc.name.clone(), npc.clone());
@@ -831,12 +829,12 @@ impl SessionVisibility {
             }
             S2cMsg::PlayerRun { ref id, x, y, .. } | S2cMsg::PlayerStand { ref id, x, y, .. } => {
                 (id != &self.viewer_id
-                    && self.visible_ids.contains(id)
+                    && self.visible_ids.knows(id)
                     && view.broadcast_reaches(x, y))
                 .then_some(event)
             }
             S2cMsg::PlayerSit { ref id } => {
-                (id != &self.viewer_id && self.visible_ids.contains(id)).then_some(event)
+                (id != &self.viewer_id && self.visible_ids.knows(id)).then_some(event)
             }
             S2cMsg::ActionResult {
                 kind,
@@ -853,7 +851,7 @@ impl SessionVisibility {
                 } else if actor_id == &self.viewer_id {
                     None
                 } else {
-                    (target_id == &self.viewer_id || self.visible_ids.contains(actor_id))
+                    (target_id == &self.viewer_id || self.visible_ids.knows(actor_id))
                         .then_some(event)
                 }
             }
@@ -868,10 +866,10 @@ impl SessionVisibility {
                 if actor_id == &self.viewer_id {
                     None
                 } else if kind == xlqy3_shared::models::SkillPresentationKind::ActorEffect {
-                    (self.visible_ids.contains(actor_id) && view.broadcast_reaches(actor_x, actor_y))
+                    (self.visible_ids.knows(actor_id) && view.broadcast_reaches(actor_x, actor_y))
                         .then_some(event)
                 } else {
-                    (target_id == &self.viewer_id || self.visible_ids.contains(actor_id))
+                    (target_id == &self.viewer_id || self.visible_ids.knows(actor_id))
                         .then_some(event)
                 }
             }
@@ -11813,7 +11811,7 @@ mod tests {
         assert!(late_departure.is_none());
         assert!(visibility.source_npc_visible("杭州城", &far_view.id));
         assert_eq!(visibility.visible_players[&far.name].x, far.x);
-        assert!(visibility.visible_ids.contains(&far_view.id));
+        assert!(visibility.visible_ids.knows(&far_view.id));
     }
 
     #[tokio::test]
@@ -12051,7 +12049,7 @@ mod tests {
         assert!(matches!(introduction.as_slice(), [S2cMsg::NpcSpawned { npc }] if npc.x == far.x));
         assert!(visibility.source_npc_visible(&observer.map, &near_view.id));
         assert_eq!(visibility.visible_players[&far.name].x, far.x);
-        assert!(!visibility.visible_ids.contains(&near_view.id));
+        assert!(!visibility.visible_ids.knows(&near_view.id));
     }
 
     #[tokio::test]

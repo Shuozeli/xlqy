@@ -260,8 +260,10 @@ impl XlqySession<'_> {
             }
             Ok(msg) => msg,
         };
-        let Some(handler) = super::command_handler(&msg, Phase::InWorld) else {
-            return Flow::Continue;
+        let handler = match super::command_handler(&msg, Phase::InWorld) {
+            engine_session::lobby::Gate::Run(handler) => handler,
+            engine_session::lobby::Gate::Ignore => return Flow::Continue,
+            engine_session::lobby::Gate::Disconnect => return Flow::Leave,
         };
         match handler {
             Handler::Ping => {
