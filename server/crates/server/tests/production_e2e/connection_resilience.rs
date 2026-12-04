@@ -283,6 +283,35 @@ async fn a_forgotten_login_no_longer_resumes() -> Result<()> {
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn forgetting_the_login_in_game_revokes_it() -> Result<()> {
+    // Arrange: 切换账号, or unticking 记住登录状态, while playing: the client
+    // sends the stored token on its open game socket.
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
+    let mut playing = server.connect().await?;
+    log_in(&mut playing).await?;
+    let token = issued_token(&mut playing).await?;
+    enter_world(&mut playing).await?;
+
+    // Act
+    playing
+        .send(C2sMsg::RevokeResume {
+            token: token.clone(),
+        })
+        .await?;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    drop(playing);
+    let mut stale = server.connect().await?;
+    let refused = resume(&mut stale, &token).await.unwrap_err().to_string();
+
+    // Assert
+    assert!(refused.contains("登录已失效，请重新登录"), "{refused}");
+    drop(stale);
+    server.shutdown().await
+}
+
+#[tokio::test]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn quitting_the_game_keeps_the_remembered_login() -> Result<()> {
     // Arrange: 退出游戏 saves the character and closes the connection.
     let server =

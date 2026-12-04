@@ -167,8 +167,12 @@ impl SessionHandler for XlqySession<'_> {
                 }
                 return Flow::Continue;
             }
+            Handler::RevokeResume => {
+                super::revoke_remembered_login(&msg, self.storage_url).await;
+                return Flow::Continue;
+            }
             Handler::World => {}
-            Handler::RevokeResume | Handler::Login | Handler::Lobby => return Flow::Continue,
+            Handler::Login | Handler::Lobby => return Flow::Continue,
         }
         if let Err(e) = crate::session::handle_authenticated_msg(
             msg,
