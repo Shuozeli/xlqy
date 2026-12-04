@@ -7,6 +7,7 @@ mod afk;
 mod ascension;
 mod assistant;
 mod combat;
+mod commands;
 mod crafting;
 mod db;
 pub use db::set_strict_accounts;

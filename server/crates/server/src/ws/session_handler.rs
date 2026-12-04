@@ -8,11 +8,13 @@
 use std::time::{Duration, Instant};
 
 use engine_clock::SharedSimulationClock;
+use engine_session::commands::Phase;
 use engine_session::{EventSource, Flow, Io, SessionHandler, Signal, Timer};
 use xlqy3_shared::encode::decode_c2s;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::{latency_probe, resource_requests, set_locale};
+use crate::commands::Handler;
 use crate::session::takeover::SessionTakeover;
 use crate::session::{Outgoing, SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
@@ -117,54 +119,62 @@ impl SessionHandler for XlqySession<'_> {
             }
             Ok(msg) => msg,
         };
-        match latency_probe::consume(&mut *io.send, &msg, &mut self.ping_limiter).await {
-            Ok(true) => return Flow::Continue,
-            Ok(false) => {}
-            Err(e) => {
-                tracing::warn!("[ws] pong: {e}");
-                return Flow::Leave;
-            }
-        }
-        match self
-            .loop_hooks
-            .consume_log_request(&msg, self.player, &mut *io.send)
-            .await
-        {
-            Ok(true) => return Flow::Continue,
-            Ok(false) => {}
-            Err(e) => {
-                tracing::warn!("[ws] player log page: {e}");
-                return Flow::Leave;
-            }
-        }
-        match set_locale::respond(
-            &msg,
-            xlqy3_shared::catalogue_asset::requested_hash(&buf),
-            &mut *io.send,
-            self.session_locale,
-            self.world,
-            self.player,
-            self.simulation_clock.as_ref(),
-        )
-        .await
-        {
-            Ok(true) => return Flow::Continue,
-            Ok(false) => {}
-            Err(e) => {
-                tracing::warn!("[ws] set locale: {e}");
-                return Flow::Leave;
-            }
-        }
-        if let Some(frame) = resource_requests::respond(
-            &msg,
-            &self.player.map,
-            self.world,
-            &mut self.resource_limiter,
-        )
-        .await
-        {
-            io.send.push(Outgoing::Encoded(frame));
+        let Some(handler) = super::command_handler(&msg, Phase::InWorld) else {
             return Flow::Continue;
+        };
+        match handler {
+            Handler::Ping => {
+                if let Err(e) =
+                    latency_probe::consume(&mut *io.send, &msg, &mut self.ping_limiter).await
+                {
+                    tracing::warn!("[ws] pong: {e}");
+                    return Flow::Leave;
+                }
+                return Flow::Continue;
+            }
+            Handler::PlayerLog => {
+                if let Err(e) = self
+                    .loop_hooks
+                    .consume_log_request(&msg, self.player, &mut *io.send)
+                    .await
+                {
+                    tracing::warn!("[ws] player log page: {e}");
+                    return Flow::Leave;
+                }
+                return Flow::Continue;
+            }
+            Handler::Locale => {
+                if let Err(e) = set_locale::respond(
+                    &msg,
+                    xlqy3_shared::catalogue_asset::requested_hash(&buf),
+                    &mut *io.send,
+                    self.session_locale,
+                    self.world,
+                    self.player,
+                    self.simulation_clock.as_ref(),
+                )
+                .await
+                {
+                    tracing::warn!("[ws] set locale: {e}");
+                    return Flow::Leave;
+                }
+                return Flow::Continue;
+            }
+            Handler::Resource => {
+                if let Some(frame) = resource_requests::respond(
+                    &msg,
+                    &self.player.map,
+                    self.world,
+                    &mut self.resource_limiter,
+                )
+                .await
+                {
+                    io.send.push(Outgoing::Encoded(frame));
+                }
+                return Flow::Continue;
+            }
+            Handler::World => {}
+            Handler::RevokeResume | Handler::Login | Handler::Lobby => return Flow::Continue,
         }
         if let Err(e) = crate::session::handle_authenticated_msg(
             msg,
