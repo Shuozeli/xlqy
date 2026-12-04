@@ -17261,10 +17261,12 @@ async fn handle_msg_inner(
                     let world = world.lock().await;
                     source_return_destination(&world, player)
                 };
-                let life_max = {
-                    let world = world.lock().await;
-                    crate::effects::effective_player_stats(player, &world.data.skills).life_max
-                };
+                let life_max = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        crate::effects::effective_player_stats(player, &world.data.skills).life_max
+                    })
+                })
+                .await;
                 player.map = return_map;
                 player.x = return_x;
                 player.y = return_y;
@@ -21500,10 +21502,12 @@ async fn handle_msg_inner(
             interaction_id,
             fade_id,
         } => {
-            let mut dialogue = {
-                let mut world = world.lock().await;
-                world.task_dialogues.remove(&player.name)
-            };
+            let mut dialogue = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    world.task_dialogues.remove(&player.name)
+                })
+            })
+            .await;
             let Some(mut dialogue) = dialogue.take() else {
                 let duplicate = world
                     .lock()
@@ -21532,49 +21536,52 @@ async fn handle_msg_inner(
             dialogue.set_active_character_names(active_character_names.clone());
             let dialogue_before = dialogue.clone();
             let player_before_fade = player.clone();
-            let response = {
-                let mut world = world.lock().await;
-                let mut online_players = world.source_connection_snapshot();
-                online_players.attach_client_visibility(visibility, player);
-                let crate::world::World {
-                    data: game_data,
-                    maps,
-                    source_drops,
-                    source_death_scripts,
-                    ..
-                } = &mut *world;
-                let crate::world::GameData {
-                    task_ir,
-                    task_objectives,
-                    items,
-                    crafting,
-                    skills,
-                    source_portals,
-                    passability,
-                    source_flowers,
-                    ..
-                } = &**game_data;
-                match task_ir.as_ref() {
-                    Some(ir) => dialogue.acknowledge_screen_fade_with_authoritative_world_runtime(
-                        &interaction_id,
-                        &fade_id,
-                        player,
+            let response = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    let mut online_players = world.source_connection_snapshot();
+                    online_players.attach_client_visibility(visibility, player);
+                    let crate::world::World {
+                        data: game_data,
+                        maps,
+                        source_drops,
+                        source_death_scripts,
+                        ..
+                    } = &mut *world;
+                    let crate::world::GameData {
+                        task_ir,
                         task_objectives,
                         items,
                         crafting,
                         skills,
-                        ir,
-                        &online_players,
-                        maps,
                         source_portals,
                         passability,
-                        source_drops,
                         source_flowers,
-                        source_death_scripts,
-                    ),
-                    None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
-                }
-            };
+                        ..
+                    } = &**game_data;
+                    match task_ir.as_ref() {
+                        Some(ir) => dialogue
+                            .acknowledge_screen_fade_with_authoritative_world_runtime(
+                                &interaction_id,
+                                &fade_id,
+                                player,
+                                task_objectives,
+                                items,
+                                crafting,
+                                skills,
+                                ir,
+                                &online_players,
+                                maps,
+                                source_portals,
+                                passability,
+                                source_drops,
+                                source_flowers,
+                                source_death_scripts,
+                            ),
+                        None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+                    }
+                })
+            })
+            .await;
             match response {
                 Ok(
                     crate::task_ir::ScreenFadeCompletion::Waiting
@@ -21690,10 +21697,12 @@ async fn handle_msg_inner(
                 }
                 return Ok(());
             }
-            let mut dialogue = {
-                let mut world = world.lock().await;
-                world.task_dialogues.remove(&player.name)
-            };
+            let mut dialogue = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    world.task_dialogues.remove(&player.name)
+                })
+            })
+            .await;
             let Some(mut dialogue) = dialogue.take() else {
                 send!(
                     writer,
@@ -21749,52 +21758,54 @@ async fn handle_msg_inner(
             }
 
             let player_before_response = player.clone();
-            let response = {
-                let mut world = world.lock().await;
-                let mut online_players = world.source_connection_snapshot();
-                online_players.attach_client_visibility(visibility, player);
-                let crate::world::World {
-                    data: game_data,
-                    maps,
-                    source_drops,
-                    source_death_scripts,
-                    ..
-                } = &mut *world;
-                let crate::world::GameData {
-                    task_ir,
-                    task_objectives,
-                    items,
-                    crafting,
-                    skills,
-                    source_portals,
-                    passability,
-                    source_flowers,
-                    ..
-                } = &**game_data;
-                match task_ir.as_ref() {
-                    Some(ir) => dialogue.respond_with_authoritative_world_runtime_input(
-                        &interaction_id,
-                        &node_id,
-                        kind,
-                        &choice_id,
-                        &input_value,
-                        player,
+            let response = world_job::run(world, player, |world, job_player| {
+                world_job::with_player(world, job_player, |world, player| {
+                    let mut online_players = world.source_connection_snapshot();
+                    online_players.attach_client_visibility(visibility, player);
+                    let crate::world::World {
+                        data: game_data,
+                        maps,
+                        source_drops,
+                        source_death_scripts,
+                        ..
+                    } = &mut *world;
+                    let crate::world::GameData {
+                        task_ir,
                         task_objectives,
                         items,
                         crafting,
                         skills,
-                        ir,
-                        &online_players,
-                        maps,
                         source_portals,
                         passability,
-                        source_drops,
                         source_flowers,
-                        source_death_scripts,
-                    ),
-                    None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
-                }
-            };
+                        ..
+                    } = &**game_data;
+                    match task_ir.as_ref() {
+                        Some(ir) => dialogue.respond_with_authoritative_world_runtime_input(
+                            &interaction_id,
+                            &node_id,
+                            kind,
+                            &choice_id,
+                            &input_value,
+                            player,
+                            task_objectives,
+                            items,
+                            crafting,
+                            skills,
+                            ir,
+                            &online_players,
+                            maps,
+                            source_portals,
+                            passability,
+                            source_drops,
+                            source_flowers,
+                            source_death_scripts,
+                        ),
+                        None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+                    }
+                })
+            })
+            .await;
             match response {
                 Ok(advance) => {
                     let mutated = advance.mutated;
@@ -22318,12 +22329,14 @@ async fn handle_msg_inner(
                 "",
             );
             send!(writer, action.clone());
-            {
-                let w = world.lock().await;
-                if let Some(map) = w.maps.get(&player.map) {
-                    map.broadcast(action);
-                }
-            }
+            world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    if let Some(map) = w.maps.get(&player.map) {
+                        map.broadcast(action);
+                    }
+                })
+            })
+            .await;
             if instance::handle_tower_portal_talk(player, world, writer, &npc_id).await? {
                 return Ok(());
             }
