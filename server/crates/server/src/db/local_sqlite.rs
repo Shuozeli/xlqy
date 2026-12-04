@@ -148,17 +148,28 @@ pub(super) fn verify_account_strict(
         }
         return verify_account_strict(storage_url, account, password);
     };
-    match engine_persist::password::check(&stored, password) {
-        engine_persist::password::Check::Match => Ok(true),
-        engine_persist::password::Check::LegacyMatch => {
-            connection.execute(
-                "UPDATE accounts SET password = ?2 WHERE account = ?1",
-                params![account, engine_persist::password::hash(password)?],
-            )?;
-            Ok(true)
-        }
-        engine_persist::password::Check::Mismatch => Ok(false),
+    if engine_persist::password::is_hash(&stored) {
+        return Ok(engine_persist::password::verify(&stored, password));
     }
+    if !plaintext_password_matches(&stored, password) {
+        return Ok(false);
+    }
+    connection.execute(
+        "UPDATE accounts SET password = ?2 WHERE account = ?1",
+        params![account, engine_persist::password::hash(password)?],
+    )?;
+    Ok(true)
+}
+
+/// Account rows written before passwords were hashed hold the plaintext.
+/// Compared in constant time; the caller then replaces the row with a hash.
+fn plaintext_password_matches(stored: &str, password: &str) -> bool {
+    let (a, b) = (stored.as_bytes(), password.as_bytes());
+    let mut diff = a.len() ^ b.len();
+    for (x, y) in a.iter().zip(b) {
+        diff |= usize::from(x ^ y);
+    }
+    diff == 0
 }
 
 /// Create an account. Returns `false` when the account already exists.
