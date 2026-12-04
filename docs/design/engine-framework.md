@@ -473,7 +473,7 @@ pub enum Effect<G: Game> {
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
 - [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（低优先级：要把 `&GameData` 传进许多纯函数；测试已经各自从数据目录加载）
-- [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件
+- [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件（3a-1b：引擎存盘线程 `engine_persist::writer` 和排行榜试点完成；交易、摆摊、改名、好友、远程召回、批量奖励、托管的提交逐个跟进）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
 - [ ] 第 3c 阶段：`engine-space`、`engine-sync`，去掉每地图 broadcast 通道；OnceLock 并入 `G::Data`
@@ -503,3 +503,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 2d 阶段第三步：`engine_session::lobby`（`Lobby`、`run`、`LoginStep`、`SelectStep`、`Admitted`、`allowed`）。仙侣奇缘登录改为 `XlqyLobby`，demo-grid 登录后直接进入世界。
 - 2026-12-04：第 3-0 阶段（#31）：20 个只读目录（物品、技能、NPC 模板、通行、传送点、地图 NPC 名单、坐骑、宠物、商店、合成、装备词条及精炼 / 镶嵌 / 回收规则、花、任务 IR 与目标、PK 规则、活动日历、登录目录）收进 `world::GameData`，`World.data: Arc<GameData>`；约 850 处读取改为 `world.data.*`，由编译器逐处指出。启动和测试用 `data_mut()`（`Arc::get_mut`），调试对话别名用 `try_data_mut()`。掉落表、死亡脚本、采集目录在运行中会变，留在 `World`。
 - 2026-12-04：盘点第 3a 阶段的阻塞点（见第 3 阶段"3a 的拆分"）。第 3a-1a 步：在线代码里 23 处同步存储调用（事务提交、记录重读、排行榜、角色名表）改走 `runtime::storage_in_place`：多线程运行时上用 `block_in_place` 把这个工作线程上的其他任务交给别的线程，单元测试的单线程运行时上照旧直接执行；参数、顺序、持有的锁都不变。
+- 2026-12-04：第 3a-1b 步：引擎存盘线程 `engine_persist::writer::Writer`（一个命名线程按提交顺序执行存盘任务，结果交给任务的 `done` 回调，通常投回所有者成为事件；`run` 供仍在原地等待的代码使用）。仙侣奇缘有 `World::storage_writer`、`StorageResult` 事件和邮箱里的 `storage` 通道；试点是排行榜：0–4 类提交读档任务后返回，结果到达时再发榜单。
