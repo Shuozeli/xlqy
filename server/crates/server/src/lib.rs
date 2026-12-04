@@ -43,6 +43,7 @@ mod npc_task_marks;
 mod operations;
 mod party;
 mod passability;
+mod player_targets;
 mod pet_mount;
 mod pets;
 mod player_log;

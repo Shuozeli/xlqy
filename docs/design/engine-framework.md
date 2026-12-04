@@ -465,7 +465,7 @@ pub enum Effect<G: Game> {
   - 宠物坐骑规则（2026-12-04）：规则改变的是宠物和坐骑的派生属性，所以挂在物品目录上（`ItemCatalogue::pet_mount_rules`，启动时在规则对物品目录校验后 `attach_pet_mount_rules`）。`EffectiveItemStats::from_source`、`mount_tier_life`、`source_pet_life_max` 改为接收规则，调用方从物品目录取；单元测试里没挂规则的物品目录回答生产规则（和原来测试里的懒加载一样）。
   - AFK 显示表（2026-12-04）：`GameData::afk_display`。任务快照 `task_state::snapshot` / `snapshot_at` 和 活动任务 的 接取、放弃、记录、刷新改为接收它；会话里的调用用 `task_snapshot(player, world)`：短暂加锁克隆 `Arc<GameData>`，放锁后再生成快照。逐个检查过调用点：没有在持有世界锁（具名守卫、`match` / `if let` / `for` 里的临时守卫）时再加锁。
   - 剩下的不是数据目录：共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）留着，它们是共享 crate 编码物品帧时用的显示参数，要改得把参数传进 `encode_s2c`；编译进程序的常量表（命令表、对话头像路径、内嵌的镶嵌规则）、调试路由的串行锁，以及只在测试里用的缓存。
-- 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
+- 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用（2026-12-05 达成，`tools/check_engine_boundary.py` 检查）；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
 ### 第 4 阶段：协议分层
 
@@ -591,3 +591,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：第 3a / 3c 阶段：远程召回不再向对方会话要提议。发起方闸住对方（最多等 5 秒，没空出来就是原来的“对方不可用”），在一个世界任务里用世界那份检查原来由对方检查的东西（四种召回规则），存盘线程把两行一起写完，再在一个世界任务里把对方的世界副本和版本号换到目的地、把对方的视野和订阅换成目的地图的（对方的会话下一个处理函数取到），召回动作、`EnterMap` 和路径走对方的 `messages` 邮箱（会话先读这个邮箱再读地图事件，所以新地图的事件不会跑到 `EnterMap` 前面），原图和新图的旁观者照旧看到离开和出现。离线托管的角色一样能被召回。删除 `RemoteRecallSessionEvent::Prepare` 和提议、请求类型；跨会话的提议往返至此全部去掉。会话事件（地图事件除外）和离线托管的事件也闸住自己的键，别人在世界里的改动不会落在一个拿着旧副本的事件处理函数中间。
 - 2026-12-05：第 3a 阶段：摆摊留言也不再问摊主的会话。原来买家看别人的摊位留言或留言时，把请求发到摊主会话的 `vending` 邮箱再等回复（没有超时，两个摊主同时看对方的留言会互相等死）。现在看留言直接读世界里摊主那份；留言时闸住摊主（最多等 5 秒，没空出来就是原来的“摊主不在”），在世界里改摊主那份、排队写它的行并让版本号一起前进，摊主的客户端从它的 `messages` 邮箱收到新的留言列表。`vending` 邮箱只剩这一个用途，连同 `VendingSessionEvent` 一起删掉；“对方有没有所有者”改用 `Mailboxes::has_owner`（战斗和远程邮箱只在有会话或离线托管时开着）。至此会话之间没有任何请求-应答往返，跨玩家的改动都在世界里完成。
 - 2026-12-05：第 2d 阶段收尾：账号级在线表进引擎（`engine_session::online::Online`）。仙侣奇缘原来在 `World` 上有两张表（连着客户端的 `character_sessions` 和离线托管的 `managed_characters`），"角色已经在线""帐号已经在线"、令牌校验、托管交接和重连各自写一遍；现在是一张 `World::owners`，登录用 `claim`，令牌校验用 `owns`，重连用 `unpark`，改名用 `rekey`，整张表的账号检查用 `account_online`。demo-grid 的房间也换成它。行为不变。
+- 2026-12-05：第 3 阶段完成标准之一：`world` 不再引用 `session`。原来世界代码有 8 处直接调用会话层：组队投影和过期（`expire_team_grace` 等）、删掉 NPC 时清玩家的目标、顶号记录 `RecentTakeovers`、自动换物的运行记录、世界 tick 里的任务入口和全服经验提交。现在组队投影、社交通知、顶号记录、换物记录放进 `world/` 的子模块，玩家目标清理放进独立的 `player_targets`，会话层从那里引用；全服经验仍是会话层的代码，由启动世界 tick 的一方通过 `TickHooks` 传进来（`session::tick_hooks`）。边界检查脚本新增一条：`world.rs` 和 `world/` 的非测试代码不能出现 `crate::session`。行为不变。

@@ -1,6 +1,7 @@
 use std::{collections::HashMap, time::Duration};
 
 use super::*;
+use crate::world::recent_takeovers::LEGACY_RECONNECT_GUARD;
 use crate::{
     passability::PassabilityMap,
     world::{ActiveCharacterSession, World},

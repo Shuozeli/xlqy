@@ -36,7 +36,7 @@
 /// The engine's takeover signal (`engine_session::takeover`).
 pub(crate) use engine_session::takeover::Takeover as SessionTakeover;
 
-use std::{collections::HashMap, time::Duration};
+use std::time::Duration;
 
 use engine_session::takeover::{escalate, Escalation, Reason};
 use tokio::time::Instant;
@@ -53,29 +53,6 @@ pub(crate) const TAKEOVER_RELEASE_GRACE: Duration = Duration::from_millis(1_000)
 
 /// How long a forced release may take before the session task is aborted.
 pub(crate) const TAKEOVER_FORCE_GRACE: Duration = Duration::from_millis(1_000);
-
-/// How long after a takeover a legacy client may not take the account back:
-/// longer than its whole automatic reconnect sequence (about 31 s).
-pub(crate) const LEGACY_RECONNECT_GUARD: Duration = Duration::from_secs(60);
-
-/// When each account was last taken over (only entries younger than
-/// [`LEGACY_RECONNECT_GUARD`] matter; older ones are pruned on insert).
-#[derive(Debug, Default)]
-pub(crate) struct RecentTakeovers(HashMap<String, Instant>);
-
-impl RecentTakeovers {
-    pub(crate) fn record(&mut self, account: &str, now: Instant) {
-        self.0
-            .retain(|_, at| now.duration_since(*at) < LEGACY_RECONNECT_GUARD);
-        self.0.insert(account.to_owned(), now);
-    }
-
-    fn guarded(&self, account: &str, now: Instant) -> bool {
-        self.0
-            .get(account)
-            .is_some_and(|at| now.duration_since(*at) < LEGACY_RECONNECT_GUARD)
-    }
-}
 
 /// A legacy login inside the reconnect guard: refused outright, whether or
 /// not the newer login has entered the world yet (a kicked 0.3.0 client

@@ -44,6 +44,10 @@ mod npc_wander;
 mod pickup_showcase;
 pub(crate) mod pvp_skill;
 pub(crate) mod quest_target_spawns;
+pub(crate) mod assistant_exchange;
+pub(crate) mod recent_takeovers;
+pub(crate) mod social_notices;
+pub(crate) mod team_projection;
 mod source_activity_minute;
 #[cfg(test)]
 mod edge_visibility_tests;
@@ -3404,7 +3408,7 @@ pub struct ActiveCharacterSession {
     /// Windows `KmDialog::m_ItemSel`, retained for this connection only.
     pub(crate) dialogue_selection: i64,
     /// Raised when a newer login of the same account takes over.
-    pub(crate) takeover: crate::session::takeover::SessionTakeover,
+    pub(crate) takeover: engine_session::takeover::Takeover,
     /// Display language chosen by this connection's client (i18n). It only
     /// selects how text is presented when sent; it is never saved.
     pub(crate) locale: xlqy3_shared::i18n::Locale,
@@ -3657,7 +3661,7 @@ pub struct World {
     pub(crate) assistant_navigations: HashMap<String, crate::assistant::NavigationExecution>,
     /// Process-local source `emSwapItem` execution. The selected kind is a
     /// closed value; item names, coordinates and scripts are server-owned.
-    pub(crate) assistant_exchanges: HashMap<String, crate::session::assistant_exchange::Runtime>,
+    pub(crate) assistant_exchanges: HashMap<String, assistant_exchange::Runtime>,
     pub(crate) next_assistant_movement_id: u64,
     /// Process-local private map instances (副本) and the 通天塔 declaration.
     pub(crate) dungeons: crate::dungeon::DungeonRegistry,
@@ -3681,7 +3685,7 @@ pub struct World {
     /// account owns at most one character.
     pub(crate) owners: CharacterOwners,
     /// Recent account takeovers (guards against legacy auto-reconnect).
-    pub(crate) recent_takeovers: crate::session::takeover::RecentTakeovers,
+    pub(crate) recent_takeovers: recent_takeovers::RecentTakeovers,
     /// Characters whose disconnect save is being written outside the world
     /// lock. They stay in `owners.linked` (so admission keeps waiting)
     /// until the write has ended; a forced takeover release skips them.
@@ -5410,7 +5414,7 @@ impl World {
         self.pending_npc_hits
             .retain(|pending| !removed_ids.contains(&pending.hit.npc_id));
         for player in self.online.values_mut() {
-            crate::session::clear_removed_npc_targets(player, &removed_ids);
+            crate::player_targets::clear_removed_npc_targets(player, &removed_ids);
         }
 
         let map = self
@@ -6454,7 +6458,7 @@ impl World {
         self.pending_npc_hits
             .retain(|pending| !removed_ids.contains(&pending.hit.npc_id));
         for player in self.online.values_mut() {
-            crate::session::clear_removed_npc_targets(player, &removed_ids);
+            crate::player_targets::clear_removed_npc_targets(player, &removed_ids);
         }
 
         let mut outcome = MapNpcResetOutcome {
@@ -14122,7 +14126,7 @@ mod tests {
 
 pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
     let (reset_source_rewards, source_global_experience) =
-        crate::session::world_job::on_world(world, decision_tick_in).await;
+        decision_tick_in(&mut *world.lease().await);
 
     if reset_source_rewards {
         // Death scripts and task scripts retain this gate until their owning
@@ -14142,7 +14146,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
 /// `AddExpToAll` value, if any.
 pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     // Team slots held for a reconnect (60 s) that ran out.
-    crate::session::expire_team_grace(w);
+    team_projection::expire_team_grace(w);
     w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
     let run_source_minute_script = w.source_reward_timer_ticks % 60 == 0;
     let reset_source_rewards = w.source_reward_timer_ticks == 0;
@@ -14420,7 +14424,19 @@ impl<T> Drop for AbortOnDrop<T> {
 /// ([`world_frame`]); the storage work they ask for runs on a helper task.
 /// Runs until aborted (at shutdown, after every session has saved), which
 /// also stops the owner's task and the helper; leases keep working.
-pub async fn tick_loop(world: SharedWorld, storage_url: String) {
+/// A pass the world tick runs through its storage helper; resolves to how
+/// many characters took part.
+pub type TickPass = std::pin::Pin<Box<dyn std::future::Future<Output = Result<usize>> + Send>>;
+
+/// What the world tick asks of the rest of the game, given by whoever starts
+/// it (`crate::session::tick_hooks`), so the world names no session code.
+#[derive(Clone, Copy)]
+pub struct TickHooks {
+    /// The minute script's `AddExpToAll(value)` for every owned character.
+    pub global_experience: fn(SharedWorld, String, i32) -> TickPass,
+}
+
+pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks) {
     let (clock, debug_simulation) = {
         let world = world.lease().await;
         (world.simulation_clock.clone(), world.debug_simulation)
@@ -14431,6 +14447,7 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
     let _helper = AbortOnDrop(tokio::spawn(tick_storage(
         world.clone(),
         storage_url,
+        hooks,
         requests,
     )));
     let tick = engine_host::Tick {
@@ -14554,6 +14571,7 @@ fn clear_task_rewards_when_free(world: &mut World, ctx: &mut engine_host::Ctx<Wo
 async fn tick_storage(
     world: SharedWorld,
     storage_url: String,
+    hooks: TickHooks,
     mut requests: tokio::sync::mpsc::UnboundedReceiver<TickStorage>,
 ) {
     while let Some(request) = requests.recv().await {
@@ -14562,9 +14580,7 @@ async fn tick_storage(
                 crate::ranking::refresh_level_ranks(&world, &storage_url).await;
             }
             TickStorage::GlobalExperience(value) => {
-                match crate::session::commit_global_experience_to_all(&world, &storage_url, value)
-                    .await
-                {
+                match (hooks.global_experience)(world.clone(), storage_url.clone(), value).await {
                     Ok(recipients) => {
                         tracing::info!(
                             value,

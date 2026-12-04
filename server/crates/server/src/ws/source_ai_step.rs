@@ -562,7 +562,11 @@ mod tests {
             world.debug_simulation = true;
             world.simulation_clock = clock.clone();
         }
-        let scheduler = tokio::spawn(crate::world::tick_loop(world.clone(), String::new()));
+        let scheduler = tokio::spawn(crate::world::tick_loop(
+            world.clone(),
+            String::new(),
+            crate::session::tick_hooks(),
+        ));
         let wait_for_frames = |expected| {
             let world = world.clone();
             async move {
