@@ -116,6 +116,8 @@ mod status_strip;
 #[cfg(test)]
 mod storage_request_tests;
 #[cfg(test)]
+mod global_experience_owner_tests;
+#[cfg(test)]
 mod friend_owner_tests;
 #[cfg(test)]
 mod takeover_rebind_tests;
@@ -8899,153 +8901,6 @@ async fn advance_remote_teammate_mutation_event(
     Ok(messages)
 }
 
-/// Prepare one `AddExpToAll` recipient inside its authenticated mutable owner.
-///
-/// The owner keeps the proposal private until the world-timer coordinator has
-/// atomically saved every changed process-player row. This same function runs
-/// in connected transports and in the process-local offline-trust actor.
-async fn advance_global_experience_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::GlobalExperienceRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::GlobalExperienceRequest { value, response } = request;
-    if account.trim().is_empty() {
-        let _ = response.send(Err("global experience owner has no account".into()));
-        return Ok(Vec::new());
-    }
-    let still_owned = world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            world.process_player_account(&player.name) == Some(account)
-                && world.online.contains_key(&player.name)
-        })
-    })
-    .await;
-    if !still_owned {
-        let _ = response.send(Err(
-            "global experience target is no longer process-owned".into()
-        ));
-        return Ok(Vec::new());
-    }
-
-    // The selected `AddSpcExp` adds no EXP for positive experience at the
-    // class-specific cap; 满级经验转元神 (2026-11-19) still converts it, so
-    // the capped character takes part (`formulas::add_exp`).
-    let mut target = player.clone();
-    let gained = i64::from(value);
-    if target.exp.checked_add(gained).is_none() {
-        let _ = response.send(Err("global experience would overflow".into()));
-        return Ok(Vec::new());
-    }
-    let (leveled_up, _) = xlqy3_shared::formulas::add_exp(&mut target, gained);
-    if leveled_up {
-        // A world job (stage 3a-5, `session::world_job`).
-        world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            crate::equipment::recalculate_player(
-                &mut target,
-                &world.data.items,
-                crate::inventory::source_local_day(),
-            );
-            world.data.mounts.synchronize_player(&mut target);
-            crate::effects::refill_player_resources_to_effective_max(
-                &mut target,
-                &world.data.skills,
-            );
-            crate::effects::clamp_player_resources(&mut target, &world.data.skills);
-        })
-        .await;
-    }
-    let save_required = serde_json::to_vec(&target)? != serde_json::to_vec(&*player)?;
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::GlobalExperienceProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        save_required,
-        leveled_up,
-        commit,
-    };
-    if response.send(Ok(Some(proposal))).is_err() {
-        return Ok(Vec::new());
-    }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) if save_required => {
-            // A dropped acknowledgement after the atomic save must converge
-            // to that committed row rather than retain a stale owner copy.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-        Err(_) => return Ok(Vec::new()),
-    };
-    if save_required {
-        anyhow::ensure!(
-            next_revision > *revision,
-            "committed global experience did not advance the target revision"
-        );
-    } else {
-        anyhow::ensure!(
-            next_revision == *revision,
-            "zero-change global experience unexpectedly advanced the target revision"
-        );
-    }
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = target;
-        })
-    })
-    .await;
-    *revision = next_revision;
-
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-            // The team refresh and the level-up notice follow from the shared
-            // `publish_player_level_effect` below.
-            if leveled_up {
-                if let Some(map) = world.maps.get(&player.map) {
-                    map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &world.data),
-                    });
-                }
-            }
-        })
-    })
-    .await;
-
-    // StateUpdate is the web equivalent of the source EXP packet and is sent
-    // for every accepted value, including zero. A positive capped value
-    // returned above and therefore produces no private output.
-    let mut messages = vec![state_update(player, world).await];
-    if leveled_up {
-        messages.push(S2cMsg::LevelUp {
-            level: player.level,
-            base_pts: player.base_pts,
-        });
-        messages
-            .push(crate::session::level_effect::publish_player_level_effect(player, world).await);
-        messages.push(attr_update(player, world).await);
-    }
-    Ok(messages)
-}
-
 /// Prepare one `GiveItemToAll` or `BuyItemForMap` recipient inside its
 /// authenticated mutable owner. Each grant constructs a fresh source item
 /// instance, including its independent Wu Xing roll. Connected owners replay
@@ -9244,16 +9099,6 @@ async fn advance_global_item_event(
     Ok(messages)
 }
 
-struct PreparedGlobalExperience {
-    proposal: crate::world::GlobalExperienceProposal,
-}
-
-fn reject_global_experience_proposals(prepared: Vec<PreparedGlobalExperience>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
-    }
-}
-
 /// Execute one source `AddExpToAll` pass through every process-player owner.
 ///
 /// Recipients are snapshotted in `m_PlayerList` order, including offline-trust
@@ -9320,6 +9165,13 @@ async fn save_two_players_request(
     .await
 }
 
+/// The minute script's `AddExpToAll(value)` for every character a session or
+/// the offline-trust actor owns (stage 3a): the pass holds all of them, so
+/// no owner runs a handler meanwhile, plans every gain in one world job,
+/// writes the changed rows in one transaction, then applies the same gains
+/// to the world copies and sends each character's update on its message
+/// lane. Owners are no longer asked for proposals. Returns how many
+/// characters took part.
 pub(crate) async fn commit_global_experience_to_all(
     world: &SharedWorld,
     storage_url: &str,
@@ -9329,127 +9181,170 @@ pub(crate) async fn commit_global_experience_to_all(
         !storage_url.trim().is_empty(),
         "global experience requires the process database"
     );
-    let recipients =
-        world_job::on_world(world, |job_world| job_world.source_process_player_owners()).await?;
-    if recipients.is_empty() {
+    let names = world_job::on_world(world, |world| world.source_process_players()).await?;
+    if names.is_empty() {
         return Ok(0);
     }
-
-    let mut pending = Vec::with_capacity(recipients.len());
-    for recipient in recipients {
-        let (response, receive) = tokio::sync::oneshot::channel();
-        let request = crate::world::GlobalExperienceRequest { value, response };
-        if recipient
-            .sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareGlobalExperience(request))
-            .is_err()
-        {
-            anyhow::bail!(
-                "global experience owner channel closed for '{}'",
-                recipient.name
-            );
-        }
-        pending.push((recipient.name, recipient.account, receive));
-    }
-
-    let mut prepared = Vec::with_capacity(pending.len());
-    for (expected_name, expected_account, receive) in pending {
-        let response = match tokio::time::timeout(Duration::from_secs(5), receive).await {
-            Ok(Ok(response)) => response,
-            Ok(Err(_)) => {
-                reject_global_experience_proposals(prepared);
-                anyhow::bail!("global experience owner response closed for '{expected_name}'");
-            }
-            Err(_) => {
-                reject_global_experience_proposals(prepared);
-                anyhow::bail!("global experience owner timed out for '{expected_name}'");
-            }
-        };
-        let Some(proposal) = (match response {
-            Ok(proposal) => proposal,
-            Err(message) => {
-                reject_global_experience_proposals(prepared);
-                anyhow::bail!(
-                    "global experience owner '{expected_name}' rejected the pass: {message}"
-                );
-            }
-        }) else {
-            // Exact positive-at-cap no-op.
-            continue;
-        };
-        let valid = proposal.target.name == expected_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && (!proposal.leveled_up
-                || proposal.target.level
-                    > world
-                        .lease()
-                        .await
-                        .online
-                        .get(&expected_name)
-                        .map_or(0, |player| player.level));
-        if !valid {
-            let _ = proposal.commit.send(None);
-            reject_global_experience_proposals(prepared);
-            anyhow::bail!(
-                "global experience owner returned an invalid proposal for '{expected_name}'"
-            );
-        }
-        prepared.push(PreparedGlobalExperience { proposal });
-    }
-    if prepared.is_empty() {
+    let _hold = world_job::storage::gate_keys(world, names.clone()).await;
+    let plan = world_job::on_world(world, |world| {
+        plan_global_experience_in(world, &names, value)
+    })
+    .await?;
+    if plan.is_empty() {
         return Ok(0);
     }
-
-    // A storage request (stage 3a-1b); the characters are released when
-    // this pass ends.
-    let (save_result, _commit_hold) = {
-        let rows = prepared
-            .iter()
-            .filter(|prepared| prepared.proposal.save_required)
-            .map(|prepared| {
-                (
-                    prepared.proposal.target_account.as_str(),
-                    prepared.proposal.target_revision,
-                    &prepared.proposal.target,
-                )
-            })
-            .collect::<Vec<_>>();
-        if rows.is_empty() {
-            (Ok(Vec::new()), world_job::storage::KeyHold::empty(world))
-        } else {
-            save_players_request(world, storage_url, &rows).await
-        }
-    };
-    let revisions = match save_result {
-        Ok(revisions) => revisions,
-        Err(error) => {
-            reject_global_experience_proposals(prepared);
-            return Err(error);
-        }
+    let rows = plan
+        .iter()
+        .filter(|gain| gain.save_required)
+        .map(|gain| (gain.account.clone(), gain.revision, gain.target.clone()))
+        .collect::<Vec<_>>();
+    let revisions = if rows.is_empty() {
+        Vec::new()
+    } else {
+        let storage_url = storage_url.to_owned();
+        world_job::storage::write(world, move || {
+            let rows = rows
+                .iter()
+                .map(|(account, revision, player)| (account.as_str(), *revision, player))
+                .collect::<Vec<_>>();
+            db::save_players_if_revisions(&storage_url, &rows)
+        })
+        .await?
     };
     anyhow::ensure!(
-        revisions.len()
-            == prepared
-                .iter()
-                .filter(|prepared| prepared.proposal.save_required)
-                .count(),
+        revisions.len() == plan.iter().filter(|gain| gain.save_required).count(),
         "atomic global experience save returned an incomplete revision set"
     );
+    let taken_part = plan.len();
+    world_job::on_world(world, |world| {
+        apply_global_experience_in(world, plan, revisions, value)
+    })
+    .await;
+    Ok(taken_part)
+}
 
-    let committed = prepared.len();
+/// One character's share of a global experience pass.
+struct GlobalExperienceGain {
+    name: String,
+    account: String,
+    revision: i64,
+    /// The character with the experience added, as written.
+    target: PlayerState,
+    save_required: bool,
+}
+
+/// Plan every owned character's gain. A character whose owner has not
+/// recorded its revision yet is left out of this pass.
+fn plan_global_experience_in(
+    world: &mut crate::world::World,
+    names: &[String],
+    value: i32,
+) -> Result<Vec<GlobalExperienceGain>> {
+    let gained = i64::from(value);
+    let mut plan = Vec::with_capacity(names.len());
+    for name in names {
+        let Some(account) = world.process_player_account(name).map(str::to_owned) else {
+            continue;
+        };
+        let Some(current) = world.online.get(name) else {
+            continue;
+        };
+        let Some(revision) = world.storage_revisions.get(name).copied() else {
+            tracing::warn!(character = %name, "global experience: no recorded revision; left out");
+            continue;
+        };
+        anyhow::ensure!(
+            current.exp.checked_add(gained).is_some(),
+            "global experience would overflow for '{name}'"
+        );
+        let mut target = current.clone();
+        add_global_experience(world, &mut target, gained);
+        let save_required = serde_json::to_vec(&target)? != serde_json::to_vec(current)?;
+        plan.push(GlobalExperienceGain {
+            name: name.clone(),
+            account,
+            revision,
+            target,
+            save_required,
+        });
+    }
+    Ok(plan)
+}
+
+/// The selected `AddSpcExp`: no EXP for positive experience at the
+/// class-specific cap, but 满级经验转元神 (2026-11-19) still converts it
+/// (`formulas::add_exp`); a level-up recomputes the derived stats.
+fn add_global_experience(
+    world: &crate::world::World,
+    player: &mut PlayerState,
+    gained: i64,
+) -> bool {
+    let (leveled_up, _) = xlqy3_shared::formulas::add_exp(player, gained);
+    if leveled_up {
+        crate::equipment::recalculate_player(
+            player,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        );
+        world.data.mounts.synchronize_player(player);
+        crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+    }
+    leveled_up
+}
+
+/// Apply the committed gains to the characters' current copies (their
+/// owners were held, so the gain lands exactly as planned) with their new
+/// revisions, and send each its update: StateUpdate for every value,
+/// including zero, and on a level-up the map's NpcChanged, LevelUp, the
+/// level effect and AttrUpdate.
+fn apply_global_experience_in(
+    world: &mut crate::world::World,
+    plan: Vec<GlobalExperienceGain>,
+    revisions: Vec<i64>,
+    value: i32,
+) {
     let mut revisions = revisions.into_iter();
-    for prepared in prepared {
-        let next_revision = if prepared.proposal.save_required {
+    for gain in plan {
+        let revision = if gain.save_required {
             revisions
                 .next()
                 .expect("validated global experience revision count")
         } else {
-            prepared.proposal.target_revision
+            gain.revision
         };
-        let _ = prepared.proposal.commit.send(Some(next_revision));
+        let Some(mut player) = world.online.get(&gain.name).cloned() else {
+            continue;
+        };
+        let leveled_up = add_global_experience(world, &mut player, i64::from(value));
+        world.online.insert(gain.name.clone(), player.clone());
+        // The copy and its revision move together.
+        world.storage_revisions.insert(gain.name.clone(), revision);
+        let mut messages = vec![crate::session::projection::state_update_with(
+            &player,
+            &world.data,
+        )];
+        if leveled_up {
+            if let Some(map) = world.maps.get(&player.map) {
+                map.broadcast(S2cMsg::NpcChanged {
+                    npc: crate::world::player_view(&player, &world.data),
+                });
+            }
+            messages.push(S2cMsg::LevelUp {
+                level: player.level,
+                base_pts: player.base_pts,
+            });
+            messages
+                .push(crate::session::level_effect::publish_player_level_effect_in(&player, world));
+            messages.push(crate::session::projection::attr_update_with(
+                &player,
+                &world.data,
+            ));
+        }
+        for message in messages {
+            world.mailboxes.messages.post(&gain.name, message);
+        }
     }
-    Ok(committed)
 }
 
 /// Prepare one side of the original ordinary-friend relationship inside the
@@ -9569,22 +9464,6 @@ pub(crate) async fn deliver_remote_recall_event(
                 storage_url,
                 request,
             )
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareGlobalExperience(request) => {
-            // Keep the large cloned-player prepare state out of the shared
-            // session-event future. Inlining it here inflates every unrelated
-            // authenticated command future enough to exhaust the test/runtime
-            // thread stack before this rare minute event is even selected.
-            let messages = Box::pin(advance_global_experience_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            ))
             .await?;
             write_s2c_messages(writer, &messages)
         }
