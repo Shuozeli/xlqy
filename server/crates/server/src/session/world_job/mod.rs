@@ -37,6 +37,26 @@ pub(crate) async fn run<R>(
     result
 }
 
+/// Run `body` with the world and a working copy of `name`'s player, written
+/// back to `world.online` when it ends: the shape a handler had with the
+/// world locked and the session's copy at hand, so a single-lock handler
+/// body moves into a job unchanged. Call it inside [`run`], which puts the
+/// player online.
+pub(crate) fn with_player<R>(
+    world: &mut World,
+    name: &str,
+    body: impl FnOnce(&mut World, &mut PlayerState) -> R,
+) -> R {
+    let mut player = world
+        .online
+        .get(name)
+        .cloned()
+        .expect("world_job::run puts the player online");
+    let result = body(world, &mut player);
+    world.online.insert(name.to_owned(), player);
+    result
+}
+
 /// `SetPkMode` (`RecvSpcPk`): switch the PK mode, show the new mode to the
 /// map and answer the player. `允许仇杀模式` comes from the server
 /// declaration.
