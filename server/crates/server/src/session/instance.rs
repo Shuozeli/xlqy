@@ -295,7 +295,7 @@ pub(super) async fn ambassador_tower_action(
             super::trials::enter_trial(player, world, trial, usize::from(difficulty)).await
         }
     };
-    super::write_s2c_messages(writer, &attempt.messages).await?;
+    super::write_s2c_messages(writer, &attempt.messages)?;
     let answer = match (action, attempt.result) {
         (TowerAction::Enter | TowerAction::Trial(..), Ok(_)) => Ok(None),
         (TowerAction::Sweep, Ok(text)) => Ok(Some(text)),
@@ -404,7 +404,7 @@ pub(super) async fn handle_tower_chat_command(
         }
         _ => vec![system_text(xlqy3_shared::tr!("用法：/通天塔 进入|离开|扫荡|进度|排行"))],
     };
-    super::write_s2c_messages(writer, &messages).await?;
+    super::write_s2c_messages(writer, &messages)?;
     Ok(true)
 }
 
@@ -450,7 +450,7 @@ pub(super) async fn deliver_dungeon_event(
     match event {
         DungeonSessionEvent::Transfer(transfer) => {
             let advance = transfer_player(account, revision, player, world, transfer).await?;
-            let write_result = super::write_s2c_messages(writer, &advance.messages).await;
+            let write_result = super::write_s2c_messages(writer, &advance.messages);
             if let Some(publication) = advance.session_publication {
                 publication.publish(map_rx, visibility);
             }
@@ -468,7 +468,7 @@ pub(super) async fn deliver_dungeon_event(
             let messages =
                 apply_floor_clear(account, revision, player, world, &key, floor, elapsed_ms)
                     .await?;
-            super::write_s2c_messages(writer, &messages).await?;
+            super::write_s2c_messages(writer, &messages)?;
             push_mailbox_if_mailed(player, mailed, writer).await
         }
         DungeonSessionEvent::Mail(order) => {
@@ -490,7 +490,7 @@ pub(super) async fn deliver_dungeon_event(
             })
             .await;
             if let Some(line) = line {
-                super::write_s2c_messages(writer, &[system_text(line)]).await?;
+                super::write_s2c_messages(writer, &[system_text(line)])?;
             }
             push_mailbox_if_mailed(player, mailed, writer).await
         }
@@ -498,7 +498,7 @@ pub(super) async fn deliver_dungeon_event(
             let mailed = player.mailbox.next_id;
             let messages =
                 super::trials::apply_trial_clear(account, revision, player, world, &clear).await?;
-            super::write_s2c_messages(writer, &messages).await?;
+            super::write_s2c_messages(writer, &messages)?;
             push_mailbox_if_mailed(player, mailed, writer).await
         }
     }

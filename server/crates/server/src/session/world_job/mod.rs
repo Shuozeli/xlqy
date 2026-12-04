@@ -23,11 +23,20 @@ pub(crate) async fn run<R>(
     player: &mut PlayerState,
     job: impl FnOnce(&mut World, &str) -> R,
 ) -> R {
-    let mut world = world.lock().await;
+    run_in(&mut *world.lock().await, player, job)
+}
+
+/// [`run`] inside a job that already has the world: a command that became a
+/// job keeps the jobs it already contained.
+pub(crate) fn run_in<R>(
+    world: &mut World,
+    player: &mut PlayerState,
+    job: impl FnOnce(&mut World, &str) -> R,
+) -> R {
     let name = player.name.clone();
     let was_online = world.online.contains_key(&name);
     world.online.insert(name.clone(), player.clone());
-    let result = job(&mut world, &name);
+    let result = job(world, &name);
     if let Some(updated) = world.online.get(&name) {
         *player = updated.clone();
     }

@@ -1,6 +1,6 @@
 //! Replay active typed paths only for entities introduced by this projection.
 use crate::session::Out;
-use crate::world::SharedWorld;
+use crate::world::{SharedWorld, World};
 use anyhow::Result;
 use xlqy3_shared::models::S2cMsg;
 
@@ -9,6 +9,11 @@ pub(crate) async fn plans_for_projection(
     player_map: &str,
     projection: &S2cMsg,
 ) -> Vec<S2cMsg> {
+    plans_in(&*world.lock().await, player_map, projection)
+}
+
+/// [`plans_for_projection`] on the world itself (inside a world job).
+pub(crate) fn plans_in(world: &World, player_map: &str, projection: &S2cMsg) -> Vec<S2cMsg> {
     let ids: Vec<&str> = match projection {
         S2cMsg::EnterMap { map_id, npcs, .. } | S2cMsg::NpcVisibility { map_id, npcs, .. }
             if map_id == player_map =>
@@ -18,7 +23,6 @@ pub(crate) async fn plans_for_projection(
         S2cMsg::NpcSpawned { npc } => vec![npc.id.as_str()],
         _ => return Vec::new(),
     };
-    let world = world.lock().await;
     let Some(map) = world.maps.get(player_map) else {
         return Vec::new();
     };
@@ -33,7 +37,17 @@ pub(crate) async fn write_projection(
     writer: &mut Out,
     projection: S2cMsg,
 ) -> Result<()> {
-    let plans = plans_for_projection(world, player_map, &projection).await;
-    super::write_s2c_messages(writer, &[projection]).await?;
-    super::write_s2c_messages(writer, &plans).await
+    write_projection_in(&mut *world.lock().await, player_map, writer, projection)
+}
+
+/// [`write_projection`] on the world itself (inside a world job).
+pub(crate) fn write_projection_in(
+    world: &mut crate::world::World,
+    player_map: &str,
+    writer: &mut Out,
+    projection: S2cMsg,
+) -> Result<()> {
+    let plans = plans_in(world, player_map, &projection);
+    super::write_s2c_messages(writer, &[projection])?;
+    super::write_s2c_messages(writer, &plans)
 }

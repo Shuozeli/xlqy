@@ -130,7 +130,7 @@ pub(super) async fn handle_chat_command(
         return Ok(false);
     }
     let messages = command(player, world, rest).await;
-    super::write_s2c_messages(writer, &messages).await?;
+    super::write_s2c_messages(writer, &messages)?;
     Ok(true)
 }
 
@@ -383,7 +383,7 @@ pub(crate) async fn deliver_event(
         weapon_appearance: player.weapon_appearance,
     });
     messages.push(state_update(player, world).await);
-    super::write_s2c_messages(writer, &messages).await
+    super::write_s2c_messages(writer, &messages)
 }
 
 #[cfg(test)]

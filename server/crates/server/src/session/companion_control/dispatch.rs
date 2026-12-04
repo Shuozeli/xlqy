@@ -28,8 +28,7 @@ pub(in crate::session) async fn handle(
         return super::super::write_s2c_messages(
             writer,
             &[cancelled, super::super::state_update(player, world).await],
-        )
-        .await;
+        );
     }
     // GameMain refuses cancellation during the final 25 source activations.
     if player
@@ -58,20 +57,16 @@ pub(in crate::session) async fn handle(
                 writer,
                 &[super::super::state_update(player, world).await],
             )
-            .await
         }
-        Err(reason) => {
-            super::super::write_s2c_messages(
-                writer,
-                &[S2cMsg::Chat {
-                    channel: xlqy3_shared::chat_channel::SYSTEM,
-                    from: String::new(),
-                    to: String::new(),
-                    text: xlqy3_shared::tr!(fmt "无法指挥宠物：{reason}"),
-                }],
-            )
-            .await
-        }
+        Err(reason) => super::super::write_s2c_messages(
+            writer,
+            &[S2cMsg::Chat {
+                channel: xlqy3_shared::chat_channel::SYSTEM,
+                from: String::new(),
+                to: String::new(),
+                text: xlqy3_shared::tr!(fmt "无法指挥宠物：{reason}"),
+            }],
+        ),
     }
 }
 

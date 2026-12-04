@@ -183,13 +183,14 @@ pub(super) fn source_team_inspection(
 }
 
 pub async fn state_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
-    let (stats, status_effects) = {
-        let world = world.lock().await;
-        (
-            crate::effects::effective_player_stats(player, &world.data.skills),
-            super::status_strip::snapshot(player, &world.data.skills),
-        )
-    };
+    let data = std::sync::Arc::clone(&world.lock().await.data);
+    state_update_with(player, &data)
+}
+
+/// [`state_update`] with the game data at hand (inside a world job).
+pub(crate) fn state_update_with(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
+    let stats = crate::effects::effective_player_stats(player, &data.skills);
+    let status_effects = super::status_strip::snapshot(player, &data.skills);
     S2cMsg::StateUpdate {
         life: player.life,
         life_max: stats.life_max,
@@ -247,10 +248,13 @@ pub(super) fn mount_appearance(player: &PlayerState, data: &crate::world::GameDa
 }
 
 pub(crate) async fn attr_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
-    let stats = {
-        let world = world.lock().await;
-        crate::effects::effective_player_stats(player, &world.data.skills)
-    };
+    let data = std::sync::Arc::clone(&world.lock().await.data);
+    attr_update_with(player, &data)
+}
+
+/// [`attr_update`] with the game data at hand (inside a world job).
+pub(crate) fn attr_update_with(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
+    let stats = crate::effects::effective_player_stats(player, &data.skills);
     S2cMsg::AttrUpdate {
         strength: player.strength.saturating_add(player.equipment_enhance[0]),
         celerity: player.celerity.saturating_add(player.equipment_enhance[1]),
