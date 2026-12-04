@@ -456,3 +456,54 @@ async fn soul_sword_at_forty_two_px_hits_like_the_original() {
     // Assert
     assert_eq!((hit, damaged), (true, true));
 }
+
+/// A flying object that meets nothing flies on to 距离 and `KmMagic::OnMove`
+/// deletes it without a blow (KmMagic.cpp:342-365); only a `CheckObst` hit
+/// calls `MagicBlow`.
+#[tokio::test]
+async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() {
+    // Arrange: 乾坤符 (移动 1) first samples 2 * 速度 px out, past a monster
+    // 8 px away.
+    let skill_id = "新增/飞行/001";
+    let (move_code, speed, range, max_distance) = skill_timing(skill_id).await;
+    assert!(!original_cast_hits(
+        move_code,
+        speed,
+        range,
+        max_distance,
+        8,
+        0
+    ));
+    let monster_x = CASTER_X + 8;
+    let mut f = fixture(skill_id, Profession::Taoist, monster_x, CASTER_Y);
+    // Room for the whole flight: the map edge is an obstacle.
+    f.world
+        .lock()
+        .await
+        .passability
+        .insert_test_map(MAP, 256, 256, vec![0; 256 * 256]);
+
+    // Act
+    let frames = cast(&mut f, skill_id, monster_x, CASTER_Y).await;
+
+    // Assert
+    let retired: Vec<(bool, u16)> = frames
+        .iter()
+        .filter_map(|frame| match frame {
+            S2cMsg::SkillPresentation {
+                kind: xlqy3_shared::models::SkillPresentationKind::Retired,
+                explode,
+                retire_x,
+                ..
+            } => Some((*explode, *retire_x)),
+            _ => None,
+        })
+        .collect();
+    assert!(!retired.is_empty(), "{frames:?}");
+    assert!(
+        retired
+            .iter()
+            .all(|(explode, x)| !explode && *x > monster_x),
+        "{retired:?}"
+    );
+}

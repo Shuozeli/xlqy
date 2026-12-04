@@ -15011,10 +15011,13 @@ async fn source_skill_enemy_impacts(
         impact.geometry_seed,
         blow_victim,
     );
+    // A flying object blows only where `CheckObst` stops it; one that meets
+    // nothing on its last step is retired below without a blow.
+    let blows_on_completion = impact.completes_object && !frame_projectile;
     let mut outcome = SourceSkillImpactTargets {
         retire_object: impact.completes_object,
-        retire_point: impact.completes_object.then_some(completed_point),
-        explode: impact.completes_object,
+        retire_point: blows_on_completion.then_some(completed_point),
+        explode: blows_on_completion,
         ..Default::default()
     };
     // The projectile's first collision: (distance along the flight, NPC,
@@ -15120,7 +15123,9 @@ async fn source_skill_enemy_impacts(
         return outcome;
     }
 
-    if frame_projectile && !outcome.retire_object {
+    // Nothing caught the object on this step (a dead victim is no longer in
+    // `GetInRect`, so later objects fly past its corpse).
+    if frame_projectile {
         let blocked_point = crate::skills::source_projectile_step_first_point_where(
             template.move_code,
             impact.geometry_phase,
@@ -15151,9 +15156,10 @@ async fn source_skill_enemy_impacts(
             outcome.retire_point = Some(blocked_point);
             outcome.explode = true;
         } else if impact.completes_object {
-            // `KmMagic::OnMove` deletes an object that reached 距离 without
-            // hitting anything; only CheckObst hits call MagicBlow.
-            outcome.retire_point = end;
+            // `KmMagic::OnMove` (blade2 KmMagic.cpp:342-365) deletes an
+            // object that reached 距离 without hitting anything; only
+            // CheckObst hits call MagicBlow.
+            outcome.retire_point = end.or(Some(completed_point));
             outcome.explode = false;
         }
     }
