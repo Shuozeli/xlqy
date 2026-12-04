@@ -136,7 +136,7 @@ async fn unreachable_pickup_is_removed_only_from_the_requesting_connection() {
         std::slice::from_ref(&item),
     );
     let before = serde_json::to_value(&player.inventory).unwrap();
-    let mut broadcasts = world.lease().await.maps["test"].subscribe();
+    let mut broadcasts = world.lease().await.maps["test"].observe();
     // Act
     let frames = tick(&mut player, &world, &mut visibility).await;
     // Assert

@@ -78,7 +78,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
     npc.active_ai = true;
     npc.ai_timer = 0;
     let npc_id = npc.id.clone();
-    let events = map.subscribe();
+    let events = map.observe();
     let mut online = player.clone();
     let (epoch, now) = (world.movement_timer_epoch, world.simulation_clock.now());
     crate::movement::reset_runtime(&mut online, epoch, now);

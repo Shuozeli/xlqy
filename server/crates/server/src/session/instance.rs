@@ -491,7 +491,7 @@ pub(super) async fn deliver_dungeon_event(
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     event: DungeonSessionEvent,
 ) -> Result<()> {

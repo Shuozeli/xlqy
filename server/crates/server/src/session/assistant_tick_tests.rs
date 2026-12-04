@@ -69,7 +69,7 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
         w.online.insert(player.name.clone(), player.clone());
     }
     let endpoint = (player.x, player.y);
-    let mut map_events = world.lease().await.maps[&player.map].subscribe();
+    let mut map_events = world.lease().await.maps[&player.map].observe();
     let mut revision = 0;
     // Act: one real session tick, before the next admitted decision callback.
     let messages = step(&mut player, &world, &mut revision).await;
@@ -505,7 +505,7 @@ async fn waypoint_retarget_replaces_the_browser_motion_plan_without_restarting_r
         route.waypoint_index = 0;
         route.last_advanced_at_ms = START_MS;
     }
-    let mut map_events = world.lease().await.maps[&player.map].subscribe();
+    let mut map_events = world.lease().await.maps[&player.map].observe();
     let mut revision = 0;
     let first = step(&mut player, &world, &mut revision).await;
     assert_eq!((player.x, player.y), (120, 100));

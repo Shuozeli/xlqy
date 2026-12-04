@@ -1114,7 +1114,7 @@ mod tests {
             .await
             .assistant_runtimes
             .insert(player.name.clone(), active_assistant);
-        let mut peer_messages = world.lease().await.maps[&player.map].subscribe();
+        let mut peer_messages = world.lease().await.maps[&player.map].observe();
         let started = command(&player, &world, kind, true, 1_000_000).await;
         assert!(started.iter().all(|message| !matches!(
             message,
@@ -1545,7 +1545,7 @@ mod tests {
         let mut revision = 0;
         let mut visibility =
             SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
-        let mut nearby = world.lease().await.maps["杭州城"].subscribe();
+        let mut nearby = world.lease().await.maps["杭州城"].observe();
 
         // Act: initialize the lifetime MainLoop clock without taking a source
         // callback, then run its first admitted one-second exchange decision.

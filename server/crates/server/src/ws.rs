@@ -1213,6 +1213,17 @@ where
             return Err(error);
         }
     };
+    // Map events come from the world (stage 3c), on this lane.
+    let Some(map_event_rx) = world
+        .lease()
+        .await
+        .mailboxes
+        .map_events
+        .take_receiver(&player.name)
+    else {
+        crate::session::unregister_online_player(&world, &account, &player, &session_token).await;
+        anyhow::bail!("map event receiver already taken");
+    };
     let mut channels = crate::session::SessionChannels {
         npc_hit_rx: ownership.npc_hit_rx,
         combat_reward_rx: ownership.combat_reward_rx,
@@ -1222,6 +1233,7 @@ where
         friend_list_rx,
         session_message_rx: ownership.session_message_rx,
         storage_rx,
+        map_event_rx,
     };
     let source_connection_associated = world
         .lease()

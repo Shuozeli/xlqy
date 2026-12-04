@@ -43,7 +43,7 @@ fn relocation_preserves_identity_and_broadcasts_the_authoritative_point() {
     .unwrap();
     let map = world.maps.get_mut("测试地图").unwrap();
     map.install_npc_route(before.id.clone(), route);
-    let mut events = map.subscribe();
+    let mut events = map.observe();
 
     // Act
     let view = world

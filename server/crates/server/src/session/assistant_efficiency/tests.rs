@@ -165,7 +165,7 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
             presentation_replan: None,
         },
     );
-    let mut peer = world.maps[&player.map].subscribe();
+    let mut peer = world.maps[&player.map].observe();
     let world = crate::world::share(world);
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;

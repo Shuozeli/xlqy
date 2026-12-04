@@ -63,7 +63,7 @@ async fn completed_opening_broadcasts_the_source_die_state_for_every_elemental_c
     for chest_name in ["土宝箱", "金宝箱", "木宝箱", "水宝箱", "火宝箱"] {
         // Arrange
         let (world, chest_id, mut player) = opening_world(chest_name);
-        let mut events = world.lease().await.maps[MAP].subscribe();
+        let mut events = world.lease().await.maps[MAP].observe();
         let mut revision = 0;
         let mut writer = crate::session::Out::new();
 

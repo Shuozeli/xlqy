@@ -76,7 +76,7 @@ async fn login_spawn_effect_reaches_the_player_privately_and_nearby_players_by_m
     // Arrange
     let player = admitted_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lease().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].observe();
     let actor_view = NpcView {
         id: player_entity_id(&player.name),
         entity_kind: EntityKind::Player,

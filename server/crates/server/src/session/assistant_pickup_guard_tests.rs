@@ -178,10 +178,7 @@ async fn check_attack_to_pickup(reachable: bool) {
         }
         w.online.insert(player.name.clone(), player.clone());
         let runtime = &w.assistant_runtimes[&player.name];
-        (
-            (runtime.run_id, runtime.revision),
-            w.maps["test"].subscribe(),
-        )
+        ((runtime.run_id, runtime.revision), w.maps["test"].observe())
     };
     let before = serde_json::to_value(&player.inventory).unwrap();
 

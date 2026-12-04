@@ -41,7 +41,7 @@ fn actual_ai_target_updates_do_not_replace_an_inflight_segment() {
         let owner = owner(700, 160);
         let players = HashMap::from([(owner.name.clone(), owner)]);
         let mut rng = rand::rngs::mock::StepRng::new(0, 0);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         // Act
         if kind == EntityKind::Enemy {
             assert!(map
@@ -74,7 +74,7 @@ fn waypoint_replan_publishes_correlated_stop_run_and_new_plan_without_resetting_
     request(&mut map, &terrain, (224, 176));
     advance(&mut map, &terrain, epoch, 640);
     assert_eq!((map.npcs[0].x, map.npcs[0].y), (224, 80));
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     advance(&mut map, &terrain, epoch, 680);
     // Assert
@@ -119,7 +119,7 @@ fn terminal_or_failed_retarget_emits_only_old_stop_and_standing_projection() {
         let old_id = map.next_npc_motion_id;
         request(&mut map, &terrain, target);
         advance(&mut map, &terrain, epoch, 640);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         // Act
         advance(&mut map, &terrain, epoch, 680);
         // Assert

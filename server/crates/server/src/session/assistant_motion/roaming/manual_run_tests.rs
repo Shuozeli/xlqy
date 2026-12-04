@@ -70,7 +70,7 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
     world.online.insert(player.name.clone(), player.clone());
-    let mut peer_events = world.maps[&player.map].subscribe();
+    let mut peer_events = world.maps[&player.map].observe();
     let world = crate::world::share(world);
     let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
     let mut revision = 0;

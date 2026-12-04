@@ -513,7 +513,7 @@ async fn ws_disconnect_retires_the_item_preparation() {
     let holder = talisman_holder("聚气断线");
     let mut ws = server.login("lhdisconnect", &holder).await.unwrap();
     let started = cast_id(&start_item_preparation(&mut ws).await.unwrap());
-    let mut map_events = world.lease().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].observe();
 
     // Act
     ws.close(None).await.unwrap();

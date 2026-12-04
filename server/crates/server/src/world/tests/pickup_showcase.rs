@@ -37,7 +37,7 @@ fn late_pickup_showcase_inserts_real_floor_items_without_mutating_assistant_or_i
         .insert("ArtPick".into(), pursuing_gather());
     let before_inventory = serde_json::to_value(&world.online["ArtPick"].inventory).unwrap();
     let before_npcs = world.maps["测试地图"].npcs.len();
-    let mut events = world.maps["测试地图"].subscribe();
+    let mut events = world.maps["测试地图"].observe();
 
     // Act
     world
@@ -205,7 +205,7 @@ fn pickup_showcase_arranges_source_items_without_awarding_inventory() {
     // Arrange
     let mut world = fixture();
     let before = world.online["ArtPick"].clone();
-    let mut events = world.maps["测试地图"].subscribe();
+    let mut events = world.maps["测试地图"].observe();
     // Act
     world.arrange_debug_pickup("ArtPick", 1).unwrap();
     // Assert
@@ -252,7 +252,7 @@ fn replacement_removes_only_this_owned_fixture_and_retains_other_drops() {
         .last_mut()
         .unwrap()
         .id = other_id.clone();
-    let mut events = world.maps["测试地图"].subscribe();
+    let mut events = world.maps["测试地图"].observe();
     // Act
     world.arrange_debug_pickup("ArtPick", 2).unwrap();
     // Assert
@@ -286,7 +286,7 @@ fn replacement_removes_expired_protection_fixture_but_not_unrelated_public_drops
     let other_id = map.floor_items.last().unwrap().id.clone();
     map.process_source_floor_lifecycle(30);
     assert!(map.floor_items.iter().all(|item| item.owner.is_empty()));
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     world.arrange_debug_pickup("ArtPick", 2).unwrap();
     // Assert

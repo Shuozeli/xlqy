@@ -325,7 +325,7 @@ async fn failed_route_for_a_does_not_prevent_b_from_picking_the_same_drop_into_b
     // Arrange: real disconnected passability cells and two registered owners.
     let mut fixture = TwoPlayers::new().await;
     let actor_inventory = serde_json::to_value(&fixture.actor.inventory).unwrap();
-    let mut broadcasts = fixture.world.lease().await.maps["test"].subscribe();
+    let mut broadcasts = fixture.world.lease().await.maps["test"].observe();
 
     // Act: A's actual assistant callback attempts and rejects the route.
     fixture.reject_actor_route().await;

@@ -80,7 +80,7 @@ fn rng() -> rand::rngs::SmallRng {
 fn sunday_pre_opening_picks_the_route_of_the_day_and_announces_it() {
     // Arrange
     let mut world = maze_world();
-    let mut events = world.maps[HANGZHOU].subscribe();
+    let mut events = world.maps[HANGZHOU].observe();
 
     // Act
     world.run_source_maze_minute_with(sunday(9, 55, 20), &mut rng());
@@ -97,7 +97,7 @@ fn sunday_pre_opening_picks_the_route_of_the_day_and_announces_it() {
 fn sunday_ten_oclock_spawns_eighty_red_ghosts_at_the_fixed_mgsg_points() {
     // Arrange
     let mut world = maze_world();
-    let mut events = world.maps[HANGZHOU].subscribe();
+    let mut events = world.maps[HANGZHOU].observe();
 
     // Act: the first tick inside CheckTime("10:00","10:01") after 10:00:00.
     world.run_source_maze_minute_with(sunday(10, 0, 30), &mut rng());
@@ -160,7 +160,7 @@ fn noon_and_two_oclock_waves_follow_the_ten_oclock_wave() {
 fn inclusive_ten_oclock_boundary_only_warns() {
     // Arrange
     let mut world = maze_world();
-    let mut events = world.maps[HANGZHOU].subscribe();
+    let mut events = world.maps[HANGZHOU].observe();
 
     // Act: CheckTime("9:59","10:00") is inclusive and returns first.
     world.run_source_maze_minute_with(sunday(10, 0, 0), &mut rng());
@@ -177,7 +177,7 @@ fn inclusive_ten_oclock_boundary_only_warns() {
 fn weekday_ten_oclock_sets_no_route_and_spawns_nothing() {
     // Arrange
     let mut world = maze_world();
-    let mut events = world.maps[HANGZHOU].subscribe();
+    let mut events = world.maps[HANGZHOU].observe();
 
     // Act
     world.run_source_maze_minute_with(wednesday(10, 0, 30), &mut rng());
@@ -225,7 +225,7 @@ fn closing_broadcasts_keep_the_route_until_after_sixteen_hundred() {
     let mut world = maze_world();
     world.run_source_maze_minute_with(sunday(10, 0, 30), &mut rng());
     let route = world.source_script_var(ROUTE_VAR);
-    let mut events = world.maps[HANGZHOU].subscribe();
+    let mut events = world.maps[HANGZHOU].observe();
 
     // Act: CheckTime("15:59","16:00") is inclusive and returns first.
     world.run_source_maze_minute_with(sunday(16, 0, 0), &mut rng());

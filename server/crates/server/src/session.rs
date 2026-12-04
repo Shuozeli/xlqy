@@ -1050,6 +1050,9 @@ pub(crate) struct SessionChannels {
     pub session_message_rx: tokio::sync::mpsc::UnboundedReceiver<S2cMsg>,
     /// Results of the session's storage jobs (`World::storage_writer`).
     pub storage_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>,
+    /// The events of the map the character is on, delivered by the world
+    /// (stage 3c, `World::deliver_map_events`).
+    pub map_event_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::MapEventDelivery>,
 }
 
 pub(crate) enum SessionChannelEvent {
@@ -1061,6 +1064,7 @@ pub(crate) enum SessionChannelEvent {
     FriendList(crate::world::FriendListSessionEvent),
     SessionMessage(S2cMsg),
     Storage(crate::world::StorageResult),
+    MapEvent(crate::world::MapEventDelivery),
 }
 
 impl SessionChannels {
@@ -1082,6 +1086,8 @@ impl SessionChannels {
             Some(event) = self.remote_recall_rx.recv() => Some(SessionChannelEvent::RemoteRecall(event)),
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
             Some(result) = self.storage_rx.recv() => Some(SessionChannelEvent::Storage(result)),
+            // Last, like the map events a channel subscription delivered.
+            Some(delivery) = self.map_event_rx.recv() => Some(SessionChannelEvent::MapEvent(delivery)),
             else => None,
         }
     }
@@ -1112,10 +1118,22 @@ pub(crate) async fn deliver_session_channel_event(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let messages = match event {
+        SessionChannelEvent::MapEvent(delivery) => {
+            // Only the events of the map this session subscribed to, from its
+            // subscription on, as its own channel subscription delivered them.
+            if map_rx
+                .as_ref()
+                .is_some_and(|subscription| subscription.accepts(&delivery))
+            {
+                loop_hooks::forward_map_event(world, player, visibility, writer, delivery.event)
+                    .await;
+            }
+            return Ok(());
+        }
         SessionChannelEvent::NpcHit(hit) => {
             advance_npc_hit(account, revision, player, world, storage_url, hit)
                 .await
@@ -1341,6 +1359,7 @@ async fn try_reconnect_managed_character(
     let npc_hit_rx = world.mailboxes.npc_hits.open_owned(character);
     let gold_update_rx = world.mailboxes.gold_updates.open_owned(character);
     world.mailboxes.friend_list.open(character);
+    world.mailboxes.map_events.open(character);
     world.mailboxes.storage.open(character);
     let session_message_rx = world.mailboxes.messages.open_owned(character);
     world.client_script_variables.insert(
@@ -4567,7 +4586,7 @@ pub(crate) async fn advance_skill_deadline(
     world: &SharedWorld,
     _storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     anyhow::ensure!(
@@ -4872,7 +4891,7 @@ pub(crate) async fn advance_effect_tick(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     advance_effect_tick_inner(
@@ -4909,7 +4928,7 @@ async fn advance_effect_tick_inner(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     anyhow::ensure!(
@@ -8954,7 +8973,7 @@ pub(crate) async fn deliver_remote_recall_event(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     event: crate::world::RemoteRecallSessionEvent,
 ) -> Result<()> {
@@ -11115,14 +11134,14 @@ fn reserve_owned_summon_sacrifice_in(
 /// player state. Keep the new subscription and visibility window private
 /// until the player row commits, just like world map publication.
 struct SessionTeleportPublication {
-    map_rx: Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: Option<crate::world::MapSubscription>,
     visibility: SessionVisibility,
 }
 
 impl SessionTeleportPublication {
     fn publish(
         self,
-        map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+        map_rx: &mut Option<crate::world::MapSubscription>,
         visibility: &mut SessionVisibility,
     ) {
         *map_rx = self.map_rx;
@@ -13125,7 +13144,7 @@ pub async fn handle_authenticated_msg(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     if assistant_control::is_toggle(&msg) {
@@ -13178,7 +13197,7 @@ pub(crate) async fn handle_source_sleep_timer(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     // This is the same complete transactional state machine used by ordinary
@@ -13206,7 +13225,7 @@ pub(crate) async fn handle_screen_fade_timer(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     // Screen-fade continuation shares the large authenticated transaction
@@ -13233,7 +13252,7 @@ async fn handle_assistant_command(
     player: &mut PlayerState,
     world: &SharedWorld,
     storage_url: &str,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<Out> {
     let owner_pose = assistant_meditation::OwnerPose::for_command(&msg);
@@ -13617,7 +13636,7 @@ pub(crate) async fn handle_assistant_tick(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     // Every WebSocket session uses this callback, including idle runs.
@@ -14498,7 +14517,7 @@ async fn handle_authenticated_input(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     anyhow::ensure!(
@@ -18156,7 +18175,7 @@ async fn handle_msg_inner(
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     publications: &mut Vec<WorldMutationPublication>,
     teleport_publications: &mut Vec<TeleportPublication>,
@@ -26103,7 +26122,7 @@ async fn handle_msg(
     world: &SharedWorld,
     _storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let before = player.clone();
@@ -26551,7 +26570,7 @@ async fn complete_pending_item_use(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let Some(pending) = player.pending_item_use.as_ref() else {

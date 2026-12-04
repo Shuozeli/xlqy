@@ -86,7 +86,7 @@ async fn level_up_effect_reaches_the_actor_privately_and_nearby_players_by_map()
     // Arrange
     let player = leveled_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lease().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].observe();
     let actor_view = view_of(
         &player_entity_id(&player.name),
         EntityKind::Player,
@@ -130,7 +130,7 @@ async fn task_level_up_messages_carry_level_and_effect_and_broadcast_it() {
     // Arrange
     let mut player = leveled_player();
     let world = shared_world_with_map();
-    let mut map_events = world.lease().await.maps[MAP].subscribe();
+    let mut map_events = world.lease().await.maps[MAP].observe();
     let effects = crate::task_ir::TaskMutationEffects {
         leveled_up: true,
         ..Default::default()

@@ -286,7 +286,7 @@ fn the_hud_receives_the_regenerated_life_as_npc_changed() {
     let mut player = owner_with(pet);
     let mut world = summoned_world(&player);
     let max = life_max(equipped(&player));
-    let mut events = world.maps[MAP].subscribe();
+    let mut events = world.maps[MAP].observe();
     let (before, after) = tick_player(&mut player, test_items(), true).expect("regen");
 
     // Act

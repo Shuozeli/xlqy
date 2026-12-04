@@ -123,7 +123,7 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
         world.online.insert(player.name.clone(), player.clone());
         let actor = crate::world::player_view(&player, &world.data);
         (
-            world.maps[&player.map].subscribe(),
+            world.maps[&player.map].observe(),
             SessionVisibility::new("旁观者", &player.map, 64, 16, &[actor]),
         )
     };
@@ -338,7 +338,7 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
     let mut peer_events = {
         let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
-        world.maps[&player.map].subscribe()
+        world.maps[&player.map].observe()
     };
     let mut revision = 0;
     let mut map_rx = None;
@@ -397,7 +397,7 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
     let (world, mut player, mut visibility, intent) = fixture();
     player.effects.timers[crate::effects::TIMER_FIXUP] = 1;
     player.pending_item_use = Some(pending_item_use());
-    let mut peer_events = world.lease().await.maps[&player.map].subscribe();
+    let mut peer_events = world.lease().await.maps[&player.map].observe();
     let original = world.lease().await.assistant_navigations[&player.name].clone();
     let mut revision = 0;
     let mut map_rx = None;
@@ -450,7 +450,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
         (
             intent,
             world.assistant_navigations[&player.name].clone(),
-            world.maps[&player.map].subscribe(),
+            world.maps[&player.map].observe(),
         )
     };
     let mut revision = 0;
@@ -532,7 +532,7 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
     let (original, mut peer_events, run_id, revision) = {
         let mut world = world.lease().await;
         let original = world.assistant_navigations[&player.name].clone();
-        let peer_events = world.maps[&player.map].subscribe();
+        let peer_events = world.maps[&player.map].observe();
         let runtime = &world.assistant_runtimes[&player.name];
         let (run_id, revision) = (runtime.run_id, runtime.revision);
         super::super::defer_client_run(&player, &mut world, (416, 16));

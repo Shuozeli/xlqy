@@ -172,6 +172,11 @@ pub(crate) struct Mailboxes {
     /// Results of storage jobs the session submitted to the storage writer
     /// (`World::storage_writer`). Open only while a link is attached.
     pub storage: Lane<StorageResult>,
+    /// The events of the map the character is on, delivered by the world
+    /// after every access (stage 3c, `World::deliver_map_events`) instead of
+    /// a per-session channel subscription. Open only while a link is
+    /// attached.
+    pub map_events: Lane<super::MapEventDelivery>,
 }
 
 impl Mailboxes {
@@ -185,6 +190,7 @@ impl Mailboxes {
         self.friend_list.open(name);
         self.messages.open(name);
         self.storage.open(name);
+        self.map_events.open(name);
     }
 
     /// Close the lanes that exist only while a client is attached; the
@@ -195,6 +201,7 @@ impl Mailboxes {
         self.friend_list.close(name);
         self.messages.close(name);
         self.storage.close(name);
+        self.map_events.close(name);
     }
 
     /// Close every lane of a character that has no owner any more.
@@ -215,6 +222,7 @@ impl Mailboxes {
         self.friend_list.rekey(old_name, new_name);
         self.messages.rekey(old_name, new_name);
         self.storage.rekey(old_name, new_name);
+        self.map_events.rekey(old_name, new_name);
     }
 }
 

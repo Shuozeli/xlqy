@@ -112,7 +112,7 @@ fn shift_attack_selects_both_living_owned_slots_without_movement_or_damage() {
 fn ground_command_publishes_manual_routes_without_teleporting_any_actor() {
     // Arrange
     let (mut world, player, _) = scene();
-    let mut events = world.maps["test"].subscribe();
+    let mut events = world.maps["test"].observe();
     // Act
     let changed = world.control_companions(&player, "test", Order::Move(224, 80));
     // Assert

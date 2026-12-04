@@ -125,7 +125,7 @@ fn fixture(mounted: bool) -> NormalPort {
 async fn normal_sit_updates_player_and_online_pose_and_broadcasts_without_healing() {
     // Arrange
     let mut port = fixture(false);
-    let mut receiver = port.world.lease().await.maps[&port.player.map].subscribe();
+    let mut receiver = port.world.lease().await.maps[&port.player.map].observe();
     let before = (port.player.life, port.player.thew, port.player.mana);
     // Act
     let result = execute(&mut port, PoseRequest::Sit).await.unwrap();

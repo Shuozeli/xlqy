@@ -4,7 +4,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use xlqy3_shared::models::{PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
+use xlqy3_shared::models::{PlayerState, ASSISTANT_CONFIG_SCHEMA_VERSION};
 
 pub(in crate::session) async fn tick(
     account: &str,
@@ -13,7 +13,7 @@ pub(in crate::session) async fn tick(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     now_ms: u64,
 ) -> Result<Option<u64>> {

@@ -34,7 +34,7 @@ fn blocked_preview_uses_passable_home_and_survives_lifecycle_without_reset() {
     let npc = &mut map.npcs[0];
     npc.hp -= 1;
     let hp = npc.hp;
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     let mut rng = rand::rngs::mock::StepRng::new(0, 0);
     // Act
     let reset = map.process_source_npc_lifecycle(10, &world.data.passability, &mut rng);

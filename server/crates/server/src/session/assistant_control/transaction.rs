@@ -9,7 +9,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
+use xlqy3_shared::models::{C2sMsg, PlayerState};
 
 /// Run() first changes the helper state, then GetDownMount sends ordinary
 /// commands. A denied dismount does not undo the accepted start/stop. Each pose
@@ -23,7 +23,7 @@ pub(in crate::session) async fn handle(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let request_id = policy::request_id(&msg).expect("toggle-only entry");
