@@ -17464,10 +17464,12 @@ async fn handle_msg_inner(
         C2sMsg::SetMount { mounted } => {
             let now = simulation_clock.now();
             let had_equipped_item = player.has_mount_equipped();
-            let known_mount = {
-                let w = world.lock().await;
-                w.data.mounts.synchronize_player(player)
-            };
+            let known_mount = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    w.data.mounts.synchronize_player(player)
+                })
+            })
+            .await;
             let (map_pk_mode, arena_name, ground_obstructed) = {
                 let w = world.lock().await;
                 (
@@ -17601,10 +17603,12 @@ async fn handle_msg_inner(
             // existing stricter static map check after those source guards.
             let before_position = (player.x, player.y);
             movement::refresh_checkpoint_window(player, simulation_clock.now());
-            let checkpoint_origin = {
-                let w = world.lock().await;
-                assistant_motion::owned_checkpoint_origin(player, &w)
-            };
+            let checkpoint_origin = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    assistant_motion::owned_checkpoint_origin(player, &w)
+                })
+            })
+            .await;
             let decision = if let Some(origin) = checkpoint_origin {
                 movement::source_checkpoint_decision_from(player, origin, dest_x, dest_y)
             } else {
@@ -20422,47 +20426,51 @@ async fn handle_msg_inner(
                 );
                 return Ok(());
             }
-            let reservation = {
-                let mut w = world.lock().await;
-                let free_party_owner = w
-                    .parties
-                    .find_by_member(&player.name)
-                    .filter(|party| party.item_mode == crate::party::PartyItemMode::Free)
-                    .map(|party| party.id.clone());
-                w.maps
-                    .get_mut(&player.map)
-                    .ok_or("pickup-not-found")
-                    .and_then(|m| {
-                        m.pickup_item(
-                            &drop_id,
-                            player.x,
-                            player.y,
-                            &player.name,
-                            free_party_owner.as_deref(),
-                        )
-                    })
-            };
+            let reservation = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    let free_party_owner = w
+                        .parties
+                        .find_by_member(&player.name)
+                        .filter(|party| party.item_mode == crate::party::PartyItemMode::Free)
+                        .map(|party| party.id.clone());
+                    w.maps
+                        .get_mut(&player.map)
+                        .ok_or("pickup-not-found")
+                        .and_then(|m| {
+                            m.pickup_item(
+                                &drop_id,
+                                player.x,
+                                player.y,
+                                &player.name,
+                                free_party_owner.as_deref(),
+                            )
+                        })
+                })
+            })
+            .await;
             if let Ok(reservation) = reservation {
                 let fi = &reservation.item;
-                let added = {
-                    let world = world.lock().await;
-                    world
-                        .data
-                        .items
-                        .validate_slot(&fi.item)
-                        .map_err(|_| "invalid-source-item")
-                        .and_then(|_| {
-                            // Source PickUpItem: a full bag puts the item
-                            // on the cursor (m_PickItem) instead of refusing.
-                            crate::inventory::receive_source_item(
-                                &mut player.inventory,
-                                &world.data.items,
-                                fi.item.clone(),
-                            )
-                            .map(|_| ())
-                            .map_err(|error| error.0)
-                        })
-                };
+                let added = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        world
+                            .data
+                            .items
+                            .validate_slot(&fi.item)
+                            .map_err(|_| "invalid-source-item")
+                            .and_then(|_| {
+                                // Source PickUpItem: a full bag puts the item
+                                // on the cursor (m_PickItem) instead of refusing.
+                                crate::inventory::receive_source_item(
+                                    &mut player.inventory,
+                                    &world.data.items,
+                                    fi.item.clone(),
+                                )
+                                .map(|_| ())
+                                .map_err(|error| error.0)
+                            })
+                    })
+                })
+                .await;
                 if let Err(reason) = added {
                     let mut w = world.lock().await;
                     if let Some(map) = w.maps.get_mut(&player.map) {
