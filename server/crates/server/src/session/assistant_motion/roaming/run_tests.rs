@@ -257,6 +257,9 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
             .passability
             .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
         world.assistant_navigations.remove(&player.name);
+        // A fixed seed: the first RandomMove destination always yields a
+        // route (an entropy-seeded draw occasionally gave none, and no plan).
+        world.debug_random_seed = Some(7);
         world.online.insert(player.name.clone(), player.clone());
         world.parties.create(&player).expect("source party");
         let teammate = PlayerState {
