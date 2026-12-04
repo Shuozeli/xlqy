@@ -47,6 +47,60 @@
 1. 断线保存 `save_connected_player_on_disconnect`（`session/lifecycle.rs`）拿着 `&mut World`，在全局锁内同步写 SQLite（busy_timeout 最长 10 秒）。
 2. 登录路径在 async 任务里直接跑 argon2 和 SQLite（全代码 59 处同步 `db::` 调用，只有 8 处 `spawn_blocking`）。
 
+### 2.1 通用与游戏的划分（2026-12-04，main `904b4d2`）
+
+用户要求：「梳理一下拆的游戏引擎到底拆成啥样了？哪些东西是真正通用的？哪些东西是我们的游戏逻辑？」「把这些都记一下我们开始一点一点写」。
+
+拆出来的只是底座：`server/engine/*` 共 4 个 crate、2,772 行，约占服务端（`crates/server` 约 27 万行，含测试）的 1%。它们不认识仙侣奇缘：边界检查在 CI 里运行，demo-grid 只用它们就跑通登录、聊天、移动和存档。MMO 服务端最核心的通用部分还在游戏层里：世界状态归谁、视野同步、登录与顶号、命令分派、协议外壳。
+
+**已经通用（在引擎里）**
+
+| crate | 行数 | 内容 |
+|---|---|---|
+| `engine-clock` | 445 | 可控模拟时钟（测试可暂停、快进）；固定帧节拍，落后超过上限就丢帧 |
+| `engine-net` | 915 | WebSocket 连接管道（逐帧读写、礼貌关闭）、链路存活、按带宽算的写超时、断线原因、Origin 白名单、no-JSON 服务契约 |
+| `engine-persist` | 604 | SQLite（WAL、权限、有序迁移）、Argon2 密码哈希、resume token |
+| `engine-session` | 808 | 一个在线玩家的事件循环：固定优先级（顶号 > 客户端帧 > 会话信箱 > 地图事件 > 游戏计时器 > 空闲 > 心跳），游戏实现 `SessionHandler`，处理函数只往类型化 `Outbox` 里放消息 |
+
+**引擎里残留的仙侣奇缘假设**（第 1b 阶段清掉）
+
+| 位置 | 假设 | 改法 |
+|---|---|---|
+| `engine_clock::pacing::FRAME` | 帧长写死 40 ms（原版每秒 25 帧） | 帧长和最大落后量由游戏传入 |
+| `engine_persist::password::Check::LegacyMatch` | 兼容"加哈希之前的明文行"，这是仙侣奇缘的账号历史 | 引擎只认 Argon2，明文兼容移到游戏层 |
+| `engine_net` 的常数 | 单条消息 32 KB、写超时的基数和带宽下限、心跳间隔 | 保留为默认值，由游戏的配置覆盖 |
+| `engine_session` 的地图事件源 | 每个玩家订阅所在地图的广播通道 | 第 3c 阶段换成 AOI 同步时一起改 |
+
+no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对外的承诺，保留在引擎里。
+
+**本该通用、还在游戏层里**（按阶段迁出）
+
+| 内容 | 现在的位置 | 阶段 |
+|---|---|---|
+| 世界状态：`World` 58 个字段（地图、NPC、在线玩家、目录）在一把 `Arc<Mutex<World>>` 后面；世界节拍循环 | `world.rs` | 3a、3b |
+| 玩家之间的消息：每个会话 7 条按业务分的通道（NPC 命中、战斗奖励、摆摊、金币更新、远程召回、好友列表、会话消息） | `session.rs` | 3a |
+| 效果与广播：`WorldMutationPublication` 8 种发布；`Send` / `Broadcast` / `Persist` 效果未做 | `session.rs` | 2b |
+| 命令分派：108 种 `C2sMsg` 在 `handle_authenticated_input`（1,111 行）里逐个匹配，没有登记会话阶段和执行域 | `session.rs` | 2c |
+| 账号生命周期：登录、选角、顶号、断线重连、离线托管、断线保存 | `ws.rs`、`session/` | 2d、3a |
+| 视野与同步：`SessionVisibility`、每张地图一个容量 4,096 的广播通道、世界快照编码 | `world.rs`、`snapshot.rs` | 3c |
+| 通用协议消息：握手、登录、resume、心跳、延迟探测混在 25 个游戏 `.fbs` 里 | `schema/protocol/` | 4 |
+| 格子碰撞与移动校验（机制通用；原版 `KsMapObst` 格式和 64×32 的格子尺寸属于游戏） | `passability.rs`、`movement` | 3c |
+| 版本化存档信封（`PlayerState` 快照和它的版本历史） | `db/` | 3a 之后，配合 `G::Player` |
+| 客户端的连接、重连、快照应用、移动预测 | `client/crates/{core,wire,movement}` | 6 |
+
+**仙侣奇缘的游戏逻辑**（永远留在游戏层）
+
+- 战斗、技能（飞行物、爆炸判定）、NPC AI、PK 规则。
+- 任务 IR（`task_ir`，约 3.7 万行，原版脚本编译而来）、剧情与活动脚本。
+- 助手与托管（`assistant`，约 1.9 万行）。
+- 物品、装备强化 / 镶嵌 / 锻造、宠物、坐骑、召唤。
+- 帮派、队伍、好友、交易、摆摊、商店、邮箱、福利、挂机、副本、掉落与奖励。
+- `data/` 下的全部数据目录，原版美术（不进 git）。
+- 协议里的业务消息：108 种 `C2sMsg`、82 种 `S2cMsg`。
+- Bevy 客户端、手机端、网页轻客户端。启动器与分发的机制通用，但按 §3.2 留在仙侣奇缘仓库。
+
+**先后顺序**：先做第 1b 阶段（小，能马上让引擎干净），再补完 2b 的效果，然后 2c 命令注册表、2d 生命周期，再进第 3 阶段。决定引擎能不能给别的游戏用的是 2c、3a/3b 和 3c。
+
 ## 3. 目标分层
 
 ```
@@ -314,6 +368,15 @@ pub enum Effect<G: Game> {
 - 加 `tools/check_engine_boundary.py`（或等价的 Rust 测试）并接入 CI。
 - 完成标准：游戏层只通过 `engine_*` 路径使用这些功能，旧路径删除；边界检查在 CI 里运行。
 
+### 第 1b 阶段：清掉引擎里的仙侣奇缘假设
+
+§2.1 列出的三处，各一个小 PR，行为不变：
+
+- `engine-clock`：帧长和最大落后量由游戏传入（仙侣奇缘传 40 ms 和 1 秒），受控时钟按游戏的帧长推进。
+- `engine-persist`：`password::check` 只认 Argon2；"加哈希之前的明文行"的兼容和升级在仙侣奇缘的登录路径里做。
+- `engine-net`：消息大小上限、写超时、心跳和静默上限放进一个带默认值的配置结构，由游戏传入。
+- 完成标准：引擎里不再有只对仙侣奇缘成立的常数和分支；引擎自己的节拍测试用不同于 40 ms 的帧长。
+
 ### 第 2 阶段：会话 actor 与类型化命令
 
 现状（读 `ws.rs::game_loop` 得出）：一个约 700 行的 `tokio::select!`，事件源固定为：被顶号信号、客户端帧（带空闲超时）、会话通道、地图广播、6 个游戏计时器（普攻、技能、原版睡眠、屏幕淡入淡出、助手 tick、效果 tick，其中两个按墙钟、四个按模拟时钟）、心跳。每个分支直接调用 `crate::session::*`，处理函数拿 `(account, revision, player, world, storage, writer, …)`，自己写帧。
@@ -382,6 +445,9 @@ pub enum Effect<G: Game> {
 - [x] 第 1 阶段：`engine-clock`
 - [x] 第 1 阶段：`engine-net`
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
+- [ ] 第 1b 阶段：`engine-clock` 帧长由游戏传入
+- [ ] 第 1b 阶段：`engine-persist` 只认 Argon2，明文兼容移到游戏层
+- [ ] 第 1b 阶段：`engine-net` 的上限和超时改为可配置
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
 - [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息已完成；`Send` / `Broadcast` / `Persist` 效果待做）
 - [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
@@ -407,3 +473,4 @@ pub enum Effect<G: Game> {
 - 2026-12-02：调研 11 个开源服务端（Skynet、Pomelo、KBEngine / BigWorld、TrinityCore / AzerothCore、BrowserQuest、Colyseus、Nakama、SpacetimeDB、Veloren、Valence、lightyear / naia / bevy_replicon），摘要见 [engine-prior-art.md](engine-prior-art.md)。据此修订本文：会话任务只管连接，状态归每张地图一个串行所有者加一个 realm 任务；2e 并入 3a；新增 §4.9 AOI 与同步、§4.10 节拍与背压；`Game` trait 补上准入、进出地图、视野、存档前、停机钩子。确认仙侣奇缘玩家之间的物品转移（交易、摆摊）都要求同图同屏，不需要跨地图事务。
 - 2026-12-02：第 2b 阶段第二步（#19）：`engine_session::Outbox<M>` 改为类型化：`SessionHandler` 声明 `type Message: Encode`，驱动器在每次调用后逐条编码投递（`Encode for Vec<u8>` 保留原始帧）。仙侣奇缘的处理函数改为推入 `Outgoing`（`Message(S2cMsg)`、其他 FlatBuffers 家族的 `Encoded` 帧、事务性回复的 `Batch`），不再接收 `AsyncWrite`；单测直接读类型化消息（`session::outgoing::game_messages`）。离线托管循环原来写进 `tokio::io::sink()`，现在每轮清空自己的 `Out`。demo-grid 同步改为 `Outbox<S2c>`。线上字节和顺序不变。
 - 2026-12-02：梳理各端现状并定下拆仓方案（§3.1、§3.2）：服务端引擎在第 4 阶段完成后拆出，客户端 SDK 拆完后在引擎仓库里做，启动器与分发留在仙侣奇缘仓库。
+- 2026-12-04：梳理通用与游戏的划分（§2.1）：引擎 4 个 crate、2,772 行；找出引擎里残留的 3 处仙侣奇缘假设，新增第 1b 阶段；列出还在游戏层、按阶段迁出的通用部分。
