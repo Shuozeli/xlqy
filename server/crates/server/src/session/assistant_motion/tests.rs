@@ -293,7 +293,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
         }
         world.online.insert(name.into(), peer);
         let (sender, receiver) = mpsc::unbounded_channel();
-        world.session_message_senders.insert(name.into(), sender);
+        world.mailboxes.messages.attach(name.into(), sender);
         receivers.push(receiver);
     }
     let (mut same_map, mut other_map, mut nonteam) = (

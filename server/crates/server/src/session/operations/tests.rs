@@ -139,7 +139,7 @@ async fn revoking_another_online_characters_row_goes_to_its_session() {
     let mut inner = world();
     inner.record_reward_grants("acct", "目标", vec![gold_grant(500)]);
     let (sender, mut receiver) = mpsc::unbounded_channel();
-    inner.remote_recall_senders.insert("目标".into(), sender);
+    inner.mailboxes.remote_recall.attach("目标".into(), sender);
     let world = Arc::new(Mutex::new(inner));
     let mut player = gm();
 
@@ -177,8 +177,8 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
     let mut inner = world();
     let (first, mut first_rx) = mpsc::unbounded_channel();
     let (second, mut second_rx) = mpsc::unbounded_channel();
-    inner.remote_recall_senders.insert("甲".into(), first);
-    inner.remote_recall_senders.insert("乙".into(), second);
+    inner.mailboxes.remote_recall.attach("甲".into(), first);
+    inner.mailboxes.remote_recall.attach("乙".into(), second);
     let world = Arc::new(Mutex::new(inner));
     let mut player = gm();
     let messages = command(&mut player, &world, " 全服奖励 元神 100").await;

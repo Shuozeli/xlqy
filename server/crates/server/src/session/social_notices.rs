@@ -7,9 +7,7 @@ use xlqy3_shared::chat_channel;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 fn send_to(world: &World, name: &str, message: &S2cMsg) {
-    if let Some(sender) = world.session_message_senders.get(name) {
-        let _ = sender.send(message.clone());
-    }
+    world.mailboxes.messages.post(name, message.clone());
 }
 
 /// Source `SendTeamMsg` (GameServer GameMain.cpp:10810): CH_TEAM from
@@ -133,7 +131,7 @@ mod tests {
 
     fn connect(world: &mut World, name: &str) -> mpsc::UnboundedReceiver<S2cMsg> {
         let (sender, receiver) = mpsc::unbounded_channel();
-        world.session_message_senders.insert(name.into(), sender);
+        world.mailboxes.messages.attach(name.into(), sender);
         receiver
     }
 

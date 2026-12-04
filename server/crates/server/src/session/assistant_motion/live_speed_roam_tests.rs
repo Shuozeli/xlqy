@@ -81,8 +81,9 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
     world.online.insert(player.name.clone(), player.clone());
     let (owner_sender, mut owner_receiver) = mpsc::unbounded_channel();
     world
-        .session_message_senders
-        .insert(player.name.clone(), owner_sender);
+        .mailboxes
+        .messages
+        .attach(player.name.clone(), owner_sender);
     let mut peer_events = world.maps[&player.map].subscribe();
 
     // Act: the timer expires, RandomMove reaffirms the same raw destination,

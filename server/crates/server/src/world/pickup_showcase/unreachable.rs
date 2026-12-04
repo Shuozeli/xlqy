@@ -31,7 +31,7 @@ impl World {
         for name in [player_name, peer_name] {
             let player = self.online.get(name).context("fixture player is offline")?;
             ensure!(
-                self.session_message_senders.contains_key(name),
+                self.mailboxes.messages.is_open(name),
                 "fixture player has no connection"
             );
             ensure!(

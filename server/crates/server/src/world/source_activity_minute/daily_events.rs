@@ -442,7 +442,7 @@ impl World {
         let recipients = self.source_connection_snapshot().players;
         let mut sent = 0;
         for player in recipients {
-            let Some(sender) = self.combat_reward_senders.get(&player.name) else {
+            let Some(sender) = self.mailboxes.combat.address(&player.name) else {
                 continue;
             };
             let reward = crate::world::CombatReward {

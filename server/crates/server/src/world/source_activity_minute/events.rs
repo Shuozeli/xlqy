@@ -313,9 +313,7 @@ mod tests {
             ..Default::default()
         };
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
-        world
-            .session_message_senders
-            .insert(player.name.clone(), sender);
+        world.mailboxes.messages.attach(player.name.clone(), sender);
         world.online.insert(player.name.clone(), player);
 
         // Act

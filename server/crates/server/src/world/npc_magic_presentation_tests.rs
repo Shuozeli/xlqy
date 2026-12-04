@@ -84,7 +84,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
     crate::movement::reset_runtime(&mut online, epoch, now);
     world.online.insert(player.name.clone(), online);
     let (hit_tx, hits) = mpsc::unbounded_channel();
-    world.npc_hit_senders.insert(player.name.clone(), hit_tx);
+    world.mailboxes.npc_hits.attach(player.name.clone(), hit_tx);
     Scenario {
         world: Arc::new(tokio::sync::Mutex::new(world)),
         npc_id,

@@ -22,7 +22,7 @@ fn world_with(players: &[(&str, &str, u16, u16)]) -> (World, Vec<UnboundedReceiv
             },
         );
         let (sender, receiver) = unbounded_channel();
-        world.session_message_senders.insert((*name).into(), sender);
+        world.mailboxes.messages.attach((*name).into(), sender);
         receivers.push(receiver);
     }
     (world, receivers)

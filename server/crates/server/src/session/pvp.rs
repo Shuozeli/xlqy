@@ -26,9 +26,7 @@ pub(crate) fn announce_to_world(world: &mut World, text: String) {
 /// The victim's own `你被『X』杀死了` line is returned by the caller.
 pub(crate) fn publish_kill_notices(world: &World, victim: &PlayerState, killer: &str) {
     let send = |name: &str, message: &S2cMsg| {
-        if let Some(sender) = world.session_message_senders.get(name) {
-            let _ = sender.send(message.clone());
-        }
+        world.mailboxes.messages.post(name, message.clone());
     };
     let friend_notice = chat_channel::system_text(xlqy3_shared::tr!(
         "你的好友『{}』被『{}』杀死了",

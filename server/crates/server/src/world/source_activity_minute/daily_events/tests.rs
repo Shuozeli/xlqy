@@ -621,7 +621,7 @@ fn connect(
     world.online.insert(name.into(), player);
     world.register_npc_detection_player(name, 0);
     let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
-    world.combat_reward_senders.insert(name.into(), sender);
+    world.mailboxes.combat.attach(name.into(), sender);
     receiver
 }
 

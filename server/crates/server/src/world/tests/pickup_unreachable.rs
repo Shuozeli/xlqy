@@ -99,7 +99,7 @@ fn invalid_unreachable_setup_leaves_previous_drops_intact() {
                 world.online.remove("ArtPickB");
             }
             "no-connection" => {
-                world.session_message_senders.remove("ArtPickB");
+                world.mailboxes.messages.close("ArtPickB");
             }
             "dead" => world.online.get_mut("ArtPickB").unwrap().dead = true,
             "running" => world.online.get_mut("ArtPickB").unwrap().move_running = true,

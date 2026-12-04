@@ -385,6 +385,11 @@ pub enum Effect<G: Game> {
 
 - **2a 会话驱动器**：新建 `engine-session`，提供通用的 `drive(link, handler)` 循环和 `SessionHandler` trait（`on_inbound`、`on_event`、`on_map_event`、`deadlines()` / `on_deadline(kind)`、`before_event`、`on_heartbeat`）。计时器统一成"各自声明时钟域（模拟 / 墙钟）和截止时间"，由驱动器按原来的优先顺序等待。仙侣奇缘的循环改写成 `XlqySession: SessionHandler`，行为不变。完成后 `ws.rs` 只剩握手、登录阶段和把连接交给驱动器。
 - **2b 输出队列**：处理函数改为写进引擎的 `Outbox`（保序），由驱动器在处理结束后统一发送。先保持字节帧，再把 `Outbox` 的元素换成 `G::OutMessage`（类型化），最后加 `Send` / `Broadcast` / `Persist` 效果。注意：传输层（`ws::ChannelWriter`）把每次 `write` 当成一整帧（逐帧做多语言并作为一条 WebSocket 消息发出），所以 `Outbox` 必须逐帧保存、逐帧投递，不能拼成字节流。类型化之后，一条 `Outbox` 元素就是一次写入；命令的事务性回复以前先写进字节缓冲、再一次写出（一条 WebSocket 消息里有多帧），现在用仙侣奇缘的 `Outgoing::Batch` 保留这一点，线上字节不变。跨玩家提交（交易、摆摊、改名等）在处理函数里最多等对方会话 5 秒；这期间写出的帧会等处理结束才发出，顺序不变。效果的规则见 §4.2：目标写 id、执行效果时产生的效果排到下一轮、投递时机显式、处理函数同步。
+
+  `Send` / `Broadcast` / `Persist` 分三步做（2026-12-04 定）。第 3a 阶段之前，所有游戏逻辑还在世界锁上串行执行；这时把效果攒到处理结束再执行，只会改变消息顺序，没有好处。所以这三步只做到"统一入口"：调用方按 id 指名目标，入口当场执行，行为和顺序都不变。第 3a 阶段只改入口的实现（改成所有者的效果队列），不再动调用方。
+  - **2b-3 玩家邮箱（`Send` / `Event`）**：每个在线角色 7 条按业务分的通道（NPC 命中、战斗奖励、摆摊、金币更新、远程召回、好友列表、私有消息），收发两侧原来是 `World` 上的 14 个表、约 260 处直接使用。现在集中到 `world::mailboxes`：每种投递一条带类型的 `Lane<T>`（`open` / `take_receiver` / `close` / `post` / `address`），`Mailboxes` 负责整组的开、关和改名。按名字投递用 `post`；要在释放世界锁之后再投递的，取一个 `Address<T>`。通道、优先级和顺序不变。
+  - **2b-4 广播范围（`Broadcast`）**：地图、视野、队伍、帮派、世界这几种范围走一个入口。
+  - **2b-5 存盘请求（`Persist`）**：处理函数里的直接写库改为提交存盘请求，第 0 阶段的"锁外写盘"变成入口的职责。
 - **2c 命令注册表**：`handle_authenticated_input` 按命令族拆成处理模块，注册到表里。每条登记命令种类、需要的会话阶段（登录中 / 选角 / 在线 / 切图中）、执行域（连接 / 地图 / realm）、解码和处理函数（TrinityCore 的 opcode 表）。阶段不对的命令直接断开连接（Veloren）。每个处理函数有进程内单测。
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
 - **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
@@ -445,11 +450,11 @@ pub enum Effect<G: Game> {
 - [x] 第 1 阶段：`engine-clock`
 - [x] 第 1 阶段：`engine-net`
 - [x] 第 1 阶段：`engine-persist`（版本化信封移到第 2 阶段）
-- [ ] 第 1b 阶段：`engine-clock` 帧长由游戏传入
-- [ ] 第 1b 阶段：`engine-persist` 只认 Argon2，明文兼容移到游戏层
-- [ ] 第 1b 阶段：`engine-net` 的上限和超时改为可配置
+- [x] 第 1b 阶段：`engine-clock` 帧长由游戏传入
+- [x] 第 1b 阶段：`engine-persist` 只认 Argon2，明文兼容移到游戏层
+- [x] 第 1b 阶段：`engine-net` 的上限和超时改为可配置
 - [x] 第 2a 阶段：`engine-session` 会话驱动器，仙侣奇缘循环改为 `SessionHandler`（离线托管的循环在 2d 合并）
-- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息已完成；`Send` / `Broadcast` / `Persist` 效果待做）
+- [ ] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱已完成；2b-4 广播范围、2b-5 存盘请求待做）
 - [ ] 第 2c 阶段：命令注册表（登记会话阶段与执行域），命令族逐个迁移
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（第一步完成：连接管道 `engine_net::connection`）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
@@ -474,3 +479,5 @@ pub enum Effect<G: Game> {
 - 2026-12-02：第 2b 阶段第二步（#19）：`engine_session::Outbox<M>` 改为类型化：`SessionHandler` 声明 `type Message: Encode`，驱动器在每次调用后逐条编码投递（`Encode for Vec<u8>` 保留原始帧）。仙侣奇缘的处理函数改为推入 `Outgoing`（`Message(S2cMsg)`、其他 FlatBuffers 家族的 `Encoded` 帧、事务性回复的 `Batch`），不再接收 `AsyncWrite`；单测直接读类型化消息（`session::outgoing::game_messages`）。离线托管循环原来写进 `tokio::io::sink()`，现在每轮清空自己的 `Out`。demo-grid 同步改为 `Outbox<S2c>`。线上字节和顺序不变。
 - 2026-12-02：梳理各端现状并定下拆仓方案（§3.1、§3.2）：服务端引擎在第 4 阶段完成后拆出，客户端 SDK 拆完后在引擎仓库里做，启动器与分发留在仙侣奇缘仓库。
 - 2026-12-04：梳理通用与游戏的划分（§2.1）：引擎 4 个 crate、2,772 行；找出引擎里残留的 3 处仙侣奇缘假设，新增第 1b 阶段；列出还在游戏层、按阶段迁出的通用部分。
+- 2026-12-04：第 1b 阶段完成：`engine_clock::pacing::Pacing` 由游戏给出帧长和最大落后量，仙侣奇缘用 `world::SOURCE_WORLD_PACING`（#23）；`engine_persist::password` 只认 Argon2，明文旧账号在 `db::local_sqlite` 里兼容和升级（#24）；`engine_net::liveness::Limits` 收拢链路上限，`connection::open` 接收游戏的配置，仙侣奇缘用 `ws::LINK_LIMITS`（#25）。
+- 2026-12-04：第 2b 阶段第三步：玩家邮箱 `world::mailboxes`。14 个收发表合成 7 条带类型的 `Lane`，约 260 处调用改走 `post` / `address` / `open` / `close`；登录、离线托管交接、收回托管、下线各自手写的开关列表改为 `open_all` / `close_link_lanes` / `close_all`。行为不变。

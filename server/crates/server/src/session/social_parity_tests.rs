@@ -49,9 +49,7 @@ async fn connect(
     let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
     let mut world = world.lock().await;
     world.online.insert(player.name.clone(), player.clone());
-    world
-        .session_message_senders
-        .insert(player.name.clone(), sender);
+    world.mailboxes.messages.attach(player.name.clone(), sender);
     receiver
 }
 

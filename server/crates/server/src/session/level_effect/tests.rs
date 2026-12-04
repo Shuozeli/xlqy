@@ -191,7 +191,7 @@ async fn every_level_up_sends_the_source_congratulation_to_nearby_players() {
     {
         let mut world = world.lock().await;
         world.online.insert(player.name.clone(), player.clone());
-        world.session_message_senders.insert(player.name.clone(), sender);
+        world.mailboxes.messages.attach(player.name.clone(), sender);
         let far = PlayerState {
             name: "远方客".into(),
             map: MAP.into(),
@@ -200,7 +200,7 @@ async fn every_level_up_sends_the_source_congratulation_to_nearby_players() {
             ..PlayerState::default()
         };
         world.online.insert(far.name.clone(), far.clone());
-        world.session_message_senders.insert(far.name, far_sender);
+        world.mailboxes.messages.attach(far.name, far_sender);
     }
 
     // Act

@@ -229,19 +229,13 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
         return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
     }
     let w = world.lock().await;
-    let sent = w
-        .remote_recall_senders
-        .get(character)
-        .is_some_and(|sender| {
-            sender
-                .send(RemoteRecallSessionEvent::Operations(
-                    OperationsSessionEvent::Revoke {
-                        entry,
-                        by: player.name.clone(),
-                    },
-                ))
-                .is_ok()
-        });
+    let sent = w.mailboxes.remote_recall.post(
+        character,
+        RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
+            entry,
+            by: player.name.clone(),
+        }),
+    );
     if sent {
         xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
     } else {
@@ -266,7 +260,7 @@ async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> 
         player.name
     );
     let mut sent = 0;
-    for sender in w.remote_recall_senders.values() {
+    for (_, sender) in w.mailboxes.remote_recall.addresses() {
         let event = OperationsSessionEvent::Grant {
             detail: detail.clone(),
             rewards: vec![reward.clone()],
