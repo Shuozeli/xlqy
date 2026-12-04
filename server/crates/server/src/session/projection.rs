@@ -183,7 +183,10 @@ pub(super) fn source_team_inspection(
 }
 
 pub async fn state_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
-    let data = std::sync::Arc::clone(&world.lock().await.data);
+    let data = crate::session::world_job::on_world(world, |job_world| {
+        std::sync::Arc::clone(&job_world.data)
+    })
+    .await;
     state_update_with(player, &data)
 }
 
@@ -248,7 +251,10 @@ pub(super) fn mount_appearance(player: &PlayerState, data: &crate::world::GameDa
 }
 
 pub(crate) async fn attr_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
-    let data = std::sync::Arc::clone(&world.lock().await.data);
+    let data = crate::session::world_job::on_world(world, |job_world| {
+        std::sync::Arc::clone(&job_world.data)
+    })
+    .await;
     attr_update_with(player, &data)
 }
 

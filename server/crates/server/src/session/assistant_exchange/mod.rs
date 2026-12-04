@@ -104,7 +104,10 @@ pub(super) async fn command(
     running: bool,
     now_ms: u64,
 ) -> Vec<S2cMsg> {
-    command_in(player, &mut *world.lock().await, kind, running, now_ms)
+    crate::session::world_job::on_world(world, |job_world| {
+        command_in(player, &mut *job_world, kind, running, now_ms)
+    })
+    .await
 }
 
 /// [`command`] on the world itself (inside a world job).

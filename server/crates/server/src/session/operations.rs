@@ -52,11 +52,18 @@ async fn ledger_rows(
     limit: usize,
 ) -> Result<Vec<RewardLedgerEntry>, String> {
     let (storage, recent) = {
-        let w = world.lock().await;
-        (
-            w.dungeons.storage_url.clone(),
-            w.reward_ledger_recent.clone(),
-        )
+        // A world job (stage 3a-5, `session::world_job`).
+        let job_result = crate::session::world_job::on_world(world, |job_world| {
+            let w = &mut *job_world;
+            {
+                (
+                    w.dungeons.storage_url.clone(),
+                    w.reward_ledger_recent.clone(),
+                )
+            }
+        })
+        .await;
+        job_result
     };
     if let Some(storage) = storage {
         let character = character.to_owned();
@@ -171,18 +178,25 @@ pub(crate) async fn command(
                 ))];
             };
             let start = matches!(*action, "开始" | "start");
-            let mut w = world.lock().await;
-            if start {
-                w.start_minute_event(event);
-            } else {
-                w.stop_minute_event(event);
-            }
-            tracing::info!(gm = %player.name, event = event.info().id, start, "GM timed event override");
-            vec![system_text(xlqy3_shared::tr!(
-                "已{}活动「{}」",
-                if start { "开始" } else { "结束" },
-                event.info().name
-            ))]
+            // A world job (stage 3a-5, `session::world_job`).
+            let job_result = crate::session::world_job::on_world(world, |job_world| {
+                    let w = &mut *job_world;
+                    if start {
+                        w.start_minute_event(event);
+                    } else {
+                        w.stop_minute_event(event);
+                    }
+                    tracing::info!(gm = %player.name, event = event.info().id, start, "GM timed event override");
+                    {
+                    vec![system_text(xlqy3_shared::tr!(
+                        "已{}活动「{}」",
+                        if start { "开始" } else { "结束" },
+                        event.info().name
+                    ))]
+                    }
+            })
+            .await;
+            job_result
         }
         _ => vec![system_text(USAGE)],
     }
@@ -216,17 +230,24 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
     }
     let reversal = format!("{}{id}", operations::REVOKE_PREFIX);
     let already = rows.iter().any(|row| row.source == reversal) || {
-        let w = world.lock().await;
-        w.reward_ledger_recent
-            .iter()
-            .any(|row| row.character == character && row.source == reversal)
+        // A world job (stage 3a-5, `session::world_job`).
+        let job_result = crate::session::world_job::on_world(world, |job_world| {
+            let w = &mut *job_world;
+            {
+                w.reward_ledger_recent
+                    .iter()
+                    .any(|row| row.character == character && row.source == reversal)
+            }
+        })
+        .await;
+        job_result
     };
     if already {
         return xlqy3_shared::tr!(fmt "#{id}已经撤销过了");
     }
     tracing::info!(gm = %player.name, %character, id, source = %entry.source, "GM ledger revoke");
     if character == player.name {
-        let day = today(&*world.lock().await);
+        let day = crate::session::world_job::on_world(world, |job_world| today(&*job_world)).await;
         let revoked = crate::session::world_job::run(world, player, |job_world, job_player| {
             crate::session::world_job::with_player(job_world, job_player, |_, player| {
                 operations::revoke(player, &entry, day)
@@ -235,23 +256,33 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
         .await;
         return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
     }
-    let w = world.lock().await;
-    let sent = w.mailboxes.remote_recall.post(
-        character,
-        RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
-            entry,
-            by: player.name.clone(),
-        }),
-    );
-    if sent {
-        xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
-    } else {
-        xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
-    }
+    // A world job (stage 3a-5, `session::world_job`).
+    let job_result = crate::session::world_job::on_world(world, |job_world| {
+        let w = &mut *job_world;
+        let sent = w.mailboxes.remote_recall.post(
+            character,
+            RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
+                entry,
+                by: player.name.clone(),
+            }),
+        );
+        {
+            if sent {
+                xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
+            } else {
+                xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
+            }
+        }
+    })
+    .await;
+    job_result
 }
 
 async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> String {
-    grant_all_in(player, &mut *world.lock().await, args)
+    crate::session::world_job::on_world(world, |job_world| {
+        grant_all_in(player, &mut *job_world, args)
+    })
+    .await
 }
 
 /// [`grant_all`] on the world itself (inside a world job).
@@ -290,7 +321,7 @@ fn grant_all_in(player: &PlayerState, world: &mut crate::world::World, args: &[&
 }
 
 async fn event_list(world: &SharedWorld) -> Vec<S2cMsg> {
-    event_list_in(&mut *world.lock().await)
+    crate::session::world_job::on_world(world, |job_world| event_list_in(&mut *job_world)).await
 }
 
 /// [`event_list`] on the world itself (inside a world job).

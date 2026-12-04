@@ -54,7 +54,10 @@ pub(crate) async fn publish_player_level_effect(
     player: &PlayerState,
     world: &SharedWorld,
 ) -> S2cMsg {
-    publish_player_level_effect_in(player, &mut *world.lock().await)
+    crate::session::world_job::on_world(world, |job_world| {
+        publish_player_level_effect_in(player, &mut *job_world)
+    })
+    .await
 }
 
 /// [`publish_player_level_effect`] on the world itself (inside a world job).

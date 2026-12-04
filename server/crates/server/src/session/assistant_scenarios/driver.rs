@@ -153,7 +153,10 @@ impl Session {
         player: PlayerState,
     ) -> Result<Self> {
         crate::db::save_player(storage_url, &account, &player)?;
-        let clock = world.lock().await.simulation_clock.clone();
+        let clock = crate::session::world_job::on_world(world, |job_world| {
+            job_world.simulation_clock.clone()
+        })
+        .await;
         let ownership = crate::session::admit_character_session(
             world,
             storage_url,
@@ -185,7 +188,10 @@ impl Session {
         let effect_deadline =
             crate::session::next_effect_tick_deadline(world, clock.as_ref()).await;
         let hooks = {
-            let data = std::sync::Arc::clone(&world.lock().await.data);
+            let data = crate::session::world_job::on_world(world, |job_world| {
+                std::sync::Arc::clone(&job_world.data)
+            })
+            .await;
             SessionLoopHooks::new(&player, &data)
         };
         let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);

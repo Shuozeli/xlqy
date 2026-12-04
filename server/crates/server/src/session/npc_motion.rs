@@ -9,7 +9,10 @@ pub(crate) async fn plans_for_projection(
     player_map: &str,
     projection: &S2cMsg,
 ) -> Vec<S2cMsg> {
-    plans_in(&*world.lock().await, player_map, projection)
+    crate::session::world_job::on_world(world, |job_world| {
+        plans_in(&*job_world, player_map, projection)
+    })
+    .await
 }
 
 /// [`plans_for_projection`] on the world itself (inside a world job).
@@ -37,7 +40,10 @@ pub(crate) async fn write_projection(
     writer: &mut Out,
     projection: S2cMsg,
 ) -> Result<()> {
-    write_projection_in(&mut *world.lock().await, player_map, writer, projection)
+    crate::session::world_job::on_world(world, |job_world| {
+        write_projection_in(&mut *job_world, player_map, writer, projection)
+    })
+    .await
 }
 
 /// [`write_projection`] on the world itself (inside a world job).

@@ -252,7 +252,8 @@ pub(crate) async fn enter_tower(
 
 /// Leave the current instance for the 杭州城 return point.
 pub(crate) async fn leave_tower(player: &PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
-    leave_tower_in(player, &mut *world.lock().await)
+    crate::session::world_job::on_world(world, |job_world| leave_tower_in(player, &mut *job_world))
+        .await
 }
 
 /// [`leave_tower`] on the world itself (inside a world job).
@@ -371,7 +372,10 @@ pub(crate) async fn tower_top_ten(
     player: &PlayerState,
     world: &SharedWorld,
 ) -> Vec<xlqy3_shared::models::TopTenRow> {
-    let storage_url = world.lock().await.dungeons.storage_url.clone();
+    let storage_url = crate::session::world_job::on_world(world, |job_world| {
+        job_world.dungeons.storage_url.clone()
+    })
+    .await;
     let stored = stored_players(storage_url);
     let w = world.lock().await;
     let Some(tower) = w.dungeons.tower.as_ref() else {
@@ -421,11 +425,16 @@ pub(super) async fn handle_tower_chat_command(
         "扫荡" | "sweep" => sweep_tower(player, world).await?.into_chat(),
         "进度" | "progress" => {
             let mut messages = refresh_tower_progress(player, world).await?;
-            let w = world.lock().await;
-            if let Some(tower) = w.dungeons.tower.as_ref() {
-                messages.extend(progress_lines(player, tower));
-            }
-            messages
+            // A world job (stage 3a-5, `session::world_job`).
+            let job_result = crate::session::world_job::on_world(world, |job_world| {
+                let w = &mut *job_world;
+                if let Some(tower) = w.dungeons.tower.as_ref() {
+                    messages.extend(progress_lines(player, tower));
+                }
+                messages
+            })
+            .await;
+            job_result
         }
         "排行" | "rank" => {
             let rows = tower_top_ten(player, world).await;

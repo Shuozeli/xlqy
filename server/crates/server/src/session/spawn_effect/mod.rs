@@ -40,7 +40,10 @@ pub(crate) async fn publish_login_spawn_effect(
     player: &PlayerState,
     world: &SharedWorld,
 ) -> S2cMsg {
-    publish_login_spawn_effect_in(player, &mut *world.lock().await)
+    crate::session::world_job::on_world(world, |job_world| {
+        publish_login_spawn_effect_in(player, &mut *job_world)
+    })
+    .await
 }
 
 /// [`publish_login_spawn_effect`] on the world itself (inside a world job).

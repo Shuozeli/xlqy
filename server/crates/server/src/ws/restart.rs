@@ -23,19 +23,26 @@ pub(super) use engine_session::shutdown::stop_requested;
 
 /// Number of live sessions.
 async fn live_sessions(world: &SharedWorld) -> usize {
-    world.lock().await.character_sessions.len()
+    crate::session::world_job::on_world(world, |job_world| job_world.character_sessions.len()).await
 }
 
 /// Refuse new connections and save every live session.
 pub(super) async fn save_everyone(world: &SharedWorld) {
     let sessions = {
-        let mut world = world.lock().await;
-        world.restarting = true;
-        world
-            .character_sessions
-            .values()
-            .map(|session| session.takeover.clone())
-            .collect::<Vec<_>>()
+        // A world job (stage 3a-5, `session::world_job`).
+        let job_result = crate::session::world_job::on_world(world, |job_world| {
+            let world = &mut *job_world;
+            world.restarting = true;
+            {
+                world
+                    .character_sessions
+                    .values()
+                    .map(|session| session.takeover.clone())
+                    .collect::<Vec<_>>()
+            }
+        })
+        .await;
+        job_result
     };
     tracing::info!(
         sessions = sessions.len(),

@@ -947,7 +947,8 @@ impl AttackPublication {
     }
 
     pub(crate) async fn publish(self, world: &SharedWorld) {
-        self.publish_in(&mut *world.lock().await)
+        crate::session::world_job::on_world(world, |job_world| self.publish_in(&mut *job_world))
+            .await
     }
 
     /// [`publish`] on the world itself (inside a world job).
@@ -1080,7 +1081,8 @@ impl AttackPublication {
     /// committed. A dead NPC cannot accept another hit, so this conditional
     /// replacement cannot erase a later contributor's successful attack.
     pub(crate) async fn rollback(&self, world: &SharedWorld) {
-        self.rollback_in(&mut *world.lock().await)
+        crate::session::world_job::on_world(world, |job_world| self.rollback_in(&mut *job_world))
+            .await
     }
 
     /// [`rollback`] on the world itself (inside a world job).
