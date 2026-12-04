@@ -113,6 +113,8 @@ mod social_parity_tests;
 pub(crate) mod spawn_effect;
 mod status_strip;
 #[cfg(test)]
+mod storage_request_tests;
+#[cfg(test)]
 mod tower_e2e_tests;
 mod treasure;
 #[cfg(test)]
@@ -822,6 +824,28 @@ pub(crate) async fn take_friend_list_receiver(
         .ok_or_else(|| anyhow::anyhow!("friend list receiver already taken"))
 }
 
+pub(crate) async fn take_storage_receiver(
+    world: &SharedWorld,
+    account: &str,
+    player: &PlayerState,
+    token: &str,
+) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
+    let mut world = world.lock().await;
+    let owns_session = world
+        .character_sessions
+        .get(&player.name)
+        .is_some_and(|active| active.account == account && active.token == token);
+    anyhow::ensure!(
+        owns_session,
+        "storage result receiver session owner mismatch"
+    );
+    world
+        .mailboxes
+        .storage
+        .take_receiver(&player.name)
+        .ok_or_else(|| anyhow::anyhow!("storage result receiver already taken"))
+}
+
 pub(crate) async fn take_session_message_receiver(
     world: &SharedWorld,
     account: &str,
@@ -871,6 +895,8 @@ pub(crate) struct SessionChannels {
         tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
     pub friend_list_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>,
     pub session_message_rx: tokio::sync::mpsc::UnboundedReceiver<S2cMsg>,
+    /// Results of the session's storage jobs (`World::storage_writer`).
+    pub storage_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>,
 }
 
 pub(crate) enum SessionChannelEvent {
@@ -881,6 +907,7 @@ pub(crate) enum SessionChannelEvent {
     RemoteRecall(crate::world::RemoteRecallSessionEvent),
     FriendList(crate::world::FriendListSessionEvent),
     SessionMessage(S2cMsg),
+    Storage(crate::world::StorageResult),
 }
 
 impl SessionChannels {
@@ -901,7 +928,22 @@ impl SessionChannels {
             Some(event) = self.gold_update_rx.recv() => Some(SessionChannelEvent::GoldUpdate(event)),
             Some(event) = self.remote_recall_rx.recv() => Some(SessionChannelEvent::RemoteRecall(event)),
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
+            Some(result) = self.storage_rx.recv() => Some(SessionChannelEvent::Storage(result)),
             else => None,
+        }
+    }
+}
+
+/// The messages a finished storage job produces for its session.
+async fn storage_result_messages(
+    _player: &PlayerState,
+    _world: &SharedWorld,
+    result: crate::world::StorageResult,
+) -> Result<Vec<S2cMsg>> {
+    match result {
+        crate::world::StorageResult::TopTen { category, players } => {
+            let rows = crate::ranking::player_rows(&players?, category);
+            Ok(vec![S2cMsg::TopTen { category, rows }])
         }
     }
 }
@@ -959,6 +1001,9 @@ pub(crate) async fn deliver_session_channel_event(
         SessionChannelEvent::FriendList(event) => vec![S2cMsg::FriendList {
             friends: event.friends,
         }],
+        SessionChannelEvent::Storage(result) => {
+            storage_result_messages(player, world, result).await?
+        }
         SessionChannelEvent::SessionMessage(message) => {
             prepare_private_session_messages_with_visibility(player, world, visibility, message)
                 .await
@@ -1127,6 +1172,7 @@ async fn try_reconnect_managed_character(
     let npc_hit_rx = world.mailboxes.npc_hits.open_owned(character);
     let gold_update_rx = world.mailboxes.gold_updates.open_owned(character);
     world.mailboxes.friend_list.open(character);
+    world.mailboxes.storage.open(character);
     let session_message_rx = world.mailboxes.messages.open_owned(character);
     world.client_script_variables.insert(
         character.to_string(),
@@ -13460,12 +13506,24 @@ async fn handle_authenticated_input(
                 );
                 return Ok(());
             }
-            let rows = if category < 5 {
-                crate::ranking::player_rows(
-                    &crate::runtime::storage_in_place(|| db::active_players(storage_url))?,
-                    category,
-                )
-            } else {
+            if category < 5 {
+                // The stored characters come from the storage writer; the
+                // page goes out when its result arrives (`StorageResult`).
+                let world = world.lock().await;
+                let mailbox = world.mailboxes.storage.address(&player.name);
+                let storage_url = storage_url.to_owned();
+                world.storage_writer.submit(
+                    move || db::active_players(&storage_url),
+                    move |players| {
+                        if let Some(mailbox) = mailbox {
+                            let _ = mailbox
+                                .send(crate::world::StorageResult::TopTen { category, players });
+                        }
+                    },
+                );
+                return Ok(());
+            }
+            let rows = {
                 let world = world.lock().await;
                 crate::ranking::guild_rows(&world.guilds)
             };

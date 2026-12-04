@@ -19,7 +19,7 @@ use xlqy3_shared::models::S2cMsg;
 
 use super::{
     CombatSessionEvent, FriendListSessionEvent, GoldUpdateSessionEvent, NpcAggroHit,
-    RemoteRecallSessionEvent, VendingSessionEvent,
+    RemoteRecallSessionEvent, StorageResult, VendingSessionEvent,
 };
 
 /// A character's address on one lane, kept to post after the world lock is
@@ -169,6 +169,9 @@ pub(crate) struct Mailboxes {
     /// exposed to unrelated clients. Open exactly while a client is attached,
     /// so it is also the connected-character population.
     pub messages: Lane<S2cMsg>,
+    /// Results of storage jobs the session submitted to the storage writer
+    /// (`World::storage_writer`). Open only while a link is attached.
+    pub storage: Lane<StorageResult>,
 }
 
 impl Mailboxes {
@@ -181,6 +184,7 @@ impl Mailboxes {
         self.remote_recall.open(name);
         self.friend_list.open(name);
         self.messages.open(name);
+        self.storage.open(name);
     }
 
     /// Close the lanes that exist only while a client is attached; the
@@ -190,6 +194,7 @@ impl Mailboxes {
         self.gold_updates.close(name);
         self.friend_list.close(name);
         self.messages.close(name);
+        self.storage.close(name);
     }
 
     /// Close every lane of a character that has no owner any more.
@@ -209,6 +214,7 @@ impl Mailboxes {
         self.remote_recall.rekey(old_name, new_name);
         self.friend_list.rekey(old_name, new_name);
         self.messages.rekey(old_name, new_name);
+        self.storage.rekey(old_name, new_name);
     }
 }
 
@@ -301,6 +307,7 @@ mod tests {
             mailboxes.messages.is_open("甲"),
         ];
         assert_eq!(open, [false, true, true, false, true, false, false]);
+        assert!(!mailboxes.storage.is_open("甲"));
     }
 
     #[test]

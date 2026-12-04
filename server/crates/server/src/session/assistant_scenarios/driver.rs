@@ -180,6 +180,7 @@ impl Session {
             remote_recall_rx: ownership.remote_recall_rx,
             friend_list_rx,
             session_message_rx: ownership.session_message_rx,
+            storage_rx: tokio::sync::mpsc::unbounded_channel().1,
         };
         let effect_deadline =
             crate::session::next_effect_tick_deadline(world, clock.as_ref()).await;

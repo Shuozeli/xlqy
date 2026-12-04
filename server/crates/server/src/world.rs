@@ -2986,6 +2986,17 @@ pub struct GoldUpdateSessionEvent {
     pub reason: String,
 }
 
+/// The result of a storage job a session submitted to the storage writer
+/// (`World::storage_writer`), posted back to that session's `storage` lane.
+#[derive(Debug)]
+pub enum StorageResult {
+    /// The stored characters a 排行榜 (top ten) page ranks.
+    TopTen {
+        category: u8,
+        players: anyhow::Result<Vec<PlayerState>>,
+    },
+}
+
 /// Private friend-list refresh emitted when a listed character's online/map
 /// status changes. The browser receives a complete typed snapshot, never a
 /// client-authored status delta.
@@ -3697,6 +3708,9 @@ pub struct World {
     pub guilds: GuildRegistry,
     guild_revision: i64,
     snapshot_sink: Option<crate::storage_snapshot::SnapshotSink>,
+    /// Storage jobs whose result a session waits for as an event
+    /// (`engine_persist::writer`), run in order on one thread.
+    pub(crate) storage_writer: engine_persist::writer::Writer,
     /// 活跃度 chest claimers per account for the current day (decision 5),
     /// seeded from the reward ledger at startup.
     pub(crate) reward_claims: crate::rewards::AccountChestClaims,
@@ -3846,6 +3860,8 @@ impl World {
             guilds: GuildRegistry::new(),
             guild_revision: 0,
             snapshot_sink: None,
+            storage_writer: engine_persist::writer::Writer::start("xlqy-storage")
+                .expect("start the storage writer thread"),
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
             event_overrides: HashMap::new(),
