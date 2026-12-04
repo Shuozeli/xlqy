@@ -58,7 +58,7 @@ async fn switch(
 ) -> Vec<Vec<u8>> {
     session_locale.set(locale);
     let mut world = world.lease().await;
-    if let Some(session) = world.character_sessions.get_mut(&player.name) {
+    if let Some(session) = world.owners.linked.get_mut(&player.name) {
         session.locale = locale;
     }
     let mut frames = Vec::new();

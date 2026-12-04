@@ -104,15 +104,17 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
         // Arrange
         let mut world = world();
         let player = player();
-        world.character_sessions.insert(
+        world.owners.linked.insert(
             player.name.clone(),
-            ActiveCharacterSession {
+            engine_session::online::Linked {
                 account: "owner".into(),
                 token: "current".into(),
-                screen_fade: Default::default(),
-                dialogue_selection: 0,
-                takeover: Default::default(),
-                locale: Default::default(),
+                link: ActiveCharacterSession {
+                    screen_fade: Default::default(),
+                    dialogue_selection: 0,
+                    takeover: Default::default(),
+                    locale: Default::default(),
+                },
             },
         );
         let mut current = Runtime::default();
@@ -131,7 +133,7 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
             "disconnect save session owner mismatch"
         );
         assert_eq!(world.assistant_runtimes[&player.name].statistics.kills, 77);
-        assert_eq!(world.character_sessions[&player.name].token, "current");
+        assert_eq!(world.owners.linked[&player.name].token, "current");
         assert_eq!(
             world.online[&player.name]
                 .inventory
@@ -159,7 +161,7 @@ async fn all_transport_shared_admission_restores_saved_assistant_statistics() {
         runtime.export_statistics(),
         player.assistant_profile.statistics.counters
     );
-    assert_eq!(world.character_sessions[&player.name].token, token);
+    assert_eq!(world.owners.linked[&player.name].token, token);
 }
 
 #[tokio::test]
@@ -217,8 +219,8 @@ async fn failed_disconnect_save_still_releases_admission_for_immediate_reconnect
     assert!(save_result.is_err());
     assert_ne!(first_token, second_token);
     let world = world.lease().await;
-    assert_eq!(world.character_sessions[&player.name].token, second_token);
-    assert_eq!(world.character_sessions[&player.name].account, "owner");
+    assert_eq!(world.owners.linked[&player.name].token, second_token);
+    assert_eq!(world.owners.linked[&player.name].account, "owner");
 }
 
 #[test]
@@ -339,7 +341,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
         .await
         .map(|locked| {
             (
-                locked.character_sessions.contains_key(&player.name),
+                locked.owners.linked.contains_key(&player.name),
                 locked.disconnect_saves_in_flight.contains(&player.name),
             )
         });
@@ -355,7 +357,7 @@ async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_wr
     );
     assert!(saved.unwrap() > 0);
     let world = world.lease().await;
-    assert!(!world.character_sessions.contains_key(&player.name));
+    assert!(!world.owners.linked.contains_key(&player.name));
     assert!(world.disconnect_saves_in_flight.is_empty());
 }
 
@@ -383,5 +385,5 @@ async fn failed_disconnect_write_clears_the_in_flight_mark() {
     assert!(result.is_err());
     let world = world.lease().await;
     assert!(world.disconnect_saves_in_flight.is_empty());
-    assert!(!world.character_sessions.contains_key(&player.name));
+    assert!(!world.owners.linked.contains_key(&player.name));
 }

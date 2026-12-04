@@ -110,7 +110,8 @@ pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str)
         let world = &mut *job_world;
         {
             world
-                .character_sessions
+                .owners
+                .linked
                 .values()
                 .filter(|session| session.account == account)
                 .map(|session| session.takeover.request())
@@ -123,7 +124,8 @@ pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str)
 
 fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, String, SessionTakeover)> {
     world
-        .character_sessions
+        .owners
+        .linked
         .iter()
         .filter(|(_, session)| session.account == account)
         .map(|(name, session)| (name.clone(), session.token.clone(), session.takeover.clone()))

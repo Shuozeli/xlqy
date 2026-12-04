@@ -102,15 +102,17 @@ impl Scene {
         player.welfare.day = today;
         player.welfare.week = crate::rewards::week_of(today);
         world.online.insert(NAME.into(), player.clone());
-        world.character_sessions.insert(
+        world.owners.linked.insert(
             NAME.into(),
-            ActiveCharacterSession {
+            engine_session::online::Linked {
                 account: ACCOUNT.into(),
                 token: "tower-token".into(),
-                screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-                dialogue_selection: 0,
-                takeover: Default::default(),
-                locale: Default::default(),
+                link: ActiveCharacterSession {
+                    screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                    dialogue_selection: 0,
+                    takeover: Default::default(),
+                    locale: Default::default(),
+                },
             },
         );
         let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);

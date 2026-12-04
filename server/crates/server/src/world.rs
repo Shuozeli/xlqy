@@ -3387,10 +3387,17 @@ impl SourceConnectionSnapshot {
 
 // ── World ─────────────────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Who owns each online character: linked sessions and owners without a
+/// client (characters still owned by this process after an offline-trust
+/// handoff or a takeover stay in `online`, maps, parties, stalls and
+/// owned-entity projections).
+pub(crate) type CharacterOwners =
+    engine_session::online::Online<ActiveCharacterSession, ManagedCharacterHandle>;
+
+/// The game's state of a character's linked session (its account and token
+/// are the engine's, `engine_session::online::Linked`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ActiveCharacterSession {
-    pub account: String,
-    pub token: String,
     /// Selected-client canvas brightness is connection-local presentation
     /// state. It is never serialized into the durable PlayerState row.
     pub(crate) screen_fade: crate::task_ir::SourceScreenFadeState,
@@ -3430,7 +3437,6 @@ pub(crate) enum ManagedCharacterCommand {
 /// admission and a single-winner reconnect lease.
 #[derive(Debug, Clone)]
 pub(crate) struct ManagedCharacterHandle {
-    pub account: String,
     pub actor_token: String,
     pub claim_token: Option<String>,
     pub command_tx: mpsc::UnboundedSender<ManagedCharacterCommand>,
@@ -3667,20 +3673,19 @@ pub struct World {
     /// One source Friend.cpp AddFriendPassive request per target.  This is a
     /// transient connection capability; durable lists change only on accept.
     pub pending_friend_invites: HashMap<String, String>,
-    /// Source-style exclusive account/character admission. Character display
-    /// names are globally unique in the Windows runtime, so this is keyed by
-    /// name and also rejects a second active character for the same account.
-    pub character_sessions: HashMap<String, ActiveCharacterSession>,
+    /// Who owns each online character (the engine's account-level online
+    /// table, `engine_session::online`): a linked session (`owners.linked`)
+    /// or an owner without a client (`owners.parked`: offline trust, or a
+    /// character kept for a newer login). Character display names are
+    /// globally unique in the Windows runtime, so it is keyed by name; an
+    /// account owns at most one character.
+    pub(crate) owners: CharacterOwners,
     /// Recent account takeovers (guards against legacy auto-reconnect).
     pub(crate) recent_takeovers: crate::session::takeover::RecentTakeovers,
     /// Characters whose disconnect save is being written outside the world
-    /// lock. They stay in `character_sessions` (so admission keeps waiting)
+    /// lock. They stay in `owners.linked` (so admission keeps waiting)
     /// until the write has ended; a forced takeover release skips them.
     pub(crate) disconnect_saves_in_flight: HashSet<String>,
-    /// Characters still owned by this server process after their explicit
-    /// offline-trust connection handoff. They remain in `online`, maps,
-    /// parties, stalls, and owned-entity projections.
-    pub(crate) managed_characters: HashMap<String, ManagedCharacterHandle>,
     pub parties: PartyList,
     /// Mutable global `DropItem.txt`/`TaskItem.txt` row order.
     pub source_drops: SourceDropCatalogue,
@@ -3869,10 +3874,9 @@ impl World {
             pending_party_invites: HashMap::new(),
             pending_party_applications: HashMap::new(),
             pending_friend_invites: HashMap::new(),
-            character_sessions: HashMap::new(),
+            owners: CharacterOwners::default(),
             recent_takeovers: Default::default(),
             disconnect_saves_in_flight: HashSet::new(),
-            managed_characters: HashMap::new(),
             parties: PartyList::new(),
             source_drops: SourceDropCatalogue::default(),
             source_death_scripts: SourceDeathScriptCatalogue::default(),
@@ -4134,7 +4138,7 @@ impl World {
                 }
                 if private_target == actor.name {
                     Vec::new()
-                } else if self.managed_characters.contains_key(private_target) {
+                } else if self.owners.parked.contains_key(private_target) {
                     return SourceChatRoute::Unavailable(xlqy3_shared::tr!("私聊对象在离线托管"));
                 } else if connected(private_target) {
                     vec![private_target.to_string()]
@@ -4222,8 +4226,7 @@ impl World {
                 *requester = new_name.to_string();
             }
         }
-        rekey_name_entry(&mut self.character_sessions, old_name, new_name);
-        rekey_name_entry(&mut self.managed_characters, old_name, new_name);
+        self.owners.rekey(old_name, new_name);
         rekey_name_entry(&mut self.task_dialogues, old_name, new_name);
         rekey_name_entry(&mut self.client_script_variables, old_name, new_name);
         rekey_name_entry(&mut self.storage_revisions, old_name, new_name);
@@ -4327,14 +4330,16 @@ impl World {
     }
 
     /// Resolve the owner account of any process-owned character. Connection
-    /// algorithms must continue reading `character_sessions` directly; task
+    /// algorithms must continue reading `owners.linked` directly; task
     /// hosts that traverse source `m_PlayerList` use this combined projection.
     pub(crate) fn process_player_account(&self, player_name: &str) -> Option<&str> {
-        self.character_sessions
+        self.owners
+            .linked
             .get(player_name)
             .map(|session| session.account.as_str())
             .or_else(|| {
-                self.managed_characters
+                self.owners
+                    .parked
                     .get(player_name)
                     .map(|managed| managed.account.as_str())
             })
@@ -4441,7 +4446,7 @@ impl World {
                 "map player '{name}' has no owner channel"
             );
             owners.push(SourceMapPlayerOwner {
-                connected: self.character_sessions.contains_key(&name),
+                connected: self.owners.linked.contains_key(&name),
                 name,
                 account,
             });
@@ -4468,7 +4473,7 @@ impl World {
         };
         let mut owners = Vec::with_capacity(names.len());
         for name in names {
-            let Some(session) = self.character_sessions.get(&name) else {
+            let Some(session) = self.owners.linked.get(&name) else {
                 if self.source_connection_order.is_empty() {
                     continue;
                 }
@@ -8210,14 +8215,16 @@ mod tests {
         );
 
         let (command_tx, _command_rx) = tokio::sync::mpsc::unbounded_channel();
-        world.managed_characters.insert(
+        world.owners.parked.insert(
             "托管者".into(),
-            ManagedCharacterHandle {
+            engine_session::online::Parked {
                 account: "managed-account".into(),
-                actor_token: "managed-token".into(),
-                claim_token: None,
-                command_tx,
-                detached_until: None,
+                state: ManagedCharacterHandle {
+                    actor_token: "managed-token".into(),
+                    claim_token: None,
+                    command_tx,
+                    detached_until: None,
+                },
             },
         );
         assert_eq!(
@@ -8390,29 +8397,33 @@ mod tests {
         let connection_id = world.register_source_connection();
         assert!(world.associate_source_connection(&connection_id, &actor.name));
         world.register_npc_detection_player(&actor.name, 17);
-        world.character_sessions.insert(
+        world.owners.linked.insert(
             actor.name.clone(),
-            ActiveCharacterSession {
+            engine_session::online::Linked {
                 account: "actor-account".into(),
                 token: "actor-token".into(),
-                screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-                dialogue_selection: 3,
-                takeover: Default::default(),
-                locale: Default::default(),
+                link: ActiveCharacterSession {
+                    screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                    dialogue_selection: 3,
+                    takeover: Default::default(),
+                    locale: Default::default(),
+                },
             },
         );
         world
             .client_script_variables
             .insert(actor.name.clone(), HashMap::from([("临时变量".into(), 4)]));
         let (managed_tx, _managed_rx) = mpsc::unbounded_channel();
-        world.managed_characters.insert(
+        world.owners.parked.insert(
             actor.name.clone(),
-            ManagedCharacterHandle {
+            engine_session::online::Parked {
                 account: "actor-account".into(),
-                actor_token: "managed-token".into(),
-                claim_token: None,
-                command_tx: managed_tx,
-                detached_until: None,
+                state: ManagedCharacterHandle {
+                    actor_token: "managed-token".into(),
+                    claim_token: None,
+                    command_tx: managed_tx,
+                    detached_until: None,
+                },
             },
         );
 
@@ -8477,8 +8488,8 @@ mod tests {
         assert_eq!(world.npc_detection_order, ["新名"]);
         assert!(world.npc_detection_ticks.contains_key("新名"));
         assert!(!world.npc_detection_ticks.contains_key("旧名"));
-        assert!(world.character_sessions.contains_key("新名"));
-        assert!(world.managed_characters.contains_key("新名"));
+        assert!(world.owners.linked.contains_key("新名"));
+        assert!(world.owners.parked.contains_key("新名"));
         assert_eq!(world.client_script_variables["新名"]["临时变量"], 4);
         for (has_old, has_new) in [
             (
@@ -9513,15 +9524,17 @@ mod tests {
         assert!(world.associate_source_connection(&third, "先接入"));
 
         for (name, account) in [("先接入", "account-a"), ("后接入", "account-b")] {
-            world.character_sessions.insert(
+            world.owners.linked.insert(
                 name.into(),
-                ActiveCharacterSession {
+                engine_session::online::Linked {
                     account: account.into(),
                     token: format!("token-{name}"),
-                    screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-                    dialogue_selection: 0,
-                    takeover: Default::default(),
-                    locale: Default::default(),
+                    link: ActiveCharacterSession {
+                        screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                        dialogue_selection: 0,
+                        takeover: Default::default(),
+                        locale: Default::default(),
+                    },
                 },
             );
             let (sender, _receiver) = mpsc::unbounded_channel();
@@ -9555,27 +9568,31 @@ mod tests {
             world.register_npc_detection_player(name, 0);
         }
         for (name, account) in [("先入图", "account-a"), ("后入图", "account-b")] {
-            world.character_sessions.insert(
+            world.owners.linked.insert(
                 name.into(),
-                ActiveCharacterSession {
+                engine_session::online::Linked {
                     account: account.into(),
                     token: format!("token-{name}"),
-                    screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-                    dialogue_selection: 0,
-                    takeover: Default::default(),
-                    locale: Default::default(),
+                    link: ActiveCharacterSession {
+                        screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                        dialogue_selection: 0,
+                        takeover: Default::default(),
+                        locale: Default::default(),
+                    },
                 },
             );
         }
         let (managed_command, _managed_commands) = mpsc::unbounded_channel();
-        world.managed_characters.insert(
+        world.owners.parked.insert(
             "托管宾客".into(),
-            ManagedCharacterHandle {
+            engine_session::online::Parked {
                 account: "account-managed".into(),
-                actor_token: "managed-token".into(),
-                claim_token: None,
-                command_tx: managed_command,
-                detached_until: None,
+                state: ManagedCharacterHandle {
+                    actor_token: "managed-token".into(),
+                    claim_token: None,
+                    command_tx: managed_command,
+                    detached_until: None,
+                },
             },
         );
         for name in ["先入图", "后入图", "托管宾客"] {

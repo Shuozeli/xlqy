@@ -110,7 +110,7 @@ no-JSON 服务契约是项目规则（根目录 `AGENTS.md`），也是引擎对
 | `engine-clock` | 488 | 模拟时钟；`Pacing`（帧长和最大落后量由游戏给出） |
 | `engine-net` | 1,164 | WebSocket 入口 `endpoint`（准入、上限、链路、独立任务、礼貌关闭）、连接管道、可配置的链路上限 `Limits`、Origin 白名单、断线原因、no-JSON 契约 |
 | `engine-persist` | 1,051 | SQLite 与迁移、只认 Argon2 的密码、resume token、后写缓冲 `write_behind`、存盘线程 `writer` |
-| `engine-session` | 1,745 | 在线事件循环 `drive` 与类型化 `Outbox`、命令表 `commands`（阶段、执行域、闸门）、登录与选角循环 `lobby`、顶号与升级 `takeover`、停机信号 `shutdown` |
+| `engine-session` | 1,745 | 在线事件循环 `drive` 与类型化 `Outbox`、命令表 `commands`（阶段、执行域、闸门）、登录与选角循环 `lobby`、账号级在线表 `online`、顶号与升级 `takeover`、停机信号 `shutdown` |
 | `engine-host` | 513 | 状态所有者 `Owner`（串行任务、有界队列、按键加闸、帧 tick、统计）——#36 |
 | `engine-space` | 约 550 | 谁看得见谁：网格格子、视野矩形、每个观察者的已知集合；进入、移动、离开返回要发的"出现 / 消失 / 移动"——第 3c 阶段 |
 | `engine-wire` | 约 640 | 引擎信封 `engine.fbs`（`envelope`）、每条连接的协议 `protocol`（子协议协商、按第一帧判断、拆包装包）和客户端链路 `link`（重组服务端分段发送的帧、拆信封、回 ping、坏流断开）；只依赖 `flatbuffers`，服务端和客户端（原生、WASM）共用——第 4、6 阶段 |
@@ -423,7 +423,7 @@ pub enum Effect<G: Game> {
 - **2d 生命周期进引擎**：登录、resume、顶号、托管、断线保存的流程搬进 `engine-session`，游戏只提供钩子（校验账号、加载/保存角色、`admit`、上线/下线处理）。账号级在线表是唯一依据，同一账号的登录串行处理；旧连接还没断时又来新连接要去重（Colyseus）；停机分阶段：停止准入 → 分离客户端 → 存档 → 退出。"顶号 = 重新绑定常驻玩家"要等玩家归所有者，在 3a 完成。
   - **2d-2 顶号与停机（`engine_session::takeover`、`engine_session::shutdown`）**：`Takeover` 信号（请求、重启标记、强制、中止任务，实现驱动器的 `Signal`）；`escalate(sessions, reason, grace, force_grace, still_held)` 统一了顶号和平滑重启的"请求 → 等待 → 强制 → 等待"，报告 `Released` / `ReleasedAfterForce` / `Stuck`；`stop_requested()` 等 SIGTERM 或 Ctrl-C。游戏保留策略：哪些会话属于一个账号、旧客户端重连保护、踢下线文字，以及 `Stuck` 时怎么办（仙侣奇缘：中止任务，在没有断线存档正在写入时不存档释放角色）。
   - **2d-3 登录与选角循环（`engine_session::lobby`）**：引擎跑登录阶段和选角阶段：取帧、用游戏的解码器解码、查命令表，只把本阶段允许的命令交给游戏的 `login` / `select` 钩子；钩子自己回复并说明下一步（`LoginStep::{Continue, Authenticated, Entered, Leave}`、`SelectStep::{Continue, Selected, Leave}`）。`lobby::allowed` 是唯一的阶段闸门，在线阶段的 `on_frame` 也用它。仙侣奇缘的 `ws::login_phase` 改为 `XlqyLobby`；demo-grid 登录后直接 `Entered`（没有选角）。
-  - **以后**：账号级在线表（现在是仙侣奇缘 `World` 里的 `character_sessions`，按角色存、带账号）和"顶号 = 重新绑定常驻玩家"随第 3a 阶段进引擎。
+  - **2d-4 账号级在线表（`engine_session::online`）**：`Online<L, P>` 记每个在线角色的所有者：连着客户端的会话（`Linked`：账号、令牌、游戏的连接状态 `L`）或没有客户端的所有者（`Parked`：账号、游戏状态 `P`，离线托管或顶号后留给新登录的角色）。规则只在这里：一个角色一个所有者、一个账号同时只有一个角色（`claim` 返回 `Busy::Character` / `Busy::Account`），只有持有令牌的会话能放开或交出角色（`owns` / `release` / `park`），停着的角色只能回到同一个账号（`unpark`），改名整体搬走（`rekey`）。仙侣奇缘的 `character_sessions` 和 `managed_characters` 合成 `World::owners`；demo-grid 的房间也用它（账号就是名字，连接状态是邮箱）。"顶号 = 重新绑定常驻玩家"在 3a 完成（#77）。
 - **2e 单份玩家状态**：并入 3a（§4.3）。原方案"会话 actor 是 `Player` 的唯一写者，`World.online` 改为公开投影"作废。
 
 原有的第 2 阶段要点：
@@ -519,7 +519,7 @@ pub enum Effect<G: Game> {
 - [x] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱、2b-5 引擎后写缓冲；2b-4 并入 3c；交易类同步存盘随 3a）
 - [x] 第 2c 阶段：命令注册表（2c-1：命令表、会话阶段、执行域和阶段闸门；处理函数不搬，见 2c 说明）
 - [ ] 第 2c-2 阶段：阶段不对的命令断开连接
-- [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint` 已完成；账号级在线表随 3a）
+- [x] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint`、账号级在线表 `engine_session::online`；顶号改为重新绑定在 3a 完成，#77）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
 - [x] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表、精灵、坐骑渲染、宠物坐骑规则、AFK 显示；剩下的进程级静态量不是数据目录，见第 3 阶段）
@@ -590,3 +590,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：第 3c 阶段第二步：会话的视野放进世界。`SessionView`（`SessionVisibility` 加 `MapSubscription`）在处理函数之间放在 `World::session_views` 里：处理客户端帧、计时器（闸住自己的键之后）和会话事件时，会话把它取出来，处理完放回去（`XlqySession::take_view` / `put_view`），所以世界在两次处理之间对它的修改就是会话的；会话进入游戏时先把初始视野放进去（替换之前的所有者留下的）。离线托管的角色也一样：托管任务开始时放进去，一秒计时器和会话事件前后取出、放回。处理函数放回时如果世界里已经有一份（处理期间世界把角色换到了别的地图），留世界那份。角色离开、交给离线托管或托管过期时一起删掉；这些删除都按会话令牌判断，被顶掉的旧会话离开时不会删掉新会话的视野。下一步：远程召回改成在世界里一次改完（重置对方的视野和订阅，`EnterMap` 走对方的邮箱），然后玩家计时器进所有者、用 `engine-space` 的格子缩小投递的候选人。
 - 2026-12-05：第 3a / 3c 阶段：远程召回不再向对方会话要提议。发起方闸住对方（最多等 5 秒，没空出来就是原来的“对方不可用”），在一个世界任务里用世界那份检查原来由对方检查的东西（四种召回规则），存盘线程把两行一起写完，再在一个世界任务里把对方的世界副本和版本号换到目的地、把对方的视野和订阅换成目的地图的（对方的会话下一个处理函数取到），召回动作、`EnterMap` 和路径走对方的 `messages` 邮箱（会话先读这个邮箱再读地图事件，所以新地图的事件不会跑到 `EnterMap` 前面），原图和新图的旁观者照旧看到离开和出现。离线托管的角色一样能被召回。删除 `RemoteRecallSessionEvent::Prepare` 和提议、请求类型；跨会话的提议往返至此全部去掉。会话事件（地图事件除外）和离线托管的事件也闸住自己的键，别人在世界里的改动不会落在一个拿着旧副本的事件处理函数中间。
 - 2026-12-05：第 3a 阶段：摆摊留言也不再问摊主的会话。原来买家看别人的摊位留言或留言时，把请求发到摊主会话的 `vending` 邮箱再等回复（没有超时，两个摊主同时看对方的留言会互相等死）。现在看留言直接读世界里摊主那份；留言时闸住摊主（最多等 5 秒，没空出来就是原来的“摊主不在”），在世界里改摊主那份、排队写它的行并让版本号一起前进，摊主的客户端从它的 `messages` 邮箱收到新的留言列表。`vending` 邮箱只剩这一个用途，连同 `VendingSessionEvent` 一起删掉；“对方有没有所有者”改用 `Mailboxes::has_owner`（战斗和远程邮箱只在有会话或离线托管时开着）。至此会话之间没有任何请求-应答往返，跨玩家的改动都在世界里完成。
+- 2026-12-05：第 2d 阶段收尾：账号级在线表进引擎（`engine_session::online::Online`）。仙侣奇缘原来在 `World` 上有两张表（连着客户端的 `character_sessions` 和离线托管的 `managed_characters`），"角色已经在线""帐号已经在线"、令牌校验、托管交接和重连各自写一遍；现在是一张 `World::owners`，登录用 `claim`，令牌校验用 `owns`，重连用 `unpark`，改名用 `rekey`，整张表的账号检查用 `account_online`。demo-grid 的房间也换成它。行为不变。

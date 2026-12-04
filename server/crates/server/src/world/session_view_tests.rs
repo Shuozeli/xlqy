@@ -27,15 +27,17 @@ fn connected_world(viewer: &PlayerState, token: &str) -> World {
         crate::mounts::MountCatalogue::default(),
     );
     world.online.insert(viewer.name.clone(), viewer.clone());
-    world.character_sessions.insert(
+    world.owners.linked.insert(
         viewer.name.clone(),
-        ActiveCharacterSession {
+        engine_session::online::Linked {
             account: "视野账号".into(),
             token: token.into(),
-            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-            dialogue_selection: 0,
-            takeover: Default::default(),
-            locale: Default::default(),
+            link: ActiveCharacterSession {
+                screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                dialogue_selection: 0,
+                takeover: Default::default(),
+                locale: Default::default(),
+            },
         },
     );
     world

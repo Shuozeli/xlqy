@@ -128,8 +128,8 @@ async fn selecting_the_parked_character_again_rebinds_its_live_state() {
     // Assert: the live character, not the stored row; it has a session again.
     assert_eq!(ownership.player.level, 31);
     let world = world.lease().await;
-    assert!(!world.managed_characters.contains_key(&stored.name));
-    assert!(world.character_sessions.contains_key(&stored.name));
+    assert!(!world.owners.parked.contains_key(&stored.name));
+    assert!(world.owners.linked.contains_key(&stored.name));
     assert_eq!(stored_level(&storage_url, &stored.name), 30);
 }
 
@@ -148,11 +148,7 @@ async fn choosing_another_character_saves_and_releases_the_parked_one() {
 
     // Assert
     wait_until_released(&world, &stored.name).await;
-    assert!(!world
-        .lease()
-        .await
-        .managed_characters
-        .contains_key(&stored.name));
+    assert!(!world.lease().await.owners.parked.contains_key(&stored.name));
     assert_eq!(stored_level(&storage_url, &stored.name), 31);
 }
 
@@ -170,10 +166,6 @@ async fn a_parked_character_nobody_takes_back_is_saved_and_released() {
     wait_until_released(&world, &stored.name).await;
 
     // Assert
-    assert!(!world
-        .lease()
-        .await
-        .managed_characters
-        .contains_key(&stored.name));
+    assert!(!world.lease().await.owners.parked.contains_key(&stored.name));
     assert_eq!(stored_level(&storage_url, &stored.name), 31);
 }

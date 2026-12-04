@@ -23,7 +23,7 @@ pub(super) use engine_session::shutdown::stop_requested;
 
 /// Number of live sessions.
 async fn live_sessions(world: &SharedWorld) -> usize {
-    crate::session::world_job::on_world(world, |job_world| job_world.character_sessions.len()).await
+    crate::session::world_job::on_world(world, |job_world| job_world.owners.linked.len()).await
 }
 
 /// Refuse new connections and save every live session.
@@ -35,7 +35,8 @@ pub(super) async fn save_everyone(world: &SharedWorld) {
             world.restarting = true;
             {
                 world
-                    .character_sessions
+                    .owners
+                    .linked
                     .values()
                     .map(|session| session.takeover.clone())
                     .collect::<Vec<_>>()

@@ -119,15 +119,17 @@ pub(super) async fn scene(points: u16) -> Scene {
     player.welfare.week = crate::rewards::week_of(today);
     player.welfare.points = points;
     world.online.insert(player.name.clone(), player.clone());
-    world.character_sessions.insert(
+    world.owners.linked.insert(
         player.name.clone(),
-        ActiveCharacterSession {
+        engine_session::online::Linked {
             account: ACCOUNT.into(),
             token: "welfare-token".into(),
-            screen_fade: crate::task_ir::SourceScreenFadeState::default(),
-            dialogue_selection: 0,
-            takeover: Default::default(),
-            locale: Default::default(),
+            link: ActiveCharacterSession {
+                screen_fade: crate::task_ir::SourceScreenFadeState::default(),
+                dialogue_selection: 0,
+                takeover: Default::default(),
+                locale: Default::default(),
+            },
         },
     );
     let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
