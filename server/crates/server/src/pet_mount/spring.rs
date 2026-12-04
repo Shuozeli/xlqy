@@ -38,7 +38,10 @@ pub(crate) fn active(pet: &ItemSlot, today: i32) -> bool {
 /// class, binding, stars and 宠物资质).
 pub(crate) fn pet_life_max(pet: &ItemSlot, items: &ItemCatalogue) -> Option<i32> {
     let definition = items.definition(&pet.name)?;
-    Some(crate::equipment::EffectiveItemStats::from_source(pet, definition).life)
+    Some(
+        crate::equipment::EffectiveItemStats::from_source(pet, definition, items.pet_mount_rules())
+            .life,
+    )
 }
 
 /// One heal on `pet`. Returns whether anything changed.

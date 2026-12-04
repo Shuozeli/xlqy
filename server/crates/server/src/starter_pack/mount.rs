@@ -68,7 +68,10 @@ impl<'a> MountRules<'a> {
             items: &world.data.items,
             lines: &world.data.equipment_lines,
             refine: &world.data.equipment_refine,
-            pet_mount: crate::pet_mount::rules()
+            pet_mount: world
+                .data
+                .items
+                .pet_mount_rules()
                 .context("pet/mount progression rules are not installed")?,
         })
     }
@@ -206,7 +209,7 @@ impl<'a> MountRules<'a> {
 #[cfg(test)]
 pub(crate) fn install_test_rules(world: &mut crate::world::World) {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let pet_mount = crate::pet_mount::rules().expect("test pet/mount rules");
+    let pet_mount = crate::pet_mount::test_rules_shared();
     let mut lines =
         EquipmentLineCatalogue::load(&data, &world.data.items).expect("equipment lines");
     lines

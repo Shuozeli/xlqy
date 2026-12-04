@@ -52,7 +52,13 @@ pub(crate) struct EffectiveItemStats {
 }
 
 impl EffectiveItemStats {
-    pub(crate) fn from_source(item: &ItemSlot, definition: &ItemDefinition) -> Self {
+    /// `pet_mount`: the 宠物资质 / 坐骑升阶 rules
+    /// (`ItemCatalogue::pet_mount_rules`); none: no progression bonus.
+    pub(crate) fn from_source(
+        item: &ItemSlot,
+        definition: &ItemDefinition,
+        pet_mount: Option<&crate::pet_mount::PetMountRules>,
+    ) -> Self {
         let ItemStats {
             attack,
             defend,
@@ -156,7 +162,7 @@ impl EffectiveItemStats {
             }
         }
         // Remake progression (宠物资质, 坐骑升阶) on top of every source rule.
-        crate::pet_mount::apply_item_bonus(item, &mut result);
+        crate::pet_mount::apply_item_bonus(pet_mount, item, &mut result);
         result
     }
 }
@@ -501,7 +507,7 @@ pub fn recalculate_player(player: &mut PlayerState, catalogue: &ItemCatalogue, t
         if item.kind != 8 {
             refine.add(&item.refine_lines);
         }
-        let stats = EffectiveItemStats::from_source(item, definition);
+        let stats = EffectiveItemStats::from_source(item, definition, catalogue.pet_mount_rules());
         if item.kind == 6 {
             attack_element = item.wu_xing;
         } else if item.kind == 4 {
@@ -532,7 +538,7 @@ pub fn recalculate_player(player: &mut PlayerState, catalogue: &ItemCatalogue, t
             }
             life_max += inlay.life;
             // 坐骑升阶 (remake progression) life needs no 增加生命 bit.
-            life_max += crate::pet_mount::mount_tier_life(item);
+            life_max += crate::pet_mount::mount_tier_life(catalogue.pet_mount_rules(), item);
             if item.appearance_flags & (1 << 21) != 0 {
                 thew_max += stats.thew;
             }
@@ -1609,7 +1615,11 @@ mod tests {
             quality: 3,
             ..ItemSlot::default()
         };
-        let stats = EffectiveItemStats::from_source(&item, &definition);
+        let stats = EffectiveItemStats::from_source(
+            &item,
+            &definition,
+            Some(crate::pet_mount::test_rules_shared()),
+        );
         assert_eq!(stats.attack, [334, 166, 46, 18, 9, 2]);
         assert_eq!(stats.defend, [267, 133, 37, 14, 6, 1]);
         assert_eq!((stats.accuracy, stats.dodge), (66, 33));

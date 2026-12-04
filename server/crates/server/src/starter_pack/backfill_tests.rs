@@ -31,7 +31,7 @@ fn items() -> &'static ItemCatalogue {
 fn rules() -> MountRules<'static> {
     static LINES: OnceLock<EquipmentLineCatalogue> = OnceLock::new();
     static REFINE: OnceLock<RefineRules> = OnceLock::new();
-    let pet_mount = crate::pet_mount::rules().expect("pet/mount rules");
+    let pet_mount = crate::pet_mount::test_rules_shared();
     MountRules {
         items: items(),
         lines: LINES.get_or_init(|| {

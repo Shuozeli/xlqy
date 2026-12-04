@@ -6,7 +6,7 @@ use xlqy3_shared::equipment_upgrade::EquipmentUpgradeReject;
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
 use super::progression::{next_step, raise, Line};
-use super::{rules, test_items, PetMountRules, MOUNT_SLOT, PET_SLOT};
+use super::{test_items, test_rules_shared, PetMountRules, MOUNT_SLOT, PET_SLOT};
 use crate::equipment::EffectiveItemStats;
 use crate::equipment_lines::{apply_upgrade, upgrade_plan, EquipmentLineCatalogue, UpgradeContext};
 
@@ -56,7 +56,7 @@ fn bag_count(player: &PlayerState, name: &str) -> u32 {
 #[test]
 fn aptitude_raises_one_level_for_the_declared_shards() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let player = with_bag(pet_owner(2), "兽魂石", 10);
     let mut player = player;
 
@@ -85,10 +85,18 @@ fn aptitude_bonus_raises_every_pet_stat_by_its_percentage() {
     let base = pet_owner(0).inventory.equip[PET_SLOT].clone().unwrap();
     let mut raised = base.clone();
     raised.pet_aptitude = 10;
-    let before = EffectiveItemStats::from_source(&base, definition);
+    let before = EffectiveItemStats::from_source(
+        &base,
+        definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
 
     // Act
-    let after = EffectiveItemStats::from_source(&raised, definition);
+    let after = EffectiveItemStats::from_source(
+        &raised,
+        definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
 
     // Assert
     assert_eq!(after.life, before.life * 135 / 100);
@@ -96,15 +104,24 @@ fn aptitude_bonus_raises_every_pet_stat_by_its_percentage() {
     assert_eq!(after.defend[1], before.defend[1] * 135 / 100);
     assert_eq!(after.accuracy, before.accuracy * 135 / 100);
     assert_eq!(
-        crate::crafting::source_pet_life_max(&raised, definition),
-        crate::crafting::source_pet_life_max(&base, definition) * 135 / 100
+        crate::crafting::source_pet_life_max(
+            &raised,
+            definition,
+            Some(crate::pet_mount::test_rules_shared())
+        ),
+        crate::crafting::source_pet_life_max(
+            &base,
+            definition,
+            Some(crate::pet_mount::test_rules_shared())
+        ) * 135
+            / 100
     );
 }
 
 #[test]
 fn aptitude_without_enough_shards_changes_nothing() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let mut player = with_bag(pet_owner(5), "兽魂石", 5);
     let before = player.clone();
 
@@ -120,7 +137,7 @@ fn aptitude_without_enough_shards_changes_nothing() {
 #[test]
 fn aptitude_stops_at_level_ten() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let player = with_bag(pet_owner(10), "兽魂石", 100);
 
     // Act
@@ -133,7 +150,7 @@ fn aptitude_stops_at_level_ten() {
 #[test]
 fn aptitude_needs_an_equipped_pet() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let mut player = with_bag(PlayerState::default(), "兽魂石", 10);
 
     // Act
@@ -146,13 +163,14 @@ fn aptitude_needs_an_equipped_pet() {
 #[test]
 fn mount_tier_takes_feathers_across_stacks_and_adds_flat_stats_but_no_speed() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let player = with_bag(mount_owner("灵风", 0), "坐骑灵羽", 2);
     let mut player = with_bag(player, "坐骑灵羽", 2);
     let definition = test_items().definition("灵风").unwrap();
     let before = EffectiveItemStats::from_source(
         player.inventory.equip[MOUNT_SLOT].as_ref().unwrap(),
         definition,
+        Some(crate::pet_mount::test_rules_shared()),
     );
 
     // Act
@@ -162,7 +180,11 @@ fn mount_tier_takes_feathers_across_stacks_and_adds_flat_stats_but_no_speed() {
     let mount = player.inventory.equip[MOUNT_SLOT].as_ref().unwrap();
     assert_eq!(mount.mount_tier, 1);
     assert_eq!(bag_count(&player, "坐骑灵羽"), 1);
-    let after = EffectiveItemStats::from_source(mount, definition);
+    let after = EffectiveItemStats::from_source(
+        mount,
+        definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
     let bonus = rules.mount_tier_bonus(1).unwrap();
     assert_eq!(after.attack[0] - before.attack[0], bonus.attack);
     assert_eq!(after.attack[1] - before.attack[1], bonus.attack);
@@ -185,7 +207,7 @@ fn mount_tier_bonus_reaches_the_character_through_equipment_stats() {
     crate::equipment::recalculate_player(&mut raised, test_items(), DAY);
 
     // Assert
-    let bonus = rules().unwrap().mount_tier_bonus(10).unwrap();
+    let bonus = test_rules_shared().mount_tier_bonus(10).unwrap();
     assert_eq!(raised.life_max - plain.life_max, bonus.life);
 }
 
@@ -201,8 +223,8 @@ fn the_tenth_tier_carries_the_visual_effect_flag() {
 
     // Act
     let flags = (
-        super::mount_has_tier_effect(&nine),
-        super::mount_has_tier_effect(&ten),
+        super::mount_has_tier_effect(Some(crate::pet_mount::test_rules_shared()), &nine),
+        super::mount_has_tier_effect(Some(crate::pet_mount::test_rules_shared()), &ten),
     );
 
     // Assert
@@ -212,7 +234,7 @@ fn the_tenth_tier_carries_the_visual_effect_flag() {
 #[test]
 fn mount_tier_costs_sum_to_the_declared_total() {
     // Arrange
-    let rules = rules().unwrap();
+    let rules = test_rules_shared();
     let mut player = with_bag(mount_owner("金华", 0), "坐骑灵羽", 147);
 
     // Act
@@ -242,7 +264,7 @@ fn upgrade_world() -> &'static UpgradeWorld {
     WORLD.get_or_init(|| {
         let mut lines = EquipmentLineCatalogue::load(&data(), test_items()).expect("lines");
         lines
-            .install_mount_lines(rules().unwrap(), test_items())
+            .install_mount_lines(test_rules_shared(), test_items())
             .expect("mount lines");
         UpgradeWorld {
             crafting: crate::crafting::CraftingCatalogue::load(&data(), test_items())

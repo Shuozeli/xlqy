@@ -131,7 +131,11 @@ fn each_resource_selection_uses_real_catalogue_item_consumption_and_timed_recove
                 .unwrap();
             let mut pet = items().new_slot(&pet_definition.name, 1).unwrap();
             pet.pet_life = 1;
-            let pet_max = crate::crafting::source_pet_life_max(&pet, pet_definition);
+            let pet_max = crate::crafting::source_pet_life_max(
+                &pet,
+                pet_definition,
+                Some(crate::pet_mount::test_rules_shared()),
+            );
             player.inventory.equip[9] = Some(pet);
             let slots = if container == ItemContainer::Bag {
                 &mut player.inventory.bag
@@ -277,7 +281,11 @@ fn observation_uses_effective_maxima_and_equipped_pet_not_a_cached_entity() {
         .unwrap();
     let mut pet = items().new_slot(&pet_definition.name, 1).unwrap();
     pet.pet_life = 1;
-    let pet_max = crate::crafting::source_pet_life_max(&pet, pet_definition);
+    let pet_max = crate::crafting::source_pet_life_max(
+        &pet,
+        pet_definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
     player.inventory.equip[9] = Some(pet);
     // Act
     let observation = observe(&player, items(), &skills);

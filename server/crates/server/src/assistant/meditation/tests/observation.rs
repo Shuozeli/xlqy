@@ -146,7 +146,11 @@ fn resource_and_pet_projection_use_the_real_equipped_pet_not_a_companion_owner_g
         .unwrap();
     let mut pet = items().new_slot(&definition.name, 1).unwrap();
     pet.pet_life = 17;
-    let max = crate::crafting::source_pet_life_max(&pet, definition);
+    let max = crate::crafting::source_pet_life_max(
+        &pet,
+        definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
     player.inventory.equip[9] = Some(pet);
     // Act
     let observed = observe(

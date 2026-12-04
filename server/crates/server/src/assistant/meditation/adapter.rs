@@ -35,7 +35,11 @@ pub(crate) fn observe(
         .and_then(|pet| {
             items.definition(&pet.name).map(|definition| Vitals {
                 current: pet.pet_life,
-                maximum: crate::crafting::source_pet_life_max(pet, definition),
+                maximum: crate::crafting::source_pet_life_max(
+                    pet,
+                    definition,
+                    items.pet_mount_rules(),
+                ),
             })
         })
         .unwrap_or_default();

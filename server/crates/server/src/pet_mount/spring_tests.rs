@@ -7,7 +7,7 @@ use xlqy3_shared::models::{ItemSlot, PlayerState};
 use super::spring::{
     date_text, due, exchange, expire, expiry_message, heal, pet_life_max, tick_player,
 };
-use super::{rules, test_items, PET_SLOT};
+use super::{test_items, test_rules_shared, PET_SLOT};
 
 const DAY: i32 = 20_776;
 
@@ -34,7 +34,7 @@ fn equipped(player: &PlayerState) -> &ItemSlot {
 #[test]
 fn a_heal_restores_a_flat_five_hundred_life_and_consumes_nothing() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut pet = pet(100, DAY + 3);
 
     // Act
@@ -49,7 +49,7 @@ fn a_heal_restores_a_flat_five_hundred_life_and_consumes_nothing() {
 #[test]
 fn a_heal_is_clamped_to_maximum_life() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut pet = pet(9_800, DAY);
 
     // Act
@@ -63,7 +63,7 @@ fn a_heal_is_clamped_to_maximum_life() {
 #[test]
 fn a_full_pet_does_not_heal() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut pet = pet(10_000, DAY);
 
     // Act
@@ -76,7 +76,7 @@ fn a_full_pet_does_not_heal() {
 #[test]
 fn a_dead_pet_is_never_revived() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut pet = pet(0, DAY + 7);
 
     // Act
@@ -90,7 +90,7 @@ fn a_dead_pet_is_never_revived() {
 #[test]
 fn without_a_buff_nothing_heals() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut pet = pet(100, 0);
 
     // Act
@@ -104,7 +104,7 @@ fn without_a_buff_nothing_heals() {
 #[test]
 fn the_buff_heals_through_its_expiry_day_and_not_after() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut last_day = pet(100, DAY);
     let mut next_day = pet(100, DAY);
 
@@ -122,7 +122,7 @@ fn the_buff_heals_through_its_expiry_day_and_not_after() {
 #[test]
 fn heals_happen_every_fifth_second_only() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
 
     // Act
     let ticks: Vec<i32> = (1..=15).filter(|second| due(*second, rules)).collect();
@@ -134,7 +134,7 @@ fn heals_happen_every_fifth_second_only() {
 #[test]
 fn the_equipped_pet_heals_against_its_live_maximum_life() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = owner(10, DAY + 7);
     let life_max = pet_life_max(equipped(&player), test_items()).unwrap();
 
@@ -150,7 +150,7 @@ fn the_equipped_pet_heals_against_its_live_maximum_life() {
 #[test]
 fn a_bag_pet_does_not_heal() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = PlayerState {
         online_time_secs: 10,
         ..PlayerState::default()
@@ -168,7 +168,7 @@ fn a_bag_pet_does_not_heal() {
 #[test]
 fn off_tick_seconds_do_not_heal() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = owner(10, DAY + 7);
     player.online_time_secs = 11;
 
@@ -209,7 +209,7 @@ fn with_item(mut player: PlayerState, name: &str, count: u16) -> PlayerState {
 #[test]
 fn spring_dew_adds_seven_days_from_today() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, 0), "灵泉露", 2);
 
     // Act
@@ -227,7 +227,7 @@ fn spring_dew_adds_seven_days_from_today() {
 #[test]
 fn an_expired_buff_extends_from_today() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, DAY - 3), "灵泉露", 1);
 
     // Act
@@ -240,7 +240,7 @@ fn an_expired_buff_extends_from_today() {
 #[test]
 fn numen_exchanges_twenty_thousand_for_seven_days_stacking_on_the_expiry() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = owner(10, DAY + 2);
     player.numen = 25_000;
 
@@ -256,7 +256,7 @@ fn numen_exchanges_twenty_thousand_for_seven_days_stacking_on_the_expiry() {
 #[test]
 fn five_xianlv_knots_exchange_for_seven_days() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, 0), "仙侣结", 5);
 
     // Act
@@ -270,7 +270,7 @@ fn five_xianlv_knots_exchange_for_seven_days() {
 #[test]
 fn an_exchange_past_fourteen_days_is_refused_without_spending() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, DAY + 8), "灵泉露", 1);
     let before = player.clone();
 
@@ -287,7 +287,7 @@ fn an_exchange_past_fourteen_days_is_refused_without_spending() {
 #[test]
 fn an_exchange_up_to_exactly_fourteen_days_is_allowed() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, DAY + 7), "灵泉露", 1);
 
     // Act
@@ -300,7 +300,7 @@ fn an_exchange_up_to_exactly_fourteen_days_is_allowed() {
 #[test]
 fn an_exchange_without_the_material_or_a_pet_is_refused() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut no_material = owner(10, 0);
     let mut no_pet = with_item(PlayerState::default(), "灵泉露", 1);
 
@@ -317,7 +317,7 @@ fn an_exchange_without_the_material_or_a_pet_is_refused() {
 #[test]
 fn spring_stays_on_the_pet_it_was_given_to() {
     // Arrange
-    let rules = &rules().unwrap().spring;
+    let rules = &test_rules_shared().spring;
     let mut player = with_item(owner(10, 0), "灵泉露", 1);
     exchange(&mut player, rules, "dew", DAY).expect("exchanged");
 

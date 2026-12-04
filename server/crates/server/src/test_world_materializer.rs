@@ -440,7 +440,12 @@ fn materialize_character(
                     .items
                     .definition(&item.name)
                     .context("materialized pet definition disappeared")?;
-                item.pet_life = equipment::EffectiveItemStats::from_source(&item, definition).life;
+                item.pet_life = equipment::EffectiveItemStats::from_source(
+                    &item,
+                    definition,
+                    catalogue.items.pet_mount_rules(),
+                )
+                .life;
             }
         }
         equipment::validate_equippable(
@@ -1208,6 +1213,7 @@ mod tests {
                     .items
                     .definition(&pet.name)
                     .context("sustained mixed medicine pet definition missing")?,
+                Some(crate::pet_mount::test_rules_shared()),
             ),
             5850
         );

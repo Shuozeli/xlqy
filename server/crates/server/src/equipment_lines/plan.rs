@@ -329,13 +329,13 @@ fn stat_rows(
     item: &ItemSlot,
     current: &ItemDefinition,
     target: &ItemDefinition,
+    pet_mount: Option<&crate::pet_mount::PetMountRules>,
 ) -> anyhow::Result<Vec<EquipmentUpgradeStatChange>> {
     let upgraded = upgraded_item(item, target)?;
-    let before = EffectiveItemStats::from_source(item, current);
-    let after = EffectiveItemStats::from_source(&upgraded, target);
-    let level = |definition: &ItemDefinition| {
-        definition.requirements.level + i32::from(item.enchant) * 2
-    };
+    let before = EffectiveItemStats::from_source(item, current, pet_mount);
+    let after = EffectiveItemStats::from_source(&upgraded, target, pet_mount);
+    let level =
+        |definition: &ItemDefinition| definition.requirements.level + i32::from(item.enchant) * 2;
     let rows = [
         (EquipmentUpgradeStat::PhysicalAttack, before.attack[0], after.attack[0]),
         (EquipmentUpgradeStat::MagicAttack, before.attack[1], after.attack[1]),
@@ -366,7 +366,8 @@ pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> Equi
         let current = context.items.definition_by_id(&current.template_id);
         let target = context.items.definition_by_id(&target.template_id);
         if let (Some(current), Some(target)) = (current, target) {
-            stats = stat_rows(item, current, target).unwrap_or_default();
+            stats = stat_rows(item, current, target, context.items.pet_mount_rules())
+                .unwrap_or_default();
         }
     }
     let reject = quote.reject.unwrap_or(UpgradeReject {

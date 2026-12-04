@@ -72,7 +72,11 @@ pub(crate) fn relive_carried_pets(
             .context("RelivePet requires the source item catalogue")?
             .definition(&item.name)
             .with_context(|| format!("pet item '{}' is absent from source catalogue", item.name))?;
-        item.pet_life = crate::crafting::source_pet_life_max(item, definition);
+        item.pet_life = crate::crafting::source_pet_life_max(
+            item,
+            definition,
+            items.and_then(|items| items.pet_mount_rules()),
+        );
         player.gold -= cost;
         outcome.gold_spent += cost;
         outcome.changed = true;

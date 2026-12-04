@@ -239,7 +239,7 @@ pub(crate) fn tower_facts(player: &PlayerState, world: &World) -> Option<TowerFa
 /// 灵兽谷/御风台 and 灵兽使者 facts (`None` without the declarations).
 pub(crate) fn pet_mount_facts(player: &PlayerState, world: &World) -> Option<PetMountFacts> {
     use crate::pet_mount::{progression, ExchangeCost};
-    let rules = crate::pet_mount::rules()?;
+    let rules = world.data.items.pet_mount_rules()?;
     let catalogue = world.dungeons.trials.as_ref()?;
     let day = today(world);
     let trials = catalogue
@@ -301,7 +301,8 @@ fn facts<'a>(player: &'a PlayerState, status: &'a WelfareStatus, world: &World) 
 /// Run a 灵兽使者 request on the player. Returns the dialogue text and
 /// whether the player changed.
 fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -> (String, bool) {
-    let Some(rules) = crate::pet_mount::rules() else {
+    let data = std::sync::Arc::clone(&world.data);
+    let Some(rules) = data.items.pet_mount_rules() else {
         return (xlqy3_shared::tr!("灵兽使者暂未开放").into(), false);
     };
     if player.dead {

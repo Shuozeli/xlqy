@@ -1335,7 +1335,11 @@ fn tick_player_effects_with_items(
                 // to the same level-scaled source maximum used by revival.
                 if pet.kind == 8 && pet.pet_life != 0 {
                     if let Some(definition) = items.definition(&pet.name) {
-                        let life_max = crate::crafting::source_pet_life_max(pet, definition);
+                        let life_max = crate::crafting::source_pet_life_max(
+                            pet,
+                            definition,
+                            items.pet_mount_rules(),
+                        );
                         pet.pet_life = pet.pet_life.saturating_add(pet_rate).min(life_max);
                     }
                 }
@@ -1708,7 +1712,11 @@ mod tests {
             .expect("source pet definition");
         let mut player = PlayerState::default();
         let mut pet = items.new_slot(&definition.name, 1).expect("pet item");
-        let life_max = crate::crafting::source_pet_life_max(&pet, definition);
+        let life_max = crate::crafting::source_pet_life_max(
+            &pet,
+            definition,
+            Some(crate::pet_mount::test_rules_shared()),
+        );
         pet.pet_life = life_max - 5;
         player.inventory.equip[9] = Some(pet);
         player.effects.pet_food_total = 30;

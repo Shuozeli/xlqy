@@ -89,9 +89,8 @@ fn lines() -> &'static crate::equipment_lines::EquipmentLineCatalogue {
 
 fn rules() -> MountRules<'static> {
     static REFINE: OnceLock<crate::equipment_progression::refine::RefineRules> = OnceLock::new();
-    static MOUNT_LINES: OnceLock<crate::equipment_lines::EquipmentLineCatalogue> =
-        OnceLock::new();
-    let pet_mount = crate::pet_mount::rules().expect("pet/mount rules");
+    static MOUNT_LINES: OnceLock<crate::equipment_lines::EquipmentLineCatalogue> = OnceLock::new();
+    let pet_mount = crate::pet_mount::test_rules_shared();
     MountRules {
         items: items(),
         lines: MOUNT_LINES.get_or_init(|| {
@@ -413,7 +412,11 @@ fn maxed_mount_switches_on_the_templates_restore_and_element_defence() {
     let definition = items().definition(&mount.name).unwrap();
 
     // Act
-    let stats = equipment::EffectiveItemStats::from_source(&mount, definition);
+    let stats = equipment::EffectiveItemStats::from_source(
+        &mount,
+        definition,
+        Some(crate::pet_mount::test_rules_shared()),
+    );
 
     // Assert
     assert!(stats.restore[0] >= 12, "回复生命 {:?}", stats.restore);
@@ -512,7 +515,12 @@ fn snowblade_tiger_is_level_eighty_with_seven_stars_and_full_faith() {
     );
     assert_eq!(
         pet.pet_life,
-        equipment::EffectiveItemStats::from_source(&pet, definition).life
+        equipment::EffectiveItemStats::from_source(
+            &pet,
+            definition,
+            Some(crate::pet_mount::test_rules_shared())
+        )
+        .life
     );
     assert!(pet.pet_life > 0 && pet.bound);
 }

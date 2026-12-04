@@ -5650,7 +5650,11 @@ impl World {
         let runtime = equipped.and_then(|item| {
             let definition = self.data.items.definition(&item.name)?;
             let visual = self.data.pets.runtime_visual(&definition.id)?;
-            let mut stats = crate::equipment::EffectiveItemStats::from_source(item, definition);
+            let mut stats = crate::equipment::EffectiveItemStats::from_source(
+                item,
+                definition,
+                self.data.items.pet_mount_rules(),
+            );
             let faith_scale = item.pet_faith.saturating_add(50);
             for index in 0..=1 {
                 stats.attack[index] = stats.attack[index].saturating_mul(faith_scale) / 100;

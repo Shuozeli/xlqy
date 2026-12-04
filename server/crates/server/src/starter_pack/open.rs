@@ -93,7 +93,7 @@ pub(crate) fn starter_pet(items: &ItemCatalogue) -> Result<ItemSlot> {
     pet.pet_exp = pet_level_floor_exp(PET_LEVEL, pet.item_class);
     pet.pet_faith = PET_FAITH;
     let definition = items.definition(PET).context("missing 雪刃虎 definition")?;
-    pet.pet_life = EffectiveItemStats::from_source(&pet, definition).life;
+    pet.pet_life = EffectiveItemStats::from_source(&pet, definition, items.pet_mount_rules()).life;
     Ok(pet)
 }
 
