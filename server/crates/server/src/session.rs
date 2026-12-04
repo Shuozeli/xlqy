@@ -106,6 +106,7 @@ mod player_log_death_tests;
 #[cfg(test)]
 mod player_log_tests;
 mod projection;
+pub(crate) mod world_job;
 #[cfg(test)]
 mod run_speed_tests;
 #[cfg(test)]
@@ -17520,72 +17521,15 @@ async fn handle_msg_inner(
             send!(writer, state_update(player, world).await);
         }
         C2sMsg::SetPkMode { mode } => {
-            // `RecvSpcPk`: `允许仇杀模式` comes from the server declaration.
-            let allow_feud = world.lock().await.data.pk_rules.allow_feud;
-            let result =
-                crate::social::set_pk_mode(player, mode, allow_feud, simulation_clock.now());
-            match result {
-                Ok(()) => {
-                    let mut world = world.lock().await;
-                    if let Some(online) = world.online.get_mut(&player.name) {
-                        online.pk = player.pk;
-                        online.last_pk_toggle = player.last_pk_toggle;
-                    }
-                    if let Some(map) = world.maps.get(&player.map) {
-                        map.broadcast(S2cMsg::NpcChanged {
-                            npc: crate::world::player_view(player, &world.data),
-                        });
-                    }
-                    drop(world);
-                    send!(
-                        writer,
-                        S2cMsg::PkUpdate {
-                            pk: player.pk,
-                            honor: player.honor,
-                            fame: player.fame,
-                        }
-                    );
-                    let label = match player.pk {
-                        crate::social::PK_MODE_PEACE => xlqy3_shared::tr!("和平"),
-                        crate::social::PK_MODE_DUEL => xlqy3_shared::tr!("切磋"),
-                        crate::social::PK_MODE_FEUD => xlqy3_shared::tr!("仇杀"),
-                        _ => unreachable!("validated PK mode"),
-                    };
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!(fmt "切换为{label}模式"),
-                        }
-                    );
-                }
-                Err(failure) => {
-                    let text = match failure {
-                        crate::social::PkModeFailure::InvalidMode => {
-                            xlqy3_shared::tr!("无效的PK模式")
-                        }
-                        crate::social::PkModeFailure::Cooldown => {
-                            xlqy3_shared::tr!("每3分钟只能切换一次PK模式")
-                        }
-                        crate::social::PkModeFailure::FeudDisabled => {
-                            xlqy3_shared::tr!("本服务器不允许仇杀")
-                        }
-                        crate::social::PkModeFailure::LevelTooLow => {
-                            xlqy3_shared::tr!("30级以下不允许仇杀")
-                        }
-                    };
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: text.into(),
-                        }
-                    );
-                }
+            // A world job (stage 3a): it runs on the world's copy of the
+            // player (`session::world_job`).
+            let now = simulation_clock.now();
+            let replies = world_job::run(world, player, |world, name| {
+                world_job::set_pk_mode(world, name, mode, now)
+            })
+            .await;
+            for reply in replies {
+                send!(writer, reply);
             }
         }
         C2sMsg::Jump {
