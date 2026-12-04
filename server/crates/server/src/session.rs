@@ -5010,16 +5010,32 @@ async fn advance_effect_tick_inner(
         })
     })
     .await;
-    let resource_action_ready = if let Some(pending) = player.pending_resource_action.as_mut() {
-        pending.ticks_remaining = pending.ticks_remaining.saturating_sub(1);
-        pending.ticks_remaining == 0
-    } else {
-        false
-    };
-    let craft_outcome = if let Some(pending) = player.pending_craft.as_mut() {
-        pending.ticks_remaining = pending.ticks_remaining.saturating_sub(1);
-        if pending.ticks_remaining == 0 {
-            let pending = player.pending_craft.take().expect("completed craft timer");
+    let (resource_action_ready, completed_craft) =
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                let resource_action_ready =
+                    if let Some(pending) = player.pending_resource_action.as_mut() {
+                        pending.ticks_remaining = pending.ticks_remaining.saturating_sub(1);
+                        pending.ticks_remaining == 0
+                    } else {
+                        false
+                    };
+                let completed_craft = if let Some(pending) = player.pending_craft.as_mut() {
+                    pending.ticks_remaining = pending.ticks_remaining.saturating_sub(1);
+                    if pending.ticks_remaining == 0 {
+                        Some(player.pending_craft.take().expect("completed craft timer"))
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                (resource_action_ready, completed_craft)
+            })
+        })
+        .await;
+    let craft_outcome = {
+        if let Some(pending) = completed_craft {
             // A world job (stage 3a, `session::world_job`).
             let job_result = world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| {
@@ -5054,8 +5070,6 @@ async fn advance_effect_tick_inner(
         } else {
             None
         }
-    } else {
-        None
     };
     let (objective_result, party_members) = {
         // A world job (stage 3a, `session::world_job`).
@@ -5114,16 +5128,21 @@ async fn advance_effect_tick_inner(
             })
         })
         .await;
-        recovery.is_some_and(|(before_life, after_life)| {
-            player.inventory.equip[9].as_mut().is_some_and(|pet| {
-                if pet.kind == 8 && pet.pet_life == before_life {
-                    pet.pet_life = after_life;
-                    true
-                } else {
-                    false
-                }
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |_, player| {
+                recovery.is_some_and(|(before_life, after_life)| {
+                    player.inventory.equip[9].as_mut().is_some_and(|pet| {
+                        if pet.kind == 8 && pet.pet_life == before_life {
+                            pet.pet_life = after_life;
+                            true
+                        } else {
+                            false
+                        }
+                    })
+                })
             })
         })
+        .await
     } else {
         false
     };
@@ -10403,10 +10422,16 @@ async fn handle_direct_trade_command(
         Ok(update) => update,
         Err(reason) => {
             if offered_item.is_some() {
-                let world_guard = world.lock().await;
-                let _ =
-                    crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.data.items);
-                drop(world_guard);
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |world, player| {
+                        let _ = crate::direct_trade::unstage_offer(
+                            player,
+                            offer_slot,
+                            &world.data.items,
+                        );
+                    })
+                })
+                .await;
                 send!(writer, inventory_update(player));
             }
             return send_direct_trade_reason(world, writer, &player.name, &partner_name, reason)
@@ -10414,9 +10439,12 @@ async fn handle_direct_trade_command(
         }
     };
     if command == TradeCommand::RemoveItem {
-        let world_guard = world.lock().await;
-        let _ = crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.data.items);
-        drop(world_guard);
+        world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |world, player| {
+                let _ = crate::direct_trade::unstage_offer(player, offer_slot, &world.data.items);
+            })
+        })
+        .await;
     }
     if matches!(command, TradeCommand::AddItem | TradeCommand::RemoveItem) {
         send!(writer, inventory_update(player));
@@ -13313,7 +13341,13 @@ pub(crate) async fn request_trust_manage(
     }
 
     let before = player.clone();
-    if player.inventory.cursor.is_some() && !player.inventory.recover_source_cursor_into_bag() {
+    let cursor_stuck = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |_, player| {
+            player.inventory.cursor.is_some() && !player.inventory.recover_source_cursor_into_bag()
+        })
+    })
+    .await;
+    if cursor_stuck {
         return refuse_trust_manage(player, writer, xlqy3_shared::tr!("离线托管失败")).await;
     }
     world_job::run(world, player, |job_world, job_player| {
@@ -17573,46 +17607,55 @@ async fn release_source_skill(
                 publications.push(WorldMutationPublication::SummonSacrifice(publication));
             }
         }
-        let world = world.lock().await;
-        let relocated = if function == crate::skills::SourceSkillFunction::Enhance {
-            let mut rng = rand::rngs::SmallRng::from_entropy();
-            apply_source_enhance_relocation_with_rng(
-                player,
-                &world.data.passability,
-                &level,
-                cast.learned_level,
-                cast.target_x,
-                cast.target_y,
-                &mut rng,
-            )
-        } else {
-            false
-        };
-        crate::effects::apply_player_skill(player, &world.data.skills, &template, &level);
-        crate::effects::age_owned_skill_from_cast_start(
-            &mut player.effects,
-            &template.id,
-            i32::from(level.timing.duration),
-            i32::from(level.timing.cast_delay),
-        );
-        drop(world);
+        let relocated = world_job::run(world, player, |job_world, job_player| {
+            world_job::with_player(job_world, job_player, |world, player| {
+                let relocated = if function == crate::skills::SourceSkillFunction::Enhance {
+                    let mut rng = rand::rngs::SmallRng::from_entropy();
+                    apply_source_enhance_relocation_with_rng(
+                        player,
+                        &world.data.passability,
+                        &level,
+                        cast.learned_level,
+                        cast.target_x,
+                        cast.target_y,
+                        &mut rng,
+                    )
+                } else {
+                    false
+                };
+                crate::effects::apply_player_skill(player, &world.data.skills, &template, &level);
+                crate::effects::age_owned_skill_from_cast_start(
+                    &mut player.effects,
+                    &template.id,
+                    i32::from(level.timing.duration),
+                    i32::from(level.timing.cast_delay),
+                );
+                relocated
+            })
+        })
+        .await;
         if relocated {
             // `SendSpcStateEffect` carries the one-shot EFFECT_MOVE
             // coordinates and immediately clears the source slot. MoveResult
             // is the web protocol's authoritative local-position correction.
-            player.effects.values[crate::effects::VALUE_MOVE] = 1;
-            send!(
-                writer,
-                S2cMsg::MoveResult {
-                    x: player.x,
-                    y: player.y,
-                    accepted: true,
-                }
-            );
-            player.effects.values[crate::effects::VALUE_MOVE] = 0;
+            let (moved, relocated_player) =
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |_, player| {
+                        player.effects.values[crate::effects::VALUE_MOVE] = 1;
+                        let moved = S2cMsg::MoveResult {
+                            x: player.x,
+                            y: player.y,
+                            accepted: true,
+                        };
+                        player.effects.values[crate::effects::VALUE_MOVE] = 0;
+                        (moved, player.clone())
+                    })
+                })
+                .await;
+            send!(writer, moved);
             publications.push(WorldMutationPublication::SkillRelocation(
                 SkillRelocationPublication {
-                    player: player.clone(),
+                    player: relocated_player,
                 },
             ));
         }
@@ -20362,12 +20405,18 @@ async fn handle_msg_inner(
                     .as_ref()
                     .is_some_and(|pending| pending.skill_id == entry.skill_id);
                 if same_skill {
-                    let pending = player
-                        .pending_skill_cast
-                        .as_mut()
-                        .expect("checked pending skill cast");
-                    pending.ready_at = simulation_clock.now()
+                    let ready_at = simulation_clock.now()
                         + Duration::from_secs(u64::from(skill_level.timing.cast_delay));
+                    world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |_, player| {
+                            player
+                                .pending_skill_cast
+                                .as_mut()
+                                .expect("checked pending skill cast")
+                                .ready_at = ready_at;
+                        })
+                    })
+                    .await;
                 }
                 send!(
                     writer,
@@ -26496,10 +26545,15 @@ async fn complete_pending_item_use(
     let before = player.clone();
     let before_durable = serde_json::to_vec(player)?;
     let task_transition_before = player.task_state.transition_seq;
-    let pending = player
-        .pending_item_use
-        .take()
-        .expect("checked pending item use");
+    let pending = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |_, player| {
+            player
+                .pending_item_use
+                .take()
+                .expect("checked pending item use")
+        })
+    })
+    .await;
     let intent = crate::inventory::ItemScriptUse {
         container: pending.container,
         slot: pending.slot,
@@ -26581,10 +26635,10 @@ async fn complete_pending_item_use(
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |_, player| {
                     *player = before.clone();
+                    player.pending_item_use = None;
                 })
             })
             .await;
-            player.pending_item_use = None;
             response.clear();
             teleport_publications.clear();
             session_teleport_publications.clear();
@@ -26625,10 +26679,17 @@ async fn complete_pending_item_use(
         .await;
         job_result
     };
-    let objective_result = objective_result
-        .and_then(|_| crate::task_objectives::reconcile_item_progress(player))
-        .and_then(|_| crate::task_objectives::reconcile_source_kill_counters(player))
-        .and_then(|_| crate::task_objectives::reconcile_party_progress(player, party_members));
+    let objective_result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |_, player| {
+            objective_result
+                .and_then(|_| crate::task_objectives::reconcile_item_progress(player))
+                .and_then(|_| crate::task_objectives::reconcile_source_kill_counters(player))
+                .and_then(|_| {
+                    crate::task_objectives::reconcile_party_progress(player, party_members)
+                })
+        })
+    })
+    .await;
     if let Err(error) = objective_result {
         for publication in &task_dialogue_publications {
             publication.rollback(world).await;
