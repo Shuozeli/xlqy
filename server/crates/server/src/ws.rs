@@ -20,6 +20,7 @@ mod loop_hooks_ws_tests;
 #[cfg(all(test, unix))]
 mod i18n_ws_tests;
 
+use crate::commands::Handler;
 use crate::{
     db, map_transport,
     session::state_update,
@@ -37,6 +38,7 @@ use axum::{
     routing::{get, post},
     Router,
 };
+use engine_session::commands::{Phase, Route};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex as StdMutex,
@@ -893,6 +895,24 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
     Ok(())
 }
 
+/// The entry point that handles `msg` in `phase` ([`crate::commands`]);
+/// `None` for a command this phase ignores.
+pub(super) fn command_handler(msg: &xlqy3_shared::models::C2sMsg, phase: Phase) -> Option<Handler> {
+    match crate::commands::COMMANDS.route(msg.name(), phase) {
+        Route::Run(entry) => Some(entry.handler),
+        Route::WrongPhase { name, allowed } => {
+            tracing::debug!(
+                command = name,
+                ?phase,
+                ?allowed,
+                "[ws] command ignored in this phase"
+            );
+            None
+        }
+        Route::Unregistered => None,
+    }
+}
+
 /// Answer a ping before the session loop runs: the login phase writes
 /// straight to the connection.
 async fn answer_ping<S: tokio::io::AsyncWriteExt + Unpin>(
@@ -932,11 +952,17 @@ where
         // The catalogue asset the client holds (appended login field; 0 for
         // older clients, which then get the in-band catalogue).
         let catalogue_hash = xlqy3_shared::catalogue_asset::requested_hash(&frame);
-        if answer_ping(send, &msg, &mut pings).await? {
-            continue;
-        }
-        if revoke_remembered_login(&msg, storage_url).await {
-            continue;
+        match command_handler(&msg, Phase::Login) {
+            Some(Handler::Ping) => {
+                answer_ping(send, &msg, &mut pings).await?;
+                continue;
+            }
+            Some(Handler::RevokeResume) => {
+                revoke_remembered_login(&msg, storage_url).await;
+                continue;
+            }
+            Some(Handler::Login) => {}
+            _ => continue,
         }
         // Login and Register share one source-order check for every transport.
         let (account, client_kind, locale, issue_resume_token) =
@@ -978,11 +1004,17 @@ where
         }
         loop {
             let msg = decode_c2s(&session_guard::read_frame_within(recv).await?)?;
-            if answer_ping(send, &msg, &mut pings).await? {
-                continue;
-            }
-            if revoke_remembered_login(&msg, storage_url).await {
-                continue;
+            match command_handler(&msg, Phase::CharacterSelect) {
+                Some(Handler::Ping) => {
+                    answer_ping(send, &msg, &mut pings).await?;
+                    continue;
+                }
+                Some(Handler::RevokeResume) => {
+                    revoke_remembered_login(&msg, storage_url).await;
+                    continue;
+                }
+                Some(Handler::Lobby) => {}
+                _ => continue,
             }
             let result =
                 crate::session::handle_authenticated_lobby(world, storage_url, &account, msg)
