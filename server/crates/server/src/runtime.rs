@@ -26,6 +26,19 @@ pub(crate) async fn storage_blocking<T: Send + 'static>(
         .map_err(|error| anyhow::anyhow!("storage task failed: {error}"))?
 }
 
+/// Runs blocking storage work that borrows the caller's state (a
+/// revision-checked commit, a record reload) without stalling an async
+/// worker: on the multi-threaded runtime the worker hands its other tasks
+/// to the rest of the pool while `work` runs (`block_in_place`); on a
+/// current-thread runtime (unit tests) it runs inline. Locks the caller
+/// holds stay held, exactly as when the call blocked the worker.
+pub(crate) fn storage_in_place<T>(work: impl FnOnce() -> T) -> T {
+    match tokio::runtime::Handle::try_current().map(|handle| handle.runtime_flavor()) {
+        Ok(tokio::runtime::RuntimeFlavor::MultiThread) => tokio::task::block_in_place(work),
+        _ => work(),
+    }
+}
+
 pub struct ServerConfig {
     pub ws_plain_bind: String,
     #[cfg(unix)]

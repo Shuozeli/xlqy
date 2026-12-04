@@ -1522,7 +1522,9 @@ async fn expire_managed_character(
             now_ms,
             crate::inventory::source_local_day_at(now_ms),
         );
-        db::save_player_if_revision(storage_url, account, *revision, &expired)
+        crate::runtime::storage_in_place(|| {
+            db::save_player_if_revision(storage_url, account, *revision, &expired)
+        })
     };
     let next_revision = match save_result {
         Ok(revision) => revision,
@@ -6817,9 +6819,11 @@ pub(crate) async fn advance_vending_event(
             // If the buyer vanished after commit but before acknowledgement,
             // reconcile from the CAS row. If it vanished before commit, the
             // revision is unchanged and this is a no-op.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(Vec::new());
             };
@@ -6946,9 +6950,11 @@ async fn advance_direct_trade_event(
             // The initiating socket may vanish after the database transaction
             // commits but before sending its acknowledgement. Reconcile from
             // the optimistic row exactly as the vending path does.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(Vec::new());
             };
@@ -7128,9 +7134,11 @@ async fn advance_remote_recall_event(
             // The initiating connection may disappear after committing but
             // before acknowledging. Reconcile only when the CAS row advanced;
             // otherwise the private proposal was never durable.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(RemoteRecallAdvance::empty());
             };
@@ -7609,9 +7617,11 @@ async fn advance_remote_teammate_mutation_event(
             // Reconcile the same post-commit acknowledgement race as remote
             // recall: an advanced CAS row proves the initiating transaction
             // committed even if its acknowledgement channel disappeared.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(Vec::new());
             };
@@ -7756,9 +7766,11 @@ async fn advance_global_experience_event(
         Err(_) if save_required => {
             // A dropped acknowledgement after the atomic save must converge
             // to that committed row rather than retain a stale owner copy.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(Vec::new());
             };
@@ -7960,9 +7972,11 @@ async fn advance_global_item_event(
             // A coordinator can disappear after its revision-checked save.
             // Reload the newer row so this owner cannot continue from a stale
             // pre-grant copy.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
                 return Ok(Vec::new());
             };
@@ -8097,7 +8111,7 @@ pub(crate) async fn commit_global_experience_to_all(
         return Ok(0);
     }
 
-    let save_result = (|| -> Result<Vec<i64>> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
         let rows = prepared
             .iter()
             .filter(|prepared| prepared.proposal.save_required)
@@ -8114,7 +8128,7 @@ pub(crate) async fn commit_global_experience_to_all(
         } else {
             db::save_players_if_revisions(storage_url, &rows)
         }
-    })();
+    });
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -8538,9 +8552,11 @@ async fn advance_identity_rename_event(
             // The initiating socket can vanish after storage committed but
             // before acknowledging. Adopt only a newer row containing the
             // exact reciprocal name; otherwise the private proposal vanished.
-            let loaded = db::load_player_record(storage_url, account, &player.name)
-                .ok()
-                .flatten();
+            let loaded = crate::runtime::storage_in_place(|| {
+                db::load_player_record(storage_url, account, &player.name)
+            })
+            .ok()
+            .flatten();
             let Some(loaded) = loaded.filter(|loaded| {
                 loaded.revision > *revision && loaded.player.partner == actor_new_name
             }) else {
@@ -8788,7 +8804,7 @@ async fn finalize_direct_trade(
     } else {
         (right, left)
     };
-    let save_result = (|| -> Result<(i64, i64)> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, i64)> {
         db::save_two_players_if_revisions(
             storage_url,
             account,
@@ -8798,7 +8814,7 @@ async fn finalize_direct_trade(
             proposal.revision,
             &partner_next,
         )
-    })();
+    });
     let (own_revision, partner_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -9511,7 +9527,7 @@ async fn handle_vending_purchase(
         }
     };
 
-    let save_result = (|| -> Result<(i64, i64)> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, i64)> {
         db::save_two_players_if_revisions(
             storage_url,
             account,
@@ -9521,7 +9537,7 @@ async fn handle_vending_purchase(
             proposal.seller_revision,
             &proposal.seller,
         )
-    })();
+    });
     let (buyer_revision, seller_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -10904,7 +10920,7 @@ fn commit_identity_rename(
     storage_url: &str,
     prepared: Option<PreparedIdentityRename>,
 ) -> Result<()> {
-    let save_result = (|| -> Result<(i64, Option<i64>)> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, Option<i64>)> {
         let partner = prepared.as_ref().map(|prepared| {
             (
                 prepared.proposal.partner_account.as_str(),
@@ -10920,7 +10936,7 @@ fn commit_identity_rename(
             player,
             partner,
         )
-    })();
+    });
     let (actor_revision, partner_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -11052,7 +11068,7 @@ fn commit_remote_recall_proposals(
     if prepared.is_empty() {
         return Ok(());
     }
-    let save_result = (|| -> Result<Vec<i64>> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
         let mut rows = Vec::with_capacity(prepared.len() + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -11065,7 +11081,7 @@ fn commit_remote_recall_proposals(
             ));
         }
         db::save_players_if_revisions(storage_url, &rows)
-    })();
+    });
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -11281,7 +11297,7 @@ fn commit_remote_teammate_mutation_proposals(
     if prepared.is_empty() {
         return Ok(Vec::new());
     }
-    let save_result = (|| -> Result<Vec<i64>> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
         let mut rows = Vec::with_capacity(prepared.len() + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -11294,7 +11310,7 @@ fn commit_remote_teammate_mutation_proposals(
             ));
         }
         db::save_players_if_revisions(storage_url, &rows)
-    })();
+    });
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -11424,9 +11440,9 @@ fn commit_remote_client_team_variable_proposals(
         return Ok(());
     }
     if actor_changed {
-        let save_result = (|| -> Result<i64> {
+        let save_result = crate::runtime::storage_in_place(|| -> Result<i64> {
             db::save_player_if_revision(storage_url, account, *revision, player)
-        })();
+        });
         match save_result {
             Ok(next_revision) => *revision = next_revision,
             Err(error) => {
@@ -11677,7 +11693,7 @@ fn commit_global_item_proposals(
         .iter()
         .filter(|prepared| prepared.proposal.save_required)
         .count();
-    let save_result = (|| -> Result<Vec<i64>> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
         let mut rows = Vec::with_capacity(changed_target_count + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -11692,7 +11708,7 @@ fn commit_global_item_proposals(
             }
         }
         db::save_players_if_revisions(storage_url, &rows)
-    })();
+    });
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -12118,9 +12134,9 @@ pub(crate) async fn request_trust_manage(
     cancel_pending_skill_cast(player);
     player.move_running = false;
     player.entity_state = EntityState::Stand;
-    let save_result = (|| -> Result<i64> {
+    let save_result = crate::runtime::storage_in_place(|| -> Result<i64> {
         db::save_player_if_revision(storage_url, account, *revision, player)
-    })();
+    });
     let next_revision = match save_result {
         Ok(revision) => revision,
         Err(error) => {
@@ -12374,15 +12390,17 @@ async fn commit_friend_mutation(
     } else {
         set_ordinary_friend(&mut actor, target_name, false);
     }
-    let save = db::save_two_players_if_revisions(
-        storage_url,
-        account,
-        *revision,
-        &actor,
-        &proposal.target_account,
-        proposal.target_revision,
-        &proposal.target,
-    );
+    let save = crate::runtime::storage_in_place(|| {
+        db::save_two_players_if_revisions(
+            storage_url,
+            account,
+            *revision,
+            &actor,
+            &proposal.target_account,
+            proposal.target_revision,
+            &proposal.target,
+        )
+    });
     let (actor_revision, target_revision) = match save {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -13443,7 +13461,10 @@ async fn handle_authenticated_input(
                 return Ok(());
             }
             let rows = if category < 5 {
-                crate::ranking::player_rows(&db::active_players(storage_url)?, category)
+                crate::ranking::player_rows(
+                    &crate::runtime::storage_in_place(|| db::active_players(storage_url))?,
+                    category,
+                )
             } else {
                 let world = world.lock().await;
                 crate::ranking::guild_rows(&world.guilds)
@@ -13643,8 +13664,10 @@ async fn handle_authenticated_input(
         }
     };
     let (deleted_character_counts, active_character_names) = if needs_character_catalogue {
-        let deleted_character_counts = db::deleted_character_counts(storage_url)?;
-        let active_character_names = db::active_character_names(storage_url)?;
+        let deleted_character_counts =
+            crate::runtime::storage_in_place(|| db::deleted_character_counts(storage_url))?;
+        let active_character_names =
+            crate::runtime::storage_in_place(|| db::active_character_names(storage_url))?;
         (deleted_character_counts, active_character_names)
     } else {
         (HashMap::new(), HashSet::new())
@@ -14369,7 +14392,7 @@ async fn handle_authenticated_input(
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {
-            let save_result = (|| -> Result<()> {
+            let save_result = crate::runtime::storage_in_place(|| -> Result<()> {
                 if actor_changed {
                     *revision = db::save_player_and_enqueue_restores_if_revision(
                         storage_url,
@@ -14395,7 +14418,7 @@ async fn handle_authenticated_input(
                     }
                 }
                 Ok(())
-            })();
+            });
             if let Err(error) = save_result {
                 for publication in publications.iter().rev() {
                     publication.rollback(world).await;
@@ -23901,8 +23924,8 @@ async fn complete_pending_item_use(
     let mut task_database_actions = Vec::new();
     let (deleted_character_counts, active_character_names) = {
         (
-            db::deleted_character_counts(storage_url)?,
-            db::active_character_names(storage_url)?,
+            crate::runtime::storage_in_place(|| db::deleted_character_counts(storage_url))?,
+            crate::runtime::storage_in_place(|| db::active_character_names(storage_url))?,
         )
     };
 
@@ -24345,7 +24368,7 @@ async fn complete_pending_item_use(
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {
-            let save_result = (|| -> Result<()> {
+            let save_result = crate::runtime::storage_in_place(|| -> Result<()> {
                 if actor_changed {
                     *revision = db::save_player_and_enqueue_restores_if_revision(
                         storage_url,
@@ -24369,7 +24392,7 @@ async fn complete_pending_item_use(
                     ),
                 }
                 Ok(())
-            })();
+            });
             if let Err(error) = save_result {
                 for publication in &task_dialogue_publications {
                     publication.rollback(world).await;

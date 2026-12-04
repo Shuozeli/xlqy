@@ -115,7 +115,7 @@ fn stored_players(storage_url: Option<String>) -> Vec<PlayerState> {
     let Some(storage_url) = storage_url else {
         return Vec::new();
     };
-    db::active_players(&storage_url).unwrap_or_else(|error| {
+    crate::runtime::storage_in_place(|| db::active_players(&storage_url)).unwrap_or_else(|error| {
         tracing::warn!(%error, "tower ranking could not read stored characters");
         Vec::new()
     })
