@@ -1631,269 +1631,311 @@ async fn process_player_npc_damage(
         weapon_wear,
         kill_snapshot,
     ) = {
-        let mut w = world.lock().await;
-        let attacker = effects::effective_player_stats(player, &w.data.skills);
-        let summon = if let Some((summon_id, map_id)) = owned_summon {
-            if map_id != player.map {
-                return Ok(None);
-            }
-            w.maps
-                .get(map_id)
-                .and_then(|map| map.find_npc(summon_id))
-                .filter(|summon| matches_queued_owned_attack(summon, &player.name, target_id))
-                .cloned()
-        } else {
-            None
-        };
-        if owned_summon.is_some() && summon.is_none() {
-            return Ok(None);
-        }
-        let (primary, skill_damage, skill_effect) = if reflected_damage.is_some() {
-            (PrimaryDamage::Physical, None, None)
-        } else if summon.is_some() {
-            (PrimaryDamage::Physical, None, None)
-        } else if action_kind == ActionKind::Skill {
-            let Some(entry) = player.skills.iter().find(|skill| skill.name == ability) else {
-                return Ok(None);
-            };
-            let Some(template) = w.data.skills.template_for_entry(entry) else {
-                return Ok(None);
-            };
-            if !matches!(template.func.as_str(), "3" | "6") {
-                return Ok(None);
-            }
-            let Some(level) = template
-                .levels
-                .get(usize::from(entry.level.saturating_sub(1)))
-            else {
-                return Ok(None);
-            };
-            let template = template.clone();
-            let level = level.clone();
-            let attack = level.attack.clone().unwrap_or_default();
-            (
-                source_skill_primary(player.profession),
-                (template.func == "3").then_some(SkillDamage {
-                    attack: DamageChannels {
-                        physical: attack.phys,
-                        magical: attack.magic,
-                        fire: attack.fire,
-                        lightning: attack.lightning,
-                        ice: attack.ice,
-                        poison: attack.poison,
-                    },
-                    percent: level.percent == 1,
-                }),
-                Some((template, level)),
+        // A world job (stage 3a, `session::world_job`).
+        let job_result = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(
+                job_world,
+                job_player,
+                |job_world, player| -> std::ops::ControlFlow<_, _> {
+                    let w = &mut *job_world;
+                    let attacker = effects::effective_player_stats(player, &w.data.skills);
+                    let summon = if let Some((summon_id, map_id)) = owned_summon {
+                        if map_id != player.map {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        }
+                        w.maps
+                            .get(map_id)
+                            .and_then(|map| map.find_npc(summon_id))
+                            .filter(|summon| {
+                                matches_queued_owned_attack(summon, &player.name, target_id)
+                            })
+                            .cloned()
+                    } else {
+                        None
+                    };
+                    if owned_summon.is_some() && summon.is_none() {
+                        return std::ops::ControlFlow::Break(Ok(None));
+                    }
+                    let (primary, skill_damage, skill_effect) = if reflected_damage.is_some() {
+                        (PrimaryDamage::Physical, None, None)
+                    } else if summon.is_some() {
+                        (PrimaryDamage::Physical, None, None)
+                    } else if action_kind == ActionKind::Skill {
+                        let Some(entry) = player.skills.iter().find(|skill| skill.name == ability)
+                        else {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        };
+                        let Some(template) = w.data.skills.template_for_entry(entry) else {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        };
+                        if !matches!(template.func.as_str(), "3" | "6") {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        }
+                        let Some(level) = template
+                            .levels
+                            .get(usize::from(entry.level.saturating_sub(1)))
+                        else {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        };
+                        let template = template.clone();
+                        let level = level.clone();
+                        let attack = level.attack.clone().unwrap_or_default();
+                        (
+                            source_skill_primary(player.profession),
+                            (template.func == "3").then_some(SkillDamage {
+                                attack: DamageChannels {
+                                    physical: attack.phys,
+                                    magical: attack.magic,
+                                    fire: attack.fire,
+                                    lightning: attack.lightning,
+                                    ice: attack.ice,
+                                    poison: attack.poison,
+                                },
+                                percent: level.percent == 1,
+                            }),
+                            Some((template, level)),
+                        )
+                    } else {
+                        (PrimaryDamage::Physical, None, None)
+                    };
+                    let target = if let Some(summon) = &summon {
+                        w.maps
+                            .get(&player.map)
+                            .and_then(|map| map.find_npc(target_id))
+                            .filter(|npc| {
+                                npc.entity_kind == EntityKind::Enemy
+                                    && npc.is_alive()
+                                    && summon.x.abs_diff(npc.x)
+                                        <= crate::world::SOURCE_ENTITY_ACTION_RANGE_X
+                                    && summon.y.abs_diff(npc.y)
+                                        <= crate::world::SOURCE_ENTITY_ACTION_RANGE_Y
+                            })
+                            .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
+                    } else if reflected_damage.is_some() {
+                        w.maps
+                            .get(&player.map)
+                            .and_then(|map| map.find_npc(target_id))
+                            .filter(|npc| npc.is_alive())
+                            .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
+                    } else if action_kind == ActionKind::BasicAttack {
+                        w.validate_basic_attack_target(&player.map, player.x, player.y, target_id)
+                    } else {
+                        w.validate_skill_enemy_target(&player.map, player.x, player.y, target_id)
+                    };
+                    if target.is_err() {
+                        return std::ops::ControlFlow::Break(Ok(None));
+                    }
+                    let player_owned_hit = summon.is_none();
+                    if player_owned_hit
+                        && reflected_damage.is_none()
+                        && action_kind == ActionKind::BasicAttack
+                    {
+                        // `RecvNpcBeAttack` m_Check[9] (GameMain.cpp:4347): one physical
+                        // hit per source second; an early hit is dropped and extends the
+                        // wait by another second.
+                        if !source_accept_physical_hit(player) {
+                            return std::ops::ControlFlow::Break(Ok(None));
+                        }
+                    }
+                    let map = match w.maps.get_mut(&player.map) {
+                        Some(m) => m,
+                        None => return std::ops::ControlFlow::Break(Ok(None)),
+                    };
+                    let map_pk_mode = map.pk_mode;
+                    let npc = match map.find_npc_mut(target_id) {
+                        Some(n) if n.is_alive() => n,
+                        _ => return std::ops::ControlFlow::Break(Ok(None)),
+                    };
+                    // `NpcBeAttackBySpc` (GameMain.cpp:4518): guild-arena maps refuse a
+                    // player's hit on a monster more than ten levels away. Pet and summon
+                    // settlements have no such gate.
+                    if player_owned_hit
+                        && source_guild_arena_level_gap_blocks(
+                            map_pk_mode,
+                            player.level,
+                            npc.template.level,
+                        )
+                    {
+                        // NpcBeAttackBySpc returns before any damage, but the skill
+                        // caller still runs SetNpcStateEffect (GameMain.cpp:4460-4470).
+                        if let Some((template, mut level)) = skill_effect {
+                            if template.appendable == 1 {
+                                apply_append_effects(player, &mut level);
+                            }
+                            effects::apply_npc_skill(npc, &template, &level);
+                        }
+                        return std::ops::ControlFlow::Break(Ok(None));
+                    }
+                    let npc_before = npc.clone();
+
+                    let hit = if let Some(summon) = &summon {
+                        resolve_owned_summon_npc_hit(player, summon, npc, &mut rng)
+                    } else if let Some(damage) = reflected_damage {
+                        HitResult {
+                            damage: damage.max(0),
+                            is_miss: false,
+                            is_crit: false,
+                            element: attacker.attack_element,
+                            element_bonus: false,
+                            shield_remaining: npc.effects.values[effects::VALUE_SUCK],
+                        }
+                    } else if skill_effect
+                        .as_ref()
+                        .is_some_and(|(template, _)| template.func == "6")
+                    {
+                        HitResult {
+                            damage: skill_effect
+                                .as_ref()
+                                .map_or(0, |(_, level)| level.stat_bonus.bonus_life.max(0)),
+                            is_miss: false,
+                            is_crit: false,
+                            element: attacker.attack_element,
+                            element_bonus: false,
+                            shield_remaining: npc.effects.values[effects::VALUE_SUCK],
+                        }
+                    } else {
+                        resolve_effective_player_npc_hit(
+                            player,
+                            attacker,
+                            npc,
+                            primary,
+                            skill_damage,
+                            &mut rng,
+                        )
+                    };
+                    npc.effects.values[effects::VALUE_SUCK] = hit.shield_remaining;
+                    let calculated = if hit.is_miss {
+                        0
+                    } else if summon.is_some() {
+                        hit.damage
+                    } else {
+                        crate::source_flags::player_damage(player, hit.damage)
+                    };
+                    let damage = if hit.is_miss {
+                        0
+                    } else {
+                        source_applied_damage(calculated, npc.hp)
+                    };
+                    // `SubWeaponWear(Spc, Life)` runs on the doubled, not yet life-capped
+                    // value inside `NpcBeAttackBySpc`; pet/summon hits do not wear it.
+                    let weapon_wear_life = player_owned_hit.then_some(calculated);
+
+                    if !hit.is_miss {
+                        npc.hp -= damage;
+                    }
+                    // `AddToSpcList` runs for every accepted hit, including zero damage.
+                    npc.record_contribution(&player.name, damage);
+                    if npc.hp > 0 {
+                        // `NpcBeAttackBySpc` retaliates even when the resolved damage is
+                        // zero. A different attacker only takes ownership after becoming
+                        // the strictly highest accumulated-damage contributor.
+                        if let Some(owned) =
+                            summon.as_ref().filter(|_| npc.target_player.is_empty())
+                        {
+                            npc.target_player.clone_from(&player.name);
+                            npc.target_kind = match owned.entity_kind {
+                                EntityKind::Pet => NpcTargetKind::Pet,
+                                EntityKind::Summon => NpcTargetKind::Summon,
+                                _ => unreachable!("validated owned combat entity kind"),
+                            };
+                            npc.active_ai = true;
+                        } else {
+                            npc.select_player_target_after_attack(&player.name);
+                        }
+                        // `NpcBeAttackBySpc` cancels an existing 眩晕 (GameMain.cpp:4560-4564)
+                        // before the caller's `SetNpcStateEffect` applies this skill's
+                        // effects (GameMain.cpp:4460-4462, 2447-2449), so a stun skill
+                        // re-stuns the surviving monster.
+                        npc.effects.timers[effects::TIMER_FAINT] = 0;
+                    }
+                    if let Some((template, mut level)) = skill_effect {
+                        if template.appendable == 1 {
+                            apply_append_effects(player, &mut level);
+                        }
+                        effects::apply_npc_skill(npc, &template, &level);
+                    }
+                    // `NpcBeKilled` runs inside the lethal `NpcBeAttackBySpc` and sets
+                    // `m_Life = 0`, `NPC_DIE` and `m_Timer = m_ReliveTime` in one step
+                    // (GameMain.cpp:14175-14190). Do the same under this lock, before any
+                    // await, so the 10-second lifecycle pass can never remove or respawn
+                    // a monster whose kill is still waiting on the death-script gate.
+                    let kill_snapshot = (!hit.is_miss && npc.hp <= 0).then(|| mark_npc_killed(npc));
+                    let hp_left = npc.hp;
+                    let hp_max = npc.template.life_max;
+                    let target_x = npc.x;
+                    let target_y = npc.y;
+                    let npc_name = npc.template.name.clone();
+                    let death_script = npc.template.death_script.clone();
+                    let changed =
+                        (!hit.is_miss && hp_left > 0).then(|| crate::world::npc_view(npc));
+                    let (actor_id, actor_x, actor_y, actor_direction, attack_element) =
+                        if let Some(summon) = &summon {
+                            (
+                                summon.id.clone(),
+                                summon.x,
+                                summon.y,
+                                summon.direction,
+                                summon.element,
+                            )
+                        } else {
+                            (
+                                player_entity_id(&player.name),
+                                player.x,
+                                player.y,
+                                crate::movement::source_direction_from_vector(
+                                    i32::from(target_x) - i32::from(player.x),
+                                    i32::from(target_y) - i32::from(player.y),
+                                ),
+                                player.wu_xing_atk,
+                            )
+                        };
+                    let weapon_wear = weapon_wear_life.map_or_else(Default::default, |life| {
+                        apply_source_weapon_wear(player, &w.data.items, life)
+                    });
+                    // 灵兽谷 grades by the pets' share of the damage dealt in the run.
+                    let by_pet = summon
+                        .as_ref()
+                        .is_some_and(|owned| owned.entity_kind == EntityKind::Pet);
+                    crate::pet_mount::trials::record_damage(&mut *w, &player.map, damage, by_pet);
+                    std::ops::ControlFlow::Continue({
+                        (
+                            damage,
+                            hit.is_miss,
+                            hit.is_crit,
+                            npc_name,
+                            hp_left,
+                            hp_max,
+                            target_x,
+                            target_y,
+                            actor_id,
+                            actor_x,
+                            actor_y,
+                            actor_direction,
+                            attack_element,
+                            changed,
+                            npc_before,
+                            death_script,
+                            weapon_wear,
+                            kill_snapshot,
+                        )
+                    })
+                },
             )
-        } else {
-            (PrimaryDamage::Physical, None, None)
-        };
-        let target = if let Some(summon) = &summon {
-            w.maps
-                .get(&player.map)
-                .and_then(|map| map.find_npc(target_id))
-                .filter(|npc| {
-                    npc.entity_kind == EntityKind::Enemy
-                        && npc.is_alive()
-                        && summon.x.abs_diff(npc.x) <= crate::world::SOURCE_ENTITY_ACTION_RANGE_X
-                        && summon.y.abs_diff(npc.y) <= crate::world::SOURCE_ENTITY_ACTION_RANGE_Y
-                })
-                .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
-        } else if reflected_damage.is_some() {
-            w.maps
-                .get(&player.map)
-                .and_then(|map| map.find_npc(target_id))
-                .filter(|npc| npc.is_alive())
-                .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
-        } else if action_kind == ActionKind::BasicAttack {
-            w.validate_basic_attack_target(&player.map, player.x, player.y, target_id)
-        } else {
-            w.validate_skill_enemy_target(&player.map, player.x, player.y, target_id)
-        };
-        if target.is_err() {
-            return Ok(None);
+        })
+        .await;
+        match job_result {
+            std::ops::ControlFlow::Continue(value) => value,
+            std::ops::ControlFlow::Break(early) => return early,
         }
-        let player_owned_hit = summon.is_none();
-        if player_owned_hit && reflected_damage.is_none() && action_kind == ActionKind::BasicAttack
-        {
-            // `RecvNpcBeAttack` m_Check[9] (GameMain.cpp:4347): one physical
-            // hit per source second; an early hit is dropped and extends the
-            // wait by another second.
-            if !source_accept_physical_hit(player) {
-                return Ok(None);
-            }
-        }
-        let map = match w.maps.get_mut(&player.map) {
-            Some(m) => m,
-            None => return Ok(None),
-        };
-        let map_pk_mode = map.pk_mode;
-        let npc = match map.find_npc_mut(target_id) {
-            Some(n) if n.is_alive() => n,
-            _ => return Ok(None),
-        };
-        // `NpcBeAttackBySpc` (GameMain.cpp:4518): guild-arena maps refuse a
-        // player's hit on a monster more than ten levels away. Pet and summon
-        // settlements have no such gate.
-        if player_owned_hit
-            && source_guild_arena_level_gap_blocks(map_pk_mode, player.level, npc.template.level)
-        {
-            // NpcBeAttackBySpc returns before any damage, but the skill
-            // caller still runs SetNpcStateEffect (GameMain.cpp:4460-4470).
-            if let Some((template, mut level)) = skill_effect {
-                if template.appendable == 1 {
-                    apply_append_effects(player, &mut level);
-                }
-                effects::apply_npc_skill(npc, &template, &level);
-            }
-            return Ok(None);
-        }
-        let npc_before = npc.clone();
-
-        let hit = if let Some(summon) = &summon {
-            resolve_owned_summon_npc_hit(player, summon, npc, &mut rng)
-        } else if let Some(damage) = reflected_damage {
-            HitResult {
-                damage: damage.max(0),
-                is_miss: false,
-                is_crit: false,
-                element: attacker.attack_element,
-                element_bonus: false,
-                shield_remaining: npc.effects.values[effects::VALUE_SUCK],
-            }
-        } else if skill_effect
-            .as_ref()
-            .is_some_and(|(template, _)| template.func == "6")
-        {
-            HitResult {
-                damage: skill_effect
-                    .as_ref()
-                    .map_or(0, |(_, level)| level.stat_bonus.bonus_life.max(0)),
-                is_miss: false,
-                is_crit: false,
-                element: attacker.attack_element,
-                element_bonus: false,
-                shield_remaining: npc.effects.values[effects::VALUE_SUCK],
-            }
-        } else {
-            resolve_effective_player_npc_hit(player, attacker, npc, primary, skill_damage, &mut rng)
-        };
-        npc.effects.values[effects::VALUE_SUCK] = hit.shield_remaining;
-        let calculated = if hit.is_miss {
-            0
-        } else if summon.is_some() {
-            hit.damage
-        } else {
-            crate::source_flags::player_damage(player, hit.damage)
-        };
-        let damage = if hit.is_miss {
-            0
-        } else {
-            source_applied_damage(calculated, npc.hp)
-        };
-        // `SubWeaponWear(Spc, Life)` runs on the doubled, not yet life-capped
-        // value inside `NpcBeAttackBySpc`; pet/summon hits do not wear it.
-        let weapon_wear_life = player_owned_hit.then_some(calculated);
-
-        if !hit.is_miss {
-            npc.hp -= damage;
-        }
-        // `AddToSpcList` runs for every accepted hit, including zero damage.
-        npc.record_contribution(&player.name, damage);
-        if npc.hp > 0 {
-            // `NpcBeAttackBySpc` retaliates even when the resolved damage is
-            // zero. A different attacker only takes ownership after becoming
-            // the strictly highest accumulated-damage contributor.
-            if let Some(owned) = summon.as_ref().filter(|_| npc.target_player.is_empty()) {
-                npc.target_player.clone_from(&player.name);
-                npc.target_kind = match owned.entity_kind {
-                    EntityKind::Pet => NpcTargetKind::Pet,
-                    EntityKind::Summon => NpcTargetKind::Summon,
-                    _ => unreachable!("validated owned combat entity kind"),
-                };
-                npc.active_ai = true;
-            } else {
-                npc.select_player_target_after_attack(&player.name);
-            }
-            // `NpcBeAttackBySpc` cancels an existing 眩晕 (GameMain.cpp:4560-4564)
-            // before the caller's `SetNpcStateEffect` applies this skill's
-            // effects (GameMain.cpp:4460-4462, 2447-2449), so a stun skill
-            // re-stuns the surviving monster.
-            npc.effects.timers[effects::TIMER_FAINT] = 0;
-        }
-        if let Some((template, mut level)) = skill_effect {
-            if template.appendable == 1 {
-                apply_append_effects(player, &mut level);
-            }
-            effects::apply_npc_skill(npc, &template, &level);
-        }
-        // `NpcBeKilled` runs inside the lethal `NpcBeAttackBySpc` and sets
-        // `m_Life = 0`, `NPC_DIE` and `m_Timer = m_ReliveTime` in one step
-        // (GameMain.cpp:14175-14190). Do the same under this lock, before any
-        // await, so the 10-second lifecycle pass can never remove or respawn
-        // a monster whose kill is still waiting on the death-script gate.
-        let kill_snapshot = (!hit.is_miss && npc.hp <= 0).then(|| mark_npc_killed(npc));
-        let hp_left = npc.hp;
-        let hp_max = npc.template.life_max;
-        let target_x = npc.x;
-        let target_y = npc.y;
-        let npc_name = npc.template.name.clone();
-        let death_script = npc.template.death_script.clone();
-        let changed = (!hit.is_miss && hp_left > 0).then(|| crate::world::npc_view(npc));
-        let (actor_id, actor_x, actor_y, actor_direction, attack_element) =
-            if let Some(summon) = &summon {
-                (
-                    summon.id.clone(),
-                    summon.x,
-                    summon.y,
-                    summon.direction,
-                    summon.element,
-                )
-            } else {
-                (
-                    player_entity_id(&player.name),
-                    player.x,
-                    player.y,
-                    crate::movement::source_direction_from_vector(
-                        i32::from(target_x) - i32::from(player.x),
-                        i32::from(target_y) - i32::from(player.y),
-                    ),
-                    player.wu_xing_atk,
-                )
-            };
-        let weapon_wear = weapon_wear_life.map_or_else(Default::default, |life| {
-            apply_source_weapon_wear(player, &w.data.items, life)
-        });
-        // 灵兽谷 grades by the pets' share of the damage dealt in the run.
-        let by_pet = summon
-            .as_ref()
-            .is_some_and(|owned| owned.entity_kind == EntityKind::Pet);
-        crate::pet_mount::trials::record_damage(&mut w, &player.map, damage, by_pet);
-        (
-            damage,
-            hit.is_miss,
-            hit.is_crit,
-            npc_name,
-            hp_left,
-            hp_max,
-            target_x,
-            target_y,
-            actor_id,
-            actor_x,
-            actor_y,
-            actor_direction,
-            attack_element,
-            changed,
-            npc_before,
-            death_script,
-            weapon_wear,
-            kill_snapshot,
-        )
     };
 
     if owned_summon.is_none() {
-        player.move_direction = actor_direction;
+        crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                player.move_direction = actor_direction;
+            })
+        })
+        .await;
     }
     // `NM_SPC_EQUIP_ITEM` for the worn weapon.
     let wear_events = weapon_wear_events(player, weapon_wear);
@@ -2425,29 +2467,49 @@ async fn process_player_npc_damage(
             source_outcome,
         )
     };
-    *player = actor_after;
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |_, player| {
+            *player = actor_after;
+        })
+    })
+    .await;
     let leveled_up = player.level != actor_level_before;
     let actor_fetch = rewards
         .get(&player.name)
         .is_some_and(|reward| reward.fetch_on_kill);
     let fetch_maxima = {
-        let world = world.lock().await;
-        crate::equipment::recalculate_player(
-            player,
-            &world.data.items,
-            crate::inventory::source_local_day(),
-        );
-        crate::effects::clamp_player_resources(player, &world.data.skills);
-        world.data.mounts.synchronize_player(player);
-        let stats = if leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills)
-        } else {
-            crate::effects::effective_player_stats(player, &world.data.skills)
-        };
-        [stats.life_max, stats.thew_max, stats.mana_max]
+        // A world job (stage 3a, `session::world_job`).
+        let job_result = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+                let world = &mut *job_world;
+                crate::equipment::recalculate_player(
+                    player,
+                    &world.data.items,
+                    crate::inventory::source_local_day(),
+                );
+                crate::effects::clamp_player_resources(player, &world.data.skills);
+                world.data.mounts.synchronize_player(player);
+                let stats = if leveled_up {
+                    crate::effects::refill_player_resources_to_effective_max(
+                        player,
+                        &world.data.skills,
+                    )
+                } else {
+                    crate::effects::effective_player_stats(player, &world.data.skills)
+                };
+                [stats.life_max, stats.thew_max, stats.mana_max]
+            })
+        })
+        .await;
+        job_result
     };
     if actor_fetch {
-        crate::effects::apply_equipment_fetch_with_maxima(player, fetch_maxima);
+        crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                crate::effects::apply_equipment_fetch_with_maxima(player, fetch_maxima);
+            })
+        })
+        .await;
     }
     let new_level = player.level;
     rewards.remove(&player.name);
