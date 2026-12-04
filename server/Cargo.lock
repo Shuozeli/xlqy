@@ -389,6 +389,7 @@ dependencies = [
  "engine-net",
  "engine-persist",
  "engine-session",
+ "engine-space",
  "futures-util",
  "rusqlite",
  "tokio",
@@ -481,6 +482,10 @@ dependencies = [
  "tokio",
  "tracing",
 ]
+
+[[package]]
+name = "engine-space"
+version = "0.1.0"
 
 [[package]]
 name = "errno"
