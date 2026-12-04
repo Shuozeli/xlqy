@@ -2,7 +2,7 @@
 //!
 //! "Silent" means no inbound WebSocket message, not no complete frame: the
 //! server sends a large frame as messages of at most 32 KiB
-//! (`WS_MESSAGE_MAX_BYTES` in the server's `ws/link_liveness.rs`), so a
+//! (`engine_net::liveness::Limits::message_max_bytes` on the server), so a
 //! slow link still delivering a 2 MB catalogue is not mistaken for a dead
 //! one (2026-11-23: it was, and a remembered login or reconnect below about
 //! 190 KB/s retried forever).

@@ -222,8 +222,12 @@ fn production_serving_boundary_cannot_emit_json() {
     // of 2026-11-23) sends binary frames only (a large frame as several binary
     // messages, also 2026-11-23) and rejects inbound text frames.
     let pump = fs::read_to_string(engine_root.join("net/src/liveness.rs")).expect("read ws pump");
-    assert!(pump.contains("send_bounded(socket, Message::Binary(message))"));
-    assert!(pump.matches("send_frame(&mut socket, data)").count() == 2);
+    assert!(pump.contains("send_bounded(socket, limits, Message::Binary(message))"));
+    assert!(
+        pump.matches("send_frame(&mut socket, &limits, data)")
+            .count()
+            == 2
+    );
     assert!(pump.contains("Some(Ok(Message::Text(_)))"));
     assert!(!pump.contains("Message::Text(") || pump.matches("Message::Text(").count() == 1);
 

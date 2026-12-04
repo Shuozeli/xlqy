@@ -79,7 +79,7 @@ fn the_backoff_fires_once_when_its_deadline_passes() {
     assert_eq!([early, on_time, again], [false, true, false]);
 }
 
-/// The largest WebSocket message the server sends (`WS_MESSAGE_MAX_BYTES`).
+/// The largest WebSocket message the server sends (`Limits::message_max_bytes`).
 const SERVER_MESSAGE_MAX_BYTES: f64 = 32.0 * 1024.0;
 
 /// Milliseconds a link of `bytes_per_second` takes to deliver `bytes`.
