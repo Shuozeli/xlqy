@@ -1109,16 +1109,6 @@ impl AttackPublication {
 /// Resolve a source physical player hit and enqueue it to the victim's owning
 /// authenticated session. The victim session owns damage, death, punishment,
 /// persistence, and only then the public map outcome.
-pub async fn process_pvp_basic_attack(
-    target_id: &str,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    ability: &str,
-) -> Result<bool> {
-    process_pvp_basic_attack_in(target_id, player, &mut *world.lock().await, ability)
-}
-
-/// [`process_pvp_basic_attack`] on the world itself (inside a world job).
 pub fn process_pvp_basic_attack_in(
     target_id: &str,
     player: &mut PlayerState,
@@ -1364,23 +1354,6 @@ pub async fn process_attack(
 /// The target owner's PK relations are authoritative, but summon life is map
 /// runtime state: death grants no contribution, loot, task credit, EXP,
 /// numen, honor, or durable victim mutation.
-pub async fn process_summon_target_attack(
-    target_id: &str,
-    player: &PlayerState,
-    world: &SharedWorld,
-    action_kind: ActionKind,
-    ability: &str,
-) -> Result<Option<AttackResult>> {
-    process_summon_target_attack_in(
-        target_id,
-        player,
-        &mut *world.lock().await,
-        action_kind,
-        ability,
-    )
-}
-
-/// [`process_summon_target_attack`] on the world itself (inside a world job).
 pub fn process_summon_target_attack_in(
     target_id: &str,
     player: &PlayerState,
