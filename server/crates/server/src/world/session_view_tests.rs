@@ -69,7 +69,7 @@ fn resting_moves_the_view_out_of_the_handler() {
         &[],
         &[],
     );
-    visibility.visible_ids.insert("entity/npc/视野怪".into());
+    visibility.visible_ids.introduce("entity/npc/视野怪".into());
     let mut subscription = Some(MapSubscription {
         map_id: viewer.map.clone(),
         from_seq: 7,
@@ -79,7 +79,7 @@ fn resting_moves_the_view_out_of_the_handler() {
     let view = SessionView::rest(&viewer, &mut visibility, &mut subscription);
 
     // Assert
-    assert!(view.visibility.visible_ids.contains("entity/npc/视野怪"));
+    assert!(view.visibility.visible_ids.knows("entity/npc/视野怪"));
     assert_eq!(
         view.subscription,
         Some(MapSubscription {
