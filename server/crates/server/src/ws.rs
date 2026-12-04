@@ -735,6 +735,11 @@ async fn index_handler() -> impl IntoResponse {
 /// unauthenticated peers from allocating large per-connection buffers.
 const MAX_WS_CLIENT_MESSAGE_BYTES: usize = 256 * 1024;
 
+/// XLQY ships the engine's link limits unchanged: they were tuned on its
+/// players' slow China-Tokyo links (32 KiB messages, a second of write time
+/// per 32 KiB, a ping every 15 s and a 45 s silence limit).
+const LINK_LIMITS: engine_net::liveness::Limits = engine_net::liveness::Limits::DEFAULT;
+
 async fn ws_handler(
     headers: HeaderMap,
     ws: WebSocketUpgrade,
@@ -795,7 +800,8 @@ async fn handle_ws(
     // is dropped, which ends the session through its normal save path. The
     // pump is aborted with `link`, also by a panic, so the socket never
     // outlives its session.
-    let (mut ws_send, mut ws_recv, link) = engine_net::connection::open(socket, Some(localize));
+    let (mut ws_send, mut ws_recv, link) =
+        engine_net::connection::open(socket, LINK_LIMITS, Some(localize));
 
     let world = state.world;
     let storage_url = state.storage_url;

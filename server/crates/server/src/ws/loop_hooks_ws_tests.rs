@@ -340,7 +340,7 @@ pub(super) async fn send(ws: &mut Ws, message: C2sMsg) -> Result<()> {
 
 /// The next server write as one buffer, as it was before large frames were
 /// split: binary messages are joined until they end on a frame boundary
-/// (the server sends a frame larger than `WS_MESSAGE_MAX_BYTES` as several
+/// (the server sends a frame larger than `Limits::message_max_bytes` as several
 /// messages; one message may still carry several small frames).
 pub(super) async fn next_frame(ws: &mut Ws) -> Result<Vec<u8>> {
     let mut pending = Vec::new();
