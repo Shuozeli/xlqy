@@ -34,7 +34,7 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = items;
+    world.data_mut().items = items;
     let world = Arc::new(tokio::sync::Mutex::new(world));
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
@@ -162,7 +162,7 @@ fn maintenance_world(items: ItemCatalogue) -> crate::world::SharedWorld {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = items;
+    world.data_mut().items = items;
     Arc::new(tokio::sync::Mutex::new(world))
 }
 

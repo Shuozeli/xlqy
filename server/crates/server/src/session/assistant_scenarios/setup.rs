@@ -180,13 +180,13 @@ fn train(world: &World, player: &mut PlayerState, level: u8) -> Result<()> {
         player.level == level,
         "training did not reach level {level}"
     );
-    crate::starter_pack::skills::learn_reached(player, &world.skills);
+    crate::starter_pack::skills::learn_reached(player, &world.data.skills);
     crate::equipment::recalculate_player(
         player,
-        &world.items,
+        &world.data.items,
         crate::inventory::source_local_day(),
     );
-    crate::effects::refill_player_resources_to_effective_max(player, &world.skills);
+    crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills);
     Ok(())
 }
 
@@ -212,21 +212,21 @@ pub(super) fn build_world(maps: &[String]) -> Result<World> {
         crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &task_ir)?;
     let items = crate::items::ItemCatalogue::load(&data)?;
     let mut world = World::new(templates, skills, passability, mounts);
-    world.task_ir = Some(task_ir);
-    world.task_objectives = task_objectives;
-    world.source_portals = crate::teleport::SourcePortalCatalogue::load(&data)?;
+    world.data_mut().task_ir = Some(task_ir);
+    world.data_mut().task_objectives = task_objectives;
+    world.data_mut().source_portals = crate::teleport::SourcePortalCatalogue::load(&data)?;
     world.source_drops = crate::loot::SourceDropCatalogue::load(&data)?;
     world.source_death_scripts = crate::death_scripts::SourceDeathScriptCatalogue::load(&data)?;
-    world.pets = crate::pets::PetCatalogue::load(&data, &items)?;
+    world.data_mut().pets = crate::pets::PetCatalogue::load(&data, &items)?;
     world.source_gathering = crate::gathering::SourceGatheringCatalogue::load(&data, &items)?;
-    world.items = items;
+    world.data_mut().items = items;
     for map in maps {
         ensure!(
-            world.passability.contains_map(map),
+            world.data.passability.contains_map(map),
             "unknown map {map} in scenario"
         );
         let mut instance = crate::world::MapInstance::new(map.clone());
-        instance.pk_mode = world.source_portals.pk_mode(map);
+        instance.pk_mode = world.data.source_portals.pk_mode(map);
         world.maps.insert(map.clone(), instance);
     }
     world.simulation_clock = engine_clock::controlled_clock_at(START_UNIX_MS);
@@ -236,7 +236,7 @@ pub(super) fn build_world(maps: &[String]) -> Result<World> {
 
 pub(super) fn ensure_passable(world: &World, map: &str, x: u16, y: u16, what: &str) -> Result<()> {
     ensure!(
-        world.passability.is_passable(map, x, y, false),
+        world.data.passability.is_passable(map, x, y, false),
         "{what} at {map} ({x}, {y}) is not on a passable source cell"
     );
     Ok(())
@@ -244,6 +244,7 @@ pub(super) fn ensure_passable(world: &World, map: &str, x: u16, y: u16, what: &s
 
 fn template_id_for(world: &World, name: &str, template_id: Option<&str>) -> Result<String> {
     let mut matches: Vec<_> = world
+        .data
         .npc_templates
         .values()
         .filter(|template| template.name == name)
@@ -296,6 +297,7 @@ fn validate_npc_names(world: &World, names: &[String]) -> Result<()> {
     for name in names {
         ensure!(
             world
+                .data
                 .npc_templates
                 .values()
                 .any(|template| &template.name == name),
@@ -308,7 +310,7 @@ fn validate_npc_names(world: &World, names: &[String]) -> Result<()> {
 fn validate_item_names(world: &World, names: &[String]) -> Result<()> {
     for name in names {
         ensure!(
-            world.items.definition(name).is_some(),
+            world.data.items.definition(name).is_some(),
             "filter name {name} is not a catalogue item"
         );
     }
@@ -469,10 +471,11 @@ pub(super) fn add_bag_items(
 ) -> Result<()> {
     for entry in &state.bag {
         let item = world
+            .data
             .items
             .new_slot(&entry.item, entry.quantity)
             .with_context(|| format!("unknown bag item {}", entry.item))?;
-        crate::inventory::add_to_bag(&mut player.inventory, &world.items, item)
+        crate::inventory::add_to_bag(&mut player.inventory, &world.data.items, item)
             .map_err(|error| anyhow::anyhow!("cannot add {}: {}", entry.item, error.0))?;
     }
     if let Some(fill) = &state.fill_bag {
@@ -485,6 +488,7 @@ pub(super) fn add_bag_items(
                 continue;
             }
             let mut item = world
+                .data
                 .items
                 .new_slot(&fill.item, 1)
                 .with_context(|| format!("unknown fill item {}", fill.item))?;

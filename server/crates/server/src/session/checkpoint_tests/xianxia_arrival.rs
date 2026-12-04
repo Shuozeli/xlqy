@@ -32,7 +32,7 @@ async fn arrive_at_xianxia_from_hangzhou() -> Fixture {
         crate::passability::PassabilityMap::load(&data),
         crate::mounts::MountCatalogue::default(),
     );
-    world.source_portals = SourcePortalCatalogue::load(&data).expect("source portals");
+    world.data_mut().source_portals = SourcePortalCatalogue::load(&data).expect("source portals");
     let clock = controlled_clock_at(1_000_000);
     clock.pause().expect("pause arrival fixture clock");
     world.set_simulation_clock(clock.clone());

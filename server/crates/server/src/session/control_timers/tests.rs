@@ -77,11 +77,11 @@ async fn world_with_caster(player: &PlayerState) -> SharedWorld {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::load(&data).unwrap(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "施法怪".into(),
         Arc::new(NpcTemplate {
             name: "施法怪".into(),
@@ -194,7 +194,7 @@ async fn expired_root_projects_zero_seconds() {
     let mut player = player();
     let world = world_with_caster(&player).await;
     npc_hit(&mut player, &world, NpcAttackKind::Magic).await;
-    let skills = world.lock().await.skills.clone();
+    let skills = world.lock().await.data.skills.clone();
 
     // Act: three source SpcOnTimer seconds.
     tick_player_effects(&mut player, &skills, 3);

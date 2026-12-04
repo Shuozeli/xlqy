@@ -55,6 +55,7 @@ fn can_walk_out(world: &World, from: (u16, u16)) -> bool {
         .iter()
         .any(|to| {
             world
+                .data
                 .passability
                 .find_source_path_with_occupancy(MAP, from.0, from.1, to.0, to.1, false, &occupancy)
                 .is_some_and(|path| path.waypoints.len() > 2)
@@ -68,9 +69,10 @@ fn the_pocket_beside_the_smith_is_passable_but_sealed() {
 
     // Act
     let passable = world
+        .data
         .passability
         .is_passable(MAP, POCKET.0, POCKET.1, false);
-    let open = world.passability.is_open_point(
+    let open = world.data.passability.is_open_point(
         MAP,
         POCKET.0,
         POCKET.1,
@@ -81,6 +83,7 @@ fn the_pocket_beside_the_smith_is_passable_but_sealed() {
 
     // Assert
     assert!(!world
+        .data
         .passability
         .is_passable(MAP, FALLBACK.0, FALLBACK.1, false));
     assert!(passable && !open);
@@ -100,7 +103,7 @@ fn the_blocked_fallback_is_repaired_to_a_point_the_player_can_walk_from() {
     let at = (player.x, player.y);
     assert_ne!(at, POCKET);
     assert!(
-        world.passability.is_passable(MAP, at.0, at.1, false),
+        world.data.passability.is_passable(MAP, at.0, at.1, false),
         "{at:?}"
     );
     assert!(can_walk_out(&world, at), "{at:?}");

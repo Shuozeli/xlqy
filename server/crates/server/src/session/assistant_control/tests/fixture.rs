@@ -37,7 +37,7 @@ impl Fixture {
             passability,
             crate::mounts::MountCatalogue::load(&data).unwrap(),
         );
-        world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+        world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.maps.insert(
             player.map.clone(),
             crate::world::MapInstance::new(player.map.clone()),
@@ -87,9 +87,9 @@ impl Fixture {
 
     pub async fn mounted(&mut self) {
         let w = self.world.lock().await;
-        self.player.inventory.equip[8] = Some(w.items.new_slot("浮云", 1).unwrap());
+        self.player.inventory.equip[8] = Some(w.data.items.new_slot("浮云", 1).unwrap());
         self.player.mount_active = true;
-        w.mounts.synchronize_player(&mut self.player);
+        w.data.mounts.synchronize_player(&mut self.player);
         assert!(self.player.is_mounted());
     }
 

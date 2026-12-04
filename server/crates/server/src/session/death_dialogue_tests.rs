@@ -56,8 +56,9 @@ fn death_dialogue_world(player: &PlayerState) -> SharedWorld {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.task_ir = Some(crate::task_ir::TaskIrCatalogue::load(&data).expect("selected task IR"));
-    world.source_portals =
+    world.data_mut().task_ir =
+        Some(crate::task_ir::TaskIrCatalogue::load(&data).expect("selected task IR"));
+    world.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("selected source maps");
     world.maps.insert(
         player.map.clone(),
@@ -181,7 +182,13 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
         let mut world = world.lock().await;
         let online_players = world.source_connection_snapshot();
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -189,11 +196,9 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         dialogue
             .respond_with_authoritative_world_runtime_input(
                 &interaction_id,
@@ -225,7 +230,13 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
         let mut world = world.lock().await;
         let online_players = world.source_connection_snapshot();
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -233,11 +244,9 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         dialogue
             .resume_source_sleep_with_authoritative_world_runtime(
                 &mut player,
@@ -295,7 +304,13 @@ fn respond_in_world(
     let choice_id = choices[ordinal].id.clone();
     let online_players = world.source_connection_snapshot();
     let crate::world::World {
+        data: game_data,
         maps,
+        source_drops,
+        source_death_scripts,
+        ..
+    } = world;
+    let crate::world::GameData {
         task_ir,
         task_objectives,
         items,
@@ -303,11 +318,9 @@ fn respond_in_world(
         skills,
         source_portals,
         passability,
-        source_drops,
         source_flowers,
-        source_death_scripts,
         ..
-    } = world;
+    } = &**game_data;
     dialogue
         .respond_with_authoritative_world_runtime_input(
             interaction_id,
@@ -339,7 +352,13 @@ fn resume_in_world(
 ) -> crate::task_ir::DialogueAdvance {
     let online_players = world.source_connection_snapshot();
     let crate::world::World {
+        data: game_data,
         maps,
+        source_drops,
+        source_death_scripts,
+        ..
+    } = world;
+    let crate::world::GameData {
         task_ir,
         task_objectives,
         items,
@@ -347,11 +366,9 @@ fn resume_in_world(
         skills,
         source_portals,
         passability,
-        source_drops,
         source_flowers,
-        source_death_scripts,
         ..
-    } = world;
+    } = &**game_data;
     dialogue
         .resume_source_sleep_with_authoritative_world_runtime(
             player,

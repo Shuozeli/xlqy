@@ -25,7 +25,7 @@ fn fixture() -> (World, PlayerState, CompanionTarget) {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         NpcTemplate {
             template_id: "enemy".into(),
@@ -189,7 +189,7 @@ fn assistant_companions_repeating_same_assignment_is_idempotent() {
 fn assistant_companions_keep_the_source_target_inside_city_ground() {
     // Arrange: source AutoAttack assigns both companions without a city test.
     let (mut world, player, token) = fixture();
-    world.passability.insert_test_map_with_city(
+    world.data_mut().passability.insert_test_map_with_city(
         &player.map,
         64,
         64,
@@ -200,6 +200,7 @@ fn assistant_companions_keep_the_source_target_inside_city_ground() {
     enemy.x = 320;
     enemy.y = 320;
     assert!(world
+        .data
         .passability
         .source_city_contains(&player.map, 320, 320));
     // Act

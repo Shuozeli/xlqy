@@ -4,15 +4,15 @@ use xlqy3_shared::models::*;
 
 async fn equip_mount(f: &mut Fixture, mounted: bool) {
     let w = f.world.lock().await;
-    f.player.inventory.equip[8] = Some(w.items.new_slot("浮云", 1).unwrap());
+    f.player.inventory.equip[8] = Some(w.data.items.new_slot("浮云", 1).unwrap());
     f.player.mount_active = mounted;
-    w.mounts.synchronize_player(&mut f.player);
+    w.data.mounts.synchronize_player(&mut f.player);
     assert_eq!(f.player.is_mounted(), mounted);
 }
 
 async fn add_danger(f: &mut Fixture, chasing: bool) {
     let mut w = f.world.lock().await;
-    w.npc_templates.insert(
+    w.data_mut().npc_templates.insert(
         "危险怪".into(),
         NpcTemplate {
             name: "危险怪".into(),
@@ -275,6 +275,7 @@ async fn confirmed_stand_and_sit_retire_old_navigation_before_later_movement_tic
     {
         let mut w = f.world.lock().await;
         let path = w
+            .data
             .passability
             .find_source_path(&f.player.map, 100, 100, 1800, 1000, false)
             .unwrap();

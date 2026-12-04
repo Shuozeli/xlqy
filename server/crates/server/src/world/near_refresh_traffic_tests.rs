@@ -38,12 +38,20 @@ fn production_world(maps: &[&str]) -> World {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.source_map_npcs = SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
+    world.data_mut().source_map_npcs =
+        SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
     let mut rng = rand::rngs::StdRng::seed_from_u64(7);
     for map_name in maps {
         let npcs = world
+            .data
             .source_map_npcs
-            .instantiate_map(map_name, &world.npc_templates, &world.passability, false, &mut rng)
+            .instantiate_map(
+                map_name,
+                &world.data.npc_templates,
+                &world.data.passability,
+                false,
+                &mut rng,
+            )
             .expect("instantiate map");
         let mut map = MapInstance::new((*map_name).to_string());
         map.npcs = npcs;
@@ -151,7 +159,11 @@ fn edge_walks_refresh_no_more_often_and_carry_the_far_strip() {
     let world = production_world(&MAPS);
     let mut walks = Vec::new();
     for map in MAPS {
-        let size = world.passability.world_size(map).expect("obstacle grid");
+        let size = world
+            .data
+            .passability
+            .world_size(map)
+            .expect("obstacle grid");
         let (w, h) = (size.width as u16, size.height as u16);
         for inset in [40_u16, 400] {
             let (l, t, r, b) = (inset, inset, w - inset, h - inset);

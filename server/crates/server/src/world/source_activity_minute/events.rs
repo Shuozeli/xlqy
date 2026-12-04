@@ -49,6 +49,7 @@ impl World {
             // Remake rule: a permanently open activity keeps its roster
             // (`always_open`) instead of running its timed procedure.
             if self
+                .data
                 .event_calendar
                 .event_always_open(info.event, now.date_naive())
             {
@@ -63,7 +64,8 @@ impl World {
         }
         self.maintain_always_open_activities(now.date_naive(), &mut rand::thread_rng());
         global_experience.map(|value| {
-            self.event_calendar
+            self.data
+                .event_calendar
                 .scale(
                     MultiplierKind::GlobalExp,
                     now.date_naive(),
@@ -95,11 +97,13 @@ impl World {
             Some(EventOverride::Stopped { until_ms }) if now_ms < until_ms => None,
             Some(EventOverride::Stopped { .. }) => {
                 self.event_overrides.remove(&event);
-                self.event_calendar
+                self.data
+                    .event_calendar
                     .event_enabled(event, now.date_naive())
                     .then_some(now)
             }
             None => self
+                .data
                 .event_calendar
                 .event_enabled(event, now.date_naive())
                 .then_some(now),
@@ -141,7 +145,7 @@ impl World {
     pub(crate) fn start_minute_event(&mut self, event: MinuteEvent) {
         let now_ms = self.simulation_clock.unix_time_ms();
         let today = crate::inventory::source_local_datetime_at(now_ms).date_naive();
-        if self.event_calendar.event_always_open(event, today) {
+        if self.data.event_calendar.event_always_open(event, today) {
             // Already permanently open; a timed replay would only reset it.
             return;
         }
@@ -159,6 +163,7 @@ impl World {
         let now_ms = self.simulation_clock.unix_time_ms();
         let now = crate::inventory::source_local_datetime_at(now_ms);
         if self
+            .data
             .event_calendar
             .event_always_open(event, now.date_naive())
         {
@@ -220,7 +225,7 @@ mod tests {
             .position(|info| info.event == MinuteEvent::QiXingDong)
             .unwrap();
         calendar.events[index].enabled = false;
-        world.event_calendar = calendar;
+        world.data_mut().event_calendar = calendar;
 
         // Act
         world.run_source_minute_events(crate::inventory::source_local_datetime_at(now_ms));
@@ -282,6 +287,7 @@ mod tests {
         let now_ms = local_ms((2026, 11, 19), (20, 30));
         let mut world = world_at(now_ms);
         world
+            .data_mut()
             .event_calendar
             .multipliers
             .push(crate::operations::calendar::Multiplier {

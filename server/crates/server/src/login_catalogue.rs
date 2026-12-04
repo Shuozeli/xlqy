@@ -88,15 +88,16 @@ pub fn frame_for_session(
     locale: Locale,
     client_hash: u64,
 ) -> Option<Arc<Vec<u8>>> {
-    if world.login_catalogues.get(locale).is_some() {
-        return world.login_catalogues.frame_for(locale, client_hash);
+    if world.data.login_catalogues.get(locale).is_some() {
+        return world.data.login_catalogues.frame_for(locale, client_hash);
     }
     Some(Arc::new(crate::snapshot::encode_catalogue_localized(
-        &world.items,
-        &world.skills,
-        &world.crafting,
-        &world.npc_templates,
+        &world.data.items,
+        &world.data.skills,
+        &world.data.crafting,
+        &world.data.npc_templates,
         world
+            .data
             .task_ir
             .as_ref()
             .expect("runtime loads task IR before accepting clients"),

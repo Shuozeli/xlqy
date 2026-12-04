@@ -674,6 +674,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     for ground in &scenario.state.ground_items {
         setup::ensure_passable(&world, &player.map, ground.x, ground.y, &ground.item)?;
         let item = world
+            .data
             .items
             .new_slot(&ground.item, ground.quantity)
             .with_context(|| format!("unknown ground item {}", ground.item))?;

@@ -61,13 +61,13 @@ async fn catch_fixture(
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world.debug_random_seed = Some(seed);
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     let template_id = format!("npc-template/test/{monster}");
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         template_id.clone(),
         NpcTemplate {
             template_id: template_id.clone(),
@@ -202,7 +202,7 @@ async fn catch_skill_always_captures_an_eligible_full_hp_monster() {
         let mut f = catch_fixture(seed, "山鸡", 3, 10).await;
         {
             let world = f.world.lock().await;
-            let definition = world.items.definition("山鸡").expect("山鸡 pet item");
+            let definition = world.data.items.definition("山鸡").expect("山鸡 pet item");
             assert_eq!(definition.kind.source_id, 8, "山鸡 is a source pet item");
             assert_eq!(bag_count(&f.player, "山鸡"), 0);
         }
@@ -259,6 +259,7 @@ async fn catch_skill_still_rejects_a_monster_with_no_pet_item() {
         .world
         .lock()
         .await
+        .data
         .items
         .definition("不可捕捉测试怪")
         .is_none());

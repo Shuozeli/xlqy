@@ -284,6 +284,7 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
     let (run_id, revision, old_waypoints) = {
         let mut world = f.world.lock().await;
         let path = world
+            .data
             .passability
             .find_source_path(&f.player.map, 100, 100, 1_800, 1_000, false)
             .unwrap();
@@ -435,7 +436,7 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
     let (target_a, run_id, revision) = {
         let mut w = f.world.lock().await;
         for (id, name) in [("combat-a", "强盗"), ("combat-b", "山狼")] {
-            w.npc_templates.insert(
+            w.data_mut().npc_templates.insert(
                 id.into(),
                 NpcTemplate {
                     name: name.into(),
@@ -457,6 +458,7 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
         );
         let target_a = w.maps[&f.player.map].npcs[0].id.clone();
         let path = w
+            .data
             .passability
             .find_source_path(&f.player.map, 100, 100, 1_500, 100, false)
             .unwrap();
@@ -552,6 +554,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
     {
         let mut w = f.world.lock().await;
         let path = w
+            .data
             .passability
             .find_source_path(&f.player.map, 100, 100, 1800, 1000, false)
             .unwrap();

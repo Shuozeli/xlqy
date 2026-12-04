@@ -141,7 +141,7 @@ async fn run_monster_pass(world: &SharedWorld) -> Vec<String> {
     w.maps
         .get_mut(MAP)
         .expect("test map")
-        .process_source_npc_lifecycle(10, &w.passability, &mut rng)
+        .process_source_npc_lifecycle(10, &w.data.passability, &mut rng)
 }
 
 async fn finish(

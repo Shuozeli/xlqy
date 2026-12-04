@@ -20,7 +20,7 @@ fn world() -> World {
         PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(
+    world.data_mut().items = crate::items::ItemCatalogue::load(
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"),
     )
     .expect("items");

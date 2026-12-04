@@ -517,7 +517,7 @@ fn republish_guild_label(world: &mut crate::world::World, target_name: &str) {
     let Some(target) = world.online.get(target_name).cloned() else {
         return;
     };
-    let view = crate::world::player_view(&target, &world.skills);
+    let view = crate::world::player_view(&target, &world.data.skills);
     if let Some(map) = world.maps.get(&target.map) {
         map.broadcast(xlqy3_shared::models::S2cMsg::NpcChanged { npc: view });
     }
@@ -642,13 +642,13 @@ pub(crate) async fn register_online_player(
     );
     if let Some(map) = world.maps.get(&player.map) {
         map.broadcast(S2cMsg::NpcSpawned {
-            npc: crate::world::player_view(player, &world.skills),
+            npc: crate::world::player_view(player, &world.data.skills),
         });
     }
     world.publish_distant_team_actor_event(
         player,
         &S2cMsg::NpcSpawned {
-            npc: crate::world::player_view(player, &world.skills),
+            npc: crate::world::player_view(player, &world.data.skills),
         },
     );
     world.set_guild_member_presence(player, true);
@@ -664,7 +664,7 @@ pub(crate) async fn register_online_player(
 /// connection rejoins in place, with the leadership they held and the
 /// team's distribution modes, and nobody reads a leave notice.
 fn resume_team_slot(world: &mut crate::world::World, player: &PlayerState) {
-    let life_max = crate::effects::effective_player_stats(player, &world.skills).life_max;
+    let life_max = crate::effects::effective_player_stats(player, &world.data.skills).life_max;
     let Some((team_update, members)) = world.parties.resume(player, life_max) else {
         return;
     };
@@ -2136,6 +2136,7 @@ fn apply_source_newcomer_onboarding(
     );
     let before = player.clone();
     let ir = world
+        .data
         .task_ir
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable during onboarding"))?;
@@ -2165,9 +2166,9 @@ fn apply_source_newcomer_onboarding(
     )?;
     let advance = dialogue.start_with_runtime(
         player,
-        &world.task_objectives,
-        &world.items,
-        &world.skills,
+        &world.data.task_objectives,
+        &world.data.items,
+        &world.data.skills,
         ir,
     )?;
     anyhow::ensure!(
@@ -2754,9 +2755,11 @@ pub(crate) async fn knock_off_mount_after_hit(
 ) -> bool {
     let world = world.lock().await;
     let now = world.simulation_clock.now();
-    let ground_passable = world
-        .passability
-        .is_passable(&player.map, player.x, player.y, false);
+    let ground_passable =
+        world
+            .data
+            .passability
+            .is_passable(&player.map, player.x, player.y, false);
     let roll = rng.gen_range(1..=5u8);
     if !crate::mounts::source_hit_knocks_off_mount(player, life_before, ground_passable, now, roll)
     {
@@ -2764,7 +2767,7 @@ pub(crate) async fn knock_off_mount_after_hit(
     }
     player.mount_active = false;
     player.last_mount_toggle = Some(now);
-    world.mounts.synchronize_player(player);
+    world.data.mounts.synchronize_player(player);
     true
 }
 
@@ -3137,11 +3140,16 @@ fn authorize_shop(
     shop_id: &str,
     npc_id: &str,
 ) -> std::result::Result<(crate::shop::ShopDefinition, String), &'static str> {
-    let shop = world.shops.shop(shop_id).ok_or("unknown-shop")?.clone();
+    let shop = world
+        .data
+        .shops
+        .shop(shop_id)
+        .ok_or("unknown-shop")?
+        .clone();
     if shop.kind == ShopKind::Normal {
         if npc_id.is_empty() {
             let map_pk_mode = world.maps.get(&player.map).map(|map| map.pk_mode);
-            crate::shop::authorize_assistant_transaction(&world.shops, map_pk_mode, shop_id)
+            crate::shop::authorize_assistant_transaction(&world.data.shops, map_pk_mode, shop_id)
                 .map_err(|error| error.0)?;
             return Ok((shop, String::new()));
         }
@@ -3152,6 +3160,7 @@ fn authorize_shop(
     }
     if shop.kind == ShopKind::Cash && shop.global_access {
         world
+            .data
             .shops
             .authorize(shop_id, &player.map, None)
             .map_err(|error| error.0)?;
@@ -3167,6 +3176,7 @@ fn authorize_shop(
         .name
         .clone();
     world
+        .data
         .shops
         .authorize(shop_id, &player.map, Some(&npc_name))
         .map_err(|error| error.0)?;
@@ -3316,12 +3326,13 @@ fn source_repeat_attack_in_reach(
     {
         return true;
     }
-    if !world.passability.contains_map(&player.map) {
+    if !world.data.passability.contains_map(&player.map) {
         return false;
     }
     let mounted = player.is_mounted();
     let occupancy = crate::world::source_player_path_occupancy(world, &player.map, mounted);
     world
+        .data
         .passability
         .find_source_path_with_occupancy(
             &player.map,
@@ -3452,7 +3463,7 @@ async fn begin_attack_cycle(
                             target,
                             player,
                             pk_mode,
-                            &world.pk_rules,
+                            &world.data.pk_rules,
                             same_party,
                         ) && (!require_source_approach_range
                             || source_repeat_attack_in_reach(&world, player, (target.x, target.y)))
@@ -3653,7 +3664,7 @@ async fn advance_basic_attack_inner(
                                 target,
                                 player,
                                 pk_mode,
-                                &world.pk_rules,
+                                &world.data.pk_rules,
                                 same_party,
                             )
                             .then_some(())
@@ -3892,11 +3903,11 @@ pub(crate) async fn advance_basic_attack(
         if let Some(map) = world.maps.get(&player.map) {
             let event = if before.map != player.map {
                 S2cMsg::NpcSpawned {
-                    npc: crate::world::player_view(player, &world.skills),
+                    npc: crate::world::player_view(player, &world.data.skills),
                 }
             } else {
                 S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.skills),
+                    npc: crate::world::player_view(player, &world.data.skills),
                 }
             };
             map.broadcast(event);
@@ -4308,7 +4319,7 @@ async fn advance_effect_tick_inner(
         // `m_Check[10]++`: one more free world-chat line.
         crate::world_chat::grant_free_world_line(player);
         // SubEquipWear(Spc, 0, TRUE): natural wear adds each piece's 单位伤害.
-        crate::combat::apply_source_armour_wear(player, &w.items, 0, true)
+        crate::combat::apply_source_armour_wear(player, &w.data.items, 0, true)
     } else {
         crate::equipment::WeaponWearOutcome::default()
     };
@@ -4342,21 +4353,21 @@ async fn advance_effect_tick_inner(
         if flag_outcome.attributes_changed {
             crate::equipment::recalculate_player(
                 player,
-                &world.items,
+                &world.data.items,
                 crate::inventory::source_local_day(),
             );
-            crate::effects::clamp_player_resources(player, &world.skills);
+            crate::effects::clamp_player_resources(player, &world.data.skills);
         }
         if flag_outcome.leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.skills);
+            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills);
         }
         let result = crate::effects::tick_player_effects_with_item_catalogue(
             player,
-            &world.skills,
-            &world.items,
+            &world.data.skills,
+            &world.data.items,
             1,
         );
-        let stats = crate::effects::effective_player_stats(player, &world.skills);
+        let stats = crate::effects::effective_player_stats(player, &world.data.skills);
         (
             result.changed,
             result.inventory_changed,
@@ -4401,8 +4412,8 @@ async fn advance_effect_tick_inner(
                 pending.action,
                 &pending.recipe,
                 player,
-                &world.crafting,
-                &world.items,
+                &world.data.crafting,
+                &world.data.items,
                 crate::inventory::source_local_day(),
                 &mut rand::thread_rng(),
             );
@@ -4427,9 +4438,15 @@ async fn advance_effect_tick_inner(
     let (objective_result, party_members) = {
         let world = world.lock().await;
         let result = world
+            .data
             .task_objectives
-            .materialize_item_requirements(player, &world.items)
-            .and_then(|_| world.task_objectives.materialize_timer_requirements(player));
+            .materialize_item_requirements(player, &world.data.items)
+            .and_then(|_| {
+                world
+                    .data
+                    .task_objectives
+                    .materialize_timer_requirements(player)
+            });
         let party_members = world
             .parties
             .find_by_member(&player.name)
@@ -4473,7 +4490,7 @@ async fn advance_effect_tick_inner(
         let world = world.lock().await;
         let today = crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms());
         crate::pet_mount::rules().is_some_and(|rules| {
-            crate::pet_mount::spring::tick_player(player, &world.items, &rules.spring, today)
+            crate::pet_mount::spring::tick_player(player, &world.data.items, &rules.spring, today)
         })
     };
     // 神兽自动回血 (owner request 2026-11-26): a summoned live 神兽 regains a
@@ -4487,7 +4504,7 @@ async fn advance_effect_tick_inner(
                 npc.entity_kind == EntityKind::Pet && npc.owner_name == player.name && npc.hp > 0
             })
         });
-        crate::pet_mount::divine_regen::tick_player(player, &world.items, summoned)
+        crate::pet_mount::divine_regen::tick_player(player, &world.data.items, summoned)
     };
     let divine_regen_changed = divine_regen.is_some();
     let task_state_changed = player.task_state.transition_seq != task_transition_before;
@@ -4557,8 +4574,8 @@ async fn advance_effect_tick_inner(
 
     {
         let mut world = world.lock().await;
-        let observer_changed = crate::world::player_view(&before, &world.skills)
-            != crate::world::player_view(player, &world.skills);
+        let observer_changed = crate::world::player_view(&before, &world.data.skills)
+            != crate::world::player_view(player, &world.data.skills);
         if world.online.contains_key(&player.name) {
             world.online.insert(player.name.clone(), player.clone());
         }
@@ -4589,7 +4606,7 @@ async fn advance_effect_tick_inner(
             if let Some(map) = world.maps.get(&player.map) {
                 if observer_changed {
                     map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &world.skills),
+                        npc: crate::world::player_view(player, &world.data.skills),
                     });
                 }
             }
@@ -4666,7 +4683,7 @@ async fn advance_effect_tick_inner(
             let world = world.lock().await;
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.skills),
+                    npc: crate::world::player_view(player, &world.data.skills),
                 });
             }
         }
@@ -4819,6 +4836,7 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
         Some(reward) => {
             let score = crate::gathering::source_quality_roll(reward.required_level, rng);
             let mut item = world
+                .data
                 .items
                 .new_slot(&reward.item_name, 1)
                 .with_context(|| {
@@ -4832,6 +4850,7 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
                     error
                 })?;
             let durability_max = world
+                .data
                 .items
                 .definition(&reward.item_name)
                 .map_or(0, |definition| definition.stats.durability_max);
@@ -4870,7 +4889,7 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
             // The selected client immediately merges `SendSpcGetItem` into
             // carry inventory and checks TaskLog. Only a full carry list
             // leaves the received item in the pick slot.
-            if crate::inventory::add_to_bag(&mut player.inventory, &world.items, item.clone())
+            if crate::inventory::add_to_bag(&mut player.inventory, &world.data.items, item.clone())
                 .is_err()
             {
                 player.inventory.cursor = Some(item);
@@ -4909,6 +4928,7 @@ fn apply_source_gathering_random_phase_with_rng<R: Rng>(
             })
         } else {
             world
+                .data
                 .passability
                 .random_source_npc_position(&pending.map_id, rng)
         }
@@ -5109,7 +5129,7 @@ async fn complete_pending_resource_action(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.skills);
+                let view = crate::world::player_view(player, &w.data.skills);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(action.clone());
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
@@ -5161,7 +5181,7 @@ async fn complete_pending_resource_action(
                     for completed in crate::afk::commissions::record_gather(
                         player,
                         catalogue,
-                        &w.items,
+                        &w.data.items,
                         &npc_before.template.name,
                         &pending.map_id,
                         today,
@@ -5237,7 +5257,7 @@ async fn complete_pending_resource_action(
         if w.online.contains_key(&player.name) {
             w.online.insert(player.name.clone(), player.clone());
         }
-        let player_view = crate::world::player_view(player, &w.skills);
+        let player_view = crate::world::player_view(player, &w.data.skills);
         let map = w
             .maps
             .get(&pending.map_id)
@@ -5304,7 +5324,7 @@ async fn advance_owned_pet_hit(
     let before = player.clone();
     let mut rng = rand::rngs::SmallRng::from_entropy();
     let mut world = world.lock().await;
-    let skills = world.skills.clone();
+    let skills = world.data.skills.clone();
     let Some(plan) = world
         .maps
         .get(&hit.map_id)
@@ -5316,7 +5336,7 @@ async fn advance_owned_pet_hit(
         item.kind == 8
             && item.pet_life > 0
             && item.pet_life == plan.target_life_before()
-            && world.items.definition(&item.name).is_some()
+            && world.data.items.definition(&item.name).is_some()
     });
     if !valid_equipped_pet {
         return Ok(Vec::new());
@@ -5389,7 +5409,7 @@ pub(crate) async fn advance_npc_hit(
         let resolved = resolve_npc_player_hit(
             &npc,
             player,
-            &world.skills,
+            &world.data.skills,
             hit.attack_kind,
             &hit.ability,
             &mut rng,
@@ -5416,14 +5436,14 @@ pub(crate) async fn advance_npc_hit(
         if let Some((template, level)) = &resolved.skill {
             crate::effects::apply_npc_skill_to_player(
                 player,
-                &world.skills,
+                &world.data.skills,
                 template,
                 level,
                 npc.template.magic_level,
             );
         }
         player.effects.values[crate::effects::VALUE_SUCK] = resolved.hit.shield_remaining.max(0);
-        let player_stats = crate::effects::effective_player_stats(player, &world.skills);
+        let player_stats = crate::effects::effective_player_stats(player, &world.data.skills);
         let applied = if resolved.hit.is_miss {
             crate::effects::AppliedPlayerDamage::default()
         } else {
@@ -5437,19 +5457,18 @@ pub(crate) async fn advance_npc_hit(
         // Source SpcBeAttackByNpc: SubEquipWear(Spc, Life) on the clamped
         // hit (GameMain.cpp:4909), before the dander gain.
         if !resolved.hit.is_miss {
-            npc_hit_armour_wear =
-                crate::combat::apply_source_armour_wear(
-                    player,
-                    &world.items,
-                    applied.requested,
-                    false,
-                );
+            npc_hit_armour_wear = crate::combat::apply_source_armour_wear(
+                player,
+                &world.data.items,
+                applied.requested,
+                false,
+            );
         }
         // The source applies physical-hit life/mana recovery after damage and
         // sends rebound damage through NpcBeAttackBySpc.
         let reaction = crate::effects::apply_on_hit_reaction(
             player,
-            &world.skills,
+            &world.data.skills,
             applied.requested,
             hit.attack_kind == NpcAttackKind::Magic,
         );
@@ -5481,11 +5500,11 @@ pub(crate) async fn advance_npc_hit(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(player, &world.skills);
-        world.mounts.synchronize_player(player);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        world.data.mounts.synchronize_player(player);
     }
 
     let death_dialogue_start = if died {
@@ -5609,7 +5628,7 @@ pub(crate) async fn advance_npc_hit(
                 map.broadcast(death.clone());
             }
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &world.skills),
+                npc: crate::world::player_view(player, &world.data.skills),
             });
         }
         if let Some(team_update) = team_update {
@@ -5684,6 +5703,7 @@ async fn begin_source_player_death_dialogue(
     let result = async {
         let mut world = world.lock().await;
         let script = world
+            .data
             .task_ir
             .as_ref()
             .and_then(|catalogue| catalogue.script(SOURCE_PLAYER_DEATH_SCRIPT_ID))
@@ -5718,7 +5738,13 @@ async fn begin_source_player_death_dialogue(
         }
         let online_players = world.source_connection_snapshot();
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -5726,11 +5752,9 @@ async fn begin_source_player_death_dialogue(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         let advance = dialogue.start_with_authoritative_world_runtime(
             player,
             task_objectives,
@@ -5889,7 +5913,7 @@ pub(crate) async fn advance_pvp_hit(
                         && target.life > 0
                         && summon.x.abs_diff(target.x) <= crate::world::SOURCE_OWNED_ATTACK_X
                         && summon.y.abs_diff(target.y) <= crate::world::SOURCE_OWNED_ATTACK_Y
-                        && world.passability.is_segment_passable(
+                        && world.data.passability.is_segment_passable(
                             &player.map,
                             summon.x,
                             summon.y,
@@ -5922,19 +5946,20 @@ pub(crate) async fn advance_pvp_hit(
                 level,
                 learned_level,
             } => world
+                .data
                 .skills
                 .get_by_id(skill_id)
                 .cloned()
                 .map(|template| (template, (**level).clone(), *learned_level)),
             _ => None,
         };
-        let player_stats = crate::effects::effective_player_stats(player, &world.skills);
+        let player_stats = crate::effects::effective_player_stats(player, &world.data.skills);
         (
             attacker,
             attacker_id,
             map_pk_mode,
             same_party,
-            world.pk_rules,
+            world.data.pk_rules,
             player_stats,
             skill_effect,
         )
@@ -5962,7 +5987,7 @@ pub(crate) async fn advance_pvp_hit(
         let world = world.lock().await;
         crate::effects::apply_npc_skill_to_player(
             player,
-            &world.skills,
+            &world.data.skills,
             template,
             level,
             *learned_level,
@@ -5985,7 +6010,12 @@ pub(crate) async fn advance_pvp_hit(
         crate::equipment::WeaponWearOutcome::default()
     } else {
         let world_guard = world.lock().await;
-        crate::combat::apply_source_armour_wear(player, &world_guard.items, applied.requested, false)
+        crate::combat::apply_source_armour_wear(
+            player,
+            &world_guard.data.items,
+            applied.requested,
+            false,
+        )
     };
     let died = applied.killed;
     // `RecvSpcBeAttack` / `DelSpcHurt`: rebound (`EFFECT_REBOUND_ATTACK` for
@@ -5998,7 +6028,12 @@ pub(crate) async fn advance_pvp_hit(
             crate::effects::OnHitReaction::default()
         } else {
             let world = world.lock().await;
-            crate::effects::apply_on_hit_reaction(player, &world.skills, applied.requested, magical)
+            crate::effects::apply_on_hit_reaction(
+                player,
+                &world.data.skills,
+                applied.requested,
+                magical,
+            )
         };
     let knocked_off_mount = !died
         && knock_off_mount_after_hit(
@@ -6048,11 +6083,11 @@ pub(crate) async fn advance_pvp_hit(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(player, &world.skills);
-        world.mounts.synchronize_player(player);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        world.data.mounts.synchronize_player(player);
     }
 
     let death_dialogue_start = if died {
@@ -6155,7 +6190,7 @@ pub(crate) async fn advance_pvp_hit(
             world.online.insert(player.name.clone(), player.clone());
         }
         let team_update = world.sync_party_player_projection(player);
-        let player_view = crate::world::player_view(player, &world.skills);
+        let player_view = crate::world::player_view(player, &world.data.skills);
         if let Some(map) = world.maps.get_mut(&player.map) {
             let mut rng = rand::thread_rng();
             for item in &penalty.dropped {
@@ -6362,7 +6397,7 @@ async fn advance_player_skill_effect(
     }
     let (template, level, function, pk_mode, life_max) = {
         let world = world.lock().await;
-        let Some(template) = world.skills.get_by_id(&effect.skill_id).cloned() else {
+        let Some(template) = world.data.skills.get_by_id(&effect.skill_id).cloned() else {
             return Ok(Vec::new());
         };
         let Some(function) = crate::skills::source_skill_function(&template) else {
@@ -6385,7 +6420,7 @@ async fn advance_player_skill_effect(
             return Ok(Vec::new());
         };
         let pk_mode = world.maps.get(&player.map).map_or(1, |map| map.pk_mode);
-        let life_max = crate::effects::effective_player_stats(player, &world.skills).life_max;
+        let life_max = crate::effects::effective_player_stats(player, &world.data.skills).life_max;
         (template, level, function, pk_mode, life_max)
     };
     if (function == crate::skills::SourceSkillFunction::Relive) != player.dead {
@@ -6415,7 +6450,7 @@ async fn advance_player_skill_effect(
         let world = world.lock().await;
         crate::effects::apply_incoming_player_skill(
             player,
-            &world.skills,
+            &world.data.skills,
             &template,
             &level,
             effect.learned_level,
@@ -6457,12 +6492,12 @@ async fn advance_player_skill_effect(
             }
         }
         let team_update = world.sync_party_player_projection(player);
-        if crate::world::player_view(&before, &world.skills)
-            != crate::world::player_view(player, &world.skills)
+        if crate::world::player_view(&before, &world.data.skills)
+            != crate::world::player_view(player, &world.data.skills)
         {
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.skills),
+                    npc: crate::world::player_view(player, &world.data.skills),
                 });
             }
         }
@@ -6751,7 +6786,7 @@ pub(crate) async fn advance_vending_event(
             request.slot,
             request.quantity,
             request.expected_unit_price,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         )
     };
@@ -7054,6 +7089,7 @@ async fn advance_remote_recall_event(
                         && target_party.is_some_and(|party| party.id == party_id);
                     (!same_live_party
                         || !world
+                            .data
                             .source_portals
                             .source_recall_region_matches(&destination_map, &player.map))
                     .then(String::new)
@@ -7136,6 +7172,7 @@ async fn advance_remote_recall_event(
     let portals = world
         .lock()
         .await
+        .data
         .source_portals
         .portal_markers(&player.map);
     let enter_map = S2cMsg::EnterMap {
@@ -7518,7 +7555,7 @@ async fn advance_remote_teammate_mutation_event(
                 let world = world.lock().await;
                 if let Err(error) = crate::inventory::receive_source_item_to_bag(
                     &mut target.inventory,
-                    &world.items,
+                    &world.data.items,
                     item.clone(),
                 ) {
                     let _ = response.send(Err(error.to_string()));
@@ -7545,11 +7582,11 @@ async fn advance_remote_teammate_mutation_event(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             &mut target,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(&mut target, &world.skills);
-        world.mounts.synchronize_player(&mut target);
+        crate::effects::clamp_player_resources(&mut target, &world.data.skills);
+        world.data.mounts.synchronize_player(&mut target);
     }
 
     let (commit, committed) = tokio::sync::oneshot::channel();
@@ -7691,12 +7728,12 @@ async fn advance_global_experience_event(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             &mut target,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        world.mounts.synchronize_player(&mut target);
-        crate::effects::refill_player_resources_to_effective_max(&mut target, &world.skills);
-        crate::effects::clamp_player_resources(&mut target, &world.skills);
+        world.data.mounts.synchronize_player(&mut target);
+        crate::effects::refill_player_resources_to_effective_max(&mut target, &world.data.skills);
+        crate::effects::clamp_player_resources(&mut target, &world.data.skills);
     }
     let save_required = serde_json::to_vec(&target)? != serde_json::to_vec(&*player)?;
 
@@ -7754,7 +7791,7 @@ async fn advance_global_experience_event(
         if leveled_up {
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.skills),
+                    npc: crate::world::player_view(player, &world.data.skills),
                 });
             }
         }
@@ -7836,7 +7873,11 @@ async fn advance_global_item_event(
             match (operation.grant, operation.full_message) {
                 (Some(grant), None) => {
                     save_required = true;
-                    let mut item = match world.items.new_source_slot(&grant.name, grant.quantity) {
+                    let mut item = match world
+                        .data
+                        .items
+                        .new_source_slot(&grant.name, grant.quantity)
+                    {
                         Ok(item) => item,
                         Err(error) => {
                             let _ = response.send(Err(format!(
@@ -7861,14 +7902,14 @@ async fn advance_global_item_event(
                     let receipt = if expected_connected {
                         crate::inventory::receive_source_item(
                             &mut target.inventory,
-                            &world.items,
+                            &world.data.items,
                             item,
                         )
                         .map(|_| ())
                     } else {
                         crate::inventory::queue_source_pick_item(
                             &mut target.inventory,
-                            &world.items,
+                            &world.data.items,
                             item,
                         )
                     };
@@ -8725,7 +8766,7 @@ async fn finalize_direct_trade(
             &mut left,
             &mut right,
             &session,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         )
     };
@@ -8823,7 +8864,7 @@ async fn restore_idle_staged_trade_offers(
         let w = world.lock().await;
         crate::direct_trade::restore_staged_offers_when_idle(
             player,
-            &w.items,
+            &w.data.items,
             &w.direct_trade_by_player,
         )
     };
@@ -9133,7 +9174,7 @@ async fn handle_direct_trade_command(
             player,
             bag_slot,
             offer_slot,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         ))
     } else {
@@ -9166,7 +9207,7 @@ async fn handle_direct_trade_command(
             if let Some(item) = offered_item.as_ref() {
                 crate::direct_trade::validate_offer_item(
                     item,
-                    &world.items,
+                    &world.data.items,
                     crate::inventory::source_local_day(),
                 )
                 .map_err(|error| error.0)?;
@@ -9303,7 +9344,8 @@ async fn handle_direct_trade_command(
         Err(reason) => {
             if offered_item.is_some() {
                 let world_guard = world.lock().await;
-                let _ = crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.items);
+                let _ =
+                    crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.data.items);
                 drop(world_guard);
                 send!(writer, inventory_update(player));
             }
@@ -9313,7 +9355,7 @@ async fn handle_direct_trade_command(
     };
     if command == TradeCommand::RemoveItem {
         let world_guard = world.lock().await;
-        let _ = crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.items);
+        let _ = crate::direct_trade::unstage_offer(player, offer_slot, &world_guard.data.items);
         drop(world_guard);
     }
     if matches!(command, TradeCommand::AddItem | TradeCommand::RemoveItem) {
@@ -9559,7 +9601,7 @@ pub(crate) async fn advance_combat_reward(
     let before = player.clone();
     let pet_exp_outcome = {
         let world = world.lock().await;
-        crate::pets::apply_combat_exp_calls(player, &world.items, &reward.pet_exp_calls)
+        crate::pets::apply_combat_exp_calls(player, &world.data.items, &reward.pet_exp_calls)
     };
     let pet_exp_outcome = match pet_exp_outcome {
         Ok(outcome) => outcome,
@@ -9601,7 +9643,7 @@ pub(crate) async fn advance_combat_reward(
                 crate::afk::commissions::record_kill(
                     player,
                     catalogue,
-                    &world.items,
+                    &world.data.items,
                     &reward.npc_name,
                     &reward.map_id,
                     today,
@@ -9630,7 +9672,7 @@ pub(crate) async fn advance_combat_reward(
         crate::death_scripts::apply_player_operations(
             player,
             &reward.script_operations,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         )
     };
@@ -9639,15 +9681,15 @@ pub(crate) async fn advance_combat_reward(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(player, &world.skills);
-        world.mounts.synchronize_player(player);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        world.data.mounts.synchronize_player(player);
         let stats = if leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.skills)
+            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills)
         } else {
-            crate::effects::effective_player_stats(player, &world.skills)
+            crate::effects::effective_player_stats(player, &world.data.skills)
         };
         [stats.life_max, stats.thew_max, stats.mana_max]
     };
@@ -9795,7 +9837,7 @@ pub(crate) async fn advance_combat_reward(
         let world = world.lock().await;
         if let Some(map) = world.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &world.skills),
+                npc: crate::world::player_view(player, &world.data.skills),
             });
         }
     }
@@ -9832,6 +9874,7 @@ async fn run_moon_box_kill_recheck(
     let advance = {
         let world = world.lock().await;
         let ir = world
+            .data
             .task_ir
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
@@ -9845,9 +9888,9 @@ async fn run_moon_box_kill_recheck(
         )?;
         dialogue.start_with_runtime(
             player,
-            &world.task_objectives,
-            &world.items,
-            &world.skills,
+            &world.data.task_objectives,
+            &world.data.items,
+            &world.data.skills,
             ir,
         )?
     };
@@ -9961,7 +10004,7 @@ async fn restore_staged_offers_after_trade_end(
         let w = world.lock().await;
         crate::direct_trade::restore_staged_offers_when_idle(
             player,
-            &w.items,
+            &w.data.items,
             &w.direct_trade_by_player,
         )
     };
@@ -10324,7 +10367,7 @@ impl SkillRelocationPublication {
             let id = crate::world::player_entity_id(&self.player.name);
             map.broadcast(S2cMsg::NpcDespawned { id });
             map.broadcast(S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.skills),
+                npc: crate::world::player_view(&self.player, &world.data.skills),
             });
         }
         if let Some(team_update) = team_update {
@@ -11750,7 +11793,7 @@ impl PlayerStatePublication {
         // run, so consulting it here suppresses the exact observer transition
         // this publication is responsible for (for example, starting a stall).
         let observer_changed =
-            player_observer_projection_changed(before, &self.player, &world.skills);
+            player_observer_projection_changed(before, &self.player, &world.data.skills);
         tracing::debug!(
             player = %self.player.name,
             before_on_sale = before.on_sale,
@@ -11768,7 +11811,7 @@ impl PlayerStatePublication {
         if observer_changed {
             if let Some(map) = world.maps.get(&self.player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(&self.player, &world.skills),
+                    npc: crate::world::player_view(&self.player, &world.data.skills),
                 });
             }
         }
@@ -11828,7 +11871,7 @@ impl RemoteTeammatePlayerPublication {
         let team_update = world.sync_party_player_projection(&self.player);
         if let Some(map) = world.maps.get(&self.player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(&self.player, &world.skills),
+                npc: crate::world::player_view(&self.player, &world.data.skills),
             });
         }
         if let Some(team_update) = team_update {
@@ -11897,13 +11940,13 @@ impl TeleportPublication {
         let team_update = world.sync_party_player_projection(&self.player);
         if let Some(map) = world.maps.get(&self.player.map) {
             map.broadcast(S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.skills),
+                npc: crate::world::player_view(&self.player, &world.data.skills),
             });
         }
         world.publish_distant_team_actor_event(
             &self.player,
             &S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.skills),
+                npc: crate::world::player_view(&self.player, &world.data.skills),
             },
         );
         if let Some(team_update) = team_update {
@@ -12059,6 +12102,7 @@ pub(crate) async fn request_trust_manage(
             .get(&player.map)
             .is_some_and(|map| map.pk_mode < 2)
             && !world
+                .data
                 .source_portals
                 .trust_manage_map_file_blocked(&player.map)
     };
@@ -12757,7 +12801,7 @@ pub(crate) async fn handle_assistant_tick(
                 w.online.insert(player.name.clone(), player.clone());
             }
             if moved {
-                let view = crate::world::player_view(player, &w.skills);
+                let view = crate::world::player_view(player, &w.data.skills);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
@@ -13484,10 +13528,11 @@ async fn handle_authenticated_input(
             slots
                 .and_then(|slots| slots.get(usize::from(*slot)))
                 .and_then(Option::as_ref)
-                .and_then(|item| world.items.definition(&item.name))
+                .and_then(|item| world.data.items.definition(&item.name))
                 .and_then(|definition| definition.behavior.script_file.as_deref())
                 .is_some_and(|script_file| {
                     world
+                        .data
                         .task_ir
                         .as_ref()
                         .is_none_or(|ir| ir.script_requires_character_catalogue(script_file))
@@ -13513,7 +13558,7 @@ async fn handle_authenticated_input(
                     .is_some_and(|npc| {
                         let source_script_id =
                             format!("talk/{}/{}.txt", player.map, npc.template.name);
-                        world.task_ir.as_ref().is_none_or(|catalogue| {
+                        world.data.task_ir.as_ref().is_none_or(|catalogue| {
                             catalogue.script_requires_character_catalogue(&source_script_id)
                         })
                     })
@@ -13525,6 +13570,7 @@ async fn handle_authenticated_input(
         AuthenticatedInput::AssistantExchangeScript(script_id) => world
             .lock()
             .await
+            .data
             .task_ir
             .as_ref()
             .is_none_or(|catalogue| catalogue.script_requires_character_catalogue(script_id)),
@@ -13742,9 +13788,15 @@ async fn handle_authenticated_input(
     let (objective_result, party_members) = {
         let world = world.lock().await;
         let result = world
+            .data
             .task_objectives
-            .materialize_item_requirements(player, &world.items)
-            .and_then(|_| world.task_objectives.materialize_timer_requirements(player));
+            .materialize_item_requirements(player, &world.data.items)
+            .and_then(|_| {
+                world
+                    .data
+                    .task_objectives
+                    .materialize_timer_requirements(player)
+            });
         let party_members = world
             .parties
             .find_by_member(&player.name)
@@ -14472,7 +14524,13 @@ async fn handle_source_sleep_inner(
         let mut online_players = world.source_connection_snapshot();
         online_players.attach_client_visibility(visibility, player);
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -14480,11 +14538,9 @@ async fn handle_source_sleep_inner(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         match task_ir.as_ref() {
             Some(ir) => dialogue.resume_source_sleep_with_authoritative_world_runtime(
                 player,
@@ -14621,7 +14677,13 @@ async fn handle_screen_fade_deadline_inner(
         let mut online_players = world.source_connection_snapshot();
         online_players.attach_client_visibility(visibility, player);
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -14629,11 +14691,9 @@ async fn handle_screen_fade_deadline_inner(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         match task_ir.as_ref() {
             Some(ir) => dialogue.resume_screen_fade_with_authoritative_world_runtime(
                 player,
@@ -15037,7 +15097,7 @@ async fn source_skill_enemy_impacts(
             tracking_destination.1,
             level.timing.projectile_speed,
             |x, y| {
-                world.passability.collision_at(&impact.map_id, x, y)
+                world.data.passability.collision_at(&impact.map_id, x, y)
                     == crate::passability::CollisionClass::MapObstacle
             },
         );
@@ -15097,7 +15157,7 @@ fn report_source_magic_hit(
         npc.y,
     );
     let path_clear = !projectile
-        || world.passability.is_segment_passable(
+        || world.data.passability.is_segment_passable(
             &impact.map_id,
             impact.actor_x,
             impact.actor_y,
@@ -15268,8 +15328,10 @@ async fn process_source_catch_with_rng<R: Rng>(
         return Ok(SourceCatchResolution::rejected(xlqy3_shared::tr!("此动物/怪物无法捕捉")));
     };
     let before = map.npcs[index].clone();
-    let Some(definition) = world.items.definition(&before.template.name) else {
-        return Ok(SourceCatchResolution::rejected(xlqy3_shared::tr!("此动物/怪物无法捕捉")));
+    let Some(definition) = world.data.items.definition(&before.template.name) else {
+        return Ok(SourceCatchResolution::rejected(xlqy3_shared::tr!(
+            "此动物/怪物无法捕捉"
+        )));
     };
     if definition.kind.source_id != 8 {
         return Ok(SourceCatchResolution::rejected(xlqy3_shared::tr!("此动物/怪物无法捕捉")));
@@ -15301,9 +15363,10 @@ async fn process_source_catch_with_rng<R: Rng>(
     }
 
     let item = world
+        .data
         .items
         .new_source_slot_with_rng(&before.template.name, 1, rng)?;
-    if crate::inventory::receive_source_item_to_bag(&mut player.inventory, &world.items, item)
+    if crate::inventory::receive_source_item_to_bag(&mut player.inventory, &world.data.items, item)
         .is_err()
     {
         return Ok(SourceCatchResolution::rejected(
@@ -15311,6 +15374,7 @@ async fn process_source_catch_with_rng<R: Rng>(
         ));
     }
     let position = world
+        .data
         .passability
         .random_source_npc_position(&player.map, rng)
         .with_context(|| format!("catch could not relocate NPC on '{}'", player.map))?;
@@ -15387,6 +15451,7 @@ async fn apply_source_skill_impact(
     let Some((template, level)) = ({
         let world = world.lock().await;
         world
+            .data
             .skills
             .get_by_id(&impact.skill_id)
             .cloned()
@@ -15631,6 +15696,7 @@ async fn release_source_skill(
     let Some((template, level)) = ({
         let world = world.lock().await;
         world
+            .data
             .skills
             .get_by_id(&cast.skill_id)
             .cloned()
@@ -15711,7 +15777,7 @@ async fn release_source_skill(
         .map_err(|error| anyhow::anyhow!(error.0))?;
     let maxima = {
         let world = world.lock().await;
-        let stats = crate::effects::effective_player_stats(player, &world.skills);
+        let stats = crate::effects::effective_player_stats(player, &world.data.skills);
         [
             stats.life_max,
             stats.thew_max,
@@ -15883,7 +15949,7 @@ async fn release_source_skill(
             if let Some(publication) = reserve_owned_summon_sacrifice(player, world).await {
                 let maximum = {
                     let world = world.lock().await;
-                    crate::effects::effective_player_stats(player, &world.skills).life_max
+                    crate::effects::effective_player_stats(player, &world.data.skills).life_max
                 };
                 player.life = crate::effects::source_add_resource(
                     player.life,
@@ -15898,7 +15964,7 @@ async fn release_source_skill(
             let mut rng = rand::rngs::SmallRng::from_entropy();
             apply_source_enhance_relocation_with_rng(
                 player,
-                &world.passability,
+                &world.data.passability,
                 &level,
                 cast.learned_level,
                 cast.target_x,
@@ -15908,7 +15974,7 @@ async fn release_source_skill(
         } else {
             false
         };
-        crate::effects::apply_player_skill(player, &world.skills, &template, &level);
+        crate::effects::apply_player_skill(player, &world.data.skills, &template, &level);
         crate::effects::age_owned_skill_from_cast_start(
             &mut player.effects,
             &template.id,
@@ -15963,6 +16029,7 @@ async fn preflight_source_task_reset(
 ) -> Result<crate::task_ir::IrScript> {
     let world = world.lock().await;
     let ir = world
+        .data
         .task_ir
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
@@ -15970,6 +16037,7 @@ async fn preflight_source_task_reset(
         .reset_script_for_task(task_id)
         .ok_or_else(|| anyhow::anyhow!("task has no exact reset capability"))?;
     let completion_steps = world
+        .data
         .task_objectives
         .completion_steps(task_id)
         .ok_or_else(|| anyhow::anyhow!("task reset has no selected definition"))?;
@@ -16004,7 +16072,13 @@ async fn execute_source_task_reset(
         let mut online_players = world.source_connection_snapshot();
         online_players.attach_client_visibility(visibility, player);
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -16012,11 +16086,9 @@ async fn execute_source_task_reset(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         let ir = task_ir
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
@@ -16145,6 +16217,7 @@ async fn execute_source_detached_client_script(
             "a source dialogue is already active"
         );
         let script = world
+            .data
             .task_ir
             .as_ref()
             .and_then(|catalogue| catalogue.script(script_id))
@@ -16187,7 +16260,13 @@ async fn execute_source_detached_client_script(
         let mut online_players = world.source_connection_snapshot();
         online_players.attach_client_visibility(visibility, player);
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -16195,11 +16274,9 @@ async fn execute_source_detached_client_script(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         dialogue.start_with_authoritative_world_runtime(
             player,
             task_objectives,
@@ -16332,7 +16409,13 @@ async fn run_selected_source_script(
                         dialogue.apply_connection_compact_selection(selection);
                     }
                     let crate::world::World {
+                        data: game_data,
                         maps,
+                        source_drops,
+                        source_death_scripts,
+                        ..
+                    } = &mut *world;
+                    let crate::world::GameData {
                         task_ir,
                         task_objectives,
                         items,
@@ -16340,11 +16423,9 @@ async fn run_selected_source_script(
                         skills,
                         source_portals,
                         passability,
-                        source_drops,
                         source_flowers,
-                        source_death_scripts,
                         ..
-                    } = &mut *world;
+                    } = &**game_data;
                     match task_ir.as_ref() {
                         Some(ir) => dialogue.start_with_authoritative_world_runtime(
                             player,
@@ -17047,7 +17128,7 @@ async fn handle_msg_inner(
                 };
                 let life_max = {
                     let world = world.lock().await;
-                    crate::effects::effective_player_stats(player, &world.skills).life_max
+                    crate::effects::effective_player_stats(player, &world.data.skills).life_max
                 };
                 player.map = return_map;
                 player.x = return_x;
@@ -17081,6 +17162,7 @@ async fn handle_msg_inner(
                 let portals = world
                     .lock()
                     .await
+                    .data
                     .source_portals
                     .portal_markers(&player.map);
                 enter_map = Some(S2cMsg::EnterMap {
@@ -17103,7 +17185,7 @@ async fn handle_msg_inner(
                     let world = world.lock().await;
                     (
                         world.maps.get(&player.map).map_or(1, |map| map.pk_mode),
-                        crate::effects::effective_player_stats(player, &world.skills).life_max,
+                        crate::effects::effective_player_stats(player, &world.data.skills).life_max,
                     )
                 };
                 crate::death::revive_on_site_with_life_max(player, method, pk_mode, false, life_max)
@@ -17247,14 +17329,15 @@ async fn handle_msg_inner(
             let had_equipped_item = player.has_mount_equipped();
             let known_mount = {
                 let w = world.lock().await;
-                w.mounts.synchronize_player(player)
+                w.data.mounts.synchronize_player(player)
             };
             let (map_pk_mode, arena_name, ground_obstructed) = {
                 let w = world.lock().await;
                 (
                     w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
                     player.map.contains("比武场"),
-                    !w.passability
+                    !w.data
+                        .passability
                         .is_passable(&player.map, player.x, player.y, false),
                 )
             };
@@ -17317,7 +17400,7 @@ async fn handle_msg_inner(
                 state_changed = true;
             }
             let mut w = world.lock().await;
-            w.mounts.synchronize_player(player);
+            w.data.mounts.synchronize_player(player);
             if let Some(online) = w.online.get_mut(&player.name) {
                 online.mount_active = player.mount_active;
                 online.mount_id = player.mount_id;
@@ -17327,7 +17410,7 @@ async fn handle_msg_inner(
             if state_changed {
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &w.skills),
+                        npc: crate::world::player_view(player, &w.data.skills),
                     });
                 }
             }
@@ -17337,7 +17420,7 @@ async fn handle_msg_inner(
         }
         C2sMsg::SetPkMode { mode } => {
             // `RecvSpcPk`: `允许仇杀模式` comes from the server declaration.
-            let allow_feud = world.lock().await.pk_rules.allow_feud;
+            let allow_feud = world.lock().await.data.pk_rules.allow_feud;
             let result =
                 crate::social::set_pk_mode(player, mode, allow_feud, simulation_clock.now());
             match result {
@@ -17349,7 +17432,7 @@ async fn handle_msg_inner(
                     }
                     if let Some(map) = world.maps.get(&player.map) {
                         map.broadcast(S2cMsg::NpcChanged {
-                            npc: crate::world::player_view(player, &world.skills),
+                            npc: crate::world::player_view(player, &world.data.skills),
                         });
                     }
                     drop(world);
@@ -17461,8 +17544,12 @@ async fn handle_msg_inner(
                     // Assistant routes keep the passability guard.
                     let passable = checkpoint_origin.is_none() || {
                         let w = world.lock().await;
-                        w.passability
-                            .is_passable(&player.map, dest_x, dest_y, player.is_mounted())
+                        w.data.passability.is_passable(
+                            &player.map,
+                            dest_x,
+                            dest_y,
+                            player.is_mounted(),
+                        )
                     };
                     if passable {
                         (dest_x, dest_y, true)
@@ -17585,7 +17672,7 @@ async fn handle_msg_inner(
                     let items = w.visible_floor_items_at(&player.map, player.x, player.y);
                     if let Some(map) = w.maps.get(&player.map) {
                         map.broadcast(S2cMsg::NpcChanged {
-                            npc: crate::world::player_view(player, &w.skills),
+                            npc: crate::world::player_view(player, &w.data.skills),
                         });
                     }
                     (view, entities, items)
@@ -17601,11 +17688,16 @@ async fn handle_msg_inner(
                 let (trap, script_running) = {
                     let w = world.lock().await;
                     (
-                        w.passability
+                        w.data
+                            .passability
                             .client_trap_script_at(&player.map, vx, vy)
                             .map(|script| {
-                                w.source_portals
-                                    .client_trap_action(&player.map, vx, vy, script)
+                                w.data.source_portals.client_trap_action(
+                                    &player.map,
+                                    vx,
+                                    vy,
+                                    script,
+                                )
                             }),
                         w.task_dialogues.contains_key(&player.name),
                     )
@@ -17648,7 +17740,8 @@ async fn handle_msg_inner(
                         None
                     } else {
                         let w = world.lock().await;
-                        w.task_ir
+                        w.data
+                            .task_ir
                             .as_ref()
                             .and_then(|ir| ir.script(&trap.script))
                             .cloned()
@@ -17751,7 +17844,7 @@ async fn handle_msg_inner(
                 } else {
                     let (preview_x, preview_y) = if pet_combat {
                         debug_fixture::pet_combat_preview_position(
-                            &w.passability,
+                            &w.data.passability,
                             &player.map,
                             player.x,
                             player.y,
@@ -17759,7 +17852,7 @@ async fn handle_msg_inner(
                         .context("debug pet combat has no reachable preview position")?
                     } else if lethal_preview {
                         debug_fixture::lethal_preview_position(
-                            &w.passability,
+                            &w.data.passability,
                             &player.map,
                             player.x,
                             player.y,
@@ -17900,30 +17993,30 @@ async fn handle_msg_inner(
             player_level,
             learned,
         } => {
-            let (template, required_item) = {
-                let w = world.lock().await;
-                anyhow::ensure!(
-                    w.debug_simulation,
-                    "debug skill fixture is disabled on this server"
-                );
-                let template = w
-                    .skills
-                    .get_by_id(&skill_id)
-                    .cloned()
-                    .ok_or_else(|| anyhow::anyhow!("unknown debug skill fixture {skill_id}"))?;
-                let runtime_level = level.clamp(1, template.max_level.max(1));
-                let required_item = template
-                    .levels
-                    .get(usize::from(runtime_level.saturating_sub(1)))
-                    .map(|level| level.req_item.clone())
-                    .unwrap_or_default();
-                let item = if !learned || required_item.is_empty() {
-                    None
-                } else {
-                    Some(w.items.new_slot(&required_item, 20)?)
+            let (template, required_item) =
+                {
+                    let w = world.lock().await;
+                    anyhow::ensure!(
+                        w.debug_simulation,
+                        "debug skill fixture is disabled on this server"
+                    );
+                    let template =
+                        w.data.skills.get_by_id(&skill_id).cloned().ok_or_else(|| {
+                            anyhow::anyhow!("unknown debug skill fixture {skill_id}")
+                        })?;
+                    let runtime_level = level.clamp(1, template.max_level.max(1));
+                    let required_item = template
+                        .levels
+                        .get(usize::from(runtime_level.saturating_sub(1)))
+                        .map(|level| level.req_item.clone())
+                        .unwrap_or_default();
+                    let item = if !learned || required_item.is_empty() {
+                        None
+                    } else {
+                        Some(w.data.items.new_slot(&required_item, 20)?)
+                    };
+                    (template, item)
                 };
-                (template, item)
-            };
 
             player.profession = match template.req_profession.as_str() {
                 "释家" => Profession::Buddhist,
@@ -17970,6 +18063,7 @@ async fn handle_msg_inner(
                         continue;
                     };
                     let best = w
+                        .data
                         .items
                         .definitions()
                         .filter(|definition| {
@@ -17989,7 +18083,7 @@ async fn handle_msg_inner(
                             (definition.requirements.level, combat)
                         });
                     if let Some(definition) = best {
-                        let mut item = w.items.new_slot(&definition.name, 1)?;
+                        let mut item = w.data.items.new_slot(&definition.name, 1)?;
                         item.item_class = 4;
                         item.quality = 4;
                         player.inventory.equip[usize::from(equip_slot)] = Some(item);
@@ -17997,7 +18091,7 @@ async fn handle_msg_inner(
                 }
                 crate::equipment::recalculate_player(
                     player,
-                    &w.items,
+                    &w.data.items,
                     crate::inventory::source_local_day(),
                 );
             }
@@ -18032,7 +18126,7 @@ async fn handle_msg_inner(
             }
             let maxima = {
                 let w = world.lock().await;
-                crate::effects::effective_player_stats(player, &w.skills)
+                crate::effects::effective_player_stats(player, &w.data.skills)
             };
             player.life = maxima.life_max;
             player.mana = maxima.mana_max;
@@ -18069,7 +18163,7 @@ async fn handle_msg_inner(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.skills);
+                let view = crate::world::player_view(player, &w.data.skills);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
@@ -18340,6 +18434,7 @@ async fn handle_msg_inner(
             let Some((skill_template, skill_level)) = ({
                 let world = world.lock().await;
                 world
+                    .data
                     .skills
                     .template_for_entry(&entry)
                     .cloned()
@@ -18726,13 +18821,12 @@ async fn handle_msg_inner(
                         Err("Cannot upgrade while casting".to_string())
                     } else {
                         let world = world.lock().await;
-                        match world.skills.get_by_id(&skill_id).cloned() {
+                        match world.data.skills.get_by_id(&skill_id).cloned() {
                             Some(template) => {
-                                crate::skills::upgrade_skill(player, &world.skills, &template).map(
-                                    |_| {
+                                crate::skills::upgrade_skill(player, &world.data.skills, &template)
+                                    .map(|_| {
                                         attributes_changed = true;
-                                    },
-                                )
+                                    })
                             }
                             None => Err("Unknown skill identity".into()),
                         }
@@ -18740,7 +18834,7 @@ async fn handle_msg_inner(
                 }
                 xlqy3_shared::models::SkillCommandKind::AssignQuick => {
                     let world = world.lock().await;
-                    crate::skills::assign_quick_skill(player, &world.skills, &skill_id, slot)
+                    crate::skills::assign_quick_skill(player, &world.data.skills, &skill_id, slot)
                         .map(|_| ())
                 }
                 xlqy3_shared::models::SkillCommandKind::ClearQuick => {
@@ -18899,7 +18993,7 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 crate::inventory::use_item(
                     player,
-                    &world.items,
+                    &world.data.items,
                     container,
                     slot,
                     crate::inventory::source_local_day(),
@@ -19072,7 +19166,7 @@ async fn handle_msg_inner(
                 if equipment_move {
                     crate::equipment::move_item(
                         player,
-                        &world.items,
+                        &world.data.items,
                         from_container,
                         from_slot,
                         to_container,
@@ -19083,7 +19177,7 @@ async fn handle_msg_inner(
                 } else {
                     crate::inventory::move_item(
                         &mut player.inventory,
-                        &world.items,
+                        &world.data.items,
                         from_container,
                         from_slot,
                         to_container,
@@ -19096,8 +19190,8 @@ async fn handle_msg_inner(
                 Ok(change) => {
                     if equipment_move {
                         let world = world.lock().await;
-                        crate::effects::clamp_player_resources(player, &world.skills);
-                        world.mounts.synchronize_player(player);
+                        crate::effects::clamp_player_resources(player, &world.data.skills);
+                        world.data.mounts.synchronize_player(player);
                         if !player.is_mounted() {
                             movement::reset_run(player);
                             clear_basic_attack(player);
@@ -19153,13 +19247,13 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 let outcome = crate::equipment::equip_from_bag(
                     player,
-                    &world.items,
+                    &world.data.items,
                     bag_slot,
                     crate::inventory::source_local_day(),
                 );
                 if outcome.is_ok() {
-                    crate::effects::clamp_player_resources(player, &world.skills);
-                    world.mounts.synchronize_player(player);
+                    crate::effects::clamp_player_resources(player, &world.data.skills);
+                    world.data.mounts.synchronize_player(player);
                 }
                 outcome
             };
@@ -19212,13 +19306,13 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 let outcome = crate::equipment::unequip_to_bag(
                     player,
-                    &world.items,
+                    &world.data.items,
                     equip_slot,
                     crate::inventory::source_local_day(),
                 );
                 if outcome.is_ok() {
-                    crate::effects::clamp_player_resources(player, &world.skills);
-                    world.mounts.synchronize_player(player);
+                    crate::effects::clamp_player_resources(player, &world.data.skills);
+                    world.data.mounts.synchronize_player(player);
                 }
                 outcome
             };
@@ -19267,7 +19361,7 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 crate::inventory::split_item(
                     &mut player.inventory,
-                    &world.items,
+                    &world.data.items,
                     from_slot,
                     quantity,
                     to_slot,
@@ -19304,7 +19398,7 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 crate::inventory::discard_item(
                     player,
-                    &world.items,
+                    &world.data.items,
                     bag_slot,
                     quantity,
                     crate::inventory::source_local_day(),
@@ -19393,20 +19487,21 @@ async fn handle_msg_inner(
                 // the field. Buying/selling still reauthorizes against the map.
                 let catalogue = if npc_id.is_empty()
                     && world
+                        .data
                         .shops
                         .shop(&shop_id)
                         .is_some_and(|shop| shop.kind == ShopKind::Normal)
                 {
-                    crate::shop::assistant_catalogue(&world.shops, &shop_id)
+                    crate::shop::assistant_catalogue(&world.data.shops, &shop_id)
                         .map(|shop| (shop.clone(), String::new()))
                         .map_err(|error| error.0)
                 } else {
                     authorize_shop(&world, player, &shop_id, &npc_id)
                 };
                 catalogue.map(|(shop, npc_name)| {
-                    let items = world.shops.list(
+                    let items = world.data.shops.list(
                         &shop,
-                        &world.items,
+                        &world.data.items,
                         crate::inventory::source_local_day(),
                     );
                     (shop, npc_name, items)
@@ -19441,13 +19536,14 @@ async fn handle_msg_inner(
                     Ok((shop, _)) => {
                         let mut rng = rand::rngs::SmallRng::from_entropy();
                         world
+                            .data
                             .shops
                             .buy(
                                 player,
                                 &shop,
                                 &item_name,
                                 quantity,
-                                &world.items,
+                                &world.data.items,
                                 crate::inventory::source_local_day(),
                                 &mut rng,
                             )
@@ -19496,13 +19592,13 @@ async fn handle_msg_inner(
                         map_pk_mode,
                         bag_slot,
                         quantity,
-                        &world.items,
+                        &world.data.items,
                     )
                     .map_err(|error| error.0)
                 } else {
                     match authorize_shop(&world, player, &shop_id, &npc_id) {
                         Ok((shop, _)) if shop.kind == ShopKind::Normal => {
-                            crate::shop::sell(player, bag_slot, quantity, &world.items)
+                            crate::shop::sell(player, bag_slot, quantity, &world.data.items)
                                 .map(|mut transaction| {
                                     transaction.shop_id = shop.id;
                                     transaction
@@ -19574,7 +19670,7 @@ async fn handle_msg_inner(
                 let world = world.lock().await;
                 crate::item_services::apply(
                     player,
-                    &world.items,
+                    &world.data.items,
                     service,
                     container,
                     slot,
@@ -19633,17 +19729,23 @@ async fn handle_msg_inner(
             let outcome = match command {
                 ItemCommand::Bind => {
                     let world = world.lock().await;
-                    crate::item_commands::bind_item(player, &world.items, container, slot)
+                    crate::item_commands::bind_item(player, &world.data.items, container, slot)
                         .map(|item_name| (item_name, true, false))
                 }
                 ItemCommand::RenamePet => {
                     let world = world.lock().await;
-                    crate::item_commands::rename_pet(player, &world.items, container, slot, &value)
-                        .map(|item_name| (item_name, true, false))
+                    crate::item_commands::rename_pet(
+                        player,
+                        &world.data.items,
+                        container,
+                        slot,
+                        &value,
+                    )
+                    .map(|item_name| (item_name, true, false))
                 }
                 ItemCommand::ReleasePet => {
                     let world = world.lock().await;
-                    crate::item_commands::release_pet(player, &world.items, container, slot)
+                    crate::item_commands::release_pet(player, &world.data.items, container, slot)
                         .map(|item_name| (item_name, true, false))
                 }
                 // RecvLockItem: an empty password removes the lock for good.
@@ -19659,7 +19761,7 @@ async fn handle_msg_inner(
                     let world = world.lock().await;
                     crate::item_commands::destroy_from_menu(
                         player,
-                        &world.items,
+                        &world.data.items,
                         container,
                         slot,
                         crate::inventory::source_local_day(),
@@ -19852,7 +19954,7 @@ async fn handle_msg_inner(
             VendingCommand::SetPrice => {
                 let outcome = {
                     let world = world.lock().await;
-                    crate::vending::set_price(player, slot, unit_price, &world.items)
+                    crate::vending::set_price(player, slot, unit_price, &world.data.items)
                 };
                 match outcome {
                     Ok(item_name) => {
@@ -19909,7 +20011,7 @@ async fn handle_msg_inner(
                         .and_then(|seller| {
                             crate::vending::listings(
                                 seller,
-                                &world.items,
+                                &world.data.items,
                                 crate::inventory::source_local_day(),
                             )
                             .ok()
@@ -19999,7 +20101,11 @@ async fn handle_msg_inner(
                 (false, xlqy3_shared::tr!("物品已经加锁，无法使用生活技能。").to_string())
             } else {
                 let world = world.lock().await;
-                match world.crafting.cost_prompt(action, player, &world.items) {
+                match world
+                    .data
+                    .crafting
+                    .cost_prompt(action, player, &world.data.items)
+                {
                     Some(crate::crafting::CostPrompt::Confirm(sentence)) => (true, sentence),
                     Some(crate::crafting::CostPrompt::Refuse(text)) => (false, text),
                     None => (false, String::new()),
@@ -20231,6 +20337,7 @@ async fn handle_msg_inner(
                 let added = {
                     let world = world.lock().await;
                     world
+                        .data
                         .items
                         .validate_slot(&fi.item)
                         .map_err(|_| "invalid-source-item")
@@ -20239,7 +20346,7 @@ async fn handle_msg_inner(
                             // on the cursor (m_PickItem) instead of refusing.
                             crate::inventory::receive_source_item(
                                 &mut player.inventory,
-                                &world.items,
+                                &world.data.items,
                                 fi.item.clone(),
                             )
                             .map(|_| ())
@@ -20342,11 +20449,11 @@ async fn handle_msg_inner(
                     let w = world.lock().await;
                     crate::equipment::recalculate_player(
                         player,
-                        &w.items,
+                        &w.data.items,
                         crate::inventory::source_local_day(),
                     );
-                    crate::effects::clamp_player_resources(player, &w.skills);
-                    w.mounts.synchronize_player(player);
+                    crate::effects::clamp_player_resources(player, &w.data.skills);
+                    w.data.mounts.synchronize_player(player);
                     drop(w);
                     player_state_publications.push(PlayerStatePublication {
                         player: player.clone(),
@@ -20365,9 +20472,13 @@ async fn handle_msg_inner(
                     .map(|map| map.npcs.as_slice())
                     .unwrap_or(&[]);
                 (
-                    w.source_portals
+                    w.data
+                        .source_portals
                         .authorize(player, &portal_id, current_npcs, &loaded_maps),
-                    w.source_portals.failure_message(&portal_id).to_string(),
+                    w.data
+                        .source_portals
+                        .failure_message(&portal_id)
+                        .to_string(),
                 )
             };
             let authorized = match authorized {
@@ -20477,6 +20588,7 @@ async fn handle_msg_inner(
             let portals = world
                 .lock()
                 .await
+                .data
                 .source_portals
                 .portal_markers(&player.map);
             npc_motion::write_projection(
@@ -20694,7 +20806,7 @@ async fn handle_msg_inner(
                 let team_msg = {
                     let mut w = world.lock().await;
                     let life_max =
-                        crate::effects::effective_player_stats(player, &w.skills).life_max;
+                        crate::effects::effective_player_stats(player, &w.data.skills).life_max;
                     let message = w.parties.create_with_life_max(player, life_max);
                     if message.is_some() {
                         sync_party_online_projection(
@@ -20971,7 +21083,7 @@ async fn handle_msg_inner(
                             _ => unreachable!(),
                         };
                         let stats =
-                            crate::effects::effective_player_stats(target_player, &w.skills);
+                            crate::effects::effective_player_stats(target_player, &w.data.skills);
                         let inspection =
                             source_team_inspection(player, target_player, inspection_kind, stats);
                         // The inspection rides on the viewer's own (possibly
@@ -21305,7 +21417,13 @@ async fn handle_msg_inner(
                 let mut online_players = world.source_connection_snapshot();
                 online_players.attach_client_visibility(visibility, player);
                 let crate::world::World {
+                    data: game_data,
                     maps,
+                    source_drops,
+                    source_death_scripts,
+                    ..
+                } = &mut *world;
+                let crate::world::GameData {
                     task_ir,
                     task_objectives,
                     items,
@@ -21313,11 +21431,9 @@ async fn handle_msg_inner(
                     skills,
                     source_portals,
                     passability,
-                    source_drops,
                     source_flowers,
-                    source_death_scripts,
                     ..
-                } = &mut *world;
+                } = &**game_data;
                 match task_ir.as_ref() {
                     Some(ir) => dialogue.acknowledge_screen_fade_with_authoritative_world_runtime(
                         &interaction_id,
@@ -21518,7 +21634,13 @@ async fn handle_msg_inner(
                 let mut online_players = world.source_connection_snapshot();
                 online_players.attach_client_visibility(visibility, player);
                 let crate::world::World {
+                    data: game_data,
                     maps,
+                    source_drops,
+                    source_death_scripts,
+                    ..
+                } = &mut *world;
+                let crate::world::GameData {
                     task_ir,
                     task_objectives,
                     items,
@@ -21526,11 +21648,9 @@ async fn handle_msg_inner(
                     skills,
                     source_portals,
                     passability,
-                    source_drops,
                     source_flowers,
-                    source_death_scripts,
                     ..
-                } = &mut *world;
+                } = &**game_data;
                 match task_ir.as_ref() {
                     Some(ir) => dialogue.respond_with_authoritative_world_runtime_input(
                         &interaction_id,
@@ -21992,7 +22112,7 @@ async fn handle_msg_inner(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.skills);
+                let view = crate::world::player_view(player, &w.data.skills);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                     map.broadcast(action.clone());
@@ -22098,6 +22218,7 @@ async fn handle_msg_inner(
                 let source_script_id = format!("talk/{}/{npc_name}.txt", player.map);
                 let world = world.lock().await;
                 world
+                    .data
                     .task_ir
                     .as_ref()
                     .and_then(|catalogue| catalogue.script(&source_script_id))
@@ -23494,6 +23615,7 @@ async fn execute_source_item_use(
     let script = {
         let world = world.lock().await;
         let ir = world
+            .data
             .task_ir
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
@@ -23556,7 +23678,13 @@ async fn execute_source_item_use(
             dialogue.apply_connection_compact_selection(selection);
         }
         let crate::world::World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_ir,
             task_objectives,
             items,
@@ -23564,11 +23692,9 @@ async fn execute_source_item_use(
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         let ir = task_ir
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?;
@@ -23852,9 +23978,15 @@ async fn complete_pending_item_use(
     let (objective_result, party_members) = {
         let world = world.lock().await;
         let result = world
+            .data
             .task_objectives
-            .materialize_item_requirements(player, &world.items)
-            .and_then(|_| world.task_objectives.materialize_timer_requirements(player));
+            .materialize_item_requirements(player, &world.data.items)
+            .and_then(|_| {
+                world
+                    .data
+                    .task_objectives
+                    .materialize_timer_requirements(player)
+            });
         let party_members = world
             .parties
             .find_by_member(&player.name)
@@ -24356,6 +24488,7 @@ async fn prepare_source_task_teleport(
     let portals = world
         .lock()
         .await
+        .data
         .source_portals
         .portal_markers(&player.map);
     npc_motion::write_projection(
@@ -24434,13 +24567,13 @@ async fn task_mutation_messages(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(player, &world.skills);
-        world.mounts.synchronize_player(player);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        world.data.mounts.synchronize_player(player);
         if effects.leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.skills);
+            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills);
         }
     }
 
@@ -24533,6 +24666,7 @@ async fn run_source_revival_pill_script(
 
     let mut world = world.lock().await;
     let script = world
+        .data
         .task_ir
         .as_ref()
         .and_then(|catalogue| catalogue.script(SCRIPT_ID))
@@ -24560,7 +24694,13 @@ async fn run_source_revival_pill_script(
         dialogue.apply_connection_compact_selection(selection);
     }
     let crate::world::World {
+        data: game_data,
         maps,
+        source_drops,
+        source_death_scripts,
+        ..
+    } = &mut *world;
+    let crate::world::GameData {
         task_ir,
         task_objectives,
         items,
@@ -24568,11 +24708,9 @@ async fn run_source_revival_pill_script(
         skills,
         source_portals,
         passability,
-        source_drops,
         source_flowers,
-        source_death_scripts,
         ..
-    } = &mut *world;
+    } = &**game_data;
     let advance = dialogue.start_with_authoritative_world_runtime(
         player,
         task_objectives,

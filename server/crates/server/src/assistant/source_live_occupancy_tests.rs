@@ -24,7 +24,7 @@ fn fixture() -> (World, PlayerState, SessionVisibility, String) {
         crate::mounts::MountCatalogue::default(),
     );
     for name in ["target", "blocker"] {
-        world.npc_templates.insert(
+        world.data_mut().npc_templates.insert(
             name.into(),
             NpcTemplate {
                 name: name.into(),
@@ -134,7 +134,7 @@ fn introduced_remote_player_occupies_cell_until_running_or_dead() {
         entity_state: EntityState::Stand,
         ..Default::default()
     };
-    let view = player_view(&remote, &world.skills);
+    let view = player_view(&remote, &world.data.skills);
     world.online.insert(remote.name.clone(), remote.clone());
     let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[view]);
 

@@ -5,7 +5,7 @@ use super::*;
 fn fixture() -> World {
     let mut world = validation_world();
     world.debug_simulation = true;
-    world.items =
+    world.data_mut().items =
         ItemCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")).unwrap();
     world
         .maps
@@ -67,7 +67,7 @@ fn late_pickup_showcase_inserts_real_floor_items_without_mutating_assistant_or_i
     );
     for item in items {
         assert_eq!(item.owner, "ArtPick");
-        world.items.validate_slot(&item.item).unwrap();
+        world.data.items.validate_slot(&item.item).unwrap();
         assert!(matches!(
             events.try_recv().unwrap(),
             S2cMsg::FloorItem { appeared: true, .. }
@@ -96,6 +96,7 @@ fn late_corner_pickup_showcase_keeps_the_cached_resource_and_requires_walking() 
     assert_eq!(before.x.abs_diff(first.x), 200);
     assert_eq!(before.y.abs_diff(first.y), 100);
     assert!(world
+        .data
         .passability
         .find_source_path(
             &before.map,
@@ -178,6 +179,7 @@ fn corner_fixture_requires_walking_without_awarding_inventory() {
     assert_eq!(before.x.abs_diff(item.x), 200);
     assert_eq!(before.y.abs_diff(item.y), 100);
     assert!(world
+        .data
         .passability
         .find_source_path(
             &before.map,
@@ -212,10 +214,11 @@ fn pickup_showcase_arranges_source_items_without_awarding_inventory() {
     for (index, (name, quantity)) in [("铁矿石", 2), ("孔雀石", 3)].into_iter().enumerate() {
         let item = &items[index];
         assert_eq!((&item.item.name[..], item.item.quantity), (name, quantity));
-        world.items.validate_slot(&item.item).unwrap();
+        world.data.items.validate_slot(&item.item).unwrap();
         assert_eq!(item.owner, "ArtPick");
         assert_eq!((item.protect_ticks, item.life_ticks), (30, 90));
         assert!(world
+            .data
             .passability
             .is_passable("测试地图", item.x, item.y, false));
         assert!(matches!(
@@ -234,7 +237,7 @@ fn replacement_removes_only_this_owned_fixture_and_retains_other_drops() {
     // Arrange
     let mut world = fixture();
     world.arrange_debug_pickup("ArtPick", 1).unwrap();
-    let other = world.items.new_slot("铁矿石", 1).unwrap();
+    let other = world.data.items.new_slot("铁矿石", 1).unwrap();
     world
         .maps
         .get_mut("测试地图")
@@ -277,7 +280,7 @@ fn replacement_removes_expired_protection_fixture_but_not_unrelated_public_drops
     // Arrange: source lifecycle clears ownership before the floor item expires.
     let mut world = fixture();
     world.arrange_debug_pickup("ArtPick", 1).unwrap();
-    let other = world.items.new_slot("铁矿石", 1).unwrap();
+    let other = world.data.items.new_slot("铁矿石", 1).unwrap();
     let map = world.maps.get_mut("测试地图").unwrap();
     map.drop_item(other, 1100, 550, "Other".into());
     let other_id = map.floor_items.last().unwrap().id.clone();
@@ -329,7 +332,7 @@ fn invalid_or_live_production_requests_leave_existing_drops_intact() {
                 runtime.phase = crate::assistant::Phase::Searching;
                 world.assistant_runtimes.insert("ArtPick".into(), runtime);
             }
-            "blocked" => world.passability.insert_test_map(
+            "blocked" => world.data_mut().passability.insert_test_map(
                 "测试地图",
                 64,
                 64,
@@ -368,9 +371,10 @@ fn equipment_pickup_showcase_drops_one_owned_decomposable_weapon() {
     let item = &items[0];
     assert_eq!((&item.item.name[..], item.item.quantity), ("金鳞刀", 1));
     assert_eq!(item.item.item_class, 0, "a 凡器");
-    world.items.validate_slot(&item.item).unwrap();
+    world.data.items.validate_slot(&item.item).unwrap();
     assert_eq!(item.owner, "ArtPick");
     assert!(world
+        .data
         .passability
         .is_passable("测试地图", item.x, item.y, false));
     assert_eq!(

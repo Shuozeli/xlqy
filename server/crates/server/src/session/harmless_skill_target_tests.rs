@@ -59,7 +59,7 @@ fn add_npc(
     x: u16,
 ) {
     let template_id = format!("npc-template/test/{name}");
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         template_id.clone(),
         NpcTemplate {
             template_id: template_id.clone(),
@@ -94,7 +94,7 @@ fn fixture() -> Fixture {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world.debug_random_seed = Some(7);
@@ -155,7 +155,7 @@ async fn cast_at(f: &mut Fixture, target_id: &str, x: u16) -> Vec<S2cMsg> {
 /// the skill's school) so a test can release any player skill.
 async fn learn(f: &mut Fixture, skill_id: &str, profession: Profession) {
     let world = f.world.lock().await;
-    let template = world.skills.get_by_id(skill_id).unwrap().clone();
+    let template = world.data.skills.get_by_id(skill_id).unwrap().clone();
     drop(world);
     f.player.profession = profession;
     // 万仞穿心 also spends 怒气.
@@ -571,18 +571,20 @@ fn production_fixture(map_name: &str) -> SharedWorld {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world.debug_random_seed = Some(7);
-    world.source_map_npcs = crate::world::SourceMapNpcCatalogue::load(&data).expect("catalogue");
+    world.data_mut().source_map_npcs =
+        crate::world::SourceMapNpcCatalogue::load(&data).expect("catalogue");
     let mut rng = rand::rngs::StdRng::seed_from_u64(7);
     let npcs = world
+        .data
         .source_map_npcs
         .instantiate_map(
             map_name,
-            &world.npc_templates,
-            &world.passability,
+            &world.data.npc_templates,
+            &world.data.passability,
             false,
             &mut rng,
         )

@@ -167,6 +167,7 @@ async fn a_locally_deleted_drop_is_not_retried_until_a_new_visibility_introducti
     world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map("test", 64, 64, vec![0; 4096]);
     // Act
@@ -206,6 +207,7 @@ async fn a_new_item_introduction_restores_the_locally_deleted_candidate() {
     world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map("test", 64, 64, vec![0; 4096]);
     // Act: a real introduction, not an assistant restart, repopulates the client list.
@@ -403,9 +405,10 @@ async fn npc_visibility_fixture() -> (
     let (id, view) = {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map("test", 64, 64, vec![0; 64 * 64]);
-        world.npc_templates.insert(
+        world.data_mut().npc_templates.insert(
             "test-enemy".into(),
             xlqy3_shared::models::NpcTemplate {
                 template_id: "test-enemy".into(),
@@ -485,9 +488,10 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
     let views = {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map("test", 64, 64, vec![0; 64 * 64]);
-        world.npc_templates.insert(
+        world.data_mut().npc_templates.insert(
             "boundary-enemy".into(),
             xlqy3_shared::models::NpcTemplate {
                 template_id: "boundary-enemy".into(),

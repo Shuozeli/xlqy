@@ -19,7 +19,7 @@ const NPC: &str = "陈老汉";
 
 async fn server() -> Result<DesktopServer> {
     let world = world();
-    world.lock().await.npc_templates.insert(
+    world.lock().await.data_mut().npc_templates.insert(
         NPC.into(),
         Arc::new(NpcTemplate {
             name: NPC.into(),

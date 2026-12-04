@@ -540,6 +540,7 @@ pub(crate) fn players_inside<'a>(world: &'a World, key: &str) -> Vec<&'a PlayerS
 /// Passable point near `point` on `map` (base passability).
 pub(crate) fn near_passable(world: &World, map: &str, x: u16, y: u16) -> (u16, u16) {
     world
+        .data
         .passability
         .nearest_passable_point(map, x, y, false)
         .unwrap_or((x, y))
@@ -694,6 +695,7 @@ pub(crate) fn spawn_tower_floor(
     let radius = i32::from(tower.add_radius);
 
     let boss_base = world
+        .data
         .npc_templates
         .get(&crate::world::template_id_for_name(&declaration.boss))
         .context("tower boss template disappeared")?;
@@ -701,6 +703,7 @@ pub(crate) fn spawn_tower_floor(
     let mut adds = Vec::new();
     for add in &declaration.adds {
         let base = world
+            .data
             .npc_templates
             .get(&crate::world::template_id_for_name(&add.monster))
             .context("tower add template disappeared")?;
@@ -752,6 +755,7 @@ fn spawn_portal(world: &mut World, key: &str, floor: u8) -> Result<String> {
     let portal = tower.portal.clone();
     let spot = tower.boss_spot;
     let mut template = world
+        .data
         .npc_templates
         .get(&portal.template_id)
         .context("tower portal template disappeared")?

@@ -476,12 +476,12 @@ fn a_fresh_character_rides_the_pack_mount_after_its_first_exp_pill() {
     // Act
     let equipped = equipment::equip_from_bag(
         &mut player,
-        &world.items,
+        &world.data.items,
         u8::try_from(slot).unwrap(),
         crate::inventory::source_local_day(),
     );
     player.mount_active = true;
-    world.mounts.synchronize_player(&mut player);
+    world.data.mounts.synchronize_player(&mut player);
 
     // Assert
     assert!(equipped.is_ok(), "{equipped:?}");
@@ -584,9 +584,9 @@ fn creation_world() -> crate::world::World {
         crate::passability::PassabilityMap::new(),
         mounts,
     );
-    world.items = ItemCatalogue::load(&data).expect("items");
-    world.task_ir = Some(task_ir);
-    world.task_objectives = task_objectives;
+    world.data_mut().items = ItemCatalogue::load(&data).expect("items");
+    world.data_mut().task_ir = Some(task_ir);
+    world.data_mut().task_objectives = task_objectives;
     super::mount::install_test_rules(&mut world);
     world
 }
@@ -691,7 +691,7 @@ fn a_full_bag_keeps_the_pack_and_changes_nothing() {
         .filter(|slot| slot.is_none())
         .skip(10)
     {
-        *slot = Some(world.items.new_slot("霜冥刃", 1).unwrap());
+        *slot = Some(world.data.items.new_slot("霜冥刃", 1).unwrap());
     }
     player.inventory.normalize_source_item_order();
     let intent = pack_use(&player);

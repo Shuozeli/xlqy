@@ -258,7 +258,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     trade.right.gold = 200;
     {
         let mut world = world.lock().await;
-        world.items = catalogue;
+        world.data_mut().items = catalogue;
         world
             .assistant_runtimes
             .insert(player.name.clone(), runtime);

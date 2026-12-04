@@ -30,12 +30,13 @@ fn activity_world() -> World {
         passability,
         crate::mounts::MountCatalogue::load(&data).expect("source mounts"),
     );
-    world.source_portals =
+    world.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
-    world.source_map_npcs = SourceMapNpcCatalogue::load(&data).expect("source populations");
+    world.data_mut().source_map_npcs =
+        SourceMapNpcCatalogue::load(&data).expect("source populations");
     world.source_death_scripts =
         SourceDeathScriptCatalogue::load(&data).expect("source death scripts");
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     for map in [QI_XING_MAP, TRIAL_MAP, HUA_YU_MAP] {
         world.maps.insert(map.into(), MapInstance::new(map.into()));
     }
@@ -100,7 +101,7 @@ fn kill_solo_with_outcome(
         "活动测试者",
         &mut players,
         &environment,
-        &world.items,
+        &world.data.items,
         20_000,
         &mut rng,
     );

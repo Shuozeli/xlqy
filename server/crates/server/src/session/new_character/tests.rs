@@ -54,9 +54,9 @@ fn creation_world() -> World {
         crate::passability::PassabilityMap::new(),
         mounts,
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.task_ir = Some(task_ir);
-    world.task_objectives = task_objectives;
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().task_ir = Some(task_ir);
+    world.data_mut().task_objectives = task_objectives;
     world
 }
 
@@ -90,6 +90,7 @@ fn every_new_character_gets_its_profession_default_bar() {
             assert_eq!(player.profession, profession);
             assert_eq!(player.quick_skill_ids, expected.map(String::from));
             world
+                .data
                 .skills
                 .normalize_player_quick_skills(&player)
                 .expect("a valid source quick bar");
@@ -128,6 +129,7 @@ fn new_character_assistant_defaults_use_f1_to_f6_attack_and_f7_to_f10_support() 
             assert!(!bound.is_empty(), "assistant key has a skill on the bar");
         }
         let attack = world
+            .data
             .skills
             .get_by_id(&player.quick_skill_ids[0])
             .expect("F1 template");
@@ -180,6 +182,7 @@ fn level_one_character_has_learned_every_profession_skill() {
             Profession::None => unreachable!(),
         };
         let expected = world
+            .data
             .skills
             .by_id
             .values()
@@ -206,11 +209,16 @@ fn level_one_character_can_cast_a_high_gate_bar_skill_but_not_upgrade_it() {
         .find(|entry| entry.skill_id == player.quick_skill_ids[0])
         .unwrap()
         .clone();
-    let template = world.skills.template_for_entry(&entry).unwrap().clone();
+    let template = world
+        .data
+        .skills
+        .template_for_entry(&entry)
+        .unwrap()
+        .clone();
 
     // Act
     let runtime = crate::skills::runtime_level_for_entry(&template, &entry);
-    let upgrade = crate::skills::upgrade_skill(&mut player, &world.skills, &template);
+    let upgrade = crate::skills::upgrade_skill(&mut player, &world.data.skills, &template);
 
     // Assert
     assert_eq!(entry.level, 1);

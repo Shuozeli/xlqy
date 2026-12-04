@@ -258,7 +258,7 @@ fn login_repairs_a_living_character_saved_with_zero_life() {
     restore_player_for_session(&world, &mut stuck, now);
 
     // Assert
-    let life_max = crate::effects::effective_player_stats(&stuck, &world.skills).life_max;
+    let life_max = crate::effects::effective_player_stats(&stuck, &world.data.skills).life_max;
     assert!(stuck.life > 0);
     assert_eq!(stuck.life, crate::death::revive_life_floor(life_max));
 }

@@ -42,15 +42,17 @@ fn production_world(maps: &[&str]) -> World {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.source_map_npcs = SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
+    world.data_mut().source_map_npcs =
+        SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
     let mut rng = rand::rngs::StdRng::seed_from_u64(7);
     for map_name in maps {
         let npcs = world
+            .data
             .source_map_npcs
             .instantiate_map(
                 map_name,
-                &world.npc_templates,
-                &world.passability,
+                &world.data.npc_templates,
+                &world.data.passability,
                 false,
                 &mut rng,
             )
@@ -187,7 +189,7 @@ fn eling_is_a_fixed_spawn_beside_each_mountain_xiongtu() {
             assert_eq!((npc.home_x, npc.home_y), (npc.x, npc.y));
             let distance = f64::from(i32::from(npc.x) - ax).hypot(f64::from(i32::from(npc.y) - ay));
             assert!(distance <= 700.0, "{map} 恶灵 is {distance}px from 凶徒");
-            assert!(world.passability.is_passable(map, npc.x, npc.y, false));
+            assert!(world.data.passability.is_passable(map, npc.x, npc.y, false));
         }
     }
 }
@@ -197,7 +199,7 @@ fn killed_eling_respawns_at_its_home_after_sixty_seconds() {
     // Arrange: the source death path in combat.rs.
     let mut world = production_world(&["天台山"]);
     let passability = std::mem::replace(
-        &mut world.passability,
+        &mut world.data_mut().passability,
         crate::passability::PassabilityMap::new(),
     );
     let map = world.maps.get_mut("天台山").unwrap();

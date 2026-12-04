@@ -186,8 +186,8 @@ pub async fn state_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
     let (stats, status_effects) = {
         let world = world.lock().await;
         (
-            crate::effects::effective_player_stats(player, &world.skills),
-            super::status_strip::snapshot(player, &world.skills),
+            crate::effects::effective_player_stats(player, &world.data.skills),
+            super::status_strip::snapshot(player, &world.data.skills),
         )
     };
     S2cMsg::StateUpdate {
@@ -247,7 +247,7 @@ pub(super) fn mount_appearance(player: &PlayerState) -> S2cMsg {
 pub(crate) async fn attr_update(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
     let stats = {
         let world = world.lock().await;
-        crate::effects::effective_player_stats(player, &world.skills)
+        crate::effects::effective_player_stats(player, &world.data.skills)
     };
     S2cMsg::AttrUpdate {
         strength: player.strength.saturating_add(player.equipment_enhance[0]),

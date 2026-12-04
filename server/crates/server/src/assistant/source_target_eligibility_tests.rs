@@ -20,7 +20,7 @@ fn enemy_world(classes: &[u8], cells: Vec<u16>) -> World {
     let mut spawns = Vec::new();
     for (index, raw_class) in classes.iter().enumerate() {
         let id = format!("class-{raw_class}-{index}");
-        world.npc_templates.insert(
+        world.data_mut().npc_templates.insert(
             id.clone(),
             NpcTemplate {
                 template_id: id.clone(),
@@ -127,9 +127,9 @@ fn source_dead_skinnable_corpse_with_positive_hp_remains_skin_target() {
     // Arrange: the original peel check reads NPC_DIE, even if current HP is stale.
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let mut world = enemy_world(&[0], vec![0; 32 * 32]);
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
     world.source_gathering =
-        crate::gathering::SourceGatheringCatalogue::load(&data, &world.items).unwrap();
+        crate::gathering::SourceGatheringCatalogue::load(&data, &world.data.items).unwrap();
     let npc = &mut world.maps.get_mut("test").unwrap().npcs[0];
     std::sync::Arc::make_mut(&mut npc.template).name = "雪貂".into();
     npc.state = EntityState::Dead;

@@ -54,8 +54,12 @@ impl World {
                 "stop both assistants before arranging items"
             );
             ensure!(
-                self.passability
-                    .is_passable(&player.map, player.x, player.y, player.is_mounted()),
+                self.data.passability.is_passable(
+                    &player.map,
+                    player.x,
+                    player.y,
+                    player.is_mounted()
+                ),
                 "fixture player cell is blocked"
             );
         }
@@ -72,7 +76,8 @@ impl World {
         // This is the exact source-grid planner called by plan_navigation.
         // Do not manufacture obstacles, move either actor, or invoke reject.
         ensure!(
-            self.passability
+            self.data
+                .passability
                 .find_source_path(
                     &player.map,
                     player.x,
@@ -87,7 +92,7 @@ impl World {
         let prefix = format!("debug-pickup/{player_name}/unreachable/{peer_name}/");
         let prepared = FloorItem {
             id: format!("{prefix}{batch}/0"),
-            item: self.items.new_slot("铁矿石", 2)?,
+            item: self.data.items.new_slot("铁矿石", 2)?,
             x: peer.x,
             y: peer.y,
             owner: String::new(),

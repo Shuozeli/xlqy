@@ -134,6 +134,7 @@ fn player_path_routes_around_a_standing_npc_in_its_way() {
     let start = center(0, 1);
     let end = center(4, 1);
     let open_path = world
+        .data
         .passability
         .find_source_path(MAP, start.0, start.1, end.0, end.1, false)
         .expect("open path");
@@ -142,6 +143,7 @@ fn player_path_routes_around_a_standing_npc_in_its_way() {
 
     // Act
     let path = world
+        .data
         .passability
         .find_source_path_with_occupancy(MAP, start.0, start.1, end.0, end.1, false, &occupancy)
         .expect("detour path");

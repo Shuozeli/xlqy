@@ -18,8 +18,8 @@ fn pet_world() -> World {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.pets = super::PetCatalogue::load(&data, &world.items).expect("pets");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().pets = super::PetCatalogue::load(&data, &world.data.items).expect("pets");
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     world
 }
@@ -28,7 +28,7 @@ fn pet_world() -> World {
 fn runtime_pet_keeps_its_raw_level_when_faith_exceeds_150() {
     // Arrange: faith 220 lowers only the item's equip level (100 - 70).
     let mut world = pet_world();
-    let mut pet = world.items.new_slot("雪刃虎", 1).expect("source pet");
+    let mut pet = world.data.items.new_slot("雪刃虎", 1).expect("source pet");
     (pet.pet_level, pet.pet_faith, pet.pet_life) = (100, 220, 1);
     let mut player = PlayerState {
         name: "宠物主人".into(),

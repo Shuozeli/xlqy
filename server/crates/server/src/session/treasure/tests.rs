@@ -22,9 +22,10 @@ fn opening_world(chest_name: &str) -> (SharedWorld, String, PlayerState) {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
-    world.task_ir = Some(crate::task_ir::TaskIrCatalogue::load(&data).unwrap());
-    world.task_objectives = crate::task_objectives::TaskObjectiveCatalogue::load(&data).unwrap();
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().task_ir = Some(crate::task_ir::TaskIrCatalogue::load(&data).unwrap());
+    world.data_mut().task_objectives =
+        crate::task_objectives::TaskObjectiveCatalogue::load(&data).unwrap();
     world.source_drops = crate::loot::SourceDropCatalogue::load(&data).unwrap();
     world.spawn_map(MAP, &[(template_id, 1, 1_024, 1_024)]);
     let chest = world.maps[MAP].npcs[0].clone();
@@ -39,6 +40,7 @@ fn opening_world(chest_name: &str) -> (SharedWorld, String, PlayerState) {
     };
     player.inventory.bag[0] = Some(
         world
+            .data
             .items
             .new_slot(&format!("{chest_name}钥匙"), 1)
             .unwrap(),
@@ -119,7 +121,15 @@ async fn an_opened_chest_cannot_be_opened_again_until_it_relives() {
     let w = world.lock().await;
     let chest = w.maps[MAP].find_npc(&chest_id).unwrap().clone();
     drop(w);
-    player.inventory.bag[0] = Some(world.lock().await.items.new_slot("土宝箱钥匙", 1).unwrap());
+    player.inventory.bag[0] = Some(
+        world
+            .lock()
+            .await
+            .data
+            .items
+            .new_slot("土宝箱钥匙", 1)
+            .unwrap(),
+    );
 
     // Act
     let result = crate::treasure::authorize(&player, &target(MAP, &chest), 0);

@@ -148,7 +148,7 @@ impl World {
         if map.pk_mode == 0 && caster.pk == crate::social::PK_MODE_PEACE {
             return;
         }
-        let Some(template) = self.skills.get_by_id(&cast.skill_id) else {
+        let Some(template) = self.data.skills.get_by_id(&cast.skill_id) else {
             return;
         };
         let mut queued = Vec::new();
@@ -165,7 +165,13 @@ impl World {
             // The source passes the caster in the victim slot here; the
             // resolving `SpcBeAttackByMpc` checks again with the real roles.
             let same_party = self.players_share_party(&caster.name, &candidate.name);
-            if !crate::social::can_pk(caster, candidate, map.pk_mode, &self.pk_rules, same_party) {
+            if !crate::social::can_pk(
+                caster,
+                candidate,
+                map.pk_mode,
+                &self.data.pk_rules,
+                same_party,
+            ) {
                 continue;
             }
             let hurts = source_pk_hurts(
@@ -220,7 +226,7 @@ impl World {
             .online
             .get(&pending.attacker)
             .filter(|attacker| attacker.map == pending.map_id)?;
-        let template = self.skills.get_by_id(&pending.skill_id)?;
+        let template = self.data.skills.get_by_id(&pending.skill_id)?;
         let entry = attacker
             .skills
             .iter()
@@ -243,7 +249,7 @@ impl World {
             victim,
             template,
             &level,
-            &self.skills,
+            &self.data.skills,
             rng,
         );
         Some(PvpHit {

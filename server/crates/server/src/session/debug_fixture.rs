@@ -213,6 +213,7 @@ pub(super) fn engage_existing_showcase_pet_combat(
         "equipped pet is outside the source Run engagement band"
     );
     let path = world
+        .data
         .passability
         .find_source_path(&player.map, expected_x, expected_y, pet.x, pet.y, false)
         .ok_or_else(|| anyhow::anyhow!("showcase enemy cannot reach the equipped pet"))?;

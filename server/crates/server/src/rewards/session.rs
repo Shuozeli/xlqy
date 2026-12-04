@@ -52,7 +52,7 @@ fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
             account_slot_held: held,
         },
     );
-    crate::goals::fill_status(&mut status, player, &world.items, today);
+    crate::goals::fill_status(&mut status, player, &world.data.items, today);
     fill_activity_facts(&mut status, world);
     status
 }
@@ -61,7 +61,7 @@ fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
 /// trials' S-grade rewards and the operations calendar at the world clock.
 fn fill_activity_facts(status: &mut WelfareStatus, world: &World) {
     let (date, now) = ambassador::local_now(world.simulation_clock.unix_time_ms());
-    status.calendar = super::schedule::week_rows(&world.event_calendar, date);
+    status.calendar = super::schedule::week_rows(&world.data.event_calendar, date);
     (status.calendar_weekday, status.calendar_minute) = super::schedule::clock(date, now);
     status.tower_top_floor = world
         .dungeons
@@ -95,7 +95,7 @@ fn refresh(player: &mut PlayerState, world: &World, today: i32) {
     if let Some(rules) = crate::goals::rules() {
         crate::goals::roll_season(player, rules, today);
     }
-    crate::goals::evaluate(player, &world.items, today);
+    crate::goals::evaluate(player, &world.data.items, today);
 }
 
 fn message_for(result: WelfareResult) -> &'static str {
@@ -136,10 +136,11 @@ fn perform(
                 .process_player_account(&player.name)
                 .map(str::to_owned);
             let World {
-                items,
+                data: game_data,
                 reward_claims,
                 ..
             } = world;
+            let crate::world::GameData { items, .. } = &**game_data;
             super::claim_chest(
                 player,
                 items,
@@ -151,14 +152,18 @@ fn perform(
             )
         }
         WelfareAction::SignIn => {
-            super::sign_in(player, &world.items, today, &mut rand::thread_rng())
+            super::sign_in(player, &world.data.items, today, &mut rand::thread_rng())
         }
-        WelfareAction::ClaimWeekly => crate::goals::claim_weekly(player, &world.items, tier, today)
-            .map(|message| super::Claimed { message }),
-        WelfareAction::ClaimSeason => crate::goals::claim_season(player, &world.items, tier, today)
-            .map(|message| super::Claimed { message }),
+        WelfareAction::ClaimWeekly => {
+            crate::goals::claim_weekly(player, &world.data.items, tier, today)
+                .map(|message| super::Claimed { message })
+        }
+        WelfareAction::ClaimSeason => {
+            crate::goals::claim_season(player, &world.data.items, tier, today)
+                .map(|message| super::Claimed { message })
+        }
         WelfareAction::ClaimAchievement => {
-            crate::goals::claim_achievement(player, &world.items, key, today)
+            crate::goals::claim_achievement(player, &world.data.items, key, today)
                 .map(|message| super::Claimed { message })
         }
     };
@@ -294,8 +299,8 @@ fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -
     match result {
         Ok(text) => {
             // 资质 changes the live pet's stats; 升阶 the worn mount's.
-            crate::equipment::recalculate_player(player, &world.items, day);
-            crate::effects::clamp_player_resources(player, &world.skills);
+            crate::equipment::recalculate_player(player, &world.data.items, day);
+            crate::effects::clamp_player_resources(player, &world.data.skills);
             world.sync_owned_pet(player);
             (text, true)
         }
@@ -309,7 +314,7 @@ pub(crate) async fn talk(player: &mut PlayerState, world: &SharedWorld, npc_id: 
     let today = today(&world);
     refresh(player, &world, today);
     crate::session::afk_requests::roll_commissions(player, &mut world, today);
-    crate::afk::activity::refresh(player, &world.items, today);
+    crate::afk::activity::refresh(player, &world.data.items, today);
     world.next_ambassador_interaction = world.next_ambassador_interaction.wrapping_add(1);
     let interaction_id = format!("ambassador-{}", world.next_ambassador_interaction);
     let status = status_for(player, &world);
@@ -483,7 +488,7 @@ pub(crate) async fn respond(
     let today = today(&world);
     refresh(player, &world, today);
     crate::session::afk_requests::roll_commissions(player, &mut world, today);
-    crate::afk::activity::refresh(player, &world.items, today);
+    crate::afk::activity::refresh(player, &world.data.items, today);
     let (message, status_frame_after, granted) = match intent {
         Intent::Close => {
             return Outcome {

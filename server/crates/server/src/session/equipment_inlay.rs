@@ -8,7 +8,7 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 fn context(world: &crate::world::World) -> InlayContext<'_> {
     InlayContext {
-        rules: &world.equipment_inlay,
+        rules: &world.data.equipment_inlay,
         today: crate::inventory::source_local_day(),
     }
 }

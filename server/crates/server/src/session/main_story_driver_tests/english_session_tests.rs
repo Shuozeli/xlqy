@@ -209,7 +209,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
             &story.player.name,
             &mut players,
             &environment,
-            &world.items,
+            &world.data.items,
             20_000,
             &mut rng,
         )

@@ -25,11 +25,11 @@ fn fixture() -> Fixture {
         crate::passability::PassabilityMap::new(),
         mounts,
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.task_objectives =
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().task_objectives =
         crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &task_ir)
             .expect("task objectives");
-    world.task_ir = Some(task_ir);
+    world.data_mut().task_ir = Some(task_ir);
     let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("portals");
     Fixture {
         world,
@@ -64,6 +64,7 @@ fn stage_skill_ids(world: &World, player: &PlayerState) -> Vec<String> {
         Profession::None => unreachable!(),
     };
     let mut ids = world
+        .data
         .skills
         .by_id
         .values()
@@ -84,7 +85,7 @@ fn rank(player: &PlayerState, id: &str) -> Option<u8> {
 
 fn first_with_profession(world: &World, ids: &[String], profession: &str) -> String {
     ids.iter()
-        .find(|id| world.skills.by_id[id.as_str()].profession == profession)
+        .find(|id| world.data.skills.by_id[id.as_str()].profession == profession)
         .cloned()
         .expect("skill of profession")
 }
@@ -96,10 +97,10 @@ fn use_pill(f: &mut Fixture, player: &mut PlayerState, item: &str) {
 
 /// Use `item` from the bag through the server script at `path`.
 fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: &str) {
-    let ir = f.world.task_ir.take().expect("task IR");
+    let ir = f.world.data_mut().task_ir.take().expect("task IR");
     let script = ir.script(path).expect("ascension pill script");
-    let pill = f.world.items.new_slot(item, 1).expect("pill");
-    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &f.world.items, pill)
+    let pill = f.world.data.items.new_slot(item, 1).expect("pill");
+    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &f.world.data.items, pill)
         .expect("pill fits");
     let slot = player
         .inventory
@@ -119,9 +120,9 @@ fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: 
         .start_with_world_runtime(
             player,
             &f.objectives,
-            &f.world.items,
+            &f.world.data.items,
             &crate::crafting::CraftingCatalogue::default(),
-            &f.world.skills,
+            &f.world.data.skills,
             &ir,
             &HashMap::new(),
             &f.portals,
@@ -131,7 +132,7 @@ fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: 
         .expect("ascension pill script");
     assert!(advance.complete, "{item} finishes in one activation");
     assert!(advance.effects.skills_changed, "the skill snapshot is sent");
-    f.world.task_ir = Some(ir);
+    f.world.data_mut().task_ir = Some(ir);
 }
 
 #[test]
@@ -215,7 +216,7 @@ fn login_backfill_grants_an_already_ascended_character_once() {
     let fight_pts = player.fight_pts;
 
     // Act
-    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.data.skills);
 
     // Assert
     assert!(changed);
@@ -233,7 +234,7 @@ fn login_backfill_is_a_no_op_once_the_stage_is_recorded() {
     let f = fixture();
     let mut player = onboarded(&f, 30, AscClass::Second);
     player.stage_skill_grant = None;
-    crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+    crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.data.skills);
     player.skills.iter_mut().for_each(|entry| entry.level = 0);
     let before = player
         .skills
@@ -242,7 +243,7 @@ fn login_backfill_is_a_no_op_once_the_stage_is_recorded() {
         .collect::<Vec<_>>();
 
     // Act
-    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.skills);
+    let changed = crate::starter_pack::skills::backfill_on_login(&mut player, &f.world.data.skills);
 
     // Assert
     assert!(!changed);
@@ -267,7 +268,7 @@ fn a_new_character_records_its_white_name_stage_grant() {
     assert_eq!(player.stage_skill_grant, Some(AscClass::Mortal));
     assert!(!crate::starter_pack::skills::backfill_on_login(
         &mut player,
-        &f.world.skills
+        &f.world.data.skills
     ));
 }
 

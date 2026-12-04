@@ -23,7 +23,7 @@ pub(in crate::session) async fn tick(
     }
     let (decision, chat, callback_counter) = {
         let mut world = world.lock().await;
-        let observation = medicine::observe(player, &world.items, &world.skills);
+        let observation = medicine::observe(player, &world.data.items, &world.data.skills);
         let runtime = world
             .assistant_runtimes
             .entry(player.name.clone())

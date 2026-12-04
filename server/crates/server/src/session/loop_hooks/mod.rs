@@ -152,7 +152,7 @@ pub(crate) async fn forward_map_event(
 ) {
     let stats = {
         let world = world.lock().await;
-        crate::effects::effective_player_stats(player, &world.skills)
+        crate::effects::effective_player_stats(player, &world.data.skills)
     };
     let player_changed =
         super::apply_authoritative_event_to_player_with_stats(player, &event, stats);

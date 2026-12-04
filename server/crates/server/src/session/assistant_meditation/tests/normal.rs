@@ -263,7 +263,14 @@ async fn source_policy_normal_handler_and_recovery_finish_without_forcing_stand(
     for callback in 0..80 {
         let actor = {
             let world = port.world.lock().await;
-            meditation::observe(&port.player, &world.items, &world.skills, &[], true, false)
+            meditation::observe(
+                &port.player,
+                &world.data.items,
+                &world.data.skills,
+                &[],
+                true,
+                false,
+            )
         };
         let outcome = meditation::step(state, &config, &actor);
         if callback == 0 {

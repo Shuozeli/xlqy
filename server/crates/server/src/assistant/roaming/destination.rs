@@ -27,6 +27,7 @@ pub(in crate::assistant) fn destination(
         return Ok(runtime.last_random_destination);
     }
     let sampled = world
+        .data
         .passability
         .sample_assistant_destination(&player.map, rng)
         .ok_or("roam-destination-unavailable")?;
@@ -34,6 +35,7 @@ pub(in crate::assistant) fn destination(
     // Assistant.cpp::RandomMove stores m_RandomX/Y before the IsInCity check,
     // but only calls DoRun when that freshly sampled point is outside the city.
     if world
+        .data
         .passability
         .source_city_contains(&player.map, sampled.0, sampled.1)
     {

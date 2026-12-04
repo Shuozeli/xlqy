@@ -121,9 +121,10 @@ fn debug_source_restore_replaces_fixture_rows_and_preserves_owned_actors() {
     guide_template.interaction = EntityInteraction::Talk;
     guide_template.chr_file = "/char/test/guide.chr".into();
     world
+        .data_mut()
         .npc_templates
         .insert(guide_template.template_id.clone(), guide_template.into());
-    world.source_map_npcs.fixed.insert(
+    world.data_mut().source_map_npcs.fixed.insert(
         "测试地图".into(),
         vec![SpawnEntry {
             template_id: "npc-template/test/guide".into(),

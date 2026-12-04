@@ -53,9 +53,9 @@ impl Fixture {
             passability,
             mounts,
         );
-        world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+        world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.source_gathering =
-            crate::gathering::SourceGatheringCatalogue::load(&data, &world.items).unwrap();
+            crate::gathering::SourceGatheringCatalogue::load(&data, &world.data.items).unwrap();
         world.spawn_map(&player.map, &[(id.clone(), 1, 1_020, 1_000)]);
         let npc = &mut world.maps.get_mut(&player.map).unwrap().npcs[0];
         // Fixture arranges death only; template, interaction, source action and name stay original.

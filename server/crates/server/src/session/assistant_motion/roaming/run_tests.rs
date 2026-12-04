@@ -33,7 +33,7 @@ fn fixture() -> (Arc<Mutex<World>>, PlayerState, SessionVisibility, Intent) {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "拦路怪".into(),
         NpcTemplate {
             name: "拦路怪".into(),
@@ -110,12 +110,13 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
     let (mut map_events, mut peer_visibility) = {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map(&player.map, 16, 16, vec![0; 16 * 16]);
         world.debug_random_seed = Some(0);
         world.assistant_navigations.remove(&player.name);
         world.online.insert(player.name.clone(), player.clone());
-        let actor = crate::world::player_view(&player, &world.skills);
+        let actor = crate::world::player_view(&player, &world.data.skills);
         (
             world.maps[&player.map].subscribe(),
             SessionVisibility::new("旁观者", &player.map, 64, 16, &[actor]),
@@ -173,6 +174,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
     let (mut distant_team, mut distant_other_map, mut distant_nonteam) = {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
         world.assistant_navigations.remove(&player.name);
@@ -251,6 +253,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
     let mut teammate_events = {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
         world.assistant_navigations.remove(&player.name);

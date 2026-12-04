@@ -49,7 +49,7 @@ impl World {
         PvpRelation {
             map_pk_mode: self.maps.get(map_id).map_or(1, |map| map.pk_mode),
             same_party: self.players_share_party(first, second),
-            rules: &self.pk_rules,
+            rules: &self.data.pk_rules,
         }
     }
 
@@ -623,7 +623,7 @@ pub(crate) fn prepare_owned_summon_pvp_hit(
         .filter(|summon| matches_queued_owned_attack(summon, &owner.name, &attack.target_id))?;
     if summon.x.abs_diff(target.x) > crate::world::SOURCE_OWNED_ATTACK_X
         || summon.y.abs_diff(target.y) > crate::world::SOURCE_OWNED_ATTACK_Y
-        || !world.passability.is_segment_passable(
+        || !world.data.passability.is_segment_passable(
             &attack.map_id,
             summon.x,
             summon.y,
@@ -636,7 +636,7 @@ pub(crate) fn prepare_owned_summon_pvp_hit(
     }
 
     let mut rng = rand::rngs::SmallRng::from_entropy();
-    let hit = resolve_owned_summon_player_hit(owner, summon, target, &world.skills, &mut rng);
+    let hit = resolve_owned_summon_player_hit(owner, summon, target, &world.data.skills, &mut rng);
     Some(crate::world::PvpHit {
         target_player: target.name.clone(),
         attacker_name: owner.name.clone(),
@@ -692,7 +692,7 @@ pub(crate) fn apply_owned_summon_target_hit(
         &target_owner,
         &owner,
         map.pk_mode,
-        &world.pk_rules,
+        &world.data.pk_rules,
         same_party,
     ) {
         return false;
@@ -717,7 +717,7 @@ pub(crate) fn apply_owned_summon_target_hit(
     };
     if attacker.x.abs_diff(target_before.x) > crate::world::SOURCE_OWNED_ATTACK_X
         || attacker.y.abs_diff(target_before.y) > crate::world::SOURCE_OWNED_ATTACK_Y
-        || !world.passability.is_segment_passable(
+        || !world.data.passability.is_segment_passable(
             &attack.map_id,
             attacker.x,
             attacker.y,
@@ -733,7 +733,7 @@ pub(crate) fn apply_owned_summon_target_hit(
     let resolved = resolve_npc_owned_entity_hit(
         &attacker,
         &target_before,
-        &world.skills,
+        &world.data.skills,
         NpcAttackKind::Physical,
         xlqy3_shared::tr!("普通攻击"),
         &mut rng,
@@ -961,12 +961,13 @@ impl AttackPublication {
         let mut appeared_items = Vec::new();
         {
             let crate::world::World {
+                data: game_data,
                 source_drops,
-                items,
                 parties,
                 maps,
                 ..
             } = &mut *world;
+            let crate::world::GameData { items, .. } = &**game_data;
             if let Some(map) = maps.get_mut(&self.map_id) {
                 for roll in self.deferred_drop_rolls {
                     source_drops.roll_npc_with(
@@ -1121,8 +1122,8 @@ pub async fn process_pvp_basic_attack(
         return Ok(false);
     };
 
-    let attacker = effects::effective_player_stats(player, &world.skills);
-    let defender = effects::effective_player_stats(&target, &world.skills);
+    let attacker = effects::effective_player_stats(player, &world.data.skills);
+    let defender = effects::effective_player_stats(&target, &world.data.skills);
     let hit = resolve_damage(
         DamageInput {
             attacker_attack: attacker.attack,
@@ -1156,7 +1157,7 @@ pub async fn process_pvp_basic_attack(
     let wear_life = (if hit.is_miss { 0 } else { damage })
         .max(1)
         .min(defender.life_max.max(1));
-    apply_source_weapon_wear(player, &world.items, wear_life);
+    apply_source_weapon_wear(player, &world.data.items, wear_life);
     let direction = crate::movement::source_direction_from_vector(
         i32::from(target.x) - i32::from(player.x),
         i32::from(target.y) - i32::from(player.y),
@@ -1380,12 +1381,12 @@ pub async fn process_summon_target_attack(
             return Ok(None);
         };
         let target_before = target.clone();
-        let attacker = effects::effective_player_stats(player, &w.skills);
+        let attacker = effects::effective_player_stats(player, &w.data.skills);
         let (primary, skill_damage) = if action_kind == ActionKind::Skill {
             let Some(entry) = player.skills.iter().find(|skill| skill.name == ability) else {
                 return Ok(None);
             };
-            let Some(template) = w.skills.template_for_entry(entry) else {
+            let Some(template) = w.data.skills.template_for_entry(entry) else {
                 return Ok(None);
             };
             // `RecvSummonBeMagic` only calls SummonBeAttackByMpc for
@@ -1625,7 +1626,7 @@ async fn process_player_npc_damage(
         kill_snapshot,
     ) = {
         let mut w = world.lock().await;
-        let attacker = effects::effective_player_stats(player, &w.skills);
+        let attacker = effects::effective_player_stats(player, &w.data.skills);
         let summon = if let Some((summon_id, map_id)) = owned_summon {
             if map_id != player.map {
                 return Ok(None);
@@ -1649,7 +1650,7 @@ async fn process_player_npc_damage(
             let Some(entry) = player.skills.iter().find(|skill| skill.name == ability) else {
                 return Ok(None);
             };
-            let Some(template) = w.skills.template_for_entry(entry) else {
+            let Some(template) = w.data.skills.template_for_entry(entry) else {
                 return Ok(None);
             };
             if !matches!(template.func.as_str(), "3" | "6") {
@@ -1856,7 +1857,7 @@ async fn process_player_npc_damage(
                 )
             };
         let weapon_wear = weapon_wear_life.map_or_else(Default::default, |life| {
-            apply_source_weapon_wear(player, &w.items, life)
+            apply_source_weapon_wear(player, &w.data.items, life)
         });
         // 灵兽谷 grades by the pets' share of the damage dealt in the run.
         let by_pet = summon
@@ -2191,12 +2192,13 @@ async fn process_player_npc_damage(
             if let Some(target) = eligible_players.get(&reward.target_player) {
                 reward.exp = crate::source_flags::combat_exp(target, reward.exp);
                 reward.numen = crate::source_flags::combat_numen(target, reward.numen);
-                reward.exp = w.event_calendar.scale(
+                reward.exp = w.data.event_calendar.scale(
                     crate::operations::calendar::MultiplierKind::KillExp,
                     calendar_date,
                     reward.exp,
                 );
                 reward.numen = w
+                    .data
                     .event_calendar
                     .scale(
                         crate::operations::calendar::MultiplierKind::KillNumen,
@@ -2248,7 +2250,7 @@ async fn process_player_npc_damage(
             let Some(target) = script_players.get_mut(&reward.target_player) else {
                 continue;
             };
-            crate::pets::apply_combat_exp_calls(target, &w.items, &reward.pet_exp_calls)?;
+            crate::pets::apply_combat_exp_calls(target, &w.data.items, &reward.pet_exp_calls)?;
             if reward.exp > 0 {
                 add_exp(target, reward.exp);
             }
@@ -2268,7 +2270,7 @@ async fn process_player_npc_damage(
                     for completed in crate::afk::commissions::record_kill(
                         target,
                         catalogue,
-                        &w.items,
+                        &w.data.items,
                         &reward.npc_name,
                         &reward.map_id,
                         crate::rewards::session::today(&w),
@@ -2339,7 +2341,7 @@ async fn process_player_npc_damage(
                 let outcome = {
                     let world = &mut *w;
                     let scripts = &mut world.source_death_scripts;
-                    let items = &world.items;
+                    let items = &world.data.items;
                     scripts.execute(
                         &death_script,
                         &npc_name,
@@ -2424,15 +2426,15 @@ async fn process_player_npc_damage(
         let world = world.lock().await;
         crate::equipment::recalculate_player(
             player,
-            &world.items,
+            &world.data.items,
             crate::inventory::source_local_day(),
         );
-        crate::effects::clamp_player_resources(player, &world.skills);
-        world.mounts.synchronize_player(player);
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        world.data.mounts.synchronize_player(player);
         let stats = if leveled_up {
-            crate::effects::refill_player_resources_to_effective_max(player, &world.skills)
+            crate::effects::refill_player_resources_to_effective_max(player, &world.data.skills)
         } else {
-            crate::effects::effective_player_stats(player, &world.skills)
+            crate::effects::effective_player_stats(player, &world.data.skills)
         };
         [stats.life_max, stats.thew_max, stats.mana_max]
     };

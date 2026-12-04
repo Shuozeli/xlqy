@@ -89,7 +89,7 @@ impl World {
         EVENTS
             .iter()
             .map(|info| info.event)
-            .filter(move |event| self.event_calendar.event_always_open(*event, date))
+            .filter(move |event| self.data.event_calendar.event_always_open(*event, date))
     }
 
     /// The capped roster of every permanently open map on `date`, by name.
@@ -174,6 +174,7 @@ impl World {
             };
             for (name, count) in names {
                 let Some(mut template) = self
+                    .data
                     .npc_templates
                     .get(&crate::world::template_id_for_name(name))
                     .cloned()
@@ -198,7 +199,10 @@ impl World {
                     if map.npcs.iter().any(|npc| npc.spawn_id == spawn_id) {
                         continue;
                     }
-                    let Some(position) = self.passability.random_source_npc_position(map_name, rng)
+                    let Some(position) = self
+                        .data
+                        .passability
+                        .random_source_npc_position(map_name, rng)
                     else {
                         tracing::warn!(map = map_name, npc = name, "no cell for always-open row");
                         break;

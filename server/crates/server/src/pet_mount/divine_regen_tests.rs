@@ -55,8 +55,9 @@ fn summoned_world(player: &PlayerState) -> World {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.pets = crate::pets::PetCatalogue::load(&data, &world.items).expect("pets");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().pets =
+        crate::pets::PetCatalogue::load(&data, &world.data.items).expect("pets");
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     assert!(world.sync_owned_pet(player), "pet summoned");
     world

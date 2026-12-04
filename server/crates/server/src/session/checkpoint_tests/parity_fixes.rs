@@ -14,7 +14,7 @@ async fn install_trap(fixture: &Fixture) {
     const QUAD: [[i32; 2]; 4] = [[704, 288], [672, 320], [704, 352], [736, 320]];
     const SCRIPT: &str = "\\trap\\test\\checkpoint-trap.txt";
     let mut world = fixture.world.lock().await;
-    world.source_portals = SourcePortalCatalogue::test_region(
+    world.data_mut().source_portals = SourcePortalCatalogue::test_region(
         "portal/region/checkpoint-trap",
         MAP,
         QUAD,
@@ -25,7 +25,10 @@ async fn install_trap(fixture: &Fixture) {
         0,
     )
     .with_region_script(SCRIPT);
-    world.passability.insert_test_client_trap(MAP, QUAD, SCRIPT);
+    world
+        .data_mut()
+        .passability
+        .insert_test_client_trap(MAP, QUAD, SCRIPT);
     world.maps.insert(
         TRAP_DESTINATION_MAP.into(),
         MapInstance::new(TRAP_DESTINATION_MAP.into()),
@@ -102,12 +105,14 @@ async fn manual_checkpoint_on_a_map_obstacle_is_accepted_like_source_recv_spc_po
     f.world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map(MAP, 64, 64, values);
     assert!(!f
         .world
         .lock()
         .await
+        .data
         .passability
         .is_passable(MAP, START.0 + 64, START.1, false));
     start_run(&mut f).await;

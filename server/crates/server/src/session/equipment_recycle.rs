@@ -8,16 +8,16 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 fn context(world: &crate::world::World) -> RecycleContext<'_> {
     RecycleContext {
-        rules: &world.equipment_recycle,
-        items: &world.items,
+        rules: &world.data.equipment_recycle,
+        items: &world.data.items,
         today: crate::inventory::source_local_day(),
     }
 }
 
 fn decompose_context(world: &crate::world::World) -> DecomposeContext<'_> {
     DecomposeContext {
-        crafting: &world.crafting,
-        items: &world.items,
+        crafting: &world.data.crafting,
+        items: &world.data.items,
         today: crate::inventory::source_local_day(),
     }
 }

@@ -3,14 +3,20 @@ use crate::passability::MAP_OBST;
 
 fn fixture(cells: Vec<u16>) -> (World, String) {
     let mut world = validation_world();
-    world.passability.insert_test_map("测试地图", 4, 4, cells);
+    world
+        .data_mut()
+        .passability
+        .insert_test_map("测试地图", 4, 4, cells);
     world
         .maps
         .insert("测试地图".into(), MapInstance::new("测试地图".into()));
     let mut source = template("刺猬");
     source.fixed_position = true;
     let id = source.template_id.clone();
-    world.npc_templates.insert(id.clone(), source.into());
+    world
+        .data_mut()
+        .npc_templates
+        .insert(id.clone(), source.into());
     (world, id)
 }
 
@@ -31,7 +37,7 @@ fn blocked_preview_uses_passable_home_and_survives_lifecycle_without_reset() {
     let mut events = map.subscribe();
     let mut rng = rand::rngs::mock::StepRng::new(0, 0);
     // Act
-    let reset = map.process_source_npc_lifecycle(10, &world.passability, &mut rng);
+    let reset = map.process_source_npc_lifecycle(10, &world.data.passability, &mut rng);
     // Assert: the production lifecycle must not delete/heal this living actor.
     assert!(reset.is_empty());
     let npc = &map.npcs[0];
@@ -63,6 +69,7 @@ fn unplaceable_preview_fails_before_replacing_existing_actor() {
         .unwrap();
     world.maps.get_mut("测试地图").unwrap().npcs[0].hp = 73;
     world
+        .data_mut()
         .passability
         .insert_test_map("测试地图", 4, 4, vec![MAP_OBST; 16]);
     // Act

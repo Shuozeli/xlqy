@@ -46,9 +46,9 @@ pub(super) fn creation_world() -> SharedWorld {
         crate::passability::PassabilityMap::new(),
         mounts,
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.task_ir = Some(task_ir);
-    world.task_objectives = task_objectives;
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().task_ir = Some(task_ir);
+    world.data_mut().task_objectives = task_objectives;
     world.maps.insert(
         db::SOURCE_CREATION_MAP_ID.into(),
         MapInstance::new(db::SOURCE_CREATION_MAP_ID.into()),
@@ -91,7 +91,7 @@ async fn chinese_name_round_trips_through_create_select_and_snapshot() {
     let snapshot = {
         let world = world.lock().await;
         decode_s2c(&encode_s2c(&S2cMsg::NpcSpawned {
-            npc: player_view(&selected.player, &world.skills),
+            npc: player_view(&selected.player, &world.data.skills),
         }))
         .unwrap()
     };

@@ -24,9 +24,9 @@ const STALE: &str = "装备已经变化，请重新确认";
 
 fn context(world: &crate::world::World) -> UpgradeContext<'_> {
     UpgradeContext {
-        items: &world.items,
-        crafting: &world.crafting,
-        lines: &world.equipment_lines,
+        items: &world.data.items,
+        crafting: &world.data.crafting,
+        lines: &world.data.equipment_lines,
         today: crate::inventory::source_local_day(),
     }
 }
