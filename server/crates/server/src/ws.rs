@@ -28,16 +28,14 @@ use crate::{
 };
 use anyhow::{anyhow, Result};
 use axum::{
-    extract::{
-        ws::{WebSocket, WebSocketUpgrade},
-        Path as AxumPath, Query, State,
-    },
+    extract::{Path as AxumPath, Query, State},
     http::{header, HeaderMap, StatusCode},
     middleware,
     response::IntoResponse,
     routing::{get, post},
     Router,
 };
+use engine_net::endpoint::{Accepted, LinkSetup, Refusal};
 use engine_session::commands::Phase;
 use engine_session::lobby::{Admitted, LoginStep, SelectStep};
 use std::sync::{
@@ -166,10 +164,21 @@ fn app_with_desktop_drain(
     debug_simulation: bool,
     desktop_drain: Option<Arc<DesktopDrain>>,
 ) -> Result<Router> {
-    let web_origins = web_origin_policy()?;
+    let state = AppState {
+        world,
+        storage_url,
+        web_origins: web_origin_policy()?,
+        desktop_drain,
+    };
     let mut router = Router::new()
         .route("/", get(index_handler))
-        .route("/ws", get(ws_handler))
+        .route(
+            "/ws",
+            engine_net::endpoint::route(
+                Arc::new(XlqyEndpoint(state.clone())),
+                MAX_WS_CLIENT_MESSAGE_BYTES,
+            ),
+        )
         .route("/path", get(map_path));
     if debug_simulation {
         router = router
@@ -231,12 +240,7 @@ fn app_with_desktop_drain(
         .layer(middleware::from_fn(
             engine_net::serving::forbid_json_serving,
         ))
-        .with_state(AppState {
-            world,
-            storage_url,
-            web_origins,
-            desktop_drain,
-        }))
+        .with_state(state))
 }
 
 fn debug_control_response(result: anyhow::Result<()>) -> axum::response::Response {
@@ -743,133 +747,124 @@ const MAX_WS_CLIENT_MESSAGE_BYTES: usize = 256 * 1024;
 /// per 32 KiB, a ping every 15 s and a 45 s silence limit).
 const LINK_LIMITS: engine_net::liveness::Limits = engine_net::liveness::Limits::DEFAULT;
 
-async fn ws_handler(
-    headers: HeaderMap,
-    ws: WebSocketUpgrade,
-    State(state): State<AppState>,
-) -> impl IntoResponse {
-    if !state.web_origins.allows(&headers) {
-        return (StatusCode::FORBIDDEN, "WebSocket origin is not allowed").into_response();
-    }
-    if state.world.lock().await.restarting {
-        return (StatusCode::SERVICE_UNAVAILABLE, "server is restarting").into_response();
-    }
-    let guard = match &state.desktop_drain {
-        Some(drain) => match drain.register() {
-            Some(guard) => Some(guard),
-            None => {
-                return (
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "desktop server is shutting down",
-                )
-                    .into_response();
-            }
-        },
-        None => None,
-    };
-    // Axum spawns the upgrade callback separately from its HTTP connection.
-    // Register before spawning; retain the guard in both success and failure
-    // paths so shutdown cannot mistake a pending upgrade for an idle server.
-    let failed_upgrade_guard = guard.clone();
-    ws.max_message_size(MAX_WS_CLIENT_MESSAGE_BYTES)
-        .max_frame_size(MAX_WS_CLIENT_MESSAGE_BYTES)
-        .on_failed_upgrade(move |error| {
-            tracing::warn!(%error, "WebSocket upgrade failed");
-            drop(failed_upgrade_guard);
-        })
-        .on_upgrade(move |socket| handle_ws(socket, state, guard))
-        .into_response()
+/// XLQY's WebSocket endpoint on the engine's (`engine_net::endpoint`).
+struct XlqyEndpoint(AppState);
+
+/// One XLQY connection's state shared by its link and its session.
+#[derive(Clone)]
+struct XlqyConnection {
+    /// Per-recipient i18n at the send boundary: every frame of this
+    /// connection is localized for its session's language. Shared with the
+    /// writer: `C2sSetLocale` changes the language of every later frame.
+    locale: xlqy3_shared::i18n::SessionLocale,
+    source_connection_id: String,
 }
 
-// ── WebSocket session ─────────────────────────────────────────────────────────
+impl engine_net::endpoint::Endpoint for XlqyEndpoint {
+    type Ticket = Option<Arc<DesktopConnectionGuard>>;
+    type Context = XlqyConnection;
 
-async fn handle_ws(
-    socket: WebSocket,
-    state: AppState,
-    desktop_guard: Option<Arc<DesktopConnectionGuard>>,
-) {
-    tracing::info!("[ws] new connection");
+    async fn admit(&self, headers: &HeaderMap) -> Result<Self::Ticket, Refusal> {
+        let state = &self.0;
+        if !state.web_origins.allows(headers) {
+            return Err(Refusal::new(
+                StatusCode::FORBIDDEN,
+                "WebSocket origin is not allowed",
+            ));
+        }
+        if state.world.lock().await.restarting {
+            return Err(Refusal::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "server is restarting",
+            ));
+        }
+        // A pending upgrade keeps its guard (the engine holds the ticket
+        // until the upgrade completes or fails), so shutdown cannot mistake
+        // it for an idle server.
+        match &state.desktop_drain {
+            Some(drain) => match drain.register() {
+                Some(guard) => Ok(Some(guard)),
+                None => Err(Refusal::new(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "desktop server is shutting down",
+                )),
+            },
+            None => Ok(None),
+        }
+    }
 
-    // Per-recipient i18n at the send boundary: every frame of this
-    // connection is localized for its session's language. Shared with the
-    // writer: `C2sSetLocale` changes the language of every later frame.
-    let session_locale = xlqy3_shared::i18n::SessionLocale::default();
-    let localize: engine_net::connection::FrameTransform = {
-        let locale = session_locale.clone();
-        Arc::new(move |frame| xlqy3_shared::i18n::outbound::localize_frame(locale.get(), frame))
-    };
-    // The engine's I/O pump owns the socket and transport liveness (see
-    // `engine_net::liveness`): a peer that stops reading or answering pings
-    // is dropped, which ends the session through its normal save path. The
-    // pump is aborted with `link`, also by a panic, so the socket never
-    // outlives its session.
-    let (mut ws_send, mut ws_recv, link) =
-        engine_net::connection::open(socket, LINK_LIMITS, Some(localize));
+    async fn open(&self) -> LinkSetup<XlqyConnection> {
+        tracing::info!("[ws] new connection");
+        let locale = xlqy3_shared::i18n::SessionLocale::default();
+        let transform: engine_net::connection::FrameTransform = {
+            let locale = locale.clone();
+            Arc::new(move |frame| xlqy3_shared::i18n::outbound::localize_frame(locale.get(), frame))
+        };
+        let source_connection_id = self.0.world.lock().await.register_source_connection();
+        // The engine's I/O pump owns the socket and transport liveness (see
+        // `engine_net::liveness`): a peer that stops reading or answering
+        // pings is dropped, which ends the session through its normal save
+        // path.
+        LinkSetup {
+            limits: LINK_LIMITS,
+            transform: Some(transform),
+            context: XlqyConnection {
+                locale,
+                source_connection_id,
+            },
+        }
+    }
 
-    let world = state.world;
-    let storage_url = state.storage_url;
-    let source_connection_id = world.lock().await.register_source_connection();
-
-    // The session runs in its own task so a panic is contained: it is
-    // logged, the character is released (session_guard::ReleaseOnPanic) and
-    // the socket closes below instead of hanging half-open.
-    let session_task_slot = Arc::new(std::sync::OnceLock::new());
-    let session = tokio::spawn({
-        let world = world.clone();
-        let source_connection_id = source_connection_id.clone();
-        let session_task = Arc::clone(&session_task_slot);
-        async move {
-            match login_phase(&mut ws_send, &mut ws_recv, &world, &storage_url).await {
-                Err(e) if engine_net::disconnect::is_expected_close(&e) => {
-                    tracing::info!("[ws] closed before login: {e:#}")
-                }
-                Err(e) => tracing::warn!("[ws] login: {e:#}"),
-                Ok((account, player, revision, client_kind, locale, catalogue_hash)) => {
-                    // Per-recipient i18n at the send boundary: every frame
-                    // of this session is localized for its own locale.
-                    session_locale.set(locale);
-                    if let Err(e) = game_loop(
-                        ws_send,
-                        ws_recv,
-                        world.clone(),
-                        storage_url,
-                        account,
-                        player,
-                        revision,
-                        client_kind,
-                        catalogue_hash,
-                        &session_locale,
-                        &source_connection_id,
-                        desktop_guard.as_deref(),
-                        &session_task,
-                    )
-                    .await
-                    {
-                        if engine_net::disconnect::is_expected_close(&e) {
-                            tracing::info!("[ws] game loop ended: {e:#}");
-                        } else {
-                            tracing::warn!("[ws] game loop: {e:#}");
-                        }
+    async fn run(&self, desktop_guard: Self::Ticket, connection: XlqyConnection, link: Accepted) {
+        let Accepted {
+            send: mut ws_send,
+            recv: mut ws_recv,
+            task,
+        } = link;
+        let world = &self.0.world;
+        let storage_url = &self.0.storage_url;
+        match login_phase(&mut ws_send, &mut ws_recv, world, storage_url).await {
+            Err(e) if engine_net::disconnect::is_expected_close(&e) => {
+                tracing::info!("[ws] closed before login: {e:#}")
+            }
+            Err(e) => tracing::warn!("[ws] login: {e:#}"),
+            Ok((account, player, revision, client_kind, locale, catalogue_hash)) => {
+                // Per-recipient i18n at the send boundary: every frame of
+                // this session is localized for its own locale.
+                connection.locale.set(locale);
+                if let Err(e) = game_loop(
+                    ws_send,
+                    ws_recv,
+                    world.clone(),
+                    storage_url.clone(),
+                    account,
+                    player,
+                    revision,
+                    client_kind,
+                    catalogue_hash,
+                    &connection.locale,
+                    &connection.source_connection_id,
+                    desktop_guard.as_deref(),
+                    &task,
+                )
+                .await
+                {
+                    if engine_net::disconnect::is_expected_close(&e) {
+                        tracing::info!("[ws] game loop ended: {e:#}");
+                    } else {
+                        tracing::warn!("[ws] game loop: {e:#}");
                     }
                 }
             }
         }
-    });
-    let _ = session_task_slot.set(session.abort_handle());
-    if let Err(error) = session.await {
-        tracing::error!(
-            "[ws] session task failed: {}",
-            engine_net::connection::panic_message(error)
-        );
     }
-    let restarting = {
-        let mut world = world.lock().await;
-        world.unregister_source_connection(&source_connection_id);
+
+    async fn finish(&self, connection: XlqyConnection) -> bool {
+        let mut world = self.0.world.lock().await;
+        world.unregister_source_connection(&connection.source_connection_id);
+        // A restart closes with 1012 so the client reconnects quietly.
         world.restarting
-    };
-    // Close politely: flush the last queued frames (a kick reason) and send
-    // the close code; a restart uses 1012 so the client reconnects quietly.
-    link.close(restarting).await;
+    }
 }
 
 // ── Frame helpers ─────────────────────────────────────────────────────────────
