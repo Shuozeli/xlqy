@@ -1,11 +1,23 @@
 use crate::session::Out;
-use crate::world::{companion_control::Order, SharedWorld};
+use crate::world::companion_control::Order;
 use std::time::{Duration, Instant};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
+#[cfg(test)]
 pub(in crate::session) async fn handle(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
+    map_id: &str,
+    order: Order<'_>,
+    now: Instant,
+    writer: &mut Out,
+) -> anyhow::Result<()> {
+    handle_in(player, &mut *world.lock().await, map_id, order, now, writer)
+}
+
+pub(in crate::session) fn handle_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
     map_id: &str,
     order: Order<'_>,
     now: Instant,
@@ -16,7 +28,7 @@ pub(in crate::session) async fn handle(
     if player.dead
         || player.life <= 0
         || player.map != map_id
-        || world.lock().await.task_dialogues.contains_key(&player.name)
+        || world.task_dialogues.contains_key(&player.name)
     {
         return Ok(());
     }
@@ -24,10 +36,13 @@ pub(in crate::session) async fn handle(
     if let Some(cancelled) =
         super::super::interrupt_pending_resource_action(player, "interrupted-by-action")
     {
-        super::super::enter_current_stand_state(player, world).await;
+        super::super::enter_current_stand_state_in(player, world);
         return super::super::write_s2c_messages(
             writer,
-            &[cancelled, super::super::state_update(player, world).await],
+            &[
+                cancelled,
+                super::super::state_update_with(player, &world.data),
+            ],
         );
     }
     // GameMain refuses cancellation during the final 25 source activations.
@@ -39,7 +54,6 @@ pub(in crate::session) async fn handle(
         return Ok(());
     }
     let result = {
-        let mut world = world.lock().await;
         let result = world.control_companions(player, map_id, order);
         if result.is_ok() {
             // GameMain.cpp:667/700: the Shift branch leaves `m_Spc.m_Object`
@@ -55,7 +69,7 @@ pub(in crate::session) async fn handle(
             // masquerade as owner movement or fabricate an assistant stop.
             super::super::write_s2c_messages(
                 writer,
-                &[super::super::state_update(player, world).await],
+                &[super::super::state_update_with(player, &world.data)],
             )
         }
         Err(reason) => super::super::write_s2c_messages(
@@ -70,20 +84,27 @@ pub(in crate::session) async fn handle(
     }
 }
 
+#[cfg(test)]
+pub(in crate::session) async fn select_combat_object(
+    player: &mut PlayerState,
+    world: &crate::world::SharedWorld,
+    map_id: &str,
+    target_id: &str,
+) {
+    select_combat_object_in(player, &mut *world.lock().await, map_id, target_id)
+}
+
 /// Plain left click (`GameMain.cpp:667-686`): replace the owner's combat
 /// object. This is selection only: the owner still approaches and attacks
 /// through the ordinary movement/attack path, while owned AI may adopt it.
-pub(in crate::session) async fn select_combat_object(
+pub(in crate::session) fn select_combat_object_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     map_id: &str,
     target_id: &str,
 ) {
     if player.map != map_id {
         return;
     }
-    world
-        .lock()
-        .await
-        .set_combat_object(player, map_id, target_id);
+    world.set_combat_object(player, map_id, target_id);
 }

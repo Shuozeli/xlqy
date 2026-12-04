@@ -80,12 +80,16 @@ pub(crate) async fn legacy_reconnect_guarded(
     account: &str,
     kind: ClientKind,
 ) -> bool {
-    kind == ClientKind::Unspecified
-        && world
-            .lock()
-            .await
-            .recent_takeovers
-            .guarded(account, Instant::now())
+    legacy_reconnect_guarded_in(&mut *world.lock().await, account, kind)
+}
+
+/// [`legacy_reconnect_guarded`] on the world itself (inside a world job).
+pub(crate) fn legacy_reconnect_guarded_in(
+    world: &mut crate::world::World,
+    account: &str,
+    kind: ClientKind,
+) -> bool {
+    kind == ClientKind::Unspecified && world.recent_takeovers.guarded(account, Instant::now())
 }
 
 /// Signal every live session of `account` to close. Returns how many
@@ -156,8 +160,12 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
 /// storage busy timeout). Dropping it earlier would let the new login load
 /// the save before that write lands, so it is left alone.
 async fn release_without_save(world: &SharedWorld, account: &str) {
+    release_without_save_in(&mut *world.lock().await, account)
+}
+
+/// [`release_without_save`] on the world itself (inside a world job).
+fn release_without_save_in(world: &mut crate::world::World, account: &str) {
     let stuck = {
-        let world = world.lock().await;
         account_sessions(&world, account)
             .into_iter()
             .filter(|(character, _, _)| {
@@ -175,17 +183,13 @@ async fn release_without_save(world: &SharedWorld, account: &str) {
     };
     for (character, token, takeover) in stuck {
         takeover.abort_task();
-        let player = world
-            .lock()
-            .await
-            .online
-            .get(&character)
-            .cloned()
-            .unwrap_or_else(|| xlqy3_shared::models::PlayerState {
+        let player = world.online.get(&character).cloned().unwrap_or_else(|| {
+            xlqy3_shared::models::PlayerState {
                 name: character.clone(),
                 ..Default::default()
-            });
-        let released = super::unregister_online_player(world, account, &player, &token).await;
+            }
+        });
+        let released = super::unregister_online_player_in(world, account, &player, &token);
         tracing::error!(
             account = %account,
             character = %character,

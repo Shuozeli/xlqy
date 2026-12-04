@@ -11,7 +11,7 @@
 //!   活动大使 shows the weekly page.
 
 use super::{
-    cancel_pending_skill_cast, player_action_result, state_update,
+    cancel_pending_skill_cast, player_action_result, state_update, state_update_with,
     write_private_system_text, RemoteRecallAdvance, SessionTeleportPublication,
     TeleportPublication,
 };
@@ -630,6 +630,23 @@ async fn transfer_player(
     world: &SharedWorld,
     transfer: DungeonTransfer,
 ) -> Result<RemoteRecallAdvance> {
+    transfer_player_in(
+        account,
+        revision,
+        player,
+        &mut *world.lock().await,
+        transfer,
+    )
+}
+
+/// [`transfer_player`] on the world itself (inside a world job).
+fn transfer_player_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    transfer: DungeonTransfer,
+) -> Result<RemoteRecallAdvance> {
     let entering = is_instance_key(&transfer.map);
     if !entering && !is_instance_key(&player.map) {
         return Ok(RemoteRecallAdvance::empty());
@@ -639,7 +656,7 @@ async fn transfer_player(
     }
     let before = player.clone();
     let (map, x, y, life_max) = {
-        let w = world.lock().await;
+        let w = &mut *world;
         let life_max = crate::effects::effective_player_stats(player, &w.data.skills).life_max;
         if dungeon::may_enter_map(&w, &transfer.map, &player.name) {
             (transfer.map.clone(), transfer.x, transfer.y, life_max)
@@ -662,7 +679,7 @@ async fn transfer_player(
     player.y = y;
 
     let (view, npcs, items, pk_mode, destination_rx) = {
-        let w = world.lock().await;
+        let w = &mut *world;
         w.snapshot_player_nonblocking(account, revision, player);
         let map = w
             .maps
@@ -690,12 +707,7 @@ async fn transfer_player(
         "",
     );
     // Instance keys have no source portal markers; public maps keep theirs.
-    let portals = world
-        .lock()
-        .await
-        .data
-        .source_portals
-        .portal_markers(&player.map);
+    let portals = world.data.source_portals.portal_markers(&player.map);
     let enter_map = S2cMsg::EnterMap {
         map_id: player.map.clone(),
         x: player.x,
@@ -706,12 +718,11 @@ async fn transfer_player(
         pk_mode,
         portals,
     };
-    let motion_plans =
-        super::npc_motion::plans_for_projection(world, &player.map, &enter_map).await;
+    let motion_plans = super::npc_motion::plans_in(world, &player.map, &enter_map);
     let mut messages = vec![action.clone(), enter_map];
     messages.extend(motion_plans);
     if revived {
-        messages.push(state_update(player, world).await);
+        messages.push(state_update_with(player, &world.data));
     }
     if !transfer.notice.is_empty() {
         messages.push(system_text(transfer.notice.clone()));

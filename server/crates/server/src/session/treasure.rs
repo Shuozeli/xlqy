@@ -17,16 +17,6 @@ fn target<'a>(map: &'a str, npc: &'a NpcInstance) -> crate::treasure::Target<'a>
     }
 }
 
-pub(super) async fn try_begin(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    npc_id: &str,
-    writer: &mut Out,
-) -> Result<bool> {
-    try_begin_in(player, &mut *world.lock().await, npc_id, writer)
-}
-
-/// [`try_begin`] on the world itself (inside a world job).
 pub(super) fn try_begin_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
@@ -117,11 +107,23 @@ pub(super) fn try_begin_in(
     Ok(true)
 }
 
+#[cfg(test)]
 pub(super) async fn complete(
     account: &str,
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
+    writer: &mut Out,
+) -> Result<()> {
+    complete_in(account, revision, player, &mut *world.lock().await, writer)
+}
+
+/// [`complete`] on the world itself (inside a world job).
+pub(super) fn complete_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
     writer: &mut Out,
 ) -> Result<()> {
     let Some(pending) = player
@@ -131,7 +133,7 @@ pub(super) async fn complete(
     else {
         return Ok(());
     };
-    let mut w = world.lock().await;
+    let w = &mut *world;
     let result = (|| -> Result<_> {
         anyhow::ensure!(
             player.map == pending.map_id
@@ -248,18 +250,20 @@ pub(super) async fn complete(
         });
         map.broadcast(action.clone());
     }
-    drop(w);
     writer.push(Outgoing::Message(action));
     if let Some(effects) = effects {
         for message in task_presentation_messages(&effects)
             .into_iter()
-            .chain(task_mutation_messages(player, world, &effects).await)
+            .chain(task_mutation_messages_in(player, world, &effects))
         {
             writer.push(Outgoing::Message(message));
         }
         // Consuming a key changes the inventory even if a source reward roll misses.
         writer.push(Outgoing::Message(inventory_update(player)));
-        writer.push(Outgoing::Message(super::task_snapshot(player, world).await));
+        writer.push(Outgoing::Message(crate::task_state::snapshot(
+            player,
+            &world.data,
+        )));
     }
     Ok(())
 }

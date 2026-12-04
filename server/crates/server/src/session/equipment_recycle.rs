@@ -51,10 +51,18 @@ fn system_line(text: String) -> S2cMsg {
 /// 自动回收 on the player's next action (`handle_msg_inner`): the bag update,
 /// the materials line and, when the panel is open, nothing else is needed.
 pub(super) async fn auto_recycle(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
+    auto_recycle_in(player, &mut *world.lock().await)
+}
+
+/// [`auto_recycle`] on the world itself (inside a world job).
+pub(super) fn auto_recycle_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+) -> Vec<S2cMsg> {
     if !player.equipment_progress.auto_recycle.active() {
         return Vec::new();
     }
-    let outcome = crate::session::world_job::run(world, player, |world, job_player| {
+    let outcome = crate::session::world_job::run_in(world, player, |world, job_player| {
         crate::session::world_job::with_player(world, job_player, |world, player| {
             recycle_decompose::auto_recycle_new_items(
                 decompose_context(&world),
@@ -62,8 +70,7 @@ pub(super) async fn auto_recycle(player: &mut PlayerState, world: &SharedWorld) 
                 &mut rand::thread_rng(),
             )
         })
-    })
-    .await;
+    });
     let Some(outcome) = outcome else {
         return Vec::new();
     };

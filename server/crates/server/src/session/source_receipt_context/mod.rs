@@ -14,7 +14,11 @@ use xlqy3_shared::models::{PlayerState, SourceReceiptContext};
 mod tests;
 
 pub(crate) async fn refresh(world: &SharedWorld, player: &mut PlayerState) {
-    let world = world.lock().await;
+    refresh_in(&mut *world.lock().await, player)
+}
+
+/// [`refresh`] on the world itself (inside a world job).
+pub(crate) fn refresh_in(world: &mut crate::world::World, player: &mut PlayerState) {
     refresh_locked(&world, player);
 }
 

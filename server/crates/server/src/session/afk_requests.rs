@@ -125,18 +125,27 @@ pub(crate) fn can_gather(world: &World, player: &PlayerState, node: &str) -> boo
 /// Minute boundary of an authenticated character: sample the online
 /// assistant efficiency for 离线挂机 and draw today's 每日委托.
 /// Returns the 活动任务 completion messages of this minute (周活跃 goals).
-pub(crate) async fn minute(player: &mut PlayerState, world: &SharedWorld, today: i32) -> Vec<String> {
-    let mut world = world.lock().await;
-    let observed = world
-        .assistant_runtimes
-        .get(&player.name)
-        .map(|runtime| {
-            (
-                runtime.phase != assistant::Phase::Idle,
-                runtime.run_id,
-                runtime.statistics.clone(),
-            )
-        });
+pub(crate) async fn minute(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    today: i32,
+) -> Vec<String> {
+    minute_in(player, &mut *world.lock().await, today)
+}
+
+/// [`minute`] on the world itself (inside a world job).
+pub(crate) fn minute_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    today: i32,
+) -> Vec<String> {
+    let observed = world.assistant_runtimes.get(&player.name).map(|runtime| {
+        (
+            runtime.phase != assistant::Phase::Idle,
+            runtime.run_id,
+            runtime.statistics.clone(),
+        )
+    });
     let (running, run_id, statistics) =
         observed.unwrap_or((false, 0, assistant::Statistics::default()));
     let (next, delta) = crate::afk::offline::RateTracker::observe(
@@ -157,7 +166,7 @@ pub(crate) async fn minute(player: &mut PlayerState, world: &SharedWorld, today:
     if let Some(delta) = delta {
         crate::afk::offline::record_minute(&mut player.afk.offline.samples, today, &delta);
     }
-    roll_commissions(player, &mut world, today);
+    roll_commissions(player, &mut *world, today);
     // 活动任务: daily/weekly reset and the week's 周活跃 progress.
     crate::afk::activity::refresh(
         player,
@@ -176,11 +185,21 @@ pub(crate) async fn settle_on_login(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
+    settle_on_login_in(account, revision, player, &mut *world.lock().await, writer)
+}
+
+/// [`settle_on_login`] on the world itself (inside a world job).
+pub(crate) fn settle_on_login_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+) -> Result<()> {
     if player.afk.offline.since_unix_ms == 0 {
         return Ok(());
     }
     let (text, frame) = {
-        let mut world = world.lock().await;
         let now_ms = world.simulation_clock.unix_time_ms();
         let today = crate::inventory::source_local_day_at(now_ms);
         let segments = crate::afk::offline::split_by_day(
@@ -236,9 +255,10 @@ pub(crate) async fn settle_on_login(
     writer.push(Outgoing::Message(super::projection::inventory_update(
         player,
     )));
-    writer.push(Outgoing::Message(
-        super::projection::state_update(player, world).await,
-    ));
+    writer.push(Outgoing::Message(super::projection::state_update_with(
+        player,
+        &world.data,
+    )));
     writer.push(Outgoing::Encoded(frame));
     Ok(())
 }

@@ -246,11 +246,16 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
 }
 
 async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> String {
+    grant_all_in(player, &mut *world.lock().await, args)
+}
+
+/// [`grant_all`] on the world itself (inside a world job).
+fn grant_all_in(player: &PlayerState, world: &mut crate::world::World, args: &[&str]) -> String {
     let reward = match operations::parse_grant(args) {
         Ok(reward) => reward,
         Err(reason) => return reason,
     };
-    let mut w = world.lock().await;
+    let w = &mut *world;
     if let Err(error) = reward.validate(&w.data.items) {
         return xlqy3_shared::tr!(fmt "奖励无效：{error}");
     }
@@ -280,7 +285,12 @@ async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> 
 }
 
 async fn event_list(world: &SharedWorld) -> Vec<S2cMsg> {
-    let w = world.lock().await;
+    event_list_in(&mut *world.lock().await)
+}
+
+/// [`event_list`] on the world itself (inside a world job).
+fn event_list_in(world: &mut crate::world::World) -> Vec<S2cMsg> {
+    let w = &mut *world;
     let now = crate::inventory::source_local_datetime_at(w.simulation_clock.unix_time_ms());
     let date = now.date_naive();
     let mut messages = vec![system_text(xlqy3_shared::tr!(

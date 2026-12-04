@@ -178,7 +178,16 @@ pub(in crate::session) async fn publish(
     message: Option<S2cMsg>,
     interrupted: bool,
 ) {
-    let mut world = world.lock().await;
+    publish_in(&mut *world.lock().await, player, message, interrupted)
+}
+
+/// [`publish`] on the world itself (inside a world job).
+pub(in crate::session) fn publish_in(
+    world: &mut crate::world::World,
+    player: &PlayerState,
+    message: Option<S2cMsg>,
+    interrupted: bool,
+) {
     if interrupted {
         if let Some(online) = world.online.get_mut(&player.name) {
             online.pending_item_use = None;

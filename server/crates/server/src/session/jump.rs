@@ -288,28 +288,27 @@ fn sync_online(player: &PlayerState, world: &mut World) {
 /// `RecvSpcJump`: validate, enter NPC_JUMP and broadcast to nearby players.
 /// A refusal sends the owner back to the authoritative position so its
 /// predicted arc stops (and the source text where the client has one).
-pub(crate) async fn handle_request(
+pub(crate) fn handle_request_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     writer: &mut Out,
     start: (u16, u16),
     dest: (u16, u16),
     now: Instant,
 ) -> Result<()> {
-    let mut w = world.lock().await;
+    let w = &mut *world;
     let decision = validate(player, &w, start, dest, now);
     let distance = match decision {
         Ok(distance) => distance,
         Err(rejection) => {
-            drop(w);
             tracing::info!(player = %player.name, map = %player.map, ?rejection, ?dest, "Refused jump");
             if let Some(text) = rejection.system_text() {
-                send_frame(writer, &system_chat(text)).await?;
+                send_frame(writer, &system_chat(text))?;
             }
             // The owner predicted the take-off and now stands where the
             // server is (parity M1): a running jumper must not keep running.
             if player.entity_state == EntityState::Run {
-                stand_and_broadcast(player, world).await;
+                stand_and_broadcast_in(player, world);
             }
             return send_frame(
                 writer,
@@ -318,12 +317,11 @@ pub(crate) async fn handle_request(
                     y: player.y,
                     accepted: false,
                 },
-            )
-            .await;
+            );
         }
     };
     begin(player, start, dest, distance, now);
-    sync_online(player, &mut w);
+    sync_online(player, &mut *w);
     if let Some(map) = w.maps.get(&player.map) {
         map.broadcast(S2cMsg::PlayerJump {
             entity_id: crate::world::player_entity_id(&player.name),
@@ -333,9 +331,8 @@ pub(crate) async fn handle_request(
             to_y: dest.1,
         });
     }
-    drop(w);
-    let update = super::state_update(player, world).await;
-    send_frame(writer, &update).await
+    let update = super::state_update_with(player, &world.data);
+    send_frame(writer, &update)
 }
 
 /// Refuse an in-flight checkpoint like a source correction followed by the
@@ -348,8 +345,19 @@ pub(crate) async fn reject_checkpoint(
     point: (u16, u16),
     rejection: CheckpointRejection,
 ) -> Result<()> {
+    reject_checkpoint_in(player, &mut *world.lock().await, writer, point, rejection)
+}
+
+/// [`reject_checkpoint`] on the world itself (inside a world job).
+pub(crate) fn reject_checkpoint_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    point: (u16, u16),
+    rejection: CheckpointRejection,
+) -> Result<()> {
     tracing::info!(player = %player.name, map = %player.map, ?point, ?rejection, "Rejected jump checkpoint");
-    stand_and_broadcast(player, world).await;
+    stand_and_broadcast_in(player, world);
     send_frame(
         writer,
         &S2cMsg::MoveResult {
@@ -358,16 +366,15 @@ pub(crate) async fn reject_checkpoint(
             accepted: false,
         },
     )
-    .await
 }
 
 /// Stand at the authoritative position and tell the map, like the source
 /// client's DoStand after a correction.
-async fn stand_and_broadcast(player: &mut PlayerState, world: &SharedWorld) {
+fn stand_and_broadcast_in(player: &mut PlayerState, world: &mut crate::world::World) {
     player.jump.flight = None;
-    super::enter_stand_state(player, world, player.move_direction).await;
-    let mut w = world.lock().await;
-    sync_online(player, &mut w);
+    super::enter_stand_state_in(player, world, player.move_direction);
+    let w = &mut *world;
+    sync_online(player, &mut *w);
     if let Some(map) = w.maps.get(&player.map) {
         map.broadcast(S2cMsg::PlayerStand {
             id: crate::world::player_entity_id(&player.name),
@@ -386,17 +393,26 @@ pub(crate) async fn expire_overdue(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
+    expire_overdue_in(player, &mut *world.lock().await, writer)
+}
+
+/// [`expire_overdue`] on the world itself (inside a world job).
+pub(crate) fn expire_overdue_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+) -> Result<()> {
     if player.jump.flight.is_none() {
         return Ok(());
     }
-    let now = world.lock().await.simulation_clock.now();
+    let now = world.simulation_clock.now();
     let was_jumping = player.entity_state == EntityState::Jump;
     let correction = expire(player, now);
     if was_jumping && player.entity_state != EntityState::Jump {
-        sync_online(player, &mut *world.lock().await);
+        sync_online(player, &mut *world);
     }
     match correction {
-        Some(message) => send_frame(writer, &message).await,
+        Some(message) => send_frame(writer, &message),
         None => Ok(()),
     }
 }
@@ -410,7 +426,7 @@ fn system_chat(text: &str) -> S2cMsg {
     }
 }
 
-async fn send_frame(writer: &mut Out, message: &S2cMsg) -> Result<()> {
+fn send_frame(writer: &mut Out, message: &S2cMsg) -> Result<()> {
     writer.push(Outgoing::Message(message.clone()));
     Ok(())
 }

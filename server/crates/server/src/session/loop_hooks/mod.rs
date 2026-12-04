@@ -188,7 +188,17 @@ pub(crate) async fn write_entry_motion_plans(
     writer: &mut Out,
     enter_map: &S2cMsg,
 ) -> Result<()> {
-    let plans = npc_motion::plans_for_projection(world, &player.map, enter_map).await;
+    write_entry_motion_plans_in(&mut *world.lock().await, player, writer, enter_map)
+}
+
+/// [`write_entry_motion_plans`] on the world itself (inside a world job).
+pub(crate) fn write_entry_motion_plans_in(
+    world: &mut crate::world::World,
+    player: &PlayerState,
+    writer: &mut Out,
+    enter_map: &S2cMsg,
+) -> Result<()> {
+    let plans = npc_motion::plans_in(world, &player.map, enter_map);
     super::write_s2c_messages(writer, &plans)
 }
 
