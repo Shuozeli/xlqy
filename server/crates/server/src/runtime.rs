@@ -82,11 +82,14 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         engine_clock::system_clock()
     };
 
-    let actor_sprites = snapshot::initialize_sprite_catalogue(&args.data)?;
-    tracing::info!(entries = actor_sprites, "Loaded actor sprite catalogue");
+    let actor_sprites = snapshot::load_sprite_catalogue(&args.data)?;
+    tracing::info!(
+        entries = actor_sprites.entry_count(),
+        "Loaded actor sprite catalogue"
+    );
     // The server never reads or serves `assets/`: clients render from their
     // own package and every runtime declaration lives under `--data`.
-    mount_render::initialize(&args.data)?;
+    let mount_renderer = mount_render::MountRenderer::load(&args.data)?;
 
     let storage_url = args.storage_url;
     db::init_schema(&storage_url)?;
@@ -268,6 +271,8 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         runtime.data_mut().event_calendar = event_calendar;
         runtime.data_mut().goals = Some(std::sync::Arc::new(goal_rules));
         runtime.data_mut().npc_task_marks = Some(std::sync::Arc::new(npc_task_marks));
+        runtime.data_mut().sprites = std::sync::Arc::new(actor_sprites);
+        runtime.data_mut().mount_render = Some(std::sync::Arc::new(mount_renderer));
         runtime.data_mut().pk_rules = pk_rules;
         runtime.snapshot_guilds_nonblocking();
         runtime.data_mut().task_ir = Some(task_ir);
@@ -327,6 +332,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
                 .task_ir
                 .as_ref()
                 .expect("task IR is loaded above"),
+            &runtime.data.sprites,
         );
         for locale in xlqy3_shared::catalogue_asset::LOCALES {
             if let Some(catalogue) = runtime.data.login_catalogues.get(locale) {

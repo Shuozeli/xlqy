@@ -45,6 +45,7 @@ fn encode(locale: Locale) -> Vec<u8> {
         &Default::default(),
         &f.npcs,
         &f.tasks,
+        super::sprite_catalogue::test_catalogue(),
         locale,
     )
 }
@@ -75,6 +76,7 @@ fn chinese_catalogue_is_byte_identical_to_the_unlocalized_one() {
         &Default::default(),
         &f.npcs,
         &f.tasks,
+        super::sprite_catalogue::test_catalogue(),
     );
 
     // Act
@@ -149,6 +151,7 @@ fn encode_with_skills(locale: Locale) -> Vec<u8> {
         &Default::default(),
         &f.npcs,
         &f.tasks,
+        super::sprite_catalogue::test_catalogue(),
         locale,
     )
 }
@@ -197,6 +200,7 @@ fn chinese_catalogue_with_skills_keeps_source_descriptions() {
         &Default::default(),
         &f.npcs,
         &f.tasks,
+        super::sprite_catalogue::test_catalogue(),
     );
 
     // Act

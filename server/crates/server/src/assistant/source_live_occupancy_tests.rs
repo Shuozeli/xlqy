@@ -134,7 +134,7 @@ fn introduced_remote_player_occupies_cell_until_running_or_dead() {
         entity_state: EntityState::Stand,
         ..Default::default()
     };
-    let view = player_view(&remote, &world.data.skills);
+    let view = player_view(&remote, &world.data);
     world.online.insert(remote.name.clone(), remote.clone());
     let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[view]);
 

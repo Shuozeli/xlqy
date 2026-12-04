@@ -270,13 +270,13 @@ fn stealth_and_anti_stealth_timers_project_into_control_and_player_view() {
     // Arrange
     let mut player = player();
     let skills = crate::skills::SkillCatalogue::default();
-    assert!(!crate::world::player_view(&player, &skills).hidden);
+    assert!(!crate::world::player_view_with(&player, &skills, None).hidden);
 
     // Act: activate EFFECT_HIDE and EFFECT_FIND_HIDE.
     player.effects.timers[crate::effects::TIMER_HIDE] = 15;
     player.effects.timers[crate::effects::TIMER_FIND_HIDE] = 8;
     let control = project(&player);
-    let view = crate::world::player_view(&player, &skills);
+    let view = crate::world::player_view_with(&player, &skills, None);
 
     // Assert
     assert_eq!(control.hide_seconds, 15);
@@ -285,8 +285,8 @@ fn stealth_and_anti_stealth_timers_project_into_control_and_player_view() {
 
     // Clearing timers returns to visible, unless GM HIDE flag is active.
     player.effects.timers[crate::effects::TIMER_HIDE] = 0;
-    assert!(!crate::world::player_view(&player, &skills).hidden);
+    assert!(!crate::world::player_view_with(&player, &skills, None).hidden);
     player.source_flags[crate::source_flags::HIDE] = 30;
-    assert!(crate::world::player_view(&player, &skills).hidden);
+    assert!(crate::world::player_view_with(&player, &skills, None).hidden);
     assert_eq!(project(&player).hide_seconds, 1);
 }

@@ -445,7 +445,8 @@ pub enum Effect<G: Game> {
   - 接下来：仙侣奇缘的视野（`SessionVisibility`，带原版的"画面缩放""队伍介绍"等规则）改成在 `Interest` 之上；`engine_session::drive` 的地图事件源从 tokio broadcast 改成通用的 `EventSource`（已完成：`SessionHandler::MapEvents`，引擎给 tokio broadcast 和"从不产生事件"的 `NoEvents` 提供实现）；`engine-sync` 的按格编码和复制标记。
 - 进程级 `OnceLock` 并入 `G::Data`。2026-12-04 盘点：启动时从 `data/` 加载、运行时只读的有目标规则（周活跃、赛季、成就）、任务标记表、宠物坐骑规则、坐骑渲染目录、精灵目录、AFK 显示表；另有不算数据目录的：编译进程序的常量表（对话头像路径、内嵌的镶嵌规则）、只在测试里用的缓存、调试路由的串行锁。逐个并入：
   - 已完成：目标规则 `GameData::goals`、任务标记表 `GameData::npc_task_marks`（会话循环钩子在登录时拿到 `Arc<GameData>`，不再读全局）。单元测试的世界从生产数据加载（和原来测试里的懒加载一样），生产的世界在启动时填入。
-  - 待做：精灵和坐骑渲染目录（快照编码要拿到 `&GameData`）、AFK 显示表（任务快照 `task_state::snapshot_at` 要拿到它）、宠物坐骑规则（物品属性计算 `EffectiveItemStats::from_source` 要拿到它，调用面最大，最后做）；共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）随宠物坐骑规则一起改。
+  - 已完成：精灵目录 `GameData::sprites`、坐骑渲染 `GameData::mount_render`（`MountRenderer`）。`encode_world_snapshot` 改为接收 `&GameData`，登录目录的编码多一个精灵目录参数；`player_view` 接收 `&GameData`，不带渲染器的 `player_view_with` 供任务脚本和测试用，任务脚本发出的视图由世界在广播时用 `GameData::complete_view` 补上坐骑合成图。
+  - 待做：AFK 显示表（任务快照 `task_state::snapshot_at` 要拿到它）、宠物坐骑规则（物品属性计算 `EffectiveItemStats::from_source` 要拿到它，调用面最大，最后做）；共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）随宠物坐骑规则一起改。
 - 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
 ### 第 4 阶段：协议分层
@@ -501,7 +502,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint` 已完成；账号级在线表随 3a）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
-- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表已完成；精灵、坐骑渲染、AFK 显示、宠物坐骑规则待做，见第 3 阶段）
+- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表、精灵、坐骑渲染已完成；AFK 显示、宠物坐骑规则待做，见第 3 阶段）
 - [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件（3a-1b：引擎存盘线程 `engine_persist::writer` 和排行榜试点完成；交易、摆摊、改名、好友、远程召回、批量奖励、托管的提交随 3a 的所有者一起改，原因见进展记录）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
@@ -540,3 +541,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 3c 阶段第一步：新 crate `engine-space`（`Interest<K>`：网格、视野矩形、已知集合，返回出现 / 消失 / 移动的接收者）。demo-grid 的房间改用它和每个玩家的邮箱，移动只发给看得见的玩家，去掉了广播通道；新增"视野内外"和"离开时消失"两个真服务器测试。
 - 2026-12-04：进程级 `OnceLock` 第一批：目标规则（`GameData::goals`，`goals`/`rewards`/`afk::commissions` 的计分函数改为接收规则）和任务标记表（`GameData::npc_task_marks`，`NpcTaskMarkWatch` 持有它）。剩下的目录和原因记在第 3 阶段。
 - 2026-12-04：`engine_session` 不再要求地图事件来自 tokio broadcast：`SessionHandler` 新增 `MapEvents: EventSource`，`Io::map_events` 是它的 `Option`。引擎为 `broadcast::Receiver` 实现 `EventSource`（落后的订阅者跳过丢失的事件并记日志，通道关闭即结束），另有不产生事件的 `NoEvents`。仙侣奇缘行为不变，demo-grid 用 `NoEvents`。
+- 2026-12-04：进程级 `OnceLock` 第二批：精灵目录（`GameData::sprites`）和坐骑渲染（`GameData::mount_render`）。快照和登录目录的编码、`player_view`、坐骑外观消息都从世界的数据读，测试不再需要先初始化全局。

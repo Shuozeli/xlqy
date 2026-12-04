@@ -211,7 +211,7 @@ pub(crate) async fn deliver_kill_credit(
         let mut w = world.lock().await;
         if let Some(map) = w.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &w.data.skills),
+                npc: crate::world::player_view(player, &w.data),
             });
         }
         for text in world_texts {

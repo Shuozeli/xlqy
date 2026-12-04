@@ -121,7 +121,8 @@ fn template_visuals_match_original_chr_images() {
     let mut failures = Vec::new();
     let mut undeclared = BTreeSet::new();
     for (label, kind, name, chr_file) in &actors {
-        let Some(sprite) = resolve_sprite(kind, name, chr_file) else {
+        let Some(sprite) = super::sprite_catalogue::test_catalogue().resolve(kind, name, chr_file)
+        else {
             continue;
         };
         let key = sprite_chr_key(chr_file);
@@ -154,8 +155,15 @@ fn judufeng_uses_its_own_bee_art_not_the_boar_demon() {
     let chr_file = "/char/地图/华东/天台山/剧毒蜂.chr";
 
     // Act
-    let bee = resolve_sprite("enemy", "剧毒蜂", chr_file).expect("剧毒蜂 sprite");
-    let boar = resolve_sprite("enemy", "双斧魔将", "/Char/地图/华中/桐柏山秘道/双斧猪妖.chr")
+    let bee = super::sprite_catalogue::test_catalogue()
+        .resolve("enemy", "剧毒蜂", chr_file)
+        .expect("剧毒蜂 sprite");
+    let boar = super::sprite_catalogue::test_catalogue()
+        .resolve(
+            "enemy",
+            "双斧魔将",
+            "/Char/地图/华中/桐柏山秘道/双斧猪妖.chr",
+        )
         .expect("双斧魔将 sprite");
 
     // Assert

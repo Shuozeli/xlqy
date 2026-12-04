@@ -225,7 +225,7 @@ pub(crate) async fn player_lifecycle_snapshot_for_event(
     let player = world.online.get(name)?;
     Some(PlayerLifecycleSnapshot {
         map_id: player.map.clone(),
-        npc: player_view(player, &world.data.skills),
+        npc: player_view(player, &world.data),
         same_party_as_viewer: world.players_share_party(viewer_name, name),
     })
 }
@@ -3570,6 +3570,14 @@ pub struct GameData {
     /// TaskNPC.ini / VIP.ini / Task\*.txt / .npc tables behind the ! and ?
     /// marks over NPC heads. None when not loaded: no marks are sent.
     pub npc_task_marks: Option<Arc<crate::npc_task_marks::MarkCatalogue>>,
+    /// The actor sprite catalogue (under `data/sprites/`): the sprites
+    /// snapshots name for enemies, NPCs and players. Empty until start-up
+    /// loads it.
+    pub sprites: Arc<crate::snapshot::ActorSpriteCatalogue>,
+    /// The mount sprite declaration (under `data/items/`): the mounted
+    /// composites. None until start-up loads it: riders are then drawn
+    /// without a mount.
+    pub mount_render: Option<Arc<crate::mount_render::MountRenderer>>,
 }
 
 pub struct World {
@@ -3819,6 +3827,8 @@ impl World {
                 event_calendar: Default::default(),
                 goals: crate::goals::initial_rules(),
                 npc_task_marks: crate::npc_task_marks::initial_catalogue(),
+                sprites: crate::snapshot::initial_sprite_catalogue(),
+                mount_render: crate::mount_render::initial(),
             }),
             online: HashMap::new(),
             source_connection_order: Vec::new(),
@@ -4146,7 +4156,7 @@ impl World {
     ) {
         debug_assert_eq!(player.name, new_name);
         let old_entity_id = player_entity_id(old_name);
-        let new_player_view = player_view(player, &self.data.skills);
+        let new_player_view = player_view(player, &self.data);
 
         for associated in self.source_connection_players.values_mut() {
             if associated == old_name {
@@ -6216,10 +6226,11 @@ impl World {
                     // UpdateMapPkMode sends even when the value is unchanged.
                     map.broadcast(S2cMsg::MapPkMode { map_id, pk_mode });
                 }
-                crate::task_ir::TaskWorldAction::MapPlayerChanged { map_id, player } => {
+                crate::task_ir::TaskWorldAction::MapPlayerChanged { map_id, mut player } => {
                     let Some(map) = self.maps.get(&map_id) else {
                         continue;
                     };
+                    self.data.complete_view(&mut player);
                     map.broadcast(S2cMsg::NpcChanged { npc: player });
                 }
                 crate::task_ir::TaskWorldAction::ActorEffect(presentation) => {
@@ -6860,7 +6871,7 @@ impl World {
                     && (view.introduces(player.x, player.y)
                         || party.is_some_and(|party| party.contains(&player.name)))
             })
-            .map(|player| player_view(player, &self.data.skills))
+            .map(|player| player_view(player, &self.data))
             .collect();
         players.sort_by(|left, right| left.id.cmp(&right.id));
         entities.extend(players);
@@ -6894,7 +6905,7 @@ impl World {
         let Some(party) = self.parties.find_by_member(&actor.name) else {
             return Vec::new();
         };
-        let actor_view = player_view(actor, &self.data.skills);
+        let actor_view = player_view(actor, &self.data);
         let mut introductions = Vec::new();
         for member in &party.members {
             let Some(peer) = self.online.get(&member.name) else {
@@ -6911,7 +6922,7 @@ impl World {
                 .introduces(peer.x, peer.y)
             {
                 introductions.push(S2cMsg::NpcSpawned {
-                    npc: player_view(peer, &self.data.skills),
+                    npc: player_view(peer, &self.data),
                 });
             }
             if self
@@ -7016,7 +7027,55 @@ pub fn player_entity_id(name: &str) -> String {
 /// Full nearby-player view corresponding to the Windows `TmNetMapMpc`
 /// introduction packet. Active Run is intentionally normalized to stand;
 /// observers only enter running state after a typed PlayerRun broadcast.
-pub fn player_view(player: &PlayerState, catalogue: &crate::skills::SkillCatalogue) -> NpcView {
+/// A unit-test world's data holding `items` (with the production sprites
+/// and mount renderer every unit-test world starts with).
+#[cfg(test)]
+pub(crate) fn test_data_with_items(items: ItemCatalogue) -> Arc<GameData> {
+    let mut world = World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        PassabilityMap::new(),
+        Default::default(),
+    );
+    world.data_mut().items = items;
+    Arc::clone(&world.data)
+}
+
+impl GameData {
+    /// Add the mounted composite to a player view built without the mount
+    /// renderer (task scripts build views from the skill catalogue alone).
+    pub fn complete_view(&self, view: &mut NpcView) {
+        if view.entity_kind != EntityKind::Player
+            || !view.mounted
+            || view.mount_appearance.is_some()
+        {
+            return;
+        }
+        view.mount_appearance = self.mount_render.as_deref().and_then(|mounts| {
+            mounts.descriptor(
+                xlqy3_shared::models::Profession::from_u8(view.profession),
+                xlqy3_shared::models::Gender::from_u8(view.gender),
+                view.mount_id,
+                view.cloth_appearance,
+                view.weapon_appearance,
+            )
+        });
+    }
+}
+
+/// What other players see of `player`, with the world's skill catalogue and
+/// mount renderer.
+pub fn player_view(player: &PlayerState, data: &GameData) -> NpcView {
+    player_view_with(player, &data.skills, data.mount_render.as_deref())
+}
+
+/// [`player_view`] with explicit catalogues: `mounts` draws the mounted
+/// composite (none: no composite).
+pub fn player_view_with(
+    player: &PlayerState,
+    catalogue: &crate::skills::SkillCatalogue,
+    mounts: Option<&crate::mount_render::MountRenderer>,
+) -> NpcView {
     let mounted = player.is_mounted();
     let stats = crate::effects::effective_player_stats(player, catalogue);
     NpcView {
@@ -7078,7 +7137,7 @@ pub fn player_view(player: &PlayerState, catalogue: &crate::skills::SkillCatalog
         // (and its rider label offsets) live, as a full snapshot would.
         mount_appearance: mounted
             .then(|| {
-                crate::mount_render::descriptor(
+                mounts?.descriptor(
                     player.profession,
                     player.gender,
                     player.mount_id,
@@ -7926,7 +7985,7 @@ mod tests {
         let catalogue = crate::skills::SkillCatalogue::default();
 
         // Act
-        let view = player_view(&player, &catalogue);
+        let view = player_view_with(&player, &catalogue, None);
 
         // Assert
         assert_eq!(view.guild_name, "临安盟");
@@ -7949,7 +8008,7 @@ mod tests {
         let catalogue = crate::skills::SkillCatalogue::default();
 
         // Act
-        let view = player_view(&player, &catalogue);
+        let view = player_view_with(&player, &catalogue, None);
 
         // Assert
         assert!(view.guild_name.is_empty());
@@ -10666,10 +10725,7 @@ mod tests {
 
         let mut sitting = world.online["同伴"].clone();
         sitting.entity_state = EntityState::Sit;
-        assert_eq!(
-            player_view(&sitting, &world.data.skills).state,
-            EntityState::Sit
-        );
+        assert_eq!(player_view(&sitting, &world.data).state, EntityState::Sit);
     }
 
     #[test]
@@ -10805,7 +10861,7 @@ mod tests {
             cooldown_ticks: 0,
         });
 
-        let base = player_view(&player, &world.data.skills);
+        let base = player_view(&player, &world.data);
         assert_eq!(base.hp_max, 400);
         world
             .parties
@@ -10846,7 +10902,7 @@ mod tests {
         player.map = "杭州城".into();
         player.x = 1_000;
         player.y = 1_000;
-        let view = player_view(&player, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&player, &crate::skills::SkillCatalogue::default(), None);
         let id = view.id.clone();
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 1_000, 1_000, &[view]);
 
@@ -11040,9 +11096,10 @@ mod tests {
             "杭州城",
             1_000,
             1_000,
-            &[player_view(
+            &[player_view_with(
                 &nearby_player,
                 &crate::skills::SkillCatalogue::default(),
+                None,
             )],
         );
 
@@ -11110,9 +11167,10 @@ mod tests {
             "杭州城",
             1_000,
             1_000,
-            &[player_view(
+            &[player_view_with(
                 &nearby_player,
                 &crate::skills::SkillCatalogue::default(),
+                None,
             )],
         );
 
@@ -11164,9 +11222,10 @@ mod tests {
             "杭州城",
             1_000,
             1_000,
-            &[player_view(
+            &[player_view_with(
                 &nearby_player,
                 &crate::skills::SkillCatalogue::default(),
+                None,
             )],
         );
 
@@ -11232,7 +11291,7 @@ mod tests {
             ..xlqy3_shared::models::ItemSlot::default()
         });
 
-        let view = player_view(&player, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&player, &crate::skills::SkillCatalogue::default(), None);
         assert_eq!(view.state, EntityState::Dead);
         assert!(!view.mounted);
     }
@@ -11251,7 +11310,7 @@ mod tests {
             ..PlayerState::default()
         };
         let catalogue = crate::skills::SkillCatalogue::default();
-        let initial = player_view(&teammate, &catalogue);
+        let initial = player_view_with(&teammate, &catalogue, None);
         let id = initial.id.clone();
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 1_000, 1_000, &[initial]);
         let mut viewer = PlayerState::default();
@@ -11287,7 +11346,7 @@ mod tests {
         assert!(matches!(
             visibility.filter_map_event(
                 S2cMsg::NpcChanged {
-                    npc: player_view(&teammate, &catalogue)
+                    npc: player_view_with(&teammate, &catalogue, None)
                 },
                 "杭州城",
                 1_000,
@@ -11461,7 +11520,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new(&leader.name, &leader.map, 100, 100, &[]);
 
         visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
@@ -11486,7 +11545,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
         visibility.observe_private_event(&S2cMsg::TeamUpdate {
             leader: "观察者".into(),
@@ -11525,7 +11584,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
         visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
@@ -11549,7 +11608,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
         visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
@@ -11572,7 +11631,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
 
         // Act: source `RecvSpcLeaveMap` really removes the actor.
@@ -11599,8 +11658,8 @@ mod tests {
         let mut far = near.clone();
         far.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
-        let near_view = player_view(&near, &skills);
-        let far_view = player_view(&far, &skills);
+        let near_view = player_view_with(&near, &skills, None);
+        let far_view = player_view_with(&far, &skills, None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[near_view]);
         visibility.observe_private_event(&S2cMsg::TeamUpdate {
             leader: "观察者".into(),
@@ -11675,8 +11734,8 @@ mod tests {
         let mut near = far.clone();
         near.x = 200;
         let skills = crate::skills::SkillCatalogue::default();
-        let far_view = player_view(&far, &skills);
-        let near_view = player_view(&near, &skills);
+        let far_view = player_view_with(&far, &skills, None);
+        let near_view = player_view_with(&near, &skills, None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[far_view]);
         let mut viewer = PlayerState {
             name: "观察者".into(),
@@ -11751,8 +11810,8 @@ mod tests {
         let mut far = near.clone();
         far.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
-        let near_view = player_view(&near, &skills);
-        let far_view = player_view(&far, &skills);
+        let near_view = player_view_with(&near, &skills, None);
+        let far_view = player_view_with(&far, &skills, None);
         let mut world_state = validation_world();
         world_state
             .online
@@ -11846,8 +11905,8 @@ mod tests {
         let mut far = near.clone();
         far.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
-        let near_view = player_view(&near, &skills);
-        let far_view = player_view(&far, &skills);
+        let near_view = player_view_with(&near, &skills, None);
+        let far_view = player_view_with(&far, &skills, None);
         let mut world_state = validation_world();
         world_state
             .online
@@ -11914,7 +11973,7 @@ mod tests {
         };
         let mut far = near.clone();
         far.x = 5_000;
-        let view = player_view(&near, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         visibility
             .pending_old_map_departures
@@ -11952,11 +12011,11 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&old, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         let mut far = old.clone();
         far.x = 5_000;
-        let far_view = player_view(&far, &crate::skills::SkillCatalogue::default());
+        let far_view = player_view_with(&far, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far.clone());
         let world = Arc::new(Mutex::new(world_state));
@@ -12004,7 +12063,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&old, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         let world = Arc::new(Mutex::new(validation_world()));
 
@@ -12037,11 +12096,11 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&old, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         let mut near = old.clone();
         near.x = 200;
-        let near_view = player_view(&near, &crate::skills::SkillCatalogue::default());
+        let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(near.name.clone(), near);
         let world = Arc::new(Mutex::new(world_state));
@@ -12094,7 +12153,7 @@ mod tests {
         };
         let mut current = stale.clone();
         current.x = 5_300;
-        let stale_view = player_view(&stale, &crate::skills::SkillCatalogue::default());
+        let stale_view = player_view_with(&stale, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state
             .online
@@ -12134,7 +12193,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&former, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&former, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
         visibility.replace("杭州城", 100, 100, &[]);
@@ -12175,7 +12234,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
         visibility.replace("杭州城", 100, 100, &[]);
@@ -12234,7 +12293,7 @@ mod tests {
         };
         let mut far = near.clone();
         far.x = 5_000;
-        let near_view = player_view(&near, &crate::skills::SkillCatalogue::default());
+        let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far);
         let world = Arc::new(Mutex::new(world_state));
@@ -12269,7 +12328,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view]);
 
         // Act
@@ -12291,7 +12350,7 @@ mod tests {
             y: 100,
             ..PlayerState::default()
         };
-        let view = player_view(&teammate, &crate::skills::SkillCatalogue::default());
+        let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
 

@@ -232,15 +232,17 @@ pub(super) fn inventory_update(player: &PlayerState) -> S2cMsg {
     }
 }
 
-pub(super) fn mount_appearance(player: &PlayerState) -> S2cMsg {
+pub(super) fn mount_appearance(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
     S2cMsg::MountAppearance {
-        sprite: crate::mount_render::descriptor(
-            player.profession,
-            player.gender,
-            player.mount_id,
-            player.cloth_appearance,
-            player.weapon_appearance,
-        ),
+        sprite: data.mount_render.as_deref().and_then(|mounts| {
+            mounts.descriptor(
+                player.profession,
+                player.gender,
+                player.mount_id,
+                player.cloth_appearance,
+                player.weapon_appearance,
+            )
+        }),
     }
 }
 

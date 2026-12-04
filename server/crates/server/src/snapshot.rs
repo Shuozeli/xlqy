@@ -37,6 +37,7 @@ fn snap_ascension_class(value: xlqy3_shared::models::AscClass) -> snap::Ascensio
 
 fn build_mount_sprite<'a>(
     b: &mut FlatBufferBuilder<'a>,
+    mounts: Option<&crate::mount_render::MountRenderer>,
     profession: Profession,
     gender: Gender,
     mount_id: u8,
@@ -44,7 +45,7 @@ fn build_mount_sprite<'a>(
     weapon_appearance: u16,
     classes: (u8, u8),
 ) -> Option<WIPOffset<snap::SnapSprite<'a>>> {
-    let descriptor = crate::mount_render::descriptor(
+    let descriptor = mounts?.descriptor(
         profession,
         gender,
         mount_id,
@@ -106,35 +107,14 @@ fn build_mount_sprite<'a>(
 
 mod appearance_extra;
 mod sprite_catalogue;
-pub(crate) use sprite_catalogue::{export as export_actor_sprites, initialize as initialize_sprite_catalogue};
 use sprite_catalogue::*;
-
-/// Resolve by stable CHR across actor catalogues; source name is legacy-only.
-fn resolve_sprite(kind: &str, name: &str, chr_file: &str) -> Option<SpriteDesc> {
-    let chr_key = sprite_chr_key(chr_file);
-    match kind {
-        "enemy" | "corpse" => enemy_sprites()
-            .get(&chr_key)
-            .or_else(|| supplemental_chr_sprites().get(&chr_key))
-            .or_else(|| enemy_sprites().get(name))
-            .cloned(),
-        // Source resource nodes are TaskObject actors, but their CHRs live in
-        // the same extracted manifest as ordinary map NPCs. Keep the typed
-        // interaction kind (`task`) while resolving presentation by CHR.
-        "npc" | "task" => npc_sprites()
-            .get(&chr_key)
-            .or_else(|| enemy_sprites().get(&chr_key))
-            .or_else(|| supplemental_chr_sprites().get(&chr_key))
-            .cloned(),
-        "pet" | "summon" => supplemental_chr_sprites()
-            .get(&chr_key)
-            .or_else(|| enemy_sprites().get(&chr_key))
-            .cloned(),
-        _ => None,
-    }
-}
+pub(crate) use sprite_catalogue::{
+    export as export_actor_sprites, initial as initial_sprite_catalogue,
+    load as load_sprite_catalogue, ActorSpriteCatalogue,
+};
 
 fn entity_visual_catalogue(
+    sprites: &ActorSpriteCatalogue,
     npc_templates: &std::collections::HashMap<
         String,
         std::sync::Arc<xlqy3_shared::models::NpcTemplate>,
@@ -152,7 +132,7 @@ fn entity_visual_catalogue(
             continue;
         }
         let kind = snap_entity_kind(template.entity_kind);
-        let Some(sprite) = resolve_sprite(kind, &template.name, &template.chr_file) else {
+        let Some(sprite) = sprites.resolve(kind, &template.name, &template.chr_file) else {
             continue;
         };
         let chr_file = sprite_chr_key(&template.chr_file)
@@ -176,7 +156,7 @@ fn entity_visual_catalogue(
             continue;
         }
         let kind = snap_entity_kind(template.entity_kind);
-        let Some(sprite) = resolve_sprite(kind, &template.name, &template.chr_file) else {
+        let Some(sprite) = sprites.resolve(kind, &template.name, &template.chr_file) else {
             continue;
         };
         let chr_file = sprite_chr_key(&template.chr_file)
@@ -193,7 +173,7 @@ fn entity_visual_catalogue(
     // rely on this one-shot visual registry. Publish every extracted
     // supplemental CHR for both owned kinds so a cross-map pet never degrades
     // to the client's 18x18 fallback square.
-    for (chr_key, sprite) in supplemental_chr_sprites() {
+    for (chr_key, sprite) in sprites.supplemental() {
         let Some(chr_file) = chr_key.strip_prefix("chr:") else {
             continue;
         };
@@ -212,7 +192,7 @@ fn entity_visual_catalogue(
             let Some(chr_file) = crate::summons::player_skill_chr(skill, level) else {
                 continue;
             };
-            let Some(sprite) = resolve_sprite("summon", "", &chr_file) else {
+            let Some(sprite) = sprites.resolve("summon", "", &chr_file) else {
                 continue;
             };
             let normalized_chr = sprite_chr_key(&chr_file)
@@ -242,8 +222,13 @@ pub(crate) fn production_entity_visual_resolves(
         .collect();
     let skills = crate::skills::SkillCatalogue::load(data);
     let task_ir = crate::task_ir::TaskIrCatalogue::load(data).expect("task IR");
-    let visuals =
-        entity_visual_catalogue(&templates, &skills, &task_ir.script_npc_attack_targets());
+    let sprites = sprite_catalogue::load(data).expect("production sprites");
+    let visuals = entity_visual_catalogue(
+        &sprites,
+        &templates,
+        &skills,
+        &task_ir.script_npc_attack_targets(),
+    );
     let chr_file = sprite_chr_key(chr_file)
         .strip_prefix("chr:")
         .expect("sprite CHR keys carry their namespace")
@@ -365,9 +350,10 @@ pub fn encode_world_snapshot(
     player: &PlayerState,
     npcs: &[NpcView],
     convo_in: Option<&SnapConvoInput>,
-    items: &crate::items::ItemCatalogue,
+    data: &crate::world::GameData,
     portals: &[xlqy3_shared::models::MapPortalView],
 ) -> Vec<u8> {
+    let items = &data.items;
     let mut b = FlatBufferBuilder::with_capacity(4096);
 
     // ── char ──
@@ -399,7 +385,7 @@ pub fn encode_world_snapshot(
         player.weapon_appearance,
         (player.cloth_class, player.weapon_class),
     ));
-    let player_metadata = player_sprite_metadata(&variant);
+    let player_metadata = data.sprites.player_metadata(&variant);
     let mut player_action_offsets = Vec::with_capacity(player_metadata.actions.len());
     for (action_name, frames, frame_ms) in &player_metadata.actions {
         let action_name = b.create_string(action_name);
@@ -437,6 +423,7 @@ pub fn encode_world_snapshot(
     // must be able to switch renderers without requesting another snapshot.
     let mount_sprite = build_mount_sprite(
         &mut b,
+        data.mount_render.as_deref(),
         player.profession,
         player.gender,
         player.mount_id,
@@ -532,6 +519,7 @@ pub fn encode_world_snapshot(
         let sprite = if n.entity_kind == EntityKind::Player && n.mounted {
             build_mount_sprite(
                 &mut b,
+                data.mount_render.as_deref(),
                 Profession::from_u8(n.profession),
                 if n.gender == Gender::Female as u8 {
                     Gender::Female
@@ -555,7 +543,7 @@ pub fn encode_world_snapshot(
                 "male"
             };
             let variant = format!("{profession}-{gender}");
-            let metadata = player_sprite_metadata(&variant);
+            let metadata = data.sprites.player_metadata(&variant);
             let frame_base = b.create_string(&format!("player/{variant}"));
             let extra = b.create_string(&appearance_extra::appearance_extra(
                 n.cloth_appearance,
@@ -595,59 +583,61 @@ pub fn encode_world_snapshot(
                 },
             ))
         } else {
-            resolve_sprite(kind_str, &n.name, &n.chr_file).map(|d| {
-                let fb = b.create_string(&sprite_frame_base(&d.category, &d.id));
-                let offsets = b.create_vector(&d.first_frame_offset_y_by_direction);
-                let mut action_offsets = Vec::with_capacity(d.actions.len());
-                for action in &d.actions {
-                    let name = b.create_string(&action.name);
-                    let frame_base =
-                        b.create_string(&sprite_frame_base(&action.category, &action.id));
-                    let first_frame_offsets =
-                        b.create_vector(&action.first_frame_offset_y_by_direction);
-                    action_offsets.push(snap::SnapSpriteAction::create(
+            data.sprites
+                .resolve(kind_str, &n.name, &n.chr_file)
+                .map(|d| {
+                    let fb = b.create_string(&sprite_frame_base(&d.category, &d.id));
+                    let offsets = b.create_vector(&d.first_frame_offset_y_by_direction);
+                    let mut action_offsets = Vec::with_capacity(d.actions.len());
+                    for action in &d.actions {
+                        let name = b.create_string(&action.name);
+                        let frame_base =
+                            b.create_string(&sprite_frame_base(&action.category, &action.id));
+                        let first_frame_offsets =
+                            b.create_vector(&action.first_frame_offset_y_by_direction);
+                        action_offsets.push(snap::SnapSpriteAction::create(
+                            &mut b,
+                            &snap::SnapSpriteActionArgs {
+                                name: Some(name),
+                                frames: action.frames,
+                                frame_ms: action.frame_ms,
+                                frame_base: Some(frame_base),
+                                fw: action.fw,
+                                fh: action.fh,
+                                cx: action.cx,
+                                cy: action.cy,
+                                dirs: action.dirs,
+                                first_frame_offset_y_by_direction: Some(first_frame_offsets),
+                                sheet_width: action.sheet_width,
+                                sheet_height: action.sheet_height,
+                                cell_width: action.cell_width,
+                                cell_height: action.cell_height,
+                            },
+                        ));
+                    }
+                    let actions = b.create_vector(&action_offsets);
+                    snap::SnapSprite::create(
                         &mut b,
-                        &snap::SnapSpriteActionArgs {
-                            name: Some(name),
-                            frames: action.frames,
-                            frame_ms: action.frame_ms,
-                            frame_base: Some(frame_base),
-                            fw: action.fw,
-                            fh: action.fh,
-                            cx: action.cx,
-                            cy: action.cy,
-                            dirs: action.dirs,
-                            first_frame_offset_y_by_direction: Some(first_frame_offsets),
-                            sheet_width: action.sheet_width,
-                            sheet_height: action.sheet_height,
-                            cell_width: action.cell_width,
-                            cell_height: action.cell_height,
+                        &snap::SnapSpriteArgs {
+                            frame_base: Some(fb),
+                            fw: d.fw,
+                            fh: d.fh,
+                            dirs: d.dirs,
+                            frames: d.frames,
+                            cx: d.cx,
+                            cy: d.cy,
+                            frame_ms: d.frame_ms,
+                            actions: Some(actions),
+                            first_frame_offset_y_by_direction: Some(offsets),
+                            sheet_width: d.sheet_width,
+                            sheet_height: d.sheet_height,
+                            cell_width: d.cell_width,
+                            cell_height: d.cell_height,
+                            corpse_fades: d.corpse_fades,
+                            ..Default::default()
                         },
-                    ));
-                }
-                let actions = b.create_vector(&action_offsets);
-                snap::SnapSprite::create(
-                    &mut b,
-                    &snap::SnapSpriteArgs {
-                        frame_base: Some(fb),
-                        fw: d.fw,
-                        fh: d.fh,
-                        dirs: d.dirs,
-                        frames: d.frames,
-                        cx: d.cx,
-                        cy: d.cy,
-                        frame_ms: d.frame_ms,
-                        actions: Some(actions),
-                        first_frame_offset_y_by_direction: Some(offsets),
-                        sheet_width: d.sheet_width,
-                        sheet_height: d.sheet_height,
-                        cell_width: d.cell_width,
-                        cell_height: d.cell_height,
-                        corpse_fades: d.corpse_fades,
-                        ..Default::default()
-                    },
-                )
-            })
+                    )
+                })
         };
         let id = b.create_string(&n.id);
         let ename = b.create_string(&n.name);
@@ -872,6 +862,7 @@ pub fn encode_catalogue(
         std::sync::Arc<xlqy3_shared::models::NpcTemplate>,
     >,
     task_ir: &crate::task_ir::TaskIrCatalogue,
+    sprites: &ActorSpriteCatalogue,
 ) -> Vec<u8> {
     encode_catalogue_localized(
         items,
@@ -879,6 +870,7 @@ pub fn encode_catalogue(
         crafting,
         npc_templates,
         task_ir,
+        sprites,
         xlqy3_shared::i18n::Locale::ZhCn,
     )
 }
@@ -896,6 +888,7 @@ pub fn encode_catalogue_localized(
         std::sync::Arc<xlqy3_shared::models::NpcTemplate>,
     >,
     task_ir: &crate::task_ir::TaskIrCatalogue,
+    sprites: &ActorSpriteCatalogue,
     locale: xlqy3_shared::i18n::Locale,
 ) -> Vec<u8> {
     let mut b = FlatBufferBuilder::with_capacity(1 << 16);
@@ -1128,9 +1121,12 @@ pub fn encode_catalogue_localized(
     // Entity visuals are static CHR-derived metadata. They belong in the
     // one-shot catalogue rather than every visibility/upsert packet.
     let mut visual_offsets = Vec::new();
-    for ((entity_kind, chr_file), desc) in
-        entity_visual_catalogue(npc_templates, skills, &task_ir.script_npc_attack_targets())
-    {
+    for ((entity_kind, chr_file), desc) in entity_visual_catalogue(
+        sprites,
+        npc_templates,
+        skills,
+        &task_ir.script_npc_attack_targets(),
+    ) {
         let frame_base = b.create_string(&sprite_frame_base(&desc.category, &desc.id));
         let chr_file = b.create_string(&chr_file);
         let first_frame_offsets = b.create_vector(&desc.first_frame_offset_y_by_direction);
@@ -1592,7 +1588,12 @@ mod tests {
             .map(|(id, template)| (id, std::sync::Arc::new(template)))
             .collect();
         let skills = crate::skills::SkillCatalogue::load(&project_root.join("data"));
-        let visuals = entity_visual_catalogue(&templates, &skills, &Default::default());
+        let visuals = entity_visual_catalogue(
+            sprite_catalogue::test_catalogue(),
+            &templates,
+            &skills,
+            &Default::default(),
+        );
 
         for (name, expected_kind) in [
             ("严老汉", EntityKind::FriendlyNpc),
@@ -1665,7 +1666,12 @@ mod tests {
         let targets = task_ir.script_npc_attack_targets();
 
         // Act
-        let visuals = entity_visual_catalogue(&templates, &skills, &targets);
+        let visuals = entity_visual_catalogue(
+            sprite_catalogue::test_catalogue(),
+            &templates,
+            &skills,
+            &targets,
+        );
 
         // Assert
         assert!(
@@ -1721,8 +1727,12 @@ mod tests {
             .collect();
         let skills = crate::skills::SkillCatalogue::load(&data);
         let task_ir = crate::task_ir::TaskIrCatalogue::load(&data).expect("task IR");
-        let visuals =
-            entity_visual_catalogue(&templates, &skills, &task_ir.script_npc_attack_targets());
+        let visuals = entity_visual_catalogue(
+            sprite_catalogue::test_catalogue(),
+            &templates,
+            &skills,
+            &task_ir.script_npc_attack_targets(),
+        );
         (templates, visuals)
     }
 
@@ -1885,8 +1895,6 @@ mod tests {
 
     #[test]
     fn world_snapshot_encodes_from_player_and_round_trips() {
-        let project_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let _ = crate::mount_render::initialize(&project_root.join("data"));
         let mut player = PlayerState::default();
         player.name = "李逍遥".into();
         player.profession = Profession::Taoist;
@@ -1993,7 +2001,13 @@ mod tests {
         )
         .expect("production item catalogue");
         player.inventory.bag[1].as_mut().unwrap().name = "尺素仙笺".into();
-        let buf = encode_world_snapshot(&player, &npcs, Some(&convo), &items, &[]);
+        let buf = encode_world_snapshot(
+            &player,
+            &npcs,
+            Some(&convo),
+            &crate::world::test_data_with_items(items),
+            &[],
+        );
         let wrap = flatbuffers::size_prefixed_root::<S2cWrapper>(&buf).expect("wrapper");
         assert_eq!(wrap.msg_type(), AnyS2c::S2cWorldSnapshot);
         let w = wrap.msg_as_s2c_world_snapshot().expect("snapshot union");

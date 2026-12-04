@@ -5171,7 +5171,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         })?;
                         self.world_actions.push(TaskWorldAction::MapPlayerChanged {
                             map_id: self.player.map.clone(),
-                            player: crate::world::player_view(self.player, skills),
+                            // The world adds the mounted composite when it
+                            // publishes the view (`GameData::complete_view`).
+                            player: crate::world::player_view_with(self.player, skills, None),
                         });
                     }
                     self.world_actions.push(TaskWorldAction::WorldMessage {

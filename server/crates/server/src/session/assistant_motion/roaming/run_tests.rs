@@ -116,7 +116,7 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
         world.debug_random_seed = Some(0);
         world.assistant_navigations.remove(&player.name);
         world.online.insert(player.name.clone(), player.clone());
-        let actor = crate::world::player_view(&player, &world.data.skills);
+        let actor = crate::world::player_view(&player, &world.data);
         (
             world.maps[&player.map].subscribe(),
             SessionVisibility::new("旁观者", &player.map, 64, 16, &[actor]),

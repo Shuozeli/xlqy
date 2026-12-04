@@ -76,7 +76,13 @@ mod tests {
         .expect("production item catalogue");
 
         // Act
-        let buf = encode_world_snapshot(&player, &[remote], None, &items, &[]);
+        let buf = encode_world_snapshot(
+            &player,
+            &[remote],
+            None,
+            &crate::world::test_data_with_items(items),
+            &[],
+        );
 
         // Assert
         let wrap = flatbuffers::size_prefixed_root::<S2cWrapper>(&buf).expect("wrapper");

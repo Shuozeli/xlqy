@@ -10,7 +10,6 @@ fn data_dir() -> std::path::PathBuf {
 }
 
 fn rider(mounted: bool) -> PlayerState {
-    let _ = super::initialize(&data_dir());
     let mut player = PlayerState {
         name: "骑手".into(),
         profession: Profession::Taoist,
@@ -36,13 +35,17 @@ fn broadcast_round_trip(view: NpcView) -> NpcView {
 fn a_mounting_players_broadcast_carries_the_snapshot_composite() {
     // Arrange
     let player = rider(true);
-    let view = crate::world::player_view(&player, &crate::skills::SkillCatalogue::default());
+    let view = crate::world::player_view_with(
+        &player,
+        &crate::skills::SkillCatalogue::default(),
+        Some(super::test_renderer()),
+    );
     let items = crate::items::ItemCatalogue::load(&data_dir()).expect("item catalogue");
     let snapshot = crate::snapshot::encode_world_snapshot(
         &PlayerState::default(),
         std::slice::from_ref(&view),
         None,
-        &items,
+        &crate::world::test_data_with_items(items),
         &[],
     );
 
@@ -88,7 +91,11 @@ fn a_mounting_players_broadcast_carries_the_snapshot_composite() {
 fn a_dismounting_players_broadcast_clears_the_composite() {
     // Arrange
     let player = rider(false);
-    let view = crate::world::player_view(&player, &crate::skills::SkillCatalogue::default());
+    let view = crate::world::player_view_with(
+        &player,
+        &crate::skills::SkillCatalogue::default(),
+        Some(super::test_renderer()),
+    );
 
     // Act
     let observed = broadcast_round_trip(view);

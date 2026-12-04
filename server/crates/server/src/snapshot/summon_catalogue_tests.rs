@@ -14,6 +14,7 @@ fn catalogue_summon_identity_matches_actual_creation_for_every_source_level() {
         &Default::default(),
         &Default::default(),
         &tasks,
+        super::sprite_catalogue::test_catalogue(),
     );
     // Assert: all source skill rows, not only one hard-coded earth summon.
     let wrapper = flatbuffers::size_prefixed_root::<S2cWrapper>(&bytes).unwrap();
@@ -76,7 +77,12 @@ fn every_advertised_player_summon_has_a_source_backed_renderable_visual() {
         .into_iter()
         .map(|(id, template)| (id, std::sync::Arc::new(template)))
         .collect();
-    let visuals = entity_visual_catalogue(&templates, &skills, &Default::default());
+    let visuals = entity_visual_catalogue(
+        super::sprite_catalogue::test_catalogue(),
+        &templates,
+        &skills,
+        &Default::default(),
+    );
     let mut advertised = Vec::new();
     for skill in skills.by_id.values() {
         for level in &skill.levels {

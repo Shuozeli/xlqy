@@ -26,7 +26,13 @@ fn the_world_snapshot_carries_the_portal_markers() {
     }];
 
     // Act
-    let buf = encode_world_snapshot(&player, &[], None, &items, &portals);
+    let buf = encode_world_snapshot(
+        &player,
+        &[],
+        None,
+        &crate::world::test_data_with_items(items),
+        &portals,
+    );
 
     // Assert
     let wrap = flatbuffers::size_prefixed_root::<S2cWrapper>(&buf).expect("wrapper");
