@@ -1239,7 +1239,8 @@ async fn try_reconnect_managed_character(
     client_kind: xlqy3_shared::models::ClientKind,
 ) -> Result<Option<ConnectedCharacterOwnership>> {
     let (claim_token, command_tx) = {
-        let mut world = world.lease().await;
+        // Waits while an expiring actor's save holds the character's key.
+        let mut world = world.lease_for(&character.to_owned()).await;
         let Some(managed) = world.managed_characters.get_mut(character) else {
             if world
                 .managed_characters
@@ -1591,9 +1592,11 @@ pub(crate) async fn save_and_unregister_online_player(
         let session_token = session_token.to_owned();
         let player = player.clone();
         async move {
-            let saved = {
+            // A storage request (stage 3a-1b): the character's key stays
+            // gated until it is released below.
+            let (saved, hold) = {
                 let (storage_url, account) = (storage_url.clone(), account.clone());
-                crate::runtime::storage_blocking(move || {
+                world_job::storage::request(&world, vec![player.name.clone()], move || {
                     db::save_player_if_revision(&storage_url, &account, revision, &persisted)
                 })
                 .await
@@ -1601,6 +1604,8 @@ pub(crate) async fn save_and_unregister_online_player(
             let mut locked = world.lease().await;
             locked.disconnect_saves_in_flight.remove(&player.name);
             unregister_online_player_locked(&mut locked, &account, &player, &session_token);
+            drop(locked);
+            drop(hold);
             saved
         }
     };
@@ -1727,8 +1732,9 @@ async fn expire_managed_character(
     revision: &mut i64,
     player: &PlayerState,
 ) -> bool {
-    let save_result = {
-        let mut world = world.lease().await;
+    let shared = world;
+    let (expired, _hold) = {
+        let mut world = shared.lease().await;
         let eligible = world
             .managed_characters
             .get(&player.name)
@@ -1740,8 +1746,14 @@ async fn expire_managed_character(
         if !eligible {
             return false;
         }
-        // Do not release ownership between the guard and durable save: a
-        // reconnect claim must not race an expired actor's statistics write.
+        // The character's key stays gated from the guard to the end of the
+        // release (a storage request, stage 3a-1b): a reconnect claim waits
+        // for the key, so it cannot race an expired actor's statistics write.
+        let Some(hold) =
+            world_job::storage::KeyHold::try_gate(shared, &mut world, vec![player.name.clone()])
+        else {
+            return false;
+        };
         let mut committed = player.clone();
         // No client link remains for RecvSpcGetItem lines.
         let _ = assistant_statistics::drain_receipts(&mut committed, &mut world);
@@ -1755,9 +1767,15 @@ async fn expire_managed_character(
             now_ms,
             crate::inventory::source_local_day_at(now_ms),
         );
-        crate::runtime::storage_in_place(|| {
-            db::save_player_if_revision(storage_url, account, *revision, &expired)
+        (expired, hold)
+    };
+    let save_result = {
+        let (storage_url, account, expected) =
+            (storage_url.to_owned(), account.to_owned(), *revision);
+        world_job::storage::write(shared, move || {
+            db::save_player_if_revision(&storage_url, &account, expected, &expired)
         })
+        .await
     };
     let next_revision = match save_result {
         Ok(revision) => revision,
@@ -1772,7 +1790,7 @@ async fn expire_managed_character(
     };
     *revision = next_revision;
 
-    let mut world = world.lease().await;
+    let mut world = shared.lease().await;
     let eligible = world
         .managed_characters
         .get(&player.name)
@@ -9136,6 +9154,67 @@ fn reject_global_experience_proposals(prepared: Vec<PreparedGlobalExperience>) {
 /// Recipients are snapshotted in `m_PlayerList` order, including offline-trust
 /// actors. All changed rows cross one revision-checked save before any owner
 /// adopts or publishes the proposal.
+/// `db::save_players_if_revisions` as a storage request (stage 3a-1b): every
+/// row's character stays gated until the returned hold drops.
+async fn save_players_request(
+    world: &SharedWorld,
+    storage_url: &str,
+    rows: &[(&str, i64, &PlayerState)],
+) -> (Result<Vec<i64>>, world_job::storage::KeyHold) {
+    let keys = rows
+        .iter()
+        .map(|(_, _, player)| player.name.clone())
+        .collect();
+    let owned = rows
+        .iter()
+        .map(|(account, revision, player)| ((*account).to_owned(), *revision, (*player).clone()))
+        .collect::<Vec<_>>();
+    let storage_url = storage_url.to_owned();
+    world_job::storage::request(world, keys, move || {
+        let rows = owned
+            .iter()
+            .map(|(account, revision, player)| (account.as_str(), *revision, player))
+            .collect::<Vec<_>>();
+        db::save_players_if_revisions(&storage_url, &rows)
+    })
+    .await
+}
+
+/// `db::save_two_players_if_revisions` as a storage request (stage 3a-1b):
+/// both characters stay gated until the returned hold drops.
+#[allow(clippy::too_many_arguments)]
+async fn save_two_players_request(
+    world: &SharedWorld,
+    storage_url: &str,
+    first_account: &str,
+    first_revision: i64,
+    first: &PlayerState,
+    second_account: &str,
+    second_revision: i64,
+    second: &PlayerState,
+) -> (Result<(i64, i64)>, world_job::storage::KeyHold) {
+    let keys = vec![first.name.clone(), second.name.clone()];
+    let (storage_url, first_account, first, second_account, second) = (
+        storage_url.to_owned(),
+        first_account.to_owned(),
+        first.clone(),
+        second_account.to_owned(),
+        second.clone(),
+    );
+    world_job::storage::request(world, keys, move || {
+        db::save_two_players_if_revisions(
+            &storage_url,
+            &first_account,
+            first_revision,
+            &first,
+            &second_account,
+            second_revision,
+            &second,
+        )
+    })
+    .await
+}
+
 pub(crate) async fn commit_global_experience_to_all(
     world: &SharedWorld,
     storage_url: &str,
@@ -9217,7 +9296,9 @@ pub(crate) async fn commit_global_experience_to_all(
         return Ok(0);
     }
 
-    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
+    // A storage request (stage 3a-1b); the characters are released when
+    // this pass ends.
+    let (save_result, _commit_hold) = {
         let rows = prepared
             .iter()
             .filter(|prepared| prepared.proposal.save_required)
@@ -9230,11 +9311,11 @@ pub(crate) async fn commit_global_experience_to_all(
             })
             .collect::<Vec<_>>();
         if rows.is_empty() {
-            Ok(Vec::new())
+            (Ok(Vec::new()), world_job::storage::KeyHold::empty(world))
         } else {
-            db::save_players_if_revisions(storage_url, &rows)
+            save_players_request(world, storage_url, &rows).await
         }
-    });
+    };
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -10012,17 +10093,19 @@ async fn finalize_direct_trade(
     } else {
         (right, left)
     };
-    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, i64)> {
-        db::save_two_players_if_revisions(
-            storage_url,
-            account,
-            *revision,
-            &own_next,
-            &proposal.account,
-            proposal.revision,
-            &partner_next,
-        )
-    });
+    // A storage request (stage 3a-1b); both characters are released
+    // when this function returns.
+    let (save_result, _commit_hold) = save_two_players_request(
+        world,
+        storage_url,
+        account,
+        *revision,
+        &own_next,
+        &proposal.account,
+        proposal.revision,
+        &partner_next,
+    )
+    .await;
     let (own_revision, partner_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -10791,17 +10874,19 @@ async fn handle_vending_purchase(
         }
     };
 
-    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, i64)> {
-        db::save_two_players_if_revisions(
-            storage_url,
-            account,
-            *revision,
-            &proposal.buyer,
-            &proposal.seller_account,
-            proposal.seller_revision,
-            &proposal.seller,
-        )
-    });
+    // A storage request (stage 3a-1b); both characters are released
+    // when this function returns.
+    let (save_result, _commit_hold) = save_two_players_request(
+        world,
+        storage_url,
+        account,
+        *revision,
+        &proposal.buyer,
+        &proposal.seller_account,
+        proposal.seller_revision,
+        &proposal.seller,
+    )
+    .await;
     let (buyer_revision, seller_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -12265,61 +12350,80 @@ fn reject_identity_rename(prepared: Option<PreparedIdentityRename>) {
     }
 }
 
-fn commit_identity_rename(
+async fn commit_identity_rename(
+    world: &SharedWorld,
     account: &str,
     revision: &mut i64,
     actor_old_name: &str,
     player: &PlayerState,
     storage_url: &str,
     prepared: Option<PreparedIdentityRename>,
-) -> Result<()> {
-    let save_result = crate::runtime::storage_in_place(|| -> Result<(i64, Option<i64>)> {
-        let partner = prepared.as_ref().map(|prepared| {
-            (
-                prepared.proposal.partner_account.as_str(),
-                prepared.proposal.partner_revision,
-                &prepared.proposal.partner,
-            )
-        });
-        db::rename_player_and_partner_if_revisions(
-            storage_url,
-            account,
-            actor_old_name,
-            *revision,
-            player,
-            partner,
+) -> (Result<()>, world_job::storage::KeyHold) {
+    // A storage request (stage 3a-1b): the old and new name and the partner
+    // stay gated until the caller drops the hold.
+    let mut keys = vec![actor_old_name.to_owned(), player.name.clone()];
+    let partner = prepared.as_ref().map(|prepared| {
+        keys.push(prepared.proposal.partner.name.clone());
+        (
+            prepared.proposal.partner_account.clone(),
+            prepared.proposal.partner_revision,
+            prepared.proposal.partner.clone(),
         )
     });
+    let (storage_url, account, old_name, expected, actor) = (
+        storage_url.to_owned(),
+        account.to_owned(),
+        actor_old_name.to_owned(),
+        *revision,
+        player.clone(),
+    );
+    let (save_result, hold) = world_job::storage::request(world, keys, move || {
+        db::rename_player_and_partner_if_revisions(
+            &storage_url,
+            &account,
+            &old_name,
+            expected,
+            &actor,
+            partner
+                .as_ref()
+                .map(|(account, revision, partner)| (account.as_str(), *revision, partner)),
+        )
+    })
+    .await;
     let (actor_revision, partner_revision) = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
             reject_identity_rename(prepared);
-            return Err(error);
+            return (Err(error), hold);
         }
     };
-    *revision = actor_revision;
-    if let Some(prepared) = prepared {
-        let proposal = *prepared.proposal;
-        let expected_revision = proposal.partner_revision + 1;
-        debug_assert_eq!(
-            partner_revision,
-            Some(expected_revision),
-            "committed identity rename returned the wrong partner revision",
-        );
-        // storage has already committed both rows. Publication must therefore
-        // be infallible even if a future storage adapter violates the return
-        // shape; the owner can safely adopt the revision implied by the
-        // compare-and-swap it prepared.
-        let _ = proposal
-            .commit
-            .send(Some(partner_revision.unwrap_or(expected_revision)));
-    } else {
-        debug_assert!(
-            partner_revision.is_none(),
-            "actor-only identity rename returned a partner revision",
-        );
-    }
-    Ok(())
+    // What remains runs before the caller drops the hold.
+    let result = (|| -> Result<()> {
+        *revision = actor_revision;
+        if let Some(prepared) = prepared {
+            let proposal = *prepared.proposal;
+            let expected_revision = proposal.partner_revision + 1;
+            debug_assert_eq!(
+                partner_revision,
+                Some(expected_revision),
+                "committed identity rename returned the wrong partner revision",
+            );
+            // storage has already committed both rows. Publication must therefore
+            // be infallible even if a future storage adapter violates the return
+            // shape; the owner can safely adopt the revision implied by the
+            // compare-and-swap it prepared.
+            let _ = proposal
+                .commit
+                .send(Some(partner_revision.unwrap_or(expected_revision)));
+        } else {
+            debug_assert!(
+                partner_revision.is_none(),
+                "actor-only identity rename returned a partner revision",
+            );
+        }
+        Ok(())
+    })();
+    (result, hold)
 }
 
 async fn prepare_remote_recall_intents(
@@ -12415,18 +12519,21 @@ fn reject_remote_recall_proposals(prepared: Vec<PreparedRemoteRecall>) {
     }
 }
 
-fn commit_remote_recall_proposals(
+async fn commit_remote_recall_proposals(
+    world: &SharedWorld,
     account: &str,
     revision: &mut i64,
     player: &PlayerState,
     actor_changed: bool,
     storage_url: &str,
     prepared: Vec<PreparedRemoteRecall>,
-) -> Result<()> {
+) -> (Result<()>, world_job::storage::KeyHold) {
     if prepared.is_empty() {
-        return Ok(());
+        return (Ok(()), world_job::storage::KeyHold::empty(world));
     }
-    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
+    // A storage request (stage 3a-1b): every saved character stays gated
+    // until the caller drops the hold.
+    let (save_result, hold) = {
         let mut rows = Vec::with_capacity(prepared.len() + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -12438,29 +12545,33 @@ fn commit_remote_recall_proposals(
                 &prepared.proposal.target,
             ));
         }
-        db::save_players_if_revisions(storage_url, &rows)
-    });
+        save_players_request(world, storage_url, &rows).await
+    };
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
             reject_remote_recall_proposals(prepared);
-            return Err(error);
+            return (Err(error), hold);
         }
     };
-    anyhow::ensure!(
-        revisions.len() == prepared.len() + usize::from(actor_changed),
-        "atomic recall save returned an incomplete revision set"
-    );
-    let mut revisions = revisions.into_iter();
-    if actor_changed {
-        *revision = revisions
-            .next()
-            .expect("validated atomic recall actor revision");
-    }
-    for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
-        let _ = prepared.proposal.commit.send(Some(target_revision));
-    }
-    Ok(())
+    // What remains runs before the caller drops the hold.
+    let result = (|| -> Result<()> {
+        anyhow::ensure!(
+            revisions.len() == prepared.len() + usize::from(actor_changed),
+            "atomic recall save returned an incomplete revision set"
+        );
+        let mut revisions = revisions.into_iter();
+        if actor_changed {
+            *revision = revisions
+                .next()
+                .expect("validated atomic recall actor revision");
+        }
+        for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
+            let _ = prepared.proposal.commit.send(Some(target_revision));
+        }
+        Ok(())
+    })();
+    (result, hold)
 }
 
 async fn prepare_remote_teammate_mutation_intents(
@@ -12649,18 +12760,24 @@ fn reject_remote_teammate_mutation_proposals(prepared: Vec<PreparedRemoteTeammat
     }
 }
 
-fn commit_remote_teammate_mutation_proposals(
+async fn commit_remote_teammate_mutation_proposals(
+    world: &SharedWorld,
     account: &str,
     revision: &mut i64,
     player: &PlayerState,
     actor_changed: bool,
     storage_url: &str,
     prepared: Vec<PreparedRemoteTeammateMutation>,
-) -> Result<Vec<RemoteTeammatePlayerPublication>> {
+) -> (
+    Result<Vec<RemoteTeammatePlayerPublication>>,
+    world_job::storage::KeyHold,
+) {
     if prepared.is_empty() {
-        return Ok(Vec::new());
+        return (Ok(Vec::new()), world_job::storage::KeyHold::empty(world));
     }
-    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
+    // A storage request (stage 3a-1b): every saved character stays gated
+    // until the caller drops the hold.
+    let (save_result, hold) = {
         let mut rows = Vec::with_capacity(prepared.len() + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -12672,36 +12789,40 @@ fn commit_remote_teammate_mutation_proposals(
                 &prepared.proposal.target,
             ));
         }
-        db::save_players_if_revisions(storage_url, &rows)
-    });
+        save_players_request(world, storage_url, &rows).await
+    };
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
             reject_remote_teammate_mutation_proposals(prepared);
-            return Err(error);
+            return (Err(error), hold);
         }
     };
-    anyhow::ensure!(
-        revisions.len() == prepared.len() + usize::from(actor_changed),
-        "atomic teammate mutation save returned an incomplete revision set"
-    );
-    let mut revisions = revisions.into_iter();
-    if actor_changed {
-        *revision = revisions
-            .next()
-            .expect("validated atomic teammate mutation actor revision");
-    }
-    let publications = prepared
-        .iter()
-        .filter(|prepared| prepared.proposal.publish_player_state)
-        .map(|prepared| RemoteTeammatePlayerPublication {
-            player: prepared.proposal.target.clone(),
-        })
-        .collect();
-    for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
-        let _ = prepared.proposal.commit.send(Some(target_revision));
-    }
-    Ok(publications)
+    // What remains runs before the caller drops the hold.
+    let result = (|| -> Result<Vec<RemoteTeammatePlayerPublication>> {
+        anyhow::ensure!(
+            revisions.len() == prepared.len() + usize::from(actor_changed),
+            "atomic teammate mutation save returned an incomplete revision set"
+        );
+        let mut revisions = revisions.into_iter();
+        if actor_changed {
+            *revision = revisions
+                .next()
+                .expect("validated atomic teammate mutation actor revision");
+        }
+        let publications = prepared
+            .iter()
+            .filter(|prepared| prepared.proposal.publish_player_state)
+            .map(|prepared| RemoteTeammatePlayerPublication {
+                player: prepared.proposal.target.clone(),
+            })
+            .collect();
+        for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
+            let _ = prepared.proposal.commit.send(Some(target_revision));
+        }
+        Ok(publications)
+    })();
+    (result, hold)
 }
 
 async fn prepare_remote_client_team_variable_intents(
@@ -12796,33 +12917,46 @@ fn reject_remote_client_team_variable_proposals(prepared: Vec<PreparedRemoteClie
     }
 }
 
-fn commit_remote_client_team_variable_proposals(
+async fn commit_remote_client_team_variable_proposals(
+    world: &SharedWorld,
     account: &str,
     revision: &mut i64,
     player: &PlayerState,
     actor_changed: bool,
     storage_url: &str,
     prepared: Vec<PreparedRemoteClientTeamVariable>,
-) -> Result<()> {
-    if prepared.is_empty() {
-        return Ok(());
+) -> (Result<()>, world_job::storage::KeyHold) {
+    if prepared.is_empty() || !actor_changed {
+        for prepared in prepared {
+            let _ = prepared.proposal.commit.send(true);
+        }
+        return (Ok(()), world_job::storage::KeyHold::empty(world));
     }
-    if actor_changed {
-        let save_result = crate::runtime::storage_in_place(|| -> Result<i64> {
-            db::save_player_if_revision(storage_url, account, *revision, player)
-        });
-        match save_result {
-            Ok(next_revision) => *revision = next_revision,
-            Err(error) => {
-                reject_remote_client_team_variable_proposals(prepared);
-                return Err(error);
-            }
+    // A storage request (stage 3a-1b): the actor stays gated until the
+    // caller drops the hold.
+    let (save_result, hold) = {
+        let (storage_url, account, expected, actor) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            player.clone(),
+        );
+        world_job::storage::request(world, vec![player.name.clone()], move || {
+            db::save_player_if_revision(&storage_url, &account, expected, &actor)
+        })
+        .await
+    };
+    match save_result {
+        Ok(next_revision) => *revision = next_revision,
+        Err(error) => {
+            reject_remote_client_team_variable_proposals(prepared);
+            return (Err(error), hold);
         }
     }
     for prepared in prepared {
         let _ = prepared.proposal.commit.send(true);
     }
-    Ok(())
+    (Ok(()), hold)
 }
 
 async fn prepare_global_item_intents(
@@ -13046,22 +13180,25 @@ fn reject_global_item_proposals(prepared: Vec<PreparedGlobalItem>) {
     }
 }
 
-fn commit_global_item_proposals(
+async fn commit_global_item_proposals(
+    world: &SharedWorld,
     account: &str,
     revision: &mut i64,
     player: &PlayerState,
     actor_changed: bool,
     storage_url: &str,
     prepared: Vec<PreparedGlobalItem>,
-) -> Result<()> {
+) -> (Result<()>, world_job::storage::KeyHold) {
     if prepared.is_empty() {
-        return Ok(());
+        return (Ok(()), world_job::storage::KeyHold::empty(world));
     }
     let changed_target_count = prepared
         .iter()
         .filter(|prepared| prepared.proposal.save_required)
         .count();
-    let save_result = crate::runtime::storage_in_place(|| -> Result<Vec<i64>> {
+    // A storage request (stage 3a-1b): every saved character stays gated
+    // until the caller drops the hold.
+    let (save_result, hold) = {
         let mut rows = Vec::with_capacity(changed_target_count + usize::from(actor_changed));
         if actor_changed {
             rows.push((account, *revision, player));
@@ -13075,36 +13212,40 @@ fn commit_global_item_proposals(
                 ));
             }
         }
-        db::save_players_if_revisions(storage_url, &rows)
-    });
+        save_players_request(world, storage_url, &rows).await
+    };
     let revisions = match save_result {
         Ok(revisions) => revisions,
         Err(error) => {
             reject_global_item_proposals(prepared);
-            return Err(error);
+            return (Err(error), hold);
         }
     };
-    anyhow::ensure!(
-        revisions.len() == changed_target_count + usize::from(actor_changed),
-        "atomic global item save returned an incomplete revision set"
-    );
-    let mut revisions = revisions.into_iter();
-    if actor_changed {
-        *revision = revisions
-            .next()
-            .expect("validated atomic global item actor revision");
-    }
-    for prepared in prepared {
-        let target_revision = if prepared.proposal.save_required {
-            revisions
+    // What remains runs before the caller drops the hold.
+    let result = (|| -> Result<()> {
+        anyhow::ensure!(
+            revisions.len() == changed_target_count + usize::from(actor_changed),
+            "atomic global item save returned an incomplete revision set"
+        );
+        let mut revisions = revisions.into_iter();
+        if actor_changed {
+            *revision = revisions
                 .next()
-                .expect("validated changed global item target revision")
-        } else {
-            prepared.proposal.target_revision
-        };
-        let _ = prepared.proposal.commit.send(Some(target_revision));
-    }
-    Ok(())
+                .expect("validated atomic global item actor revision");
+        }
+        for prepared in prepared {
+            let target_revision = if prepared.proposal.save_required {
+                revisions
+                    .next()
+                    .expect("validated changed global item target revision")
+            } else {
+                prepared.proposal.target_revision
+            };
+            let _ = prepared.proposal.commit.send(Some(target_revision));
+        }
+        Ok(())
+    })();
+    (result, hold)
 }
 
 impl TaskWorldPublication {
@@ -13594,9 +13735,20 @@ pub(crate) async fn request_trust_manage(
         })
     })
     .await;
-    let save_result = crate::runtime::storage_in_place(|| -> Result<i64> {
-        db::save_player_if_revision(storage_url, account, *revision, player)
-    });
+    // A storage request (stage 3a-1b); the key is released when this
+    // command ends.
+    let (save_result, _hold) = {
+        let (storage_url, account, expected, snapshot) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            player.clone(),
+        );
+        world_job::storage::request(world, vec![player.name.clone()], move || {
+            db::save_player_if_revision(&storage_url, &account, expected, &snapshot)
+        })
+        .await
+    };
     let next_revision = match save_result {
         Ok(revision) => revision,
         Err(error) => {
@@ -13872,17 +14024,19 @@ async fn commit_friend_mutation(
     } else {
         set_ordinary_friend(&mut actor, target_name, false);
     }
-    let save = crate::runtime::storage_in_place(|| {
-        db::save_two_players_if_revisions(
-            storage_url,
-            account,
-            *revision,
-            &actor,
-            &proposal.target_account,
-            proposal.target_revision,
-            &proposal.target,
-        )
-    });
+    // A storage request (stage 3a-1b); both characters are released
+    // when this function returns.
+    let (save, _commit_hold) = save_two_players_request(
+        world,
+        storage_url,
+        account,
+        *revision,
+        &actor,
+        &proposal.target_account,
+        proposal.target_revision,
+        &proposal.target,
+    )
+    .await;
     let (actor_revision, target_revision) = match save {
         Ok(revisions) => revisions,
         Err(error) => {
@@ -15992,14 +16146,17 @@ async fn handle_authenticated_input(
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
         reject_global_item_proposals(prepared_global_items);
-        if let Err(error) = commit_identity_rename(
+        let (committed, _commit_hold) = commit_identity_rename(
+            world,
             account,
             revision,
             &before.name,
             player,
             storage_url,
             prepared_identity_rename,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
@@ -16032,14 +16189,17 @@ async fn handle_authenticated_input(
         reject_remote_recall_proposals(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        if let Err(error) = commit_global_item_proposals(
+        let (committed, _commit_hold) = commit_global_item_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_global_items,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
@@ -16065,14 +16225,17 @@ async fn handle_authenticated_input(
         }
     } else if !prepared_remote_recalls.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        if let Err(error) = commit_remote_recall_proposals(
+        let (committed, _commit_hold) = commit_remote_recall_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_recalls,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
@@ -16098,14 +16261,17 @@ async fn handle_authenticated_input(
         }
     } else if !prepared_remote_teammate_mutations.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        match commit_remote_teammate_mutation_proposals(
+        let (committed, _commit_hold) = commit_remote_teammate_mutation_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_teammate_mutations,
-        ) {
+        )
+        .await;
+        match committed {
             Ok(publications) => remote_teammate_player_publications = publications,
             Err(error) => {
                 for publication in publications.iter().rev() {
@@ -16133,14 +16299,17 @@ async fn handle_authenticated_input(
             }
         }
     } else if !prepared_remote_client_team_variables.is_empty() {
-        if let Err(error) = commit_remote_client_team_variable_proposals(
+        let (committed, _commit_hold) = commit_remote_client_team_variable_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_client_team_variables,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in publications.iter().rev() {
                 publication.rollback(world).await;
             }
@@ -16171,32 +16340,54 @@ async fn handle_authenticated_input(
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {
-            let save_result = crate::runtime::storage_in_place(|| -> Result<()> {
-                if actor_changed {
-                    *revision = db::save_player_and_enqueue_restores_if_revision(
-                        storage_url,
-                        account,
-                        *revision,
-                        player,
-                        &restore_names,
-                    )?;
-                } else {
-                    db::enqueue_restores(storage_url, &restore_names)?;
-                }
-                if !restore_names.is_empty() {
-                    match db::drain_character_commands(storage_url) {
-                        Ok(report) if report.ambiguous > 0 => tracing::warn!(
+            // A storage request (stage 3a-1b): the character's key is released
+            // when this block ends, after a failure is rolled back.
+            let (save_result, _restore_hold) = {
+                let (storage_url, account, expected, snapshot, names) = (
+                    storage_url.to_owned(),
+                    account.to_owned(),
+                    *revision,
+                    player.clone(),
+                    restore_names.clone(),
+                );
+                world_job::storage::request(
+                    world,
+                    vec![player.name.clone()],
+                    move || -> Result<Option<i64>> {
+                        let mut next = None;
+                        if actor_changed {
+                            next = Some(db::save_player_and_enqueue_restores_if_revision(
+                                &storage_url,
+                                &account,
+                                expected,
+                                &snapshot,
+                                &names,
+                            )?);
+                        } else {
+                            db::enqueue_restores(&storage_url, &names)?;
+                        }
+                        if !names.is_empty() {
+                            match db::drain_character_commands(&storage_url) {
+                                Ok(report) if report.ambiguous > 0 => tracing::warn!(
                             ambiguous = report.ambiguous,
                             "character restoration command is pending because its name is ambiguous"
                         ),
-                        Ok(_) => {}
-                        Err(error) => tracing::warn!(
-                            %error,
-                            "character restoration command remains pending for retry"
-                        ),
-                    }
+                                Ok(_) => {}
+                                Err(error) => tracing::warn!(
+                                    %error,
+                                    "character restoration command remains pending for retry"
+                                ),
+                            }
+                        }
+                        Ok(next)
+                    },
+                )
+                .await
+            };
+            let save_result = save_result.map(|next| {
+                if let Some(next) = next {
+                    *revision = next;
                 }
-                Ok(())
             });
             if let Err(error) = save_result {
                 for publication in publications.iter().rev() {
@@ -27485,14 +27676,17 @@ async fn complete_pending_item_use(
         reject_remote_recall_proposals(prepared_remote_recalls);
         reject_remote_teammate_mutation_proposals(prepared_remote_teammate_mutations);
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        if let Err(error) = commit_global_item_proposals(
+        let (committed, _commit_hold) = commit_global_item_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_global_items,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in &task_dialogue_publications {
                 publication.rollback(world).await;
             }
@@ -27512,14 +27706,17 @@ async fn complete_pending_item_use(
         }
     } else if !prepared_remote_recalls.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        if let Err(error) = commit_remote_recall_proposals(
+        let (committed, _commit_hold) = commit_remote_recall_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_recalls,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in &task_dialogue_publications {
                 publication.rollback(world).await;
             }
@@ -27539,14 +27736,17 @@ async fn complete_pending_item_use(
         }
     } else if !prepared_remote_teammate_mutations.is_empty() {
         reject_remote_client_team_variable_proposals(prepared_remote_client_team_variables);
-        match commit_remote_teammate_mutation_proposals(
+        let (committed, _commit_hold) = commit_remote_teammate_mutation_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_teammate_mutations,
-        ) {
+        )
+        .await;
+        match committed {
             Ok(publications) => remote_teammate_player_publications = publications,
             Err(error) => {
                 for publication in &task_dialogue_publications {
@@ -27568,14 +27768,17 @@ async fn complete_pending_item_use(
             }
         }
     } else if !prepared_remote_client_team_variables.is_empty() {
-        if let Err(error) = commit_remote_client_team_variable_proposals(
+        let (committed, _commit_hold) = commit_remote_client_team_variable_proposals(
+            world,
             account,
             revision,
             player,
             actor_changed,
             storage_url,
             prepared_remote_client_team_variables,
-        ) {
+        )
+        .await;
+        if let Err(error) = committed {
             for publication in &task_dialogue_publications {
                 publication.rollback(world).await;
             }
@@ -27600,19 +27803,30 @@ async fn complete_pending_item_use(
                 .await
                 .snapshot_player_nonblocking(account, revision, player);
         } else {
-            let save_result = crate::runtime::storage_in_place(|| -> Result<()> {
+            // A storage request (stage 3a-1b): the character's key is released
+            // when this block ends, after a failure is rolled back.
+            let (save_result, _restore_hold) = {
+                let (storage_url, account, expected, snapshot, names) = (
+                    storage_url.to_owned(),
+                    account.to_owned(),
+                    *revision,
+                    player.clone(),
+                    restore_names.clone(),
+                );
+                world_job::storage::request(world, vec![player.name.clone()], move || -> Result<Option<i64>> {
+                    let mut next = None;
                 if actor_changed {
-                    *revision = db::save_player_and_enqueue_restores_if_revision(
-                        storage_url,
-                        account,
-                        *revision,
-                        player,
-                        &restore_names,
-                    )?;
+                    next = Some(db::save_player_and_enqueue_restores_if_revision(
+                        &storage_url,
+                        &account,
+                        expected,
+                        &snapshot,
+                        &names,
+                    )?);
                 } else {
-                    db::enqueue_restores(storage_url, &restore_names)?;
+                    db::enqueue_restores(&storage_url, &names)?;
                 }
-                match db::drain_character_commands(storage_url) {
+                match db::drain_character_commands(&storage_url) {
                     Ok(report) if report.ambiguous > 0 => tracing::warn!(
                         ambiguous = report.ambiguous,
                         "delayed character restoration command is pending because its name is ambiguous"
@@ -27623,7 +27837,14 @@ async fn complete_pending_item_use(
                         "delayed character restoration command remains pending for retry"
                     ),
                 }
-                Ok(())
+                Ok(next)
+                })
+                .await
+            };
+            let save_result = save_result.map(|next| {
+                if let Some(next) = next {
+                    *revision = next;
+                }
             });
             if let Err(error) = save_result {
                 for publication in &task_dialogue_publications {

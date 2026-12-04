@@ -46,19 +46,7 @@ impl Drop for Hold {
     fn drop(&mut self) {
         // The last hold often drops while the world is leased (a publication
         // dropped inside a job); then a short task releases the key.
-        if let Some(mut lease) = self.world.try_lease() {
-            lease.ctx().release(&KEY.to_owned());
-            return;
-        }
-        let world = self.world.clone();
-        match tokio::runtime::Handle::try_current() {
-            Ok(runtime) => {
-                runtime.spawn(async move {
-                    world.lease().await.ctx().release(&KEY.to_owned());
-                });
-            }
-            Err(_) => world.blocking_lease().ctx().release(&KEY.to_owned()),
-        }
+        crate::session::world_job::storage::release_keys(&self.world, vec![KEY.to_owned()]);
     }
 }
 

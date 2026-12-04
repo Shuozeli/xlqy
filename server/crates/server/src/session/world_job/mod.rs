@@ -15,6 +15,8 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use crate::world::{SharedWorld, World};
 
+pub(crate) mod storage;
+
 /// Run `job` for `player` on the world (see the module docs). `job` gets the
 /// world and the player's name; the player is `world.online[name]`.
 ///
