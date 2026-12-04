@@ -250,7 +250,7 @@ pub(super) async fn complete(
         }
         // Consuming a key changes the inventory even if a source reward roll misses.
         writer.push(Outgoing::Message(inventory_update(player)));
-        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
+        writer.push(Outgoing::Message(super::task_snapshot(player, world).await));
     }
     Ok(())
 }

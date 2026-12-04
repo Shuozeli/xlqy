@@ -76,7 +76,10 @@ pub(crate) fn load(world: &mut World, data_dir: &std::path::Path) -> anyhow::Res
     let commissions =
         declaration::CommissionCatalogue::load(data_dir, &world.data.items, &WorldSpawns(world))?;
     let activities = declaration::ActivityCatalogue::load(data_dir, &world.data.items)?;
-    activity::install(&commissions, &activities);
+    world.data_mut().afk_display = Some(std::sync::Arc::new(activity::build_display(
+        &commissions,
+        &activities,
+    )));
     tracing::info!(
         tiers = commissions.tiers.len(),
         activity_tasks = activities.tasks.len(),

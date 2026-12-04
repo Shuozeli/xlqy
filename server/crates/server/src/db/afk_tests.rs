@@ -108,7 +108,8 @@ fn version_one_afk_save_migrates_accepted_commissions_into_activity_tasks() {
     assert!(migrated);
     assert_eq!(loaded.afk.schema_version, xlqy3_shared::afk::SCHEMA_VERSION);
     assert_eq!(loaded.afk.commissions, player_with_afk().afk.commissions);
-    let (records, objectives) = crate::afk::activity::snapshot_rows(&loaded);
+    let (records, objectives) =
+        crate::afk::activity::snapshot_rows(&loaded, Some(crate::afk::activity::test_display()));
     assert_eq!(records.len(), 1);
     assert_eq!(records[0].id, "activity:commission/kill/巫山/黑熊");
     assert!(records[0].activity);

@@ -62,14 +62,14 @@ fn commission_catalogue() -> super::declaration::CommissionCatalogue {
 }
 
 fn task_records(player: &PlayerState) -> Vec<xlqy3_shared::models::TaskLifecycleRecord> {
-    match crate::task_state::snapshot(player) {
+    match crate::task_state::snapshot(player, &crate::world::test_game_data()) {
         S2cMsg::TaskSnapshot { records, .. } => records,
         _ => unreachable!(),
     }
 }
 
 fn task_objectives(player: &PlayerState) -> Vec<xlqy3_shared::models::TaskObjectiveRecord> {
-    match crate::task_state::snapshot(player) {
+    match crate::task_state::snapshot(player, &crate::world::test_game_data()) {
         S2cMsg::TaskSnapshot { objectives, .. } => objectives,
         _ => unreachable!(),
     }
@@ -114,7 +114,13 @@ fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
     let seq_before = player.task_state.transition_seq;
 
     // Act
-    let title = activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all);
+    let title = activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    );
 
     // Assert
     assert_eq!(title.as_deref(), Ok("每日委托：击败野狗"));
@@ -140,7 +146,14 @@ fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
 fn a_kill_on_the_commission_map_advances_the_task_log_progress() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let revision_before = player.afk.commissions[0].revision;
 
     // Act
@@ -167,7 +180,14 @@ fn reaching_the_commission_count_completes_it_and_grants_once() {
     // Arrange
     let mut player = player();
     player.afk.commissions[0].required = 2;
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let mut catalogue = commission_catalogue();
     catalogue.tiers[0].entries[0].count = 2;
     let items = granting_items();
@@ -202,12 +222,31 @@ fn reaching_the_commission_count_completes_it_and_grants_once() {
 fn a_tower_goal_counts_real_clears_and_grants_its_reward_once() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "daily/tower", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let gold_before = player.gold;
 
     // Act
-    let first = activity::record(&mut player, granting_items(), ActivityEvent::TowerFloorClear, DAY);
-    let second = activity::record(&mut player, granting_items(), ActivityEvent::TowerFloorClear, DAY);
+    let first = activity::record(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        granting_items(),
+        ActivityEvent::TowerFloorClear,
+        DAY,
+    );
+    let second = activity::record(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        granting_items(),
+        ActivityEvent::TowerFloorClear,
+        DAY,
+    );
 
     // Assert
     assert_eq!(first.len(), 1, "{first:?}");
@@ -233,11 +272,19 @@ fn a_tower_goal_counts_real_clears_and_grants_its_reward_once() {
 fn a_trial_run_counts_only_for_its_own_goal() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "daily/beast_valley", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/beast_valley",
+        DAY,
+        open_all,
+    )
+    .unwrap();
 
     // Act
     let messages = activity::record(
         &mut player,
+        Some(crate::afk::activity::test_display()),
         &ItemCatalogue::default(),
         ActivityEvent::trial_run(xlqy3_shared::pet_mount::Trial::WindTerrace),
         DAY,
@@ -252,11 +299,30 @@ fn a_trial_run_counts_only_for_its_own_goal() {
 fn accepted_activities_are_no_longer_offered() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
-    activity::accept(&mut player, "daily/tower", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        open_all,
+    )
+    .unwrap();
 
     // Act
-    let offers = activity::offers(&player, DAY, open_all);
+    let offers = activity::offers(
+        &player,
+        Some(crate::afk::activity::test_display()),
+        DAY,
+        open_all,
+    );
 
     // Assert
     let keys: Vec<_> = offers.iter().map(|offer| offer.key.as_str()).collect();
@@ -271,8 +337,19 @@ fn a_closed_system_is_neither_offered_nor_accepted() {
     let only_weekly = |event| event == ActivityEvent::WeekActivity;
 
     // Act
-    let offers = activity::offers(&player, DAY, only_weekly);
-    let accepted = activity::accept(&mut player, "daily/tower", DAY, only_weekly);
+    let offers = activity::offers(
+        &player,
+        Some(crate::afk::activity::test_display()),
+        DAY,
+        only_weekly,
+    );
+    let accepted = activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        only_weekly,
+    );
 
     // Assert
     assert!(offers.iter().all(|offer| offer.key != "daily/tower"));
@@ -283,30 +360,63 @@ fn a_closed_system_is_neither_offered_nor_accepted() {
 fn abandoning_a_commission_returns_it_to_the_ambassador() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     player.afk.commissions[0].progress = 5;
     let revision = task_records(&player)[0].revision;
 
     // Act
-    let result = activity::abandon(&mut player, "activity:commission/kill/仙霞岭/野狗", revision);
+    let result = activity::abandon(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "activity:commission/kill/仙霞岭/野狗",
+        revision,
+    );
 
     // Assert
     assert_eq!(result.unwrap(), "每日委托：击败野狗");
     assert!(!player.afk.commissions[0].accepted);
     assert_eq!(player.afk.commissions[0].progress, 0);
     assert!(task_records(&player).is_empty());
-    assert_eq!(activity::offers(&player, DAY, open_all)[0].key, "commission/kill/仙霞岭/野狗");
+    assert_eq!(
+        activity::offers(
+            &player,
+            Some(crate::afk::activity::test_display()),
+            DAY,
+            open_all
+        )[0]
+        .key,
+        "commission/kill/仙霞岭/野狗"
+    );
 }
 
 #[test]
 fn abandoning_with_a_stale_revision_is_refused() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "daily/tower", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let revision = player.afk.activities[0].revision;
 
     // Act
-    let result = activity::abandon(&mut player, "activity:daily/tower", revision + 1);
+    let result = activity::abandon(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "activity:daily/tower",
+        revision + 1,
+    );
 
     // Assert
     assert!(result.is_err());
@@ -317,12 +427,30 @@ fn abandoning_with_a_stale_revision_is_refused() {
 fn a_completed_goal_cannot_be_abandoned() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "daily/tower", DAY, open_all).unwrap();
-    activity::record(&mut player, granting_items(), ActivityEvent::TowerFloorClear, DAY);
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        open_all,
+    )
+    .unwrap();
+    activity::record(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        granting_items(),
+        ActivityEvent::TowerFloorClear,
+        DAY,
+    );
     let revision = player.afk.activities[0].revision;
 
     // Act
-    let result = activity::abandon(&mut player, "activity:daily/tower", revision);
+    let result = activity::abandon(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "activity:daily/tower",
+        revision,
+    );
 
     // Assert
     assert!(result.is_err());
@@ -333,12 +461,31 @@ fn a_completed_goal_cannot_be_abandoned() {
 fn the_next_day_removes_daily_goals_but_keeps_the_weekly_one() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "daily/tower", DAY, open_all).unwrap();
-    activity::accept(&mut player, "weekly/active", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "daily/tower",
+        DAY,
+        open_all,
+    )
+    .unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "weekly/active",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let seq_before = player.task_state.transition_seq;
 
     // Act
-    let (changed, _) = activity::refresh(&mut player, &ItemCatalogue::default(), DAY + 1);
+    let (changed, _) = activity::refresh(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        &ItemCatalogue::default(),
+        DAY + 1,
+    );
 
     // Assert
     assert!(changed);
@@ -351,11 +498,23 @@ fn the_next_day_removes_daily_goals_but_keeps_the_weekly_one() {
 fn monday_removes_last_weeks_goal() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "weekly/active", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "weekly/active",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let monday = crate::rewards::week_of(DAY) + 7;
 
     // Act
-    activity::refresh(&mut player, &ItemCatalogue::default(), monday);
+    activity::refresh(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        &ItemCatalogue::default(),
+        monday,
+    );
 
     // Assert
     assert!(player.afk.activities.is_empty());
@@ -366,12 +525,24 @@ fn the_weekly_goal_follows_week_activity_and_completes_when_reached() {
     // Arrange
     let mut player = player();
     player.welfare.week_points = 120;
-    activity::accept(&mut player, "weekly/active", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "weekly/active",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let progress_on_accept = player.afk.activities[0].progress;
     player.welfare.week_points = 320;
 
     // Act
-    let (_, messages) = activity::refresh(&mut player, &ItemCatalogue::default(), DAY);
+    let (_, messages) = activity::refresh(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        &ItemCatalogue::default(),
+        DAY,
+    );
 
     // Assert
     assert_eq!(progress_on_accept, 120);
@@ -389,7 +560,14 @@ fn the_weekly_goal_follows_week_activity_and_completes_when_reached() {
 fn rolling_a_new_day_clears_yesterdays_accepted_commissions_from_the_log() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
     let seq_before = player.task_state.transition_seq;
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(7);
 
@@ -406,8 +584,18 @@ fn rolling_a_new_day_clears_yesterdays_accepted_commissions_from_the_log() {
 fn english_sessions_get_translated_activity_task_text() {
     // Arrange
     let mut player = player();
-    activity::accept(&mut player, "commission/kill/仙霞岭/野狗", DAY, open_all).unwrap();
-    let frame = encode_s2c(&crate::task_state::snapshot(&player));
+    activity::accept(
+        &mut player,
+        Some(crate::afk::activity::test_display()),
+        "commission/kill/仙霞岭/野狗",
+        DAY,
+        open_all,
+    )
+    .unwrap();
+    let frame = encode_s2c(&crate::task_state::snapshot(
+        &player,
+        &crate::world::test_game_data(),
+    ));
 
     // Act
     let localized = decode_s2c(&localize_frame(Locale::En, frame)).unwrap();

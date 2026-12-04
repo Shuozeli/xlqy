@@ -1402,10 +1402,12 @@ where
         // In particular, the task snapshot is not part of S2cWorldSnapshot. It
         // must follow the baseline or a reconnecting client correctly discards
         // it and then renders an empty task log.
+        let login_data = std::sync::Arc::clone(&world.lock().await.data);
         write_frame(
             &mut send,
             &encode_s2c(&crate::session::loop_hooks::task_snapshot(
                 &player,
+                &login_data,
                 simulation_clock.as_ref(),
             )),
         )

@@ -175,6 +175,13 @@ use xlqy3_shared::{
     },
 };
 
+/// The task snapshot with the world's data, read under a short lock that is
+/// released before the snapshot is built.
+async fn task_snapshot(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
+    let data = std::sync::Arc::clone(&world.lock().await.data);
+    crate::task_state::snapshot(player, &data)
+}
+
 /// Keep at most one task snapshot in a command's transactional response.
 ///
 /// Some command handlers emit a snapshot themselves, while the authenticated
@@ -185,6 +192,7 @@ use xlqy3_shared::{
 fn coalesce_buffered_task_snapshot(
     response: &mut Out,
     player: &PlayerState,
+    data: &crate::world::GameData,
     task_state_changed: bool,
 ) -> Result<()> {
     let mut coalesced = Out::new();
@@ -193,7 +201,7 @@ fn coalesce_buffered_task_snapshot(
         coalesce_outgoing(outgoing, &mut coalesced, &mut contained_snapshot)?;
     }
     if contained_snapshot || task_state_changed {
-        coalesced.push(Outgoing::Message(crate::task_state::snapshot(player)));
+        coalesced.push(Outgoing::Message(crate::task_state::snapshot(player, data)));
     }
     *response = coalesced;
     Ok(())
@@ -262,8 +270,13 @@ fn task_snapshot_coalescer_preserves_fbs_only_frames() {
     let mut response = Out::new();
     response.push(Outgoing::Encoded(heartbeat.clone()));
 
-    coalesce_buffered_task_snapshot(&mut response, &player, false)
-        .expect("heartbeat is outside the legacy S2cMsg family");
+    coalesce_buffered_task_snapshot(
+        &mut response,
+        &player,
+        &crate::world::test_game_data(),
+        false,
+    )
+    .expect("heartbeat is outside the legacy S2cMsg family");
 
     let mut batch = Out::new();
     outgoing::push_batch(&mut batch, &mut response);
@@ -290,11 +303,19 @@ fn task_snapshot_coalescer_appends_the_final_changed_state_once() {
         text: "kill committed".into(),
     };
     let mut response = Out::new();
-    response.push(Outgoing::Message(crate::task_state::snapshot(&player)));
+    response.push(Outgoing::Message(crate::task_state::snapshot(
+        &player,
+        &crate::world::test_game_data(),
+    )));
     response.push(Outgoing::Encoded(xlqy3_shared::encode::encode_s2c(&chat)));
 
-    coalesce_buffered_task_snapshot(&mut response, &player, true)
-        .expect("append changed task snapshot");
+    coalesce_buffered_task_snapshot(
+        &mut response,
+        &player,
+        &crate::world::test_game_data(),
+        true,
+    )
+    .expect("append changed task snapshot");
 
     let decoded = outgoing::game_messages(&response);
     assert_eq!(decoded.len(), 2);
@@ -3810,7 +3831,8 @@ async fn advance_basic_attack_inner(
                     send!(writer, event);
                 }
                 if let Some(advance) = &moon_box_recheck {
-                    for message in moon_box_recheck_direct_messages(player, advance) {
+                    let task_data = std::sync::Arc::clone(&world.lock().await.data);
+                    for message in moon_box_recheck_direct_messages(player, &task_data, advance) {
                         send!(writer, message);
                     }
                 }
@@ -3907,9 +3929,11 @@ pub(crate) async fn advance_basic_attack(
             return Err(error);
         }
     };
+    let task_data = std::sync::Arc::clone(&world.lock().await.data);
     if let Err(error) = coalesce_buffered_task_snapshot(
         &mut response,
         player,
+        &task_data,
         player.task_state.transition_seq != before.task_state.transition_seq,
     ) {
         for publication in publications.iter().rev() {
@@ -4094,9 +4118,11 @@ pub(crate) async fn advance_skill_deadline(
         });
     }
 
+    let task_data = std::sync::Arc::clone(&world.lock().await.data);
     if let Err(error) = coalesce_buffered_task_snapshot(
         &mut response,
         player,
+        &task_data,
         player.task_state.transition_seq != task_transition_before,
     ) {
         for publication in publications.iter().rev() {
@@ -4671,7 +4697,7 @@ async fn advance_effect_tick_inner(
     }
 
     if task_state_changed {
-        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
+        writer.push(Outgoing::Message(task_snapshot(player, world).await));
     }
     if daily_reset.reset {
         writer.push(Outgoing::Message(S2cMsg::Chat {
@@ -5351,7 +5377,7 @@ async fn complete_pending_resource_action(
         }));
     }
     if player.task_state.transition_seq != task_transition_before {
-        writer.push(Outgoing::Message(crate::task_state::snapshot(player)));
+        writer.push(Outgoing::Message(task_snapshot(player, world).await));
     }
     Ok(())
 }
@@ -5719,7 +5745,7 @@ pub(crate) async fn advance_npc_hit(
             }
             direct.extend(death_task_messages);
             if advance.mutated {
-                direct.push(crate::task_state::snapshot(player));
+                direct.push(task_snapshot(player, world).await);
             }
         }
     }
@@ -6401,7 +6427,7 @@ pub(crate) async fn advance_pvp_hit(
             }
             direct.extend(death_task_messages);
             if advance.mutated {
-                direct.push(crate::task_state::snapshot(player));
+                direct.push(task_snapshot(player, world).await);
             }
         }
     }
@@ -6632,7 +6658,10 @@ async fn advance_owned_summon_attack(
     let mut direct = vec![state_update(player, world).await];
     direct.append(&mut result.direct_events);
     if let Some(advance) = &moon_box_recheck {
-        direct.extend(moon_box_recheck_direct_messages(player, advance));
+        let task_data = std::sync::Arc::clone(&world.lock().await.data);
+        direct.extend(moon_box_recheck_direct_messages(
+            player, &task_data, advance,
+        ));
     }
     if result.killed && result.leveled_up {
         direct.push(S2cMsg::LevelUp {
@@ -6649,7 +6678,7 @@ async fn advance_owned_summon_attack(
     // Keep the owner's task HUD on the same authoritative transition that was
     // just persisted instead of waiting for an unrelated later command.
     if player.task_state.transition_seq != before.task_state.transition_seq {
-        direct.push(crate::task_state::snapshot(player));
+        direct.push(task_snapshot(player, world).await);
     }
     publication.publish(world).await;
     Ok(direct)
@@ -7709,7 +7738,7 @@ async fn advance_remote_teammate_mutation_event(
         // immediately. The web protocol publishes one final authoritative
         // task snapshot after the atomic commit so intermediate states never
         // leak.
-        messages.push(crate::task_state::snapshot(player));
+        messages.push(task_snapshot(player, world).await);
     }
     if publish_inventory {
         messages.push(inventory_update(player));
@@ -9893,7 +9922,7 @@ pub(crate) async fn advance_combat_reward(
     }
     messages.push(state_update(player, world).await);
     if player.task_state.transition_seq != before.task_state.transition_seq {
-        messages.push(crate::task_state::snapshot(player));
+        messages.push(task_snapshot(player, world).await);
     }
     if !commission_texts.is_empty() {
         messages.push(inventory_update(player));
@@ -10008,6 +10037,7 @@ fn moon_box_recheck_public_messages(advance: &crate::task_ir::DialogueAdvance) -
 
 fn moon_box_recheck_direct_messages(
     player: &PlayerState,
+    data: &crate::world::GameData,
     advance: &crate::task_ir::DialogueAdvance,
 ) -> Vec<S2cMsg> {
     let mut messages = task_presentation_messages(&advance.effects);
@@ -10028,7 +10058,7 @@ fn moon_box_recheck_direct_messages(
     if advance.effects.inventory_changed {
         messages.push(inventory_update(player));
     }
-    messages.push(crate::task_state::snapshot(player));
+    messages.push(crate::task_state::snapshot(player, data));
     messages
 }
 
@@ -13929,9 +13959,11 @@ async fn handle_authenticated_input(
         restore_authenticated_player(player, &before, world).await;
         return Err(error);
     }
+    let task_data = std::sync::Arc::clone(&world.lock().await.data);
     if let Err(error) = coalesce_buffered_task_snapshot(
         &mut response,
         player,
+        &task_data,
         player.task_state.transition_seq != task_transition_before,
     ) {
         for publication in publications.iter().rev() {
@@ -14720,7 +14752,7 @@ async fn handle_source_sleep_inner(
         send!(writer, equipment_enhance::unfinished(player));
     }
     if advance.mutated {
-        send!(writer, crate::task_state::snapshot(player));
+        send!(writer, task_snapshot(player, world).await);
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -14873,7 +14905,7 @@ async fn handle_screen_fade_deadline_inner(
         send!(writer, equipment_enhance::unfinished(player));
     }
     if advance.mutated {
-        send!(writer, crate::task_state::snapshot(player));
+        send!(writer, task_snapshot(player, world).await);
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -15621,7 +15653,7 @@ async fn apply_source_skill_impact(
                 // Source task item progress is inventory-backed. Catching a
                 // live pet therefore changes the visible objective in the
                 // same committed command even though it is not a kill drop.
-                send!(writer, crate::task_state::snapshot(player));
+                send!(writer, task_snapshot(player, world).await);
             }
             if resolution.skill_changed {
                 send!(
@@ -15669,7 +15701,8 @@ async fn apply_source_skill_impact(
             send!(writer, event);
         }
         if let Some(advance) = &moon_box_recheck {
-            for message in moon_box_recheck_direct_messages(player, advance) {
+            let task_data = std::sync::Arc::clone(&world.lock().await.data);
+            for message in moon_box_recheck_direct_messages(player, &task_data, advance) {
                 send!(writer, message);
             }
         }
@@ -16236,7 +16269,7 @@ async fn execute_source_task_reset(
             player: player.clone(),
         });
     }
-    send!(writer, crate::task_state::snapshot(player));
+    send!(writer, task_snapshot(player, world).await);
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
             actions: advance.world_actions,
@@ -16443,7 +16476,7 @@ async fn execute_source_detached_client_script(
         send!(writer, message);
     }
     if advance.mutated {
-        send!(writer, crate::task_state::snapshot(player));
+        send!(writer, task_snapshot(player, world).await);
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -16594,7 +16627,7 @@ async fn run_selected_source_script(
                 send!(writer, message);
             }
             if advance.mutated {
-                send!(writer, crate::task_state::snapshot(player));
+                send!(writer, task_snapshot(player, world).await);
             }
             if !advance.world_actions.is_empty() {
                 task_world_publications.push(TaskWorldPublication {
@@ -21557,7 +21590,7 @@ async fn handle_msg_inner(
                         send!(writer, message);
                     }
                     if advance.mutated {
-                        send!(writer, crate::task_state::snapshot(player));
+                        send!(writer, task_snapshot(player, world).await);
                     }
                     if !advance.world_actions.is_empty() {
                         task_world_publications.push(TaskWorldPublication {
@@ -21765,7 +21798,7 @@ async fn handle_msg_inner(
                         send!(writer, message);
                     }
                     if mutated {
-                        send!(writer, crate::task_state::snapshot(player));
+                        send!(writer, task_snapshot(player, world).await);
                     }
                     if !advance.world_actions.is_empty() {
                         task_world_publications.push(TaskWorldPublication {
@@ -21818,9 +21851,15 @@ async fn handle_msg_inner(
                     xlqy3_shared::models::TaskCommandKind::Abandon
                         | xlqy3_shared::models::TaskCommandKind::Reset
                 );
-                let text = match abandon
-                    .then(|| crate::afk::activity::abandon(player, &task_id, expected_revision))
-                {
+                let abandon_data = std::sync::Arc::clone(&world.lock().await.data);
+                let text = match abandon.then(|| {
+                    crate::afk::activity::abandon(
+                        player,
+                        abandon_data.afk_display.as_deref(),
+                        &task_id,
+                        expected_revision,
+                    )
+                }) {
                     Some(Ok(title)) => {
                         player_state_publications.push(PlayerStatePublication {
                             player: player.clone(),
@@ -21838,7 +21877,7 @@ async fn handle_msg_inner(
                         text,
                     }
                 );
-                send!(writer, crate::task_state::snapshot(player));
+                send!(writer, task_snapshot(player, world).await);
                 return Ok(());
             }
             if kind == xlqy3_shared::models::TaskCommandKind::Hint {
@@ -21932,7 +21971,7 @@ async fn handle_msg_inner(
                                 text: xlqy3_shared::tr!("任务无法重置，请使用最新任务列表").into(),
                             }
                         );
-                        send!(writer, crate::task_state::snapshot(player));
+                        send!(writer, task_snapshot(player, world).await);
                     }
                 }
             } else {
@@ -21941,7 +21980,7 @@ async fn handle_msg_inner(
                         player_state_publications.push(PlayerStatePublication {
                             player: player.clone(),
                         });
-                        send!(writer, crate::task_state::snapshot(player));
+                        send!(writer, task_snapshot(player, world).await);
                     }
                     Err(error) => {
                         tracing::debug!(player = %player.name, task = %task_id, %error, "rejected task lifecycle command");
@@ -21954,7 +21993,7 @@ async fn handle_msg_inner(
                                 text: xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").into(),
                             }
                         );
-                        send!(writer, crate::task_state::snapshot(player));
+                        send!(writer, task_snapshot(player, world).await);
                     }
                 }
             }
@@ -21972,7 +22011,7 @@ async fn handle_msg_inner(
                     text: xlqy3_shared::tr!("旧版任务指令已停用，请刷新任务列表后重试").into(),
                 }
             );
-            send!(writer, crate::task_state::snapshot(player));
+            send!(writer, task_snapshot(player, world).await);
         }
         C2sMsg::ResourceAction {
             npc_id,
@@ -23818,7 +23857,7 @@ async fn execute_source_item_use(
         });
     }
     if advance.mutated {
-        send!(writer, crate::task_state::snapshot(player));
+        send!(writer, task_snapshot(player, world).await);
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -24056,9 +24095,11 @@ async fn complete_pending_item_use(
         restore_authenticated_player(player, &before, world).await;
         return Err(error);
     }
+    let task_data = std::sync::Arc::clone(&world.lock().await.data);
     if let Err(error) = coalesce_buffered_task_snapshot(
         &mut response,
         player,
+        &task_data,
         player.task_state.transition_seq != task_transition_before,
     ) {
         for publication in &task_dialogue_publications {
