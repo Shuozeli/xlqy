@@ -1,4 +1,4 @@
-//! The process-wide death-script gate (`source_death_script_lock`) is held
+//! The process-wide death-script gate (`script_gate::KEY` among the world owner's gates) is held
 //! by an unpublished kill until its owner's durable commit. One area skill
 //! can kill several death-script monsters before publishing any of them, so
 //! the gate must be re-entrant for the caster: before this was fixed the
@@ -110,15 +110,20 @@ async fn one_cast_can_kill_two_death_script_monsters_before_publishing() {
 
     // Assert
     assert!(first.publication.is_some() && second.publication.is_some());
-    let lock = world.lease().await.source_death_script_lock.clone();
-    assert!(
-        lock.try_lock().is_err(),
+    assert_eq!(
+        crate::script_gate::is_held(&world),
+        Some(true),
         "the unpublished kills keep the gate"
     );
     for result in [first, second] {
         result.publication.unwrap().publish(&world).await;
     }
-    assert!(lock.try_lock().is_ok(), "publishing both kills releases it");
+    tokio::task::yield_now().await;
+    assert_eq!(
+        crate::script_gate::is_held(&world),
+        Some(false),
+        "publishing both kills releases it"
+    );
 }
 
 #[tokio::test]
