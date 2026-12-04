@@ -14397,9 +14397,39 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
         tracing::error!("the world owner already runs a task; the world tick did not start");
         return;
     };
+    let _stats = AbortOnDrop(tokio::spawn(log_owner_stats(world.clone())));
     drop(world);
     let mut owner = AbortOnDrop(owner);
     let _ = (&mut owner.0).await;
+}
+
+/// How often the world owner's counts and peaks are logged.
+const OWNER_STATS_PERIOD: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// Log the world owner's counts and its longest hold and wait once a
+/// period: how long a frame, job or lease holds the world and how long the
+/// others wait for it, which sizes stage 3b (one owner per map).
+async fn log_owner_stats(world: SharedWorld) {
+    let mut every = tokio::time::interval(OWNER_STATS_PERIOD);
+    every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    every.tick().await;
+    world.stats().take_peaks();
+    let (mut ticks, mut jobs, mut leases) = (0, 0, 0);
+    loop {
+        every.tick().await;
+        let stats = world.stats();
+        let peaks = stats.take_peaks();
+        let (now_ticks, now_jobs, now_leases) = (stats.ticks(), stats.jobs(), stats.leases());
+        tracing::info!(
+            ticks = now_ticks - ticks,
+            jobs = now_jobs - jobs,
+            leases = now_leases - leases,
+            peak_hold_us = peaks.hold.as_micros() as u64,
+            peak_wait_us = peaks.wait.as_micros() as u64,
+            "world owner stats for the last period"
+        );
+        (ticks, jobs, leases) = (now_ticks, now_jobs, now_leases);
+    }
 }
 
 /// One frame of the world tick: NPC movement, then the decision pass when
