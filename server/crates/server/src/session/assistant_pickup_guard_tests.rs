@@ -29,6 +29,7 @@ async fn check_guard(
     if let Some(timer) = effect {
         player.effects.timers[timer] = 10;
     }
+    crate::session::world_job::publish(&world, &player).await;
     let before = serde_json::to_value(&player.inventory).unwrap();
     // Act
     let frames = tick(&mut player, &world, &mut visibility).await;

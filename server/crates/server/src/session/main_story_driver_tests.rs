@@ -210,6 +210,7 @@ impl Story {
     }
 
     async fn send(&mut self, msg: C2sMsg) -> Vec<S2cMsg> {
+        crate::session::world_job::publish(&self.world, &self.player).await;
         let mut bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             msg,

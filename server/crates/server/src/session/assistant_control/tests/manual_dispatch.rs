@@ -24,6 +24,7 @@ async fn session_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
         &[],
     );
     let mut bytes = crate::session::Out::new();
+    crate::session::world_job::publish(&fixture.world, &fixture.player).await;
     crate::session::handle_assistant_tick(
         "control-test",
         &mut fixture.revision,

@@ -252,6 +252,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
         }));
     }
     // Establish the connection's MainLoop epoch before the due callback.
+    crate::session::world_job::publish(&port.world, &port.player).await;
     session::handle_assistant_tick(
         "support-fallthrough-test",
         &mut revision,
@@ -277,6 +278,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     }
 
     // Act: execute one admitted MainLoop through the real session adapter.
+    crate::session::world_job::publish(&port.world, &port.player).await;
     session::handle_assistant_tick(
         "support-fallthrough-test",
         &mut revision,
