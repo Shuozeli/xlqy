@@ -212,7 +212,13 @@ pub(crate) async fn prepare_player_for_session(
     revision: &mut i64,
     now: Instant,
 ) -> Result<bool> {
-    let recovered_cursor = player.inventory.recover_source_cursor_into_bag();
+    let recovered_cursor =
+        crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                player.inventory.recover_source_cursor_into_bag()
+            })
+        })
+        .await;
     let migrated_skills = crate::session::world_job::run(world, player, |world, job_player| {
         crate::session::world_job::with_player(
             world,

@@ -227,7 +227,12 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
     tracing::info!(gm = %player.name, %character, id, source = %entry.source, "GM ledger revoke");
     if character == player.name {
         let day = today(&*world.lock().await);
-        let revoked = operations::revoke(player, &entry, day);
+        let revoked = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                operations::revoke(player, &entry, day)
+            })
+        })
+        .await;
         return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
     }
     let w = world.lock().await;

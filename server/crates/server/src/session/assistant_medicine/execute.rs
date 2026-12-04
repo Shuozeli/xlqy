@@ -25,29 +25,43 @@ pub(in crate::session) async fn execute(
     }
     if request.item_name.contains('符') {
         let stopped = {
-            let mut world = world.lock().await;
-            world
-                .assistant_runtimes
-                .entry(player.name.clone())
-                .or_default()
-                .begin_charm_use();
-            world
-                .assistant_navigations
-                .remove(&player.name)
-                .map(|navigation| {
-                    movement::retain_stopped_route_checkpoint(
-                        player,
-                        &navigation.map_id,
-                        navigation.last_accepted_checkpoint,
-                    );
-                    assistant_motion::publish_stopped_route(
-                        player,
-                        &world,
-                        &navigation,
-                        now_ms,
-                        MotionStopReason::Replanned,
+            // A world job (stage 3a, `session::world_job`).
+            let job_result =
+                crate::session::world_job::run(world, player, |job_world, job_player| {
+                    crate::session::world_job::with_player(
+                        job_world,
+                        job_player,
+                        |job_world, player| {
+                            let world = &mut *job_world;
+                            world
+                                .assistant_runtimes
+                                .entry(player.name.clone())
+                                .or_default()
+                                .begin_charm_use();
+                            {
+                                world
+                                    .assistant_navigations
+                                    .remove(&player.name)
+                                    .map(|navigation| {
+                                        movement::retain_stopped_route_checkpoint(
+                                            player,
+                                            &navigation.map_id,
+                                            navigation.last_accepted_checkpoint,
+                                        );
+                                        assistant_motion::publish_stopped_route(
+                                            player,
+                                            &world,
+                                            &navigation,
+                                            now_ms,
+                                            MotionStopReason::Replanned,
+                                        )
+                                    })
+                            }
+                        },
                     )
                 })
+                .await;
+            job_result
         };
         if let Some(stopped) = stopped {
             writer.push(Outgoing::Message(stopped));
