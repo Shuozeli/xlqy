@@ -38,7 +38,8 @@ use axum::{
     routing::{get, post},
     Router,
 };
-use engine_session::commands::{Phase, Route};
+use engine_session::commands::Phase;
+use engine_session::lobby::{Admitted, LoginStep, SelectStep};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex as StdMutex,
@@ -898,19 +899,7 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
 /// The entry point that handles `msg` in `phase` ([`crate::commands`]);
 /// `None` for a command this phase ignores.
 pub(super) fn command_handler(msg: &xlqy3_shared::models::C2sMsg, phase: Phase) -> Option<Handler> {
-    match crate::commands::COMMANDS.route(msg.name(), phase) {
-        Route::Run(entry) => Some(entry.handler),
-        Route::WrongPhase { name, allowed } => {
-            tracing::debug!(
-                command = name,
-                ?phase,
-                ?allowed,
-                "[ws] command ignored in this phase"
-            );
-            None
-        }
-        Route::Unregistered => None,
-    }
+    engine_session::lobby::allowed(&crate::commands::COMMANDS, msg.name(), phase)
 }
 
 /// Answer a ping before the session loop runs: the login phase writes
@@ -928,6 +917,150 @@ async fn answer_ping<S: tokio::io::AsyncWriteExt + Unpin>(
 
 // ── Login phase ───────────────────────────────────────────────────────────────
 
+/// What a successful login carries into character select and the world.
+struct LoginAccount {
+    account: String,
+    client_kind: xlqy3_shared::models::ClientKind,
+    locale: xlqy3_shared::i18n::Locale,
+    /// The catalogue asset the client holds (appended login field; 0 for
+    /// older clients, which then get the in-band catalogue).
+    catalogue_hash: u64,
+}
+
+/// XLQY's login and character-select phases on the engine's lobby loop
+/// (`engine_session::lobby`): the engine gates each command by phase, this
+/// answers it. Replies go straight to the connection.
+struct XlqyLobby<'a, S, R> {
+    send: &'a mut S,
+    recv: &'a mut R,
+    world: &'a SharedWorld,
+    storage_url: &'a str,
+    pings: latency_probe::PingLimiter,
+}
+
+impl<S, R> engine_session::lobby::Lobby for XlqyLobby<'_, S, R>
+where
+    S: tokio::io::AsyncWriteExt + Unpin + Send,
+    R: tokio::io::AsyncReadExt + Unpin + Send,
+{
+    type Command = xlqy3_shared::models::C2sMsg;
+    type Handler = Handler;
+    type Account = LoginAccount;
+    type Selection = (PlayerState, i64);
+
+    async fn next_frame(&mut self) -> anyhow::Result<Vec<u8>> {
+        session_guard::read_frame_within(self.recv).await
+    }
+
+    fn decode(&mut self, frame: &[u8]) -> anyhow::Result<Self::Command> {
+        decode_c2s(frame)
+    }
+
+    fn name(command: &Self::Command) -> &'static str {
+        command.name()
+    }
+
+    async fn login(
+        &mut self,
+        handler: Handler,
+        msg: Self::Command,
+        frame: &[u8],
+    ) -> anyhow::Result<LoginStep<LoginAccount, Self::Selection>> {
+        match handler {
+            Handler::Ping => {
+                answer_ping(self.send, &msg, &mut self.pings).await?;
+                return Ok(LoginStep::Continue);
+            }
+            Handler::RevokeResume => {
+                revoke_remembered_login(&msg, self.storage_url).await;
+                return Ok(LoginStep::Continue);
+            }
+            Handler::Login => {}
+            _ => return Ok(LoginStep::Continue),
+        }
+        let catalogue_hash = xlqy3_shared::catalogue_asset::requested_hash(frame);
+        let (world, storage_url) = (self.world, self.storage_url);
+        // Login and Register share one source-order check for every transport.
+        let (account, client_kind, locale, issue_resume_token) =
+            match crate::session::login_step(msg, world, storage_url).await? {
+                crate::session::LoginStep::Authenticated {
+                    account,
+                    client_kind,
+                    locale,
+                    issue_resume_token,
+                } => (account, client_kind, locale, issue_resume_token),
+                crate::session::LoginStep::Refused(reply) => {
+                    write_frame(self.send, &encode_s2c(&reply)).await?;
+                    return Ok(LoginStep::Continue);
+                }
+                crate::session::LoginStep::Ignored => return Ok(LoginStep::Continue),
+            };
+        // Off the async workers: SQLite may wait on another writer.
+        let chars = {
+            let (storage_url, account) = (storage_url.to_owned(), account.clone());
+            tokio::task::spawn_blocking(move || db::list_chars(&storage_url, &account)).await??
+        };
+        write_frame(self.send, &encode_s2c(&S2cMsg::LoginOk { chars })).await?;
+        if issue_resume_token {
+            // A password login replaces the account's resume token; the
+            // client keeps it in memory for the automatic reconnect.
+            let issued = {
+                let (storage_url, account) = (storage_url.to_owned(), account.clone());
+                tokio::task::spawn_blocking(move || {
+                    db::resume_tokens::issue(&storage_url, &account)
+                })
+                .await?
+            };
+            match issued {
+                Ok(token) => {
+                    write_frame(self.send, &xlqy3_shared::resume::token_frame(&token)).await?
+                }
+                Err(error) => tracing::warn!(account = %account, "resume token: {error:#}"),
+            }
+        }
+        Ok(LoginStep::Authenticated(LoginAccount {
+            account,
+            client_kind,
+            locale,
+            catalogue_hash,
+        }))
+    }
+
+    async fn select(
+        &mut self,
+        login: &LoginAccount,
+        handler: Handler,
+        msg: Self::Command,
+    ) -> anyhow::Result<SelectStep<Self::Selection>> {
+        match handler {
+            Handler::Ping => {
+                answer_ping(self.send, &msg, &mut self.pings).await?;
+                return Ok(SelectStep::Continue);
+            }
+            Handler::RevokeResume => {
+                revoke_remembered_login(&msg, self.storage_url).await;
+                return Ok(SelectStep::Continue);
+            }
+            Handler::Lobby => {}
+            _ => return Ok(SelectStep::Continue),
+        }
+        let result = crate::session::handle_authenticated_lobby(
+            self.world,
+            self.storage_url,
+            &login.account,
+            msg,
+        )
+        .await?;
+        for reply in result.replies {
+            write_frame(self.send, &encode_s2c(&reply)).await?;
+        }
+        Ok(match result.selected {
+            Some(loaded) => SelectStep::Selected((loaded.player, loaded.revision)),
+            None => SelectStep::Continue,
+        })
+    }
+}
+
 async fn login_phase<S, R>(
     send: &mut S,
     recv: &mut R,
@@ -942,97 +1075,27 @@ async fn login_phase<S, R>(
     u64,
 )>
 where
-    S: tokio::io::AsyncWriteExt + Unpin,
-    R: tokio::io::AsyncReadExt + Unpin,
+    S: tokio::io::AsyncWriteExt + Unpin + Send,
+    R: tokio::io::AsyncReadExt + Unpin + Send,
 {
-    let mut pings = latency_probe::PingLimiter::new();
-    loop {
-        let frame = session_guard::read_frame_within(recv).await?;
-        let msg = decode_c2s(&frame)?;
-        // The catalogue asset the client holds (appended login field; 0 for
-        // older clients, which then get the in-band catalogue).
-        let catalogue_hash = xlqy3_shared::catalogue_asset::requested_hash(&frame);
-        match command_handler(&msg, Phase::Login) {
-            Some(Handler::Ping) => {
-                answer_ping(send, &msg, &mut pings).await?;
-                continue;
-            }
-            Some(Handler::RevokeResume) => {
-                revoke_remembered_login(&msg, storage_url).await;
-                continue;
-            }
-            Some(Handler::Login) => {}
-            _ => continue,
-        }
-        // Login and Register share one source-order check for every transport.
-        let (account, client_kind, locale, issue_resume_token) =
-            match crate::session::login_step(msg, world, storage_url).await? {
-                crate::session::LoginStep::Authenticated {
-                    account,
-                    client_kind,
-                    locale,
-                    issue_resume_token,
-                } => (account, client_kind, locale, issue_resume_token),
-                crate::session::LoginStep::Refused(reply) => {
-                    write_frame(send, &encode_s2c(&reply)).await?;
-                    continue;
-                }
-                crate::session::LoginStep::Ignored => continue,
-            };
-        // Off the async workers: SQLite may wait on another writer.
-        let chars = {
-            let (storage_url, account) = (storage_url.to_owned(), account.clone());
-            tokio::task::spawn_blocking(move || db::list_chars(&storage_url, &account)).await??
-        };
-        write_frame(send, &encode_s2c(&S2cMsg::LoginOk { chars })).await?;
-        if issue_resume_token {
-            // A password login replaces the account's resume token; the
-            // client keeps it in memory for the automatic reconnect.
-            let issued = {
-                let (storage_url, account) = (storage_url.to_owned(), account.clone());
-                tokio::task::spawn_blocking(move || {
-                    db::resume_tokens::issue(&storage_url, &account)
-                })
-                .await?
-            };
-            match issued {
-                Ok(token) => {
-                    write_frame(send, &xlqy3_shared::resume::token_frame(&token)).await?
-                }
-                Err(error) => tracing::warn!(account = %account, "resume token: {error:#}"),
-            }
-        }
-        loop {
-            let msg = decode_c2s(&session_guard::read_frame_within(recv).await?)?;
-            match command_handler(&msg, Phase::CharacterSelect) {
-                Some(Handler::Ping) => {
-                    answer_ping(send, &msg, &mut pings).await?;
-                    continue;
-                }
-                Some(Handler::RevokeResume) => {
-                    revoke_remembered_login(&msg, storage_url).await;
-                    continue;
-                }
-                Some(Handler::Lobby) => {}
-                _ => continue,
-            }
-            let result =
-                crate::session::handle_authenticated_lobby(world, storage_url, &account, msg)
-                    .await?;
-            for reply in result.replies {
-                write_frame(send, &encode_s2c(&reply)).await?;
-            }
-            if let Some(loaded) = result.selected {
-                return Ok((
-                    account,
-                    loaded.player,
-                    loaded.revision,
-                    client_kind,
-                    locale,
-                    catalogue_hash,
-                ));
-            }
-        }
+    let mut lobby = XlqyLobby {
+        send,
+        recv,
+        world,
+        storage_url,
+        pings: latency_probe::PingLimiter::new(),
+    };
+    match engine_session::lobby::run(&mut lobby, &crate::commands::COMMANDS).await? {
+        Admitted::Play(login, (player, revision)) => Ok((
+            login.account,
+            player,
+            revision,
+            login.client_kind,
+            login.locale,
+            login.catalogue_hash,
+        )),
+        // XLQY's hooks never end the connection themselves.
+        Admitted::Left => Err(anyhow!("the lobby ended the connection")),
     }
 }
 
