@@ -2701,16 +2701,20 @@ async fn resume_step(
     })
 }
 
+/// Whether any character of `account` still has a live session.
+async fn account_online(world: &SharedWorld, account: &str) -> bool {
+    world
+        .lock()
+        .await
+        .character_sessions
+        .values()
+        .any(|active| active.account == account)
+}
+
 async fn account_online_after_grace(world: &SharedWorld, account: &str, grace: Duration) -> bool {
     let deadline = tokio::time::Instant::now() + grace;
     loop {
-        let online = world
-            .lock()
-            .await
-            .character_sessions
-            .values()
-            .any(|active| active.account == account);
-        if !online {
+        if !account_online(world, account).await {
             return false;
         }
         if tokio::time::Instant::now() >= deadline {

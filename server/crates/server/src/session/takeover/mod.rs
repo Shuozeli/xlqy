@@ -27,12 +27,12 @@
 //! that send a `client_kind` stop reconnecting when kicked and are never
 //! held back.
 
-mod signal;
-
-pub(crate) use signal::SessionTakeover;
+/// The engine's takeover signal (`engine_session::takeover`).
+pub(crate) use engine_session::takeover::Takeover as SessionTakeover;
 
 use std::{collections::HashMap, time::Duration};
 
+use engine_session::takeover::{escalate, Escalation, Reason};
 use tokio::time::Instant;
 use xlqy3_shared::models::ClientKind;
 
@@ -90,6 +90,7 @@ pub(crate) async fn legacy_reconnect_guarded(
 
 /// Signal every live session of `account` to close. Returns how many
 /// sessions were signalled.
+#[cfg(test)]
 pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str) -> usize {
     let world = world.lock().await;
     world
@@ -110,10 +111,15 @@ fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, 
 }
 
 /// Signal the live sessions of `account`, wait up to `grace` for them to
-/// save and release, then force them (see the module docs). Returns once
-/// the account is free for the new login; that is always the outcome.
+/// save and release, then force them (see the module docs and
+/// `engine_session::takeover::escalate`). Returns once the account is free
+/// for the new login; that is always the outcome.
 pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace: Duration) -> bool {
-    if request_account_takeover(world, account).await == 0 {
+    let sessions: Vec<SessionTakeover> = account_sessions(&*world.lock().await, account)
+        .into_iter()
+        .map(|(_, _, takeover)| takeover)
+        .collect();
+    if sessions.is_empty() {
         return true;
     }
     world
@@ -121,22 +127,23 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
         .await
         .recent_takeovers
         .record(account, Instant::now());
-    if !super::account_online_after_grace(world, account, grace).await {
-        return true;
+    let outcome = escalate(
+        &sessions,
+        Reason::Takeover,
+        grace,
+        TAKEOVER_FORCE_GRACE,
+        || super::account_online(world, account),
+    )
+    .await;
+    match outcome {
+        Escalation::Released => {}
+        Escalation::ReleasedAfterForce => tracing::warn!(
+            account = %account,
+            sessions = sessions.len(),
+            "takeover: previous session did not release until its save and release were forced"
+        ),
+        Escalation::Stuck => release_without_save(world, account).await,
     }
-    let stuck = account_sessions(&*world.lock().await, account);
-    tracing::warn!(
-        account = %account,
-        sessions = stuck.len(),
-        "takeover: previous session did not release; forcing its save and release"
-    );
-    for (_, _, takeover) in &stuck {
-        takeover.force();
-    }
-    if !super::account_online_after_grace(world, account, TAKEOVER_FORCE_GRACE).await {
-        return true;
-    }
-    release_without_save(world, account).await;
     true
 }
 
