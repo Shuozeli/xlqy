@@ -251,10 +251,15 @@ pub(crate) async fn prepare_player_for_session(
             *revision,
             player.clone(),
         );
-        *revision = crate::runtime::storage_blocking(move || {
-            db::save_player_if_revision(&storage_url, &account, expected, &migrated_player)
-        })
-        .await?;
+        // A storage request (stage 3a-1b).
+        let (saved, hold) = crate::session::world_job::storage::request(
+            world,
+            vec![migrated_player.name.clone()],
+            move || db::save_player_if_revision(&storage_url, &account, expected, &migrated_player),
+        )
+        .await;
+        drop(hold);
+        *revision = saved?;
     }
     crate::session::world_job::run(world, player, |world, job_player| {
         crate::session::world_job::with_player(world, job_player, |world, player| {
