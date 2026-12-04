@@ -84,7 +84,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         NpcTemplate {
             name: "enemy".into(),
@@ -218,7 +218,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         NpcTemplate {
             name: "enemy".into(),

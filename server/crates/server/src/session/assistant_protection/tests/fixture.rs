@@ -49,7 +49,7 @@ impl Fixture {
             passability,
             crate::mounts::MountCatalogue::load(&data).unwrap(),
         );
-        world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+        world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.maps.insert(
             player.map.clone(),
             crate::world::MapInstance::new(player.map.clone()),

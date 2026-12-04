@@ -254,27 +254,30 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         runtime.set_recovered_guild_registry(loaded_guilds);
         runtime.set_snapshot_sink(snapshot_sink.clone());
         runtime.reward_claims.seed(reward_day, reward_claimers);
-        runtime.event_calendar = event_calendar;
-        runtime.pk_rules = pk_rules;
+        runtime.data_mut().event_calendar = event_calendar;
+        runtime.data_mut().pk_rules = pk_rules;
         runtime.snapshot_guilds_nonblocking();
-        runtime.task_ir = Some(task_ir);
-        runtime.task_objectives = task_objectives;
-        runtime.source_portals = source_portals;
+        runtime.data_mut().task_ir = Some(task_ir);
+        runtime.data_mut().task_objectives = task_objectives;
+        runtime.data_mut().source_portals = source_portals;
         runtime.source_drops = source_drops;
         runtime.source_death_scripts = source_death_scripts;
-        runtime.items = items;
-        runtime.pets = pets;
-        runtime.shops = shops;
-        runtime.crafting = crafting;
-        runtime.equipment_lines = equipment_lines;
-        runtime.equipment_refine = equipment_refine;
-        runtime.equipment_inlay = equipment_inlay;
-        runtime.equipment_recycle = equipment_recycle;
+        runtime.data_mut().items = items;
+        runtime.data_mut().pets = pets;
+        runtime.data_mut().shops = shops;
+        runtime.data_mut().crafting = crafting;
+        runtime.data_mut().equipment_lines = equipment_lines;
+        runtime.data_mut().equipment_refine = equipment_refine;
+        runtime.data_mut().equipment_inlay = equipment_inlay;
+        runtime.data_mut().equipment_recycle = equipment_recycle;
         runtime.source_gathering = source_gathering;
-        runtime.source_flowers = source_flowers;
+        runtime.data_mut().source_flowers = source_flowers;
         world::load_and_spawn_all_maps(&mut runtime, &args.data)?;
-        let tower =
-            dungeon::TowerCatalogue::load(&args.data, &runtime.npc_templates, &runtime.items)?;
+        let tower = dungeon::TowerCatalogue::load(
+            &args.data,
+            &runtime.data.npc_templates,
+            &runtime.data.items,
+        )?;
         anyhow::ensure!(
             runtime.maps.contains_key(&tower.base_map)
                 && runtime.maps.contains_key(&tower.return_point.map),
@@ -284,8 +287,8 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         runtime.dungeons.tower = Some(tower);
         let trials = crate::pet_mount::TrialCatalogue::load(
             &args.data,
-            &runtime.npc_templates,
-            &runtime.items,
+            &runtime.data.npc_templates,
+            &runtime.data.items,
         )?;
         for decl in &trials.trials {
             anyhow::ensure!(
@@ -301,18 +304,19 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         runtime.dungeons.trials = Some(trials);
         runtime.dungeons.storage_url = Some(storage_url.clone());
         crate::afk::load(&mut runtime, &args.data)?;
-        runtime.login_catalogues = crate::login_catalogue::LoginCatalogues::build(
-            &runtime.items,
-            &runtime.skills,
-            &runtime.crafting,
-            &runtime.npc_templates,
+        runtime.data_mut().login_catalogues = crate::login_catalogue::LoginCatalogues::build(
+            &runtime.data.items,
+            &runtime.data.skills,
+            &runtime.data.crafting,
+            &runtime.data.npc_templates,
             runtime
+                .data
                 .task_ir
                 .as_ref()
                 .expect("task IR is loaded above"),
         );
         for locale in xlqy3_shared::catalogue_asset::LOCALES {
-            if let Some(catalogue) = runtime.login_catalogues.get(locale) {
+            if let Some(catalogue) = runtime.data.login_catalogues.get(locale) {
                 tracing::info!(
                     locale = locale.wire_value(),
                     bytes = catalogue.frame.len(),

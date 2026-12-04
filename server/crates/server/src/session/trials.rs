@@ -112,7 +112,7 @@ pub(crate) async fn apply_trial_clear(
     let task_before = player.task_state.transition_seq;
     let activity_texts = crate::afk::activity::record(
         &mut next,
-        &w.items,
+        &w.data.items,
         crate::afk::declaration::ActivityEvent::trial_run(clear.trial),
         day,
     );

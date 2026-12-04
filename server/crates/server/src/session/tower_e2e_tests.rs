@@ -85,11 +85,12 @@ impl Scene {
         };
         let template_id = template.template_id.clone();
         world
+            .data_mut()
             .npc_templates
             .insert(template_id.clone(), Arc::new(template));
         world.spawn_map(MAP, &[(template_id, 1, 1_300, 1_400)]);
         let ambassador = world.maps[MAP].npcs[0].id.clone();
-        world.items = crate::items::ItemCatalogue::load(
+        world.data_mut().items = crate::items::ItemCatalogue::load(
             &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"),
         )
         .expect("items");

@@ -63,13 +63,13 @@ fn fixture(skill_id: &str, profession: Profession, monster_x: u16, monster_y: u1
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     world.simulation_clock.pause().unwrap();
     world.debug_random_seed = Some(7);
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     let template_id = "npc-template/test/point-blank-monster".to_string();
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         template_id.clone(),
         NpcTemplate {
             template_id: template_id.clone(),
@@ -480,6 +480,7 @@ async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() 
     f.world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map(MAP, 256, 256, vec![0; 256 * 256]);
 

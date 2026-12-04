@@ -87,8 +87,8 @@ fn base_world(map_pk_mode: u8, skills: crate::skills::SkillCatalogue) -> World {
         passability,
         crate::mounts::MountCatalogue::load(&data()).unwrap(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data()).expect("items");
-    world.task_ir = Some(task_ir());
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data()).expect("items");
+    world.data_mut().task_ir = Some(task_ir());
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
@@ -342,7 +342,7 @@ async fn disabled_feud_config_blocks_field_feud_damage() {
     let mut target = victim(30, crate::social::PK_MODE_PEACE);
     let attacker = killer(30, crate::social::PK_MODE_FEUD);
     let arena = arena_with(&target, &attacker, 1, |world| {
-        world.pk_rules.allow_feud = false;
+        world.data_mut().pk_rules.allow_feud = false;
     });
 
     // Act
@@ -658,7 +658,7 @@ async fn kill_credit_at_the_prison_value_exiles_and_moves_the_killer() {
         .to_string();
     let prison_map = prison.clone();
     let mut arena = arena_with(&target, &attacker, 1, |world| {
-        world.source_portals = portals;
+        world.data_mut().source_portals = portals;
         world
             .maps
             .insert(prison_map.clone(), MapInstance::new(prison_map));

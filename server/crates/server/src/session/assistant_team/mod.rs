@@ -94,7 +94,7 @@ pub(super) async fn accept(
             None => {
                 world.pending_party_invites.remove(&player.name);
                 let life_max =
-                    crate::effects::effective_player_stats(player, &world.skills).life_max;
+                    crate::effects::effective_player_stats(player, &world.data.skills).life_max;
                 world
                     .parties
                     .accept_invite_with_life_max(&leader, player, life_max)
@@ -178,7 +178,8 @@ pub(super) async fn accept_application(
             world.pending_party_applications.remove(&leader);
             let applicant_player = applicant_player.expect("same-map applicant exists");
             let life_max =
-                crate::effects::effective_player_stats(&applicant_player, &world.skills).life_max;
+                crate::effects::effective_player_stats(&applicant_player, &world.data.skills)
+                    .life_max;
             let result =
                 world
                     .parties

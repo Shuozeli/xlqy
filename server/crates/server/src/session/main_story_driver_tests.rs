@@ -39,15 +39,15 @@ fn production_world() -> World {
             .expect("task objectives");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let mut runtime = World::new(templates, skills, passability, mounts);
-    runtime.task_ir = Some(task_ir);
-    runtime.task_objectives = task_objectives;
-    runtime.source_portals =
+    runtime.data_mut().task_ir = Some(task_ir);
+    runtime.data_mut().task_objectives = task_objectives;
+    runtime.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("source maps");
     runtime.source_drops = crate::loot::SourceDropCatalogue::load(&data).expect("drops");
     runtime.source_death_scripts =
         crate::death_scripts::SourceDeathScriptCatalogue::load(&data).expect("death scripts");
-    runtime.pets = crate::pets::PetCatalogue::load(&data, &items).expect("pets");
-    runtime.items = items;
+    runtime.data_mut().pets = crate::pets::PetCatalogue::load(&data, &items).expect("pets");
+    runtime.data_mut().items = items;
     crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
     runtime.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
     runtime.simulation_clock.pause().expect("pause clock");
@@ -169,7 +169,8 @@ impl Story {
         }
         player.exp = i64::from(seed.level).pow(4);
         for (slot, (item, quantity)) in seed.items.iter().enumerate() {
-            player.inventory.bag[slot] = Some(runtime.items.new_slot(item, *quantity).unwrap());
+            player.inventory.bag[slot] =
+                Some(runtime.data.items.new_slot(item, *quantity).unwrap());
         }
         player.inventory.normalize_source_item_order();
         let world = Arc::new(Mutex::new(runtime));
@@ -427,7 +428,7 @@ impl Story {
     async fn give(&mut self, item: &str, quantity: u16) {
         let slot = {
             let world = self.world.lock().await;
-            world.items.new_slot(item, quantity).unwrap()
+            world.data.items.new_slot(item, quantity).unwrap()
         };
         let free = self
             .player

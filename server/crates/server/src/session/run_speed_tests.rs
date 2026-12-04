@@ -31,9 +31,9 @@ fn starter_world() -> World {
         crate::passability::PassabilityMap::new(),
         mounts,
     );
-    world.items = crate::items::ItemCatalogue::load(&data).expect("items");
-    world.task_ir = Some(task_ir);
-    world.task_objectives = task_objectives;
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("items");
+    world.data_mut().task_ir = Some(task_ir);
+    world.data_mut().task_objectives = task_objectives;
     crate::starter_pack::mount::install_test_rules(&mut world);
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().expect("pause clock");
@@ -59,7 +59,7 @@ fn new_starter(world: &World, mounted: bool) -> PlayerState {
     apply_source_newcomer_onboarding(world, &mut player).expect("newcomer script");
     crate::starter_pack::replace_source_newcomer_equipment(&mut player).expect("starter swap");
     open_pack_and_wear_mount_and_pet(world, &mut player);
-    world.mounts.synchronize_player(&mut player);
+    world.data.mounts.synchronize_player(&mut player);
     // Login (`restore_player_for_session`) then the 试炼幻境 entry.
     crate::session::lifecycle::restore_player_for_session(
         world,
@@ -71,7 +71,7 @@ fn new_starter(world: &World, mounted: bool) -> PlayerState {
     if mounted {
         // The outcome of an accepted SetMount on a standing player.
         player.mount_active = true;
-        world.mounts.synchronize_player(&mut player);
+        world.data.mounts.synchronize_player(&mut player);
         assert!(player.is_mounted(), "the starter mount must be rideable");
     }
     assert!(
@@ -115,7 +115,7 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
             .expect("pack mount and pet") as u8;
         crate::equipment::equip_from_bag(
             player,
-            &world.items,
+            &world.data.items,
             slot,
             crate::inventory::source_local_day(),
         )
@@ -126,7 +126,7 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
 fn snapshot_speed(player: &PlayerState, world: &World) -> u8 {
     let root = data_dir().join("..");
     let _ = crate::mount_render::initialize(&root.join("data"));
-    let frame = crate::snapshot::encode_world_snapshot(player, &[], None, &world.items, &[]);
+    let frame = crate::snapshot::encode_world_snapshot(player, &[], None, &world.data.items, &[]);
     let wrapper = flatbuffers::size_prefixed_root::<S2cWrapper>(&frame).expect("wrapper");
     let speed = wrapper
         .msg_as_s2c_world_snapshot()

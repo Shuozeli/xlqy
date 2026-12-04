@@ -335,6 +335,7 @@ fn spawn_stage(
     let mut templates = Vec::new();
     for monster in &monsters {
         let base = world
+            .data
             .npc_templates
             .get(&crate::world::template_id_for_name(&monster.monster))
             .context("trial monster template disappeared")?;

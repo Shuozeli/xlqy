@@ -82,9 +82,10 @@ pub(crate) async fn deliver_kill_credit(
     let (rules, map_pk_mode, prison_map) = {
         let w = world.lock().await;
         (
-            w.pk_rules,
+            w.data.pk_rules,
             w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
-            w.source_portals
+            w.data
+                .source_portals
                 .resolve_script_map(crate::social::PRISON_MAP)
                 .map(str::to_string),
         )
@@ -139,7 +140,7 @@ pub(crate) async fn deliver_kill_credit(
                 w.visible_floor_items_at(&player.map, player.x, player.y),
                 map.pk_mode,
                 Some(map.subscribe()),
-                w.source_portals.portal_markers(&player.map),
+                w.data.source_portals.portal_markers(&player.map),
             )
         };
         let action = player_action_result(
@@ -210,7 +211,7 @@ pub(crate) async fn deliver_kill_credit(
         let mut w = world.lock().await;
         if let Some(map) = w.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &w.skills),
+                npc: crate::world::player_view(player, &w.data.skills),
             });
         }
         for text in world_texts {

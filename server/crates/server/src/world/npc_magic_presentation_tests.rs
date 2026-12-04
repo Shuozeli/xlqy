@@ -64,7 +64,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
         passability,
         crate::mounts::MountCatalogue::load(&data).unwrap(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);

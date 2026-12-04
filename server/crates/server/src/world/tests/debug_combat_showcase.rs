@@ -4,6 +4,7 @@ use crate::passability::MAP_OBST;
 fn fixture() -> World {
     let mut world = validation_world();
     world
+        .data_mut()
         .passability
         .insert_test_map("测试地图", 4, 4, vec![0; 16]);
     world
@@ -11,6 +12,7 @@ fn fixture() -> World {
         .insert("测试地图".into(), MapInstance::new("测试地图".into()));
     let source = template("玄灵兽");
     world
+        .data_mut()
         .npc_templates
         .insert(source.template_id.clone(), source.into());
     world
@@ -36,7 +38,7 @@ fn relocation_preserves_identity_and_broadcasts_the_authoritative_point() {
         },
         "测试地图",
         (160, 80),
-        &world.passability,
+        &world.data.passability,
     )
     .unwrap();
     let map = world.maps.get_mut("测试地图").unwrap();
@@ -67,6 +69,7 @@ fn rejected_relocation_does_not_move_an_existing_actor() {
     let mut world = fixture();
     let before = world.maps["测试地图"].npcs[0].clone();
     world
+        .data_mut()
         .passability
         .insert_test_map("测试地图", 4, 4, vec![MAP_OBST; 16]);
 

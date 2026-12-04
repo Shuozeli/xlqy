@@ -34,13 +34,16 @@ impl TwoPlayers {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let runtime = {
             let mut state = world.lock().await;
-            state.items = crate::items::ItemCatalogue::load(&data).unwrap();
-            let source_item = state.items.new_slot("铁矿石", 2).unwrap();
+            state.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
+            let source_item = state.data.items.new_slot("铁矿石", 2).unwrap();
             state.maps.get_mut("test").unwrap().floor_items[0].item = source_item;
             let mut cells = vec![MAP_OBST; 4096];
             cells[65] = 0; // A's island.
             cells[70] = 0; // B's island, within pickup range of the same drop.
-            state.passability.insert_test_map("test", 64, 64, cells);
+            state
+                .data_mut()
+                .passability
+                .insert_test_map("test", 64, 64, cells);
             state.next_assistant_run_id = 1;
             state.assistant_runtimes.remove(&actor.name).unwrap()
         };
@@ -78,6 +81,7 @@ impl TwoPlayers {
             let state = self.world.lock().await;
             assert!(
                 state
+                    .data
                     .passability
                     .find_source_path(
                         "test",
@@ -552,8 +556,8 @@ async fn debug_skill_visibility_refresh_preserves_a_failed_route_item_hide() {
         let mut state = fixture.world.lock().await;
         state.debug_simulation = true;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        state.skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
-        let skill = state.skills.get_by_name("回魂符").unwrap();
+        state.data_mut().skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
+        let skill = state.data.skills.get_by_name("回魂符").unwrap();
         assert_eq!(
             crate::skills::source_skill_function(skill),
             Some(crate::skills::SourceSkillFunction::Relive)
@@ -605,15 +609,15 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
         let mut state = fixture.world.lock().await;
         state.debug_simulation = true;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        state.skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
-        let skill = state.skills.get_by_name("捕捉宠物").unwrap();
+        state.data_mut().skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
+        let skill = state.data.skills.get_by_name("捕捉宠物").unwrap();
         assert_eq!(
             crate::skills::source_skill_function(skill),
             Some(crate::skills::SourceSkillFunction::Catch)
         );
         let skill_id = skill.id.clone();
         let template_id = "npc-template/npc-list/红蝴蝶";
-        state.npc_templates.insert(
+        state.data_mut().npc_templates.insert(
             template_id.into(),
             xlqy3_shared::models::NpcTemplate {
                 template_id: template_id.into(),

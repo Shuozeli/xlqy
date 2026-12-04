@@ -44,8 +44,8 @@ fn observe_npcs(player: &PlayerState, world: &World, npcs: &[NpcInstance]) -> Ob
         escape_config: player.assistant_profile.config.escape.clone(),
         meditation: meditation::observe(
             player,
-            &world.items,
-            &world.skills,
+            &world.data.items,
+            &world.data.skills,
             npcs,
             running,
             already_escaping,

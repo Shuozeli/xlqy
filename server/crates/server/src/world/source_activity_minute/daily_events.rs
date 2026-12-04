@@ -428,7 +428,7 @@ impl World {
         quantity: u16,
         bound: bool,
     ) -> usize {
-        if self.items.definition(name).is_none() {
+        if self.data.items.definition(name).is_none() {
             tracing::warn!(item = %name, "source GiveItemToAll references an unknown item");
             return 0;
         }

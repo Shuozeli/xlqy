@@ -40,10 +40,11 @@ fn event_world() -> World {
         passability,
         crate::mounts::MountCatalogue::load(&data).expect("source mounts"),
     );
-    world.source_map_npcs = SourceMapNpcCatalogue::load(&data).expect("source populations");
+    world.data_mut().source_map_npcs =
+        SourceMapNpcCatalogue::load(&data).expect("source populations");
     world.source_death_scripts =
         SourceDeathScriptCatalogue::load(&data).expect("source death scripts");
-    world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
     for map in MAPS {
         world.maps.insert(map.into(), MapInstance::new(map.into()));
     }
@@ -704,7 +705,7 @@ fn fang_huo_reward_item_exists_in_the_catalogue() {
     let world = event_world();
 
     // Act
-    let definition = world.items.definition(FANG_HUO_REWARD);
+    let definition = world.data.items.definition(FANG_HUO_REWARD);
 
     // Assert
     assert!(definition.is_some());
@@ -741,7 +742,7 @@ fn click(
     actor.y = npc.y;
     world.online.insert(actor.name.clone(), actor.clone());
     world.register_npc_detection_player(&actor.name, 0);
-    let ir = world.task_ir.take().expect("task IR");
+    let ir = world.data_mut().task_ir.take().expect("task IR");
     let script = ir.script(script_id).expect("shipped click script");
     let mut session =
         crate::task_ir::TaskDialogueSession::new(script, npc.id.clone(), &actor).expect("VM");
@@ -749,18 +750,22 @@ fn click(
     let online = world.source_connection_snapshot();
     let advance = {
         let World {
+            data: game_data,
             maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut *world;
+        let crate::world::GameData {
             task_objectives,
             items,
             crafting,
             skills,
             source_portals,
             passability,
-            source_drops,
             source_flowers,
-            source_death_scripts,
             ..
-        } = &mut *world;
+        } = &**game_data;
         session
             .start_with_authoritative_world_runtime(
                 &mut actor,
@@ -779,7 +784,7 @@ fn click(
             )
             .expect("click script runs in the selected VM")
     };
-    world.task_ir = Some(ir);
+    world.data_mut().task_ir = Some(ir);
     world.online.insert(actor.name.clone(), actor.clone());
     world.publish_task_world_actions(advance.world_actions.clone());
     (actor, advance)
@@ -787,7 +792,8 @@ fn click(
 
 fn task_world() -> World {
     let mut world = event_world();
-    world.task_ir = Some(crate::task_ir::TaskIrCatalogue::load(&data_dir()).expect("task IR"));
+    world.data_mut().task_ir =
+        Some(crate::task_ir::TaskIrCatalogue::load(&data_dir()).expect("task IR"));
     world
 }
 
@@ -813,6 +819,7 @@ fn arsonist_click_with_a_sky_eye_charm_reveals_one_heavenly_soldier() {
     };
     actor.inventory.bag[0] = Some(
         world
+            .data
             .items
             .new_source_slot("天眼灵符", 1)
             .expect("天眼灵符"),
@@ -907,6 +914,7 @@ fn abandoned_field_click_with_a_reveal_charm_reveals_one_field_monster() {
     };
     actor.inventory.bag[0] = Some(
         world
+            .data
             .items
             .new_source_slot("五行显形符", 1)
             .expect("五行显形符"),
@@ -941,6 +949,7 @@ fn resident_gift_click_with_a_gift_box_hides_the_resident_and_rewards() {
     };
     actor.inventory.bag[0] = Some(
         world
+            .data
             .items
             .new_source_slot("圣诞节礼盒", 1)
             .expect("圣诞节礼盒"),
@@ -1028,7 +1037,7 @@ fn kill_solo(
         "活动测试者",
         &mut players,
         &environment,
-        &world.items,
+        &world.data.items,
         20_000,
         &mut rng,
     );

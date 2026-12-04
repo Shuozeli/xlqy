@@ -69,13 +69,13 @@ fn blocks_path(world: &World, map: &str, x: i32, y: i32) -> bool {
         return true;
     };
     // An unknown map reports MapObstacle: fail closed.
-    let obstacle = world.passability.collision_at(map, x, y) == CollisionClass::MapObstacle;
-    obstacle || world.source_portals.trap_at(map, x, y).is_some()
+    let obstacle = world.data.passability.collision_at(map, x, y) == CollisionClass::MapObstacle;
+    obstacle || world.data.source_portals.trap_at(map, x, y).is_some()
 }
 
 /// `GpMap->m_MapObst.GetObst(X, Y)` plus `CheckObst(Dt)` from `start`.
 fn path_blocked(world: &World, map: &str, start: (u16, u16), dest: (u16, u16)) -> bool {
-    if world.passability.collision_at(map, dest.0, dest.1) != CollisionClass::Passable {
+    if world.data.passability.collision_at(map, dest.0, dest.1) != CollisionClass::Passable {
         return true;
     }
     let dx = i32::from(dest.0) - i32::from(start.0);

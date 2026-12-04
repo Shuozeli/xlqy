@@ -57,11 +57,12 @@ fn relocation_occupancy(
 pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut PlayerState) {
     let mounted = player.is_mounted();
     let passable = world
+        .data
         .passability
         .is_passable(&player.map, player.x, player.y, mounted);
     let occupancy = relocation_occupancy(world, player);
     if passable
-        && world.passability.is_open_point(
+        && world.data.passability.is_open_point(
             &player.map,
             player.x,
             player.y,
@@ -72,7 +73,7 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
     {
         return;
     }
-    let open = world.passability.nearest_open_point(
+    let open = world.data.passability.nearest_open_point(
         &player.map,
         player.x,
         player.y,
@@ -85,9 +86,12 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
     let destination = open.or_else(|| {
         (!passable)
             .then(|| {
-                world
-                    .passability
-                    .nearest_passable_point(&player.map, player.x, player.y, mounted)
+                world.data.passability.nearest_passable_point(
+                    &player.map,
+                    player.x,
+                    player.y,
+                    mounted,
+                )
             })
             .flatten()
     });
@@ -173,17 +177,17 @@ pub(crate) fn restore_player_for_session(
     );
     crate::equipment::recalculate_player(
         player,
-        &world.items,
+        &world.data.items,
         crate::inventory::source_local_day(),
     );
-    world.mounts.synchronize_player(player);
+    world.data.mounts.synchronize_player(player);
     world.guilds.restore_player_runtime(player);
     crate::marriage::restore_login_relationship(player);
     restore_player_location(world, player);
     crate::effects::clear_transient_effects(player);
-    crate::effects::clamp_player_resources(player, &world.skills);
+    crate::effects::clamp_player_resources(player, &world.data.skills);
     // A save left alive at 0 life (source 回城复活 quirk) could not attack.
-    let life_max = crate::effects::effective_player_stats(player, &world.skills).life_max;
+    let life_max = crate::effects::effective_player_stats(player, &world.data.skills).life_max;
     crate::death::repair_living_zero_life(player, life_max);
     movement::reset_runtime(player, world.movement_timer_epoch, now);
     clear_basic_attack(player);
@@ -211,16 +215,16 @@ pub(crate) async fn prepare_player_for_session(
     let recovered_cursor = player.inventory.recover_source_cursor_into_bag();
     let migrated_skills = {
         let world = world.lock().await;
-        let mut migrated = world.skills.normalize_player_skills(player)?;
-        world.skills.normalize_player_quick_skills(player)?;
+        let mut migrated = world.data.skills.normalize_player_skills(player)?;
+        world.data.skills.normalize_player_quick_skills(player)?;
         // Once per stage: characters saved before the free rank-1 skill
         // grant (user decision 2026-11-20) receive it for their current
         // 飞升 stage; the recorded stage makes later logins a no-op.
-        migrated |= crate::starter_pack::skills::backfill_on_login(player, &world.skills);
+        migrated |= crate::starter_pack::skills::backfill_on_login(player, &world.data.skills);
         // CHAR-02 repair: characters levelled while the free 生活 rank 1
         // still counted as spent were withheld 生活点. Restore the source
         // `CheckSpcPoint` allowance; a character already at it is untouched.
-        migrated |= crate::skills::restore_life_point_allowance(player, &world.skills);
+        migrated |= crate::skills::restore_life_point_allowance(player, &world.data.skills);
         migrated
     };
     let migrated = recovered_cursor || migrated_skills;

@@ -234,7 +234,7 @@ pub(crate) async fn request(
         let w = world.lock().await;
         let now = w.simulation_clock.unix_time_ms();
         let day = crate::inventory::source_local_day_at(now);
-        perform(player, &w.items, action, mail_id, day, now as i64)
+        perform(player, &w.data.items, action, mail_id, day, now as i64)
     };
     crate::rewards::session::Outcome {
         frames: vec![status_frame(player, handled.result, handled.message)],

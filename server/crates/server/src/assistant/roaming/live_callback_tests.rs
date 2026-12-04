@@ -74,7 +74,7 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     world.simulation_clock = controlled_clock_at(START_MS);
     world.simulation_clock.pause().unwrap();
     world.debug_random_seed = Some(seed);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "站立路障".into(),
         NpcTemplate {
             name: "站立路障".into(),

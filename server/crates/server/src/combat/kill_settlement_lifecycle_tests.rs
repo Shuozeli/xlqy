@@ -172,7 +172,7 @@ async fn seconds_until_respawn(world: &SharedWorld, id: &str, max_secs: u32) -> 
         w.maps
             .get_mut(MAP)
             .expect("test map")
-            .process_source_npc_lifecycle(10, &w.passability, &mut rng);
+            .process_source_npc_lifecycle(10, &w.data.passability, &mut rng);
         elapsed += 10;
         let npc = w.maps[MAP]
             .find_npc(id)

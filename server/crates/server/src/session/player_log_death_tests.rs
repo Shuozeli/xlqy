@@ -60,12 +60,12 @@ fn world(victim: &PlayerState, others: &[PlayerState]) -> SharedWorld {
         passability,
         crate::mounts::MountCatalogue::load(&data).unwrap(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
-    world.task_ir = Some(task_ir());
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().task_ir = Some(task_ir());
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         MONSTER.into(),
         Arc::new(NpcTemplate {
             name: MONSTER.into(),

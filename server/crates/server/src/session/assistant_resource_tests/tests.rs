@@ -52,7 +52,7 @@ async fn arrange_ranked_source_resource(
 ) -> (String, String, u8) {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let mut world = fixture.world.lock().await;
-    world.npc_templates.extend(
+    world.data_mut().npc_templates.extend(
         crate::world::load_npc_templates(&data)
             .unwrap()
             .into_iter()
@@ -287,7 +287,7 @@ async fn mounted_assistant_dismounts_before_starting_the_source_resource_action(
     fixture.player.mount_active = true;
     {
         let world = fixture.world.lock().await;
-        assert!(world.mounts.synchronize_player(&mut fixture.player));
+        assert!(world.data.mounts.synchronize_player(&mut fixture.player));
     }
     assert!(fixture.player.is_mounted());
     {
@@ -346,8 +346,8 @@ async fn arrange_resource_counterattack(
     fixture.player.quick_skill_ids[0] = attack_id.clone();
     let (attacker_id, attacker_view) = {
         let mut world = fixture.world.lock().await;
-        world.skills = skills;
-        world.npc_templates.insert(
+        world.data_mut().skills = skills;
+        world.data_mut().npc_templates.insert(
             "source-resource-attacker".into(),
             NpcTemplate {
                 template_id: "source-resource-attacker".into(),
@@ -723,7 +723,7 @@ async fn peeling_checks_skill_level_without_a_gathering_player_level_gate() {
     let (sheep_id, sheep_view) = {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let mut world = fixture.world.lock().await;
-        world.npc_templates.extend(
+        world.data_mut().npc_templates.extend(
             crate::world::load_npc_templates(&data)
                 .unwrap()
                 .into_iter()
@@ -864,7 +864,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
     let (target_id, target_view) = {
         let mut world = fixture.world.lock().await;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        world.npc_templates.extend(
+        world.data_mut().npc_templates.extend(
             crate::world::load_npc_templates(&data)
                 .unwrap()
                 .into_iter()
@@ -892,6 +892,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         cells[actor_cell] = 0;
         cells[target_cell] = 0;
         world
+            .data_mut()
             .passability
             .insert_test_map(&fixture.player.map, 128, 128, cells);
         world
@@ -964,9 +965,12 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
             .contains_key(&fixture.player.name));
         // Make roaming possible so its unrelated route failure cannot obscure
         // the next assertion about the exhausted resource target.
-        world
-            .passability
-            .insert_test_map(&fixture.player.map, 128, 128, vec![0; 128 * 128]);
+        world.data_mut().passability.insert_test_map(
+            &fixture.player.map,
+            128,
+            128,
+            vec![0; 128 * 128],
+        );
     }
 
     // Act: another admitted callback sees the same authoritative resource on

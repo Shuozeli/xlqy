@@ -245,6 +245,7 @@ async fn accepted_manual_item_use_retains_assistant_through_next_natural_callbac
         .world
         .lock()
         .await
+        .data
         .items
         .new_slot("小还丹", 2)
         .unwrap();
@@ -334,6 +335,7 @@ async fn accepted_manual_inventory_move_retains_assistant_through_next_natural_c
         .world
         .lock()
         .await
+        .data
         .items
         .new_slot("小还丹", 2)
         .unwrap();
@@ -479,6 +481,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
             .world
             .lock()
             .await
+            .data
             .items
             .new_slot("浮云", 1)
             .unwrap(),
@@ -529,6 +532,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
             .world
             .lock()
             .await
+            .data
             .items
             .new_slot("浮云", 1)
             .unwrap(),
@@ -540,6 +544,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
         .world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map(&fixture.player.map, 64, 64, cells);
     session_tick(&mut fixture, Duration::ZERO).await;

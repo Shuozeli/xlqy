@@ -13,18 +13,21 @@ pub(crate) fn onboard(world: &World, player: &mut PlayerState) -> Result<()> {
     // stays the source level-1 白名; it learns every profession and 生活
     // skill, at rank 0 where its level is below the skill's rank-one gate.
     crate::starter_pack::replace_source_newcomer_equipment(player)?;
-    crate::starter_pack::skills::grant_all(player, &world.skills)?;
+    crate::starter_pack::skills::grant_all(player, &world.data.skills)?;
     // User decision 2026-11-19: every new character starts with 100万仙币 and
     // 10万元宝 (the source newcomer starts with none).
     player.gold = player.gold.max(crate::starter_pack::contents::START_GOLD);
-    player.item_gold = player.item_gold.max(crate::starter_pack::contents::START_ITEM_GOLD);
-    world.mounts.synchronize_player(player);
+    player.item_gold = player
+        .item_gold
+        .max(crate::starter_pack::contents::START_ITEM_GOLD);
+    world.data.mounts.synchronize_player(player);
     // Remake divergence (docs/default-quick-bar.md): pre-fill F1–F10 from the
     // versioned declaration once every skill grant has been staged.
     world
+        .data
         .skills
         .default_quick_bar
-        .fill_new_character(player, &world.skills)?;
+        .fill_new_character(player, &world.data.skills)?;
     Ok(())
 }
 

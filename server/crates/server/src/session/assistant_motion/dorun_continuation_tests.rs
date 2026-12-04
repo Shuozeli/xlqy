@@ -17,7 +17,7 @@ fn fixture() -> (Arc<tokio::sync::Mutex<World>>, PlayerState, String) {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         NpcTemplate {
             name: "enemy".into(),

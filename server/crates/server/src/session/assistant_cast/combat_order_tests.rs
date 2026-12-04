@@ -9,7 +9,7 @@ use xlqy3_shared::models::{
 async fn configured_port() -> (NormalCommands, CombatPreparation) {
     let port = fixture();
     let mut world = port.world.lock().await;
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "preparation-enemy".into(),
         NpcTemplate {
             template_id: "preparation-enemy".into(),
@@ -183,8 +183,8 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     port.player.quick_skill_ids[0] = support_id.into();
     let (enemy_id, visible_npcs) = {
         let mut world = port.world.lock().await;
-        world.skills = catalogue;
-        world.npc_templates.insert(
+        world.data_mut().skills = catalogue;
+        world.data_mut().npc_templates.insert(
             "support-fallthrough-enemy".into(),
             NpcTemplate {
                 template_id: "support-fallthrough-enemy".into(),

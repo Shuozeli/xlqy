@@ -257,7 +257,7 @@ async fn movement_clock_does_not_advance_world_timers_or_follow_calendar_jumps()
     start(&mut map, &terrain, (224, 80));
     let mut world = validation_world();
     world.set_simulation_clock(clock.clone());
-    world.passability = terrain;
+    world.data_mut().passability = terrain;
     world.maps.insert(map.name.clone(), map);
     let mut owner = PlayerState::default();
     owner.name = "主人".into();

@@ -73,12 +73,9 @@ impl declaration::SpawnIndex for WorldSpawns<'_> {
 /// Load the 每日委托 and 活动任务 declarations. Called after every public
 /// map was spawned; fails closed on an invalid declaration.
 pub(crate) fn load(world: &mut World, data_dir: &std::path::Path) -> anyhow::Result<()> {
-    let commissions = declaration::CommissionCatalogue::load(
-        data_dir,
-        &world.items,
-        &WorldSpawns(world),
-    )?;
-    let activities = declaration::ActivityCatalogue::load(data_dir, &world.items)?;
+    let commissions =
+        declaration::CommissionCatalogue::load(data_dir, &world.data.items, &WorldSpawns(world))?;
+    let activities = declaration::ActivityCatalogue::load(data_dir, &world.data.items)?;
     activity::install(&commissions, &activities);
     tracing::info!(
         tiers = commissions.tiers.len(),

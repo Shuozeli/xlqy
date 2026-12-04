@@ -14,7 +14,7 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 fn context(world: &crate::world::World) -> RefineContext<'_> {
     RefineContext {
-        rules: &world.equipment_refine,
+        rules: &world.data.equipment_refine,
         today: crate::inventory::source_local_day(),
     }
 }

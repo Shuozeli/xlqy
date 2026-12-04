@@ -32,10 +32,10 @@ fn local_ms(hour: u32, minute: u32) -> u64 {
 /// The activity world at `hour:minute` on 2026-11-19 with `calendar`.
 fn world_at(hour: u32, minute: u32, calendar: EventCalendar) -> World {
     let mut world = activity_world();
-    world.set_simulation_clock(engine_clock::controlled_clock_start_paused(
-        Some(local_ms(hour, minute)),
-    ));
-    world.event_calendar = calendar;
+    world.set_simulation_clock(engine_clock::controlled_clock_start_paused(Some(local_ms(
+        hour, minute,
+    ))));
+    world.data_mut().event_calendar = calendar;
     world
 }
 
@@ -46,12 +46,10 @@ fn minute_pass(world: &mut World) {
 
 /// One source 10-second map lifecycle pass on 七星洞二层 covering `secs`.
 fn lifecycle(world: &mut World, secs: u32, rng: &mut rand::rngs::SmallRng) {
-    let World {
-        maps, passability, ..
-    } = world;
+    let World { maps, data, .. } = world;
     maps.get_mut(QI_XING_MAP)
         .unwrap()
-        .process_source_npc_lifecycle(secs, passability, rng);
+        .process_source_npc_lifecycle(secs, &data.passability, rng);
 }
 
 fn roster_count(world: &World, map: &str) -> usize {
@@ -94,7 +92,7 @@ fn kill_on_map(world: &mut World, map: &str, npc: &str, at: NaiveTime) -> Player
         "挂机测试者",
         &mut players,
         &environment,
-        &world.items,
+        &world.data.items,
         20_000,
         &mut rng,
     );
@@ -300,7 +298,7 @@ fn clearing_the_flag_removes_the_roster_on_the_next_minute() {
     // Arrange
     let mut world = world_at(3, 0, always_open_calendar());
     minute_pass(&mut world);
-    world.event_calendar = EventCalendar::default();
+    world.data_mut().event_calendar = EventCalendar::default();
 
     // Act
     minute_pass(&mut world);

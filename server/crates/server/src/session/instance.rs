@@ -546,7 +546,7 @@ pub(super) async fn apply_floor_clear(
     // 活动任务: an accepted 每日通天塔 goal counts real clears.
     let activity_texts = crate::afk::activity::record(
         &mut next,
-        &w.items,
+        &w.data.items,
         crate::afk::declaration::ActivityEvent::TowerFloorClear,
         day,
     );
@@ -618,7 +618,7 @@ async fn transfer_player(
     let before = player.clone();
     let (map, x, y, life_max) = {
         let w = world.lock().await;
-        let life_max = crate::effects::effective_player_stats(player, &w.skills).life_max;
+        let life_max = crate::effects::effective_player_stats(player, &w.data.skills).life_max;
         if dungeon::may_enter_map(&w, &transfer.map, &player.name) {
             (transfer.map.clone(), transfer.x, transfer.y, life_max)
         } else if entering {
@@ -671,6 +671,7 @@ async fn transfer_player(
     let portals = world
         .lock()
         .await
+        .data
         .source_portals
         .portal_markers(&player.map);
     let enter_map = S2cMsg::EnterMap {
@@ -822,7 +823,7 @@ mod tests {
             let now = super::now_ms(&w);
             crate::mailbox::perform(
                 &mut player,
-                &w.items,
+                &w.data.items,
                 xlqy3_shared::mailbox::MailboxAction::ClaimAll,
                 0,
                 crate::inventory::source_local_day_at(now),

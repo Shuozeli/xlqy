@@ -52,7 +52,7 @@ impl Fixture {
             passability,
             crate::mounts::MountCatalogue::default(),
         );
-        world.items =
+        world.data_mut().items =
             ItemCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
                 .unwrap();
         world.maps.insert(

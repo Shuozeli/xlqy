@@ -537,7 +537,7 @@ async fn map_path(
 ) -> impl IntoResponse {
     let world = state.world.lock().await;
     let occupancy = crate::world::source_player_path_occupancy(&world, &query.map, query.mounted);
-    let path = world.passability.find_source_path_with_occupancy(
+    let path = world.data.passability.find_source_path_with_occupancy(
         &query.map,
         query.start_x,
         query.start_y,
@@ -1180,7 +1180,12 @@ where
             }
         };
         // Owned before the statement: a guard temporary would live through it.
-        let portals = world.lock().await.source_portals.portal_markers(&player.map);
+        let portals = world
+            .lock()
+            .await
+            .data
+            .source_portals
+            .portal_markers(&player.map);
         let enter_map = S2cMsg::EnterMap {
             map_id: player.map.clone(),
             x: player.x,
@@ -1211,8 +1216,8 @@ where
                     &player,
                     &initial_npcs,
                     convo.as_ref(),
-                    &world.items,
-                    &world.source_portals.portal_markers(&player.map),
+                    &world.data.items,
+                    &world.data.source_portals.portal_markers(&player.map),
                 ),
             )
         };
@@ -1635,7 +1640,10 @@ mod strict_source_path_tests {
             crate::passability::PassabilityMap::new(),
             crate::mounts::MountCatalogue::default(),
         );
-        world.passability.insert_test_map("test", 4, 4, vec![0; 16]);
+        world
+            .data_mut()
+            .passability
+            .insert_test_map("test", 4, 4, vec![0; 16]);
         let state = AppState {
             world: Arc::new(Mutex::new(world)),
             storage_url: String::new(),

@@ -80,6 +80,7 @@ pub(super) fn observe(
     let enabled = player.assistant_profile.config.auto_capture;
     let learned = player.skills.iter().find(|entry| {
         world
+            .data
             .skills
             .template_for_entry(entry)
             .and_then(crate::skills::source_skill_function)
@@ -97,6 +98,7 @@ pub(super) fn observe(
                         npc.entity_kind == EntityKind::Enemy
                             && npc.is_alive()
                             && world
+                                .data
                                 .items
                                 .definition(&npc.template.name)
                                 .is_some_and(|definition| definition.kind.source_id == 8)

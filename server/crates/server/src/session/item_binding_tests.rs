@@ -24,7 +24,7 @@ fn fixture(bound: bool) -> (PlayerState, SharedWorld) {
         passability::PassabilityMap::new(),
         Default::default(),
     );
-    world.items = items;
+    world.data_mut().items = items;
     (player, Arc::new(tokio::sync::Mutex::new(world)))
 }
 

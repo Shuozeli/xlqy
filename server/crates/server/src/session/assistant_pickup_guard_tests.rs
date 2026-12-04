@@ -15,9 +15,11 @@ async fn check_guard(
     {
         let mut world = world.lock().await;
         world
+            .data_mut()
             .passability
             .insert_test_map("test", 64, 64, vec![0; 4096]);
         assert!(world
+            .data
             .passability
             .find_source_path("test", 96, 48, item.x, item.y, false)
             .is_some());
@@ -92,6 +94,7 @@ async fn check_moving_interrupt(timer: usize) {
     world
         .lock()
         .await
+        .data_mut()
         .passability
         .insert_test_map("test", 64, 64, vec![0; 4096]);
     let planned = tick(&mut player, &world, &mut visibility).await;
@@ -168,7 +171,9 @@ async fn check_attack_to_pickup(reachable: bool) {
     let (identity, mut broadcasts) = {
         let mut w = world.lock().await;
         if reachable {
-            w.passability.insert_test_map("test", 64, 64, vec![0; 4096]);
+            w.data_mut()
+                .passability
+                .insert_test_map("test", 64, 64, vec![0; 4096]);
         }
         w.online.insert(player.name.clone(), player.clone());
         let runtime = &w.assistant_runtimes[&player.name];

@@ -96,7 +96,7 @@ pub(super) async fn try_begin(
             }
             if let Some(map) = w.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &w.skills),
+                    npc: crate::world::player_view(player, &w.data.skills),
                 });
                 map.broadcast(action.clone());
             }
@@ -138,6 +138,7 @@ pub(super) async fn complete(
             .clone();
         anyhow::ensure!(npc.template.name == pending.resource_name, "宝箱目标已变化");
         let scripts = w
+            .data
             .task_ir
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("宝箱奖励资料不可用"))?;
@@ -147,9 +148,9 @@ pub(super) async fn complete(
             npc.template.min_drop_count,
             npc.template.max_drop_count,
             crate::treasure::Catalogues {
-                items: &w.items,
-                skills: &w.skills,
-                objectives: &w.task_objectives,
+                items: &w.data.items,
+                skills: &w.data.skills,
+                objectives: &w.data.task_objectives,
                 scripts,
                 drops: &w.source_drops,
             },
@@ -234,7 +235,7 @@ pub(super) async fn complete(
     }
     if let Some(map) = w.maps.get(&player.map) {
         map.broadcast(S2cMsg::NpcChanged {
-            npc: crate::world::player_view(player, &w.skills),
+            npc: crate::world::player_view(player, &w.data.skills),
         });
         map.broadcast(action.clone());
     }

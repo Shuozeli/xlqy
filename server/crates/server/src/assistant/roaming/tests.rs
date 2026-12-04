@@ -58,8 +58,8 @@ fn corridor_fixture() -> (World, PlayerState, SessionVisibility) {
     let (mut world, mut player) = fixture(false);
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map("测试", 7, 1, vec![0; 7]);
-    world.passability = passability;
-    world.npc_templates.insert(
+    world.data_mut().passability = passability;
+    world.data_mut().npc_templates.insert(
         "拦路怪".into(),
         NpcTemplate {
             name: "拦路怪".into(),

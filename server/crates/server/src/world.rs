@@ -225,7 +225,7 @@ pub(crate) async fn player_lifecycle_snapshot_for_event(
     let player = world.online.get(name)?;
     Some(PlayerLifecycleSnapshot {
         map_id: player.map.clone(),
-        npc: player_view(player, &world.skills),
+        npc: player_view(player, &world.data.skills),
         same_party_as_viewer: world.players_share_party(viewer_name, name),
     })
 }
@@ -3503,6 +3503,57 @@ pub(crate) struct DebugAssistantPollPhase {
     pub next_deadline: Instant,
 }
 
+/// The game's read-only data: every catalogue loaded at start-up (design
+/// §4.4, `G::Data`). [`World`] holds it in an `Arc`, so code can clone it
+/// out and use it without the world lock, and every future owner shares
+/// one copy. Start-up and tests fill it through [`World::data_mut`] before
+/// anything else holds it; afterwards it never changes.
+pub struct GameData {
+    pub npc_templates: HashMap<String, Arc<NpcTemplate>>,
+    /// The static login catalogue per locale, encoded once at startup
+    /// (`login_catalogue`). Empty in unit-test worlds: logins then encode it.
+    pub login_catalogues: crate::login_catalogue::LoginCatalogues,
+    /// Selected `GameServer.ini` PK switches (`data/social/pk.json`).
+    pub pk_rules: crate::social::PkRules,
+    /// Selected-build `ItemList.txt`, keyed by stable catalogue id and by the
+    /// original effective section name used by Windows scripts and packets.
+    pub items: ItemCatalogue,
+    /// PET-001 selected item, character, and action provenance. Runtime pet
+    /// ownership remains deliberately absent until PET-002.
+    pub pets: crate::pets::PetCatalogue,
+    /// Client shop layouts, dialogue/NPC bindings, server cash definitions,
+    /// and selected-build authorization metadata.
+    pub shops: crate::shop::ShopCatalogue,
+    /// Selected-build life skills, recipes, and all twenty-one crafting rules.
+    pub crafting: crate::crafting::CraftingCatalogue,
+    /// Validated equipment line declaration (欧冶子 upgrades).
+    pub equipment_lines: crate::equipment_lines::EquipmentLineCatalogue,
+    /// Validated 洗练 declaration (equipment progression v2).
+    pub equipment_refine: crate::equipment_progression::refine::RefineRules,
+    /// Validated uncapped single-attribute gem inlay declaration.
+    pub equipment_inlay: crate::equipment_progression::inlay::InlayRules,
+    /// Validated batch equipment recycle declaration.
+    pub equipment_recycle: crate::equipment_progression::recycle::RecycleRules,
+    /// Selected `Data/Flower.ini` row order used by task-script `SetFlower`.
+    pub source_flowers: crate::flowers::SourceFlowerCatalogue,
+    /// Versioned selected-source IR and capability-scoped per-player dialogue
+    /// executions. The browser receives presentation nodes only.
+    pub task_ir: Option<crate::task_ir::TaskIrCatalogue>,
+    pub task_objectives: crate::task_objectives::TaskObjectiveCatalogue,
+    pub skills: crate::skills::SkillCatalogue,
+    pub passability: PassabilityMap,
+    /// Exact `.map` TrapN quads, source script-derived transitions, NPC travel
+    /// options, prerequisites, and static `GameServer.inc` PK modes.
+    pub source_portals: SourcePortalCatalogue,
+    /// Immutable MapList and fixed `.npc` definitions retained so selected
+    /// `LoadNpc` task calls can construct clean populations after startup.
+    pub source_map_npcs: SourceMapNpcCatalogue,
+    pub mounts: MountCatalogue,
+    /// Operations (design §3.8): the event calendar consulted by the
+    /// minute-script dispatcher and the GM start/stop overrides.
+    pub event_calendar: crate::operations::calendar::EventCalendar,
+}
+
 pub struct World {
     /// Enables deterministic, process-local visual E2E setup commands.
     /// Never inferred from a client request and false in production by default.
@@ -3524,10 +3575,9 @@ pub struct World {
     pub(crate) debug_world_tick_phase: DebugWorldTickPhase,
     pub(crate) debug_assistant_poll_phase: HashMap<String, DebugAssistantPollPhase>,
     pub maps: HashMap<String, MapInstance>,
-    pub npc_templates: HashMap<String, Arc<NpcTemplate>>,
-    /// The static login catalogue per locale, encoded once at startup
-    /// (`login_catalogue`). Empty in unit-test worlds: logins then encode it.
-    pub login_catalogues: crate::login_catalogue::LoginCatalogues,
+    /// The game's read-only catalogues (`GameData`), shared without the
+    /// world lock.
+    pub data: Arc<GameData>,
     pub online: HashMap<String, PlayerState>, // name → live state
     /// Source `m_GameServer`/`LinkList` accept order. Unlike `online`, this
     /// includes connections still in version/login/character-select phases.
@@ -3562,8 +3612,6 @@ pub struct World {
     /// Source `KsSpc::m_HurtList` entries queued by `SpcPkMpc` for player
     /// skills; `tick_once` resolves them like `DelSpcHurt`.
     pub(crate) pending_pvp_hurts: Vec<crate::world::pvp_skill::PendingPvpHurt>,
-    /// Selected `GameServer.ini` PK switches (`data/social/pk.json`).
-    pub pk_rules: crate::social::PkRules,
     /// Process-local invitation and active state for selected-client direct
     /// player trade. Durable character rows change only at final two-row CAS.
     pub pending_trade_invites: HashMap<String, String>,
@@ -3632,54 +3680,20 @@ pub struct World {
     pub source_death_script_lock: Arc<Mutex<()>>,
     /// Which character holds that gate, so its own kills re-enter it.
     pub(crate) source_script_gate_holder: crate::script_gate::ScriptGateHolder,
-    /// Selected-build `ItemList.txt`, keyed by stable catalogue id and by the
-    /// original effective section name used by Windows scripts and packets.
-    pub items: ItemCatalogue,
-    /// PET-001 selected item, character, and action provenance. Runtime pet
-    /// ownership remains deliberately absent until PET-002.
-    pub pets: crate::pets::PetCatalogue,
-    /// Client shop layouts, dialogue/NPC bindings, server cash definitions,
-    /// and selected-build authorization metadata.
-    pub shops: crate::shop::ShopCatalogue,
-    /// Selected-build life skills, recipes, and all twenty-one crafting rules.
-    pub crafting: crate::crafting::CraftingCatalogue,
-    /// Validated equipment line declaration (欧冶子 upgrades).
-    pub equipment_lines: crate::equipment_lines::EquipmentLineCatalogue,
     /// Players whose 欧冶子 upgrade window is open, keyed by name, with the
     /// map the dialogue opened it on. Transient; never persisted.
     pub equipment_upgrade_windows: HashMap<String, String>,
-    /// Validated 洗练 declaration (equipment progression v2).
-    pub equipment_refine: crate::equipment_progression::refine::RefineRules,
-    /// Validated uncapped single-attribute gem inlay declaration.
-    pub equipment_inlay: crate::equipment_progression::inlay::InlayRules,
-    /// Validated batch equipment recycle declaration.
-    pub equipment_recycle: crate::equipment_progression::recycle::RecycleRules,
     /// 洗练 candidates held between a roll and keep/discard, keyed by player
     /// name. Transient; a closed window or a disconnect drops them.
     pub equipment_refine_pending:
         HashMap<String, crate::equipment_progression::refine::PendingRefine>,
     /// Mutable selected `DigItem.txt`/`GetItem.txt` key-list order.
     pub source_gathering: crate::gathering::SourceGatheringCatalogue,
-    /// Selected `Data/Flower.ini` row order used by task-script `SetFlower`.
-    pub source_flowers: crate::flowers::SourceFlowerCatalogue,
-    /// Versioned selected-source IR and capability-scoped per-player dialogue
-    /// executions. The browser receives presentation nodes only.
-    pub task_ir: Option<crate::task_ir::TaskIrCatalogue>,
-    pub task_objectives: crate::task_objectives::TaskObjectiveCatalogue,
     pub task_dialogues: HashMap<String, crate::task_ir::TaskDialogueSession>,
     /// Per-connection selected-client `KmScript::m_VarList` integers. These
     /// survive client script loads but are cleared when the authenticated
     /// character connection closes; they are never serialized to durable storage.
     pub client_script_variables: HashMap<String, HashMap<String, i64>>,
-    pub skills: crate::skills::SkillCatalogue,
-    pub passability: PassabilityMap,
-    /// Exact `.map` TrapN quads, source script-derived transitions, NPC travel
-    /// options, prerequisites, and static `GameServer.inc` PK modes.
-    pub source_portals: SourcePortalCatalogue,
-    /// Immutable MapList and fixed `.npc` definitions retained so selected
-    /// `LoadNpc` task calls can construct clean populations after startup.
-    pub(crate) source_map_npcs: SourceMapNpcCatalogue,
-    pub mounts: MountCatalogue,
     pub guilds: GuildRegistry,
     guild_revision: i64,
     snapshot_sink: Option<crate::storage_snapshot::SnapshotSink>,
@@ -3690,9 +3704,6 @@ pub struct World {
     /// the durable copy goes through the snapshot sink.
     pub(crate) reward_ledger_recent:
         std::collections::VecDeque<crate::rewards::ledger::RewardLedgerEntry>,
-    /// Operations (design §3.8): the event calendar consulted by the
-    /// minute-script dispatcher and the GM start/stop overrides.
-    pub(crate) event_calendar: crate::operations::calendar::EventCalendar,
     pub(crate) event_overrides:
         HashMap<crate::operations::calendar::MinuteEvent, crate::operations::EventOverride>,
     /// Counter of GM grants to all online characters (ledger detail).
@@ -3732,6 +3743,19 @@ fn rekey_name_entry<T>(entries: &mut HashMap<String, T>, old_name: &str, new_nam
 }
 
 impl World {
+    /// The read-only data, to fill at start-up or in a test. Panics once
+    /// anything else holds it: after start-up it never changes.
+    pub fn data_mut(&mut self) -> &mut GameData {
+        Arc::get_mut(&mut self.data)
+            .expect("game data is shared; it can only change before start-up ends")
+    }
+
+    /// [`Self::data_mut`] for debug tools that may run after start-up:
+    /// `None` once anything else holds the data.
+    pub fn try_data_mut(&mut self) -> Option<&mut GameData> {
+        Arc::get_mut(&mut self.data)
+    }
+
     pub fn new(
         npc_templates: HashMap<String, NpcTemplate>,
         skills: crate::skills::SkillCatalogue,
@@ -3748,11 +3772,31 @@ impl World {
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
             maps: HashMap::new(),
-            npc_templates: npc_templates
-                .into_iter()
-                .map(|(id, template)| (id, Arc::new(template)))
-                .collect(),
-            login_catalogues: Default::default(),
+            data: Arc::new(GameData {
+                npc_templates: npc_templates
+                    .into_iter()
+                    .map(|(id, template)| (id, Arc::new(template)))
+                    .collect(),
+                login_catalogues: Default::default(),
+                pk_rules: crate::social::PkRules::default(),
+                items: ItemCatalogue::default(),
+                pets: crate::pets::PetCatalogue::default(),
+                shops: crate::shop::ShopCatalogue::default(),
+                crafting: crate::crafting::CraftingCatalogue::default(),
+                equipment_lines: crate::equipment_lines::EquipmentLineCatalogue::default(),
+                equipment_refine: Default::default(),
+                equipment_inlay: Default::default(),
+                equipment_recycle: Default::default(),
+                source_flowers: crate::flowers::SourceFlowerCatalogue::default(),
+                task_ir: None,
+                task_objectives: crate::task_objectives::TaskObjectiveCatalogue::default(),
+                skills,
+                passability,
+                source_portals: SourcePortalCatalogue::default(),
+                source_map_npcs: SourceMapNpcCatalogue::default(),
+                mounts,
+                event_calendar: Default::default(),
+            }),
             online: HashMap::new(),
             source_connection_order: Vec::new(),
             source_connection_players: HashMap::new(),
@@ -3768,7 +3812,6 @@ impl World {
             mailboxes: Default::default(),
             pending_npc_hits: Vec::new(),
             pending_pvp_hurts: Vec::new(),
-            pk_rules: crate::social::PkRules::default(),
             pending_trade_invites: HashMap::new(),
             direct_trades: HashMap::new(),
             direct_trade_by_player: HashMap::new(),
@@ -3795,33 +3838,16 @@ impl World {
             source_team_exp_limit: 0,
             source_death_script_lock: Arc::new(Mutex::new(())),
             source_script_gate_holder: Default::default(),
-            items: ItemCatalogue::default(),
-            pets: crate::pets::PetCatalogue::default(),
-            shops: crate::shop::ShopCatalogue::default(),
-            crafting: crate::crafting::CraftingCatalogue::default(),
-            equipment_lines: crate::equipment_lines::EquipmentLineCatalogue::default(),
             equipment_upgrade_windows: HashMap::new(),
-            equipment_refine: Default::default(),
-            equipment_inlay: Default::default(),
-            equipment_recycle: Default::default(),
             equipment_refine_pending: HashMap::new(),
             source_gathering: crate::gathering::SourceGatheringCatalogue::default(),
-            source_flowers: crate::flowers::SourceFlowerCatalogue::default(),
-            task_ir: None,
-            task_objectives: crate::task_objectives::TaskObjectiveCatalogue::default(),
             task_dialogues: HashMap::new(),
             client_script_variables: HashMap::new(),
-            skills,
-            passability,
-            source_portals: SourcePortalCatalogue::default(),
-            source_map_npcs: SourceMapNpcCatalogue::default(),
-            mounts,
             guilds: GuildRegistry::new(),
             guild_revision: 0,
             snapshot_sink: None,
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
-            event_calendar: Default::default(),
             event_overrides: HashMap::new(),
             next_gm_grant: 0,
             ambassador_dialogues: HashMap::new(),
@@ -4095,7 +4121,7 @@ impl World {
     ) {
         debug_assert_eq!(player.name, new_name);
         let old_entity_id = player_entity_id(old_name);
-        let new_player_view = player_view(player, &self.skills);
+        let new_player_view = player_view(player, &self.data.skills);
 
         for associated in self.source_connection_players.values_mut() {
             if associated == old_name {
@@ -4799,7 +4825,7 @@ impl World {
             }
             if let Some(player) = self.online.get(&name) {
                 let life_max =
-                    crate::effects::effective_player_stats(player, &self.skills).life_max;
+                    crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                 due.push(NpcPlayerSnapshot {
                     name: player.name.clone(),
                     map: player.map.clone(),
@@ -4826,7 +4852,7 @@ impl World {
             .entry(map_name.to_string())
             .or_insert_with(|| MapInstance::new(map_name.to_string()));
         for (template_id, count, base_x, base_y) in spawns {
-            let tmpl = match self.npc_templates.get(template_id) {
+            let tmpl = match self.data.npc_templates.get(template_id) {
                 Some(t) => t.clone(),
                 None => {
                     tracing::warn!("NPC template '{}' missing", template_id);
@@ -4901,7 +4927,7 @@ impl World {
             return;
         }
         let template_id = template_id_for_name(&intent.npc_name);
-        let Some(mut template) = self.npc_templates.get(&template_id).cloned() else {
+        let Some(mut template) = self.data.npc_templates.get(&template_id).cloned() else {
             tracing::warn!(
                 npc = %intent.npc_name,
                 "source death script requested an unknown NPC template"
@@ -4913,7 +4939,10 @@ impl World {
         for _ in 0..intent.count {
             let (map_name, x, y, direction) = match &intent.location {
                 SourceSpawnLocation::RandomMap { map_id } => {
-                    let Some(position) = self.passability.random_source_npc_position(map_id, rng)
+                    let Some(position) = self
+                        .data
+                        .passability
+                        .random_source_npc_position(map_id, rng)
                     else {
                         tracing::warn!(
                             map = %map_id,
@@ -4933,10 +4962,12 @@ impl World {
                             (i32::from(*y) + rng.gen_range(-240..=240))
                                 .clamp(0, i32::from(u16::MAX)) as u16,
                         );
-                        if self
-                            .passability
-                            .is_passable(map_id, candidate.0, candidate.1, false)
-                        {
+                        if self.data.passability.is_passable(
+                            map_id,
+                            candidate.0,
+                            candidate.1,
+                            false,
+                        ) {
                             break;
                         }
                     }
@@ -4994,6 +5025,7 @@ impl World {
         y: u16,
     ) -> Result<()> {
         let template = self
+            .data
             .npc_templates
             .get(template_id)
             .cloned()
@@ -5002,10 +5034,11 @@ impl World {
         // NPCs on obstacles. A visual fixture must not spawn inside a wall and
         // repeatedly delete/heal its combat target. Preserve valid exact input;
         // otherwise resolve the source grid before replacing any existing actor.
-        let (x, y) = if self.passability.is_passable(map_id, x, y, false) {
+        let (x, y) = if self.data.passability.is_passable(map_id, x, y, false) {
             (x, y)
         } else {
-            self.passability
+            self.data
+                .passability
                 .nearest_passable_point(map_id, x, y, false)
                 .ok_or_else(|| anyhow::anyhow!("debug actor preview has no passable source cell"))?
         };
@@ -5049,6 +5082,7 @@ impl World {
         y: u16,
     ) -> Result<NpcView> {
         let template = self
+            .data
             .npc_templates
             .values()
             .filter(|template| {
@@ -5065,12 +5099,17 @@ impl World {
             .cloned()
             .ok_or_else(|| anyhow::anyhow!("missing debug dialogue provider template: {name}"))?;
         let (x, y) = self
+            .data
             .passability
             .nearest_passable_point(map_id, x, y, false)
             .ok_or_else(|| anyhow::anyhow!("debug dialogue provider is not source-passable"))?;
         let source_script_id = format!("talk/{source_map}/{name}.txt");
         let alias_script_id = format!("talk/{map_id}/{name}.txt");
-        self.task_ir
+        self.try_data_mut()
+            .ok_or_else(|| {
+                anyhow::anyhow!("game data is shared; cannot install a debug dialogue alias")
+            })?
+            .task_ir
             .as_mut()
             .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?
             .install_debug_client_script_alias(&source_script_id, &alias_script_id)?;
@@ -5190,7 +5229,8 @@ impl World {
             .into_iter()
             .map(|(source_index, name)| {
                 let template_id = template_id_for_name(&name);
-                self.npc_templates
+                self.data
+                    .npc_templates
                     .get(&template_id)
                     .cloned()
                     .map(|template| (source_index, name, template))
@@ -5367,6 +5407,7 @@ impl World {
         );
         let template_id = template_id_for_name(name);
         let template = self
+            .data
             .npc_templates
             .get(&template_id)
             .cloned()
@@ -5401,7 +5442,7 @@ impl World {
             let candidate_y =
                 (base_y + (index_i32 / COLUMNS) * Y_SPACING).clamp(0, i32::from(u16::MAX)) as u16;
             let nearest = self
-                .passability
+                .data.passability
                 .nearest_passable_point(map_id, candidate_x, candidate_y, false)
                 .ok_or_else(|| {
                     anyhow::anyhow!(
@@ -5420,7 +5461,7 @@ impl World {
                         let y =
                             (i32::from(nearest.1) + dy * 32).clamp(0, i32::from(u16::MAX)) as u16;
                         if !occupied.contains(&(x, y))
-                            && self.passability.is_passable(map_id, x, y, false)
+                            && self.data.passability.is_passable(map_id, x, y, false)
                         {
                             selected = Some((x, y));
                             break;
@@ -5508,6 +5549,7 @@ impl World {
         y: u16,
     ) -> Result<NpcView> {
         let (x, y) = self
+            .data
             .passability
             .nearest_passable_point(map_id, x, y, false)
             .ok_or_else(|| {
@@ -5571,8 +5613,8 @@ impl World {
             .as_ref()
             .filter(|item| item.kind == 8 && item.pet_life > 0);
         let runtime = equipped.and_then(|item| {
-            let definition = self.items.definition(&item.name)?;
-            let visual = self.pets.runtime_visual(&definition.id)?;
+            let definition = self.data.items.definition(&item.name)?;
+            let visual = self.data.pets.runtime_visual(&definition.id)?;
             let mut stats = crate::equipment::EffectiveItemStats::from_source(item, definition);
             let faith_scale = item.pet_faith.saturating_add(50);
             for index in 0..=1 {
@@ -5878,7 +5920,7 @@ impl World {
                 owner_x,
                 owner_y,
                 owner_direction,
-                &self.passability,
+                &self.data.passability,
             ) {
                 summon.x = candidate_x;
                 summon.y = candidate_y;
@@ -5963,6 +6005,7 @@ impl World {
                     // Remake overlay: these quest targets are fixed spawns, so
                     // the step's temporary copy is not added.
                     if self
+                        .data
                         .source_map_npcs
                         .suppresses_script_spawn(&intent.npc_name)
                     {
@@ -6008,7 +6051,7 @@ impl World {
                         continue;
                     };
                     let life_max =
-                        crate::effects::effective_player_stats(player, &self.skills).life_max;
+                        crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
                         map: player.map.clone(),
@@ -6036,7 +6079,7 @@ impl World {
                         continue;
                     };
                     let life_max =
-                        crate::effects::effective_player_stats(player, &self.skills).life_max;
+                        crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
                         map: player.map.clone(),
@@ -6064,7 +6107,7 @@ impl World {
                         continue;
                     };
                     let life_max =
-                        crate::effects::effective_player_stats(player, &self.skills).life_max;
+                        crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
                         map: player.map.clone(),
@@ -6086,6 +6129,7 @@ impl World {
                         continue;
                     }
                     let Some(position) = self
+                        .data
                         .passability
                         .random_source_npc_position(&map_id, &mut rng)
                     else {
@@ -6255,6 +6299,7 @@ impl World {
         rng: &mut impl Rng,
     ) -> Result<MapNpcResetOutcome> {
         let map_names = self
+            .data
             .source_portals
             .matching_loaded_map_names(query)
             .into_iter()
@@ -6272,10 +6317,10 @@ impl World {
         let mut replacements = Vec::with_capacity(map_names.len());
         for map_name in &map_names {
             let instances = if reload {
-                self.source_map_npcs.instantiate_map(
+                self.data.source_map_npcs.instantiate_map(
                     map_name,
-                    &self.npc_templates,
-                    &self.passability,
+                    &self.data.npc_templates,
+                    &self.data.passability,
                     true,
                     rng,
                 )?
@@ -6300,10 +6345,10 @@ impl World {
             bail!("debug source restore map '{}' is not loaded", map_name);
         }
         let mut rng = rand::thread_rng();
-        let instances = self.source_map_npcs.instantiate_map(
+        let instances = self.data.source_map_npcs.instantiate_map(
             map_name,
-            &self.npc_templates,
-            &self.passability,
+            &self.data.npc_templates,
+            &self.data.passability,
             false,
             &mut rng,
         )?;
@@ -6680,7 +6725,13 @@ impl World {
             .filter(|owner| owner.map == attacker.map)
             .ok_or(EntityTargetError::UnknownOrCrossMapEntity)?;
         let same_party = self.players_share_party(&attacker.name, &owner.name);
-        if !crate::social::can_pk(owner, attacker, map.pk_mode, &self.pk_rules, same_party) {
+        if !crate::social::can_pk(
+            owner,
+            attacker,
+            map.pk_mode,
+            &self.data.pk_rules,
+            same_party,
+        ) {
             return Err(EntityTargetError::InvalidState);
         }
         if target.x.abs_diff(attacker.x) > SOURCE_ENTITY_ACTION_RANGE_X
@@ -6698,7 +6749,7 @@ impl World {
         runtime_id: &str,
     ) -> std::result::Result<&NpcInstance, EntityTargetError> {
         let target = self.validate_summon_attack_target(attacker, runtime_id)?;
-        if !self.passability.is_segment_passable(
+        if !self.data.passability.is_segment_passable(
             &attacker.map,
             attacker.x,
             attacker.y,
@@ -6729,7 +6780,7 @@ impl World {
     /// enhancement expires, equipment changes, or death/revival rebuilds the
     /// base checkpoint.
     pub fn sync_party_player_projection(&mut self, player: &PlayerState) -> Option<S2cMsg> {
-        let life_max = crate::effects::effective_player_stats(player, &self.skills).life_max;
+        let life_max = crate::effects::effective_player_stats(player, &self.data.skills).life_max;
         self.parties.sync_member(player, life_max)
     }
 
@@ -6751,7 +6802,7 @@ impl World {
     /// (画面缩放 edge clamp; see `world/client_view.rs`). Every server-side
     /// introduction and nearby-broadcast decision starts here.
     pub fn client_view(&self, map_id: &str, x: u16, y: u16) -> ClientView {
-        ClientView::at(self.passability.world_size(map_id), x, y)
+        ClientView::at(self.data.passability.world_size(map_id), x, y)
     }
 
     /// Source `SendMapItem` snapshot for the client at `(x, y)`.
@@ -6784,7 +6835,7 @@ impl World {
                     && (view.introduces(player.x, player.y)
                         || party.is_some_and(|party| party.contains(&player.name)))
             })
-            .map(|player| player_view(player, &self.skills))
+            .map(|player| player_view(player, &self.data.skills))
             .collect();
         players.sort_by(|left, right| left.id.cmp(&right.id));
         entities.extend(players);
@@ -6818,7 +6869,7 @@ impl World {
         let Some(party) = self.parties.find_by_member(&actor.name) else {
             return Vec::new();
         };
-        let actor_view = player_view(actor, &self.skills);
+        let actor_view = player_view(actor, &self.data.skills);
         let mut introductions = Vec::new();
         for member in &party.members {
             let Some(peer) = self.online.get(&member.name) else {
@@ -6835,7 +6886,7 @@ impl World {
                 .introduces(peer.x, peer.y)
             {
                 introductions.push(S2cMsg::NpcSpawned {
-                    npc: player_view(peer, &self.skills),
+                    npc: player_view(peer, &self.data.skills),
                 });
             }
             if self
@@ -7566,8 +7617,8 @@ pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()>
     for map_name in map_names {
         let instances = catalogue.instantiate_map(
             &map_name,
-            &world.npc_templates,
-            &world.passability,
+            &world.data.npc_templates,
+            &world.data.passability,
             false,
             &mut rng,
         )?;
@@ -7597,17 +7648,18 @@ pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()>
     );
 
     for map in world.maps.values_mut() {
-        map.pk_mode = world.source_portals.pk_mode(&map.name);
+        map.pk_mode = world.data.source_portals.pk_mode(&map.name);
     }
-    if world.source_portals.map_count() > 0 && world.source_portals.map_count() != world.maps.len()
+    if world.data.source_portals.map_count() > 0
+        && world.data.source_portals.map_count() != world.maps.len()
     {
         bail!(
             "source map-rule catalogue has {} maps but authoritative world spawned {}",
-            world.source_portals.map_count(),
+            world.data.source_portals.map_count(),
             world.maps.len()
         );
     }
-    world.source_map_npcs = catalogue;
+    world.data_mut().source_map_npcs = catalogue;
     Ok(())
 }
 
@@ -8521,6 +8573,7 @@ mod tests {
     fn owned_summon_has_no_expiry_and_skips_map_npc_heal_respawn_before_map_leave() {
         let mut world = validation_world();
         world
+            .data_mut()
             .passability
             .insert_test_map("目的地图", 64, 64, vec![0; 64 * 64]);
         world
@@ -8569,7 +8622,7 @@ mod tests {
         // heal, stand, or respawn the connection-owned slot.
         for _ in 0..360 {
             let map = world.maps.get_mut("测试地图").unwrap();
-            resets.extend(map.process_source_npc_lifecycle(10, &world.passability, &mut rng));
+            resets.extend(map.process_source_npc_lifecycle(10, &world.data.passability, &mut rng));
             map.process_idle_npcs();
         }
         assert!(resets.is_empty());
@@ -8613,6 +8666,7 @@ mod tests {
         let source_landing_y = 1_008_usize / 32;
         destination_cells[source_landing_y * 64 + source_landing_x] = crate::passability::MAP_OBST;
         world
+            .data_mut()
             .passability
             .insert_test_map("目的地图", 64, 64, destination_cells);
         world
@@ -9080,7 +9134,7 @@ mod tests {
             "loss distance is measured to the summon, not its distant owner"
         );
         let mut rng = rand::rngs::mock::StepRng::new(99, 0);
-        let hits = map.process_active_npcs(&players, &world.passability, &mut rng);
+        let hits = map.process_active_npcs(&players, &world.data.passability, &mut rng);
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].target_kind, NpcTargetKind::Summon);
         assert_eq!(hits[0].target_entity_id, summon_id);
@@ -9738,9 +9792,11 @@ mod tests {
         assert_eq!(selected.x % crate::passability::CELL_WIDTH, 32);
         assert_eq!(selected.y % crate::passability::CELL_HEIGHT, 16);
         assert!(world
+            .data
             .passability
             .is_passable("测试地图", selected.x, selected.y, false));
         assert!(!world
+            .data
             .passability
             .source_city_contains("测试地图", selected.x, selected.y));
         assert!(selected.direction < 8);
@@ -9774,7 +9830,7 @@ mod tests {
         map.maintain_npc_targets(&HashMap::new());
         let mut rng = rand::rngs::mock::StepRng::new(0, 0);
         assert!(map
-            .process_active_npcs(&HashMap::new(), &world.passability, &mut rng)
+            .process_active_npcs(&HashMap::new(), &world.data.passability, &mut rng)
             .is_empty());
         assert_eq!(map.npcs[2].target_player, "旧目标");
         assert_eq!(
@@ -9787,12 +9843,16 @@ mod tests {
     fn task_script_floor_drop_publishes_the_complete_owned_source_item() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let mut world = validation_world();
-        world.items = crate::items::ItemCatalogue::load(&data).expect("source items");
+        world.data_mut().items = crate::items::ItemCatalogue::load(&data).expect("source items");
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
         let mut events = world.maps["测试地图"].subscribe();
-        let mut item = world.items.new_slot("骨片", 1).expect("source material");
+        let mut item = world
+            .data
+            .items
+            .new_slot("骨片", 1)
+            .expect("source material");
         item.wu_xing = WuXing::Water;
         item.identified = true;
 
@@ -9997,7 +10057,7 @@ mod tests {
     fn source_script_spawns_use_source_positions_and_delete_on_death_lifecycle() {
         let mut world = validation_world();
         let spawned_template = template("九尾狐祖");
-        world.npc_templates.insert(
+        world.data_mut().npc_templates.insert(
             spawned_template.template_id.clone(),
             spawned_template.clone().into(),
         );
@@ -10051,6 +10111,7 @@ mod tests {
                 && npc.state == EntityState::Stand
                 && npc.id == runtime_entity_id(&npc.spawn_id)
                 && world
+                    .data
                     .passability
                     .is_passable("测试地图", npc.x, npc.y, false)
         }));
@@ -10466,6 +10527,7 @@ mod tests {
         // cell (17,31), and this wall occupies the crossed middle cell.
         values[31 * 64 + 16] = crate::passability::MAP_OBST;
         world
+            .data_mut()
             .passability
             .insert_test_map("阻挡地图", 64, 64, values);
         let mut enemy = instance("墙后山贼", "npc-spawn/test/blocked-enemy");
@@ -10489,6 +10551,7 @@ mod tests {
         let mut values = vec![0; 64 * 64];
         values[31 * 64 + 16] = crate::passability::MAP_OBST;
         world
+            .data_mut()
             .passability
             .insert_test_map("阻挡比武地图", 64, 64, values);
         world.maps.insert(
@@ -10578,7 +10641,10 @@ mod tests {
 
         let mut sitting = world.online["同伴"].clone();
         sitting.entity_state = EntityState::Sit;
-        assert_eq!(player_view(&sitting, &world.skills).state, EntityState::Sit);
+        assert_eq!(
+            player_view(&sitting, &world.data.skills).state,
+            EntityState::Sit
+        );
     }
 
     #[test]
@@ -10690,7 +10756,7 @@ mod tests {
     fn nearby_and_party_views_project_the_same_source_passive_life_maximum() {
         let mut world = validation_world();
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        world.skills = crate::skills::SkillCatalogue::load(&data);
+        world.data_mut().skills = crate::skills::SkillCatalogue::load(&data);
         world
             .maps
             .insert("杭州城".into(), MapInstance::new("杭州城".into()));
@@ -10714,7 +10780,7 @@ mod tests {
             cooldown_ticks: 0,
         });
 
-        let base = player_view(&player, &world.skills);
+        let base = player_view(&player, &world.data.skills);
         assert_eq!(base.hp_max, 400);
         world
             .parties
@@ -12593,7 +12659,10 @@ mod tests {
         let mut world = validation_world();
         let mut cells = vec![0; 8 * 8];
         cells[8 + 2] = crate::passability::MAP_OBST;
-        world.passability.insert_test_map("测试地图", 8, 8, cells);
+        world
+            .data_mut()
+            .passability
+            .insert_test_map("测试地图", 8, 8, cells);
 
         let mut map = MapInstance::new("测试地图".into());
         let mut enemy = instance("山鸡", "npc-spawn/detection/wall-party");
@@ -12611,7 +12680,7 @@ mod tests {
         let mut member = leader.clone();
         member.name = "近处队员".into();
         member.x = 97;
-        assert!(!world.passability.is_segment_passable(
+        assert!(!world.data.passability.is_segment_passable(
             "测试地图",
             96,
             48,
@@ -13140,12 +13209,13 @@ mod tests {
         assert_eq!(chest.source_action, 0);
         assert!(!chest.has_anchor);
         assert!(!source_template_ids.contains(chest.template_id.as_str()));
-        assert_eq!(world.source_map_npcs.fixed_count(), fixed_count);
-        assert_eq!(world.source_map_npcs.population_count(), 64_899);
-        assert_eq!(world.source_map_npcs.map_names().len(), 92);
+        assert_eq!(world.data.source_map_npcs.fixed_count(), fixed_count);
+        assert_eq!(world.data.source_map_npcs.population_count(), 64_899);
+        assert_eq!(world.data.source_map_npcs.map_names().len(), 92);
 
         assert_eq!(
             world
+                .data
                 .npc_templates
                 .values()
                 .filter(|template| template.flying)
@@ -13162,7 +13232,7 @@ mod tests {
             .partition(|npc| npc.provenance.origin == NpcSpawnOrigin::QuestTargetOverlay);
         assert_eq!(
             overlay_npcs.len(),
-            world.source_map_npcs.quest_target_count()
+            world.data.source_map_npcs.quest_target_count()
         );
         assert_eq!(overlay_npcs.len(), 62);
         let spawn_ids: HashSet<&str> = npcs.iter().map(|npc| npc.spawn_id.as_str()).collect();
@@ -13395,9 +13465,10 @@ mod tests {
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let map_name = "花雨洞二层";
         let mut world = validation_world();
-        world.source_portals =
+        world.data_mut().source_portals =
             SourcePortalCatalogue::load(&data_dir).expect("source map-file catalogue");
         world
+            .data_mut()
             .passability
             .insert_test_map(map_name, 64, 64, vec![0; 64 * 64]);
 
@@ -13408,9 +13479,11 @@ mod tests {
         fixed_template.fixed_position = true;
         let fixed_template_id = fixed_template.template_id.clone();
         world
+            .data_mut()
             .npc_templates
             .insert(population_template_id.clone(), population_template.into());
         world
+            .data_mut()
             .npc_templates
             .insert(fixed_template_id.clone(), fixed_template.into());
 
@@ -13448,7 +13521,7 @@ mod tests {
             y: 803,
             map_name: map_name.into(),
         };
-        world.source_map_npcs = SourceMapNpcCatalogue {
+        world.data_mut().source_map_npcs = SourceMapNpcCatalogue {
             populations: HashMap::from([(map_name.into(), vec![population])]),
             fixed: HashMap::from([(map_name.into(), vec![fixed])]),
             quest_targets: Default::default(),
@@ -13456,11 +13529,12 @@ mod tests {
 
         let mut rng = rand::rngs::StdRng::seed_from_u64(7);
         let mut initial = world
+            .data
             .source_map_npcs
             .instantiate_map(
                 map_name,
-                &world.npc_templates,
-                &world.passability,
+                &world.data.npc_templates,
+                &world.data.passability,
                 false,
                 &mut rng,
             )
@@ -13520,8 +13594,13 @@ mod tests {
 
         // A bad retained definition fails before the live map changes or
         // publishes its first despawn.
-        world.source_map_npcs.populations.get_mut(map_name).unwrap()[0].template_id =
-            "npc-template/missing".into();
+        world
+            .data_mut()
+            .source_map_npcs
+            .populations
+            .get_mut(map_name)
+            .unwrap()[0]
+            .template_id = "npc-template/missing".into();
         let before_ids = world.maps[map_name]
             .npcs
             .iter()
@@ -13540,8 +13619,13 @@ mod tests {
             before_ids
         );
         assert!(events.try_recv().is_err());
-        world.source_map_npcs.populations.get_mut(map_name).unwrap()[0].template_id =
-            population_template_id;
+        world
+            .data_mut()
+            .source_map_npcs
+            .populations
+            .get_mut(map_name)
+            .unwrap()[0]
+            .template_id = population_template_id;
 
         let outcome = world
             .reset_source_map_npcs_with_rng(map_name, true, &mut rng)
@@ -13602,14 +13686,16 @@ mod tests {
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let map_name = "七星洞二层";
         let mut world = validation_world();
-        world.source_portals =
+        world.data_mut().source_portals =
             SourcePortalCatalogue::load(&data_dir).expect("source map-file catalogue");
         world
+            .data_mut()
             .passability
             .insert_test_map(map_name, 64, 64, vec![0; 64 * 64]);
         let source_template = template("批量怪");
         let template_id = source_template.template_id.clone();
         world
+            .data_mut()
             .npc_templates
             .insert(template_id.clone(), source_template.into());
         let entries = (1..=340)
@@ -13628,18 +13714,19 @@ mod tests {
                 source_slot: slot,
             })
             .collect::<Vec<_>>();
-        world.source_map_npcs = SourceMapNpcCatalogue {
+        world.data_mut().source_map_npcs = SourceMapNpcCatalogue {
             populations: HashMap::from([(map_name.into(), entries)]),
             fixed: HashMap::new(),
             quest_targets: Default::default(),
         };
         let mut rng = rand::rngs::StdRng::seed_from_u64(11);
         let initial = world
+            .data
             .source_map_npcs
             .instantiate_map(
                 map_name,
-                &world.npc_templates,
-                &world.passability,
+                &world.data.npc_templates,
+                &world.data.passability,
                 false,
                 &mut rng,
             )
@@ -13696,6 +13783,7 @@ mod tests {
     fn monster_siege_world() -> World {
         let mut world = validation_world();
         world
+            .data_mut()
             .passability
             .insert_test_map("杭州城", 700, 900, vec![0; 700 * 900]);
         world
@@ -13704,6 +13792,7 @@ mod tests {
         for name in ["鬼兵头目", "鬼兵精锐"] {
             let source = template(name);
             world
+                .data_mut()
                 .npc_templates
                 .insert(source.template_id.clone(), source.into());
         }
@@ -13713,6 +13802,7 @@ mod tests {
             source.interaction = EntityInteraction::Talk;
             source.source_action = 0;
             world
+                .data_mut()
                 .npc_templates
                 .insert(source.template_id.clone(), source.into());
         }
@@ -13880,7 +13970,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
         w.pending_npc_hits = retained_hits;
         // Source `SpcOnTimer` runs `DelSpcHurt` once a second for each player.
         w.resolve_due_pvp_hurts(&mut rand::thread_rng());
-        let skills = w.skills.clone();
+        let skills = w.data.skills.clone();
         let mut impact_rng = rand::thread_rng();
         for hit in &due_hits {
             if let Some(map) = w.maps.get(&hit.map_id) {
@@ -13905,7 +13995,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
             .online
             .values()
             .map(|player| {
-                let stats = crate::effects::effective_player_stats(player, &w.skills);
+                let stats = crate::effects::effective_player_stats(player, &w.data.skills);
                 (
                     player.name.clone(),
                     NpcPlayerSnapshot {
@@ -13951,7 +14041,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
                 .filter(|target| target.map == owner.map && target.name != owner.name)
             {
                 let same_party = w.players_share_party(&owner.name, &target.name);
-                if crate::social::can_pk(target, owner, map.pk_mode, &w.pk_rules, same_party) {
+                if crate::social::can_pk(target, owner, map.pk_mode, &w.data.pk_rules, same_party) {
                     allowed_summon_pvp_pairs.insert((owner.name.clone(), target.name.clone()));
                 }
             }
@@ -13970,7 +14060,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
                 map.process_source_floor_lifecycle(10);
                 reset_npc_ids.extend(map.process_source_npc_lifecycle(
                     10,
-                    &w.passability,
+                    &w.data.passability,
                     &mut rng,
                 ));
                 map.process_idle_npcs();
@@ -13985,7 +14075,7 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
                     .iter()
                     .filter(|player| player.map == *map_name)
                 {
-                    map.source_npc_random_run(player.x, player.y, &w.passability, &mut rng);
+                    map.source_npc_random_run(player.x, player.y, &w.data.passability, &mut rng);
                 }
             }
             map.acquire_npcs_by_client_aggro(&client_aggro_players);
@@ -13996,11 +14086,11 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
             summon_attacks.extend(map.process_owned_summon_ai(
                 &players,
                 &allowed_summon_pvp_pairs,
-                &w.passability,
+                &w.data.passability,
                 &mut rng,
             ));
-            let started = map.process_active_npcs(&players, &w.passability, &mut rng);
-            npc_magic_presentation::broadcast_released(map, &w.skills, &started);
+            let started = map.process_active_npcs(&players, &w.data.passability, &mut rng);
+            npc_magic_presentation::broadcast_released(map, &w.data.skills, &started);
             new_hits.extend(started);
         }
         w.maps = maps;
@@ -14100,7 +14190,7 @@ pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
         map.advance_npc_routes(
             now,
             now_ms,
-            &w.passability,
+            &w.data.passability,
             owners_by_map.get(name).unwrap_or(&no_owners),
         );
     }

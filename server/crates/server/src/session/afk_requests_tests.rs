@@ -23,12 +23,12 @@ fn production_world() -> World {
             .expect("task objectives");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let mut runtime = World::new(templates, skills, passability, mounts);
-    runtime.task_ir = Some(task_ir);
-    runtime.task_objectives = task_objectives;
-    runtime.source_portals =
+    runtime.data_mut().task_ir = Some(task_ir);
+    runtime.data_mut().task_objectives = task_objectives;
+    runtime.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("source maps");
     runtime.source_drops = crate::loot::SourceDropCatalogue::load(&data).expect("drops");
-    runtime.items = items;
+    runtime.data_mut().items = items;
     crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
     crate::afk::load(&mut runtime, &data).expect("afk declaration and jobs");
     runtime.simulation_clock = engine_clock::controlled_clock_at(1_800_000_000_000);
@@ -257,9 +257,9 @@ async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
 }
 
 fn mount(world: &World, player: &mut PlayerState) {
-    player.inventory.equip[8] = Some(world.items.new_slot("浮云", 1).expect("浮云"));
+    player.inventory.equip[8] = Some(world.data.items.new_slot("浮云", 1).expect("浮云"));
     player.mount_active = true;
-    world.mounts.synchronize_player(player);
+    world.data.mounts.synchronize_player(player);
     assert!(player.is_mounted());
 }
 
@@ -278,6 +278,7 @@ async fn portal_crossed_while_mounted_running_lands_standing_and_q_dismounts() {
     // Arrange: a rider mid-MountedRun inside the 杭州城 → 仙霞岭 trap.
     let world = production_world();
     let (portal_id, point) = world
+        .data
         .source_portals
         .plain_region_portal("杭州城", "仙霞岭")
         .expect("a 杭州城 → 仙霞岭 trap region");

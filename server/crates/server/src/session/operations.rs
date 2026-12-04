@@ -249,7 +249,7 @@ async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> 
         Err(reason) => return reason,
     };
     let mut w = world.lock().await;
-    if let Err(error) = reward.validate(&w.items) {
+    if let Err(error) = reward.validate(&w.data.items) {
         return xlqy3_shared::tr!(fmt "奖励无效：{error}");
     }
     w.next_gm_grant = w.next_gm_grant.wrapping_add(1);
@@ -289,7 +289,9 @@ async fn event_list(world: &SharedWorld) -> Vec<S2cMsg> {
         let state = match w.event_overrides.get(&info.event) {
             Some(operations::EventOverride::Started { .. }) => xlqy3_shared::tr!("GM开启中"),
             Some(operations::EventOverride::Stopped { .. }) => xlqy3_shared::tr!("GM已结束"),
-            None if w.event_calendar.event_enabled(info.event, date) => xlqy3_shared::tr!("开启"),
+            None if w.data.event_calendar.event_enabled(info.event, date) => {
+                xlqy3_shared::tr!("开启")
+            }
             None => xlqy3_shared::tr!("关闭"),
         };
         messages.push(system_text(format!(
@@ -297,7 +299,7 @@ async fn event_list(world: &SharedWorld) -> Vec<S2cMsg> {
             info.name, info.id
         )));
     }
-    for multiplier in &w.event_calendar.multipliers {
+    for multiplier in &w.data.event_calendar.multipliers {
         messages.push(system_text(xlqy3_shared::tr!(
             "倍率「{}」{} {}%：{}",
             multiplier.name,
@@ -348,8 +350,11 @@ pub(crate) async fn deliver_event(
                 detail,
                 day,
             };
-            match grant_reward(player, &w.items, &source, &rewards) {
-                Ok(outcome) => vec![system_text(xlqy3_shared::tr!("全服奖励：{}", outcome.describe()))],
+            match grant_reward(player, &w.data.items, &source, &rewards) {
+                Ok(outcome) => vec![system_text(xlqy3_shared::tr!(
+                    "全服奖励：{}",
+                    outcome.describe()
+                ))],
                 Err(error) => {
                     tracing::warn!(character = %player.name, %by, %error, "GM grant refused");
                     return Ok(());

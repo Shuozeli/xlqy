@@ -26,7 +26,7 @@ pub(crate) fn scene() -> (World, PlayerState, String) {
         terrain,
         crate::mounts::MountCatalogue::default(),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         NpcTemplate {
             template_id: "enemy".into(),
@@ -148,7 +148,7 @@ fn commanded_route_moves_on_real_source_clock_and_finishes() {
     map.advance_npc_routes(
         epoch + Duration::from_millis(680),
         680,
-        &world.passability,
+        &world.data.passability,
         &HashSet::from([player.name.clone()]),
     );
     // Assert

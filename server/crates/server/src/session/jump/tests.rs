@@ -83,11 +83,11 @@ async fn world(player: &PlayerState, wall: Option<(usize, usize)>) -> SharedWorl
         passability,
         crate::mounts::MountCatalogue::load(&data).unwrap(),
     );
-    world.items = crate::items::ItemCatalogue::load(&data).unwrap();
+    world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().unwrap();
     world.set_simulation_clock(clock);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "首领".into(),
         Arc::new(NpcTemplate {
             name: "首领".into(),

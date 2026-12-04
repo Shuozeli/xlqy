@@ -150,7 +150,7 @@ pub(crate) async fn minute(player: &mut PlayerState, world: &SharedWorld, today:
     }
     roll_commissions(player, &mut world, today);
     // 活动任务: daily/weekly reset and the week's 周活跃 progress.
-    crate::afk::activity::refresh(player, &world.items, today).1
+    crate::afk::activity::refresh(player, &world.data.items, today).1
 }
 
 /// Login: pay a pending 离线挂机 settlement (grant, ledger, 日志, report).
@@ -174,7 +174,7 @@ pub(crate) async fn settle_on_login(
             crate::inventory::source_local_day_at,
             crate::afk::offline::local_day_start_ms,
         );
-        let items = &world.items;
+        let items = &world.data.items;
         let Some(settlement) = crate::afk::offline::settle(player, &segments, now_ms, |name| {
             items.definition(name).is_some()
         }) else {
@@ -190,9 +190,12 @@ pub(crate) async fn settle_on_login(
                 detail: format!("{}m", settlement.report.settled_secs / 60),
                 day: today,
             };
-            if let Err(error) =
-                crate::reward_grant::grant_reward(player, &world.items, &source, &settlement.rewards)
-            {
+            if let Err(error) = crate::reward_grant::grant_reward(
+                player,
+                &world.data.items,
+                &source,
+                &settlement.rewards,
+            ) {
                 tracing::warn!(player = %player.name, %error, "offline settlement grant failed");
             }
         }

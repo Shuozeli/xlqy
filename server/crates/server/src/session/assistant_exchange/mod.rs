@@ -346,6 +346,7 @@ pub(super) async fn tick(
     let planned = {
         let mut world = port.world.lock().await;
         let path = world
+            .data
             .passability
             .find_source_path(
                 &port.player.map,
@@ -500,11 +501,11 @@ mod tests {
                 .expect("task objectives");
         let items = crate::items::ItemCatalogue::load(&data).expect("items");
         let mut runtime = World::new(templates, skills, passability, mounts);
-        runtime.task_ir = Some(task_ir);
-        runtime.task_objectives = task_objectives;
-        runtime.source_portals =
+        runtime.data_mut().task_ir = Some(task_ir);
+        runtime.data_mut().task_objectives = task_objectives;
+        runtime.data_mut().source_portals =
             crate::teleport::SourcePortalCatalogue::load(&data).expect("source maps");
-        runtime.items = items;
+        runtime.data_mut().items = items;
         crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
         runtime.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
         runtime.simulation_clock.pause().expect("pause clock");
@@ -566,12 +567,13 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 2)
                 .expect("two source exchange items"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
         let session_id = "assistant-exchange-source-callback-cadence";
         crate::session::register_online_player(&world, session_id, &player)
@@ -680,14 +682,15 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let saved_passability = std::mem::replace(
-            &mut runtime.passability,
+            &mut runtime.data_mut().passability,
             crate::passability::PassabilityMap::new(),
         );
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
@@ -744,7 +747,7 @@ mod tests {
 
         // Act / Assert: restoring the grid cannot start movement at an
         // intermediate navigation tick; the next source callback retries it.
-        world.lock().await.passability = saved_passability;
+        world.lock().await.data_mut().passability = saved_passability;
         let early = tick_session(
             session_id,
             &mut revision,
@@ -1037,9 +1040,10 @@ mod tests {
             entity_state: EntityState::Run,
             ..PlayerState::default()
         };
-        player.inventory.bag[0] = Some(world.items.new_slot(selected.item_name, 1).unwrap());
+        player.inventory.bag[0] = Some(world.data.items.new_slot(selected.item_name, 1).unwrap());
         let old_destination = (selected.destination.0 - 1_024, selected.destination.1);
         let old_path = world
+            .data
             .passability
             .find_source_path(
                 &player.map,
@@ -1212,9 +1216,9 @@ mod tests {
             entity_state: EntityState::Dead,
             ..PlayerState::default()
         };
-        player.inventory.bag[0] = Some(runtime.items.new_slot(selected.item_name, 1).unwrap());
+        player.inventory.bag[0] = Some(runtime.data.items.new_slot(selected.item_name, 1).unwrap());
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
         let session_id = "assistant-exchange-death-revival";
         crate::session::register_online_player(&world, session_id, &player)
@@ -1492,12 +1496,13 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         assert_eq!(player.effects.item_use_cooldown, 0);
         let zang_xian = runtime
             .maps
@@ -1686,6 +1691,7 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
@@ -1809,12 +1815,13 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
         let session_id = "assistant-exchange-navigation-stop";
         crate::session::register_online_player(&world, session_id, &player)
@@ -1909,12 +1916,13 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
         let session_id = "assistant-exchange-arrival-callback-order";
         crate::session::register_online_player(&world, session_id, &player)
@@ -2039,12 +2047,13 @@ mod tests {
         };
         player.inventory.bag[0] = Some(
             runtime
+                .data
                 .items
                 .new_slot(selected.item_name, 1)
                 .expect("source exchange item"),
         );
         player.inventory.normalize_source_item_order();
-        crate::effects::tick_player_effects(&mut player, &runtime.skills, 30);
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
         let world = Arc::new(tokio::sync::Mutex::new(runtime));
         let session_id = "assistant-exchange-100ms-arrival-order";
         crate::session::register_online_player(&world, session_id, &player)

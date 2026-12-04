@@ -110,14 +110,14 @@ pub(super) fn world() -> SharedWorld {
         crate::passability::PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = load_items();
-    world.task_ir = Some(task_ir());
+    world.data_mut().items = load_items();
+    world.data_mut().task_ir = Some(task_ir());
     // A paused logical clock: effect and assistant ticks run only when a test
     // advances it, so every hook transition is deterministic.
     let clock = engine_clock::controlled_clock_at(1_000_000);
     clock.pause().expect("pause clock");
     world.set_simulation_clock(clock);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         HITTER.into(),
         Arc::new(NpcTemplate {
             name: HITTER.into(),
@@ -129,7 +129,7 @@ pub(super) fn world() -> SharedWorld {
             ..Default::default()
         }),
     );
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         CASTER.into(),
         Arc::new(NpcTemplate {
             name: CASTER.into(),

@@ -2345,13 +2345,16 @@ fn observe_world_with_visibility(
                                     &player.assistant_profile.config.escape,
                                     npc.template.source_class,
                                 )
-                                && world.passability.is_source_assistant_attack_line_clear(
-                                    &player.map,
-                                    player.x,
-                                    player.y,
-                                    npc.x,
-                                    npc.y,
-                                )),
+                                && world
+                                    .data
+                                    .passability
+                                    .is_source_assistant_attack_line_clear(
+                                        &player.map,
+                                        player.x,
+                                        player.y,
+                                        npc.x,
+                                        npc.y,
+                                    )),
                         x: npc.x,
                         y: npc.y,
                         source_dead: npc.state == EntityState::Dead,
@@ -2386,7 +2389,7 @@ fn observe_world_with_visibility(
         .skills
         .iter()
         .filter_map(|entry| {
-            let template = world.skills.template_for_entry(entry)?;
+            let template = world.data.skills.template_for_entry(entry)?;
             let level = crate::skills::runtime_level_for_entry(template, entry)?;
             let function = crate::skills::source_skill_function(template)?;
             let active_castable = function.active_cast_rejection().is_none()
@@ -2598,6 +2601,7 @@ pub(crate) fn plan_navigation_with_occupancy(
         })
         .ok_or("target-lost")?;
     let path = world
+        .data
         .passability
         .find_source_path_with_occupancy(
             &player.map,
@@ -2729,6 +2733,7 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
     };
     let destination = roaming::destination(player, world, *run_id, *revision, &mut rng)?;
     let path = world
+        .data
         .passability
         .find_source_path_with_occupancy(
             &player.map,
@@ -2951,7 +2956,7 @@ fn advance_navigation_with_occupancy(
         // KmNpc::OnRun checks the live destination cell before advancing a
         // frame. A standing actor can enter a previously planned waypoint.
         if (!player.is_mounted() && occupancy.contains_point(waypoint_x, waypoint_y))
-            || !world.passability.is_passable(
+            || !world.data.passability.is_passable(
                 &player.map,
                 waypoint_x,
                 waypoint_y,
@@ -2987,15 +2992,18 @@ fn advance_navigation_with_occupancy(
             if execution.waypoint_index + 1 == execution.waypoints.len() {
                 let (terminal_x, terminal_y) = execution.waypoints[execution.waypoint_index];
                 if occupancy.contains_point(terminal_x, terminal_y)
-                    || !world
-                        .passability
-                        .is_passable(&player.map, terminal_x, terminal_y, false)
+                    || !world.data.passability.is_passable(
+                        &player.map,
+                        terminal_x,
+                        terminal_y,
+                        false,
+                    )
                 {
                     return NavigationAdvance::Blocked;
                 }
             }
             if let Some(destination) = execution.pending_destination.take() {
-                let Some(path) = world.passability.find_source_path_with_occupancy(
+                let Some(path) = world.data.passability.find_source_path_with_occupancy(
                     &player.map,
                     player.x,
                     player.y,
@@ -3062,7 +3070,7 @@ fn advance_navigation_with_occupancy(
                 && waypoint_y % cell_h == cell_h / 2
                 && (player.x / cell_w).abs_diff(waypoint_x / cell_w) <= 1
                 && (player.y / cell_h).abs_diff(waypoint_y / cell_h) <= 1
-                && world.passability.is_segment_passable(
+                && world.data.passability.is_segment_passable(
                     &player.map,
                     player.x,
                     player.y,
@@ -3071,7 +3079,7 @@ fn advance_navigation_with_occupancy(
                     player.is_mounted(),
                 )
         } else {
-            world.passability.is_source_route_step_passable(
+            world.data.passability.is_source_route_step_passable(
                 &player.map,
                 (player.x, player.y),
                 (next_x, next_y),
@@ -3937,6 +3945,7 @@ mod tests {
 
         // Assert
         assert!(world
+            .data
             .passability
             .source_city_contains(&player.map, 320, 320));
         assert_eq!(observed.targets.len(), 1);

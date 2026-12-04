@@ -88,7 +88,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
 
     // Act: the timer expires, RandomMove reaffirms the same raw destination,
     // and the next 40 ms OnRun frame consumes the attained node.
-    tick_player_effects(&mut player, &world.skills, 1);
+    tick_player_effects(&mut player, &world.data.skills, 1);
     let accepted = existing_run(&mut player, &mut world, 1, 1, 8, (416, 16), 1_000);
     let mut route = world
         .assistant_navigations

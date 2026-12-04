@@ -65,9 +65,9 @@ impl<'a> MountRules<'a> {
     /// The rules of a running world (`pet_mount` is installed at startup).
     pub(crate) fn from_world(world: &'a crate::world::World) -> Result<Self> {
         Ok(Self {
-            items: &world.items,
-            lines: &world.equipment_lines,
-            refine: &world.equipment_refine,
+            items: &world.data.items,
+            lines: &world.data.equipment_lines,
+            refine: &world.data.equipment_refine,
             pet_mount: crate::pet_mount::rules()
                 .context("pet/mount progression rules are not installed")?,
         })
@@ -207,10 +207,12 @@ impl<'a> MountRules<'a> {
 pub(crate) fn install_test_rules(world: &mut crate::world::World) {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let pet_mount = crate::pet_mount::rules().expect("test pet/mount rules");
-    let mut lines = EquipmentLineCatalogue::load(&data, &world.items).expect("equipment lines");
+    let mut lines =
+        EquipmentLineCatalogue::load(&data, &world.data.items).expect("equipment lines");
     lines
-        .install_mount_lines(pet_mount, &world.items)
+        .install_mount_lines(pet_mount, &world.data.items)
         .expect("mount lines");
-    world.equipment_lines = lines;
-    world.equipment_refine = RefineRules::load(&data, &world.items).expect("refine rules");
+    world.data_mut().equipment_lines = lines;
+    world.data_mut().equipment_refine =
+        RefineRules::load(&data, &world.data.items).expect("refine rules");
 }

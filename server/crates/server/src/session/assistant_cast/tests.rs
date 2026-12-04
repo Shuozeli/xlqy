@@ -188,12 +188,17 @@ async fn dismount_cooldown_failure_cannot_be_mistaken_for_cast_readiness() {
 async fn low_obstacle_keeps_the_mount_and_preserves_the_normal_failure_prompt() {
     // Arrange
     let mut port = fixture();
-    port.world.lock().await.passability.insert_test_map(
-        &port.player.map,
-        64,
-        64,
-        vec![crate::passability::LOW_OBST; 64 * 64],
-    );
+    port.world
+        .lock()
+        .await
+        .data_mut()
+        .passability
+        .insert_test_map(
+            &port.player.map,
+            64,
+            64,
+            vec![crate::passability::LOW_OBST; 64 * 64],
+        );
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert

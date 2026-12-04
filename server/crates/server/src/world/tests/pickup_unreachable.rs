@@ -6,8 +6,8 @@ fn fixture() -> World {
     let mut world = validation_world();
     world.debug_simulation = true;
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    world.items = ItemCatalogue::load(&data).unwrap();
-    world.passability = PassabilityMap::load(&data);
+    world.data_mut().items = ItemCatalogue::load(&data).unwrap();
+    world.data_mut().passability = PassabilityMap::load(&data);
     world
         .maps
         .insert("杭州城".into(), MapInstance::new("杭州城".into()));
@@ -42,6 +42,7 @@ fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public
     assert!(item.owner.is_empty());
     assert_eq!((item.x, item.y), (18_336, 10_064));
     assert!(world
+        .data
         .passability
         .is_passable("杭州城", item.x, item.y, false));
     let intent = crate::assistant::Intent::NavigateToEntity {
@@ -60,11 +61,12 @@ fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public
             y,
             ..world.online["ArtPickA"].clone()
         };
-        assert!(world.passability.is_passable("杭州城", x, y, false));
+        assert!(world.data.passability.is_passable("杭州城", x, y, false));
         let planned = crate::assistant::plan_navigation(&player, &world, &intent, 1, before_time);
         assert_eq!(planned.unwrap_err(), "navigation-unreachable", "at {x},{y}");
     }
     assert!(world
+        .data
         .passability
         .find_source_path("杭州城", 18_528, 10_000, 18_464, 9_968, false)
         .is_some());
@@ -110,6 +112,7 @@ fn invalid_unreachable_setup_leaves_previous_drops_intact() {
             }
             "reachable" => {
                 world
+                    .data_mut()
                     .passability
                     .insert_test_map("杭州城", 440, 600, vec![0; 440 * 600])
             }
@@ -171,7 +174,7 @@ fn source_hangzhou_unreachable_pickup_allows_a_real_nearby_refresh_excursion() {
         1,
         world.simulation_clock.unix_time_ms(),
     );
-    let outbound = world.passability.find_source_path(
+    let outbound = world.data.passability.find_source_path(
         "杭州城",
         origin.0,
         origin.1,
@@ -179,7 +182,7 @@ fn source_hangzhou_unreachable_pickup_allows_a_real_nearby_refresh_excursion() {
         excursion.1,
         false,
     );
-    let inbound = world.passability.find_source_path(
+    let inbound = world.data.passability.find_source_path(
         "杭州城",
         excursion.0,
         excursion.1,

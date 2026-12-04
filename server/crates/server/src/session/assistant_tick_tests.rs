@@ -23,7 +23,7 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
     let target_id;
     {
         let mut w = world.lock().await;
-        w.npc_templates.insert(
+        w.data_mut().npc_templates.insert(
             "moving-enemy".into(),
             xlqy3_shared::models::NpcTemplate {
                 name: "moving-enemy".into(),
@@ -123,9 +123,11 @@ async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route(
         let mut cells = vec![0; 64 * 64];
         cells[2 * 64 + 3] = crate::passability::MAP_OBST;
         world
+            .data_mut()
             .passability
             .insert_test_map(&player.map, 64, 64, cells);
         let path = world
+            .data
             .passability
             .find_source_path(&player.map, player.x, player.y, 224, 48, false)
             .unwrap();
@@ -334,6 +336,7 @@ fn approaching_source_refresh_fixture(start_x: u16) -> (PlayerState, SharedWorld
     player.x = start_x;
     let mut guard = world.try_lock().expect("fresh fixture is not in use");
     guard
+        .data_mut()
         .passability
         .insert_test_map(&player.map, 128, 64, vec![0; 128 * 64]);
     guard.online.insert(player.name.clone(), player.clone());
@@ -352,7 +355,7 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     let mut visibility;
     {
         let mut w = world.lock().await;
-        w.npc_templates.insert(
+        w.data_mut().npc_templates.insert(
             "newly-near-enemy".into(),
             NpcTemplate {
                 name: "newly-near-enemy".into(),

@@ -63,7 +63,7 @@ impl World {
                         map_id,
                         x,
                         y,
-                        &self.passability,
+                        &self.data.passability,
                         0,
                         0,
                         active_motion,

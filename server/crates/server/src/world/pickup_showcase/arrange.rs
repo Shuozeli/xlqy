@@ -100,7 +100,7 @@ impl World {
             ) else {
                 continue;
             };
-            if self.passability.is_passable(&player.map, x, y, false) {
+            if self.data.passability.is_passable(&player.map, x, y, false) {
                 positions.push((x, y));
             }
         }
@@ -117,12 +117,13 @@ impl World {
                     let x = player.x.checked_add_signed(dx)?;
                     let y = player.y.checked_add_signed(dy)?;
                     if !self
+                        .data
                         .passability
                         .is_passable(&player.map, x, y, player.is_mounted())
                     {
                         return None;
                     }
-                    let path = self.passability.find_source_path(
+                    let path = self.data.passability.find_source_path(
                         &player.map,
                         player.x,
                         player.y,
@@ -142,7 +143,7 @@ impl World {
             .map(|(index, (name, quantity))| {
                 Ok(FloorItem {
                     id: format!("{prefix}{batch}/{index}"),
-                    item: self.items.new_slot(name, quantity)?,
+                    item: self.data.items.new_slot(name, quantity)?,
                     x: positions[index].0,
                     y: positions[index].1,
                     owner: player_name.into(),

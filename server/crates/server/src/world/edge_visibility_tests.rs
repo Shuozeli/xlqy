@@ -27,15 +27,17 @@ fn production_world() -> World {
         passability,
         crate::mounts::MountCatalogue::default(),
     );
-    world.source_map_npcs = SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
+    world.data_mut().source_map_npcs =
+        SourceMapNpcCatalogue::load(&data_dir).expect("load catalogue");
     let mut rng = rand::rngs::StdRng::seed_from_u64(11);
     for map_name in MAPS {
         let npcs = world
+            .data
             .source_map_npcs
             .instantiate_map(
                 map_name,
-                &world.npc_templates,
-                &world.passability,
+                &world.data.npc_templates,
+                &world.data.passability,
                 false,
                 &mut rng,
             )
@@ -119,6 +121,7 @@ fn clamped_camera_view_at_every_edge_and_corner_is_fully_introduced() {
 
     for map in MAPS {
         let size = world
+            .data
             .passability
             .world_size(map)
             .unwrap_or_else(|| panic!("{map} has an obstacle grid"));
@@ -170,7 +173,11 @@ fn far_strip_spawns_and_player_motion_reach_a_clamped_viewer() {
     let world = production_world();
     let mut failures = Vec::new();
     for map in MAPS {
-        let size = world.passability.world_size(map).expect("obstacle grid");
+        let size = world
+            .data
+            .passability
+            .world_size(map)
+            .expect("obstacle grid");
         let (width, height) = (size.width as u16, size.height as u16);
         let template = npc_view(&world.maps["杭州城"].npcs[0]);
         for (edge, x, y) in edge_positions(width, height) {
@@ -274,7 +281,7 @@ fn view_box_is_the_source_box_away_from_edges() {
 fn view_box_shifts_to_the_clamped_50_percent_camera_at_a_corner() {
     // Arrange
     let world = production_world();
-    let size = world.passability.world_size("杭州城").expect("grid");
+    let size = world.data.passability.world_size("杭州城").expect("grid");
 
     // Act
     let top_left = world.client_view("杭州城", 40, 40);

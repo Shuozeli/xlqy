@@ -15,7 +15,7 @@ async fn fixture_with_key() -> NormalCommands {
         cooldown_ticks: 0,
     });
     port.player.quick_skill_ids[0] = id.into();
-    port.world.lock().await.skills = catalogue;
+    port.world.lock().await.data_mut().skills = catalogue;
     port
 }
 

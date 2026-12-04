@@ -99,7 +99,7 @@ pub(super) async fn scene(points: u16) -> Scene {
         PassabilityMap::new(),
         crate::mounts::MountCatalogue::default(),
     );
-    world.items = crate::items::ItemCatalogue::load(
+    world.data_mut().items = crate::items::ItemCatalogue::load(
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"),
     )
     .expect("items");
@@ -308,7 +308,9 @@ async fn the_ambassador_accepts_commissions_and_turns_offline_afk_on() {
     let mut scene = scene(0).await;
     {
         let mut world = scene.world.lock().await;
-        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(&world.items));
+        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
+            &world.data.items,
+        ));
     }
     let npc_id = scene.npc_id.clone();
     let opened = send(&mut scene, C2sMsg::TalkToNpc { npc_id }).await;
@@ -498,7 +500,9 @@ fn task_snapshots(
 async fn open_daily(scene: &mut Scene) -> (String, Vec<String>) {
     {
         let mut world = scene.world.lock().await;
-        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(&world.items));
+        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
+            &world.data.items,
+        ));
     }
     let npc_id = scene.npc_id.clone();
     let opened = send(scene, C2sMsg::TalkToNpc { npc_id }).await;

@@ -14,6 +14,7 @@ fn world(passability: PassabilityMap) -> World {
 
 fn execution(player: &PlayerState, world: &World, destination: (u16, u16)) -> NavigationExecution {
     let path = world
+        .data
         .passability
         .find_source_path(
             &player.map,
@@ -54,7 +55,7 @@ fn fresh_assistant_route_keeps_the_last_server_checkpoint_after_a_partial_frame_
     let mut passability = PassabilityMap::new();
     passability.insert_test_map("test", 16, 16, vec![0; 256]);
     let mut world = world(passability);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         xlqy3_shared::models::NpcTemplate {
             name: "enemy".into(),
@@ -213,7 +214,7 @@ fn unmounted_low_obstacle_at_new_nonterminal_node_waits_until_the_next_frame() {
     assert_eq!(result, NavigationAdvance::Progress);
     assert_eq!((player.x, player.y), (176, 80));
     assert_eq!(route.waypoint_index, 1);
-    assert!(!world.passability.is_passable("test", 224, 80, false));
+    assert!(!world.data.passability.is_passable("test", 224, 80, false));
 }
 
 #[test]
@@ -566,7 +567,7 @@ fn deferred_dorun_destination_repaths_only_after_a_nonterminal_waypoint() {
     let mut passability = PassabilityMap::new();
     passability.insert_test_map("test", 16, 16, vec![0; 256]);
     let mut world = world(passability);
-    world.npc_templates.insert(
+    world.data_mut().npc_templates.insert(
         "enemy".into(),
         xlqy3_shared::models::NpcTemplate {
             name: "enemy".into(),
@@ -732,6 +733,7 @@ fn source_diagonal_corner_contact_can_continue_on_the_next_frame() {
     assert_eq!((player.x, player.y), (196, 62));
     assert!(
         !world
+            .data
             .passability
             .is_segment_passable("test", 188, 66, 192, 64, false),
         "untrusted player checkpoint remains strict"
@@ -754,6 +756,7 @@ fn trial_off_center_escape_position_can_resume_toward_the_living_enemy() {
     let mut route = execution(&player, &world, (6112, 7184));
     let waypoint = route.waypoints[0];
     assert!(world
+        .data
         .passability
         .is_passable(&player.map, waypoint.0, waypoint.1, false));
     // Act: the real source-rate movement frame, not a teleport to the node.
@@ -807,9 +810,9 @@ fn assistant_can_leave_a_blocked_source_origin_without_changing_the_obstacle() {
         // Assert
         assert_eq!(result, NavigationAdvance::Reached, "{dc},{dr}");
         assert_eq!((player.x, player.y), destination);
-        assert!(!world.passability.is_passable("test", 160, 80, false));
+        assert!(!world.data.passability.is_passable("test", 160, 80, false));
         let raw_move = crate::passability::validate_move(
-            &world.passability,
+            &world.data.passability,
             "test",
             160,
             80,
@@ -850,7 +853,10 @@ fn next_waypoint_collision_uses_current_mount_state_and_never_opens_hard_walls()
         let mut route = execution(&player, &world, (224, 80));
         let mut cells = vec![0; 64];
         cells[2 * 8 + 3] = obstacle;
-        world.passability.insert_test_map("test", 8, 8, cells);
+        world
+            .data_mut()
+            .passability
+            .insert_test_map("test", 8, 8, cells);
         // Act
         let result = advance_navigation(&mut route, &mut player, &world, 40);
         // Assert
@@ -883,7 +889,10 @@ fn a_passable_destination_does_not_allow_crossing_an_intervening_wall() {
     route.waypoints = vec![(288, 80)];
     let mut cells = vec![0; 64];
     cells[2 * 8 + 3] = crate::passability::MAP_OBST;
-    world.passability.insert_test_map("test", 8, 8, cells);
+    world
+        .data_mut()
+        .passability
+        .insert_test_map("test", 8, 8, cells);
     // Act
     let mut result = NavigationAdvance::Progress;
     for frame in 1..=20 {
