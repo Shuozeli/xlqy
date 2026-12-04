@@ -14064,199 +14064,8 @@ mod tests {
 // ── World tick loop ───────────────────────────────────────────────────────────
 
 pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
-    let (reset_source_rewards, source_global_experience) = {
-        let mut w = world.lease().await;
-        // Team slots held for a reconnect (60 s) that ran out.
-        crate::session::expire_team_grace(&mut w);
-        w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
-        let run_source_minute_script = w.source_reward_timer_ticks % 60 == 0;
-        let reset_source_rewards = w.source_reward_timer_ticks == 0;
-
-        // `DelSpcHurt` runs before the next `ProcessActNpc` pass. Attacks queued
-        // with source delay 1 therefore resolve on this boundary, before target
-        // loss and the next attack decision.
-        let mut retained_hits = Vec::new();
-        let mut due_hits = Vec::new();
-        for mut pending in std::mem::take(&mut w.pending_npc_hits) {
-            pending.remaining_ticks = pending.remaining_ticks.saturating_sub(1);
-            if pending.remaining_ticks == 0 {
-                due_hits.push(pending.hit);
-            } else {
-                retained_hits.push(pending);
-            }
-        }
-        w.pending_npc_hits = retained_hits;
-        // Source `SpcOnTimer` runs `DelSpcHurt` once a second for each player.
-        w.resolve_due_pvp_hurts(&mut rand::thread_rng());
-        let skills = w.data.skills.clone();
-        let mut impact_rng = rand::thread_rng();
-        for hit in &due_hits {
-            if let Some(map) = w.maps.get(&hit.map_id) {
-                npc_magic_presentation::broadcast_retired(map, &skills, hit);
-            }
-        }
-        for hit in due_hits {
-            match hit.target_kind {
-                NpcTargetKind::Player | NpcTargetKind::Pet => {
-                    let target = hit.target_player.clone();
-                    w.mailboxes.npc_hits.post(&target, hit);
-                }
-                NpcTargetKind::Summon => {
-                    if let Some(map) = w.maps.get_mut(&hit.map_id) {
-                        map.apply_owned_entity_hit(&hit, &skills, &mut impact_rng);
-                    }
-                }
-            }
-        }
-
-        let players: HashMap<String, NpcPlayerSnapshot> = w
-            .online
-            .values()
-            .map(|player| {
-                let stats = crate::effects::effective_player_stats(player, &w.data.skills);
-                (
-                    player.name.clone(),
-                    NpcPlayerSnapshot {
-                        name: player.name.clone(),
-                        map: player.map.clone(),
-                        x: player.x,
-                        y: player.y,
-                        direction: player.move_direction,
-                        basic_attack_target: source_combat_object(player),
-                        life: player.life,
-                        life_max: stats.life_max,
-                        dead: player.dead,
-                        hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
-                            || crate::source_flags::active(player, crate::source_flags::HIDE),
-                    },
-                )
-            })
-            .collect();
-        let due_players = w.advance_npc_detection_players();
-        // Selected clients report their one-second aggro in connection order.
-        let client_aggro_players: Vec<NpcPlayerSnapshot> = w
-            .npc_detection_order
-            .iter()
-            .filter_map(|name| players.get(name).cloned())
-            .collect();
-        w.npc_map_ticks = (w.npc_map_ticks + 1) % 10;
-        let process_map_npcs = w.npc_map_ticks == 0;
-        w.npc_random_run_ticks =
-            (w.npc_random_run_ticks + 1) % npc_wander::SOURCE_NPC_RANDOM_RUN_SECONDS;
-        let random_run = w.npc_random_run && w.npc_random_run_ticks == 0;
-        let find_players = w.npc_find_players;
-        let mut new_hits = Vec::new();
-        let mut summon_attacks = Vec::new();
-        let mut reset_npc_ids = HashSet::new();
-        let mut allowed_summon_pvp_pairs = HashSet::new();
-        for owner in w.online.values() {
-            let Some(map) = w.maps.get(&owner.map) else {
-                continue;
-            };
-            for target in w
-                .online
-                .values()
-                .filter(|target| target.map == owner.map && target.name != owner.name)
-            {
-                let same_party = w.players_share_party(&owner.name, &target.name);
-                if crate::social::can_pk(target, owner, map.pk_mode, &w.data.pk_rules, same_party) {
-                    allowed_summon_pvp_pairs.insert((owner.name.clone(), target.name.clone()));
-                }
-            }
-        }
-        let mut maps = std::mem::take(&mut w.maps);
-        let mut rng = rand::thread_rng();
-
-        for (map_name, map) in maps.iter_mut() {
-            map.motion_time_ms = w.simulation_clock.unix_time_ms();
-            map.motion_clock = w.simulation_clock.now();
-            map.tick_realtime(1);
-
-            // `ProcessActNpcAI` validates an existing target every timer pass.
-            map.maintain_npc_targets(&players);
-            if process_map_npcs {
-                map.process_source_floor_lifecycle(10);
-                reset_npc_ids.extend(map.process_source_npc_lifecycle(
-                    10,
-                    &w.data.passability,
-                    &mut rng,
-                ));
-                map.process_idle_npcs();
-            }
-            if find_players {
-                for player in due_players.iter().filter(|player| player.map == *map_name) {
-                    map.acquire_active_npcs_for_player(player);
-                }
-            }
-            if random_run {
-                for player in client_aggro_players
-                    .iter()
-                    .filter(|player| player.map == *map_name)
-                {
-                    map.source_npc_random_run(player.x, player.y, &w.data.passability, &mut rng);
-                }
-            }
-            map.acquire_npcs_by_client_aggro(&client_aggro_players);
-            // The active-AI pass follows player scans in the source timer. This
-            // matters at Y=200: acquisition succeeds, then the inclusive loss
-            // boundary immediately stops it.
-            map.maintain_npc_targets(&players);
-            summon_attacks.extend(map.process_owned_summon_ai(
-                &players,
-                &allowed_summon_pvp_pairs,
-                &w.data.passability,
-                &mut rng,
-            ));
-            let started = map.process_active_npcs(&players, &w.data.passability, &mut rng);
-            npc_magic_presentation::broadcast_released(map, &w.data.skills, &started);
-            new_hits.extend(started);
-        }
-        w.maps = maps;
-        let dungeon_now = w.simulation_clock.now();
-        crate::dungeon::tick(&mut w, dungeon_now);
-        crate::pet_mount::trials::tick(&mut w, dungeon_now);
-        for attack in summon_attacks {
-            match attack.target_kind {
-                EntityKind::Player => {
-                    if let Some(hit) = crate::combat::prepare_owned_summon_pvp_hit(&w, &attack) {
-                        w.mailboxes
-                            .combat
-                            .post(&attack.target_player, CombatSessionEvent::PlayerHit(hit));
-                    }
-                }
-                EntityKind::Summon => {
-                    crate::combat::apply_owned_summon_target_hit(&mut w, &attack);
-                }
-                EntityKind::Enemy => {
-                    let owner = attack.owner_name.clone();
-                    w.mailboxes
-                        .combat
-                        .post(&owner, CombatSessionEvent::OwnedSummonAttack(attack));
-                }
-                _ => {}
-            }
-        }
-        w.pending_npc_hits
-            .retain(|pending| !reset_npc_ids.contains(&pending.hit.npc_id));
-        w.pending_npc_hits
-            .extend(new_hits.into_iter().map(|hit| PendingNpcHit {
-                remaining_ticks: 1,
-                hit,
-            }));
-        if run_source_minute_script {
-            let source_local_datetime =
-                crate::inventory::source_local_datetime_at(w.simulation_clock.unix_time_ms());
-            // Selected minute-script `Main` order (ChuXie, QiXingDong, the
-            // town procedures, GongCheng, MiGong, SLHJ/HuaYu2/NewShen, the
-            // knowledge contest, WuDuChongWang/WuYi, 全服经验; PvP BiWu/Geren
-            // are not ported), each gated by the event calendar and the GM
-            // start/stop overrides (`operations`).
-            let source_global_experience = w.run_source_minute_events(source_local_datetime);
-            (reset_source_rewards, source_global_experience)
-        } else {
-            (reset_source_rewards, None)
-        }
-    };
+    let (reset_source_rewards, source_global_experience) =
+        crate::session::world_job::on_world(world, decision_tick_in).await;
 
     if reset_source_rewards {
         // Death scripts and task scripts retain this gate until their owning
@@ -14268,6 +14077,203 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
         .await;
     }
     source_global_experience
+}
+
+/// The 1 Hz decision pass on the world itself: what the source runs once
+/// per second. Returns whether the daily task-reward clear is due (it waits
+/// for the script gate, see [`tick_once`]) and the minute script's
+/// `AddExpToAll` value, if any.
+pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
+    // Team slots held for a reconnect (60 s) that ran out.
+    crate::session::expire_team_grace(w);
+    w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
+    let run_source_minute_script = w.source_reward_timer_ticks % 60 == 0;
+    let reset_source_rewards = w.source_reward_timer_ticks == 0;
+
+    // `DelSpcHurt` runs before the next `ProcessActNpc` pass. Attacks queued
+    // with source delay 1 therefore resolve on this boundary, before target
+    // loss and the next attack decision.
+    let mut retained_hits = Vec::new();
+    let mut due_hits = Vec::new();
+    for mut pending in std::mem::take(&mut w.pending_npc_hits) {
+        pending.remaining_ticks = pending.remaining_ticks.saturating_sub(1);
+        if pending.remaining_ticks == 0 {
+            due_hits.push(pending.hit);
+        } else {
+            retained_hits.push(pending);
+        }
+    }
+    w.pending_npc_hits = retained_hits;
+    // Source `SpcOnTimer` runs `DelSpcHurt` once a second for each player.
+    w.resolve_due_pvp_hurts(&mut rand::thread_rng());
+    let skills = w.data.skills.clone();
+    let mut impact_rng = rand::thread_rng();
+    for hit in &due_hits {
+        if let Some(map) = w.maps.get(&hit.map_id) {
+            npc_magic_presentation::broadcast_retired(map, &skills, hit);
+        }
+    }
+    for hit in due_hits {
+        match hit.target_kind {
+            NpcTargetKind::Player | NpcTargetKind::Pet => {
+                let target = hit.target_player.clone();
+                w.mailboxes.npc_hits.post(&target, hit);
+            }
+            NpcTargetKind::Summon => {
+                if let Some(map) = w.maps.get_mut(&hit.map_id) {
+                    map.apply_owned_entity_hit(&hit, &skills, &mut impact_rng);
+                }
+            }
+        }
+    }
+
+    let players: HashMap<String, NpcPlayerSnapshot> = w
+        .online
+        .values()
+        .map(|player| {
+            let stats = crate::effects::effective_player_stats(player, &w.data.skills);
+            (
+                player.name.clone(),
+                NpcPlayerSnapshot {
+                    name: player.name.clone(),
+                    map: player.map.clone(),
+                    x: player.x,
+                    y: player.y,
+                    direction: player.move_direction,
+                    basic_attack_target: source_combat_object(player),
+                    life: player.life,
+                    life_max: stats.life_max,
+                    dead: player.dead,
+                    hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
+                        || crate::source_flags::active(player, crate::source_flags::HIDE),
+                },
+            )
+        })
+        .collect();
+    let due_players = w.advance_npc_detection_players();
+    // Selected clients report their one-second aggro in connection order.
+    let client_aggro_players: Vec<NpcPlayerSnapshot> = w
+        .npc_detection_order
+        .iter()
+        .filter_map(|name| players.get(name).cloned())
+        .collect();
+    w.npc_map_ticks = (w.npc_map_ticks + 1) % 10;
+    let process_map_npcs = w.npc_map_ticks == 0;
+    w.npc_random_run_ticks =
+        (w.npc_random_run_ticks + 1) % npc_wander::SOURCE_NPC_RANDOM_RUN_SECONDS;
+    let random_run = w.npc_random_run && w.npc_random_run_ticks == 0;
+    let find_players = w.npc_find_players;
+    let mut new_hits = Vec::new();
+    let mut summon_attacks = Vec::new();
+    let mut reset_npc_ids = HashSet::new();
+    let mut allowed_summon_pvp_pairs = HashSet::new();
+    for owner in w.online.values() {
+        let Some(map) = w.maps.get(&owner.map) else {
+            continue;
+        };
+        for target in w
+            .online
+            .values()
+            .filter(|target| target.map == owner.map && target.name != owner.name)
+        {
+            let same_party = w.players_share_party(&owner.name, &target.name);
+            if crate::social::can_pk(target, owner, map.pk_mode, &w.data.pk_rules, same_party) {
+                allowed_summon_pvp_pairs.insert((owner.name.clone(), target.name.clone()));
+            }
+        }
+    }
+    let mut maps = std::mem::take(&mut w.maps);
+    let mut rng = rand::thread_rng();
+
+    for (map_name, map) in maps.iter_mut() {
+        map.motion_time_ms = w.simulation_clock.unix_time_ms();
+        map.motion_clock = w.simulation_clock.now();
+        map.tick_realtime(1);
+
+        // `ProcessActNpcAI` validates an existing target every timer pass.
+        map.maintain_npc_targets(&players);
+        if process_map_npcs {
+            map.process_source_floor_lifecycle(10);
+            reset_npc_ids.extend(map.process_source_npc_lifecycle(
+                10,
+                &w.data.passability,
+                &mut rng,
+            ));
+            map.process_idle_npcs();
+        }
+        if find_players {
+            for player in due_players.iter().filter(|player| player.map == *map_name) {
+                map.acquire_active_npcs_for_player(player);
+            }
+        }
+        if random_run {
+            for player in client_aggro_players
+                .iter()
+                .filter(|player| player.map == *map_name)
+            {
+                map.source_npc_random_run(player.x, player.y, &w.data.passability, &mut rng);
+            }
+        }
+        map.acquire_npcs_by_client_aggro(&client_aggro_players);
+        // The active-AI pass follows player scans in the source timer. This
+        // matters at Y=200: acquisition succeeds, then the inclusive loss
+        // boundary immediately stops it.
+        map.maintain_npc_targets(&players);
+        summon_attacks.extend(map.process_owned_summon_ai(
+            &players,
+            &allowed_summon_pvp_pairs,
+            &w.data.passability,
+            &mut rng,
+        ));
+        let started = map.process_active_npcs(&players, &w.data.passability, &mut rng);
+        npc_magic_presentation::broadcast_released(map, &w.data.skills, &started);
+        new_hits.extend(started);
+    }
+    w.maps = maps;
+    let dungeon_now = w.simulation_clock.now();
+    crate::dungeon::tick(w, dungeon_now);
+    crate::pet_mount::trials::tick(w, dungeon_now);
+    for attack in summon_attacks {
+        match attack.target_kind {
+            EntityKind::Player => {
+                if let Some(hit) = crate::combat::prepare_owned_summon_pvp_hit(&w, &attack) {
+                    w.mailboxes
+                        .combat
+                        .post(&attack.target_player, CombatSessionEvent::PlayerHit(hit));
+                }
+            }
+            EntityKind::Summon => {
+                crate::combat::apply_owned_summon_target_hit(w, &attack);
+            }
+            EntityKind::Enemy => {
+                let owner = attack.owner_name.clone();
+                w.mailboxes
+                    .combat
+                    .post(&owner, CombatSessionEvent::OwnedSummonAttack(attack));
+            }
+            _ => {}
+        }
+    }
+    w.pending_npc_hits
+        .retain(|pending| !reset_npc_ids.contains(&pending.hit.npc_id));
+    w.pending_npc_hits
+        .extend(new_hits.into_iter().map(|hit| PendingNpcHit {
+            remaining_ticks: 1,
+            hit,
+        }));
+    if run_source_minute_script {
+        let source_local_datetime =
+            crate::inventory::source_local_datetime_at(w.simulation_clock.unix_time_ms());
+        // Selected minute-script `Main` order (ChuXie, QiXingDong, the
+        // town procedures, GongCheng, MiGong, SLHJ/HuaYu2/NewShen, the
+        // knowledge contest, WuDuChongWang/WuYi, 全服经验; PvP BiWu/Geren
+        // are not ported), each gated by the event calendar and the GM
+        // start/stop overrides (`operations`).
+        let source_global_experience = w.run_source_minute_events(source_local_datetime);
+        (reset_source_rewards, source_global_experience)
+    } else {
+        (reset_source_rewards, None)
+    }
 }
 
 fn source_time_between(
@@ -14294,7 +14300,11 @@ pub(crate) fn source_global_experience_at(time: chrono::NaiveTime) -> Option<i32
 }
 
 pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
-    let mut w = world.lease().await;
+    tick_npc_movement_in(&mut *world.lease().await);
+}
+
+/// One frame of NPC route movement on the world itself.
+pub(crate) fn tick_npc_movement_in(w: &mut World) {
     let now_ms = w.simulation_clock.unix_time_ms();
     let now = w.simulation_clock.now();
     let mut owners_by_map: HashMap<String, HashSet<String>> = HashMap::new();
