@@ -12,7 +12,16 @@ pub(in crate::session) async fn handle(
     now: Instant,
     writer: &mut Out,
 ) -> anyhow::Result<()> {
-    handle_in(player, &mut *world.lock().await, map_id, order, now, writer)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            handle_in(player, job_world, map_id, order, now, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 pub(in crate::session) fn handle_in(
@@ -91,7 +100,12 @@ pub(in crate::session) async fn select_combat_object(
     map_id: &str,
     target_id: &str,
 ) {
-    select_combat_object_in(player, &mut *world.lock().await, map_id, target_id)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            select_combat_object_in(player, job_world, map_id, target_id)
+        })
+    })
+    .await
 }
 
 /// Plain left click (`GameMain.cpp:667-686`): replace the owner's combat

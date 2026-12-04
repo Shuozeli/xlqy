@@ -115,7 +115,16 @@ pub(super) async fn complete(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
-    complete_in(account, revision, player, &mut *world.lock().await, writer)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            complete_in(account, revision, player, job_world, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`complete`] on the world itself (inside a world job).

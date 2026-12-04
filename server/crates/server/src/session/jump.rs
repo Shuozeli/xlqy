@@ -345,7 +345,16 @@ pub(crate) async fn reject_checkpoint(
     point: (u16, u16),
     rejection: CheckpointRejection,
 ) -> Result<()> {
-    reject_checkpoint_in(player, &mut *world.lock().await, writer, point, rejection)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            reject_checkpoint_in(player, job_world, writer, point, rejection)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`reject_checkpoint`] on the world itself (inside a world job).
@@ -393,7 +402,16 @@ pub(crate) async fn expire_overdue(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
-    expire_overdue_in(player, &mut *world.lock().await, writer)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            expire_overdue_in(player, job_world, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`expire_overdue`] on the world itself (inside a world job).

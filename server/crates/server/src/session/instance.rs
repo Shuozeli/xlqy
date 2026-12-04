@@ -636,13 +636,12 @@ async fn transfer_player(
     world: &SharedWorld,
     transfer: DungeonTransfer,
 ) -> Result<RemoteRecallAdvance> {
-    transfer_player_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        transfer,
-    )
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            transfer_player_in(account, revision, player, job_world, transfer)
+        })
+    })
+    .await
 }
 
 /// [`transfer_player`] on the world itself (inside a world job).

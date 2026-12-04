@@ -2965,7 +2965,12 @@ pub(crate) async fn knock_off_mount_after_hit(
     world: &SharedWorld,
     rng: &mut impl rand::Rng,
 ) -> bool {
-    knock_off_mount_after_hit_in(player, life_before, &mut *world.lock().await, rng)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            knock_off_mount_after_hit_in(player, life_before, job_world, rng)
+        })
+    })
+    .await
 }
 
 /// [`knock_off_mount_after_hit`] on the world itself (inside a world job).
@@ -3493,14 +3498,23 @@ async fn begin_basic_attack_cycle(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<bool> {
-    begin_basic_attack_cycle_in(
-        target_id,
-        require_source_approach_range,
-        now,
-        player,
-        &mut *world.lock().await,
-        writer,
-    )
+    let mut job_out = Out::new();
+    let result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            begin_basic_attack_cycle_in(
+                target_id,
+                require_source_approach_range,
+                now,
+                player,
+                job_world,
+                writer,
+            )
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`begin_basic_attack_cycle`] on the world itself (inside a world job).
@@ -3541,7 +3555,16 @@ async fn begin_forced_attack(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<bool> {
-    begin_forced_attack_in(x, y, now, player, &mut *world.lock().await, writer)
+    let mut job_out = Out::new();
+    let result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            begin_forced_attack_in(x, y, now, player, job_world, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`begin_forced_attack`] on the world itself (inside a world job).
@@ -6439,7 +6462,12 @@ async fn begin_source_player_death_dialogue(
     player: &mut PlayerState,
     world: &SharedWorld,
 ) -> Result<(TaskDialoguePublication, crate::task_ir::DialogueAdvance)> {
-    begin_source_player_death_dialogue_in(player, &mut *world.lock().await)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            begin_source_player_death_dialogue_in(player, job_world)
+        })
+    })
+    .await
 }
 
 /// [`begin_source_player_death_dialogue`] on the world itself (inside a world job).
@@ -6602,14 +6630,12 @@ pub(crate) async fn advance_pvp_hit(
     _storage_url: &str,
     hit: crate::world::PvpHit,
 ) -> Result<Vec<S2cMsg>> {
-    advance_pvp_hit_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        hit,
-    )
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            advance_pvp_hit_in(account, revision, player, job_world, _storage_url, hit)
+        })
+    })
+    .await
 }
 
 /// [`advance_pvp_hit`] on the world itself (inside a world job).
@@ -7694,7 +7720,12 @@ async fn advance_vending_words_event(
     world: &SharedWorld,
     request: crate::world::VendingWordsRequest,
 ) -> Result<Vec<S2cMsg>> {
-    advance_vending_words_event_in(account, revision, player, &mut *world.lock().await, request)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            advance_vending_words_event_in(account, revision, player, job_world, request)
+        })
+    })
+    .await
 }
 
 /// [`advance_vending_words_event`] on the world itself (inside a world job).
@@ -9826,7 +9857,16 @@ async fn restore_idle_staged_trade_offers(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
-    restore_idle_staged_trade_offers_in(player, &mut *world.lock().await, writer)
+    let mut job_out = Out::new();
+    let result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            restore_idle_staged_trade_offers_in(player, job_world, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`restore_idle_staged_trade_offers`] on the world itself (inside a world job).
@@ -10586,14 +10626,12 @@ pub(crate) async fn advance_combat_reward(
     _storage_url: &str,
     reward: crate::world::CombatReward,
 ) -> Result<Vec<S2cMsg>> {
-    advance_combat_reward_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        _storage_url,
-        reward,
-    )
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            advance_combat_reward_in(account, revision, player, job_world, _storage_url, reward)
+        })
+    })
+    .await
 }
 
 /// [`advance_combat_reward`] on the world itself (inside a world job).
@@ -10995,7 +11033,12 @@ pub(crate) async fn prepare_private_session_messages(
     world: &crate::world::SharedWorld,
     message: S2cMsg,
 ) -> Vec<S2cMsg> {
-    prepare_private_session_messages_in(player, &mut *world.lock().await, message)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            prepare_private_session_messages_in(player, job_world, message)
+        })
+    })
+    .await
 }
 
 /// Apply source assistant automation and reconcile a private session packet.
@@ -11054,12 +11097,14 @@ pub(crate) async fn prepare_private_session_messages_with_visibility(
     visibility: &mut SessionVisibility,
     message: S2cMsg,
 ) -> Vec<S2cMsg> {
-    prepare_private_session_messages_with_visibility_in(
-        player,
-        &mut *world.lock().await,
-        visibility,
-        message,
-    )
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            prepare_private_session_messages_with_visibility_in(
+                player, job_world, visibility, message,
+            )
+        })
+    })
+    .await
 }
 
 /// Retain private team introductions across the next whole-map near-list
@@ -11283,7 +11328,12 @@ async fn restore_authenticated_player(
     before: &PlayerState,
     world: &SharedWorld,
 ) {
-    restore_authenticated_player_in(player, before, &mut *world.lock().await)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            restore_authenticated_player_in(player, before, job_world)
+        })
+    })
+    .await
 }
 
 /// [`restore_authenticated_player`] on the world itself (inside a world job).
@@ -17896,22 +17946,31 @@ async fn run_selected_source_script(
     deleted_character_counts: &HashMap<String, u32>,
     active_character_names: &HashSet<String>,
 ) -> Result<()> {
-    run_selected_source_script_in(
-        source_script,
-        npc_id,
-        npc_name,
-        player,
-        &mut *world.lock().await,
-        writer,
-        visibility,
-        teleport_publications,
-        session_teleport_publications,
-        player_state_publications,
-        task_dialogue_publications,
-        task_world_publications,
-        deleted_character_counts,
-        active_character_names,
-    )
+    let mut job_out = Out::new();
+    let result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            run_selected_source_script_in(
+                source_script,
+                npc_id,
+                npc_name,
+                player,
+                job_world,
+                writer,
+                visibility,
+                teleport_publications,
+                session_teleport_publications,
+                player_state_publications,
+                task_dialogue_publications,
+                task_world_publications,
+                deleted_character_counts,
+                active_character_names,
+            )
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`run_selected_source_script`] on the world itself (inside a world job).
@@ -27019,15 +27078,24 @@ async fn prepare_source_task_teleport(
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {
-    prepare_source_task_teleport_in(
-        before,
-        player,
-        interaction_id,
-        &mut *world.lock().await,
-        writer,
-        teleport_publications,
-        session_teleport_publications,
-    )
+    let mut job_out = Out::new();
+    let result = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            prepare_source_task_teleport_in(
+                before,
+                player,
+                interaction_id,
+                job_world,
+                writer,
+                teleport_publications,
+                session_teleport_publications,
+            )
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`prepare_source_task_teleport`] on the world itself (inside a world job).
@@ -27154,7 +27222,12 @@ async fn task_mutation_messages(
     world: &crate::world::SharedWorld,
     effects: &crate::task_ir::TaskMutationEffects,
 ) -> Vec<S2cMsg> {
-    task_mutation_messages_in(player, &mut *world.lock().await, effects)
+    world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            task_mutation_messages_in(player, job_world, effects)
+        })
+    })
+    .await
 }
 
 fn task_mutation_messages_in(

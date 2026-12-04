@@ -45,7 +45,16 @@ pub(super) async fn request(
     writer: &mut Out,
     request: AfkRequest,
 ) -> Result<()> {
-    request_in(player, &mut *world.lock().await, writer, request)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            request_in(player, job_world, writer, request)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`request`] on the world itself (inside a world job).
@@ -176,7 +185,16 @@ pub(crate) async fn settle_on_login(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
-    settle_on_login_in(account, revision, player, &mut *world.lock().await, writer)
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            settle_on_login_in(account, revision, player, job_world, writer)
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`settle_on_login`] on the world itself (inside a world job).

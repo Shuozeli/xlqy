@@ -73,7 +73,12 @@ pub(super) async fn accept(
     world: &crate::world::SharedWorld,
     leader: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
-    accept_in(player, &mut *world.lock().await, leader)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            accept_in(player, job_world, leader)
+        })
+    })
+    .await
 }
 
 /// [`accept`] on the world itself (inside a world job).
@@ -163,7 +168,12 @@ pub(super) async fn accept_application(
     world: &crate::world::SharedWorld,
     applicant: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
-    accept_application_in(player, &mut *world.lock().await, applicant)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            accept_application_in(player, job_world, applicant)
+        })
+    })
+    .await
 }
 
 /// [`accept_application`] on the world itself (inside a world job).

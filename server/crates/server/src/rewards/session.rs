@@ -377,7 +377,12 @@ pub(crate) async fn open_remote(
     world: &SharedWorld,
     page: &str,
 ) -> Outcome {
-    open_remote_in(player, &mut *world.lock().await, page)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            open_remote_in(player, job_world, page)
+        })
+    })
+    .await
 }
 
 /// [`open_remote`] on the world itself (inside a world job).
@@ -730,7 +735,12 @@ pub(crate) fn tower_answer_in(
 /// After a committed command: hand queued grants to the ledger. A rolled-back
 /// command restored the player clone, so its grants are already gone.
 pub(crate) async fn flush_pending_grants(player: &mut PlayerState, world: &SharedWorld) {
-    flush_pending_grants_in(player, &mut *world.lock().await)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            flush_pending_grants_in(player, job_world)
+        })
+    })
+    .await
 }
 
 /// [`flush_pending_grants`] on the world itself (inside a world job).
