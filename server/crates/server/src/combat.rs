@@ -2261,6 +2261,7 @@ async fn process_player_npc_damage(
                 // 活跃度: timed-event and world-boss kills.
                 crate::rewards::credit_kill(
                     target,
+                    w.data.goals.as_deref(),
                     &reward.npc_name,
                     crate::rewards::session::today(&w),
                     !crate::rewards::session::assistant_running(&w, &reward.target_player),
@@ -2271,6 +2272,7 @@ async fn process_player_npc_damage(
                         target,
                         catalogue,
                         &w.data.items,
+                        w.data.goals.as_deref(),
                         &reward.npc_name,
                         &reward.map_id,
                         crate::rewards::session::today(&w),

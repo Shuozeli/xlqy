@@ -13,34 +13,33 @@ mod catalogue;
 mod tests;
 
 use std::collections::HashSet;
-use std::sync::OnceLock;
 
 pub(crate) use catalogue::MarkCatalogue;
 use xlqy3_shared::models::PlayerState;
 use xlqy3_shared::npc_task_marks::{marks_frame, NpcTaskMark, NpcTaskMarkKind, NpcTaskMarks};
 
-static CATALOGUE: OnceLock<MarkCatalogue> = OnceLock::new();
-
-/// Publish the validated tables (once, at startup).
-pub(crate) fn install(catalogue: MarkCatalogue) {
-    if CATALOGUE.set(catalogue).is_err() {
-        tracing::warn!("NPC task mark tables were already installed");
-    }
-}
-
-/// The installed tables. Tests read the production data.
-pub(crate) fn catalogue() -> Option<&'static MarkCatalogue> {
+/// The tables a new world starts with (`GameData::npc_task_marks`): none
+/// until start-up loads them; unit tests read the production data.
+pub(crate) fn initial_catalogue() -> Option<std::sync::Arc<MarkCatalogue>> {
     #[cfg(test)]
     {
-        Some(CATALOGUE.get_or_init(|| {
-            let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-            MarkCatalogue::load(&data).expect("production NPC task mark tables")
-        }))
+        Some(std::sync::Arc::clone(test_catalogue()))
     }
     #[cfg(not(test))]
     {
-        CATALOGUE.get()
+        None
     }
+}
+
+/// The production tables, loaded once for unit tests.
+#[cfg(test)]
+pub(crate) fn test_catalogue() -> &'static std::sync::Arc<MarkCatalogue> {
+    static CATALOGUE: std::sync::OnceLock<std::sync::Arc<MarkCatalogue>> =
+        std::sync::OnceLock::new();
+    CATALOGUE.get_or_init(|| {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        std::sync::Arc::new(MarkCatalogue::load(&data).expect("production NPC task mark tables"))
+    })
 }
 
 /// `KmTaskLog::NpcCanTask` (TaskLog.cpp:538-579): the first `TaskNPC.ini`
@@ -157,19 +156,28 @@ impl Inputs {
 
 /// Connection-local push state: the first observation (login) and every
 /// later map, level or task-log change send one complete list.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(crate) struct NpcTaskMarkWatch {
+    /// The world's tables (`GameData::npc_task_marks`); none: no marks.
+    catalogue: Option<std::sync::Arc<MarkCatalogue>>,
     sent: Option<Inputs>,
 }
 
 impl NpcTaskMarkWatch {
+    pub(crate) fn new(catalogue: Option<std::sync::Arc<MarkCatalogue>>) -> Self {
+        Self {
+            catalogue,
+            sent: None,
+        }
+    }
+
     /// The `S2cNpcTaskMarks` frame to push, when an input changed.
     pub(crate) fn take_frame(&mut self, player: &PlayerState) -> Option<Vec<u8>> {
         let inputs = Inputs::of(player);
         if self.sent.as_ref() == Some(&inputs) {
             return None;
         }
-        let catalogue = catalogue()?;
+        let catalogue = self.catalogue.as_deref()?;
         self.sent = Some(inputs);
         Some(marks_frame(&compute(catalogue, player)))
     }

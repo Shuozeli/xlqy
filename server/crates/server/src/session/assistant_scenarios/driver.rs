@@ -184,7 +184,10 @@ impl Session {
         };
         let effect_deadline =
             crate::session::next_effect_tick_deadline(world, clock.as_ref()).await;
-        let hooks = SessionLoopHooks::new(&player);
+        let hooks = {
+            let data = std::sync::Arc::clone(&world.lock().await.data);
+            SessionLoopHooks::new(&player, &data)
+        };
         let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
         Ok(Self {
             account,

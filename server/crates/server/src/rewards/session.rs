@@ -52,7 +52,13 @@ fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
             account_slot_held: held,
         },
     );
-    crate::goals::fill_status(&mut status, player, &world.data.items, today);
+    crate::goals::fill_status(
+        &mut status,
+        player,
+        &world.data.items,
+        world.data.goals.as_deref(),
+        today,
+    );
     fill_activity_facts(&mut status, world);
     status
 }
@@ -91,11 +97,12 @@ fn fill_activity_facts(status: &mut WelfareStatus, world: &World) {
 /// Bring daily, weekly, 赛季 and 成就 state up to date before answering.
 fn refresh(player: &mut PlayerState, world: &World, today: i32) {
     super::roll(&mut player.welfare, today);
-    super::reconcile_cycle(player, today);
-    if let Some(rules) = crate::goals::rules() {
+    let goals = world.data.goals.as_deref();
+    super::reconcile_cycle(player, goals, today);
+    if let Some(rules) = goals {
         crate::goals::roll_season(player, rules, today);
     }
-    crate::goals::evaluate(player, &world.data.items, today);
+    crate::goals::evaluate(player, &world.data.items, goals, today);
 }
 
 fn message_for(result: WelfareResult) -> &'static str {
@@ -154,18 +161,30 @@ fn perform(
         WelfareAction::SignIn => {
             super::sign_in(player, &world.data.items, today, &mut rand::thread_rng())
         }
-        WelfareAction::ClaimWeekly => {
-            crate::goals::claim_weekly(player, &world.data.items, tier, today)
-                .map(|message| super::Claimed { message })
-        }
-        WelfareAction::ClaimSeason => {
-            crate::goals::claim_season(player, &world.data.items, tier, today)
-                .map(|message| super::Claimed { message })
-        }
-        WelfareAction::ClaimAchievement => {
-            crate::goals::claim_achievement(player, &world.data.items, key, today)
-                .map(|message| super::Claimed { message })
-        }
+        WelfareAction::ClaimWeekly => crate::goals::claim_weekly(
+            player,
+            &world.data.items,
+            world.data.goals.as_deref(),
+            tier,
+            today,
+        )
+        .map(|message| super::Claimed { message }),
+        WelfareAction::ClaimSeason => crate::goals::claim_season(
+            player,
+            &world.data.items,
+            world.data.goals.as_deref(),
+            tier,
+            today,
+        )
+        .map(|message| super::Claimed { message }),
+        WelfareAction::ClaimAchievement => crate::goals::claim_achievement(
+            player,
+            &world.data.items,
+            world.data.goals.as_deref(),
+            key,
+            today,
+        )
+        .map(|message| super::Claimed { message }),
     };
     match outcome {
         Ok(claimed) => (WelfareResult::Claimed, claimed.message),

@@ -443,7 +443,9 @@ pub enum Effect<G: Game> {
   - 2026-12-04 第一步 `engine-space`：`Interest<K>` 把一张地图的实体放在格子里（格子边长取视野半宽高，查询最多碰 3×3 格），给每个观察者记已知集合，也反向记"谁知道这个实体"。`enter` / `move_to` / `leave` 更新集合并返回 `Changes`：`appeared`（给谁介绍谁）、`vanished`（谁要忘掉谁）、`moved_for`（看着这次移动的观察者）；其他事件发给 `viewers_of`。视野对所有观察者相同，所以看见是对称的；NPC、物品这类实体可以只被看见、不当观察者。结果按键排序，重放时消息顺序一样。随机游走测试每一步都核对已知集合和逐个计算的可见性一致。
   - demo-grid 改用它：房间（`engine_host::Owner` 持有）记每个玩家的邮箱和 `Interest`，移动只发给看得见的玩家，走进视野收到 `Appeared`、走出收到 `Vanished`，聊天仍发给所有在线玩家；不再有所有人订阅的广播通道（`drive` 的地图事件源传 `None`）。
   - 接下来：仙侣奇缘的视野（`SessionVisibility`，带原版的"画面缩放""队伍介绍"等规则）改成在 `Interest` 之上；`engine_session::drive` 的地图事件源从 tokio broadcast 改成通用的 `EventSource`；`engine-sync` 的按格编码和复制标记。
-- 进程级 `OnceLock` 并入 `G::Data`。
+- 进程级 `OnceLock` 并入 `G::Data`。2026-12-04 盘点：启动时从 `data/` 加载、运行时只读的有目标规则（周活跃、赛季、成就）、任务标记表、宠物坐骑规则、坐骑渲染目录、精灵目录、AFK 显示表；另有不算数据目录的：编译进程序的常量表（对话头像路径、内嵌的镶嵌规则）、只在测试里用的缓存、调试路由的串行锁。逐个并入：
+  - 已完成：目标规则 `GameData::goals`、任务标记表 `GameData::npc_task_marks`（会话循环钩子在登录时拿到 `Arc<GameData>`，不再读全局）。单元测试的世界从生产数据加载（和原来测试里的懒加载一样），生产的世界在启动时填入。
+  - 待做：精灵和坐骑渲染目录（快照编码要拿到 `&GameData`）、AFK 显示表（任务快照 `task_state::snapshot_at` 要拿到它）、宠物坐骑规则（物品属性计算 `EffectiveItemStats::from_source` 要拿到它，调用面最大，最后做）；共享 crate 里的两个安装点（物品帧的本地日期、灵泉显示）随宠物坐骑规则一起改。
 - 完成标准：没有 `Mutex<World>`；`world` 对 `session` 零反向引用；`engine-space`、`engine-sync` 不依赖游戏类型；每个所有者有 tick 统计和看门狗。
 
 ### 第 4 阶段：协议分层
@@ -499,7 +501,7 @@ pub enum Effect<G: Game> {
 - [ ] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint` 已完成；账号级在线表随 3a）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
-- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（低优先级：要把 `&GameData` 传进许多纯函数；测试已经各自从数据目录加载）
+- [ ] 第 3-0 阶段：进程级 `OnceLock` 目录并入 `GameData`（目标规则、任务标记表已完成；精灵、坐骑渲染、AFK 显示、宠物坐骑规则待做，见第 3 阶段）
 - [ ] 第 3a-1 阶段：在线存盘不再阻塞异步线程（3a-1a 完成），事务提交改为存盘请求 + 完成事件（3a-1b：引擎存盘线程 `engine_persist::writer` 和排行榜试点完成；交易、摆摊、改名、好友、远程召回、批量奖励、托管的提交随 3a 的所有者一起改，原因见进展记录）
 - [ ] 第 3a 阶段：世界任务成为唯一所有者，取消世界锁，单份玩家状态，顶号改为重新绑定，节拍最多补一两帧
 - [ ] 第 3b 阶段：每张地图一个所有者 + realm 任务，地图切换按值交接
@@ -536,3 +538,4 @@ pub enum Effect<G: Game> {
 - 2026-12-04：第 3a 阶段的引擎部分：新 crate `engine-host`，状态所有者 `Owner<S, K>`。一个任务拥有一块游戏状态，按顺序执行发来的任务（`run` / `post`，有界队列，满了返回 `OwnerError::Full`）；任务可以对某个键（通常是玩家）加闸 `Ctx::gate` / 放开 `Ctx::release`，加闸期间发给这个键的任务（`run_for` / `post_for`）等待，其他任务照常执行，放开后按到达顺序补跑；可选的帧 tick 用引擎时钟的 `Pacing`；统计任务数、tick 数和最长占用时间，超过阈值记日志；最后一个句柄释放时把状态交还。demo-grid 的房间（在线表和事件通道）改由它持有，不再用锁。仙侣奇缘的 3a 改写用它承载世界状态，提交进行中的玩家用闸门暂停。
 - 2026-12-04：第 4 阶段第一步：`server/engine/net/schema/engine.fbs`（标识 "ENG1"：`Frame` 装 `GameMessage` / `Ping` / `Pong`）和 `engine_net::envelope`；连接泵按客户端第一帧选择协议（`liveness::Protocol`）。现有客户端都是原协议，不受影响；demo-grid 的测试用引擎协议客户端跑通。
 - 2026-12-04：第 3c 阶段第一步：新 crate `engine-space`（`Interest<K>`：网格、视野矩形、已知集合，返回出现 / 消失 / 移动的接收者）。demo-grid 的房间改用它和每个玩家的邮箱，移动只发给看得见的玩家，去掉了广播通道；新增"视野内外"和"离开时消失"两个真服务器测试。
+- 2026-12-04：进程级 `OnceLock` 第一批：目标规则（`GameData::goals`，`goals`/`rewards`/`afk::commissions` 的计分函数改为接收规则）和任务标记表（`GameData::npc_task_marks`，`NpcTaskMarkWatch` 持有它）。剩下的目录和原因记在第 3 阶段。

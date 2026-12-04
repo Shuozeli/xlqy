@@ -114,6 +114,7 @@ fn progress(
     player: &mut PlayerState,
     catalogue: &CommissionCatalogue,
     items: &ItemCatalogue,
+    goals: Option<&crate::goals::GoalRules>,
     kind: CommissionKind,
     target: &str,
     map: &str,
@@ -164,7 +165,7 @@ fn progress(
             }
         };
         player.afk.commissions[index].completed = true;
-        crate::rewards::credit_commission(player, today);
+        crate::rewards::credit_commission(player, goals, today);
         crate::player_log::record(
             player,
             xlqy3_shared::player_log::PlayerLogEntry::quest(false, &title(&commission)),
@@ -181,11 +182,21 @@ pub(crate) fn record_kill(
     player: &mut PlayerState,
     catalogue: &CommissionCatalogue,
     items: &ItemCatalogue,
+    goals: Option<&crate::goals::GoalRules>,
     npc_name: &str,
     map: &str,
     today: i32,
 ) -> Vec<Completed> {
-    progress(player, catalogue, items, CommissionKind::Kill, npc_name, map, today)
+    progress(
+        player,
+        catalogue,
+        items,
+        goals,
+        CommissionKind::Kill,
+        npc_name,
+        map,
+        today,
+    )
 }
 
 /// One successful 采集 from the node `node_name`.
@@ -193,11 +204,21 @@ pub(crate) fn record_gather(
     player: &mut PlayerState,
     catalogue: &CommissionCatalogue,
     items: &ItemCatalogue,
+    goals: Option<&crate::goals::GoalRules>,
     node_name: &str,
     map: &str,
     today: i32,
 ) -> Vec<Completed> {
-    progress(player, catalogue, items, CommissionKind::Gather, node_name, map, today)
+    progress(
+        player,
+        catalogue,
+        items,
+        goals,
+        CommissionKind::Gather,
+        node_name,
+        map,
+        today,
+    )
 }
 
 /// Short Chinese title, e.g. `洞庭湖·食人鳄×50`.

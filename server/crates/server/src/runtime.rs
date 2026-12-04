@@ -181,7 +181,6 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         achievements = goal_rules.achievements.len(),
         "Loaded weekly/season/achievement declarations"
     );
-    crate::goals::install(goal_rules);
     // TaskNPC.ini / VIP.ini / Task\*.txt / .npc tables behind the ! and ?
     // marks over NPC heads (fail closed).
     let npc_task_marks = crate::npc_task_marks::MarkCatalogue::load(&args.data)?;
@@ -190,7 +189,6 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         vip_npcs = npc_task_marks.vips.len(),
         "Loaded NPC task mark tables"
     );
-    crate::npc_task_marks::install(npc_task_marks);
     // Operations: the event calendar gating the minute-script events.
     let event_calendar = crate::operations::calendar::EventCalendar::load(&args.data)?;
     let pk_rules = crate::social::PkRules::load(&args.data)?;
@@ -268,6 +266,8 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         runtime.set_snapshot_sink(snapshot_sink.clone());
         runtime.reward_claims.seed(reward_day, reward_claimers);
         runtime.data_mut().event_calendar = event_calendar;
+        runtime.data_mut().goals = Some(std::sync::Arc::new(goal_rules));
+        runtime.data_mut().npc_task_marks = Some(std::sync::Arc::new(npc_task_marks));
         runtime.data_mut().pk_rules = pk_rules;
         runtime.snapshot_guilds_nonblocking();
         runtime.data_mut().task_ir = Some(task_ir);

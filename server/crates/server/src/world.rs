@@ -3563,6 +3563,13 @@ pub struct GameData {
     /// Operations (design §3.8): the event calendar consulted by the
     /// minute-script dispatcher and the GM start/stop overrides.
     pub event_calendar: crate::operations::calendar::EventCalendar,
+    /// Batch 4: 周活跃 chests, 赛季 track and 成就 (`data/goals`). None
+    /// when the declarations are not loaded: those features answer
+    /// "unavailable".
+    pub goals: Option<Arc<crate::goals::GoalRules>>,
+    /// TaskNPC.ini / VIP.ini / Task\*.txt / .npc tables behind the ! and ?
+    /// marks over NPC heads. None when not loaded: no marks are sent.
+    pub npc_task_marks: Option<Arc<crate::npc_task_marks::MarkCatalogue>>,
 }
 
 pub struct World {
@@ -3810,6 +3817,8 @@ impl World {
                 source_map_npcs: SourceMapNpcCatalogue::default(),
                 mounts,
                 event_calendar: Default::default(),
+                goals: crate::goals::initial_rules(),
+                npc_task_marks: crate::npc_task_marks::initial_catalogue(),
             }),
             online: HashMap::new(),
             source_connection_order: Vec::new(),

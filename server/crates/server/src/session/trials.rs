@@ -106,8 +106,8 @@ pub(crate) async fn apply_trial_clear(
     };
     let mut next = player.clone();
     next.trials.record_run(clear.trial, day);
-    crate::rewards::credit_trial_clear(&mut next, day);
-    crate::goals::credit_trial_clear(&mut next, day);
+    crate::rewards::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
+    crate::goals::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
     // 活动任务: an accepted 每日灵兽谷 / 每日御风台 goal counts rewarded runs.
     let task_before = player.task_state.transition_seq;
     let activity_texts = crate::afk::activity::record(

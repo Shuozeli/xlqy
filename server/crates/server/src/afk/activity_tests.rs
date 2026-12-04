@@ -12,6 +12,11 @@ use super::declaration::ActivityEvent;
 use super::commissions;
 use crate::items::ItemCatalogue;
 
+/// The production goal rules (`GameData::goals` of a test world).
+fn goal_rules() -> Option<&'static crate::goals::GoalRules> {
+    Some(crate::goals::test_rules())
+}
+
 /// A server-local day number (2025-11-14).
 const DAY: i32 = 20_406;
 
@@ -143,6 +148,7 @@ fn a_kill_on_the_commission_map_advances_the_task_log_progress() {
         &mut player,
         &commission_catalogue(),
         &ItemCatalogue::default(),
+        goal_rules(),
         "野狗",
         "仙霞岭",
         DAY,
@@ -169,7 +175,15 @@ fn reaching_the_commission_count_completes_it_and_grants_once() {
 
     // Act
     for _ in 0..4 {
-        commissions::record_kill(&mut player, &catalogue, items, "野狗", "仙霞岭", DAY);
+        commissions::record_kill(
+            &mut player,
+            &catalogue,
+            items,
+            goal_rules(),
+            "野狗",
+            "仙霞岭",
+            DAY,
+        );
     }
 
     // Assert
