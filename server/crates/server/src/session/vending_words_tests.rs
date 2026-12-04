@@ -42,10 +42,28 @@ async fn owner_posts_to_their_own_source_word_history() {
     assert_eq!(owner.sale_words, words);
 }
 
+/// A seller online under an owner, with a known row revision, and a buyer on
+/// the same map; returns the seller's message lane.
+async fn stall(
+    shared: &SharedWorld,
+    owner: &PlayerState,
+) -> tokio::sync::mpsc::UnboundedReceiver<S2cMsg> {
+    register_online_player(shared, "owner-account", owner)
+        .await
+        .unwrap();
+    let mut locked = shared.lease().await;
+    locked.storage_revisions.insert(owner.name.clone(), 7);
+    locked
+        .mailboxes
+        .messages
+        .take_receiver(&owner.name)
+        .unwrap()
+}
+
 #[tokio::test]
-async fn remote_post_is_delivered_to_the_owner_session_and_echoed_to_the_buyer() {
+async fn a_remote_post_changes_the_seller_in_the_world_and_tells_its_client() {
     // Arrange
-    let mut owner = PlayerState {
+    let owner = PlayerState {
         name: "摊主甲".into(),
         map: "杭州城".into(),
         ..Default::default()
@@ -57,51 +75,81 @@ async fn remote_post_is_delivered_to_the_owner_session_and_echoed_to_the_buyer()
     };
     let target = crate::world::player_entity_id(&owner.name);
     let shared = world();
-    let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
-    {
-        let mut locked = shared.lease().await;
-        locked.online.insert(owner.name.clone(), owner.clone());
-        locked.mailboxes.vending.attach(owner.name.clone(), sender);
-    }
-    let owner_world = shared.clone();
-    let owner_task = tokio::spawn(async move {
-        let event = receiver.recv().await.expect("buyer word event");
-        let mut revision = 0;
-        let messages = advance_vending_event(
-            "owner-account",
-            &mut revision,
-            &mut owner,
-            &owner_world,
-            event,
-        )
-        .await
-        .expect("owner applies word");
-        (owner, messages)
-    });
+    let mut seller_messages = stall(&shared, &owner).await;
 
     // Act
-    let (_, seller_name, words, changed) = execute_vending_words_command(
-        &mut buyer,
-        &shared,
-        VendingCommand::PostWord,
-        &target,
-        0,
-        "请留一件",
-    )
-    .await
-    .expect("remote word post");
-    let (owner, owner_messages) = owner_task.await.expect("owner task");
+    let result = world_job::storage::acting_for(world_job::storage::new_holder(), async {
+        execute_vending_words_command(
+            &mut buyer,
+            &shared,
+            VendingCommand::PostWord,
+            &target,
+            0,
+            "请留一件",
+        )
+        .await
+    })
+    .await;
 
     // Assert
+    let (_, seller_name, words, changed) = result.expect("remote word post");
     assert!(!changed, "the buyer does not persist the seller row");
     assert_eq!(seller_name, "摊主甲");
-    assert_eq!(words, owner.sale_words);
     assert_eq!(words[0].author, "买家乙");
+    assert_eq!(words[0].word, "请留一件");
+    let world = shared.lease().await;
+    assert_eq!(world.online[&owner.name].sale_words, words);
+    assert_eq!(world.storage_revisions.get(&owner.name).copied(), Some(8));
+    assert!(
+        world.key_holders.is_empty(),
+        "the hold on the seller ends with the post"
+    );
+    drop(world);
     assert!(matches!(
-        owner_messages.as_slice(),
-        [S2cMsg::VendingWords { seller_name, words, .. }]
+        seller_messages.try_recv(),
+        Ok(S2cMsg::VendingWords { ref seller_name, ref words, .. })
             if seller_name == "摊主甲" && words[0].word == "请留一件"
     ));
+}
+
+#[tokio::test]
+async fn a_remote_view_reads_the_seller_in_the_world() {
+    // Arrange
+    let mut owner = PlayerState {
+        name: "摊主甲".into(),
+        map: "杭州城".into(),
+        ..Default::default()
+    };
+    crate::vending::post_word(&mut owner, "摊主甲", "今日有货").unwrap();
+    let mut buyer = PlayerState {
+        name: "买家乙".into(),
+        map: "杭州城".into(),
+        ..Default::default()
+    };
+    let target = crate::world::player_entity_id(&owner.name);
+    let shared = world();
+    let mut seller_messages = stall(&shared, &owner).await;
+
+    // Act
+    let result = execute_vending_words_command(
+        &mut buyer,
+        &shared,
+        VendingCommand::ViewWords,
+        &target,
+        0,
+        "",
+    )
+    .await;
+
+    // Assert
+    let (_, seller_name, words, changed) = result.expect("remote word view");
+    assert!(!changed);
+    assert_eq!(seller_name, "摊主甲");
+    assert_eq!(words, owner.sale_words);
+    assert!(
+        seller_messages.try_recv().is_err(),
+        "a view changes nothing"
+    );
 }
 
 #[tokio::test]

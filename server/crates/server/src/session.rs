@@ -827,38 +827,6 @@ pub(crate) fn take_combat_reward_receiver_in(
         .take_receiver(&player.name)
         .ok_or_else(|| anyhow::anyhow!("combat reward receiver already taken"))
 }
-
-pub(crate) async fn take_vending_receiver(
-    world: &SharedWorld,
-    account: &str,
-    player: &PlayerState,
-    token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
-    world_job::on_world(world, |job_world| {
-        take_vending_receiver_in(&mut *job_world, account, player, token)
-    })
-    .await
-}
-
-/// [`take_vending_receiver`] on the world itself (inside a world job).
-pub(crate) fn take_vending_receiver_in(
-    world: &mut crate::world::World,
-    account: &str,
-    player: &PlayerState,
-    token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>> {
-    let owns_session = world
-        .character_sessions
-        .get(&player.name)
-        .is_some_and(|active| active.account == account && active.token == token);
-    anyhow::ensure!(owns_session, "vending receiver session owner mismatch");
-    world
-        .mailboxes
-        .vending
-        .take_receiver(&player.name)
-        .ok_or_else(|| anyhow::anyhow!("vending receiver already taken"))
-}
-
 pub(crate) async fn take_gold_update_receiver(
     world: &SharedWorld,
     account: &str,
@@ -1029,7 +997,6 @@ pub(crate) struct ConnectedCharacterOwnership {
     pub session_token: String,
     pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
     pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
         tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
@@ -1044,7 +1011,6 @@ pub(crate) struct ConnectedCharacterOwnership {
 pub(crate) struct SessionChannels {
     pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
     pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
         tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
@@ -1060,7 +1026,6 @@ pub(crate) struct SessionChannels {
 pub(crate) enum SessionChannelEvent {
     NpcHit(crate::world::NpcAggroHit),
     CombatReward(crate::world::CombatSessionEvent),
-    Vending(crate::world::VendingSessionEvent),
     GoldUpdate(crate::world::GoldUpdateSessionEvent),
     RemoteRecall(crate::world::RemoteRecallSessionEvent),
     FriendList(crate::world::FriendListSessionEvent),
@@ -1083,7 +1048,6 @@ impl SessionChannels {
             Some(message) = self.session_message_rx.recv() => Some(SessionChannelEvent::SessionMessage(message)),
             Some(hit) = self.npc_hit_rx.recv() => Some(SessionChannelEvent::NpcHit(hit)),
             Some(reward) = self.combat_reward_rx.recv() => Some(SessionChannelEvent::CombatReward(reward)),
-            Some(event) = self.vending_rx.recv() => Some(SessionChannelEvent::Vending(event)),
             Some(event) = self.gold_update_rx.recv() => Some(SessionChannelEvent::GoldUpdate(event)),
             Some(event) = self.remote_recall_rx.recv() => Some(SessionChannelEvent::RemoteRecall(event)),
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
@@ -1145,11 +1109,6 @@ pub(crate) async fn deliver_session_channel_event(
             advance_combat_event(account, revision, player, world, storage_url, reward)
                 .await
                 .context("combat reward transaction")?
-        }
-        SessionChannelEvent::Vending(event) => {
-            advance_vending_event(account, revision, player, world, event)
-                .await
-                .context("vending transaction")?
         }
         SessionChannelEvent::GoldUpdate(event) => {
             world_job::run(world, player, |job_world, job_player| {
@@ -1380,7 +1339,6 @@ async fn try_reconnect_managed_character(
         session_token,
         npc_hit_rx,
         combat_reward_rx: transfer.combat_reward_rx,
-        vending_rx: transfer.vending_rx,
         gold_update_rx,
         remote_recall_rx: transfer.remote_recall_rx,
         session_message_rx,
@@ -1423,7 +1381,6 @@ pub(crate) async fn admit_character_session(
             npc_hit_rx: take_npc_hit_receiver(world, account, &player, &session_token).await?,
             combat_reward_rx: take_combat_reward_receiver(world, account, &player, &session_token)
                 .await?,
-            vending_rx: take_vending_receiver(world, account, &player, &session_token).await?,
             gold_update_rx: take_gold_update_receiver(world, account, &player, &session_token)
                 .await?,
             remote_recall_rx: take_remote_recall_receiver(world, account, &player, &session_token)
@@ -1651,7 +1608,6 @@ pub(crate) async fn transition_connected_to_managed(
     revision: i64,
     session_token: &str,
     combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
     detached_until: Option<std::time::Instant>,
 ) -> Result<()> {
@@ -1729,7 +1685,6 @@ pub(crate) async fn transition_connected_to_managed(
             player,
             revision,
             combat_reward_rx,
-            vending_rx,
             remote_recall_rx,
             command_rx,
             detached_until,
@@ -1928,7 +1883,6 @@ async fn run_managed_character(
     mut player: PlayerState,
     mut revision: i64,
     mut combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    mut vending_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::VendingSessionEvent>,
     mut remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<
         crate::world::RemoteRecallSessionEvent,
     >,
@@ -2023,7 +1977,6 @@ async fn run_managed_character(
                             player,
                             revision,
                             combat_reward_rx,
-                            vending_rx,
                             remote_recall_rx,
                         };
                         match response.send(transfer) {
@@ -2032,7 +1985,6 @@ async fn run_managed_character(
                                 player = returned.player;
                                 revision = returned.revision;
                                 combat_reward_rx = returned.combat_reward_rx;
-                                vending_rx = returned.vending_rx;
                                 remote_recall_rx = returned.remote_recall_rx;
                                 let mut world = world.lease().await;
                                 if let Some(managed) =
@@ -2128,25 +2080,6 @@ async fn run_managed_character(
                         event,
                     ).await {
                         tracing::warn!(character = %player.name, %error, "managed combat reward failed");
-                    }
-                    world_job::storage::settle_character(&world, &player.name, &mut revision, hold)
-                        .await;
-                })
-                .await;
-            }
-            Some(event) = vending_rx.recv() => {
-                world_job::storage::acting_for(holder, async {
-                    let hold =
-                        world_job::storage::hold_character(&world, &mut player, &mut revision)
-                            .await;
-                    if let Err(error) = advance_vending_event(
-                        &account,
-                        &mut revision,
-                        &mut player,
-                        &world,
-                        event,
-                    ).await {
-                        tracing::warn!(character = %player.name, %error, "managed vending event failed");
                     }
                     world_job::storage::settle_character(&world, &player.name, &mut revision, hold)
                         .await;
@@ -7826,6 +7759,43 @@ fn vending_result(
     }
 }
 
+/// A buyer's word on another seller's stall, in the world: the seller's copy
+/// and row revision move together and its client sees the new list.
+fn post_seller_word_in(
+    world: &mut crate::world::World,
+    seller_name: &str,
+    author: &str,
+    word: &str,
+) -> std::result::Result<Vec<xlqy3_shared::models::VendingWord>, crate::vending::VendingError> {
+    let unavailable = crate::vending::VendingError("seller-unavailable");
+    let mut seller = world.online.get(seller_name).cloned().ok_or(unavailable)?;
+    let account = world
+        .process_player_account(seller_name)
+        .ok_or(unavailable)?
+        .to_owned();
+    let mut revision = world
+        .storage_revisions
+        .get(seller_name)
+        .copied()
+        .ok_or(unavailable)?;
+    crate::vending::post_word(&mut seller, author, word)?;
+    world.snapshot_player_nonblocking(&account, &mut revision, &seller);
+    let words = crate::vending::words(&seller);
+    world.mailboxes.messages.post(
+        seller_name,
+        S2cMsg::VendingWords {
+            seller_id: crate::world::player_entity_id(seller_name),
+            seller_name: seller_name.to_owned(),
+            words: words.clone(),
+        },
+    );
+    world.online.insert(seller_name.to_owned(), seller);
+    world
+        .storage_revisions
+        .insert(seller_name.to_owned(), revision);
+    Ok(words)
+}
+
 async fn execute_vending_words_command(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -7871,7 +7841,10 @@ async fn execute_vending_words_command(
     if command == VendingCommand::DeleteWord {
         return Err(crate::vending::VendingError("vending-word-owner-only"));
     }
-    let remote = world_job::run(world, player, |world, job_player| {
+    // Another seller's words live on the world's copy of that seller (stage
+    // 3a): read there; a post holds the seller like a purchase does, then
+    // changes its copy, queues its row and tells its client.
+    let seller_name = world_job::run(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
             world
                 .online
@@ -7880,39 +7853,37 @@ async fn execute_vending_words_command(
                     crate::world::player_entity_id(&seller.name) == target_id
                         && seller.map == player.map
                 })
-                .and_then(|seller| {
-                    world
-                        .mailboxes
-                        .vending
-                        .address(&seller.name)
-                        .map(|sender| (seller.name.clone(), sender))
-                })
+                .filter(|seller| world.mailboxes.has_owner(&seller.name))
+                .map(|seller| seller.name.clone())
         })
     })
     .await;
-    let Some((seller_name, sender)) = remote else {
+    let Some(seller_name) = seller_name else {
         return Err(crate::vending::VendingError("seller-unavailable"));
     };
-    let operation = match command {
-        VendingCommand::ViewWords => crate::world::VendingWordsOperation::View,
-        VendingCommand::PostWord => crate::world::VendingWordsOperation::Post {
-            author: player.name.clone(),
-            word: word.to_owned(),
-        },
+    let words = match command {
+        VendingCommand::ViewWords => world_job::on_world(world, |world| {
+            world.online.get(&seller_name).map(crate::vending::words)
+        })
+        .await
+        .ok_or(crate::vending::VendingError("seller-unavailable"))?,
+        VendingCommand::PostWord => {
+            let Ok(_hold) = tokio::time::timeout(
+                VENDING_SELLER_WAIT,
+                world_job::storage::gate_keys(world, vec![seller_name.clone()]),
+            )
+            .await
+            else {
+                return Err(crate::vending::VendingError("seller-unavailable"));
+            };
+            let author = player.name.clone();
+            world_job::on_world(world, |world| {
+                post_seller_word_in(world, &seller_name, &author, word)
+            })
+            .await?
+        }
         _ => return Err(crate::vending::VendingError("invalid-vending-word-command")),
     };
-    let (response, receiver) = tokio::sync::oneshot::channel();
-    sender
-        .send(crate::world::VendingSessionEvent::Words(
-            crate::world::VendingWordsRequest {
-                operation,
-                response,
-            },
-        ))
-        .map_err(|_| crate::vending::VendingError("seller-unavailable"))?;
-    let words = receiver
-        .await
-        .map_err(|_| crate::vending::VendingError("seller-unavailable"))??;
     Ok((target_id.to_owned(), seller_name, words, false))
 }
 
@@ -7956,77 +7927,6 @@ pub(crate) fn advance_gold_update_event_in(
     }
     Ok(messages)
 }
-
-/// Apply a tentative purchase inside the seller's owning session. The seller
-/// does not publish or adopt it until the buyer acknowledges that the atomic
-/// two-row storage transaction committed.
-pub(crate) async fn advance_vending_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    event: crate::world::VendingSessionEvent,
-) -> Result<Vec<S2cMsg>> {
-    match event {
-        crate::world::VendingSessionEvent::Words(request) => {
-            advance_vending_words_event(account, revision, player, world, request).await
-        }
-    }
-}
-
-async fn advance_vending_words_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    request: crate::world::VendingWordsRequest,
-) -> Result<Vec<S2cMsg>> {
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |job_world, player| {
-            advance_vending_words_event_in(account, revision, player, job_world, request)
-        })
-    })
-    .await
-}
-
-/// [`advance_vending_words_event`] on the world itself (inside a world job).
-fn advance_vending_words_event_in(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &mut crate::world::World,
-    request: crate::world::VendingWordsRequest,
-) -> Result<Vec<S2cMsg>> {
-    let mut changed = false;
-    let result = match request.operation {
-        crate::world::VendingWordsOperation::View => Ok(crate::vending::words(player)),
-        crate::world::VendingWordsOperation::Post { author, word } => {
-            crate::vending::post_word(player, &author, &word).map(|_| {
-                changed = true;
-                crate::vending::words(player)
-            })
-        }
-    };
-    if changed {
-        world.snapshot_player_nonblocking(account, revision, player);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-    }
-    let outgoing = result.as_ref().ok().map(|words| S2cMsg::VendingWords {
-        seller_id: crate::world::player_entity_id(&player.name),
-        seller_name: player.name.clone(),
-        words: words.clone(),
-    });
-    let response = result.clone();
-    let _ = request.response.send(response);
-    Ok(if changed {
-        outgoing.into_iter().collect()
-    } else {
-        Vec::new()
-    })
-}
-
 struct RemoteRecallAdvance {
     messages: Vec<S2cMsg>,
     session_publication: Option<SessionTeleportPublication>,
@@ -9654,7 +9554,7 @@ async fn handle_direct_trade_command(
                 }
                 (session.clone(), finalize, partner_name)
             };
-            if finalize && world.mailboxes.vending.address(&partner_name).is_none() {
+            if finalize && !world.mailboxes.has_owner(&partner_name) {
                 return Err("partner-unavailable");
             }
             Ok((snapshot, finalize))
@@ -9772,7 +9672,7 @@ async fn handle_vending_purchase(
             .online
             .values()
             .find(|seller| crate::world::player_entity_id(&seller.name) == seller_id)
-            .filter(|seller| world.mailboxes.vending.address(&seller.name).is_some())
+            .filter(|seller| world.mailboxes.has_owner(&seller.name))
             .map(|seller| seller.name.clone())
     })
     .await;

@@ -1,10 +1,12 @@
 //! Ordering across a session's private channels.
 //!
-//! A direct trade's committer sends the partner its "committing" TradeState on
-//! the session-message channel and only then the PrepareDirectTrade request on
-//! the vending channel; the partner's reply ends with the terminal
-//! "completed" state. Picking the vending event first left the browser on the
-//! stale "committing" window after a completed trade (trade_negative_two).
+//! A producer that sends a player a private message and then an event on
+//! another channel must have them arrive in that order: a direct trade once
+//! sent "committing" on the session-message channel before the request that
+//! ended in "completed", and picking the later event first left the browser
+//! on the stale "committing" window (trade_negative_two). A remote recall's
+//! EnterMap, sent on the message channel, likewise precedes the new map's
+//! events.
 
 use super::{SessionChannelEvent, SessionChannels};
 use tokio::sync::mpsc::unbounded_channel;
@@ -13,7 +15,6 @@ use xlqy3_shared::models::S2cMsg;
 fn channels_with_message_then_gold() -> SessionChannels {
     let (_npc_tx, npc_hit_rx) = unbounded_channel();
     let (_reward_tx, combat_reward_rx) = unbounded_channel();
-    let (_vending_tx, vending_rx) = unbounded_channel();
     let (gold_tx, gold_update_rx) = unbounded_channel();
     let (_recall_tx, remote_recall_rx) = unbounded_channel();
     let (_friends_tx, friend_list_rx) = unbounded_channel();
@@ -38,7 +39,6 @@ fn channels_with_message_then_gold() -> SessionChannels {
     std::mem::forget((
         _npc_tx,
         _reward_tx,
-        _vending_tx,
         gold_tx,
         _recall_tx,
         _friends_tx,
@@ -47,7 +47,6 @@ fn channels_with_message_then_gold() -> SessionChannels {
     SessionChannels {
         npc_hit_rx,
         combat_reward_rx,
-        vending_rx,
         gold_update_rx,
         remote_recall_rx,
         friend_list_rx,

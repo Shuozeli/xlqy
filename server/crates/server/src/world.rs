@@ -3076,25 +3076,6 @@ pub enum CombatSessionEvent {
     PlayerSkillEffect(PlayerSkillEffect),
 }
 
-#[derive(Debug)]
-pub enum VendingWordsOperation {
-    View,
-    Post { author: String, word: String },
-}
-
-#[derive(Debug)]
-pub struct VendingWordsRequest {
-    pub operation: VendingWordsOperation,
-    pub response: oneshot::Sender<
-        std::result::Result<Vec<xlqy3_shared::models::VendingWord>, crate::vending::VendingError>,
-    >,
-}
-
-#[derive(Debug)]
-pub enum VendingSessionEvent {
-    Words(VendingWordsRequest),
-}
-
 /// Private cross-player currency projection. The authoritative transaction
 /// updates `World::online` first, then the owning session adopts this absolute
 /// snapshot and persists/sends it to its client.
@@ -3430,7 +3411,6 @@ pub(crate) struct ManagedCharacterTransfer {
     pub player: PlayerState,
     pub revision: i64,
     pub combat_reward_rx: mpsc::UnboundedReceiver<CombatSessionEvent>,
-    pub vending_rx: mpsc::UnboundedReceiver<VendingSessionEvent>,
     pub remote_recall_rx: mpsc::UnboundedReceiver<RemoteRecallSessionEvent>,
 }
 
@@ -8451,15 +8431,6 @@ mod tests {
             .mailboxes
             .combat
             .leave_receiver(actor.name.clone(), combat_rx);
-        let (vending_tx, vending_rx) = mpsc::unbounded_channel();
-        world
-            .mailboxes
-            .vending
-            .attach(actor.name.clone(), vending_tx);
-        world
-            .mailboxes
-            .vending
-            .leave_receiver(actor.name.clone(), vending_rx);
         let (recall_tx, recall_rx) = mpsc::unbounded_channel();
         world
             .mailboxes
@@ -8525,14 +8496,6 @@ mod tests {
             (
                 world.mailboxes.combat.has_receiver("旧名"),
                 world.mailboxes.combat.has_receiver("新名"),
-            ),
-            (
-                world.mailboxes.vending.is_open("旧名"),
-                world.mailboxes.vending.is_open("新名"),
-            ),
-            (
-                world.mailboxes.vending.has_receiver("旧名"),
-                world.mailboxes.vending.has_receiver("新名"),
             ),
             (
                 world.mailboxes.remote_recall.is_open("旧名"),

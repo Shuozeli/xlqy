@@ -126,9 +126,6 @@ fn try_channel(channels: &mut SessionChannels) -> Option<SessionChannelEvent> {
     if let Ok(event) = channels.combat_reward_rx.try_recv() {
         return Some(E::CombatReward(event));
     }
-    if let Ok(event) = channels.vending_rx.try_recv() {
-        return Some(E::Vending(event));
-    }
     if let Ok(event) = channels.gold_update_rx.try_recv() {
         return Some(E::GoldUpdate(event));
     }
@@ -187,7 +184,6 @@ impl Session {
         let channels = SessionChannels {
             npc_hit_rx: ownership.npc_hit_rx,
             combat_reward_rx: ownership.combat_reward_rx,
-            vending_rx: ownership.vending_rx,
             gold_update_rx: ownership.gold_update_rx,
             remote_recall_rx: ownership.remote_recall_rx,
             friend_list_rx,
