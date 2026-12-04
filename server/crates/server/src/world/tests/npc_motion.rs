@@ -502,3 +502,72 @@ async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25
     assert_eq!(before_second, 1);
     assert_eq!(world.lease().await.npc_map_ticks, 2);
 }
+
+#[tokio::test]
+async fn the_world_tick_runs_on_the_world_owner() {
+    // Arrange
+    let clock = engine_clock::controlled_clock_at(10_000);
+    clock.pause().unwrap();
+    let mut world = validation_world();
+    world.set_simulation_clock(clock.clone());
+    let world = crate::world::share(world);
+
+    // Act
+    let task = tokio::spawn(tick_loop(world.clone(), "unused".into()));
+    wait_world(&world, |w| w.source_reward_timer_ticks == 1).await;
+    let posted = world.run(|w, _| w.source_reward_timer_ticks).await;
+    task.abort();
+
+    // Assert: the owner ran the frame as its tick and runs posted jobs.
+    assert_eq!(posted, Ok(1));
+    assert!(world.stats().ticks() >= 1);
+}
+
+#[tokio::test]
+async fn the_daily_task_reward_clear_waits_for_a_held_script_gate() {
+    // Arrange: a task reward on record and the gate held by a character.
+    let mut world = validation_world();
+    world
+        .source_death_scripts
+        .record_task_reward("甲", "任务", 1, 0, 0, 0);
+    let world = crate::world::share(world);
+    let _owner = world.start(None).unwrap();
+    let gate = crate::script_gate::acquire(&world, "甲").await;
+
+    // Act
+    world
+        .run(|w, ctx| clear_task_rewards_when_free(w, ctx))
+        .await
+        .unwrap();
+    let while_held = world
+        .run(|w, _| w.source_death_scripts.task_reward_count())
+        .await
+        .unwrap();
+    drop(gate);
+    let after_release = world
+        .run(|w, _| w.source_death_scripts.task_reward_count())
+        .await
+        .unwrap();
+
+    // Assert
+    assert_eq!(while_held, 1);
+    assert_eq!(after_release, 0);
+}
+
+#[test]
+fn debug_frames_are_acknowledged_once_the_tick_work_they_started_is_done() {
+    // Arrange: a storage request in flight.
+    let mut phase = DebugWorldTickPhase::default();
+    let now = Instant::now();
+    phase.work_started();
+
+    // Act: two frames run, one with the decision pass, then the work ends.
+    phase.frame_ran(now, Some(now), true);
+    phase.frame_ran(now, Some(now), false);
+    let during = (phase.completed_frames, phase.completed_ai_passes);
+    phase.work_finished();
+
+    // Assert
+    assert_eq!(during, (0, 0));
+    assert_eq!((phase.completed_frames, phase.completed_ai_passes), (2, 1));
+}

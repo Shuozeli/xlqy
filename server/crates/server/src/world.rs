@@ -3513,6 +3513,50 @@ pub(crate) struct DebugWorldTickPhase {
     pub completed_ai_passes: u64,
     pub next_frame_deadline: Option<Instant>,
     pub next_ai_deadline: Option<Instant>,
+    /// Tick work still in flight (a storage request, a clear waiting for
+    /// the script gate); frames are acknowledged once none is.
+    pub work_in_flight: u32,
+    /// Frames, and decision passes among them, that ran while work was in
+    /// flight.
+    pub unacknowledged_frames: u64,
+    pub unacknowledged_ai_passes: u64,
+}
+
+impl DebugWorldTickPhase {
+    /// A frame of the ordinary scheduler ran.
+    pub(crate) fn frame_ran(
+        &mut self,
+        next_frame: Instant,
+        next_ai: Option<Instant>,
+        ai_pass: bool,
+    ) {
+        self.next_frame_deadline = Some(next_frame);
+        self.next_ai_deadline = next_ai;
+        self.unacknowledged_frames += 1;
+        self.unacknowledged_ai_passes += u64::from(ai_pass);
+        self.acknowledge();
+    }
+
+    pub(crate) fn work_started(&mut self) {
+        self.work_in_flight += 1;
+    }
+
+    pub(crate) fn work_finished(&mut self) {
+        self.work_in_flight = self.work_in_flight.saturating_sub(1);
+        self.acknowledge();
+    }
+
+    fn acknowledge(&mut self) {
+        if self.work_in_flight > 0 {
+            return;
+        }
+        self.completed_frames = self
+            .completed_frames
+            .saturating_add(std::mem::take(&mut self.unacknowledged_frames));
+        self.completed_ai_passes = self
+            .completed_ai_passes
+            .saturating_add(std::mem::take(&mut self.unacknowledged_ai_passes));
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -14299,6 +14343,7 @@ pub(crate) fn source_global_experience_at(time: chrono::NaiveTime) -> Option<i32
     (start..=end).contains(&time).then_some(100)
 }
 
+#[cfg(test)]
 pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
     tick_npc_movement_in(&mut *world.lease().await);
 }
@@ -14338,80 +14383,165 @@ pub(crate) const SOURCE_WORLD_PACING: engine_clock::pacing::Pacing =
         std::time::Duration::from_millis(80),
     );
 
+/// Storage work the world tick hands to its helper task: the tick runs on
+/// the world owner and never waits for storage (stage 3a-5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TickStorage {
+    /// Source QueryTop1000: reload the level ranks (hourly).
+    RefreshRanks,
+    /// Commit the minute script's `AddExpToAll` value to every player.
+    GlobalExperience(i32),
+}
+
+/// Aborts a task when dropped, so the world tick's tasks end with it.
+struct AbortOnDrop<T>(tokio::task::JoinHandle<T>);
+
+impl<T> Drop for AbortOnDrop<T> {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
+/// The source server's frame loop, run by the world owner (stage 3a-5):
+/// NPC movement every 40 ms frame and the 1 Hz decision pass once a second
+/// ([`world_frame`]); the storage work they ask for runs on a helper task.
+/// Runs until aborted (at shutdown, after every session has saved), which
+/// also stops the owner's task and the helper; leases keep working.
 pub async fn tick_loop(world: SharedWorld, storage_url: String) {
     let (clock, debug_simulation) = {
         let world = world.lease().await;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
-    let mut deadline = clock.now();
+    // Source QueryTop1000 runs at start-up and every 3600 s.
+    crate::ranking::refresh_level_ranks(&world, &storage_url).await;
+    let (storage, requests) = tokio::sync::mpsc::unbounded_channel();
+    let _helper = AbortOnDrop(tokio::spawn(tick_storage(
+        world.clone(),
+        storage_url,
+        requests,
+    )));
+    let tick = engine_host::Tick {
+        clock,
+        pacing: SOURCE_WORLD_PACING,
+        // The controlled debug clock replays every frame of an advance; the
+        // system clock drops a backlog instead (engine_clock::pacing).
+        replay: debug_simulation,
+        run: Box::new(world_frame(storage)),
+    };
+    let Ok(owner) = world.start(Some(tick)) else {
+        tracing::error!("the world owner already runs a task; the world tick did not start");
+        return;
+    };
+    drop(world);
+    let mut owner = AbortOnDrop(owner);
+    let _ = (&mut owner.0).await;
+}
+
+/// One frame of the world tick: NPC movement, then the decision pass when
+/// a second has passed since the last one.
+fn world_frame(
+    storage: tokio::sync::mpsc::UnboundedSender<TickStorage>,
+) -> impl FnMut(&mut World, &mut engine_host::Ctx<World, String>, engine_host::Frame) + Send {
     // The 1 Hz decision pass is due by clock time, so frames dropped after
     // a stall do not delay it: on schedule it still falls on every 25th
     // frame, and a replayed debug advance runs it exactly as often.
-    let mut next_decision = deadline;
-    // Source QueryTop1000 runs at start-up and every 3600 s.
-    crate::ranking::refresh_level_ranks(&world, &storage_url).await;
+    let mut next_decision: Option<Instant> = None;
     let mut rank_refresh_passes = 0_u32;
-    loop {
-        clock.sleep_until(deadline).await;
-        // The controlled debug clock replays every frame of an advance; the
-        // system clock drops a backlog instead of replaying it (engine_clock::pacing).
-        let (next, dropped) =
-            SOURCE_WORLD_PACING.next_deadline(deadline, clock.now(), !debug_simulation);
-        if dropped > 0 {
-            tracing::warn!(
-                dropped_frames = dropped,
-                late_ms = dropped * SOURCE_WORLD_PACING.frame().as_millis() as u64,
-                "world tick loop fell behind; resuming from now instead of replaying missed frames"
-            );
-        }
-        let frame_at = deadline;
-        deadline = next;
-        tick_npc_movement(&world).await;
-        let decision_due = frame_at >= next_decision;
+    move |world, ctx, frame| {
+        tick_npc_movement_in(world);
+        let decision_due = next_decision.is_none_or(|due| frame.due >= due);
         if decision_due {
-            next_decision = frame_at + std::time::Duration::from_secs(1);
-        }
-        if decision_due {
+            next_decision = Some(frame.due + std::time::Duration::from_secs(1));
             rank_refresh_passes = (rank_refresh_passes + 1) % 3_600;
             if rank_refresh_passes == 0 {
+                request_tick_storage(world, &storage, TickStorage::RefreshRanks);
+            }
+            let (reset_source_rewards, global_experience) = decision_tick_in(world);
+            if reset_source_rewards {
+                clear_task_rewards_when_free(world, ctx);
+            }
+            if let Some(value) = global_experience {
+                request_tick_storage(world, &storage, TickStorage::GlobalExperience(value));
+            }
+        }
+        if world.debug_simulation {
+            // Acknowledged once movement, the ordinary 1 Hz AI pass, and any
+            // resulting transaction are done. Direct debug tick_once calls
+            // cannot advance this marker or manufacture natural timer evidence.
+            world
+                .debug_world_tick_phase
+                .frame_ran(frame.next, next_decision, decision_due);
+        }
+    }
+}
+
+/// Hand `request` to the tick's storage helper; in debug simulation the
+/// frames are acknowledged once it is done.
+fn request_tick_storage(
+    world: &mut World,
+    storage: &tokio::sync::mpsc::UnboundedSender<TickStorage>,
+    request: TickStorage,
+) {
+    if storage.send(request).is_ok() && world.debug_simulation {
+        world.debug_world_tick_phase.work_started();
+    }
+}
+
+/// The daily task-reward clear. Death scripts and task scripts hold the
+/// script gate until their character's save commits; the clear waits for
+/// the gate so a failed script's rollback cannot bring the rewards back.
+fn clear_task_rewards_when_free(world: &mut World, ctx: &mut engine_host::Ctx<World, String>) {
+    let key = crate::script_gate::KEY.to_owned();
+    if !ctx.is_gated(&key) {
+        world.source_death_scripts.clear_task_rewards();
+        return;
+    }
+    if world.debug_simulation {
+        world.debug_world_tick_phase.work_started();
+    }
+    ctx.after(key, |world, _| {
+        world.source_death_scripts.clear_task_rewards();
+        if world.debug_simulation {
+            world.debug_world_tick_phase.work_finished();
+        }
+    });
+}
+
+/// The world tick's storage work, in the order the frames asked for it.
+async fn tick_storage(
+    world: SharedWorld,
+    storage_url: String,
+    mut requests: tokio::sync::mpsc::UnboundedReceiver<TickStorage>,
+) {
+    while let Some(request) = requests.recv().await {
+        match request {
+            TickStorage::RefreshRanks => {
                 crate::ranking::refresh_level_ranks(&world, &storage_url).await;
             }
-        }
-        if let Some(value) = if decision_due {
-            tick_once(&world).await
-        } else {
-            None
-        } {
-            match crate::session::commit_global_experience_to_all(&world, &storage_url, value).await
-            {
-                Ok(recipients) => {
-                    tracing::info!(
-                        value,
-                        recipients,
-                        "Committed source AddExpToAll minute-script pass"
-                    );
-                }
-                Err(error) => {
-                    tracing::warn!(
-                        value,
-                        %error,
-                        "Source AddExpToAll minute-script pass rolled back"
-                    );
+            TickStorage::GlobalExperience(value) => {
+                match crate::session::commit_global_experience_to_all(&world, &storage_url, value)
+                    .await
+                {
+                    Ok(recipients) => {
+                        tracing::info!(
+                            value,
+                            recipients,
+                            "Committed source AddExpToAll minute-script pass"
+                        );
+                    }
+                    Err(error) => {
+                        tracing::warn!(
+                            value,
+                            %error,
+                            "Source AddExpToAll minute-script pass rolled back"
+                        );
+                    }
                 }
             }
         }
-        if debug_simulation {
-            // Acknowledge after movement, the ordinary 1 Hz AI pass, and any
-            // resulting transaction. Direct debug tick_once calls cannot
-            // advance this marker or manufacture natural timer evidence.
-            let mut world = world.lease().await;
-            let phase = &mut world.debug_world_tick_phase;
-            phase.completed_frames = phase.completed_frames.saturating_add(1);
-            if decision_due {
-                phase.completed_ai_passes = phase.completed_ai_passes.saturating_add(1);
-            }
-            phase.next_frame_deadline = Some(deadline);
-            phase.next_ai_deadline = Some(next_decision);
+        let mut world = world.lease().await;
+        if world.debug_simulation {
+            world.debug_world_tick_phase.work_finished();
         }
     }
 }
