@@ -14151,6 +14151,14 @@ pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
     w.maps = maps;
 }
 
+/// The source server's 25 Hz world frame. Like its frame loop, which never
+/// replayed lost frames, the system clock drops a backlog of more than 1 s.
+pub(crate) const SOURCE_WORLD_PACING: engine_clock::pacing::Pacing =
+    engine_clock::pacing::Pacing::new(
+        std::time::Duration::from_millis(40),
+        std::time::Duration::from_secs(1),
+    );
+
 pub async fn tick_loop(world: SharedWorld, storage_url: String) {
     let (clock, debug_simulation) = {
         let world = world.lock().await;
@@ -14166,11 +14174,11 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String) {
         // The controlled debug clock replays every frame of an advance; the
         // system clock drops a backlog instead of replaying it (engine_clock::pacing).
         let (next, dropped) =
-            engine_clock::pacing::next_deadline(deadline, clock.now(), !debug_simulation);
+            SOURCE_WORLD_PACING.next_deadline(deadline, clock.now(), !debug_simulation);
         if dropped > 0 {
             tracing::warn!(
                 dropped_frames = dropped,
-                late_ms = (dropped * 40),
+                late_ms = dropped * SOURCE_WORLD_PACING.frame().as_millis() as u64,
                 "world tick loop fell behind; resuming from now instead of replaying missed frames"
             );
         }
