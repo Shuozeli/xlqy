@@ -120,6 +120,8 @@ mod global_experience_owner_tests;
 #[cfg(test)]
 mod global_item_owner_tests;
 #[cfg(test)]
+mod teammate_owner_tests;
+#[cfg(test)]
 mod friend_owner_tests;
 #[cfg(test)]
 mod takeover_rebind_tests;
@@ -8415,27 +8417,20 @@ async fn advance_remote_recall_event(
     })
 }
 
-/// Prepare the exact selected-server teammate task-state writes inside the
-/// target character's owning session. The target remains private until the
-/// initiating session atomically saves both character rows.
-async fn advance_remote_teammate_mutation_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::RemoteTeammateMutationRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::RemoteTeammateMutationRequest {
-        actor_name,
-        actor_map,
-        party_id,
-        mutations,
-        response,
-    } = request;
+/// One teammate's side of a remote teammate mutation, planned on its world
+/// copy (stage 3a): what the teammate's owner used to prepare. `Err` with an
+/// empty message is the source's silent no-op (the teammate is left out);
+/// any other message rejects the actor's command.
+fn plan_teammate_mutation_in(
+    world: &crate::world::World,
+    player: &PlayerState,
+    actor_name: String,
+    actor_map: String,
+    party_id: String,
+    mutations: Vec<crate::task_ir::TaskTeammateMutation>,
+) -> std::result::Result<TeammatePlan, String> {
     if actor_name == player.name || mutations.is_empty() {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
     let party_experience_only = mutations.iter().all(|mutation| {
         matches!(
@@ -8459,14 +8454,10 @@ async fn advance_remote_teammate_mutation_event(
             )
         })
     {
-        let _ = response.send(Err(
-            "global relationship release cannot share a teammate mutation batch".into(),
-        ));
-        return Ok(Vec::new());
+        return Err("global relationship release cannot share a teammate mutation batch".into());
     }
 
     let (eligible, actor_snapshot, mut dialogue_after) = {
-        let world = world.lease().await;
         let actor_snapshot = world.online.get(&actor_name).cloned();
         let actor_party = world.parties.find_by_member(&actor_name);
         let target_party = world.parties.find_by_member(&player.name);
@@ -8514,8 +8505,7 @@ async fn advance_remote_teammate_mutation_event(
         )
     };
     if !eligible {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
 
     let mut target = player.clone();
@@ -8547,8 +8537,7 @@ async fn advance_remote_teammate_mutation_event(
                     {
                         Ok(()) => added_tasks.push(name.clone()),
                         Err(error) => {
-                            let _ = response.send(Err(error.to_string()));
-                            return Ok(Vec::new());
+                            return Err(error.to_string());
                         }
                     }
                 }
@@ -8600,8 +8589,7 @@ async fn advance_remote_teammate_mutation_event(
                     // A required pair change rejects the complete target
                     // batch. Another accepted teammate mutation must never
                     // disguise this race and allow one-sided actor state.
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 // The selected server checks only the actor's existing
                 // partner string. It intentionally overwrites any target
@@ -8628,8 +8616,7 @@ async fn advance_remote_teammate_mutation_event(
                         && actor.gender != target.gender
                         && target.partner == actor_name
                 }) {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 // The Windows host deliberately does not inspect the
                 // target's existing marriage flag.
@@ -8657,8 +8644,7 @@ async fn advance_remote_teammate_mutation_event(
                         && target.master.is_empty()
                         && target.prentice.is_empty()
                 }) {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 target.master.clone_from(&actor_name);
                 accepted_any = true;
@@ -8672,8 +8658,7 @@ async fn advance_remote_teammate_mutation_event(
                     || target.level < 30
                     || target.master != actor_name
                 {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 target.master.clear();
                 accepted_any = true;
@@ -8727,8 +8712,7 @@ async fn advance_remote_teammate_mutation_event(
                         })
                     });
                 let Some(index) = selected else {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 };
                 let selected = target.inventory.bag[index]
                     .as_ref()
@@ -8738,8 +8722,7 @@ async fn advance_remote_teammate_mutation_event(
                     || selected.expires_at_day != expected.expires_at_day
                     || crate::world::SourceItemAuditSnapshot::from_item(selected) != expected.audit
                 {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 let selected = target.inventory.bag[index]
                     .as_mut()
@@ -8758,14 +8741,12 @@ async fn advance_remote_teammate_mutation_event(
             }
             crate::task_ir::TaskTeammateMutation::GrantSourceItem { item }
             | crate::task_ir::TaskTeammateMutation::GrantTaskItem { item } => {
-                let world = world.lease().await;
                 if let Err(error) = crate::inventory::receive_source_item_to_bag(
                     &mut target.inventory,
                     &world.data.items,
                     item.clone(),
                 ) {
-                    let _ = response.send(Err(error.to_string()));
-                    return Ok(Vec::new());
+                    return Err(error.to_string());
                 }
                 accepted_any = true;
                 publish_inventory = true;
@@ -8773,134 +8754,125 @@ async fn advance_remote_teammate_mutation_event(
             }
         };
         if let Err(error) = result {
-            let _ = response.send(Err(error.to_string()));
-            return Ok(Vec::new());
+            return Err(error.to_string());
         }
     }
     // A relationship race after the actor's immutable VM snapshot is the
     // source silent no-op. Do not advance the target row revision merely
     // because a now-ineligible intent crossed the owner channel.
     if !accepted_any {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
     if publish_attributes {
-        // A world job (stage 3a-5, `session::world_job`).
-        world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            crate::equipment::recalculate_player(
-                &mut target,
-                &world.data.items,
-                crate::inventory::source_local_day(),
-            );
-            crate::effects::clamp_player_resources(&mut target, &world.data.skills);
-            world.data.mounts.synchronize_player(&mut target);
-        })
-        .await;
+        crate::equipment::recalculate_player(
+            &mut target,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        );
+        crate::effects::clamp_player_resources(&mut target, &world.data.skills);
+        world.data.mounts.synchronize_player(&mut target);
     }
 
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::RemoteTeammateMutationProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        publish_inventory,
+    Ok(TeammatePlan {
+        target,
+        dialogue_after,
+        added_tasks,
+        publish_task_snapshot,
+        publish_direct_state,
         publish_player_state,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
+        publish_gold,
+        publish_fame,
+        publish_inventory,
+        publish_attributes,
+        leveled_up,
+    })
+}
+
+/// What a planned teammate mutation changes and which updates its owner's
+/// client gets once the actor's transaction commits.
+struct TeammatePlan {
+    target: PlayerState,
+    dialogue_after: Option<crate::task_ir::TaskDialogueSession>,
+    added_tasks: Vec<String>,
+    publish_task_snapshot: bool,
+    publish_direct_state: bool,
+    publish_player_state: bool,
+    publish_gold: bool,
+    publish_fame: bool,
+    publish_inventory: bool,
+    publish_attributes: bool,
+    leveled_up: bool,
+}
+
+/// Put a committed teammate plan into the world with its revision (the
+/// teammate was held since the plan) and send the teammate's client its
+/// updates on its message lane.
+fn apply_teammate_mutation_in(world: &mut crate::world::World, plan: TeammatePlan, revision: i64) {
+    let name = plan.target.name.clone();
+    if !world.online.contains_key(&name) {
+        return;
     }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            // Reconcile the same post-commit acknowledgement race as remote
-            // recall: an advanced CAS row proves the initiating transaction
-            // committed even if its acknowledgement channel disappeared.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = target;
-        })
-    })
-    .await;
-    *revision = next_revision;
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-            world.task_dialogues.remove(&player.name);
-            if let Some(dialogue) = dialogue_after {
-                world.task_dialogues.insert(player.name.clone(), dialogue);
-            }
-        })
-    })
-    .await;
-
-    let mut messages = added_tasks
+    world.online.insert(name.clone(), plan.target.clone());
+    // The copy and its revision move together.
+    world.storage_revisions.insert(name.clone(), revision);
+    world.task_dialogues.remove(&name);
+    if let Some(dialogue) = plan.dialogue_after {
+        world.task_dialogues.insert(name.clone(), dialogue);
+    }
+    let player = plan.target;
+    let mut messages = plan
+        .added_tasks
         .into_iter()
-        .map(|name| S2cMsg::Chat {
+        .map(|task| S2cMsg::Chat {
             channel: xlqy3_shared::chat_channel::SYSTEM,
             from: String::new(),
             to: String::new(),
-            text: xlqy3_shared::tr!(fmt "你接到了『{name}』任务"),
+            text: xlqy3_shared::tr!(fmt "你接到了『{task}』任务"),
         })
         .collect::<Vec<_>>();
-    if publish_task_snapshot {
-        // The Windows hosts send NM_TASK_VAR/NM_TASK_LOG/增加任务/删除任务
-        // immediately. The web protocol publishes one final authoritative
-        // task snapshot after the atomic commit so intermediate states never
-        // leak.
-        messages.push(task_snapshot(player, world).await);
+    if plan.publish_task_snapshot {
+        // One final authoritative task snapshot after the atomic commit, so
+        // intermediate states never leak.
+        messages.push(crate::task_state::snapshot(&player, &world.data));
     }
-    if publish_inventory {
-        messages.push(inventory_update(player));
+    if plan.publish_inventory {
+        messages.push(inventory_update(&player));
     }
-    if publish_gold {
+    if plan.publish_gold {
         messages.push(S2cMsg::GoldUpdate {
             gold: player.gold,
             store_gold: player.store_gold,
         });
     }
-    if publish_fame {
+    if plan.publish_fame {
         messages.push(S2cMsg::PkUpdate {
             pk: player.pk,
             honor: player.honor,
             fame: player.fame,
         });
     }
-    if leveled_up {
+    if plan.leveled_up {
         messages.push(S2cMsg::LevelUp {
             level: player.level,
             base_pts: player.base_pts,
         });
-        messages
-            .push(crate::session::level_effect::publish_player_level_effect(player, world).await);
+        messages.push(crate::session::level_effect::publish_player_level_effect_in(&player, world));
     }
-    if publish_attributes {
-        messages.push(attr_update(player, world).await);
+    if plan.publish_attributes {
+        messages.push(crate::session::projection::attr_update_with(
+            &player,
+            &world.data,
+        ));
     }
-    if publish_direct_state {
-        // This is the existing web equivalent of NM_SPC_CHANGE/NM_SPC_FAVOR
-        // for the owning browser. Observer appearance is ordered separately
-        // by the initiating committed transaction.
-        messages.push(state_update(player, world).await);
+    if plan.publish_direct_state {
+        messages.push(crate::session::projection::state_update_with(
+            &player,
+            &world.data,
+        ));
     }
-    Ok(messages)
+    for message in messages {
+        world.mailboxes.messages.post(&name, message);
+    }
 }
 
 /// Execute one source `AddExpToAll` pass through every process-player owner.
@@ -9258,18 +9230,6 @@ pub(crate) async fn deliver_remote_recall_event(
                 publication.publish(world).await;
             }
             write_result
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareTeammateMutation(request) => {
-            let messages = advance_remote_teammate_mutation_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            )
-            .await?;
-            write_s2c_messages(writer, &messages)
         }
         crate::world::RemoteRecallSessionEvent::GuildProjection(event) => {
             world_job::run(world, player, |job_world, job_player| {
@@ -11500,9 +11460,19 @@ struct PreparedRemoteRecall {
     proposal: crate::world::RemoteRecallProposal,
 }
 
+/// One teammate's planned mutation (stage 3a): its row is written with the
+/// actor's, and its key is held until the command ends.
 struct PreparedRemoteTeammateMutation {
-    proposal: crate::world::RemoteTeammateMutationProposal,
+    plan: TeammatePlan,
+    target_account: String,
+    target_revision: i64,
+    _hold: world_job::storage::KeyHold,
 }
+
+/// How long a remote teammate mutation waits for a teammate's owner to
+/// finish a handler before leaving the teammate out (the old proposal
+/// round trip's limit and behaviour).
+const TEAMMATE_WAIT: Duration = Duration::from_secs(5);
 
 /// Post-commit observer publication for `SetPartnerBody` or a teammate EXP
 /// level-up. The target session owns and applies the state, while the
@@ -11654,7 +11624,7 @@ fn missing_required_remote_teammate_mutation_target(
     }
     let prepared_targets = prepared
         .iter()
-        .map(|prepared| prepared.proposal.target.name.as_str())
+        .map(|prepared| prepared.plan.target.name.as_str())
         .collect::<HashSet<_>>();
     required_targets
         .iter()
@@ -11667,7 +11637,7 @@ fn resolve_remote_teammate_audits(
 ) {
     let accepted_targets = prepared
         .iter()
-        .map(|prepared| prepared.proposal.target.name.as_str())
+        .map(|prepared| prepared.plan.target.name.as_str())
         .collect::<HashSet<_>>();
     let mut retained_publications = Vec::with_capacity(publications.len());
     for publication in publications.drain(..) {
@@ -12196,93 +12166,89 @@ async fn prepare_remote_teammate_mutation_intents(
                 crate::task_ir::TaskTeammateMutation::ReleaseMaster
             )
         });
-        let (sender, expected_account) = {
-            // A world job (stage 3a-5, `session::world_job`).
-            let job_result = world_job::on_world(world, |job_world| {
-                let world = &mut *job_world;
-                let sender = world
-                    .online
-                    .contains_key(&batch.target_name)
-                    .then(|| world.mailboxes.remote_recall.address(&batch.target_name))
-                    .flatten();
-                let account = world
-                    .process_player_account(&batch.target_name)
-                    .map(str::to_string);
-                (sender, account)
-            })
-            .await;
-            job_result
-        };
-        let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
+        // Hold the teammate (stage 3a): its owner runs no handler until this
+        // command ends. One that does not come free in time is left out, as
+        // an owner that did not answer was.
+        let Ok(hold) = tokio::time::timeout(
+            TEAMMATE_WAIT,
+            world_job::storage::gate_keys(world, vec![batch.target_name.clone()]),
+        )
+        .await
+        else {
             continue;
         };
-
-        let (proposal_tx, proposal_rx) = tokio::sync::oneshot::channel();
-        let request = crate::world::RemoteTeammateMutationRequest {
-            actor_name: actor.name.clone(),
-            actor_map: batch.actor_map.clone(),
-            party_id: batch.party_id,
-            mutations: batch.mutations,
-            response: proposal_tx,
-        };
-        if sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareTeammateMutation(request))
-            .is_err()
-        {
+        let actor_map = batch.actor_map.clone();
+        let target_name = batch.target_name.clone();
+        let planned = world_job::on_world(world, |world| {
+            let player = world.online.get(&batch.target_name)?.clone();
+            world.mailboxes.remote_recall.address(&batch.target_name)?;
+            let account = world.process_player_account(&batch.target_name)?.to_owned();
+            let revision = world.storage_revisions.get(&batch.target_name).copied()?;
+            let plan = plan_teammate_mutation_in(
+                world,
+                &player,
+                actor.name.clone(),
+                batch.actor_map,
+                batch.party_id,
+                batch.mutations,
+            );
+            Some((plan, account, revision))
+        })
+        .await;
+        let Some((plan, target_account, target_revision)) = planned else {
             continue;
-        }
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), proposal_rx).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) if message.is_empty() => continue,
-            Ok(Ok(Err(message))) => {
+        };
+        let plan = match plan {
+            Ok(plan) => plan,
+            Err(message) if message.is_empty() => continue,
+            Err(message) => {
                 reject_remote_teammate_mutation_proposals(prepared);
                 anyhow::bail!("remote teammate mutation rejected: {message}");
             }
-            Ok(Err(_)) | Err(_) => continue,
         };
-        let valid = proposal.target.name == batch.target_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && (global_relationship_release || proposal.target.map == batch.actor_map)
-            && (!makes_partner
-                || (proposal.target.partner == actor.name && proposal.target.favor == 0))
-            && (!frees_partner
-                || (proposal.target.partner.is_empty() && proposal.target.favor == 0))
-            && (!makes_marriage
-                || (proposal.target.married && proposal.target.partner == actor.name))
+        let valid = plan.target.name == target_name
+            && target_revision >= 0
+            && (global_relationship_release || plan.target.map == actor_map)
+            && (!makes_partner || (plan.target.partner == actor.name && plan.target.favor == 0))
+            && (!frees_partner || (plan.target.partner.is_empty() && plan.target.favor == 0))
+            && (!makes_marriage || (plan.target.married && plan.target.partner == actor.name))
             && (!frees_marriage
-                || (!proposal.target.married
-                    && proposal.target.partner.is_empty()
-                    && proposal.target.favor == 0))
-            && (!becomes_master || proposal.target.master == actor.name)
-            && (!releases_master || proposal.target.master.is_empty())
+                || (!plan.target.married
+                    && plan.target.partner.is_empty()
+                    && plan.target.favor == 0))
+            && (!becomes_master || plan.target.master == actor.name)
+            && (!releases_master || plan.target.master.is_empty())
             && (expected_partner_appearance.is_none()
                 || expected_partner_appearance.is_some_and(|appearance| {
-                    proposal.target.partner == actor.name
-                        && proposal.target.cloth_appearance == appearance
-                        && proposal.target.weapon_appearance == 0
-                        && proposal.target.mount_id == 0
-                        && !proposal.target.mount_active
-                        && proposal.target.speed == crate::mounts::SOURCE_BASE_SPEED
+                    plan.target.partner == actor.name
+                        && plan.target.cloth_appearance == appearance
+                        && plan.target.weapon_appearance == 0
+                        && plan.target.mount_id == 0
+                        && !plan.target.mount_active
+                        && plan.target.speed == crate::mounts::SOURCE_BASE_SPEED
                 }))
-            && proposal.publish_inventory == changes_inventory
-            && (!proposal.publish_player_state
+            && plan.publish_inventory == changes_inventory
+            && (!plan.publish_player_state
                 || expected_partner_appearance.is_some()
                 || adds_experience);
         if !valid {
-            let _ = proposal.commit.send(None);
             reject_remote_teammate_mutation_proposals(prepared);
             anyhow::bail!("remote teammate mutation returned an invalid owner proposal");
         }
-        prepared.push(PreparedRemoteTeammateMutation { proposal });
+        prepared.push(PreparedRemoteTeammateMutation {
+            plan,
+            target_account,
+            target_revision,
+            _hold: hold,
+        });
     }
     Ok(prepared)
 }
 
+/// Nothing was asked of the teammates: dropping the plans (and their holds)
+/// is the rejection.
 fn reject_remote_teammate_mutation_proposals(prepared: Vec<PreparedRemoteTeammateMutation>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
-    }
+    drop(prepared);
 }
 
 async fn commit_remote_teammate_mutation_proposals(
@@ -12309,9 +12275,9 @@ async fn commit_remote_teammate_mutation_proposals(
         }
         for prepared in &prepared {
             rows.push((
-                prepared.proposal.target_account.as_str(),
-                prepared.proposal.target_revision,
-                &prepared.proposal.target,
+                prepared.target_account.as_str(),
+                prepared.target_revision,
+                &prepared.plan.target,
             ));
         }
         save_players_request(world, storage_url, &rows).await
@@ -12323,31 +12289,35 @@ async fn commit_remote_teammate_mutation_proposals(
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<Vec<RemoteTeammatePlayerPublication>> {
-        anyhow::ensure!(
-            revisions.len() == prepared.len() + usize::from(actor_changed),
-            "atomic teammate mutation save returned an incomplete revision set"
+    if revisions.len() != prepared.len() + usize::from(actor_changed) {
+        return (
+            Err(anyhow::anyhow!(
+                "atomic teammate mutation save returned an incomplete revision set"
+            )),
+            hold,
         );
-        let mut revisions = revisions.into_iter();
-        if actor_changed {
-            *revision = revisions
-                .next()
-                .expect("validated atomic teammate mutation actor revision");
+    }
+    let mut revisions = revisions.into_iter();
+    if actor_changed {
+        *revision = revisions
+            .next()
+            .expect("validated atomic teammate mutation actor revision");
+    }
+    let publications = prepared
+        .iter()
+        .filter(|prepared| prepared.plan.publish_player_state)
+        .map(|prepared| RemoteTeammatePlayerPublication {
+            player: prepared.plan.target.clone(),
+        })
+        .collect();
+    let applied = prepared.into_iter().zip(revisions).collect::<Vec<_>>();
+    world_job::on_world(world, |world| {
+        for (prepared, target_revision) in applied {
+            apply_teammate_mutation_in(world, prepared.plan, target_revision);
         }
-        let publications = prepared
-            .iter()
-            .filter(|prepared| prepared.proposal.publish_player_state)
-            .map(|prepared| RemoteTeammatePlayerPublication {
-                player: prepared.proposal.target.clone(),
-            })
-            .collect();
-        for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
-            let _ = prepared.proposal.commit.send(Some(target_revision));
-        }
-        Ok(publications)
-    })();
-    (result, hold)
+    })
+    .await;
+    (Ok(publications), hold)
 }
 
 async fn prepare_remote_client_team_variable_intents(

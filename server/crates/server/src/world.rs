@@ -3034,33 +3034,6 @@ pub struct RemoteRecallRequest {
     pub response: oneshot::Sender<std::result::Result<RemoteRecallProposal, String>>,
 }
 
-#[derive(Debug)]
-pub struct RemoteTeammateMutationProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    /// Exact-teammate inventory hosts publish one final private authoritative
-    /// inventory snapshot only after the shared actor/target commit.
-    pub publish_inventory: bool,
-    /// `SetPartnerBody` and teammate EXP level-ups change the nearby-player
-    /// projection only after the initiating transaction commits. The actor
-    /// transaction owns that ordered map publication; the target owner still
-    /// owns the state.
-    pub publish_player_state: bool,
-    /// The actor acknowledges only after its row and this target row commit in
-    /// one storage transaction. `None` rejects the tentative target mutation.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct RemoteTeammateMutationRequest {
-    pub actor_name: String,
-    pub actor_map: String,
-    pub party_id: String,
-    pub mutations: Vec<crate::task_ir::TaskTeammateMutation>,
-    pub response: oneshot::Sender<std::result::Result<RemoteTeammateMutationProposal, String>>,
-}
-
 /// Absolute guild identity projection delivered to the character's owning
 /// session after an authoritative registry mutation. This prevents the next
 /// ordinary player publication from restoring a stale guild_name/place copy.
@@ -3077,7 +3050,6 @@ pub struct GuildProjectionSessionEvent {
 #[derive(Debug)]
 pub enum RemoteRecallSessionEvent {
     Prepare(RemoteRecallRequest),
-    PrepareTeammateMutation(RemoteTeammateMutationRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),
