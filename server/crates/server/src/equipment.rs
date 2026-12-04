@@ -1382,7 +1382,11 @@ mod tests {
         recalculate_player(&mut player, &catalogue, 20_000);
 
         // Act
-        let view = crate::world::player_view(&player, &crate::skills::SkillCatalogue::default());
+        let view = crate::world::player_view_with(
+            &player,
+            &crate::skills::SkillCatalogue::default(),
+            None,
+        );
 
         // Assert
         assert_eq!((view.cloth_class, view.weapon_class), (3, 4));

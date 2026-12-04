@@ -96,7 +96,7 @@ pub(super) async fn try_begin(
             }
             if let Some(map) = w.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &w.data.skills),
+                    npc: crate::world::player_view(player, &w.data),
                 });
                 map.broadcast(action.clone());
             }
@@ -235,7 +235,7 @@ pub(super) async fn complete(
     }
     if let Some(map) = w.maps.get(&player.map) {
         map.broadcast(S2cMsg::NpcChanged {
-            npc: crate::world::player_view(player, &w.data.skills),
+            npc: crate::world::player_view(player, &w.data),
         });
         map.broadcast(action.clone());
     }

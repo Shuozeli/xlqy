@@ -124,9 +124,7 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
 }
 
 fn snapshot_speed(player: &PlayerState, world: &World) -> u8 {
-    let root = data_dir().join("..");
-    let _ = crate::mount_render::initialize(&root.join("data"));
-    let frame = crate::snapshot::encode_world_snapshot(player, &[], None, &world.data.items, &[]);
+    let frame = crate::snapshot::encode_world_snapshot(player, &[], None, &world.data, &[]);
     let wrapper = flatbuffers::size_prefixed_root::<S2cWrapper>(&frame).expect("wrapper");
     let speed = wrapper
         .msg_as_s2c_world_snapshot()

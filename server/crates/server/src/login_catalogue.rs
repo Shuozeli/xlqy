@@ -39,6 +39,7 @@ impl LoginCatalogues {
             Arc<xlqy3_shared::models::NpcTemplate>,
         >,
         task_ir: &crate::task_ir::TaskIrCatalogue,
+        sprites: &crate::snapshot::ActorSpriteCatalogue,
     ) -> Self {
         let by_locale = catalogue_asset::LOCALES
             .iter()
@@ -49,6 +50,7 @@ impl LoginCatalogues {
                     crafting,
                     npc_templates,
                     task_ir,
+                    sprites,
                     *locale,
                 );
                 let delivered = delivered_frame(*locale, &frame);
@@ -101,6 +103,7 @@ pub fn frame_for_session(
             .task_ir
             .as_ref()
             .expect("runtime loads task IR before accepting clients"),
+        &world.data.sprites,
         locale,
     )))
 }
@@ -124,20 +127,20 @@ pub fn load(data: &Path) -> Result<LoginCatalogues> {
     // Shops register the cash-shop names on the item catalogue at runtime.
     crate::shop::ShopCatalogue::load(data, &items)?;
     let crafting = crate::crafting::CraftingCatalogue::load(data, &items)?;
+    let sprites = crate::snapshot::load_sprite_catalogue(data)?;
     Ok(LoginCatalogues::build(
         &items,
         &skills,
         &crafting,
         &npc_templates,
         &task_ir,
+        &sprites,
     ))
 }
 
 /// `--export-catalogue <assets>`: write `<assets>/catalogue/<locale>.fbs`
 /// for every locale from `data`. Returns (path, hash, bytes) per file.
 pub fn export(data: &Path, assets: &Path) -> Result<Vec<(PathBuf, u64, usize)>> {
-    crate::snapshot::initialize_sprite_catalogue(data)?;
-    crate::mount_render::initialize(data)?;
     write_assets(&load(data)?, assets)
 }
 

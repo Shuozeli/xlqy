@@ -1293,7 +1293,7 @@ where
                     &player,
                     &initial_npcs,
                     convo.as_ref(),
-                    &world.data.items,
+                    &world.data,
                     &world.data.source_portals.portal_markers(&player.map),
                 ),
             )

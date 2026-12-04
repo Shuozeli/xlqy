@@ -88,7 +88,7 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
         receivers.push((name, receiver));
     }
     let mut map_events = world.maps[&actor.map].subscribe();
-    let actor_view = player_view(&actor, &world.data.skills);
+    let actor_view = player_view(&actor, &world.data);
     let mut near_visibility =
         SessionVisibility::new("近非队友", &actor.map, 128, 16, &[actor_view]);
     let mut far_visibility = SessionVisibility::new("远队友", &actor.map, 5_000, 16, &[]);
@@ -228,7 +228,7 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
         .messages
         .attach(actor.name.clone(), owner_sender);
     let mut map_events = world.maps[&actor.map].subscribe();
-    let actor_view = player_view(&actor, &world.data.skills);
+    let actor_view = player_view(&actor, &world.data);
     let mut peer_visibility = SessionVisibility::new("旁观者", &actor.map, 128, 16, &[actor_view]);
     let mut owner_visibility =
         SessionVisibility::new(&actor.name, &actor.map, actor.x, actor.y, &[]);
@@ -294,7 +294,7 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         receivers.push((name, receiver));
     }
     let mut events = world.maps[&actor.map].subscribe();
-    let actor_view = player_view(&actor, &world.data.skills);
+    let actor_view = player_view(&actor, &world.data);
     let mut near = SessionVisibility::new("近队友", &actor.map, 128, 16, &[actor_view]);
     let mut far = SessionVisibility::new("远队友", &actor.map, 5_000, 16, &[]);
 

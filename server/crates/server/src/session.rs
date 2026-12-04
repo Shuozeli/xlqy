@@ -519,7 +519,7 @@ fn republish_guild_label(world: &mut crate::world::World, target_name: &str) {
     let Some(target) = world.online.get(target_name).cloned() else {
         return;
     };
-    let view = crate::world::player_view(&target, &world.data.skills);
+    let view = crate::world::player_view(&target, &world.data);
     if let Some(map) = world.maps.get(&target.map) {
         map.broadcast(xlqy3_shared::models::S2cMsg::NpcChanged { npc: view });
     }
@@ -644,13 +644,13 @@ pub(crate) async fn register_online_player(
     );
     if let Some(map) = world.maps.get(&player.map) {
         map.broadcast(S2cMsg::NpcSpawned {
-            npc: crate::world::player_view(player, &world.data.skills),
+            npc: crate::world::player_view(player, &world.data),
         });
     }
     world.publish_distant_team_actor_event(
         player,
         &S2cMsg::NpcSpawned {
-            npc: crate::world::player_view(player, &world.data.skills),
+            npc: crate::world::player_view(player, &world.data),
         },
     );
     world.set_guild_member_presence(player, true);
@@ -3162,7 +3162,9 @@ fn joining_observer_receives_only_visible_persistent_expression_poses() {
         .collect();
     let visible = [visible_player, idle_player]
         .into_iter()
-        .map(|player| crate::world::player_view(&player, &crate::skills::SkillCatalogue::default()))
+        .map(|player| {
+            crate::world::player_view_with(&player, &crate::skills::SkillCatalogue::default(), None)
+        })
         .collect::<Vec<_>>();
 
     // Act
@@ -3951,11 +3953,11 @@ pub(crate) async fn advance_basic_attack(
         if let Some(map) = world.maps.get(&player.map) {
             let event = if before.map != player.map {
                 S2cMsg::NpcSpawned {
-                    npc: crate::world::player_view(player, &world.data.skills),
+                    npc: crate::world::player_view(player, &world.data),
                 }
             } else {
                 S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data.skills),
+                    npc: crate::world::player_view(player, &world.data),
                 }
             };
             map.broadcast(event);
@@ -4625,8 +4627,8 @@ async fn advance_effect_tick_inner(
 
     {
         let mut world = world.lock().await;
-        let observer_changed = crate::world::player_view(&before, &world.data.skills)
-            != crate::world::player_view(player, &world.data.skills);
+        let observer_changed = crate::world::player_view(&before, &world.data)
+            != crate::world::player_view(player, &world.data);
         if world.online.contains_key(&player.name) {
             world.online.insert(player.name.clone(), player.clone());
         }
@@ -4657,7 +4659,7 @@ async fn advance_effect_tick_inner(
             if let Some(map) = world.maps.get(&player.map) {
                 if observer_changed {
                     map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &world.data.skills),
+                        npc: crate::world::player_view(player, &world.data),
                     });
                 }
             }
@@ -4734,7 +4736,7 @@ async fn advance_effect_tick_inner(
             let world = world.lock().await;
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data.skills),
+                    npc: crate::world::player_view(player, &world.data),
                 });
             }
         }
@@ -5180,7 +5182,7 @@ async fn complete_pending_resource_action(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.data.skills);
+                let view = crate::world::player_view(player, &w.data);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(action.clone());
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
@@ -5309,7 +5311,7 @@ async fn complete_pending_resource_action(
         if w.online.contains_key(&player.name) {
             w.online.insert(player.name.clone(), player.clone());
         }
-        let player_view = crate::world::player_view(player, &w.data.skills);
+        let player_view = crate::world::player_view(player, &w.data);
         let map = w
             .maps
             .get(&pending.map_id)
@@ -5680,7 +5682,7 @@ pub(crate) async fn advance_npc_hit(
                 map.broadcast(death.clone());
             }
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &world.data.skills),
+                npc: crate::world::player_view(player, &world.data),
             });
         }
         if let Some(team_update) = team_update {
@@ -5693,7 +5695,7 @@ pub(crate) async fn advance_npc_hit(
         direct.push(death);
     }
     if knocked_off_mount {
-        direct.push(mount_appearance(player));
+        direct.push(mount_appearance(player, &world.lock().await.data));
     }
     direct.push(state_update(player, world).await);
     if npc_hit_armour_wear.durability_changed && !died {
@@ -6242,7 +6244,7 @@ pub(crate) async fn advance_pvp_hit(
             world.online.insert(player.name.clone(), player.clone());
         }
         let team_update = world.sync_party_player_projection(player);
-        let player_view = crate::world::player_view(player, &world.data.skills);
+        let player_view = crate::world::player_view(player, &world.data);
         if let Some(map) = world.maps.get_mut(&player.map) {
             let mut rng = rand::thread_rng();
             for item in &penalty.dropped {
@@ -6375,7 +6377,7 @@ pub(crate) async fn advance_pvp_hit(
         direct.push(friend_relations_message(player));
     }
     if knocked_off_mount {
-        direct.push(mount_appearance(player));
+        direct.push(mount_appearance(player, &world.lock().await.data));
     }
     direct.push(state_update(player, world).await);
     if pvp_armour_wear.durability_changed && !died {
@@ -6544,12 +6546,12 @@ async fn advance_player_skill_effect(
             }
         }
         let team_update = world.sync_party_player_projection(player);
-        if crate::world::player_view(&before, &world.data.skills)
-            != crate::world::player_view(player, &world.data.skills)
+        if crate::world::player_view(&before, &world.data)
+            != crate::world::player_view(player, &world.data)
         {
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data.skills),
+                    npc: crate::world::player_view(player, &world.data),
                 });
             }
         }
@@ -7853,7 +7855,7 @@ async fn advance_global_experience_event(
         if leveled_up {
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(player, &world.data.skills),
+                    npc: crate::world::player_view(player, &world.data),
                 });
             }
         }
@@ -9911,7 +9913,7 @@ pub(crate) async fn advance_combat_reward(
         let world = world.lock().await;
         if let Some(map) = world.maps.get(&player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(player, &world.data.skills),
+                npc: crate::world::player_view(player, &world.data),
             });
         }
     }
@@ -10441,7 +10443,7 @@ impl SkillRelocationPublication {
             let id = crate::world::player_entity_id(&self.player.name);
             map.broadcast(S2cMsg::NpcDespawned { id });
             map.broadcast(S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.data.skills),
+                npc: crate::world::player_view(&self.player, &world.data),
             });
         }
         if let Some(team_update) = team_update {
@@ -11867,7 +11869,7 @@ impl PlayerStatePublication {
         // run, so consulting it here suppresses the exact observer transition
         // this publication is responsible for (for example, starting a stall).
         let observer_changed =
-            player_observer_projection_changed(before, &self.player, &world.data.skills);
+            player_observer_projection_changed(before, &self.player, &world.data);
         tracing::debug!(
             player = %self.player.name,
             before_on_sale = before.on_sale,
@@ -11885,7 +11887,7 @@ impl PlayerStatePublication {
         if observer_changed {
             if let Some(map) = world.maps.get(&self.player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
-                    npc: crate::world::player_view(&self.player, &world.data.skills),
+                    npc: crate::world::player_view(&self.player, &world.data),
                 });
             }
         }
@@ -11898,9 +11900,9 @@ impl PlayerStatePublication {
 fn player_observer_projection_changed(
     before: &PlayerState,
     after: &PlayerState,
-    skills: &crate::skills::SkillCatalogue,
+    data: &crate::world::GameData,
 ) -> bool {
-    crate::world::player_view(before, skills) != crate::world::player_view(after, skills)
+    crate::world::player_view(before, data) != crate::world::player_view(after, data)
 }
 
 #[cfg(test)]
@@ -11916,12 +11918,17 @@ fn observer_projection_detects_vending_but_not_private_economy_changes() {
     vending.sale_ad = "好货".into();
     let mut private_inventory = before.clone();
     private_inventory.gold = 9_999;
-    let skills = crate::skills::SkillCatalogue::default();
+    let world = crate::world::World::new(
+        Default::default(),
+        crate::skills::SkillCatalogue::default(),
+        crate::passability::PassabilityMap::new(),
+        Default::default(),
+    );
 
     // Act
-    let vending_changed = player_observer_projection_changed(&before, &vending, &skills);
+    let vending_changed = player_observer_projection_changed(&before, &vending, &world.data);
     let private_inventory_changed =
-        player_observer_projection_changed(&before, &private_inventory, &skills);
+        player_observer_projection_changed(&before, &private_inventory, &world.data);
 
     // Assert
     assert!(vending_changed);
@@ -11945,7 +11952,7 @@ impl RemoteTeammatePlayerPublication {
         let team_update = world.sync_party_player_projection(&self.player);
         if let Some(map) = world.maps.get(&self.player.map) {
             map.broadcast(S2cMsg::NpcChanged {
-                npc: crate::world::player_view(&self.player, &world.data.skills),
+                npc: crate::world::player_view(&self.player, &world.data),
             });
         }
         if let Some(team_update) = team_update {
@@ -12014,13 +12021,13 @@ impl TeleportPublication {
         let team_update = world.sync_party_player_projection(&self.player);
         if let Some(map) = world.maps.get(&self.player.map) {
             map.broadcast(S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.data.skills),
+                npc: crate::world::player_view(&self.player, &world.data),
             });
         }
         world.publish_distant_team_actor_event(
             &self.player,
             &S2cMsg::NpcSpawned {
-                npc: crate::world::player_view(&self.player, &world.data.skills),
+                npc: crate::world::player_view(&self.player, &world.data),
             },
         );
         if let Some(team_update) = team_update {
@@ -12877,7 +12884,7 @@ pub(crate) async fn handle_assistant_tick(
                 w.online.insert(player.name.clone(), player.clone());
             }
             if moved {
-                let view = crate::world::player_view(player, &w.data.skills);
+                let view = crate::world::player_view(player, &w.data);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
@@ -17504,12 +17511,12 @@ async fn handle_msg_inner(
             if state_changed {
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged {
-                        npc: crate::world::player_view(player, &w.data.skills),
+                        npc: crate::world::player_view(player, &w.data),
                     });
                 }
             }
             drop(w);
-            send!(writer, mount_appearance(player));
+            send!(writer, mount_appearance(player, &world.lock().await.data));
             send!(writer, state_update(player, world).await);
         }
         C2sMsg::SetPkMode { mode } => {
@@ -17526,7 +17533,7 @@ async fn handle_msg_inner(
                     }
                     if let Some(map) = world.maps.get(&player.map) {
                         map.broadcast(S2cMsg::NpcChanged {
-                            npc: crate::world::player_view(player, &world.data.skills),
+                            npc: crate::world::player_view(player, &world.data),
                         });
                     }
                     drop(world);
@@ -17766,7 +17773,7 @@ async fn handle_msg_inner(
                     let items = w.visible_floor_items_at(&player.map, player.x, player.y);
                     if let Some(map) = w.maps.get(&player.map) {
                         map.broadcast(S2cMsg::NpcChanged {
-                            npc: crate::world::player_view(player, &w.data.skills),
+                            npc: crate::world::player_view(player, &w.data),
                         });
                     }
                     (view, entities, items)
@@ -18257,7 +18264,7 @@ async fn handle_msg_inner(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.data.skills);
+                let view = crate::world::player_view(player, &w.data);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
@@ -19318,7 +19325,7 @@ async fn handle_msg_inner(
                     );
                     send!(writer, inventory_update(player));
                     if equipment_move {
-                        send!(writer, mount_appearance(player));
+                        send!(writer, mount_appearance(player, &world.lock().await.data));
                         send!(writer, attr_update(player, world).await);
                         send!(writer, state_update(player, world).await);
                     }
@@ -19373,7 +19380,7 @@ async fn handle_msg_inner(
                         )
                     );
                     send!(writer, inventory_update(player));
-                    send!(writer, mount_appearance(player));
+                    send!(writer, mount_appearance(player, &world.lock().await.data));
                     send!(writer, attr_update(player, world).await);
                     send!(writer, state_update(player, world).await);
                 }
@@ -19436,7 +19443,7 @@ async fn handle_msg_inner(
                         )
                     );
                     send!(writer, inventory_update(player));
-                    send!(writer, mount_appearance(player));
+                    send!(writer, mount_appearance(player, &world.lock().await.data));
                     send!(writer, attr_update(player, world).await);
                     send!(writer, state_update(player, world).await);
                 }
@@ -22206,7 +22213,7 @@ async fn handle_msg_inner(
                 if w.online.contains_key(&player.name) {
                     w.online.insert(player.name.clone(), player.clone());
                 }
-                let view = crate::world::player_view(player, &w.data.skills);
+                let view = crate::world::player_view(player, &w.data);
                 if let Some(map) = w.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                     map.broadcast(action.clone());

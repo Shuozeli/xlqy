@@ -91,7 +91,7 @@ async fn chinese_name_round_trips_through_create_select_and_snapshot() {
     let snapshot = {
         let world = world.lock().await;
         decode_s2c(&encode_s2c(&S2cMsg::NpcSpawned {
-            npc: player_view(&selected.player, &world.data.skills),
+            npc: player_view(&selected.player, &world.data),
         }))
         .unwrap()
     };

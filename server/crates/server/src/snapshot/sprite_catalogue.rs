@@ -14,6 +14,7 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+#[cfg(test)]
 use std::sync::OnceLock;
 
 use anyhow::{bail, Context, Result};
@@ -91,22 +92,38 @@ pub(crate) struct ActorSpriteCatalogue {
 
 // ── runtime access ───────────────────────────────────────────────────────────
 
-static CATALOGUE: OnceLock<ActorSpriteCatalogue> = OnceLock::new();
-
-/// Load `data/sprites/actor_sprites.json` once at startup. Missing, malformed,
-/// unknown-version or empty catalogues fail closed.
-pub(crate) fn initialize(data_dir: &Path) -> Result<usize> {
-    let catalogue = load(data_dir)?;
-    let count = catalogue.enemies.len()
-        + catalogue.npcs.len()
-        + catalogue.supplemental.len()
-        + catalogue.players.len();
-    CATALOGUE
-        .set(catalogue)
-        .map_err(|_| anyhow::anyhow!("actor sprite catalogue was initialized twice"))?;
-    Ok(count)
+/// The catalogue a new world starts with (`GameData::sprites`): empty until
+/// start-up loads it; unit tests read the repository catalogue.
+pub(crate) fn initial() -> std::sync::Arc<ActorSpriteCatalogue> {
+    #[cfg(test)]
+    {
+        std::sync::Arc::clone(test_catalogue_shared())
+    }
+    #[cfg(not(test))]
+    {
+        std::sync::Arc::default()
+    }
 }
 
+/// The repository catalogue, loaded once for unit tests.
+#[cfg(test)]
+pub(crate) fn test_catalogue() -> &'static ActorSpriteCatalogue {
+    test_catalogue_shared()
+}
+
+#[cfg(test)]
+fn test_catalogue_shared() -> &'static std::sync::Arc<ActorSpriteCatalogue> {
+    static CATALOGUE: OnceLock<std::sync::Arc<ActorSpriteCatalogue>> = OnceLock::new();
+    CATALOGUE.get_or_init(|| {
+        std::sync::Arc::new(
+            load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
+                .expect("repository actor sprite catalogue"),
+        )
+    })
+}
+
+/// Load `data/sprites/actor_sprites.json` at startup. Missing, malformed,
+/// unknown-version or empty catalogues fail closed.
 pub(crate) fn load(data_dir: &Path) -> Result<ActorSpriteCatalogue> {
     let path = data_dir.join(CATALOGUE_RELATIVE_PATH);
     let raw = std::fs::read(&path)
@@ -126,56 +143,75 @@ pub(crate) fn load(data_dir: &Path) -> Result<ActorSpriteCatalogue> {
     Ok(catalogue)
 }
 
-fn catalogue() -> &'static ActorSpriteCatalogue {
-    if let Some(catalogue) = CATALOGUE.get() {
-        return catalogue;
+impl ActorSpriteCatalogue {
+    /// Entries of every kind (logged at startup).
+    pub(crate) fn entry_count(&self) -> usize {
+        self.enemies.len() + self.npcs.len() + self.supplemental.len() + self.players.len()
     }
-    #[cfg(test)]
-    {
-        CATALOGUE.get_or_init(|| {
-            load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
-                .expect("repository actor sprite catalogue")
-        })
+
+    pub(crate) fn player_metadata(&self, variant: &str) -> PlayerSpriteMetadata {
+        self.players
+            .get(variant)
+            .cloned()
+            .unwrap_or_else(|| PlayerSpriteMetadata {
+                center_y: 160.0,
+                first_frame_offset_y_by_direction: Vec::new(),
+                actions: Vec::new(),
+            })
     }
-    #[cfg(not(test))]
-    {
-        // Snapshot helpers only run after startup initialization.
-        static EMPTY: OnceLock<ActorSpriteCatalogue> = OnceLock::new();
-        EMPTY.get_or_init(ActorSpriteCatalogue::default)
+
+    /// Enemy sprites keyed by stable CHR identity as well as source
+    /// names/aliases.
+    ///
+    /// Names are presentation data and task scripts routinely instantiate
+    /// one CHR under a different name. CHR therefore has priority at lookup
+    /// time; aliases remain only for old snapshots that did not carry
+    /// `chr_file`.
+    pub(crate) fn enemies(&self) -> &BTreeMap<String, SpriteDesc> {
+        &self.enemies
     }
-}
 
-pub(crate) fn player_sprite_metadata(variant: &str) -> PlayerSpriteMetadata {
-    catalogue()
-        .players
-        .get(variant)
-        .cloned()
-        .unwrap_or_else(|| PlayerSpriteMetadata {
-            center_y: 160.0,
-            first_frame_offset_y_by_direction: Vec::new(),
-            actions: Vec::new(),
-        })
-}
+    /// NPC sprites keyed by CHR_FILE.
+    pub(crate) fn npcs(&self) -> &BTreeMap<String, SpriteDesc> {
+        &self.npcs
+    }
 
-/// Enemy sprites keyed by stable CHR identity as well as source names/aliases.
-///
-/// Names are presentation data and task scripts routinely instantiate one CHR
-/// under a different name. CHR therefore has priority at lookup time; aliases
-/// remain only for old snapshots that did not carry `chr_file`.
-pub(crate) fn enemy_sprites() -> &'static BTreeMap<String, SpriteDesc> {
-    &catalogue().enemies
-}
+    /// Actor CHRs are shared across source categories: task enemies
+    /// regularly use an animal/pet visual, and a dialogue NPC can become a
+    /// combat actor. Keep those identities reusable instead of duplicating
+    /// name aliases.
+    pub(crate) fn supplemental(&self) -> &BTreeMap<String, SpriteDesc> {
+        &self.supplemental
+    }
 
-/// NPC sprites keyed by CHR_FILE.
-pub(crate) fn npc_sprites() -> &'static BTreeMap<String, SpriteDesc> {
-    &catalogue().npcs
-}
-
-/// Actor CHRs are shared across source categories: task enemies regularly use
-/// an animal/pet visual, and a dialogue NPC can become a combat actor. Keep
-/// those identities reusable instead of duplicating name aliases.
-pub(crate) fn supplemental_chr_sprites() -> &'static BTreeMap<String, SpriteDesc> {
-    &catalogue().supplemental
+    /// Resolve by stable CHR across actor catalogues; source name is
+    /// legacy-only.
+    pub(crate) fn resolve(&self, kind: &str, name: &str, chr_file: &str) -> Option<SpriteDesc> {
+        let chr_key = sprite_chr_key(chr_file);
+        match kind {
+            "enemy" | "corpse" => self
+                .enemies()
+                .get(&chr_key)
+                .or_else(|| self.supplemental().get(&chr_key))
+                .or_else(|| self.enemies().get(name))
+                .cloned(),
+            // Source resource nodes are TaskObject actors, but their CHRs live in
+            // the same extracted manifest as ordinary map NPCs. Keep the typed
+            // interaction kind (`task`) while resolving presentation by CHR.
+            "npc" | "task" => self
+                .npcs()
+                .get(&chr_key)
+                .or_else(|| self.enemies().get(&chr_key))
+                .or_else(|| self.supplemental().get(&chr_key))
+                .cloned(),
+            "pet" | "summon" => self
+                .supplemental()
+                .get(&chr_key)
+                .or_else(|| self.enemies().get(&chr_key))
+                .cloned(),
+            _ => None,
+        }
+    }
 }
 
 pub(crate) fn sprite_frame_base(category: &str, id: &str) -> String {

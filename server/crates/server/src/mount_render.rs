@@ -1,10 +1,6 @@
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
-use std::{
-    collections::BTreeMap,
-    path::Path,
-    sync::OnceLock,
-};
+use std::{collections::BTreeMap, path::Path};
 
 const SOURCE_SCHEMA_VERSION: u32 = 2;
 const SOURCE_MOUNTED_Z_OFFSET: u32 = 60;
@@ -66,11 +62,10 @@ struct SheetLayer {
     first_frame_offset_y_by_direction: Vec<i32>,
 }
 
-struct MountRenderState {
+/// The validated mount sprite declaration (`GameData::mount_render`).
+pub struct MountRenderer {
     catalogue: MountRenderCatalogue,
 }
-
-static STATE: OnceLock<MountRenderState> = OnceLock::new();
 
 pub use xlqy3_shared::mount_appearance::MountSpriteDescriptor;
 
@@ -194,9 +189,59 @@ fn validate_sheet(layer: &SheetLayer, context: &str) -> Result<()> {
     Ok(())
 }
 
-/// Load the data-only mount sprite declaration (`data/items/mounts.json`).
-/// Clients composite the frames from their own package sheets.
-pub fn initialize(data_dir: &Path) -> Result<()> {
+impl MountRenderer {
+    /// Load the data-only mount sprite declaration (`data/items/mounts.json`).
+    /// Clients composite the frames from their own package sheets.
+    pub fn load(data_dir: &Path) -> Result<Self> {
+        load(data_dir)
+    }
+
+    /// The mounted composite of a rider, when the mount and rider are
+    /// declared.
+    pub fn descriptor(
+        &self,
+        profession: xlqy3_shared::models::Profession,
+        gender: xlqy3_shared::models::Gender,
+        mount_id: u8,
+        cloth_appearance: u16,
+        weapon_appearance: u16,
+    ) -> Option<MountSpriteDescriptor> {
+        descriptor(
+            self,
+            profession,
+            gender,
+            mount_id,
+            cloth_appearance,
+            weapon_appearance,
+        )
+    }
+}
+
+/// The renderer a new world starts with: none until start-up loads it;
+/// unit tests read the production declaration.
+pub(crate) fn initial() -> Option<std::sync::Arc<MountRenderer>> {
+    #[cfg(test)]
+    {
+        Some(std::sync::Arc::clone(test_renderer()))
+    }
+    #[cfg(not(test))]
+    {
+        None
+    }
+}
+
+/// The production declaration, loaded once for unit tests.
+#[cfg(test)]
+pub(crate) fn test_renderer() -> &'static std::sync::Arc<MountRenderer> {
+    static RENDERER: std::sync::OnceLock<std::sync::Arc<MountRenderer>> =
+        std::sync::OnceLock::new();
+    RENDERER.get_or_init(|| {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        std::sync::Arc::new(MountRenderer::load(&data).expect("production mount declaration"))
+    })
+}
+
+fn load(data_dir: &Path) -> Result<MountRenderer> {
     let path = data_dir.join("items/mounts.json");
     let raw = std::fs::read_to_string(&path)
         .with_context(|| format!("read source mount render catalogue {}", path.display()))?;
@@ -256,13 +301,11 @@ pub fn initialize(data_dir: &Path) -> Result<()> {
             }
         }
     }
-    let state = MountRenderState { catalogue };
-    STATE
-        .set(state)
-        .map_err(|_| anyhow!("source mount renderer initialized twice"))
+    Ok(MountRenderer { catalogue })
 }
 
-pub fn descriptor(
+fn descriptor(
+    state: &MountRenderer,
     profession: xlqy3_shared::models::Profession,
     gender: xlqy3_shared::models::Gender,
     mount_id: u8,
@@ -272,7 +315,6 @@ pub fn descriptor(
     if !(1..=10).contains(&mount_id) {
         return None;
     }
-    let state = STATE.get()?;
     let profession = render_profession(profession)?;
     let gender = render_gender(gender);
     let mount_key = format!("{profession}/{mount_id:03}");

@@ -14,6 +14,7 @@ fn catalogue_preserves_every_items_source_cost_by_definition_identity() {
         &Default::default(),
         &Default::default(),
         &tasks,
+        super::sprite_catalogue::test_catalogue(),
     );
     // Assert
     let wrapper = flatbuffers::size_prefixed_root::<S2cWrapper>(&bytes).unwrap();
