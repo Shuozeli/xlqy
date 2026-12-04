@@ -118,6 +118,10 @@ mod storage_request_tests;
 #[cfg(test)]
 mod global_experience_owner_tests;
 #[cfg(test)]
+mod global_item_owner_tests;
+#[cfg(test)]
+mod teammate_owner_tests;
+#[cfg(test)]
 mod friend_owner_tests;
 #[cfg(test)]
 mod takeover_rebind_tests;
@@ -1123,7 +1127,7 @@ pub(crate) async fn deliver_session_channel_event(
                 .context("combat reward transaction")?
         }
         SessionChannelEvent::Vending(event) => {
-            advance_vending_event(account, revision, player, world, storage_url, event)
+            advance_vending_event(account, revision, player, world, event)
                 .await
                 .context("vending transaction")?
         }
@@ -2105,7 +2109,6 @@ async fn run_managed_character(
                     &mut revision,
                     &mut player,
                     &world,
-                    &storage_url,
                     event,
                 ).await {
                     tracing::warn!(character = %player.name, %error, "managed vending event failed");
@@ -7912,122 +7915,13 @@ pub(crate) async fn advance_vending_event(
     revision: &mut i64,
     player: &mut PlayerState,
     world: &SharedWorld,
-    storage_url: &str,
     event: crate::world::VendingSessionEvent,
 ) -> Result<Vec<S2cMsg>> {
-    let request = match event {
-        crate::world::VendingSessionEvent::PreparePurchase(request) => request,
-        crate::world::VendingSessionEvent::PrepareDirectTrade(request) => {
-            return advance_direct_trade_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            )
-            .await;
-        }
+    match event {
         crate::world::VendingSessionEvent::Words(request) => {
-            return advance_vending_words_event(account, revision, player, world, request).await;
+            advance_vending_words_event(account, revision, player, world, request).await
         }
-    };
-    let mut buyer = request.buyer;
-    let buyer_name = buyer.name.clone();
-    let mut seller = player.clone();
-    let outcome = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            {
-                crate::vending::purchase(
-                    &mut buyer,
-                    &mut seller,
-                    request.slot,
-                    request.quantity,
-                    request.expected_unit_price,
-                    &world.data.items,
-                    crate::inventory::source_local_day(),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    let outcome = match outcome {
-        Ok(outcome) => outcome,
-        Err(error) => {
-            let _ = request.response.send(Err(error));
-            return Ok(Vec::new());
-        }
-    };
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::VendingPurchaseProposal {
-        buyer,
-        seller: seller.clone(),
-        outcome: outcome.clone(),
-        seller_account: account.to_string(),
-        seller_revision: *revision,
-        commit,
-    };
-    if request.response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
     }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            // If the buyer vanished after commit but before acknowledgement,
-            // reconcile from the CAS row. If it vanished before commit, the
-            // revision is unchanged and this is a no-op.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            seller = loaded.player;
-            loaded.revision
-        }
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = seller;
-        })
-    })
-    .await;
-    *revision = next_revision;
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-        })
-    })
-    .await;
-    let mut sold = vending_result(
-        player,
-        VendingCommand::Buy,
-        true,
-        "",
-        &crate::world::player_entity_id(&player.name),
-        request.slot,
-        &outcome.item_name,
-        outcome.quantity,
-        outcome.unit_price,
-        outcome.total_price,
-    );
-    // GameMain.cpp:11176-11178 names the buyer to the seller only.
-    if let S2cMsg::VendingResult {
-        buyer_name: name, ..
-    } = &mut sold
-    {
-        *name = buyer_name;
-    }
-    Ok(vec![sold, inventory_update(player)])
 }
 
 async fn advance_vending_words_event(
@@ -8081,96 +7975,6 @@ fn advance_vending_words_event_in(
     } else {
         Vec::new()
     })
-}
-
-/// Prepare the remote half of a direct trade inside that character's owning
-/// session. The target session cannot process another mutation while it waits
-/// for the initiator to either commit the two-row CAS or reject the proposal.
-async fn advance_direct_trade_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::DirectTradePrepareRequest,
-) -> Result<Vec<S2cMsg>> {
-    if request.partner_name != player.name {
-        let _ = request.response.send(Err("trade-partner-mismatch"));
-        return Ok(Vec::new());
-    }
-
-    let partner_name = {
-        let world = world.lease().await;
-        let Some(session) = world.direct_trades.get(&request.session_id) else {
-            let _ = request.response.send(Err("trade-session-missing"));
-            return Ok(Vec::new());
-        };
-        if !session.committing || !session.contains(&player.name) {
-            let _ = request.response.send(Err("trade-session-not-ready"));
-            return Ok(Vec::new());
-        }
-        let Some((_, partner)) = session.sides(&player.name) else {
-            let _ = request.response.send(Err("trade-session-mismatch"));
-            return Ok(Vec::new());
-        };
-        partner.name.clone()
-    };
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::DirectTradeProposal {
-        player: player.clone(),
-        account: account.to_string(),
-        revision: *revision,
-        commit,
-    };
-    if request.response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
-    }
-
-    let committed = match committed.await {
-        Ok(Some(committed)) => committed,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            // The initiating socket may vanish after the database transaction
-            // commits but before sending its acknowledgement. Reconcile from
-            // the optimistic row exactly as the vending path does.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            crate::world::DirectTradeCommit {
-                player: loaded.player,
-                revision: loaded.revision,
-            }
-        }
-    };
-    anyhow::ensure!(
-        committed.player.name == player.name,
-        "direct-trade commit targeted the wrong character"
-    );
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = committed.player;
-        })
-    })
-    .await;
-    *revision = committed.revision;
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-        })
-    })
-    .await;
-    Ok(vec![
-        crate::direct_trade::terminal_message(&partner_name, true, "completed"),
-        inventory_update(player),
-    ])
 }
 
 struct RemoteRecallAdvance {
@@ -8413,27 +8217,20 @@ async fn advance_remote_recall_event(
     })
 }
 
-/// Prepare the exact selected-server teammate task-state writes inside the
-/// target character's owning session. The target remains private until the
-/// initiating session atomically saves both character rows.
-async fn advance_remote_teammate_mutation_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::RemoteTeammateMutationRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::RemoteTeammateMutationRequest {
-        actor_name,
-        actor_map,
-        party_id,
-        mutations,
-        response,
-    } = request;
+/// One teammate's side of a remote teammate mutation, planned on its world
+/// copy (stage 3a): what the teammate's owner used to prepare. `Err` with an
+/// empty message is the source's silent no-op (the teammate is left out);
+/// any other message rejects the actor's command.
+fn plan_teammate_mutation_in(
+    world: &crate::world::World,
+    player: &PlayerState,
+    actor_name: String,
+    actor_map: String,
+    party_id: String,
+    mutations: Vec<crate::task_ir::TaskTeammateMutation>,
+) -> std::result::Result<TeammatePlan, String> {
     if actor_name == player.name || mutations.is_empty() {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
     let party_experience_only = mutations.iter().all(|mutation| {
         matches!(
@@ -8457,14 +8254,10 @@ async fn advance_remote_teammate_mutation_event(
             )
         })
     {
-        let _ = response.send(Err(
-            "global relationship release cannot share a teammate mutation batch".into(),
-        ));
-        return Ok(Vec::new());
+        return Err("global relationship release cannot share a teammate mutation batch".into());
     }
 
     let (eligible, actor_snapshot, mut dialogue_after) = {
-        let world = world.lease().await;
         let actor_snapshot = world.online.get(&actor_name).cloned();
         let actor_party = world.parties.find_by_member(&actor_name);
         let target_party = world.parties.find_by_member(&player.name);
@@ -8512,8 +8305,7 @@ async fn advance_remote_teammate_mutation_event(
         )
     };
     if !eligible {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
 
     let mut target = player.clone();
@@ -8545,8 +8337,7 @@ async fn advance_remote_teammate_mutation_event(
                     {
                         Ok(()) => added_tasks.push(name.clone()),
                         Err(error) => {
-                            let _ = response.send(Err(error.to_string()));
-                            return Ok(Vec::new());
+                            return Err(error.to_string());
                         }
                     }
                 }
@@ -8598,8 +8389,7 @@ async fn advance_remote_teammate_mutation_event(
                     // A required pair change rejects the complete target
                     // batch. Another accepted teammate mutation must never
                     // disguise this race and allow one-sided actor state.
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 // The selected server checks only the actor's existing
                 // partner string. It intentionally overwrites any target
@@ -8626,8 +8416,7 @@ async fn advance_remote_teammate_mutation_event(
                         && actor.gender != target.gender
                         && target.partner == actor_name
                 }) {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 // The Windows host deliberately does not inspect the
                 // target's existing marriage flag.
@@ -8655,8 +8444,7 @@ async fn advance_remote_teammate_mutation_event(
                         && target.master.is_empty()
                         && target.prentice.is_empty()
                 }) {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 target.master.clone_from(&actor_name);
                 accepted_any = true;
@@ -8670,8 +8458,7 @@ async fn advance_remote_teammate_mutation_event(
                     || target.level < 30
                     || target.master != actor_name
                 {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 target.master.clear();
                 accepted_any = true;
@@ -8725,8 +8512,7 @@ async fn advance_remote_teammate_mutation_event(
                         })
                     });
                 let Some(index) = selected else {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 };
                 let selected = target.inventory.bag[index]
                     .as_ref()
@@ -8736,8 +8522,7 @@ async fn advance_remote_teammate_mutation_event(
                     || selected.expires_at_day != expected.expires_at_day
                     || crate::world::SourceItemAuditSnapshot::from_item(selected) != expected.audit
                 {
-                    let _ = response.send(Err(String::new()));
-                    return Ok(Vec::new());
+                    return Err(String::new());
                 }
                 let selected = target.inventory.bag[index]
                     .as_mut()
@@ -8756,14 +8541,12 @@ async fn advance_remote_teammate_mutation_event(
             }
             crate::task_ir::TaskTeammateMutation::GrantSourceItem { item }
             | crate::task_ir::TaskTeammateMutation::GrantTaskItem { item } => {
-                let world = world.lease().await;
                 if let Err(error) = crate::inventory::receive_source_item_to_bag(
                     &mut target.inventory,
                     &world.data.items,
                     item.clone(),
                 ) {
-                    let _ = response.send(Err(error.to_string()));
-                    return Ok(Vec::new());
+                    return Err(error.to_string());
                 }
                 accepted_any = true;
                 publish_inventory = true;
@@ -8771,332 +8554,125 @@ async fn advance_remote_teammate_mutation_event(
             }
         };
         if let Err(error) = result {
-            let _ = response.send(Err(error.to_string()));
-            return Ok(Vec::new());
+            return Err(error.to_string());
         }
     }
     // A relationship race after the actor's immutable VM snapshot is the
     // source silent no-op. Do not advance the target row revision merely
     // because a now-ineligible intent crossed the owner channel.
     if !accepted_any {
-        let _ = response.send(Err(String::new()));
-        return Ok(Vec::new());
+        return Err(String::new());
     }
     if publish_attributes {
-        // A world job (stage 3a-5, `session::world_job`).
-        world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            crate::equipment::recalculate_player(
-                &mut target,
-                &world.data.items,
-                crate::inventory::source_local_day(),
-            );
-            crate::effects::clamp_player_resources(&mut target, &world.data.skills);
-            world.data.mounts.synchronize_player(&mut target);
-        })
-        .await;
+        crate::equipment::recalculate_player(
+            &mut target,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        );
+        crate::effects::clamp_player_resources(&mut target, &world.data.skills);
+        world.data.mounts.synchronize_player(&mut target);
     }
 
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::RemoteTeammateMutationProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        publish_inventory,
+    Ok(TeammatePlan {
+        target,
+        dialogue_after,
+        added_tasks,
+        publish_task_snapshot,
+        publish_direct_state,
         publish_player_state,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
+        publish_gold,
+        publish_fame,
+        publish_inventory,
+        publish_attributes,
+        leveled_up,
+    })
+}
+
+/// What a planned teammate mutation changes and which updates its owner's
+/// client gets once the actor's transaction commits.
+struct TeammatePlan {
+    target: PlayerState,
+    dialogue_after: Option<crate::task_ir::TaskDialogueSession>,
+    added_tasks: Vec<String>,
+    publish_task_snapshot: bool,
+    publish_direct_state: bool,
+    publish_player_state: bool,
+    publish_gold: bool,
+    publish_fame: bool,
+    publish_inventory: bool,
+    publish_attributes: bool,
+    leveled_up: bool,
+}
+
+/// Put a committed teammate plan into the world with its revision (the
+/// teammate was held since the plan) and send the teammate's client its
+/// updates on its message lane.
+fn apply_teammate_mutation_in(world: &mut crate::world::World, plan: TeammatePlan, revision: i64) {
+    let name = plan.target.name.clone();
+    if !world.online.contains_key(&name) {
+        return;
     }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            // Reconcile the same post-commit acknowledgement race as remote
-            // recall: an advanced CAS row proves the initiating transaction
-            // committed even if its acknowledgement channel disappeared.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-    };
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = target;
-        })
-    })
-    .await;
-    *revision = next_revision;
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-            world.task_dialogues.remove(&player.name);
-            if let Some(dialogue) = dialogue_after {
-                world.task_dialogues.insert(player.name.clone(), dialogue);
-            }
-        })
-    })
-    .await;
-
-    let mut messages = added_tasks
+    world.online.insert(name.clone(), plan.target.clone());
+    // The copy and its revision move together.
+    world.storage_revisions.insert(name.clone(), revision);
+    world.task_dialogues.remove(&name);
+    if let Some(dialogue) = plan.dialogue_after {
+        world.task_dialogues.insert(name.clone(), dialogue);
+    }
+    let player = plan.target;
+    let mut messages = plan
+        .added_tasks
         .into_iter()
-        .map(|name| S2cMsg::Chat {
+        .map(|task| S2cMsg::Chat {
             channel: xlqy3_shared::chat_channel::SYSTEM,
             from: String::new(),
             to: String::new(),
-            text: xlqy3_shared::tr!(fmt "你接到了『{name}』任务"),
+            text: xlqy3_shared::tr!(fmt "你接到了『{task}』任务"),
         })
         .collect::<Vec<_>>();
-    if publish_task_snapshot {
-        // The Windows hosts send NM_TASK_VAR/NM_TASK_LOG/增加任务/删除任务
-        // immediately. The web protocol publishes one final authoritative
-        // task snapshot after the atomic commit so intermediate states never
-        // leak.
-        messages.push(task_snapshot(player, world).await);
+    if plan.publish_task_snapshot {
+        // One final authoritative task snapshot after the atomic commit, so
+        // intermediate states never leak.
+        messages.push(crate::task_state::snapshot(&player, &world.data));
     }
-    if publish_inventory {
-        messages.push(inventory_update(player));
+    if plan.publish_inventory {
+        messages.push(inventory_update(&player));
     }
-    if publish_gold {
+    if plan.publish_gold {
         messages.push(S2cMsg::GoldUpdate {
             gold: player.gold,
             store_gold: player.store_gold,
         });
     }
-    if publish_fame {
+    if plan.publish_fame {
         messages.push(S2cMsg::PkUpdate {
             pk: player.pk,
             honor: player.honor,
             fame: player.fame,
         });
     }
-    if leveled_up {
+    if plan.leveled_up {
         messages.push(S2cMsg::LevelUp {
             level: player.level,
             base_pts: player.base_pts,
         });
-        messages
-            .push(crate::session::level_effect::publish_player_level_effect(player, world).await);
+        messages.push(crate::session::level_effect::publish_player_level_effect_in(&player, world));
     }
-    if publish_attributes {
-        messages.push(attr_update(player, world).await);
+    if plan.publish_attributes {
+        messages.push(crate::session::projection::attr_update_with(
+            &player,
+            &world.data,
+        ));
     }
-    if publish_direct_state {
-        // This is the existing web equivalent of NM_SPC_CHANGE/NM_SPC_FAVOR
-        // for the owning browser. Observer appearance is ordered separately
-        // by the initiating committed transaction.
-        messages.push(state_update(player, world).await);
+    if plan.publish_direct_state {
+        messages.push(crate::session::projection::state_update_with(
+            &player,
+            &world.data,
+        ));
     }
-    Ok(messages)
-}
-
-/// Prepare one `GiveItemToAll` or `BuyItemForMap` recipient inside its
-/// authenticated mutable owner. Each grant constructs a fresh source item
-/// instance, including its independent Wu Xing roll. Connected owners replay
-/// the selected client's merge/place/cursor receipt; linkless managed owners
-/// retain the new source pickup node without fabricating a client receipt.
-async fn advance_global_item_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::GlobalItemRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::GlobalItemRequest {
-        owner_scope,
-        expected_connected,
-        operations,
-        response,
-    } = request;
-    if account.trim().is_empty() {
-        let _ = response.send(Err("global item owner has no account".into()));
-        return Ok(Vec::new());
+    for message in messages {
+        world.mailboxes.messages.post(&name, message);
     }
-    if operations.is_empty() {
-        let _ = response.send(Err("global item request has no operations".into()));
-        return Ok(Vec::new());
-    }
-
-    let mut target = player.clone();
-    let mut audits = Vec::new();
-    let mut post_commit_messages = Vec::new();
-    let mut save_required = false;
-    {
-        let mut world = world.lease().await;
-        let current_connected = match &owner_scope {
-            crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
-                .source_connected_player_owners()?
-                .iter()
-                .find(|owner| owner.name == player.name && owner.account == account)
-                .map(|_| true),
-            crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
-                .source_map_player_owners(map_id)?
-                .iter()
-                .find(|owner| owner.name == player.name && owner.account == account)
-                .map(|owner| owner.connected),
-        };
-        let Some(current_connected) = current_connected else {
-            let _ = response.send(Err("global item target left its source population".into()));
-            return Ok(Vec::new());
-        };
-        if current_connected != expected_connected {
-            let _ = response.send(Err(
-                "global item target connection state changed during transaction".into(),
-            ));
-            return Ok(Vec::new());
-        }
-        for operation in operations {
-            match (operation.grant, operation.full_message) {
-                (Some(grant), None) => {
-                    save_required = true;
-                    let mut item = match world
-                        .data
-                        .items
-                        .new_source_slot(&grant.name, grant.quantity)
-                    {
-                        Ok(item) => item,
-                        Err(error) => {
-                            let _ = response.send(Err(format!(
-                                "global item '{}' could not be created: {error}",
-                                grant.name
-                            )));
-                            return Ok(Vec::new());
-                        }
-                    };
-                    item.bound = grant.bound;
-                    item.cash_shop = grant.cash_shop;
-                    item.expires_at_day = if item.kind == 8 {
-                        0
-                    } else {
-                        grant.expires_at_day
-                    };
-                    audits.push(crate::task_ir::source_item_audit_from_slot(
-                        xlqy3_shared::tr!("任务奖励"),
-                        &player.name,
-                        &item,
-                    ));
-                    let receipt = if expected_connected {
-                        crate::inventory::receive_source_item(
-                            &mut target.inventory,
-                            &world.data.items,
-                            item,
-                        )
-                        .map(|_| ())
-                    } else {
-                        crate::inventory::queue_source_pick_item(
-                            &mut target.inventory,
-                            &world.data.items,
-                            item,
-                        )
-                    };
-                    if let Err(error) = receipt {
-                        let _ = response.send(Err(format!(
-                            "global item receipt rejected for '{}': {error}",
-                            player.name
-                        )));
-                        return Ok(Vec::new());
-                    }
-                }
-                (None, Some(message)) => {
-                    audits.push(None);
-                    if expected_connected {
-                        post_commit_messages.push(message);
-                    }
-                }
-                _ => {
-                    let _ = response.send(Err(
-                        "global item operation must grant or report a full carry list".into(),
-                    ));
-                    return Ok(Vec::new());
-                }
-            }
-        }
-    }
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::GlobalItemProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        save_required,
-        audits,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
-    }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            if !save_required {
-                return Ok(Vec::new());
-            }
-            // A coordinator can disappear after its revision-checked save.
-            // Reload the newer row so this owner cannot continue from a stale
-            // pre-grant copy.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-    };
-    if save_required {
-        anyhow::ensure!(
-            next_revision > *revision,
-            "committed global item did not advance the target revision"
-        );
-        world_job::run(world, player, |job_world, job_player| {
-            world_job::with_player(job_world, job_player, |_, player| {
-                *player = target;
-            })
-        })
-        .await;
-        *revision = next_revision;
-        world_job::run(world, player, |world, job_player| {
-            world_job::with_player(world, job_player, |world, player| {
-                if world.online.contains_key(&player.name) {
-                    world.online.insert(player.name.clone(), player.clone());
-                }
-            })
-        })
-        .await;
-    } else {
-        anyhow::ensure!(
-            next_revision == *revision,
-            "unchanged global item proposal changed the target revision"
-        );
-    }
-    let mut messages = save_required
-        .then(|| inventory_update(player))
-        .into_iter()
-        .collect::<Vec<_>>();
-    messages.extend(post_commit_messages.into_iter().map(|text| S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text,
-    }));
-    Ok(messages)
 }
 
 /// Execute one source `AddExpToAll` pass through every process-player owner.
@@ -9126,41 +8702,6 @@ async fn save_players_request(
             .map(|(account, revision, player)| (account.as_str(), *revision, player))
             .collect::<Vec<_>>();
         db::save_players_if_revisions(&storage_url, &rows)
-    })
-    .await
-}
-
-/// `db::save_two_players_if_revisions` as a storage request (stage 3a-1b):
-/// both characters stay gated until the returned hold drops.
-#[allow(clippy::too_many_arguments)]
-async fn save_two_players_request(
-    world: &SharedWorld,
-    storage_url: &str,
-    first_account: &str,
-    first_revision: i64,
-    first: &PlayerState,
-    second_account: &str,
-    second_revision: i64,
-    second: &PlayerState,
-) -> (Result<(i64, i64)>, world_job::storage::KeyHold) {
-    let keys = vec![first.name.clone(), second.name.clone()];
-    let (storage_url, first_account, first, second_account, second) = (
-        storage_url.to_owned(),
-        first_account.to_owned(),
-        first.clone(),
-        second_account.to_owned(),
-        second.clone(),
-    );
-    world_job::storage::request(world, keys, move || {
-        db::save_two_players_if_revisions(
-            &storage_url,
-            &first_account,
-            first_revision,
-            &first,
-            &second_account,
-            second_revision,
-            &second,
-        )
     })
     .await
 }
@@ -9455,33 +8996,6 @@ pub(crate) async fn deliver_remote_recall_event(
             }
             write_result
         }
-        crate::world::RemoteRecallSessionEvent::PrepareTeammateMutation(request) => {
-            let messages = advance_remote_teammate_mutation_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            )
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareGlobalItem(request) => {
-            // Like global EXP, the cloned inventory proposal is deliberately
-            // boxed so this rare host does not inflate every session-event
-            // future on the runtime stack.
-            let messages = Box::pin(advance_global_item_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            ))
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
         crate::world::RemoteRecallSessionEvent::GuildProjection(event) => {
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |_, player| {
@@ -9675,6 +9189,12 @@ fn abort_direct_trade_session_in(
     Ok(())
 }
 
+/// How long a trade's commit waits for the partner's owner to finish a
+/// handler (the old proposal round trip's limit).
+const TRADE_PARTNER_WAIT: Duration = Duration::from_secs(5);
+
+/// Both sides confirmed: exchange the offers and commit both rows (stage 3a:
+/// in the world, holding the partner, without asking its owner).
 async fn finalize_direct_trade(
     account: &str,
     revision: &mut i64,
@@ -9683,180 +9203,142 @@ async fn finalize_direct_trade(
     storage_url: &str,
     writer: &mut Out,
     session: crate::direct_trade::DirectTradeSession,
-    partner_channel: crate::world::mailboxes::Address<crate::world::VendingSessionEvent>,
 ) -> Result<()> {
     let (_, partner_side) = session
         .sides(&player.name)
         .ok_or_else(|| anyhow::anyhow!("direct-trade initiator is not a participant"))?;
     let partner_name = partner_side.name.clone();
-    let (response, response_rx) = tokio::sync::oneshot::channel();
-    if partner_channel
-        .send(crate::world::VendingSessionEvent::PrepareDirectTrade(
-            crate::world::DirectTradePrepareRequest {
-                session_id: session.id.clone(),
-                partner_name: partner_name.clone(),
-                response,
-            },
-        ))
-        .is_err()
-    {
-        return abort_direct_trade_session(
-            world,
-            writer,
-            &session.id,
-            &player.name,
-            &partner_name,
-            "partner-unavailable",
+    let own_name = player.name.clone();
+    let abort = |reason| {
+        (
+            session.id.clone(),
+            own_name.clone(),
+            partner_name.clone(),
+            reason,
         )
-        .await;
-    }
-
-    let proposal = match tokio::time::timeout(Duration::from_secs(5), response_rx).await {
-        Ok(Ok(Ok(proposal))) => proposal,
-        Ok(Ok(Err(reason))) => {
-            return abort_direct_trade_session(
-                world,
-                writer,
-                &session.id,
-                &player.name,
-                &partner_name,
-                reason,
-            )
-            .await;
-        }
-        Ok(Err(_)) | Err(_) => {
-            return abort_direct_trade_session(
-                world,
-                writer,
-                &session.id,
-                &player.name,
-                &partner_name,
-                "partner-unavailable",
-            )
-            .await;
-        }
     };
-    if proposal.player.name != partner_name {
-        let _ = proposal.commit.send(None);
-        return abort_direct_trade_session(
-            world,
-            writer,
-            &session.id,
-            &player.name,
-            &partner_name,
-            "trade-partner-moved",
-        )
-        .await;
-    }
-
-    let mut left = if session.left.name == player.name {
-        player.clone()
-    } else {
-        proposal.player.clone()
-    };
-    let mut right = if session.right.name == player.name {
-        player.clone()
-    } else {
-        proposal.player.clone()
-    };
-    let exchange_result = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            {
-                crate::direct_trade::exchange(
-                    &mut left,
-                    &mut right,
-                    &session,
-                    &world.data.items,
-                    crate::inventory::source_local_day(),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    if let Err(error) = exchange_result {
-        let _ = proposal.commit.send(None);
-        return abort_direct_trade_session(
-            world,
-            writer,
-            &session.id,
-            &player.name,
-            &partner_name,
-            error.0,
-        )
-        .await;
-    }
-
-    let (own_next, partner_next) = if session.left.name == player.name {
-        (left, right)
-    } else {
-        (right, left)
-    };
-    // A storage request (stage 3a-1b); both characters are released
-    // when this function returns.
-    let (save_result, _commit_hold) = save_two_players_request(
-        world,
-        storage_url,
-        account,
-        *revision,
-        &own_next,
-        &proposal.account,
-        proposal.revision,
-        &partner_next,
+    // Hold the partner: its owner runs no handler until the trade ends; one
+    // that does not come free in time is unavailable, as before.
+    let Ok(_hold) = tokio::time::timeout(
+        TRADE_PARTNER_WAIT,
+        world_job::storage::gate_keys(world, vec![partner_name.clone()]),
     )
+    .await
+    else {
+        let (id, own, partner, reason) = abort("partner-unavailable");
+        return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
+    };
+    // The partner side's checks, then the exchange on both world copies.
+    let planned = world_job::run(world, player, |world, name| {
+        let Some(active) = world.direct_trades.get(&session.id) else {
+            return Err("trade-session-missing");
+        };
+        if !active.committing || !active.contains(&partner_name) {
+            return Err("trade-session-not-ready");
+        }
+        if active.sides(&partner_name).is_none() {
+            return Err("trade-session-mismatch");
+        }
+        let (Some(own), Some(partner), Some(partner_account), Some(partner_revision)) = (
+            world.online.get(name).cloned(),
+            world.online.get(&partner_name).cloned(),
+            world
+                .process_player_account(&partner_name)
+                .map(str::to_owned),
+            world.storage_revisions.get(&partner_name).copied(),
+        ) else {
+            return Err("partner-unavailable");
+        };
+        let (mut left, mut right) = if session.left.name == own.name {
+            (own, partner)
+        } else {
+            (partner, own)
+        };
+        crate::direct_trade::exchange(
+            &mut left,
+            &mut right,
+            &session,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        )
+        .map_err(|error| error.0)?;
+        let (own_next, partner_next) = if session.left.name == *name {
+            (left, right)
+        } else {
+            (right, left)
+        };
+        Ok((own_next, partner_next, partner_account, partner_revision))
+    })
     .await;
-    let (own_revision, partner_revision) = match save_result {
+    let (own_next, partner_next, partner_account, partner_revision) = match planned {
+        Ok(planned) => planned,
+        Err(reason) => {
+            let (id, own, partner, reason) = abort(reason);
+            return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
+        }
+    };
+    let saved = {
+        let (storage_url, account, expected, own_row, partner_row) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            own_next.clone(),
+            partner_next.clone(),
+        );
+        world_job::storage::write(world, move || {
+            db::save_two_players_if_revisions(
+                &storage_url,
+                &account,
+                expected,
+                &own_row,
+                &partner_account,
+                partner_revision,
+                &partner_row,
+            )
+        })
+        .await
+    };
+    let (own_revision, partner_revision) = match saved {
         Ok(revisions) => revisions,
         Err(error) => {
-            let _ = proposal.commit.send(None);
             tracing::warn!(
                 character = %player.name,
                 partner = %partner_name,
                 "direct-trade CAS rejected: {error}"
             );
-            return abort_direct_trade_session(
-                world,
-                writer,
-                &session.id,
-                &player.name,
-                &partner_name,
-                "concurrent-trade-update",
-            )
-            .await;
+            let (id, own, partner, reason) = abort("concurrent-trade-update");
+            return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
         }
     };
-
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = own_next;
-        })
+    world_job::run(world, player, |world, name| {
+        let current = world
+            .direct_trade_by_player
+            .get(name)
+            .is_some_and(|active_id| active_id == &session.id);
+        if current {
+            crate::direct_trade::remove_session(&mut *world, &session.id);
+        }
+        world.online.insert(name.to_owned(), own_next);
+        if world.online.contains_key(&partner_name) {
+            world
+                .online
+                .insert(partner_name.clone(), partner_next.clone());
+            // The partner's copy and revision move together.
+            world
+                .storage_revisions
+                .insert(partner_name.clone(), partner_revision);
+            world.mailboxes.messages.post(
+                &partner_name,
+                crate::direct_trade::terminal_message(&own_name, true, "completed"),
+            );
+            world
+                .mailboxes
+                .messages
+                .post(&partner_name, inventory_update(&partner_next));
+        }
     })
     .await;
     *revision = own_revision;
-    let _ = proposal.commit.send(Some(crate::world::DirectTradeCommit {
-        player: partner_next.clone(),
-        revision: partner_revision,
-    }));
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            let current = world
-                .direct_trade_by_player
-                .get(&player.name)
-                .is_some_and(|active_id| active_id == &session.id);
-            if current {
-                crate::direct_trade::remove_session(&mut *world, &session.id);
-            }
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-            if world.online.contains_key(&partner_next.name) {
-                world.online.insert(partner_next.name.clone(), partner_next);
-            }
-        })
-    })
-    .await;
     send!(
         writer,
         crate::direct_trade::terminal_message(&partner_name, true, "completed")
@@ -10237,16 +9719,7 @@ async fn handle_direct_trade_command(
         .and_then(|result| result.as_ref().ok().cloned());
     let update = {
         let mut world = world.lease().await;
-        (|| -> std::result::Result<
-            (
-                crate::direct_trade::DirectTradeSession,
-                bool,
-                Option<
-                    crate::world::mailboxes::Address<crate::world::VendingSessionEvent>,
-                >,
-            ),
-            &'static str,
-        > {
+        (|| -> std::result::Result<(crate::direct_trade::DirectTradeSession, bool), &'static str> {
             let session_id = world
                 .direct_trade_by_player
                 .get(&player.name)
@@ -10375,19 +9848,13 @@ async fn handle_direct_trade_command(
                 }
                 (session.clone(), finalize, partner_name)
             };
-            let partner_channel = if finalize {
-                Some(
-                    world
-                        .mailboxes.vending.address(&partner_name)
-                        .ok_or("partner-unavailable")?,
-                )
-            } else {
-                None
-            };
-            Ok((snapshot, finalize, partner_channel))
+            if finalize && world.mailboxes.vending.address(&partner_name).is_none() {
+                return Err("partner-unavailable");
+            }
+            Ok((snapshot, finalize))
         })()
     };
-    let (session, finalize, partner_channel) = match update {
+    let (session, finalize) = match update {
         Ok(update) => update,
         Err(reason) => {
             if offered_item.is_some() {
@@ -10435,12 +9902,15 @@ async fn handle_direct_trade_command(
             storage_url,
             writer,
             session,
-            partner_channel.expect("finalizing trade has partner channel"),
         )
         .await;
     }
     Ok(())
 }
+
+/// How long a purchase waits for the seller's owner to finish a handler
+/// (the old proposal round trip's limit).
+const VENDING_SELLER_WAIT: Duration = Duration::from_secs(5);
 
 async fn handle_vending_purchase(
     account: &str,
@@ -10472,167 +9942,143 @@ async fn handle_vending_purchase(
         );
         return Ok(());
     }
-    let seller_channel = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = world_job::on_world(world, |job_world| {
-            let world = &mut *job_world;
-            {
-                world
-                    .online
-                    .values()
-                    .find(|seller| crate::world::player_entity_id(&seller.name) == seller_id)
-                    .and_then(|seller| world.mailboxes.vending.address(&seller.name))
-            }
-        })
-        .await;
-        job_result
+    let failed = |player: &PlayerState, reason: &str| {
+        vending_result(
+            player,
+            VendingCommand::Buy,
+            false,
+            reason,
+            &seller_id,
+            slot,
+            "",
+            quantity,
+            expected_unit_price,
+            0,
+        )
     };
-    let Some(seller_channel) = seller_channel else {
-        send!(
-            writer,
-            vending_result(
-                player,
-                VendingCommand::Buy,
-                false,
-                "seller-unavailable",
-                &seller_id,
-                slot,
-                "",
-                quantity,
-                expected_unit_price,
-                0,
-            )
-        );
-        return Ok(());
-    };
-    let (response, response_rx) = tokio::sync::oneshot::channel();
-    if seller_channel
-        .send(crate::world::VendingSessionEvent::PreparePurchase(
-            crate::world::VendingPurchaseRequest {
-                buyer: player.clone(),
-                slot,
-                quantity,
-                expected_unit_price,
-                response,
-            },
-        ))
-        .is_err()
-    {
-        send!(
-            writer,
-            vending_result(
-                player,
-                VendingCommand::Buy,
-                false,
-                "seller-unavailable",
-                &seller_id,
-                slot,
-                "",
-                quantity,
-                expected_unit_price,
-                0,
-            )
-        );
-        return Ok(());
-    }
-    let proposal = match tokio::time::timeout(Duration::from_secs(5), response_rx).await {
-        Ok(Ok(Ok(proposal))) => proposal,
-        Ok(Ok(Err(error))) => {
-            send!(
-                writer,
-                vending_result(
-                    player,
-                    VendingCommand::Buy,
-                    false,
-                    error.0,
-                    &seller_id,
-                    slot,
-                    "",
-                    quantity,
-                    expected_unit_price,
-                    0,
-                )
-            );
-            return Ok(());
-        }
-        Ok(Err(_)) | Err(_) => {
-            send!(
-                writer,
-                vending_result(
-                    player,
-                    VendingCommand::Buy,
-                    false,
-                    "seller-unavailable",
-                    &seller_id,
-                    slot,
-                    "",
-                    quantity,
-                    expected_unit_price,
-                    0,
-                )
-            );
-            return Ok(());
-        }
-    };
-
-    // A storage request (stage 3a-1b); both characters are released
-    // when this function returns.
-    let (save_result, _commit_hold) = save_two_players_request(
-        world,
-        storage_url,
-        account,
-        *revision,
-        &proposal.buyer,
-        &proposal.seller_account,
-        proposal.seller_revision,
-        &proposal.seller,
-    )
+    // The seller changes here, in the world, not in its owner's handler
+    // (stage 3a): it is held, so its owner runs no handler meanwhile (one
+    // that does not come free in time is unavailable, as before); the
+    // purchase runs on both world copies, both rows are written together,
+    // then both copies go back into the world.
+    let seller_name = world_job::on_world(world, |world| {
+        world
+            .online
+            .values()
+            .find(|seller| crate::world::player_entity_id(&seller.name) == seller_id)
+            .filter(|seller| world.mailboxes.vending.address(&seller.name).is_some())
+            .map(|seller| seller.name.clone())
+    })
     .await;
-    let (buyer_revision, seller_revision) = match save_result {
+    let Some(seller_name) = seller_name else {
+        send!(writer, failed(player, "seller-unavailable"));
+        return Ok(());
+    };
+    let Ok(_hold) = tokio::time::timeout(
+        VENDING_SELLER_WAIT,
+        world_job::storage::gate_keys(world, vec![seller_name.clone()]),
+    )
+    .await
+    else {
+        send!(writer, failed(player, "seller-unavailable"));
+        return Ok(());
+    };
+    let planned = world_job::run(world, player, |world, name| {
+        let mut buyer = world.online.get(name)?.clone();
+        let mut seller = world.online.get(&seller_name)?.clone();
+        let seller_account = world.process_player_account(&seller_name)?.to_owned();
+        let seller_revision = world.storage_revisions.get(&seller_name).copied()?;
+        Some(
+            crate::vending::purchase(
+                &mut buyer,
+                &mut seller,
+                slot,
+                quantity,
+                expected_unit_price,
+                &world.data.items,
+                crate::inventory::source_local_day(),
+            )
+            .map(|outcome| (buyer, seller, seller_account, seller_revision, outcome)),
+        )
+    })
+    .await;
+    let (buyer, seller, seller_account, seller_revision, outcome) = match planned {
+        None => {
+            send!(writer, failed(player, "seller-unavailable"));
+            return Ok(());
+        }
+        Some(Err(error)) => {
+            send!(writer, failed(player, error.0));
+            return Ok(());
+        }
+        Some(Ok(planned)) => planned,
+    };
+    let saved = {
+        let (storage_url, account, expected, buyer_row, seller_row) = (
+            storage_url.to_owned(),
+            account.to_owned(),
+            *revision,
+            buyer.clone(),
+            seller.clone(),
+        );
+        world_job::storage::write(world, move || {
+            db::save_two_players_if_revisions(
+                &storage_url,
+                &account,
+                expected,
+                &buyer_row,
+                &seller_account,
+                seller_revision,
+                &seller_row,
+            )
+        })
+        .await
+    };
+    let (buyer_revision, seller_revision) = match saved {
         Ok(revisions) => revisions,
         Err(error) => {
-            let _ = proposal.commit.send(None);
             tracing::warn!(buyer = %player.name, seller = %seller_id, "vending CAS rejected: {error}");
-            send!(
-                writer,
-                vending_result(
-                    player,
-                    VendingCommand::Buy,
-                    false,
-                    "concurrent-vending-update",
-                    &seller_id,
-                    slot,
-                    "",
-                    quantity,
-                    expected_unit_price,
-                    0,
-                )
-            );
+            send!(writer, failed(player, "concurrent-vending-update"));
             return Ok(());
         }
     };
-
-    world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
-            *player = proposal.buyer.clone();
-        })
+    let buyer_name = player.name.clone();
+    world_job::run(world, player, |world, name| {
+        world.online.insert(name.to_owned(), buyer);
+        if world.online.contains_key(&seller_name) {
+            world.online.insert(seller_name.clone(), seller.clone());
+            // The seller's copy and revision move together.
+            world
+                .storage_revisions
+                .insert(seller_name.clone(), seller_revision);
+            let mut sold = vending_result(
+                &seller,
+                VendingCommand::Buy,
+                true,
+                "",
+                &crate::world::player_entity_id(&seller_name),
+                slot,
+                &outcome.item_name,
+                outcome.quantity,
+                outcome.unit_price,
+                outcome.total_price,
+            );
+            // GameMain.cpp:11176-11178 names the buyer to the seller only.
+            if let S2cMsg::VendingResult {
+                buyer_name: named, ..
+            } = &mut sold
+            {
+                *named = buyer_name;
+            }
+            world.mailboxes.messages.post(&seller_name, sold);
+            world
+                .mailboxes
+                .messages
+                .post(&seller_name, inventory_update(&seller));
+        }
     })
     .await;
     *revision = buyer_revision;
-    let _ = proposal.commit.send(Some(seller_revision));
-    world_job::run(world, player, |world, job_player| {
-        world_job::with_player(world, job_player, |world, player| {
-            if world.online.contains_key(&player.name) {
-                world.online.insert(player.name.clone(), player.clone());
-            }
-            if world.online.contains_key(&proposal.seller.name) {
-                world
-                    .online
-                    .insert(proposal.seller.name.clone(), proposal.seller.clone());
-            }
-        })
-    })
-    .await;
     send!(
         writer,
         vending_result(
@@ -10642,10 +10088,10 @@ async fn handle_vending_purchase(
             "",
             &seller_id,
             slot,
-            &proposal.outcome.item_name,
-            proposal.outcome.quantity,
-            proposal.outcome.unit_price,
-            proposal.outcome.total_price,
+            &outcome.item_name,
+            outcome.quantity,
+            outcome.unit_price,
+            outcome.total_price,
         )
     );
     send!(writer, inventory_update(player));
@@ -11711,9 +11157,19 @@ struct PreparedRemoteRecall {
     proposal: crate::world::RemoteRecallProposal,
 }
 
+/// One teammate's planned mutation (stage 3a): its row is written with the
+/// actor's, and its key is held until the command ends.
 struct PreparedRemoteTeammateMutation {
-    proposal: crate::world::RemoteTeammateMutationProposal,
+    plan: TeammatePlan,
+    target_account: String,
+    target_revision: i64,
+    _hold: world_job::storage::KeyHold,
 }
+
+/// How long a remote teammate mutation waits for a teammate's owner to
+/// finish a handler before leaving the teammate out (the old proposal
+/// round trip's limit and behaviour).
+const TEAMMATE_WAIT: Duration = Duration::from_secs(5);
 
 /// Post-commit observer publication for `SetPartnerBody` or a teammate EXP
 /// level-up. The target session owns and applies the state, while the
@@ -11733,11 +11189,30 @@ struct PreparedRemoteClientTeamVariable {
     variables: Vec<(String, i32)>,
 }
 
+/// One recipient's share of a GiveItemToAll, planned in the world (stage 3a):
+/// its row is written with the actor's, and its key is held until the
+/// command ends.
 struct PreparedGlobalItem {
-    proposal: crate::world::GlobalItemProposal,
-    /// `(intent index, recipient index)` for each proposal grant.
+    /// The recipient with the grants received (or queued for pickup), as
+    /// it is written.
+    target: PlayerState,
+    target_account: String,
+    target_revision: i64,
+    save_required: bool,
+    /// One source `ItemLog("任务奖励")` result per operation. `None` retains
+    /// either an exact non-loggable item or a full-list message position
+    /// for source-order replay.
+    audits: Vec<Option<crate::task_ir::TaskAuditIntent>>,
+    /// 物品栏已满 lines for a connected recipient, sent after the commit.
+    post_commit_messages: Vec<String>,
+    /// `(intent index, recipient index)` for each operation.
     positions: Vec<(usize, usize)>,
+    _hold: Option<world_job::storage::KeyHold>,
 }
+
+/// How long a GiveItemToAll waits for the recipients' owners to finish
+/// their handlers (the old proposal round trip's limit).
+const GLOBAL_ITEM_WAIT: Duration = Duration::from_secs(5);
 
 /// The partner's side of a rename, planned in the world (stage 3a): its row
 /// is written with the actor's, and its key is held until the rename ends.
@@ -11846,7 +11321,7 @@ fn missing_required_remote_teammate_mutation_target(
     }
     let prepared_targets = prepared
         .iter()
-        .map(|prepared| prepared.proposal.target.name.as_str())
+        .map(|prepared| prepared.plan.target.name.as_str())
         .collect::<HashSet<_>>();
     required_targets
         .iter()
@@ -11859,7 +11334,7 @@ fn resolve_remote_teammate_audits(
 ) {
     let accepted_targets = prepared
         .iter()
-        .map(|prepared| prepared.proposal.target.name.as_str())
+        .map(|prepared| prepared.plan.target.name.as_str())
         .collect::<HashSet<_>>();
     let mut retained_publications = Vec::with_capacity(publications.len());
     for publication in publications.drain(..) {
@@ -12388,93 +11863,89 @@ async fn prepare_remote_teammate_mutation_intents(
                 crate::task_ir::TaskTeammateMutation::ReleaseMaster
             )
         });
-        let (sender, expected_account) = {
-            // A world job (stage 3a-5, `session::world_job`).
-            let job_result = world_job::on_world(world, |job_world| {
-                let world = &mut *job_world;
-                let sender = world
-                    .online
-                    .contains_key(&batch.target_name)
-                    .then(|| world.mailboxes.remote_recall.address(&batch.target_name))
-                    .flatten();
-                let account = world
-                    .process_player_account(&batch.target_name)
-                    .map(str::to_string);
-                (sender, account)
-            })
-            .await;
-            job_result
-        };
-        let (Some(sender), Some(expected_account)) = (sender, expected_account) else {
+        // Hold the teammate (stage 3a): its owner runs no handler until this
+        // command ends. One that does not come free in time is left out, as
+        // an owner that did not answer was.
+        let Ok(hold) = tokio::time::timeout(
+            TEAMMATE_WAIT,
+            world_job::storage::gate_keys(world, vec![batch.target_name.clone()]),
+        )
+        .await
+        else {
             continue;
         };
-
-        let (proposal_tx, proposal_rx) = tokio::sync::oneshot::channel();
-        let request = crate::world::RemoteTeammateMutationRequest {
-            actor_name: actor.name.clone(),
-            actor_map: batch.actor_map.clone(),
-            party_id: batch.party_id,
-            mutations: batch.mutations,
-            response: proposal_tx,
-        };
-        if sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareTeammateMutation(request))
-            .is_err()
-        {
+        let actor_map = batch.actor_map.clone();
+        let target_name = batch.target_name.clone();
+        let planned = world_job::on_world(world, |world| {
+            let player = world.online.get(&batch.target_name)?.clone();
+            world.mailboxes.remote_recall.address(&batch.target_name)?;
+            let account = world.process_player_account(&batch.target_name)?.to_owned();
+            let revision = world.storage_revisions.get(&batch.target_name).copied()?;
+            let plan = plan_teammate_mutation_in(
+                world,
+                &player,
+                actor.name.clone(),
+                batch.actor_map,
+                batch.party_id,
+                batch.mutations,
+            );
+            Some((plan, account, revision))
+        })
+        .await;
+        let Some((plan, target_account, target_revision)) = planned else {
             continue;
-        }
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), proposal_rx).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) if message.is_empty() => continue,
-            Ok(Ok(Err(message))) => {
+        };
+        let plan = match plan {
+            Ok(plan) => plan,
+            Err(message) if message.is_empty() => continue,
+            Err(message) => {
                 reject_remote_teammate_mutation_proposals(prepared);
                 anyhow::bail!("remote teammate mutation rejected: {message}");
             }
-            Ok(Err(_)) | Err(_) => continue,
         };
-        let valid = proposal.target.name == batch.target_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && (global_relationship_release || proposal.target.map == batch.actor_map)
-            && (!makes_partner
-                || (proposal.target.partner == actor.name && proposal.target.favor == 0))
-            && (!frees_partner
-                || (proposal.target.partner.is_empty() && proposal.target.favor == 0))
-            && (!makes_marriage
-                || (proposal.target.married && proposal.target.partner == actor.name))
+        let valid = plan.target.name == target_name
+            && target_revision >= 0
+            && (global_relationship_release || plan.target.map == actor_map)
+            && (!makes_partner || (plan.target.partner == actor.name && plan.target.favor == 0))
+            && (!frees_partner || (plan.target.partner.is_empty() && plan.target.favor == 0))
+            && (!makes_marriage || (plan.target.married && plan.target.partner == actor.name))
             && (!frees_marriage
-                || (!proposal.target.married
-                    && proposal.target.partner.is_empty()
-                    && proposal.target.favor == 0))
-            && (!becomes_master || proposal.target.master == actor.name)
-            && (!releases_master || proposal.target.master.is_empty())
+                || (!plan.target.married
+                    && plan.target.partner.is_empty()
+                    && plan.target.favor == 0))
+            && (!becomes_master || plan.target.master == actor.name)
+            && (!releases_master || plan.target.master.is_empty())
             && (expected_partner_appearance.is_none()
                 || expected_partner_appearance.is_some_and(|appearance| {
-                    proposal.target.partner == actor.name
-                        && proposal.target.cloth_appearance == appearance
-                        && proposal.target.weapon_appearance == 0
-                        && proposal.target.mount_id == 0
-                        && !proposal.target.mount_active
-                        && proposal.target.speed == crate::mounts::SOURCE_BASE_SPEED
+                    plan.target.partner == actor.name
+                        && plan.target.cloth_appearance == appearance
+                        && plan.target.weapon_appearance == 0
+                        && plan.target.mount_id == 0
+                        && !plan.target.mount_active
+                        && plan.target.speed == crate::mounts::SOURCE_BASE_SPEED
                 }))
-            && proposal.publish_inventory == changes_inventory
-            && (!proposal.publish_player_state
+            && plan.publish_inventory == changes_inventory
+            && (!plan.publish_player_state
                 || expected_partner_appearance.is_some()
                 || adds_experience);
         if !valid {
-            let _ = proposal.commit.send(None);
             reject_remote_teammate_mutation_proposals(prepared);
             anyhow::bail!("remote teammate mutation returned an invalid owner proposal");
         }
-        prepared.push(PreparedRemoteTeammateMutation { proposal });
+        prepared.push(PreparedRemoteTeammateMutation {
+            plan,
+            target_account,
+            target_revision,
+            _hold: hold,
+        });
     }
     Ok(prepared)
 }
 
+/// Nothing was asked of the teammates: dropping the plans (and their holds)
+/// is the rejection.
 fn reject_remote_teammate_mutation_proposals(prepared: Vec<PreparedRemoteTeammateMutation>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
-    }
+    drop(prepared);
 }
 
 async fn commit_remote_teammate_mutation_proposals(
@@ -12501,9 +11972,9 @@ async fn commit_remote_teammate_mutation_proposals(
         }
         for prepared in &prepared {
             rows.push((
-                prepared.proposal.target_account.as_str(),
-                prepared.proposal.target_revision,
-                &prepared.proposal.target,
+                prepared.target_account.as_str(),
+                prepared.target_revision,
+                &prepared.plan.target,
             ));
         }
         save_players_request(world, storage_url, &rows).await
@@ -12515,31 +11986,35 @@ async fn commit_remote_teammate_mutation_proposals(
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<Vec<RemoteTeammatePlayerPublication>> {
-        anyhow::ensure!(
-            revisions.len() == prepared.len() + usize::from(actor_changed),
-            "atomic teammate mutation save returned an incomplete revision set"
+    if revisions.len() != prepared.len() + usize::from(actor_changed) {
+        return (
+            Err(anyhow::anyhow!(
+                "atomic teammate mutation save returned an incomplete revision set"
+            )),
+            hold,
         );
-        let mut revisions = revisions.into_iter();
-        if actor_changed {
-            *revision = revisions
-                .next()
-                .expect("validated atomic teammate mutation actor revision");
+    }
+    let mut revisions = revisions.into_iter();
+    if actor_changed {
+        *revision = revisions
+            .next()
+            .expect("validated atomic teammate mutation actor revision");
+    }
+    let publications = prepared
+        .iter()
+        .filter(|prepared| prepared.plan.publish_player_state)
+        .map(|prepared| RemoteTeammatePlayerPublication {
+            player: prepared.plan.target.clone(),
+        })
+        .collect();
+    let applied = prepared.into_iter().zip(revisions).collect::<Vec<_>>();
+    world_job::on_world(world, |world| {
+        for (prepared, target_revision) in applied {
+            apply_teammate_mutation_in(world, prepared.plan, target_revision);
         }
-        let publications = prepared
-            .iter()
-            .filter(|prepared| prepared.proposal.publish_player_state)
-            .map(|prepared| RemoteTeammatePlayerPublication {
-                player: prepared.proposal.target.clone(),
-            })
-            .collect();
-        for (prepared, target_revision) in prepared.into_iter().zip(revisions) {
-            let _ = prepared.proposal.commit.send(Some(target_revision));
-        }
-        Ok(publications)
-    })();
-    (result, hold)
+    })
+    .await;
+    (Ok(publications), hold)
 }
 
 async fn prepare_remote_client_team_variable_intents(
@@ -12712,7 +12187,6 @@ async fn prepare_global_item_intents(
     struct Batch {
         target_name: String,
         expected_account: String,
-        sender: crate::world::mailboxes::Address<crate::world::RemoteRecallSessionEvent>,
         owner_scope: crate::task_ir::TaskGlobalItemOwnerScope,
         expected_connected: bool,
         operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
@@ -12731,12 +12205,12 @@ async fn prepare_global_item_intents(
                 crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
                     .source_connected_player_owners()?
                     .into_iter()
-                    .map(|owner| (owner.name, owner.account, owner.sender, true))
+                    .map(|owner| (owner.name, owner.account, true))
                     .collect::<Vec<_>>(),
                 crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
                     .source_map_player_owners(map_id)?
                     .into_iter()
-                    .map(|owner| (owner.name, owner.account, owner.sender, owner.connected))
+                    .map(|owner| (owner.name, owner.account, owner.connected))
                     .collect::<Vec<_>>(),
             };
             let mut seen = HashSet::new();
@@ -12751,7 +12225,7 @@ async fn prepare_global_item_intents(
                 }
                 let owner = owners
                     .iter()
-                    .find(|(name, _, _, _)| name == &recipient.name)
+                    .find(|(name, _, _)| name == &recipient.name)
                     .ok_or_else(|| {
                         anyhow::anyhow!(
                             "global item recipient '{}' left before transaction prepare",
@@ -12759,7 +12233,7 @@ async fn prepare_global_item_intents(
                         )
                     })?;
                 anyhow::ensure!(
-                    owner.3 == recipient.connected,
+                    owner.2 == recipient.connected,
                     "global item recipient '{}' connection state changed",
                     recipient.name
                 );
@@ -12783,7 +12257,6 @@ async fn prepare_global_item_intents(
                     batches.push(Batch {
                         target_name: recipient.name.clone(),
                         expected_account: owner.1.clone(),
-                        sender: owner.2.clone(),
                         owner_scope: intent.owner_scope.clone(),
                         expected_connected: recipient.connected,
                         operations: vec![operation],
@@ -12794,75 +12267,51 @@ async fn prepare_global_item_intents(
         }
     }
 
-    let mut pending = Vec::with_capacity(batches.len());
-    for batch in batches {
-        let expected_save_required = batch
-            .operations
-            .iter()
-            .any(|operation| operation.grant.is_some());
-        let (response, receive) = tokio::sync::oneshot::channel();
-        let request = crate::world::GlobalItemRequest {
-            owner_scope: batch.owner_scope,
-            expected_connected: batch.expected_connected,
-            operations: batch.operations,
-            response,
-        };
-        if batch
-            .sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareGlobalItem(
-                request,
-            ))
-            .is_err()
-        {
-            anyhow::bail!(
-                "global item owner channel closed for '{}'",
-                batch.target_name
-            );
-        }
-        pending.push((
-            batch.target_name,
-            batch.expected_account,
-            batch.positions,
-            expected_save_required,
-            receive,
-        ));
+    if batches.is_empty() {
+        return Ok(Vec::new());
     }
-
-    let mut prepared = Vec::with_capacity(pending.len());
-    for (expected_name, expected_account, positions, expected_save_required, receive) in pending {
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), receive).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!(
-                    "global item owner '{expected_name}' rejected the transaction: {message}"
-                );
-            }
-            Ok(Err(_)) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!("global item owner response closed for '{expected_name}'");
-            }
-            Err(_) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!("global item owner timed out for '{expected_name}'");
-            }
-        };
-        let valid = proposal.target.name == expected_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && proposal.save_required == expected_save_required
-            && proposal.audits.len() == positions.len();
-        if !valid {
-            let _ = proposal.commit.send(None);
-            reject_global_item_proposals(prepared);
-            anyhow::bail!("global item owner returned an invalid proposal for '{expected_name}'");
-        }
-        prepared.push(PreparedGlobalItem {
-            proposal,
-            positions,
-        });
-    }
-    Ok(prepared)
+    // Hold every recipient (stage 3a): their owners run no handler until this
+    // command ends, so the grants planned here land exactly as written.
+    let names = batches
+        .iter()
+        .map(|batch| batch.target_name.clone())
+        .collect::<Vec<_>>();
+    let Ok(hold) = tokio::time::timeout(
+        GLOBAL_ITEM_WAIT,
+        world_job::storage::gate_keys(world, names),
+    )
+    .await
+    else {
+        anyhow::bail!("global item owner timed out");
+    };
+    let mut holds = hold.split();
+    let planned = world_job::on_world(world, |world| {
+        batches
+            .into_iter()
+            .map(|batch| {
+                plan_global_item_in(
+                    world,
+                    &batch.target_name,
+                    &batch.expected_account,
+                    &batch.owner_scope,
+                    batch.expected_connected,
+                    batch.operations,
+                    batch.positions,
+                )
+            })
+            .collect::<Result<Vec<_>>>()
+    })
+    .await?;
+    Ok(planned
+        .into_iter()
+        .map(|mut prepared| {
+            prepared._hold = holds
+                .iter()
+                .position(|hold| hold.keys() == [prepared.target.name.clone()])
+                .map(|index| holds.swap_remove(index));
+            prepared
+        })
+        .collect())
 }
 
 fn global_item_audit_actions(
@@ -12880,7 +12329,7 @@ fn global_item_audit_actions(
             } else {
                 let batch = prepared
                     .iter()
-                    .find(|batch| batch.proposal.target.name == recipient.name)
+                    .find(|batch| batch.target.name == recipient.name)
                     .ok_or_else(|| {
                         anyhow::anyhow!(
                             "prepared global item recipient '{}' is missing",
@@ -12897,7 +12346,7 @@ fn global_item_audit_actions(
                             recipient.name
                         )
                     })?;
-                batch.proposal.audits[grant_index].clone()
+                batch.audits[grant_index].clone()
             };
             if let Some(audit) = audit {
                 actions.push(crate::task_ir::TaskWorldAction::AuditLog {
@@ -12911,10 +12360,129 @@ fn global_item_audit_actions(
     Ok(actions)
 }
 
-fn reject_global_item_proposals(prepared: Vec<PreparedGlobalItem>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
+/// Plan one recipient's operations on its world copy: what its owner used to
+/// prepare. An error rejects the whole command, as the owner's refusal did.
+#[allow(clippy::too_many_arguments)]
+fn plan_global_item_in(
+    world: &mut crate::world::World,
+    name: &str,
+    expected_account: &str,
+    owner_scope: &crate::task_ir::TaskGlobalItemOwnerScope,
+    expected_connected: bool,
+    operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
+    positions: Vec<(usize, usize)>,
+) -> Result<PreparedGlobalItem> {
+    let rejected = |message: &str| {
+        anyhow::anyhow!("global item owner '{name}' rejected the transaction: {message}")
+    };
+    anyhow::ensure!(
+        !operations.is_empty(),
+        rejected("global item request has no operations")
+    );
+    let current_connected = match owner_scope {
+        crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
+            .source_connected_player_owners()?
+            .iter()
+            .find(|owner| owner.name == name && owner.account == expected_account)
+            .map(|_| true),
+        crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
+            .source_map_player_owners(map_id)?
+            .iter()
+            .find(|owner| owner.name == name && owner.account == expected_account)
+            .map(|owner| owner.connected),
+    };
+    let Some(current_connected) = current_connected else {
+        return Err(rejected("global item target left its source population"));
+    };
+    anyhow::ensure!(
+        current_connected == expected_connected,
+        rejected("global item target connection state changed during transaction")
+    );
+    let (Some(current), Some(target_revision)) = (
+        world.online.get(name),
+        world.storage_revisions.get(name).copied(),
+    ) else {
+        anyhow::bail!("global item owner response closed for '{name}'");
+    };
+    let mut target = current.clone();
+    let mut audits = Vec::with_capacity(operations.len());
+    let mut post_commit_messages = Vec::new();
+    let mut save_required = false;
+    for operation in operations {
+        match (operation.grant, operation.full_message) {
+            (Some(grant), None) => {
+                save_required = true;
+                let mut item = world
+                    .data
+                    .items
+                    .new_source_slot(&grant.name, grant.quantity)
+                    .map_err(|error| {
+                        rejected(&format!(
+                            "global item '{}' could not be created: {error}",
+                            grant.name
+                        ))
+                    })?;
+                item.bound = grant.bound;
+                item.cash_shop = grant.cash_shop;
+                item.expires_at_day = if item.kind == 8 {
+                    0
+                } else {
+                    grant.expires_at_day
+                };
+                audits.push(crate::task_ir::source_item_audit_from_slot(
+                    xlqy3_shared::tr!("任务奖励"),
+                    name,
+                    &item,
+                ));
+                let receipt = if expected_connected {
+                    crate::inventory::receive_source_item(
+                        &mut target.inventory,
+                        &world.data.items,
+                        item,
+                    )
+                    .map(|_| ())
+                } else {
+                    crate::inventory::queue_source_pick_item(
+                        &mut target.inventory,
+                        &world.data.items,
+                        item,
+                    )
+                };
+                receipt.map_err(|error| {
+                    rejected(&format!(
+                        "global item receipt rejected for '{name}': {error}"
+                    ))
+                })?;
+            }
+            (None, Some(message)) => {
+                audits.push(None);
+                if expected_connected {
+                    post_commit_messages.push(message);
+                }
+            }
+            _ => {
+                return Err(rejected(
+                    "global item operation must grant or report a full carry list",
+                ))
+            }
+        }
     }
+    Ok(PreparedGlobalItem {
+        target,
+        target_account: expected_account.to_owned(),
+        target_revision,
+        save_required,
+        audits,
+        post_commit_messages,
+        positions,
+        _hold: None,
+    })
+}
+
+/// Nothing was asked of the recipients: dropping the plans (and their holds)
+/// is the rejection.
+fn reject_global_item_proposals(prepared: Vec<PreparedGlobalItem>) {
+    drop(prepared);
 }
 
 async fn commit_global_item_proposals(
@@ -12931,7 +12499,7 @@ async fn commit_global_item_proposals(
     }
     let changed_target_count = prepared
         .iter()
-        .filter(|prepared| prepared.proposal.save_required)
+        .filter(|prepared| prepared.save_required)
         .count();
     // A storage request (stage 3a-1b): every saved character stays gated
     // until the caller drops the hold.
@@ -12941,11 +12509,11 @@ async fn commit_global_item_proposals(
             rows.push((account, *revision, player));
         }
         for prepared in &prepared {
-            if prepared.proposal.save_required {
+            if prepared.save_required {
                 rows.push((
-                    prepared.proposal.target_account.as_str(),
-                    prepared.proposal.target_revision,
-                    &prepared.proposal.target,
+                    prepared.target_account.as_str(),
+                    prepared.target_revision,
+                    &prepared.target,
                 ));
             }
         }
@@ -12958,31 +12526,63 @@ async fn commit_global_item_proposals(
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<()> {
-        anyhow::ensure!(
-            revisions.len() == changed_target_count + usize::from(actor_changed),
-            "atomic global item save returned an incomplete revision set"
+    if revisions.len() != changed_target_count + usize::from(actor_changed) {
+        return (
+            Err(anyhow::anyhow!(
+                "atomic global item save returned an incomplete revision set"
+            )),
+            hold,
         );
-        let mut revisions = revisions.into_iter();
-        if actor_changed {
-            *revision = revisions
-                .next()
-                .expect("validated atomic global item actor revision");
-        }
-        for prepared in prepared {
-            let target_revision = if prepared.proposal.save_required {
+    }
+    let mut revisions = revisions.into_iter();
+    if actor_changed {
+        *revision = revisions
+            .next()
+            .expect("validated atomic global item actor revision");
+    }
+    let applied = prepared
+        .into_iter()
+        .map(|prepared| {
+            let target_revision = if prepared.save_required {
                 revisions
                     .next()
                     .expect("validated changed global item target revision")
             } else {
-                prepared.proposal.target_revision
+                prepared.target_revision
             };
-            let _ = prepared.proposal.commit.send(Some(target_revision));
+            (prepared, target_revision)
+        })
+        .collect::<Vec<_>>();
+    world_job::on_world(world, |world| {
+        for (prepared, target_revision) in applied {
+            let name = prepared.target.name.clone();
+            let mut messages = Vec::new();
+            if prepared.save_required && world.online.contains_key(&name) {
+                messages.push(inventory_update(&prepared.target));
+                world.online.insert(name.clone(), prepared.target);
+                // The copy and its revision move together.
+                world
+                    .storage_revisions
+                    .insert(name.clone(), target_revision);
+            }
+            messages.extend(
+                prepared
+                    .post_commit_messages
+                    .into_iter()
+                    .map(|text| S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text,
+                    }),
+            );
+            for message in messages {
+                world.mailboxes.messages.post(&name, message);
+            }
         }
-        Ok(())
-    })();
-    (result, hold)
+    })
+    .await;
+    (Ok(()), hold)
 }
 
 impl TaskWorldPublication {

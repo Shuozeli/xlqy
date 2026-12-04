@@ -2920,28 +2920,6 @@ pub enum CombatSessionEvent {
 }
 
 #[derive(Debug)]
-pub struct VendingPurchaseProposal {
-    pub buyer: PlayerState,
-    pub seller: PlayerState,
-    pub outcome: crate::vending::PurchaseOutcome,
-    pub seller_account: String,
-    pub seller_revision: i64,
-    /// The buyer sends the seller's new revision only after the two-row storage
-    /// transaction commits. `None` rejects the tentative mutation.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct VendingPurchaseRequest {
-    pub buyer: PlayerState,
-    pub slot: u8,
-    pub quantity: u16,
-    pub expected_unit_price: u64,
-    pub response:
-        oneshot::Sender<std::result::Result<VendingPurchaseProposal, crate::vending::VendingError>>,
-}
-
-#[derive(Debug)]
 pub enum VendingWordsOperation {
     View,
     Post { author: String, word: String },
@@ -2956,30 +2934,7 @@ pub struct VendingWordsRequest {
 }
 
 #[derive(Debug)]
-pub struct DirectTradeCommit {
-    pub player: PlayerState,
-    pub revision: i64,
-}
-
-#[derive(Debug)]
-pub struct DirectTradeProposal {
-    pub player: PlayerState,
-    pub account: String,
-    pub revision: i64,
-    pub commit: oneshot::Sender<Option<DirectTradeCommit>>,
-}
-
-#[derive(Debug)]
-pub struct DirectTradePrepareRequest {
-    pub session_id: String,
-    pub partner_name: String,
-    pub response: oneshot::Sender<std::result::Result<DirectTradeProposal, &'static str>>,
-}
-
-#[derive(Debug)]
 pub enum VendingSessionEvent {
-    PreparePurchase(VendingPurchaseRequest),
-    PrepareDirectTrade(DirectTradePrepareRequest),
     Words(VendingWordsRequest),
 }
 
@@ -3034,55 +2989,6 @@ pub struct RemoteRecallRequest {
     pub response: oneshot::Sender<std::result::Result<RemoteRecallProposal, String>>,
 }
 
-#[derive(Debug)]
-pub struct RemoteTeammateMutationProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    /// Exact-teammate inventory hosts publish one final private authoritative
-    /// inventory snapshot only after the shared actor/target commit.
-    pub publish_inventory: bool,
-    /// `SetPartnerBody` and teammate EXP level-ups change the nearby-player
-    /// projection only after the initiating transaction commits. The actor
-    /// transaction owns that ordered map publication; the target owner still
-    /// owns the state.
-    pub publish_player_state: bool,
-    /// The actor acknowledges only after its row and this target row commit in
-    /// one storage transaction. `None` rejects the tentative target mutation.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct RemoteTeammateMutationRequest {
-    pub actor_name: String,
-    pub actor_map: String,
-    pub party_id: String,
-    pub mutations: Vec<crate::task_ir::TaskTeammateMutation>,
-    pub response: oneshot::Sender<std::result::Result<RemoteTeammateMutationProposal, String>>,
-}
-
-#[derive(Debug)]
-pub struct GlobalItemProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    pub save_required: bool,
-    /// One source `ItemLog("任务奖励")` result per requested operation. `None`
-    /// retains either an exact non-loggable item or a full-list message
-    /// position for source-order replay.
-    pub audits: Vec<Option<crate::task_ir::TaskAuditIntent>>,
-    /// `Some(revision)` adopts a committed proposal; `None` rejects it.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct GlobalItemRequest {
-    pub owner_scope: crate::task_ir::TaskGlobalItemOwnerScope,
-    pub expected_connected: bool,
-    pub operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
-    pub response: oneshot::Sender<std::result::Result<GlobalItemProposal, String>>,
-}
-
 /// Absolute guild identity projection delivered to the character's owning
 /// session after an authoritative registry mutation. This prevents the next
 /// ordinary player publication from restoring a stale guild_name/place copy.
@@ -3099,8 +3005,6 @@ pub struct GuildProjectionSessionEvent {
 #[derive(Debug)]
 pub enum RemoteRecallSessionEvent {
     Prepare(RemoteRecallRequest),
-    PrepareTeammateMutation(RemoteTeammateMutationRequest),
-    PrepareGlobalItem(GlobalItemRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),
@@ -3124,14 +3028,12 @@ pub struct PvpKillCredit {
 pub(crate) struct SourceConnectedPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct SourceMapPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
     pub connected: bool,
 }
 
@@ -4411,16 +4313,14 @@ impl World {
                 .process_player_account(&name)
                 .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no authoritative owner"))?
                 .to_string();
-            let sender = self
-                .mailboxes
-                .remote_recall
-                .address(&name)
-                .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no owner channel"))?;
+            anyhow::ensure!(
+                self.mailboxes.remote_recall.address(&name).is_some(),
+                "map player '{name}' has no owner channel"
+            );
             owners.push(SourceMapPlayerOwner {
                 connected: self.character_sessions.contains_key(&name),
                 name,
                 account,
-                sender,
             });
         }
         Ok(owners)
@@ -4454,14 +4354,13 @@ impl World {
             if !self.online.contains_key(&name) {
                 bail!("connected player '{name}' has no authoritative online projection");
             }
-            let sender =
-                self.mailboxes.remote_recall.address(&name).ok_or_else(|| {
-                    anyhow::anyhow!("connected player '{name}' has no owner channel")
-                })?;
+            anyhow::ensure!(
+                self.mailboxes.remote_recall.address(&name).is_some(),
+                "connected player '{name}' has no owner channel"
+            );
             owners.push(SourceConnectedPlayerOwner {
                 name,
                 account: session.account.clone(),
-                sender,
             });
         }
         Ok(owners)

@@ -15,7 +15,6 @@ use rand::Rng;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use crate::task_ir::TaskActorEffectPresentation;
-use crate::world::SharedWorld;
 
 /// Source `GmRandom(1, 5)` range of `效果/升级/%03d`.
 pub(crate) const LEVEL_EFFECT_VARIANTS: std::ops::RangeInclusive<u8> = 1..=5;
@@ -50,9 +49,10 @@ pub(crate) fn level_up_notice(player: &PlayerState) -> String {
 /// This is the one level-up helper: it also refreshes the team member level
 /// (`m_Team->AddMember`) and sends 「恭喜『X』升到了N级」 with
 /// `SendMsgToNear`, so no level-up path can miss either.
+#[cfg(test)]
 pub(crate) async fn publish_player_level_effect(
     player: &PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
 ) -> S2cMsg {
     crate::session::world_job::on_world(world, |job_world| {
         publish_player_level_effect_in(player, &mut *job_world)
