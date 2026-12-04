@@ -1,7 +1,4 @@
-use crate::{
-    assistant::{Phase, Runtime},
-    world::SharedWorld,
-};
+use crate::assistant::{Phase, Runtime};
 use xlqy3_shared::models::{PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
 
 fn source_routes_to_assistant(player: &PlayerState, runtime: Option<&Runtime>) -> bool {
@@ -73,7 +70,7 @@ fn accept_refusal(
 #[cfg(test)]
 pub(super) async fn accept(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
     leader: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
     accept_in(player, &mut *world.lock().await, leader)
@@ -160,9 +157,10 @@ fn application_refusal(
     None
 }
 
+#[cfg(test)]
 pub(super) async fn accept_application(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &crate::world::SharedWorld,
     applicant: &str,
 ) -> Result<Vec<S2cMsg>, AcceptRefusal> {
     accept_application_in(player, &mut *world.lock().await, applicant)
