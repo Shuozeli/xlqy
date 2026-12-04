@@ -200,7 +200,7 @@ pub(crate) async fn deliver_kill_credit(
         fame: player.fame,
     });
     messages.push(state_update(player, world).await);
-    let write_result = write_s2c_messages(writer, &messages).await;
+    let write_result = write_s2c_messages(writer, &messages);
     if let Some(publication) = session_publication {
         publication.publish(map_rx, visibility);
     }

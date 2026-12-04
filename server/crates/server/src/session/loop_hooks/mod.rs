@@ -189,7 +189,7 @@ pub(crate) async fn write_entry_motion_plans(
     enter_map: &S2cMsg,
 ) -> Result<()> {
     let plans = npc_motion::plans_for_projection(world, &player.map, enter_map).await;
-    super::write_s2c_messages(writer, &plans).await
+    super::write_s2c_messages(writer, &plans)
 }
 
 /// Login task-log snapshot stamped with the (debug-controllable) simulation

@@ -54,9 +54,16 @@ pub(crate) async fn publish_player_level_effect(
     player: &PlayerState,
     world: &SharedWorld,
 ) -> S2cMsg {
+    publish_player_level_effect_in(player, &mut *world.lock().await)
+}
+
+/// [`publish_player_level_effect`] on the world itself (inside a world job).
+pub(crate) fn publish_player_level_effect_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+) -> S2cMsg {
     let variant = rand::thread_rng().gen_range(LEVEL_EFFECT_VARIANTS);
     let message = player_level_effect(player, variant).message();
-    let mut world = world.lock().await;
     if let Some(map) = world.maps.get(&player.map) {
         map.broadcast(message.clone());
     }

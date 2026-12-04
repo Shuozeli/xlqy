@@ -56,8 +56,7 @@ fn preview_for(
 }
 
 /// The dialogue opened the window: remember it and send the first preview.
-pub(super) async fn opened(player: &PlayerState, world: &SharedWorld) -> S2cMsg {
-    let mut world = world.lock().await;
+pub(super) fn opened_in(player: &PlayerState, world: &mut crate::world::World) -> S2cMsg {
     world
         .equipment_upgrade_windows
         .insert(player.name.clone(), player.map.clone());
