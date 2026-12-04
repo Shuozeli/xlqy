@@ -385,6 +385,7 @@ dependencies = [
  "anyhow",
  "axum",
  "engine-clock",
+ "engine-host",
  "engine-net",
  "engine-persist",
  "engine-session",
@@ -433,6 +434,15 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "tokio",
+]
+
+[[package]]
+name = "engine-host"
+version = "0.1.0"
+dependencies = [
+ "engine-clock",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
