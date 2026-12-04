@@ -3,21 +3,23 @@ mod equipment_upgrade;
 mod lifecycle;
 mod link;
 mod package_source;
+mod socket_link;
 mod socket_send;
 
 use link::{beat, set_conn};
 pub use link::{close_if_stalled, conn_display};
 pub use catalogue_asset::send_set_locale;
 pub use package_source::*;
-use socket_send::{send_on_socket, send_raw, set_protocol};
+use socket_link::set_protocol;
+use socket_send::send_on_socket;
 pub use socket_send::{send_bytes, send_move, send_run, send_stand, send_use_portal, try_send_bytes};
-use engine_wire::protocol::{Incoming, Protocol, SUBPROTOCOL};
+use engine_wire::protocol::{Protocol, SUBPROTOCOL};
 
 use super::{
     clock, ws_url, ConnStatus, MovementTransportEvent,
     ASSISTANT_SERVER_VIEW, CLOCK_COMMANDS, CMDS, FBS_CATALOGUE, FBS_WORLD,
     FBS_WORLD_REVISION, LAST_ACTION_OUTCOME, LAST_ACTION_OUTCOME_SEQ, MAP_INBOX,
-    MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, PATH_INBOX, PENDING_ANIM, PREVIEW, RECV_BUF, RENDER,
+    MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, PATH_INBOX, PENDING_ANIM, PREVIEW, RENDER,
     SCREEN_FADE_INBOX, SESSION_INBOX, SESSION_STATE, SKILL_PRESENTATION_INBOX, SNAPSHOT, UI_INBOX,
     UI_STATE, UI_TEXT,
 };
@@ -121,7 +123,7 @@ pub fn connect(account: String, password: String, character: Option<String>) {
         xlqy_core::ActorMotionEvent::Reset,
     ));
     AUTO_CHARACTER.with(|slot| *slot.borrow_mut() = character);
-    RECV_BUF.lock().unwrap().clear();
+    set_protocol(Protocol::Plain);
     link::begin_connection();
     catalogue_asset::prepare_then(move |hash| {
         open_socket(generation, account, password, resume_token, hash)
@@ -191,34 +193,7 @@ fn open_socket(
         let Ok(buf) = e.data().dyn_into::<js_sys::ArrayBuffer>() else { return; };
         let bytes = js_sys::Uint8Array::new(&buf).to_vec();
         beat(); // every message, also one part of a split frame (see link::beat)
-        let mut rb = RECV_BUF.lock().unwrap();
-        rb.extend_from_slice(&bytes);
-        loop {
-            if rb.len() < 4 { break; }
-            let len = u32::from_le_bytes([rb[0], rb[1], rb[2], rb[3]]) as usize;
-            if len == 0 || len > 16 * 1024 * 1024 { rb.clear(); break; }
-            if rb.len() < 4 + len { break; }
-            let payload: Vec<u8> = rb[..4 + len].to_vec();
-            rb.drain(..4 + len);
-            // Inside the engine envelope when the server agreed to it; one
-            // envelope carries one server write, which may be a batch.
-            let write = match socket_send::protocol().incoming(&payload) {
-                Incoming::Game(write) => write,
-                Incoming::Answer(reply) => { send_raw(&message_ws, &reply); continue; }
-                Incoming::Ignore => continue,
-                Incoming::Malformed => Vec::new(),
-            };
-            let Some(frames) = xlqy_wire::split_frames(&write) else {
-                // Fail closed: the close starts the normal reconnect.
-                web_sys::console::error_1(&"malformed engine frame; closing the socket".into());
-                rb.clear();
-                let _ = message_ws.close();
-                break;
-            };
-            for frame in frames {
-                link::dispatch_frame(frame, dispatch_s2c);
-            }
-        }
+        socket_link::on_message(&message_ws, &bytes, |frame| link::dispatch_frame(frame, dispatch_s2c));
     });
     ws.set_onmessage(Some(onmsg.as_ref().unchecked_ref()));
     onmsg.forget();

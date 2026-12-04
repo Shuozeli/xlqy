@@ -9,7 +9,7 @@ use crate::runtime::inbox::{ConnStatus, CONN, SESSION_INBOX};
 thread_local! {
     /// Monotonic generation of the active connection attempt. Any callback
     /// fired by an older WebSocket after `connect`/`disconnect` is ignored so
-    /// a blocked/timed-out socket can never log in twice or corrupt `RECV_BUF`.
+    /// a blocked/timed-out socket can never log in twice or corrupt the socket's link state.
     static GENERATION: Cell<u64> = const { Cell::new(0) };
 }
 

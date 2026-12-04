@@ -34,7 +34,7 @@ impl WebClient {
 
     /// The socket closed or failed.
     pub fn on_close(&mut self) {
-        self.protocol = engine_wire::protocol::Protocol::Plain;
+        self.link = Default::default();
         self.engine_replies.clear();
         let was_open = std::mem::replace(&mut self.socket_open, false);
         let connecting = self.session.screen == xlqy_app::SessionScreen::Connecting;
@@ -45,26 +45,21 @@ impl WebClient {
 
     /// One binary WebSocket message (one or more size-prefixed frames).
     pub fn on_message(&mut self, bytes: &[u8]) {
-        let frames = match self.frames.push(bytes) {
-            Ok(frames) => frames,
-            Err(_) => {
-                // A corrupt stream cannot be resynchronised: drop it.
-                self.rejected_frames += 1;
-                self.apply(SessionEvent::ConnectionInterrupted);
-                return;
-            }
+        // The engine link reassembles the frames and unwraps the envelope;
+        // one game write may be a batch. A corrupt stream cannot be
+        // resynchronised: drop it.
+        let Ok(received) = self.link.0.receive(bytes) else {
+            self.rejected_frames += 1;
+            self.apply(SessionEvent::ConnectionInterrupted);
+            return;
         };
-        for frame in frames {
-            // Inside the engine envelope when the server agreed to it; one
-            // envelope carries one server write, which may be a batch.
-            let write = match self.protocol.incoming(&frame) {
-                engine_wire::protocol::Incoming::Game(write) => write,
-                engine_wire::protocol::Incoming::Answer(reply) => {
+        for item in received {
+            let write = match item {
+                engine_wire::link::Received::Game(write) => write,
+                engine_wire::link::Received::Reply(reply) => {
                     self.engine_replies.push_back(reply);
                     continue;
                 }
-                engine_wire::protocol::Incoming::Ignore => continue,
-                engine_wire::protocol::Incoming::Malformed => Vec::new(),
             };
             let Some(game_frames) = xlqy_wire::split_frames(&write) else {
                 self.rejected_frames += 1;

@@ -1,27 +1,9 @@
 //! Outbound game-socket frames: one size-prefixed FlatBuffers blob per
 //! WebSocket message, plus the movement and portal command shortcuts. When
-//! the server agreed to the engine envelope, every frame goes out inside it.
-use std::cell::Cell;
-
-use engine_wire::protocol::Protocol;
-
+//! the server agreed to the engine envelope, every frame goes out inside it
+//! (`socket_link`).
+use super::socket_link::outgoing;
 use super::WS;
-
-thread_local! {
-    /// The open socket's wire protocol: the engine envelope when the server
-    /// agreed to its subprotocol at the upgrade, otherwise plain.
-    static PROTOCOL: Cell<Protocol> = const { Cell::new(Protocol::Plain) };
-}
-
-pub(super) fn protocol() -> Protocol {
-    PROTOCOL.with(Cell::get)
-}
-
-/// Set when a socket opens (from the subprotocol the server answered with)
-/// and back to plain when a new connection starts.
-pub(super) fn set_protocol(protocol: Protocol) {
-    PROTOCOL.with(|cell| cell.set(protocol));
-}
 
 /// Send exactly one native size-prefixed FlatBuffers blob. WebSocket already
 /// supplies message boundaries; adding another length would create a second
@@ -41,7 +23,7 @@ pub fn try_send_bytes(payload: &[u8]) -> Result<(), &'static str> {
         if socket.ready_state() != web_sys::WebSocket::OPEN {
             return Err("socket-not-open");
         }
-        let array = js_sys::Uint8Array::from(protocol().outgoing(payload.to_vec()).as_slice());
+        let array = js_sys::Uint8Array::from(outgoing(payload).as_slice());
         socket
             .send_with_array_buffer(&array.buffer())
             .map_err(|_| "socket-send-failed")
@@ -50,7 +32,7 @@ pub fn try_send_bytes(payload: &[u8]) -> Result<(), &'static str> {
 
 /// Send one game frame, inside the envelope when the socket speaks it.
 pub(super) fn send_on_socket(ws: &web_sys::WebSocket, payload: &[u8]) {
-    send_raw(ws, &protocol().outgoing(payload.to_vec()));
+    send_raw(ws, &outgoing(payload));
 }
 
 /// Send `frame` exactly as it is (an engine frame, such as a pong).

@@ -75,7 +75,7 @@ impl WebClient {
     fn reset_connection(&mut self) {
         self.socket_open = false;
         self.reconnect_due_ms = None;
-        self.frames.clear();
+        self.link = Default::default();
         self.outbox.clear();
         self.next_ping_ms = None;
         self.store.clear();

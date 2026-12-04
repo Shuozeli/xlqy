@@ -221,7 +221,9 @@ fn malformed_frames_are_dropped_without_changing_the_session() {
 fn an_oversized_frame_drops_the_connection() {
     // Arrange
     let mut client = in_world_client();
-    let prefix = ((crate::frames::MAX_FRAME_BYTES + 1) as u32).to_le_bytes();
+    // The link allows the engine envelope's few bytes on top of a game frame.
+    let largest = crate::frames::MAX_FRAME_BYTES + engine_wire::envelope::MAX_OVERHEAD;
+    let prefix = ((largest + 1) as u32).to_le_bytes();
 
     // Act
     client.on_message(&prefix);

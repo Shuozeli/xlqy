@@ -2,4 +2,5 @@
 //! (through `engine-net`) and clients (native and WASM) share it.
 
 pub mod envelope;
+pub mod link;
 pub mod protocol;

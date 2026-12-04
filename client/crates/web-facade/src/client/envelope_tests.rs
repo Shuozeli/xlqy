@@ -93,7 +93,10 @@ fn a_closed_socket_forgets_the_envelope() {
     client.on_close();
 
     // Assert: no pong left over, and the next socket starts plain.
-    assert_eq!(client.protocol, engine_wire::protocol::Protocol::Plain);
+    assert_eq!(
+        client.link.0.protocol(),
+        engine_wire::protocol::Protocol::Plain
+    );
     assert!(client.engine_replies.is_empty());
 }
 
