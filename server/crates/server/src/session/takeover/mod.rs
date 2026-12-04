@@ -3,10 +3,16 @@
 //! The web text client and the graphical client are two clients of the same
 //! game. A login from either one, with the right password, replaces a live
 //! session of the same account: the old connection receives `S2cKick` with
-//! [`TAKEN_OVER`], saves and closes through its normal exit path, and the
-//! new login proceeds once the account is released. This holds for every
-//! client, including desktop builds from before the web client
-//! (`ClientKind::Unspecified`, 0.3.0 and older).
+//! [`TAKEN_OVER`] and closes, and the new login proceeds once the account
+//! is released. This holds for every client, including desktop builds from
+//! before the web client (`ClientKind::Unspecified`, 0.3.0 and older).
+//!
+//! The replaced session does not save its character for the new login to
+//! load (stage 3a): it parks the character, which stays in the world without
+//! a connection for `TAKEOVER_DETACH_GRACE` (the offline-trust actor runs
+//! it meanwhile). Selecting it again rebinds the live character to the new
+//! connection; choosing another character, or not coming back in time,
+//! saves and releases it. A session that had to be forced saves instead.
 //!
 //! A takeover never gives up on a session that does not answer (a dead
 //! link, or a task stuck in an await): after [`TAKEOVER_RELEASE_GRACE`] the

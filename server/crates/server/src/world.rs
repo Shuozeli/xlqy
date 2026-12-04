@@ -3467,6 +3467,9 @@ pub(crate) enum ManagedCharacterCommand {
         claim_token: String,
         response: oneshot::Sender<ManagedCharacterTransfer>,
     },
+    /// Save and release a character parked by a takeover now (the newer
+    /// login chose another character); answers whether it was released.
+    Release { response: oneshot::Sender<bool> },
 }
 
 /// Process-local analogue of a linkless `KsSpc` retained in `m_PlayerList`.
@@ -3478,6 +3481,10 @@ pub(crate) struct ManagedCharacterHandle {
     pub actor_token: String,
     pub claim_token: Option<String>,
     pub command_tx: mpsc::UnboundedSender<ManagedCharacterCommand>,
+    /// Set for a character parked by a takeover (stage 3a: the newer login
+    /// rebinds it instead of reloading it) rather than by 离线托管: saved
+    /// and released at this time if no login has taken it back.
+    pub detached_until: Option<std::time::Instant>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -8200,6 +8207,7 @@ mod tests {
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx,
+                detached_until: None,
             },
         );
         assert_eq!(
@@ -8394,6 +8402,7 @@ mod tests {
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx: managed_tx,
+                detached_until: None,
             },
         );
 
@@ -9573,6 +9582,7 @@ mod tests {
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx: managed_command,
+                detached_until: None,
             },
         );
         for name in ["先入图", "后入图", "托管宾客"] {
