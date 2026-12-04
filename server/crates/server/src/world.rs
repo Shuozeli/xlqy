@@ -3062,24 +3062,6 @@ pub struct RemoteTeammateMutationRequest {
 }
 
 #[derive(Debug)]
-pub struct GlobalExperienceProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    pub save_required: bool,
-    pub leveled_up: bool,
-    /// `Some(revision)` adopts a committed proposal; `None` rejects it.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct GlobalExperienceRequest {
-    pub value: i32,
-    /// `Ok(None)` is the exact positive-at-class-cap no-op.
-    pub response: oneshot::Sender<std::result::Result<Option<GlobalExperienceProposal>, String>>,
-}
-
-#[derive(Debug)]
 pub struct GlobalItemProposal {
     pub target: PlayerState,
     pub target_account: String,
@@ -3118,7 +3100,6 @@ pub struct GuildProjectionSessionEvent {
 pub enum RemoteRecallSessionEvent {
     Prepare(RemoteRecallRequest),
     PrepareTeammateMutation(RemoteTeammateMutationRequest),
-    PrepareGlobalExperience(GlobalExperienceRequest),
     PrepareGlobalItem(GlobalItemRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
@@ -3137,13 +3118,6 @@ pub struct PvpKillCredit {
     pub map_id: String,
     /// Criminal points to add (source `AddSpcHonor(Mpc, 1)`).
     pub honor: i32,
-}
-
-#[derive(Debug, Clone)]
-pub(crate) struct SourceProcessPlayerOwner {
-    pub name: String,
-    pub account: String,
-    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug, Clone)]
@@ -4345,26 +4319,24 @@ impl World {
     /// order. Unlike accepted-link traversal this deliberately includes the
     /// process-local offline-trust actor. Ownerless `online` debug projections
     /// are not members of the source player list.
-    pub(crate) fn source_process_player_owners(&self) -> Result<Vec<SourceProcessPlayerOwner>> {
-        let mut owners = Vec::new();
+    /// The characters a session or the offline-trust actor owns, in the
+    /// source's process player order.
+    pub(crate) fn source_process_players(&self) -> Result<Vec<String>> {
+        let mut names = Vec::new();
         for name in &self.npc_detection_order {
-            let Some(account) = self.process_player_account(name) else {
+            if self.process_player_account(name).is_none() {
                 continue;
-            };
+            }
             if !self.online.contains_key(name) {
                 bail!("process player '{name}' has no authoritative online projection");
             }
-            let sender =
-                self.mailboxes.remote_recall.address(name).ok_or_else(|| {
-                    anyhow::anyhow!("process player '{name}' has no owner channel")
-                })?;
-            owners.push(SourceProcessPlayerOwner {
-                name: name.clone(),
-                account: account.to_string(),
-                sender,
-            });
+            anyhow::ensure!(
+                self.mailboxes.remote_recall.address(name).is_some(),
+                "process player '{name}' has no owner channel"
+            );
+            names.push(name.clone());
         }
-        Ok(owners)
+        Ok(names)
     }
 
     fn reconcile_source_map_player_order(&mut self) {
@@ -4456,7 +4428,7 @@ impl World {
 
     /// Snapshot admitted `KmTcpLink::m_Spc` owners in accepted-link order.
     ///
-    /// Unlike `source_process_player_owners`, this is the population traversed
+    /// Unlike `source_process_players`, this is the population traversed
     /// by `TMainForm::GiveItemToAll`: pre-login links have no character,
     /// offline-trust actors have no link, and ownerless debug projections are
     /// not eligible.
