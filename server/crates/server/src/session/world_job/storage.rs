@@ -74,6 +74,22 @@ impl KeyHold {
         }
     }
 
+    /// The keys this hold gated (and releases).
+    pub(crate) fn keys(&self) -> &[String] {
+        &self.keys
+    }
+
+    /// One hold per key, each releasing its own key when dropped.
+    pub(crate) fn split(mut self) -> Vec<KeyHold> {
+        std::mem::take(&mut self.keys)
+            .into_iter()
+            .map(|key| KeyHold {
+                world: self.world.clone(),
+                keys: vec![key],
+            })
+            .collect()
+    }
+
     /// Gate `keys` from inside a lease when none of them is held by another
     /// holder; `None` when one is (the caller waits with `lease_for` and
     /// tries again). Keys the current holder already holds are re-entered:

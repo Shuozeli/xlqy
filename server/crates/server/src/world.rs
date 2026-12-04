@@ -3061,28 +3061,6 @@ pub struct RemoteTeammateMutationRequest {
     pub response: oneshot::Sender<std::result::Result<RemoteTeammateMutationProposal, String>>,
 }
 
-#[derive(Debug)]
-pub struct GlobalItemProposal {
-    pub target: PlayerState,
-    pub target_account: String,
-    pub target_revision: i64,
-    pub save_required: bool,
-    /// One source `ItemLog("任务奖励")` result per requested operation. `None`
-    /// retains either an exact non-loggable item or a full-list message
-    /// position for source-order replay.
-    pub audits: Vec<Option<crate::task_ir::TaskAuditIntent>>,
-    /// `Some(revision)` adopts a committed proposal; `None` rejects it.
-    pub commit: oneshot::Sender<Option<i64>>,
-}
-
-#[derive(Debug)]
-pub struct GlobalItemRequest {
-    pub owner_scope: crate::task_ir::TaskGlobalItemOwnerScope,
-    pub expected_connected: bool,
-    pub operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
-    pub response: oneshot::Sender<std::result::Result<GlobalItemProposal, String>>,
-}
-
 /// Absolute guild identity projection delivered to the character's owning
 /// session after an authoritative registry mutation. This prevents the next
 /// ordinary player publication from restoring a stale guild_name/place copy.
@@ -3100,7 +3078,6 @@ pub struct GuildProjectionSessionEvent {
 pub enum RemoteRecallSessionEvent {
     Prepare(RemoteRecallRequest),
     PrepareTeammateMutation(RemoteTeammateMutationRequest),
-    PrepareGlobalItem(GlobalItemRequest),
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),
@@ -3124,14 +3101,12 @@ pub struct PvpKillCredit {
 pub(crate) struct SourceConnectedPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug, Clone)]
 pub(crate) struct SourceMapPlayerOwner {
     pub name: String,
     pub account: String,
-    pub sender: mailboxes::Address<RemoteRecallSessionEvent>,
     pub connected: bool,
 }
 
@@ -4411,16 +4386,14 @@ impl World {
                 .process_player_account(&name)
                 .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no authoritative owner"))?
                 .to_string();
-            let sender = self
-                .mailboxes
-                .remote_recall
-                .address(&name)
-                .ok_or_else(|| anyhow::anyhow!("map player '{name}' has no owner channel"))?;
+            anyhow::ensure!(
+                self.mailboxes.remote_recall.address(&name).is_some(),
+                "map player '{name}' has no owner channel"
+            );
             owners.push(SourceMapPlayerOwner {
                 connected: self.character_sessions.contains_key(&name),
                 name,
                 account,
-                sender,
             });
         }
         Ok(owners)
@@ -4454,14 +4427,13 @@ impl World {
             if !self.online.contains_key(&name) {
                 bail!("connected player '{name}' has no authoritative online projection");
             }
-            let sender =
-                self.mailboxes.remote_recall.address(&name).ok_or_else(|| {
-                    anyhow::anyhow!("connected player '{name}' has no owner channel")
-                })?;
+            anyhow::ensure!(
+                self.mailboxes.remote_recall.address(&name).is_some(),
+                "connected player '{name}' has no owner channel"
+            );
             owners.push(SourceConnectedPlayerOwner {
                 name,
                 account: session.account.clone(),
-                sender,
             });
         }
         Ok(owners)

@@ -118,6 +118,8 @@ mod storage_request_tests;
 #[cfg(test)]
 mod global_experience_owner_tests;
 #[cfg(test)]
+mod global_item_owner_tests;
+#[cfg(test)]
 mod friend_owner_tests;
 #[cfg(test)]
 mod takeover_rebind_tests;
@@ -8901,204 +8903,6 @@ async fn advance_remote_teammate_mutation_event(
     Ok(messages)
 }
 
-/// Prepare one `GiveItemToAll` or `BuyItemForMap` recipient inside its
-/// authenticated mutable owner. Each grant constructs a fresh source item
-/// instance, including its independent Wu Xing roll. Connected owners replay
-/// the selected client's merge/place/cursor receipt; linkless managed owners
-/// retain the new source pickup node without fabricating a client receipt.
-async fn advance_global_item_event(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    storage_url: &str,
-    request: crate::world::GlobalItemRequest,
-) -> Result<Vec<S2cMsg>> {
-    let crate::world::GlobalItemRequest {
-        owner_scope,
-        expected_connected,
-        operations,
-        response,
-    } = request;
-    if account.trim().is_empty() {
-        let _ = response.send(Err("global item owner has no account".into()));
-        return Ok(Vec::new());
-    }
-    if operations.is_empty() {
-        let _ = response.send(Err("global item request has no operations".into()));
-        return Ok(Vec::new());
-    }
-
-    let mut target = player.clone();
-    let mut audits = Vec::new();
-    let mut post_commit_messages = Vec::new();
-    let mut save_required = false;
-    {
-        let mut world = world.lease().await;
-        let current_connected = match &owner_scope {
-            crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
-                .source_connected_player_owners()?
-                .iter()
-                .find(|owner| owner.name == player.name && owner.account == account)
-                .map(|_| true),
-            crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
-                .source_map_player_owners(map_id)?
-                .iter()
-                .find(|owner| owner.name == player.name && owner.account == account)
-                .map(|owner| owner.connected),
-        };
-        let Some(current_connected) = current_connected else {
-            let _ = response.send(Err("global item target left its source population".into()));
-            return Ok(Vec::new());
-        };
-        if current_connected != expected_connected {
-            let _ = response.send(Err(
-                "global item target connection state changed during transaction".into(),
-            ));
-            return Ok(Vec::new());
-        }
-        for operation in operations {
-            match (operation.grant, operation.full_message) {
-                (Some(grant), None) => {
-                    save_required = true;
-                    let mut item = match world
-                        .data
-                        .items
-                        .new_source_slot(&grant.name, grant.quantity)
-                    {
-                        Ok(item) => item,
-                        Err(error) => {
-                            let _ = response.send(Err(format!(
-                                "global item '{}' could not be created: {error}",
-                                grant.name
-                            )));
-                            return Ok(Vec::new());
-                        }
-                    };
-                    item.bound = grant.bound;
-                    item.cash_shop = grant.cash_shop;
-                    item.expires_at_day = if item.kind == 8 {
-                        0
-                    } else {
-                        grant.expires_at_day
-                    };
-                    audits.push(crate::task_ir::source_item_audit_from_slot(
-                        xlqy3_shared::tr!("任务奖励"),
-                        &player.name,
-                        &item,
-                    ));
-                    let receipt = if expected_connected {
-                        crate::inventory::receive_source_item(
-                            &mut target.inventory,
-                            &world.data.items,
-                            item,
-                        )
-                        .map(|_| ())
-                    } else {
-                        crate::inventory::queue_source_pick_item(
-                            &mut target.inventory,
-                            &world.data.items,
-                            item,
-                        )
-                    };
-                    if let Err(error) = receipt {
-                        let _ = response.send(Err(format!(
-                            "global item receipt rejected for '{}': {error}",
-                            player.name
-                        )));
-                        return Ok(Vec::new());
-                    }
-                }
-                (None, Some(message)) => {
-                    audits.push(None);
-                    if expected_connected {
-                        post_commit_messages.push(message);
-                    }
-                }
-                _ => {
-                    let _ = response.send(Err(
-                        "global item operation must grant or report a full carry list".into(),
-                    ));
-                    return Ok(Vec::new());
-                }
-            }
-        }
-    }
-
-    let (commit, committed) = tokio::sync::oneshot::channel();
-    let proposal = crate::world::GlobalItemProposal {
-        target: target.clone(),
-        target_account: account.to_string(),
-        target_revision: *revision,
-        save_required,
-        audits,
-        commit,
-    };
-    if response.send(Ok(proposal)).is_err() {
-        return Ok(Vec::new());
-    }
-
-    let next_revision = match committed.await {
-        Ok(Some(next_revision)) => next_revision,
-        Ok(None) => return Ok(Vec::new()),
-        Err(_) => {
-            if !save_required {
-                return Ok(Vec::new());
-            }
-            // A coordinator can disappear after its revision-checked save.
-            // Reload the newer row so this owner cannot continue from a stale
-            // pre-grant copy.
-            let loaded = crate::runtime::storage_in_place(|| {
-                db::load_player_record(storage_url, account, &player.name)
-            })
-            .ok()
-            .flatten();
-            let Some(loaded) = loaded.filter(|loaded| loaded.revision > *revision) else {
-                return Ok(Vec::new());
-            };
-            target = loaded.player;
-            loaded.revision
-        }
-    };
-    if save_required {
-        anyhow::ensure!(
-            next_revision > *revision,
-            "committed global item did not advance the target revision"
-        );
-        world_job::run(world, player, |job_world, job_player| {
-            world_job::with_player(job_world, job_player, |_, player| {
-                *player = target;
-            })
-        })
-        .await;
-        *revision = next_revision;
-        world_job::run(world, player, |world, job_player| {
-            world_job::with_player(world, job_player, |world, player| {
-                if world.online.contains_key(&player.name) {
-                    world.online.insert(player.name.clone(), player.clone());
-                }
-            })
-        })
-        .await;
-    } else {
-        anyhow::ensure!(
-            next_revision == *revision,
-            "unchanged global item proposal changed the target revision"
-        );
-    }
-    let mut messages = save_required
-        .then(|| inventory_update(player))
-        .into_iter()
-        .collect::<Vec<_>>();
-    messages.extend(post_commit_messages.into_iter().map(|text| S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text,
-    }));
-    Ok(messages)
-}
-
 /// Execute one source `AddExpToAll` pass through every process-player owner.
 ///
 /// Recipients are snapshotted in `m_PlayerList` order, including offline-trust
@@ -9464,21 +9268,6 @@ pub(crate) async fn deliver_remote_recall_event(
                 storage_url,
                 request,
             )
-            .await?;
-            write_s2c_messages(writer, &messages)
-        }
-        crate::world::RemoteRecallSessionEvent::PrepareGlobalItem(request) => {
-            // Like global EXP, the cloned inventory proposal is deliberately
-            // boxed so this rare host does not inflate every session-event
-            // future on the runtime stack.
-            let messages = Box::pin(advance_global_item_event(
-                account,
-                revision,
-                player,
-                world,
-                storage_url,
-                request,
-            ))
             .await?;
             write_s2c_messages(writer, &messages)
         }
@@ -11733,11 +11522,30 @@ struct PreparedRemoteClientTeamVariable {
     variables: Vec<(String, i32)>,
 }
 
+/// One recipient's share of a GiveItemToAll, planned in the world (stage 3a):
+/// its row is written with the actor's, and its key is held until the
+/// command ends.
 struct PreparedGlobalItem {
-    proposal: crate::world::GlobalItemProposal,
-    /// `(intent index, recipient index)` for each proposal grant.
+    /// The recipient with the grants received (or queued for pickup), as
+    /// it is written.
+    target: PlayerState,
+    target_account: String,
+    target_revision: i64,
+    save_required: bool,
+    /// One source `ItemLog("任务奖励")` result per operation. `None` retains
+    /// either an exact non-loggable item or a full-list message position
+    /// for source-order replay.
+    audits: Vec<Option<crate::task_ir::TaskAuditIntent>>,
+    /// 物品栏已满 lines for a connected recipient, sent after the commit.
+    post_commit_messages: Vec<String>,
+    /// `(intent index, recipient index)` for each operation.
     positions: Vec<(usize, usize)>,
+    _hold: Option<world_job::storage::KeyHold>,
 }
+
+/// How long a GiveItemToAll waits for the recipients' owners to finish
+/// their handlers (the old proposal round trip's limit).
+const GLOBAL_ITEM_WAIT: Duration = Duration::from_secs(5);
 
 /// The partner's side of a rename, planned in the world (stage 3a): its row
 /// is written with the actor's, and its key is held until the rename ends.
@@ -12712,7 +12520,6 @@ async fn prepare_global_item_intents(
     struct Batch {
         target_name: String,
         expected_account: String,
-        sender: crate::world::mailboxes::Address<crate::world::RemoteRecallSessionEvent>,
         owner_scope: crate::task_ir::TaskGlobalItemOwnerScope,
         expected_connected: bool,
         operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
@@ -12731,12 +12538,12 @@ async fn prepare_global_item_intents(
                 crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
                     .source_connected_player_owners()?
                     .into_iter()
-                    .map(|owner| (owner.name, owner.account, owner.sender, true))
+                    .map(|owner| (owner.name, owner.account, true))
                     .collect::<Vec<_>>(),
                 crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
                     .source_map_player_owners(map_id)?
                     .into_iter()
-                    .map(|owner| (owner.name, owner.account, owner.sender, owner.connected))
+                    .map(|owner| (owner.name, owner.account, owner.connected))
                     .collect::<Vec<_>>(),
             };
             let mut seen = HashSet::new();
@@ -12751,7 +12558,7 @@ async fn prepare_global_item_intents(
                 }
                 let owner = owners
                     .iter()
-                    .find(|(name, _, _, _)| name == &recipient.name)
+                    .find(|(name, _, _)| name == &recipient.name)
                     .ok_or_else(|| {
                         anyhow::anyhow!(
                             "global item recipient '{}' left before transaction prepare",
@@ -12759,7 +12566,7 @@ async fn prepare_global_item_intents(
                         )
                     })?;
                 anyhow::ensure!(
-                    owner.3 == recipient.connected,
+                    owner.2 == recipient.connected,
                     "global item recipient '{}' connection state changed",
                     recipient.name
                 );
@@ -12783,7 +12590,6 @@ async fn prepare_global_item_intents(
                     batches.push(Batch {
                         target_name: recipient.name.clone(),
                         expected_account: owner.1.clone(),
-                        sender: owner.2.clone(),
                         owner_scope: intent.owner_scope.clone(),
                         expected_connected: recipient.connected,
                         operations: vec![operation],
@@ -12794,75 +12600,51 @@ async fn prepare_global_item_intents(
         }
     }
 
-    let mut pending = Vec::with_capacity(batches.len());
-    for batch in batches {
-        let expected_save_required = batch
-            .operations
-            .iter()
-            .any(|operation| operation.grant.is_some());
-        let (response, receive) = tokio::sync::oneshot::channel();
-        let request = crate::world::GlobalItemRequest {
-            owner_scope: batch.owner_scope,
-            expected_connected: batch.expected_connected,
-            operations: batch.operations,
-            response,
-        };
-        if batch
-            .sender
-            .send(crate::world::RemoteRecallSessionEvent::PrepareGlobalItem(
-                request,
-            ))
-            .is_err()
-        {
-            anyhow::bail!(
-                "global item owner channel closed for '{}'",
-                batch.target_name
-            );
-        }
-        pending.push((
-            batch.target_name,
-            batch.expected_account,
-            batch.positions,
-            expected_save_required,
-            receive,
-        ));
+    if batches.is_empty() {
+        return Ok(Vec::new());
     }
-
-    let mut prepared = Vec::with_capacity(pending.len());
-    for (expected_name, expected_account, positions, expected_save_required, receive) in pending {
-        let proposal = match tokio::time::timeout(Duration::from_secs(5), receive).await {
-            Ok(Ok(Ok(proposal))) => proposal,
-            Ok(Ok(Err(message))) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!(
-                    "global item owner '{expected_name}' rejected the transaction: {message}"
-                );
-            }
-            Ok(Err(_)) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!("global item owner response closed for '{expected_name}'");
-            }
-            Err(_) => {
-                reject_global_item_proposals(prepared);
-                anyhow::bail!("global item owner timed out for '{expected_name}'");
-            }
-        };
-        let valid = proposal.target.name == expected_name
-            && proposal.target_account == expected_account
-            && proposal.target_revision >= 0
-            && proposal.save_required == expected_save_required
-            && proposal.audits.len() == positions.len();
-        if !valid {
-            let _ = proposal.commit.send(None);
-            reject_global_item_proposals(prepared);
-            anyhow::bail!("global item owner returned an invalid proposal for '{expected_name}'");
-        }
-        prepared.push(PreparedGlobalItem {
-            proposal,
-            positions,
-        });
-    }
-    Ok(prepared)
+    // Hold every recipient (stage 3a): their owners run no handler until this
+    // command ends, so the grants planned here land exactly as written.
+    let names = batches
+        .iter()
+        .map(|batch| batch.target_name.clone())
+        .collect::<Vec<_>>();
+    let Ok(hold) = tokio::time::timeout(
+        GLOBAL_ITEM_WAIT,
+        world_job::storage::gate_keys(world, names),
+    )
+    .await
+    else {
+        anyhow::bail!("global item owner timed out");
+    };
+    let mut holds = hold.split();
+    let planned = world_job::on_world(world, |world| {
+        batches
+            .into_iter()
+            .map(|batch| {
+                plan_global_item_in(
+                    world,
+                    &batch.target_name,
+                    &batch.expected_account,
+                    &batch.owner_scope,
+                    batch.expected_connected,
+                    batch.operations,
+                    batch.positions,
+                )
+            })
+            .collect::<Result<Vec<_>>>()
+    })
+    .await?;
+    Ok(planned
+        .into_iter()
+        .map(|mut prepared| {
+            prepared._hold = holds
+                .iter()
+                .position(|hold| hold.keys() == [prepared.target.name.clone()])
+                .map(|index| holds.swap_remove(index));
+            prepared
+        })
+        .collect())
 }
 
 fn global_item_audit_actions(
@@ -12880,7 +12662,7 @@ fn global_item_audit_actions(
             } else {
                 let batch = prepared
                     .iter()
-                    .find(|batch| batch.proposal.target.name == recipient.name)
+                    .find(|batch| batch.target.name == recipient.name)
                     .ok_or_else(|| {
                         anyhow::anyhow!(
                             "prepared global item recipient '{}' is missing",
@@ -12897,7 +12679,7 @@ fn global_item_audit_actions(
                             recipient.name
                         )
                     })?;
-                batch.proposal.audits[grant_index].clone()
+                batch.audits[grant_index].clone()
             };
             if let Some(audit) = audit {
                 actions.push(crate::task_ir::TaskWorldAction::AuditLog {
@@ -12911,10 +12693,129 @@ fn global_item_audit_actions(
     Ok(actions)
 }
 
-fn reject_global_item_proposals(prepared: Vec<PreparedGlobalItem>) {
-    for prepared in prepared {
-        let _ = prepared.proposal.commit.send(None);
+/// Plan one recipient's operations on its world copy: what its owner used to
+/// prepare. An error rejects the whole command, as the owner's refusal did.
+#[allow(clippy::too_many_arguments)]
+fn plan_global_item_in(
+    world: &mut crate::world::World,
+    name: &str,
+    expected_account: &str,
+    owner_scope: &crate::task_ir::TaskGlobalItemOwnerScope,
+    expected_connected: bool,
+    operations: Vec<crate::task_ir::TaskGlobalItemOperation>,
+    positions: Vec<(usize, usize)>,
+) -> Result<PreparedGlobalItem> {
+    let rejected = |message: &str| {
+        anyhow::anyhow!("global item owner '{name}' rejected the transaction: {message}")
+    };
+    anyhow::ensure!(
+        !operations.is_empty(),
+        rejected("global item request has no operations")
+    );
+    let current_connected = match owner_scope {
+        crate::task_ir::TaskGlobalItemOwnerScope::AcceptedConnections => world
+            .source_connected_player_owners()?
+            .iter()
+            .find(|owner| owner.name == name && owner.account == expected_account)
+            .map(|_| true),
+        crate::task_ir::TaskGlobalItemOwnerScope::MapPlayers { map_id } => world
+            .source_map_player_owners(map_id)?
+            .iter()
+            .find(|owner| owner.name == name && owner.account == expected_account)
+            .map(|owner| owner.connected),
+    };
+    let Some(current_connected) = current_connected else {
+        return Err(rejected("global item target left its source population"));
+    };
+    anyhow::ensure!(
+        current_connected == expected_connected,
+        rejected("global item target connection state changed during transaction")
+    );
+    let (Some(current), Some(target_revision)) = (
+        world.online.get(name),
+        world.storage_revisions.get(name).copied(),
+    ) else {
+        anyhow::bail!("global item owner response closed for '{name}'");
+    };
+    let mut target = current.clone();
+    let mut audits = Vec::with_capacity(operations.len());
+    let mut post_commit_messages = Vec::new();
+    let mut save_required = false;
+    for operation in operations {
+        match (operation.grant, operation.full_message) {
+            (Some(grant), None) => {
+                save_required = true;
+                let mut item = world
+                    .data
+                    .items
+                    .new_source_slot(&grant.name, grant.quantity)
+                    .map_err(|error| {
+                        rejected(&format!(
+                            "global item '{}' could not be created: {error}",
+                            grant.name
+                        ))
+                    })?;
+                item.bound = grant.bound;
+                item.cash_shop = grant.cash_shop;
+                item.expires_at_day = if item.kind == 8 {
+                    0
+                } else {
+                    grant.expires_at_day
+                };
+                audits.push(crate::task_ir::source_item_audit_from_slot(
+                    xlqy3_shared::tr!("任务奖励"),
+                    name,
+                    &item,
+                ));
+                let receipt = if expected_connected {
+                    crate::inventory::receive_source_item(
+                        &mut target.inventory,
+                        &world.data.items,
+                        item,
+                    )
+                    .map(|_| ())
+                } else {
+                    crate::inventory::queue_source_pick_item(
+                        &mut target.inventory,
+                        &world.data.items,
+                        item,
+                    )
+                };
+                receipt.map_err(|error| {
+                    rejected(&format!(
+                        "global item receipt rejected for '{name}': {error}"
+                    ))
+                })?;
+            }
+            (None, Some(message)) => {
+                audits.push(None);
+                if expected_connected {
+                    post_commit_messages.push(message);
+                }
+            }
+            _ => {
+                return Err(rejected(
+                    "global item operation must grant or report a full carry list",
+                ))
+            }
+        }
     }
+    Ok(PreparedGlobalItem {
+        target,
+        target_account: expected_account.to_owned(),
+        target_revision,
+        save_required,
+        audits,
+        post_commit_messages,
+        positions,
+        _hold: None,
+    })
+}
+
+/// Nothing was asked of the recipients: dropping the plans (and their holds)
+/// is the rejection.
+fn reject_global_item_proposals(prepared: Vec<PreparedGlobalItem>) {
+    drop(prepared);
 }
 
 async fn commit_global_item_proposals(
@@ -12931,7 +12832,7 @@ async fn commit_global_item_proposals(
     }
     let changed_target_count = prepared
         .iter()
-        .filter(|prepared| prepared.proposal.save_required)
+        .filter(|prepared| prepared.save_required)
         .count();
     // A storage request (stage 3a-1b): every saved character stays gated
     // until the caller drops the hold.
@@ -12941,11 +12842,11 @@ async fn commit_global_item_proposals(
             rows.push((account, *revision, player));
         }
         for prepared in &prepared {
-            if prepared.proposal.save_required {
+            if prepared.save_required {
                 rows.push((
-                    prepared.proposal.target_account.as_str(),
-                    prepared.proposal.target_revision,
-                    &prepared.proposal.target,
+                    prepared.target_account.as_str(),
+                    prepared.target_revision,
+                    &prepared.target,
                 ));
             }
         }
@@ -12958,31 +12859,63 @@ async fn commit_global_item_proposals(
             return (Err(error), hold);
         }
     };
-    // What remains runs before the caller drops the hold.
-    let result = (|| -> Result<()> {
-        anyhow::ensure!(
-            revisions.len() == changed_target_count + usize::from(actor_changed),
-            "atomic global item save returned an incomplete revision set"
+    if revisions.len() != changed_target_count + usize::from(actor_changed) {
+        return (
+            Err(anyhow::anyhow!(
+                "atomic global item save returned an incomplete revision set"
+            )),
+            hold,
         );
-        let mut revisions = revisions.into_iter();
-        if actor_changed {
-            *revision = revisions
-                .next()
-                .expect("validated atomic global item actor revision");
-        }
-        for prepared in prepared {
-            let target_revision = if prepared.proposal.save_required {
+    }
+    let mut revisions = revisions.into_iter();
+    if actor_changed {
+        *revision = revisions
+            .next()
+            .expect("validated atomic global item actor revision");
+    }
+    let applied = prepared
+        .into_iter()
+        .map(|prepared| {
+            let target_revision = if prepared.save_required {
                 revisions
                     .next()
                     .expect("validated changed global item target revision")
             } else {
-                prepared.proposal.target_revision
+                prepared.target_revision
             };
-            let _ = prepared.proposal.commit.send(Some(target_revision));
+            (prepared, target_revision)
+        })
+        .collect::<Vec<_>>();
+    world_job::on_world(world, |world| {
+        for (prepared, target_revision) in applied {
+            let name = prepared.target.name.clone();
+            let mut messages = Vec::new();
+            if prepared.save_required && world.online.contains_key(&name) {
+                messages.push(inventory_update(&prepared.target));
+                world.online.insert(name.clone(), prepared.target);
+                // The copy and its revision move together.
+                world
+                    .storage_revisions
+                    .insert(name.clone(), target_revision);
+            }
+            messages.extend(
+                prepared
+                    .post_commit_messages
+                    .into_iter()
+                    .map(|text| S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text,
+                    }),
+            );
+            for message in messages {
+                world.mailboxes.messages.post(&name, message);
+            }
         }
-        Ok(())
-    })();
-    (result, hold)
+    })
+    .await;
+    (Ok(()), hold)
 }
 
 impl TaskWorldPublication {
