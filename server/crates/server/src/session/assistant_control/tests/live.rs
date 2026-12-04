@@ -24,7 +24,7 @@ async fn accepted_start_and_stop_stand_then_dismount_without_automounting_again(
         f.player.basic_attack_phase = 1;
         f.player.assistant_profile.config.auto_mount = true;
         let msg = f.toggle(running).await;
-        let mut map_rx = f.world.lease().await.maps[&f.player.map].subscribe();
+        let mut map_rx = f.world.lease().await.maps[&f.player.map].observe();
         // Act
         let messages = f.send(msg).await;
         // Assert: dismount would fail if ordinary Stand had not cancelled Run/attack first.
@@ -694,7 +694,7 @@ async fn resource_counterattack_route_cancellation_carries_the_source_checkpoint
     // Arrange: AutoGet's CancelNavigation precedes DoStand and the fresh
     // AutoAttack DoRun. The rendered actor is between accepted Pos packets.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
 
     // Act: execute the same correlated cancellation used by that intent.
     let stopped = {
@@ -760,7 +760,7 @@ async fn protection_retire_carries_source_checkpoint_into_the_next_run() {
     // Arrange: protection's ordinary Stand has changed pose, but its route
     // owner still needs to retire the typed plan after that command returns.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
     let (run_id, runtime_revision) = {
         let world = f.world.lease().await;
         let runtime = &world.assistant_runtimes[&f.player.name];
@@ -839,7 +839,7 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
             .unwrap()
             .last_accepted_checkpoint = (160, 100);
     }
-    let mut peer = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
 
     // Act: 289 is beyond RecvSpcPos's 128-pixel limit from accepted Pos 160.
     let messages = f
@@ -885,7 +885,7 @@ async fn manual_stand_between_waypoints_keeps_the_next_run_origin_authoritative(
     // Arrange: RecvSpcStand ignores the reported frame coordinate; peers
     // receive that raw frame while the source server retains its last Pos.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
     let stop = f
         .send(C2sMsg::Stand {
             x: 110,
@@ -952,7 +952,7 @@ async fn assistant_stop_between_waypoints_keeps_the_next_run_origin_authoritativ
     // Arrange: accepted AssistantStop removes the physical route before its
     // ordinary synthetic DoStand, so the checkpoint must survive that removal.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
     let stop_command = f.toggle(true).await;
     let stop = f.send(stop_command).await;
     accepted(&stop);

@@ -83,7 +83,7 @@ fn remove_all(world: &mut World, map: &str, name: &str) {
 }
 
 fn subscribe(world: &World) -> tokio::sync::broadcast::Receiver<S2cMsg> {
-    world.maps[HANG_ZHOU].subscribe()
+    world.maps[HANG_ZHOU].observe()
 }
 
 // ── ChuXie ───────────────────────────────────────────────────────────────────

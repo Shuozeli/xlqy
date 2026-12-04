@@ -87,7 +87,7 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
-    let mut map_events = world.maps[&actor.map].subscribe();
+    let mut map_events = world.maps[&actor.map].observe();
     let actor_view = player_view(&actor, &world.data);
     let mut near_visibility =
         SessionVisibility::new("近非队友", &actor.map, 128, 16, &[actor_view]);
@@ -137,7 +137,7 @@ fn source_reaffirm_uses_last_accepted_waypoint_as_rollback_origin() {
     actor.x = 104;
     actor.move_checkpoints = 1;
     world.online.insert(actor.name.clone(), actor.clone());
-    let mut events = world.maps[&actor.map].subscribe();
+    let mut events = world.maps[&actor.map].observe();
 
     // Act: repeated Assistant DoRun sends the client's current coordinate,
     // while RecvSpcRun records the server's last accepted Pos for rollback.
@@ -179,7 +179,7 @@ fn source_reaffirm_advances_rollback_origin_only_after_an_accepted_waypoint() {
 fn stale_navigation_cannot_reaffirm_or_refresh_rollback_origin() {
     // Arrange
     let (mut world, mut actor) = world_with_run();
-    let mut events = world.maps[&actor.map].subscribe();
+    let mut events = world.maps[&actor.map].observe();
 
     // Act
     let accepted = existing_run(&mut actor, &mut world, 7, 3, 999, (416, 16), 2_000);
@@ -197,7 +197,7 @@ fn accepted_reaffirm_reports_live_speed_and_retains_the_route() {
     let (mut world, mut actor) = world_with_run();
     actor.speed = 4;
     let before = world.assistant_navigations[&actor.name].clone();
-    let mut events = world.maps[&actor.map].subscribe();
+    let mut events = world.maps[&actor.map].observe();
 
     // Act
     let accepted = existing_run(&mut actor, &mut world, 7, 3, 2, (416, 16), 2_000);
@@ -227,7 +227,7 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
         .mailboxes
         .messages
         .attach(actor.name.clone(), owner_sender);
-    let mut map_events = world.maps[&actor.map].subscribe();
+    let mut map_events = world.maps[&actor.map].observe();
     let actor_view = player_view(&actor, &world.data);
     let mut peer_visibility = SessionVisibility::new("旁观者", &actor.map, 128, 16, &[actor_view]);
     let mut owner_visibility =
@@ -293,7 +293,7 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
-    let mut events = world.maps[&actor.map].subscribe();
+    let mut events = world.maps[&actor.map].observe();
     let actor_view = player_view(&actor, &world.data);
     let mut near = SessionVisibility::new("近队友", &actor.map, 128, 16, &[actor_view]);
     let mut far = SessionVisibility::new("远队友", &actor.map, 5_000, 16, &[]);

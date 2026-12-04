@@ -107,7 +107,7 @@ struct Session {
     player: PlayerState,
     revision: i64,
     visibility: SessionVisibility,
-    map_rx: Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: Option<crate::world::MapSubscription>,
     channels: SessionChannels,
     hooks: SessionLoopHooks,
     assistant_deadline: Instant,
@@ -140,6 +140,9 @@ fn try_channel(channels: &mut SessionChannels) -> Option<SessionChannelEvent> {
     }
     if let Ok(event) = channels.session_message_rx.try_recv() {
         return Some(E::SessionMessage(event));
+    }
+    if let Ok(event) = channels.map_event_rx.try_recv() {
+        return Some(E::MapEvent(event));
     }
     None
 }
@@ -174,6 +177,13 @@ impl Session {
         )
         .await?;
         let player = ownership.player;
+        let map_event_rx = world
+            .lease()
+            .await
+            .mailboxes
+            .map_events
+            .take_receiver(&player.name)
+            .expect("map event receiver");
         let channels = SessionChannels {
             npc_hit_rx: ownership.npc_hit_rx,
             combat_reward_rx: ownership.combat_reward_rx,
@@ -183,6 +193,7 @@ impl Session {
             friend_list_rx,
             session_message_rx: ownership.session_message_rx,
             storage_rx: tokio::sync::mpsc::unbounded_channel().1,
+            map_event_rx,
         };
         let effect_deadline =
             crate::session::next_effect_tick_deadline(world, clock.as_ref()).await;
@@ -272,22 +283,6 @@ impl Session {
                     &mut self.visibility,
                 )
                 .await?;
-                continue;
-            }
-            let map_event = match self.map_rx.as_mut().map(|rx| rx.try_recv()) {
-                Some(Ok(event)) => Some(event),
-                Some(Err(tokio::sync::broadcast::error::TryRecvError::Lagged(_))) => continue,
-                _ => None,
-            };
-            if let Some(event) = map_event {
-                crate::session::loop_hooks::forward_map_event(
-                    world,
-                    &mut self.player,
-                    &mut self.visibility,
-                    &mut bytes,
-                    event,
-                )
-                .await;
                 continue;
             }
             if crate::session::next_basic_attack_deadline(&self.player).is_some_and(|at| at <= now)

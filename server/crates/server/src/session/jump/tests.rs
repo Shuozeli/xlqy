@@ -263,7 +263,7 @@ async fn accepted_jump_spends_stamina_broadcasts_and_does_not_teleport() {
     // Arrange
     let mut player = player();
     let world = world(&player, None).await;
-    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].observe();
 
     // Act
     send(&mut player, &world, jump(520, 320)).await;
@@ -412,7 +412,7 @@ async fn an_off_line_checkpoint_stands_the_jumper_and_broadcasts_it() {
     let mut player = player();
     let world = world(&player, None).await;
     send(&mut player, &world, jump(520, 320)).await;
-    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].observe();
 
     // Act
     let messages = send(&mut player, &world, checkpoint(395, 360)).await;
@@ -540,7 +540,7 @@ async fn a_refused_jump_while_running_stands_and_broadcasts_it() {
         speed,
     };
     send(&mut player, &world, run).await;
-    let mut broadcasts = world.lease().await.maps[MAP].subscribe();
+    let mut broadcasts = world.lease().await.maps[MAP].observe();
 
     // Act
     let messages = send(&mut player, &world, jump(520, 320)).await;

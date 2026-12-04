@@ -117,7 +117,7 @@ fn arena_with(
         .mailboxes
         .remote_recall
         .attach(killer.name.clone(), remote_tx);
-    let map_events = world.maps[MAP].subscribe();
+    let map_events = world.maps[MAP].observe();
     prepare(&mut world);
     Arena {
         world: crate::world::share(world),

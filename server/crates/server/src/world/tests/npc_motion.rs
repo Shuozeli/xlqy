@@ -48,7 +48,7 @@ fn advance(map: &mut MapInstance, terrain: &PassabilityMap, start: Instant, ms: 
 fn route_start_publishes_run_and_typed_plan_without_moving_to_the_end() {
     // Arrange
     let (mut map, terrain) = scene();
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     start(&mut map, &terrain, (224, 80));
     // Assert
@@ -105,7 +105,7 @@ fn short_route_publishes_stop_only_after_the_original_arrival_frame() {
     let (mut map, terrain) = scene();
     let epoch = map.motion_clock;
     start(&mut map, &terrain, (224, 80));
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     let trace: Vec<_> = [39, 40, 40, 20, 640, 679, 680]
         .into_iter()
@@ -170,7 +170,7 @@ fn interruption_cancels_without_restoring_old_position_or_action() {
         } else {
             map.npcs[0].state
         };
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         // Act
         advance(&mut map, &terrain, epoch, 40);
         // Assert
@@ -197,7 +197,7 @@ fn removed_actor_drops_its_route_without_publishing_a_ghost() {
     let epoch = map.motion_clock;
     start(&mut map, &terrain, (224, 80));
     map.npcs.clear();
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     advance(&mut map, &terrain, epoch, 40);
     // Assert
@@ -211,7 +211,7 @@ fn replan_stops_old_id_before_publishing_new_run_and_route() {
     let (mut map, terrain) = scene();
     start(&mut map, &terrain, (224, 80));
     let old = map.next_npc_motion_id;
-    let mut events = map.subscribe();
+    let mut events = map.observe();
     // Act
     start(&mut map, &terrain, (160, 112));
     // Assert

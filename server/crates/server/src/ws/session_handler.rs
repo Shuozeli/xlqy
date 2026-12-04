@@ -20,7 +20,7 @@ use crate::session::world_job::storage;
 use crate::session::{Outgoing, SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
 
-type MapIo<'a> = Io<'a, Outgoing, tokio::sync::broadcast::Receiver<S2cMsg>>;
+type MapIo<'a> = Io<'a, Outgoing, crate::world::MapSubscription>;
 
 /// One connected player's state as the handlers see it.
 pub(super) struct XlqySession<'a> {
@@ -58,6 +58,17 @@ const SCREEN_FADE: usize = 3;
 const ASSISTANT: usize = 4;
 const EFFECT: usize = 5;
 
+/// A session's map subscription is a marker the session checks deliveries
+/// against (stage 3c): the world delivers map events on the session's
+/// `map_events` lane, so the subscription itself yields nothing.
+impl EventSource for crate::world::MapSubscription {
+    type Event = S2cMsg;
+
+    async fn recv(&mut self) -> Option<S2cMsg> {
+        std::future::pending().await
+    }
+}
+
 impl EventSource for SessionChannels {
     type Event = SessionChannelEvent;
 
@@ -69,7 +80,7 @@ impl EventSource for SessionChannels {
 impl SessionHandler for XlqySession<'_> {
     type Message = Outgoing;
     type MapEvent = S2cMsg;
-    type MapEvents = tokio::sync::broadcast::Receiver<S2cMsg>;
+    type MapEvents = crate::world::MapSubscription;
     type Event = SessionChannelEvent;
 
     async fn before_event(&mut self, io: &mut MapIo<'_>) -> anyhow::Result<()> {

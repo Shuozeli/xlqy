@@ -50,7 +50,7 @@ async fn manual_rejected_checkpoint_leaves_the_stand_broadcast_to_the_client_dos
     // Arrange
     let mut f = fixture();
     start_run(&mut f).await;
-    let mut observer = f.world.lease().await.maps[MAP].subscribe();
+    let mut observer = f.world.lease().await.maps[MAP].observe();
 
     // Act
     let frames = move_to(&mut f, START.0 + 129, START.1).await;
@@ -68,7 +68,7 @@ async fn client_stand_after_rejected_checkpoint_stops_the_run_and_broadcasts_pla
     start_run(&mut f).await;
     let rejected = move_result(&move_to(&mut f, START.0 + 129, START.1).await);
     assert_eq!(rejected, Some((START.0, START.1, false)));
-    let mut observer = f.world.lease().await.maps[MAP].subscribe();
+    let mut observer = f.world.lease().await.maps[MAP].observe();
 
     // Act
     let _ = send(

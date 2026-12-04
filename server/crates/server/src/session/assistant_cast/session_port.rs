@@ -2,7 +2,7 @@ use super::preparation::Port;
 use crate::session::Out;
 use crate::world::{SessionVisibility, SharedWorld};
 use anyhow::Result;
-use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
+use xlqy3_shared::models::{C2sMsg, PlayerState};
 
 pub(in crate::session) struct SessionPort<'a> {
     pub account: &'a str,
@@ -10,7 +10,7 @@ pub(in crate::session) struct SessionPort<'a> {
     pub player: &'a mut PlayerState,
     pub world: &'a SharedWorld,
     pub storage_url: &'a str,
-    pub map_rx: &'a mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    pub map_rx: &'a mut Option<crate::world::MapSubscription>,
     pub visibility: &'a mut SessionVisibility,
     pub response: Out,
 }

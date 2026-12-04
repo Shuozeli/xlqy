@@ -24,7 +24,7 @@ fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public
     let mut world = fixture();
     let before = serde_json::to_value(&world.online).unwrap();
     let before_time = world.simulation_clock.unix_time_ms();
-    let mut events = world.maps["杭州城"].subscribe();
+    let mut events = world.maps["杭州城"].observe();
 
     // Act
     world
@@ -119,7 +119,7 @@ fn invalid_unreachable_setup_leaves_previous_drops_intact() {
             _ => {}
         }
         let before = serde_json::to_value(world.maps["杭州城"].floor_item_views()).unwrap();
-        let mut events = world.maps["杭州城"].subscribe();
+        let mut events = world.maps["杭州城"].observe();
 
         // Act
         let result = world.arrange_debug_unreachable_pickup(

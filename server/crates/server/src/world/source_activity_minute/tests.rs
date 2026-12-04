@@ -143,7 +143,7 @@ use chrono::Timelike;
 fn qixingdong_opening_reloads_the_floor_and_spawns_the_artifact_bosses_once() {
     // Arrange
     let mut world = activity_world();
-    let mut events = world.maps[QI_XING_MAP].subscribe();
+    let mut events = world.maps[QI_XING_MAP].observe();
 
     // Act
     world.run_source_qixingdong_minute(time(13, 1));
@@ -176,7 +176,7 @@ fn qixingdong_close_window_rearms_the_evening_opening() {
 fn qixingdong_inclusive_pre_start_boundary_only_announces() {
     // Arrange
     let mut world = activity_world();
-    let mut events = world.maps[QI_XING_MAP].subscribe();
+    let mut events = world.maps[QI_XING_MAP].observe();
 
     // Act: CheckTime("12:59","13:00") is inclusive and returns first.
     world.run_source_qixingdong_minute(time(13, 0));
@@ -228,7 +228,7 @@ fn nine_nether_lord_kill_outside_the_activity_hours_grants_nothing() {
 fn trial_opening_spawns_the_ancient_beast_and_two_guardians_once() {
     // Arrange
     let mut world = activity_world();
-    let mut events = world.maps[TRIAL_MAP].subscribe();
+    let mut events = world.maps[TRIAL_MAP].observe();
 
     // Act
     world.run_source_trial_minute(time(12, 0));

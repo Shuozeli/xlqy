@@ -210,7 +210,7 @@ async fn ordinary_run_cancels_old_attack_without_a_second_legacy_teleport_presen
     f.player.assistant_profile.config.meditation.enabled = false;
     f.player.basic_attack_phase = 1;
     f.player.entity_state = EntityState::Attack;
-    let mut receiver = f.world.lease().await.maps[&f.player.map].subscribe();
+    let mut receiver = f.world.lease().await.maps[&f.player.map].observe();
     f.step(0).await;
     // Act
     let messages = f.step(1000).await;

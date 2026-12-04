@@ -76,7 +76,7 @@ struct Scene {
     inbox: fixture::Inbox,
     ambassador: String,
     revision: i64,
-    map_rx: Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: Option<crate::world::MapSubscription>,
     visibility: SessionVisibility,
 }
 

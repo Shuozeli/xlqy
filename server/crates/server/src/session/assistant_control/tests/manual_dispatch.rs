@@ -139,7 +139,7 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].subscribe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].observe();
 
     // Act: dispatch the real C2s Run through the authenticated session.
     let response = fixture
@@ -187,7 +187,7 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].subscribe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].observe();
 
     // Act: dispatch a speed-mismatched ground click through the same session.
     let response = fixture

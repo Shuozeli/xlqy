@@ -84,7 +84,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
         .mailboxes
         .messages
         .attach(player.name.clone(), owner_sender);
-    let mut peer_events = world.maps[&player.map].subscribe();
+    let mut peer_events = world.maps[&player.map].observe();
 
     // Act: the timer expires, RandomMove reaffirms the same raw destination,
     // and the next 40 ms OnRun frame consumes the attained node.

@@ -170,7 +170,7 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
         )
     };
     world.lease().await.maps.get_mut("map").unwrap().npcs[0].x = 672;
-    let mut map_events = world.lease().await.maps["map"].subscribe();
+    let mut map_events = world.lease().await.maps["map"].observe();
     port.player.x = 128;
     world
         .lease()

@@ -4,7 +4,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use xlqy3_shared::models::{PlayerState, S2cMsg};
+use xlqy3_shared::models::PlayerState;
 
 pub(super) async fn execute(
     account: &str,
@@ -13,7 +13,7 @@ pub(super) async fn execute(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     run_id: u64,
     runtime_revision: u64,

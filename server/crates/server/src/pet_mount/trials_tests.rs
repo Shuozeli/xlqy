@@ -521,7 +521,7 @@ fn every_cleared_checkpoint_and_the_finish_send_fireworks_to_the_instance() {
     let _inbox = join(&mut world, "甲", 0, 0);
     let now = Instant::now();
     let key = enter(&mut world, "甲", Trial::WindTerrace, 0, now);
-    let mut events = world.maps[&key].subscribe();
+    let mut events = world.maps[&key].observe();
 
     // Act
     kill_stage(&mut world, &key);

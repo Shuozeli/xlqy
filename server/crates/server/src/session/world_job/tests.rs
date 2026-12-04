@@ -75,7 +75,7 @@ fn switching_pk_mode_answers_the_player_and_shows_the_map() {
     // Arrange
     let mut world = world();
     world.online.insert("甲".into(), player("甲", 40));
-    let mut map_events = world.maps[MAP].subscribe();
+    let mut map_events = world.maps[MAP].observe();
     let now = world.simulation_clock.now();
 
     // Act
@@ -96,7 +96,7 @@ fn a_refused_switch_only_explains_why() {
     // Arrange: level 29 may not choose 仇杀.
     let mut world = world();
     world.online.insert("甲".into(), player("甲", 29));
-    let mut map_events = world.maps[MAP].subscribe();
+    let mut map_events = world.maps[MAP].observe();
     let now = world.simulation_clock.now();
 
     // Act

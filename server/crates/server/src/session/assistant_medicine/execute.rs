@@ -6,7 +6,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use xlqy3_shared::models::{MotionStopReason, PlayerState, S2cMsg};
+use xlqy3_shared::models::{MotionStopReason, PlayerState};
 
 pub(in crate::session) async fn execute(
     request: ItemUse,
@@ -16,7 +16,7 @@ pub(in crate::session) async fn execute(
     world: &SharedWorld,
     storage_url: &str,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     now_ms: u64,
 ) -> Result<()> {

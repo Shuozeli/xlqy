@@ -71,7 +71,7 @@ pub(crate) async fn deliver_kill_credit(
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     credit: PvpKillCredit,
 ) -> Result<()> {
@@ -96,7 +96,7 @@ pub(crate) fn deliver_kill_credit_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
     writer: &mut Out,
-    map_rx: &mut Option<tokio::sync::broadcast::Receiver<S2cMsg>>,
+    map_rx: &mut Option<crate::world::MapSubscription>,
     visibility: &mut SessionVisibility,
     credit: PvpKillCredit,
 ) -> Result<()> {

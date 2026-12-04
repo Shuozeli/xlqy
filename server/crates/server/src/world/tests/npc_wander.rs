@@ -38,7 +38,7 @@ fn wander_calls(
 fn idle_monster_near_a_player_eventually_runs_to_a_snapped_free_cell() {
     // Arrange
     let (mut map, terrain) = scene(true);
-    let mut events = map.subscribe();
+    let mut events = map.observe();
 
     // Act: 1/10 per call, so 100 calls start at least one wander.
     let moved = wander_calls(&mut map, &terrain, (1_000, 800), 100);

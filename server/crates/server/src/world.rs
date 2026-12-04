@@ -20,7 +20,9 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
-use tokio::sync::{broadcast, mpsc, oneshot};
+#[cfg(test)]
+use tokio::sync::broadcast;
+use tokio::sync::{mpsc, oneshot};
 use uuid::Uuid;
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, AscClass, BossKind, EntityInteraction, EntityKind, EntityState,
@@ -934,6 +936,8 @@ pub struct MapInstance {
     pub pk_mode: u8,
     pub npcs: Vec<NpcInstance>,
     pub floor_items: Vec<FloorItem>,
+    /// Test observers of the map's events ([`Self::observe`]).
+    #[cfg(test)]
     pub events: broadcast::Sender<S2cMsg>,
     npc_routes: HashMap<String, npc_navigation::NpcMotion>,
     next_npc_motion_id: u64,
@@ -951,6 +955,39 @@ pub struct MapInstance {
     /// A hold older than [`KILL_SETTLEMENT_ABANDON_SECS`] is treated as
     /// abandoned so a leaked hold can never keep a corpse forever.
     kill_settlement_wait_secs: HashMap<String, u32>,
+    /// The sequence number of the next event this map broadcasts.
+    next_event_seq: std::sync::atomic::AtomicU64,
+    /// Events broadcast since the world last delivered them (stage 3c, see
+    /// [`World::deliver_map_events`]).
+    undelivered: std::sync::Mutex<Vec<(u64, S2cMsg)>>,
+}
+
+/// Every map event broadcast in this process, so the world can tell cheaply
+/// whether there is anything to deliver after an access.
+static MAP_EVENTS_BROADCAST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// A session's subscription to a map's events: the map, and the first event
+/// it receives. Events broadcast before [`MapInstance::subscribe`] are not
+/// for it, exactly as a channel subscription would not see them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct MapSubscription {
+    pub map_id: String,
+    pub from_seq: u64,
+}
+
+impl MapSubscription {
+    /// Whether `delivery` belongs to this subscription.
+    pub(crate) fn accepts(&self, delivery: &MapEventDelivery) -> bool {
+        delivery.map_id == self.map_id && delivery.seq >= self.from_seq
+    }
+}
+
+/// One map event delivered to a player by the world.
+#[derive(Debug, Clone)]
+pub(crate) struct MapEventDelivery {
+    pub map_id: String,
+    pub seq: u64,
+    pub event: S2cMsg,
 }
 
 /// A kill settlement waits only for the death-script gate and the world lock.
@@ -1020,14 +1057,17 @@ struct NpcAggroTargetSnapshot {
 impl MapInstance {
     pub fn new(name: String) -> Self {
         // Selected `LoadNpc("七星洞二层")` clears 340 old rows and sends 340
-        // replacements in one synchronous source update. Keep the complete
-        // old-then-new burst available to every map session.
+        // replacements in one synchronous source update; a test observer
+        // keeps the complete old-then-new burst. Sessions get map events from
+        // the world on their lanes, which do not drop any.
+        #[cfg(test)]
         let (tx, _) = broadcast::channel(4_096);
         Self {
             name,
             pk_mode: 1,
             npcs: vec![],
             floor_items: vec![],
+            #[cfg(test)]
             events: tx,
             npc_routes: HashMap::new(),
             next_npc_motion_id: 0,
@@ -1036,13 +1076,40 @@ impl MapInstance {
             last_npc_movement_pass_ms: 0,
             motion_clock: Instant::now(),
             kill_settlement_wait_secs: HashMap::new(),
+            next_event_seq: std::sync::atomic::AtomicU64::new(0),
+            undelivered: std::sync::Mutex::new(Vec::new()),
         }
     }
 
+    /// Broadcast `msg` to the map: the world delivers it to every connected
+    /// player on the map after this access (stage 3c, see
+    /// [`World::deliver_map_events`]).
     pub fn broadcast(&self, msg: S2cMsg) {
-        let _ = self.events.send(msg);
+        let seq = self
+            .next_event_seq
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        #[cfg(test)]
+        let _ = self.events.send(msg.clone());
+        self.undelivered
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push((seq, msg));
+        MAP_EVENTS_BROADCAST.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
-    pub fn subscribe(&self) -> broadcast::Receiver<S2cMsg> {
+
+    /// A session's subscription from now on (see [`MapSubscription`]).
+    pub(crate) fn subscribe(&self) -> MapSubscription {
+        MapSubscription {
+            map_id: self.name.clone(),
+            from_seq: self
+                .next_event_seq
+                .load(std::sync::atomic::Ordering::Relaxed),
+        }
+    }
+
+    /// Every event broadcast from now on, as a channel (test observers).
+    #[cfg(test)]
+    pub fn observe(&self) -> broadcast::Receiver<S2cMsg> {
         self.events.subscribe()
     }
 
@@ -3615,6 +3682,8 @@ pub struct World {
     /// owner keeps its own copy in step at every handler; revisions only
     /// grow, so the newer of two copies is the larger.
     pub(crate) storage_revisions: HashMap<String, i64>,
+    /// `MAP_EVENTS_BROADCAST` when the world last delivered map events.
+    map_events_delivered: u64,
     /// 活跃度 chest claimers per account for the current day (decision 5),
     /// seeded from the reward ledger at startup.
     pub(crate) reward_claims: crate::rewards::AccountChestClaims,
@@ -3772,6 +3841,7 @@ impl World {
                 .expect("start the storage writer thread"),
             key_holders: HashMap::new(),
             storage_revisions: HashMap::new(),
+            map_events_delivered: 0,
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
             event_overrides: HashMap::new(),
@@ -6863,7 +6933,58 @@ pub type SharedWorld = engine_host::Owner<World, String>;
 
 /// Put `world` behind its owner.
 pub fn share(world: World) -> SharedWorld {
-    engine_host::Owner::passive(world, "world")
+    engine_host::Owner::passive_with(world, "world", Some(World::deliver_map_events))
+}
+
+#[cfg(test)]
+mod map_delivery_tests;
+
+impl World {
+    /// Deliver what the maps broadcast since the last world access (stage
+    /// 3c): each event goes to every connected player whose copy is on that
+    /// map, on its `map_events` lane; a map nobody is on drops its events.
+    /// Runs after every job, tick and lease ([`share`]), so a session's map
+    /// events no longer come from its own channel subscription. The session
+    /// keeps only the events at or after its [`MapSubscription`].
+    pub(crate) fn deliver_map_events(&mut self) {
+        let broadcast = MAP_EVENTS_BROADCAST.load(std::sync::atomic::Ordering::Relaxed);
+        if broadcast == self.map_events_delivered {
+            return;
+        }
+        self.map_events_delivered = broadcast;
+        let mut on_map: HashMap<&str, Vec<&str>> = HashMap::new();
+        for player in self.online.values() {
+            if self.mailboxes.map_events.is_open(&player.name) {
+                on_map
+                    .entry(player.map.as_str())
+                    .or_default()
+                    .push(player.name.as_str());
+            }
+        }
+        for (map_id, map) in &self.maps {
+            let events = std::mem::take(
+                &mut *map
+                    .undelivered
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            );
+            let Some(recipients) = on_map.get(map_id.as_str()) else {
+                continue;
+            };
+            for (seq, event) in events {
+                for name in recipients {
+                    self.mailboxes.map_events.post(
+                        name,
+                        MapEventDelivery {
+                            map_id: map_id.clone(),
+                            seq,
+                            event: event.clone(),
+                        },
+                    );
+                }
+            }
+        }
+    }
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -8500,7 +8621,7 @@ mod tests {
                 ..PlayerState::default()
             },
         );
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let winter = selected_summon_intent(
             "召唤者",
             "\\Skill\\物品\\冬灵霜华.txt",
@@ -8630,8 +8751,8 @@ mod tests {
             (1, EntityState::Run, 1)
         );
 
-        let mut old_events = world.maps["测试地图"].subscribe();
-        let mut new_events = world.maps["目的地图"].subscribe();
+        let mut old_events = world.maps["测试地图"].observe();
+        let mut new_events = world.maps["目的地图"].observe();
         world.transition_owned_summon("召唤者", "目的地图", 2_000, 1_600, 3);
         assert!(world.maps["测试地图"].npcs.is_empty());
         let moved = &world.maps["目的地图"].npcs[0];
@@ -8677,7 +8798,7 @@ mod tests {
         summon.hp = 123;
         let summon_id = summon.id.clone();
         world.maps.get_mut("来源地图").unwrap().npcs.push(summon);
-        let mut destination_events = world.maps["目的地图"].subscribe();
+        let mut destination_events = world.maps["目的地图"].observe();
 
         // Act.
         world.transition_owned_summon("召唤者", "目的地图", 1_000, 1_000, 0);
@@ -8722,7 +8843,7 @@ mod tests {
         dead.state = EntityState::Dead;
 
         map.npcs.extend([summon, pet, running, dead]);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         assert_eq!(map.standing_pet_recovery("召唤者"), Some((50, 56)));
         let changed = map.recover_standing_owned_entities("召唤者");
 
@@ -9124,7 +9245,7 @@ mod tests {
         let summon_id = summon.id.clone();
         let mut map = MapInstance::new("测试地图".into());
         map.npcs.extend([enemy, summon]);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
 
         map.maintain_npc_targets(&players);
         assert_eq!(
@@ -9221,7 +9342,7 @@ mod tests {
             target_origin_y: 1_000,
         };
         map.find_npc_mut(&summon_id).unwrap().x = 1_105;
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         let mut rng = rand::rngs::mock::StepRng::new(99, 0);
 
         assert!(!map.apply_owned_entity_hit(
@@ -9510,7 +9631,7 @@ mod tests {
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player.clone());
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
 
         let attack = |npc_name: &str| crate::task_ir::TaskWorldAction::NpcAttackPlayer {
             map_id: "测试地图".into(),
@@ -9586,7 +9707,7 @@ mod tests {
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
 
         // Act
         world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::NpcAttackPlayer {
@@ -9692,7 +9813,7 @@ mod tests {
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let action = crate::task_ir::TaskWorldAction::HideNpc {
             map_id: "测试地图".into(),
             npc_name: "恩惠盒子".into(),
@@ -9758,7 +9879,7 @@ mod tests {
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let pending = |npc_id: &str| PendingNpcHit {
             remaining_ticks: 1,
             hit: NpcAggroHit {
@@ -9846,7 +9967,7 @@ mod tests {
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let mut item = world
             .data
             .items
@@ -9891,7 +10012,7 @@ mod tests {
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let presentation = crate::task_ir::TaskActorEffectPresentation {
             cast_id: "923".into(),
             actor_name: "施法者".into(),
@@ -9931,7 +10052,7 @@ mod tests {
                 && map_id == "测试地图"
         ));
         assert!(events.try_recv().is_err());
-        let mut late_joiner = world.maps["测试地图"].subscribe();
+        let mut late_joiner = world.maps["测试地图"].observe();
         assert!(
             late_joiner.try_recv().is_err(),
             "transient actor effects must not replay to a later map subscriber"
@@ -9952,8 +10073,8 @@ mod tests {
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-        let mut first = world.maps["测试地图"].subscribe();
-        let mut second = world.maps["测试地图"].subscribe();
+        let mut first = world.maps["测试地图"].observe();
+        let mut second = world.maps["测试地图"].observe();
         let presentation = crate::task_ir::TaskMapPresentation {
             event_id: "task-map-presentation/77".into(),
             map_id: "测试地图".into(),
@@ -9979,7 +10100,7 @@ mod tests {
             assert!(events.try_recv().is_err());
         }
 
-        let mut late_joiner = world.maps["测试地图"].subscribe();
+        let mut late_joiner = world.maps["测试地图"].observe();
         assert!(
             late_joiner.try_recv().is_err(),
             "task map presentations must not replay to a later subscriber"
@@ -9999,7 +10120,7 @@ mod tests {
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         assert_eq!(world.source_team_exp_limit, 0);
 
         world.publish_task_world_actions(vec![
@@ -10023,8 +10144,8 @@ mod tests {
         let other = MapInstance::new("比武场".into());
         world.maps.insert(target.name.clone(), target);
         world.maps.insert(other.name.clone(), other);
-        let mut target_events = world.maps["小比武场"].subscribe();
-        let mut other_events = world.maps["比武场"].subscribe();
+        let mut target_events = world.maps["小比武场"].observe();
+        let mut other_events = world.maps["比武场"].observe();
 
         let action = crate::task_ir::TaskWorldAction::SetMapPk {
             map_id: "小比武场".into(),
@@ -10063,7 +10184,7 @@ mod tests {
         world
             .maps
             .insert("测试地图".into(), MapInstance::new("测试地图".into()));
-        let mut events = world.maps["测试地图"].subscribe();
+        let mut events = world.maps["测试地图"].observe();
         let mut rng = rand::rngs::SmallRng::seed_from_u64(81);
 
         world.spawn_source_script_npcs(
@@ -10233,7 +10354,7 @@ mod tests {
             .pickup_item(&party_id, 1_000, 1_000, "队员", Some("party/source-id"),)
             .is_ok());
 
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         map.drop_item(item("灵草"), 1_000, 1_000, String::new());
         map.process_source_floor_lifecycle(80);
         assert_eq!(map.floor_items.len(), 1);
@@ -10307,7 +10428,7 @@ mod tests {
             1_000,
             "伤害最高者".into(),
         );
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         source_world.maps.insert(map.name.clone(), map);
         let world = crate::world::share(source_world);
 
@@ -12491,7 +12612,7 @@ mod tests {
         let npc = instance("花蝴蝶", "npc-spawn/test/dynamic");
         let id = npc.id.clone();
         map.npcs.push(npc);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
 
         assert!(map.change_npc(&id, 640, 320, 6, EntityState::Attack));
         assert!(matches!(
@@ -13000,7 +13121,7 @@ mod tests {
     #[test]
     fn fixed_respawn_publishes_delete_then_spawn_at_source_home() {
         let mut map = MapInstance::new("测试地图".to_string());
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         let mut npc = instance("山贼", "npc-spawn/test/fixed-respawn");
         npc.template_mut().fixed_position = true;
         npc.home_x = 224;
@@ -13408,7 +13529,7 @@ mod tests {
         let initial = instance("山贼", spawn_id);
         let initial_id = initial.id.clone();
         map.npcs.push(initial);
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         world.maps.insert(map_name.into(), map);
 
         // Act: replace the whole source population twice at the same slot.
@@ -13563,7 +13684,7 @@ mod tests {
             &mut rng,
         );
         let floor_id = map.floor_items[0].id.clone();
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         world.maps.insert(map_name.into(), map);
 
         let mut player = PlayerState {
@@ -13732,7 +13853,7 @@ mod tests {
             .expect("initial population");
         let mut map = MapInstance::new(map_name.into());
         map.npcs = initial;
-        let mut events = map.subscribe();
+        let mut events = map.observe();
         world.maps.insert(map_name.into(), map);
 
         let outcome = world
@@ -13819,7 +13940,7 @@ mod tests {
     fn monster_siege_first_sunday_wave_spawns_the_exact_four_gate_population_once() {
         // Arrange
         let mut world = monster_siege_world();
-        let mut events = world.maps["杭州城"].subscribe();
+        let mut events = world.maps["杭州城"].observe();
 
         // Act
         world.run_source_monster_siege_minute(source_sunday(9, 1, 0));
