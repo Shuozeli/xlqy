@@ -1,5 +1,5 @@
 //! Batch equipment recycle session handler.
-use super::projection::{attr_update, inventory_update};
+use super::projection::{attr_update_with, inventory_update};
 use crate::equipment_progression::recycle::{self, RecycleContext};
 use crate::equipment_progression::recycle_decompose::{self, DecomposeContext, DecomposeFilter};
 use crate::world::SharedWorld;
@@ -77,15 +77,15 @@ pub(super) async fn auto_recycle(player: &mut PlayerState, world: &SharedWorld) 
     vec![inventory_update(player), system_line(outcome.message)]
 }
 
-pub(super) async fn handle(
+pub(super) fn handle_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     action: EquipmentRecycleAction,
     class_mask: u8,
     auto: AutoRecycleRequest,
 ) -> Vec<S2cMsg> {
     let (mut out, recycled) = {
-        let world_guard = world.lock().await;
+        let world_guard = &mut *world;
         let ctx = context(&world_guard);
         match action {
             EquipmentRecycleAction::Close => return Vec::new(),
@@ -146,7 +146,7 @@ pub(super) async fn handle(
         }
     };
     if recycled {
-        out.push(attr_update(player, world).await);
+        out.push(attr_update_with(player, &world.data));
     }
     out
 }

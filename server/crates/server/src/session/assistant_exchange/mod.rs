@@ -96,6 +96,7 @@ fn finish(world: &mut World, player: &PlayerState, now_ms: u64) -> Option<S2cMsg
 /// Start replaces the source assistant's current state with `emSwapItem`.
 /// Stop removes only the exchange state; the already-issued DoRun continues,
 /// matching Button6Click in the selected client.
+#[cfg(test)]
 pub(super) async fn command(
     player: &PlayerState,
     world: &SharedWorld,
@@ -103,9 +104,19 @@ pub(super) async fn command(
     running: bool,
     now_ms: u64,
 ) -> Vec<S2cMsg> {
-    let mut world = world.lock().await;
+    command_in(player, &mut *world.lock().await, kind, running, now_ms)
+}
+
+/// [`command`] on the world itself (inside a world job).
+pub(super) fn command_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    kind: AssistantExchangeKind,
+    running: bool,
+    now_ms: u64,
+) -> Vec<S2cMsg> {
     if !running {
-        return finish(&mut world, player, now_ms).into_iter().collect();
+        return finish(&mut *world, player, now_ms).into_iter().collect();
     }
     // Assistant.cpp::Button5Click unconditionally records m_Running=true
     // and emSwapItem, unlike Run() which checks NPC_DIE. MainLoop itself

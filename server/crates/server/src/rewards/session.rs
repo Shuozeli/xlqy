@@ -193,17 +193,16 @@ fn perform(
 }
 
 /// `C2sWelfareRequest`: answer with one complete status frame.
-pub(crate) async fn welfare_request(
+pub(crate) fn welfare_request_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     action: WelfareAction,
     tier: u8,
     key: &str,
 ) -> Outcome {
-    let mut world = world.lock().await;
     let today = today(&world);
     refresh(player, &world, today);
-    let (result, message) = perform(player, &mut world, action, tier, key);
+    let (result, message) = perform(player, &mut *world, action, tier, key);
     let mut status = status_for(player, &world);
     status.result = result;
     status.message = message;
@@ -335,10 +334,18 @@ fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -
 
 /// The player talked to the 活动大使 (target already validated).
 pub(crate) async fn talk(player: &mut PlayerState, world: &SharedWorld, npc_id: &str) -> Outcome {
-    let mut world = world.lock().await;
+    talk_in(player, &mut *world.lock().await, npc_id)
+}
+
+/// [`talk`] on the world itself (inside a world job).
+pub(crate) fn talk_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    npc_id: &str,
+) -> Outcome {
     let today = today(&world);
     refresh(player, &world, today);
-    crate::session::afk_requests::roll_commissions(player, &mut world, today);
+    crate::session::afk_requests::roll_commissions(player, &mut *world, today);
     crate::afk::activity::refresh(
         player,
         world.data.afk_display.as_deref(),
@@ -374,7 +381,15 @@ pub(crate) async fn open_remote(
     world: &SharedWorld,
     page: &str,
 ) -> Outcome {
-    let mut world = world.lock().await;
+    open_remote_in(player, &mut *world.lock().await, page)
+}
+
+/// [`open_remote`] on the world itself (inside a world job).
+pub(crate) fn open_remote_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    page: &str,
+) -> Outcome {
     let today = today(&world);
     refresh(player, &world, today);
     let refused = |world: &World, player: &PlayerState, result: WelfareResult| {
@@ -393,7 +408,7 @@ pub(crate) async fn open_remote(
     if player.dead {
         return refused(&world, player, WelfareResult::Unavailable);
     }
-    crate::session::afk_requests::roll_commissions(player, &mut world, today);
+    crate::session::afk_requests::roll_commissions(player, &mut *world, today);
     world.next_ambassador_interaction = world.next_ambassador_interaction.wrapping_add(1);
     let interaction_id = format!("ambassador-{}", world.next_ambassador_interaction);
     let status = status_for(player, &world);
@@ -461,9 +476,16 @@ pub(crate) async fn owns_interaction(
     world: &SharedWorld,
     interaction_id: &str,
 ) -> bool {
+    owns_interaction_in(player, &mut *world.lock().await, interaction_id)
+}
+
+/// [`owns_interaction`] on the world itself (inside a world job).
+pub(crate) fn owns_interaction_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    interaction_id: &str,
+) -> bool {
     world
-        .lock()
-        .await
         .ambassador_dialogues
         .get(&player.name)
         .is_some_and(|dialogue| dialogue.interaction_id == interaction_id)
@@ -479,7 +501,17 @@ pub(crate) async fn respond(
     kind: DialogueResponseKind,
     choice_id: &str,
 ) -> Outcome {
-    let mut world = world.lock().await;
+    respond_in(player, &mut *world.lock().await, node_id, kind, choice_id)
+}
+
+/// [`respond`] on the world itself (inside a world job).
+pub(crate) fn respond_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    node_id: &str,
+    kind: DialogueResponseKind,
+    choice_id: &str,
+) -> Outcome {
     let Some(mut dialogue): Option<AmbassadorDialogue> =
         world.ambassador_dialogues.remove(&player.name)
     else {
@@ -517,7 +549,7 @@ pub(crate) async fn respond(
     let task_seq_before = player.task_state.transition_seq;
     let today = today(&world);
     refresh(player, &world, today);
-    crate::session::afk_requests::roll_commissions(player, &mut world, today);
+    crate::session::afk_requests::roll_commissions(player, &mut *world, today);
     crate::afk::activity::refresh(
         player,
         world.data.afk_display.as_deref(),
@@ -553,7 +585,7 @@ pub(crate) async fn respond(
             (message, None, false)
         }
         Intent::SpringExchange(_) | Intent::Raise(_) => {
-            let (text, changed) = spirit_action(player, &mut world, &intent);
+            let (text, changed) = spirit_action(player, &mut *world, &intent);
             let message = ambassador::spirit_result(&mut dialogue, text, player);
             (message, None, changed)
         }
@@ -649,7 +681,7 @@ pub(crate) async fn respond(
                 ),
                 _ => (WelfareAction::SignIn, 0, "", ambassador::Parent::Welfare),
             };
-            let (result, text) = perform(player, &mut world, action, tier, key);
+            let (result, text) = perform(player, &mut *world, action, tier, key);
             let mut status = status_for(player, &world);
             status.result = result;
             status.message = text.clone();
@@ -687,7 +719,16 @@ pub(crate) async fn tower_answer(
     action: TowerAction,
     result: Result<Option<String>, String>,
 ) -> Vec<Vec<u8>> {
-    let mut world = world.lock().await;
+    tower_answer_in(player, &mut *world.lock().await, action, result)
+}
+
+/// [`tower_answer`] on the world itself (inside a world job).
+pub(crate) fn tower_answer_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    action: TowerAction,
+    result: Result<Option<String>, String>,
+) -> Vec<Vec<u8>> {
     let Some(mut dialogue) = world.ambassador_dialogues.remove(&player.name) else {
         return Vec::new();
     };

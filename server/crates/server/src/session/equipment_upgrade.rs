@@ -12,7 +12,6 @@
 use super::projection::inventory_update;
 use crate::equipment_lines::{self, UpgradeContext};
 use crate::equipment_progression::forge;
-use crate::world::SharedWorld;
 use xlqy3_shared::equipment_upgrade::{
     EquipmentUpgradeAction, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject,
     EquipmentUpgradeResult,
@@ -72,14 +71,13 @@ pub(super) fn window_open(world: &crate::world::World, player: &PlayerState) -> 
 }
 
 /// Handle one `C2sEquipmentUpgrade`; returns the messages to send in order.
-pub(super) async fn handle(
+pub(super) fn handle_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     action: EquipmentUpgradeAction,
     target_template_id: &str,
     mode: EquipmentUpgradeMode,
 ) -> Vec<S2cMsg> {
-    let mut world = world.lock().await;
     if action == EquipmentUpgradeAction::Close {
         world.equipment_upgrade_windows.remove(&player.name);
         world.equipment_refine_pending.remove(&player.name);

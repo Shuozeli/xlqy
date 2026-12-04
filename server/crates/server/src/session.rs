@@ -12184,7 +12184,7 @@ enum CommandOrigin {
     Assistant,
 }
 
-async fn write_private_system_text(writer: &mut Out, text: &str) -> Result<()> {
+fn write_private_system_text(writer: &mut Out, text: &str) -> Result<()> {
     writer.push(Outgoing::Message(S2cMsg::Chat {
         channel: xlqy3_shared::chat_channel::SYSTEM,
         from: String::new(),
@@ -12206,6 +12206,18 @@ async fn deliver_source_chat(
     text: String,
     to: String,
 ) -> Result<()> {
+    deliver_source_chat_in(player, &mut *world.lock().await, writer, channel, text, to)
+}
+
+/// [`deliver_source_chat`] on the world itself (inside a world job).
+fn deliver_source_chat_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    channel: u8,
+    text: String,
+    to: String,
+) -> Result<()> {
     // Every source channel handler silently drops while FLAG_FORBID is active.
     if crate::source_flags::active(player, crate::source_flags::FORBID_CHAT) {
         return Ok(());
@@ -12222,7 +12234,6 @@ async fn deliver_source_chat(
         _ => unreachable!("constructed source chat message"),
     };
     let delivery = {
-        let world = world.lock().await;
         match world.source_chat_route(player, channel, private_target) {
             crate::world::SourceChatRoute::Recipients(names) => Ok(names
                 .into_iter()
@@ -12274,7 +12285,7 @@ async fn deliver_source_chat(
 /// the typed rejected result lets the client clear its pending logout
 /// instead of timing out and disconnecting.
 async fn refuse_trust_manage(player: &PlayerState, writer: &mut Out, text: &str) -> Result<()> {
-    write_private_system_text(writer, text).await?;
+    write_private_system_text(writer, text)?;
     writer.push(Outgoing::Message(rejected_player_action(
         player,
         ActionKind::TrustManage,
@@ -15059,6 +15070,27 @@ async fn validate_source_skill_target(
     target_x: u16,
     target_y: u16,
 ) -> std::result::Result<(String, u16, u16), &'static str> {
+    validate_source_skill_target_in(
+        player,
+        &mut *world.lock().await,
+        template,
+        level,
+        target_id,
+        target_x,
+        target_y,
+    )
+}
+
+/// [`validate_source_skill_target`] on the world itself (inside a world job).
+fn validate_source_skill_target_in(
+    player: &PlayerState,
+    world: &mut crate::world::World,
+    template: &crate::skills::SkillTemplate,
+    level: &crate::skills::SkillLevel,
+    target_id: &str,
+    target_x: u16,
+    target_y: u16,
+) -> std::result::Result<(String, u16, u16), &'static str> {
     let target_code = template.target_code.parse::<u8>().unwrap_or(0);
     if target_code == 1 && target_id.is_empty() {
         return Err("target-required");
@@ -15078,7 +15110,6 @@ async fn validate_source_skill_target(
     let function = crate::skills::source_skill_function(template);
     let offensive = function.is_some_and(crate::skills::SourceSkillFunction::is_offensive);
     let (resolved_x, resolved_y) = {
-        let world = world.lock().await;
         if offensive {
             if target_id.starts_with("entity/summon/") {
                 let target = world
@@ -15899,8 +15930,24 @@ async fn prepare_source_skill_visibility_refresh(
     writer: &mut Out,
     publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {
+    prepare_source_skill_visibility_refresh_in(
+        player,
+        visibility,
+        &mut *world.lock().await,
+        writer,
+        publications,
+    )
+}
+
+/// [`prepare_source_skill_visibility_refresh`] on the world itself (inside a world job).
+fn prepare_source_skill_visibility_refresh_in(
+    player: &PlayerState,
+    visibility: &SessionVisibility,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    publications: &mut Vec<SessionTeleportPublication>,
+) -> Result<()> {
     let (view, npcs, items, map_rx) = {
-        let world = world.lock().await;
         let map = world
             .maps
             .get(&player.map)
@@ -15916,9 +15963,8 @@ async fn prepare_source_skill_visibility_refresh(
     // not re-enter the map. Preserve client-local AutoPickItem deletions in
     // both the wire snapshot and the visibility state published after commit.
     let mut next_visibility = visibility.clone();
-    let snapshot =
-        next_visibility.replace_with_items(&player.map, view, &npcs, &items);
-    npc_motion::write_projection(world, &player.map, writer, snapshot).await?;
+    let snapshot = next_visibility.replace_with_items(&player.map, view, &npcs, &items);
+    npc_motion::write_projection_in(world, &player.map, writer, snapshot)?;
     publications.push(SessionTeleportPublication {
         map_rx,
         visibility: next_visibility,
@@ -16275,13 +16321,12 @@ async fn release_source_skill(
     Ok(())
 }
 
-async fn preflight_source_task_reset(
+fn preflight_source_task_reset_in(
     player: &PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     task_id: &str,
     expected_revision: u64,
 ) -> Result<crate::task_ir::IrScript> {
-    let world = world.lock().await;
     let ir = world
         .data
         .task_ir
@@ -16300,9 +16345,9 @@ async fn preflight_source_task_reset(
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn execute_source_task_reset(
+fn execute_source_task_reset_in(
     player: &mut PlayerState,
-    world: &SharedWorld,
+    world: &mut crate::world::World,
     visibility: &SessionVisibility,
     task_id: &str,
     script: &crate::task_ir::IrScript,
@@ -16321,7 +16366,7 @@ async fn execute_source_task_reset(
     )?;
     dialogue.set_deleted_character_counts(deleted_character_counts.clone());
     dialogue.set_active_character_names(active_character_names.clone());
-    let advance = world_job::run(world, player, |world, job_player| {
+    let advance = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 let mut online_players = world.source_connection_snapshot();
@@ -16364,8 +16409,7 @@ async fn execute_source_task_reset(
                 )?
             })
         })
-    })
-    .await?;
+    })?;
     anyhow::ensure!(
         advance.complete,
         "task reset script attempted to yield an interactive or delayed capability"
@@ -16383,7 +16427,7 @@ async fn execute_source_task_reset(
     for message in advance.presentation_messages.iter().cloned() {
         send!(writer, message);
     }
-    let mutation_messages = task_mutation_messages(player, world, &advance.effects).await;
+    let mutation_messages = task_mutation_messages_in(player, world, &advance.effects);
     for message in mutation_messages {
         send!(writer, message);
     }
@@ -16392,7 +16436,7 @@ async fn execute_source_task_reset(
             player: player.clone(),
         });
     }
-    send!(writer, task_snapshot(player, world).await);
+    send!(writer, crate::task_state::snapshot(player, &world.data));
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
             actions: advance.world_actions,
@@ -16468,8 +16512,42 @@ async fn execute_source_detached_client_script(
     active_character_names: &HashSet<String>,
     task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
 ) -> Result<()> {
+    execute_source_detached_client_script_in(
+        script_id,
+        interaction_id,
+        player,
+        &mut *world.lock().await,
+        visibility,
+        writer,
+        teleport_publications,
+        session_teleport_publications,
+        player_state_publications,
+        task_dialogue_publications,
+        task_world_publications,
+        deleted_character_counts,
+        active_character_names,
+        task_database_actions,
+    )
+}
+
+/// [`execute_source_detached_client_script`] on the world itself (inside a world job).
+fn execute_source_detached_client_script_in(
+    script_id: &str,
+    interaction_id: &str,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    visibility: &SessionVisibility,
+    writer: &mut Out,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+    player_state_publications: &mut Vec<PlayerStatePublication>,
+    task_dialogue_publications: &mut Vec<TaskDialoguePublication>,
+    task_world_publications: &mut Vec<TaskWorldPublication>,
+    deleted_character_counts: &HashMap<String, u32>,
+    active_character_names: &HashSet<String>,
+    task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
+) -> Result<()> {
     let (script, client_variables, screen_fade, compact_selection) = {
-        let world = world.lock().await;
         anyhow::ensure!(
             !world.task_dialogues.contains_key(&player.name),
             "a source dialogue is already active"
@@ -16513,7 +16591,7 @@ async fn execute_source_detached_client_script(
         dialogue.apply_connection_compact_selection(compact_selection);
     }
 
-    let advance = world_job::run(world, player, |world, job_player| {
+    let advance = world_job::run_in(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| -> anyhow::Result<_> {
             Ok({
                 let mut online_players = world.source_connection_snapshot();
@@ -16555,8 +16633,7 @@ async fn execute_source_detached_client_script(
                 )?
             })
         })
-    })
-    .await?;
+    })?;
 
     let complete = advance.complete;
     // The 强化 OK script now runs without its Sleep(75), so a gate that stops
@@ -16579,7 +16656,7 @@ async fn execute_source_detached_client_script(
         send!(writer, message);
     }
     if travel_changed {
-        prepare_source_task_teleport(
+        prepare_source_task_teleport_in(
             &player_before_hint,
             player,
             &script.virtual_path,
@@ -16587,10 +16664,9 @@ async fn execute_source_detached_client_script(
             writer,
             teleport_publications,
             session_teleport_publications,
-        )
-        .await?;
+        )?;
     }
-    let task_messages = task_mutation_messages(player, world, &advance.effects).await;
+    let task_messages = task_mutation_messages_in(player, world, &advance.effects);
     if advance.mutated && !travel_changed {
         player_state_publications.push(PlayerStatePublication {
             player: player.clone(),
@@ -16603,7 +16679,7 @@ async fn execute_source_detached_client_script(
         send!(writer, message);
     }
     if advance.mutated {
-        send!(writer, task_snapshot(player, world).await);
+        send!(writer, crate::task_state::snapshot(player, &world.data));
     }
     if !advance.world_actions.is_empty() {
         task_world_publications.push(TaskWorldPublication {
@@ -17037,16 +17113,28 @@ async fn handle_msg_inner(
 
     match msg {
         C2sMsg::AssistantExchange { kind, running } => {
-            tracing::debug!(
-                player = %player.name,
-                ?kind,
-                running,
-                "received assistant exchange command"
-            );
-            let messages = assistant_exchange::command(player, world, kind, running, now_ms).await;
-            for message in messages {
-                send!(writer, message);
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    tracing::debug!(
+                        player = %player.name,
+                        ?kind,
+                        running,
+                        "received assistant exchange command"
+                    );
+                    let messages =
+                        assistant_exchange::command_in(player, job_world, kind, running, now_ms);
+                    for message in messages {
+                        send!(writer, message);
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::Run {
             x,
@@ -18984,177 +19072,203 @@ async fn handle_msg_inner(
             skill_id,
             slot,
         } => {
-            if kind == xlqy3_shared::models::SkillCommandKind::AssistantLearning {
-                let script_id = match assistant_learning_script(&skill_id, slot) {
-                    Ok(script_id) if !player.dead => script_id,
-                    Ok(_) => {
-                        send!(
-                            writer,
-                            rejected_player_action(player, ActionKind::Skill, "", "", "actor-dead",)
-                        );
-                        return Ok(());
-                    }
-                    Err(reason) => {
-                        send!(
-                            writer,
-                            rejected_player_action(player, ActionKind::Skill, "", "", reason,)
-                        );
-                        return Ok(());
-                    }
-                };
-                let active_node = world
-                    .lock()
-                    .await
-                    .task_dialogues
-                    .get(&player.name)
-                    .and_then(crate::task_ir::TaskDialogueSession::pending_message);
-                if let Some(active_node) = active_node {
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("请先完成当前对话").into(),
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    if kind == xlqy3_shared::models::SkillCommandKind::AssistantLearning {
+                        let script_id = match assistant_learning_script(&skill_id, slot) {
+                            Ok(script_id) if !player.dead => script_id,
+                            Ok(_) => {
+                                send!(
+                                    writer,
+                                    rejected_player_action(
+                                        player,
+                                        ActionKind::Skill,
+                                        "",
+                                        "",
+                                        "actor-dead",
+                                    )
+                                );
+                                return Ok(());
+                            }
+                            Err(reason) => {
+                                send!(
+                                    writer,
+                                    rejected_player_action(
+                                        player,
+                                        ActionKind::Skill,
+                                        "",
+                                        "",
+                                        reason,
+                                    )
+                                );
+                                return Ok(());
+                            }
+                        };
+                        let active_node = job_world
+                            .task_dialogues
+                            .get(&player.name)
+                            .and_then(crate::task_ir::TaskDialogueSession::pending_message);
+                        if let Some(active_node) = active_node {
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("请先完成当前对话").into(),
+                                }
+                            );
+                            send!(writer, active_node);
+                            return Ok(());
                         }
-                    );
-                    send!(writer, active_node);
-                    return Ok(());
-                }
-                if let Err(error) = execute_source_detached_client_script(
-                    script_id,
-                    "assistant-learning",
-                    player,
-                    world,
-                    visibility,
-                    writer,
-                    teleport_publications,
-                    session_teleport_publications,
-                    player_state_publications,
-                    task_dialogue_publications,
-                    task_world_publications,
-                    deleted_character_counts,
-                    active_character_names,
-                    task_database_actions,
-                )
-                .await
-                {
-                    tracing::warn!(
-                        player = %player.name,
-                        script = script_id,
-                        %error,
-                        "assistant learning source script failed"
-                    );
-                    send!(
-                        writer,
-                        rejected_player_action(
+                        if let Err(error) = execute_source_detached_client_script_in(
+                            script_id,
+                            "assistant-learning",
                             player,
-                            ActionKind::Skill,
-                            "",
-                            "",
-                            "assistant-learning-script-failed",
-                        )
-                    );
-                }
-                return Ok(());
-            }
-            let mut attributes_changed = false;
-            let outcome = match kind {
-                xlqy3_shared::models::SkillCommandKind::Upgrade => {
-                    if player.pending_skill_cast.is_some() {
-                        Err("Cannot upgrade while casting".to_string())
-                    } else {
-                        let world = world.lock().await;
-                        match world.data.skills.get_by_id(&skill_id).cloned() {
-                            Some(template) => {
-                                crate::skills::upgrade_skill(player, &world.data.skills, &template)
+                            job_world,
+                            visibility,
+                            writer,
+                            teleport_publications,
+                            session_teleport_publications,
+                            player_state_publications,
+                            task_dialogue_publications,
+                            task_world_publications,
+                            deleted_character_counts,
+                            active_character_names,
+                            task_database_actions,
+                        ) {
+                            tracing::warn!(
+                                player = %player.name,
+                                script = script_id,
+                                %error,
+                                "assistant learning source script failed"
+                            );
+                            send!(
+                                writer,
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::Skill,
+                                    "",
+                                    "",
+                                    "assistant-learning-script-failed",
+                                )
+                            );
+                        }
+                        return Ok(());
+                    }
+                    let mut attributes_changed = false;
+                    let outcome = match kind {
+                        xlqy3_shared::models::SkillCommandKind::Upgrade => {
+                            if player.pending_skill_cast.is_some() {
+                                Err("Cannot upgrade while casting".to_string())
+                            } else {
+                                let world = &mut *job_world;
+                                match world.data.skills.get_by_id(&skill_id).cloned() {
+                                    Some(template) => crate::skills::upgrade_skill(
+                                        player,
+                                        &world.data.skills,
+                                        &template,
+                                    )
                                     .map(|_| {
                                         attributes_changed = true;
-                                    })
+                                    }),
+                                    None => Err("Unknown skill identity".into()),
+                                }
                             }
-                            None => Err("Unknown skill identity".into()),
+                        }
+                        xlqy3_shared::models::SkillCommandKind::AssignQuick => {
+                            let world = &mut *job_world;
+                            crate::skills::assign_quick_skill(
+                                player,
+                                &world.data.skills,
+                                &skill_id,
+                                slot,
+                            )
+                            .map(|_| ())
+                        }
+                        xlqy3_shared::models::SkillCommandKind::ClearQuick => {
+                            crate::skills::clear_quick_skill(player, &skill_id).map(|_| ())
+                        }
+                        xlqy3_shared::models::SkillCommandKind::AssistantLearning => unreachable!(),
+                        xlqy3_shared::models::SkillCommandKind::Unspecified => {
+                            Err("Invalid skill command".to_string())
+                        }
+                    };
+                    match outcome {
+                        Ok(_) => {
+                            let skill_name = player
+                                .skills
+                                .iter()
+                                .find(|skill| skill.skill_id == skill_id)
+                                .map_or("", |skill| skill.name.as_str());
+                            send!(
+                                writer,
+                                correlate_skill_action(
+                                    player_action_result(
+                                        player,
+                                        ActionKind::Skill,
+                                        ActionResultKind::Accepted,
+                                        "",
+                                        skill_name,
+                                        player.x,
+                                        player.y,
+                                        "",
+                                        0,
+                                        &player.map,
+                                        "",
+                                    ),
+                                    &skill_id,
+                                    0,
+                                )
+                            );
+                            if attributes_changed {
+                                send!(writer, attr_update_with(player, &job_world.data));
+                            }
+                            send!(
+                                writer,
+                                S2cMsg::SkillList {
+                                    skills: player.skills.clone(),
+                                    quick_skill_ids: player.quick_skill_ids.to_vec(),
+                                }
+                            );
+                            if attributes_changed {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                            }
+                        }
+                        Err(reason) => {
+                            send!(
+                                writer,
+                                correlate_skill_action(
+                                    player_action_result(
+                                        player,
+                                        ActionKind::Skill,
+                                        ActionResultKind::Rejected,
+                                        "",
+                                        "",
+                                        player.x,
+                                        player.y,
+                                        "",
+                                        0,
+                                        &player.map,
+                                        &reason,
+                                    ),
+                                    &skill_id,
+                                    0,
+                                )
+                            );
                         }
                     }
-                }
-                xlqy3_shared::models::SkillCommandKind::AssignQuick => {
-                    let world = world.lock().await;
-                    crate::skills::assign_quick_skill(player, &world.data.skills, &skill_id, slot)
-                        .map(|_| ())
-                }
-                xlqy3_shared::models::SkillCommandKind::ClearQuick => {
-                    crate::skills::clear_quick_skill(player, &skill_id).map(|_| ())
-                }
-                xlqy3_shared::models::SkillCommandKind::AssistantLearning => unreachable!(),
-                xlqy3_shared::models::SkillCommandKind::Unspecified => {
-                    Err("Invalid skill command".to_string())
-                }
-            };
-            match outcome {
-                Ok(_) => {
-                    let skill_name = player
-                        .skills
-                        .iter()
-                        .find(|skill| skill.skill_id == skill_id)
-                        .map_or("", |skill| skill.name.as_str());
-                    send!(
-                        writer,
-                        correlate_skill_action(
-                            player_action_result(
-                                player,
-                                ActionKind::Skill,
-                                ActionResultKind::Accepted,
-                                "",
-                                skill_name,
-                                player.x,
-                                player.y,
-                                "",
-                                0,
-                                &player.map,
-                                "",
-                            ),
-                            &skill_id,
-                            0,
-                        )
-                    );
-                    if attributes_changed {
-                        send!(writer, attr_update(player, world).await);
-                    }
-                    send!(
-                        writer,
-                        S2cMsg::SkillList {
-                            skills: player.skills.clone(),
-                            quick_skill_ids: player.quick_skill_ids.to_vec(),
-                        }
-                    );
-                    if attributes_changed {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                    }
-                }
-                Err(reason) => {
-                    send!(
-                        writer,
-                        correlate_skill_action(
-                            player_action_result(
-                                player,
-                                ActionKind::Skill,
-                                ActionResultKind::Rejected,
-                                "",
-                                "",
-                                player.x,
-                                player.y,
-                                "",
-                                0,
-                                &player.map,
-                                &reason,
-                            ),
-                            &skill_id,
-                            0,
-                        )
-                    );
-                }
-            }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::Chat { channel, text, to } => {
             // TmNetChat carries Text[80]/To[20]; the source server cuts both
@@ -19197,7 +19311,7 @@ async fn handle_msg_inner(
             };
             match admitted {
                 Ok(()) => deliver_source_chat(player, world, writer, channel, text, to).await?,
-                Err(reason) => write_private_system_text(writer, &reason).await?,
+                Err(reason) => write_private_system_text(writer, &reason)?,
             }
         }
         C2sMsg::UseItem { container, slot } => {
@@ -19345,34 +19459,85 @@ async fn handle_msg_inner(
             target_template_id,
             mode,
         } => {
-            let numen_before = player.numen;
-            for message in
-                equipment_upgrade::handle(player, world, action, &target_template_id, mode).await
-            {
-                send!(writer, message);
-            }
-            if player.numen != numen_before {
-                send!(writer, state_update(player, world).await);
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let numen_before = player.numen;
+                    for message in equipment_upgrade::handle_in(
+                        player,
+                        job_world,
+                        action,
+                        &target_template_id,
+                        mode,
+                    ) {
+                        send!(writer, message);
+                    }
+                    if player.numen != numen_before {
+                        send!(writer, state_update_with(player, &job_world.data));
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::EquipmentRefine { action, lock_mask } => {
-            for message in equipment_refine::handle(player, world, action, lock_mask).await {
-                send!(writer, message);
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    for message in equipment_refine::handle_in(player, job_world, action, lock_mask)
+                    {
+                        send!(writer, message);
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::EquipmentInlay { action, stat } => {
-            for message in equipment_inlay::handle(player, world, action, stat).await {
-                send!(writer, message);
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    for message in equipment_inlay::handle_in(player, job_world, action, stat) {
+                        send!(writer, message);
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::EquipmentRecycle {
             action,
             class_mask,
             auto,
         } => {
-            for message in equipment_recycle::handle(player, world, action, class_mask, auto).await {
-                send!(writer, message);
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    for message in
+                        equipment_recycle::handle_in(player, job_world, action, class_mask, auto)
+                    {
+                        send!(writer, message);
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::SortBag => match crate::inventory::sort_bag(&mut player.inventory) {
             Ok(moved) => {
@@ -19721,96 +19886,109 @@ async fn handle_msg_inner(
             npc_id,
             cash_menu,
         } => {
-            if cash_menu {
-                if !shop_id.is_empty() || !npc_id.is_empty() || player.dead {
-                    send!(
-                        writer,
-                        rejected_shop_result(player, "invalid-cash-menu-request", &shop_id, "", 0)
-                    );
-                    return Ok(());
-                }
-                let active_node = world
-                    .lock()
-                    .await
-                    .task_dialogues
-                    .get(&player.name)
-                    .and_then(crate::task_ir::TaskDialogueSession::pending_message);
-                if let Some(active_node) = active_node {
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("请先完成当前对话").into(),
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    if cash_menu {
+                        if !shop_id.is_empty() || !npc_id.is_empty() || player.dead {
+                            send!(
+                                writer,
+                                rejected_shop_result(
+                                    player,
+                                    "invalid-cash-menu-request",
+                                    &shop_id,
+                                    "",
+                                    0
+                                )
+                            );
+                            return Ok(());
                         }
-                    );
-                    send!(writer, active_node);
-                    return Ok(());
-                }
-                execute_source_detached_client_script(
-                    SOURCE_CASH_SHOP_MENU_SCRIPT_ID,
-                    "cash-shop-menu",
-                    player,
-                    world,
-                    visibility,
-                    writer,
-                    teleport_publications,
-                    session_teleport_publications,
-                    player_state_publications,
-                    task_dialogue_publications,
-                    task_world_publications,
-                    deleted_character_counts,
-                    active_character_names,
-                    task_database_actions,
-                )
-                .await?;
-                return Ok(());
-            }
-            let outcome = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    // Original assistant loads the shop list locally, including in
-                    // the field. Buying/selling still reauthorizes against the map.
-                    let catalogue = if npc_id.is_empty()
-                        && world
-                            .data
-                            .shops
-                            .shop(&shop_id)
-                            .is_some_and(|shop| shop.kind == ShopKind::Normal)
-                    {
-                        crate::shop::assistant_catalogue(&world.data.shops, &shop_id)
-                            .map(|shop| (shop.clone(), String::new()))
-                            .map_err(|error| error.0)
-                    } else {
-                        authorize_shop(&world, player, &shop_id, &npc_id)
-                    };
-                    catalogue.map(|(shop, npc_name)| {
-                        let items = world.data.shops.list(
-                            &shop,
-                            &world.data.items,
-                            crate::inventory::source_local_day(),
-                        );
-                        (shop, npc_name, items)
-                    })
+                        let active_node = job_world
+                            .task_dialogues
+                            .get(&player.name)
+                            .and_then(crate::task_ir::TaskDialogueSession::pending_message);
+                        if let Some(active_node) = active_node {
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("请先完成当前对话").into(),
+                                }
+                            );
+                            send!(writer, active_node);
+                            return Ok(());
+                        }
+                        execute_source_detached_client_script_in(
+                            SOURCE_CASH_SHOP_MENU_SCRIPT_ID,
+                            "cash-shop-menu",
+                            player,
+                            job_world,
+                            visibility,
+                            writer,
+                            teleport_publications,
+                            session_teleport_publications,
+                            player_state_publications,
+                            task_dialogue_publications,
+                            task_world_publications,
+                            deleted_character_counts,
+                            active_character_names,
+                            task_database_actions,
+                        )?;
+                        return Ok(());
+                    }
+                    let outcome = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            // Original assistant loads the shop list locally, including in
+                            // the field. Buying/selling still reauthorizes against the map.
+                            let catalogue = if npc_id.is_empty()
+                                && world
+                                    .data
+                                    .shops
+                                    .shop(&shop_id)
+                                    .is_some_and(|shop| shop.kind == ShopKind::Normal)
+                            {
+                                crate::shop::assistant_catalogue(&world.data.shops, &shop_id)
+                                    .map(|shop| (shop.clone(), String::new()))
+                                    .map_err(|error| error.0)
+                            } else {
+                                authorize_shop(&world, player, &shop_id, &npc_id)
+                            };
+                            catalogue.map(|(shop, npc_name)| {
+                                let items = world.data.shops.list(
+                                    &shop,
+                                    &world.data.items,
+                                    crate::inventory::source_local_day(),
+                                );
+                                (shop, npc_name, items)
+                            })
+                        })
+                    });
+                    match outcome {
+                        Ok((shop, npc_name, items)) => send!(
+                            writer,
+                            S2cMsg::ShopList {
+                                shop_id,
+                                kind: shop.kind,
+                                npc_id,
+                                npc_name,
+                                items,
+                            }
+                        ),
+                        Err(reason) => send!(
+                            writer,
+                            rejected_shop_result(player, reason, &shop_id, "", 0)
+                        ),
+                    }
+                    Ok(())
                 })
             })
             .await;
-            match outcome {
-                Ok((shop, npc_name, items)) => send!(
-                    writer,
-                    S2cMsg::ShopList {
-                        shop_id,
-                        kind: shop.kind,
-                        npc_id,
-                        npc_name,
-                        items,
-                    }
-                ),
-                Err(reason) => send!(
-                    writer,
-                    rejected_shop_result(player, reason, &shop_id, "", 0)
-                ),
-            }
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::BuyItem {
             shop_id,
@@ -19818,54 +19996,61 @@ async fn handle_msg_inner(
             item_name,
             quantity,
         } => {
-            let outcome = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    match authorize_shop(&world, player, &shop_id, &npc_id) {
-                        Ok((shop, _)) => {
-                            let mut rng = rand::rngs::SmallRng::from_entropy();
-                            world
-                                .data
-                                .shops
-                                .buy(
-                                    player,
-                                    &shop,
-                                    &item_name,
-                                    quantity,
-                                    &world.data.items,
-                                    crate::inventory::source_local_day(),
-                                    &mut rng,
-                                )
-                                .map_err(|error| error.0)
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let outcome = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            match authorize_shop(&world, player, &shop_id, &npc_id) {
+                                Ok((shop, _)) => {
+                                    let mut rng = rand::rngs::SmallRng::from_entropy();
+                                    world
+                                        .data
+                                        .shops
+                                        .buy(
+                                            player,
+                                            &shop,
+                                            &item_name,
+                                            quantity,
+                                            &world.data.items,
+                                            crate::inventory::source_local_day(),
+                                            &mut rng,
+                                        )
+                                        .map_err(|error| error.0)
+                                }
+                                Err(reason) => Err(reason),
+                            }
+                        })
+                    });
+                    match outcome {
+                        Ok(transaction) => {
+                            record_shop_log(player, &transaction, true);
+                            let cash_reward = transaction.currency == ShopCurrency::ItemGold;
+                            if cash_reward {
+                                // RecvBuyShopItem stores the spent premium currency in
+                                // m_KillNum before loading the dated reward script.
+                                // The selected script contains BuyItemAward(100,10,0).
+                                player.source_cash_award_units =
+                                    i32::try_from(transaction.total_price).unwrap_or(i32::MAX);
+                                crate::task_ir::apply_source_buy_item_award(player, 100, 10, 0);
+                            }
+                            send!(writer, accepted_shop_result(transaction));
+                            send!(writer, inventory_update(player));
+                            if cash_reward {
+                                send!(writer, attr_update_with(player, &job_world.data));
+                                send!(writer, state_update_with(player, &job_world.data));
+                            }
                         }
-                        Err(reason) => Err(reason),
+                        Err(reason) => send!(
+                            writer,
+                            rejected_shop_result(player, reason, &shop_id, &item_name, quantity)
+                        ),
                     }
+                    Ok(())
                 })
             })
             .await;
-            match outcome {
-                Ok(transaction) => {
-                    record_shop_log(player, &transaction, true);
-                    let cash_reward = transaction.currency == ShopCurrency::ItemGold;
-                    if cash_reward {
-                        // RecvBuyShopItem stores the spent premium currency in
-                        // m_KillNum before loading the dated reward script.
-                        // The selected script contains BuyItemAward(100,10,0).
-                        player.source_cash_award_units =
-                            i32::try_from(transaction.total_price).unwrap_or(i32::MAX);
-                        crate::task_ir::apply_source_buy_item_award(player, 100, 10, 0);
-                    }
-                    send!(writer, accepted_shop_result(transaction));
-                    send!(writer, inventory_update(player));
-                    if cash_reward {
-                        send!(writer, attr_update(player, world).await);
-                        send!(writer, state_update(player, world).await);
-                    }
-                }
-                Err(reason) => send!(
-                    writer,
-                    rejected_shop_result(player, reason, &shop_id, &item_name, quantity)
-                ),
-            }
+            result?;
         }
         C2sMsg::SellItem {
             shop_id,
@@ -19950,59 +20135,68 @@ async fn handle_msg_inner(
             shop_id: _,
             npc_id: _,
         } => {
-            let kind = match service {
-                ItemService::Identify => ActionKind::Identify,
-                ItemService::Repair => ActionKind::Repair,
-                ItemService::Unspecified => ActionKind::Unspecified,
-            };
-            // Original CheckUpItem/RepairItem commands act on this player's
-            // owned inventory, not a shop catalogue or NPC. Shop::Show can be
-            // empty, and these services have no city-only restriction.
-            let outcome = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    crate::item_services::apply(
-                        player,
-                        &world.data.items,
-                        service,
-                        container,
-                        slot,
-                        all_items,
-                        crate::inventory::source_local_day(),
-                    )
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let kind = match service {
+                        ItemService::Identify => ActionKind::Identify,
+                        ItemService::Repair => ActionKind::Repair,
+                        ItemService::Unspecified => ActionKind::Unspecified,
+                    };
+                    // Original CheckUpItem/RepairItem commands act on this player's
+                    // owned inventory, not a shop catalogue or NPC. Shop::Show can be
+                    // empty, and these services have no city-only restriction.
+                    let outcome = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            crate::item_services::apply(
+                                player,
+                                &world.data.items,
+                                service,
+                                container,
+                                slot,
+                                all_items,
+                                crate::inventory::source_local_day(),
+                            )
+                        })
+                    });
+                    match outcome {
+                        Ok(outcome) => {
+                            if outcome.equipment_changed {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                            }
+                            send!(
+                                writer,
+                                player_action_result(
+                                    player,
+                                    kind,
+                                    ActionResultKind::Accepted,
+                                    "",
+                                    "",
+                                    0,
+                                    0,
+                                    &outcome.item_name,
+                                    u32::from(outcome.changed),
+                                    &player.map,
+                                    "",
+                                )
+                            );
+                            send!(writer, inventory_update(player));
+                            if outcome.equipment_changed {
+                                send!(writer, attr_update_with(player, &job_world.data));
+                                send!(writer, state_update_with(player, &job_world.data));
+                            }
+                        }
+                        Err(reason) => {
+                            send!(writer, rejected_player_action(player, kind, "", "", reason))
+                        }
+                    }
+                    Ok(())
                 })
             })
             .await;
-            match outcome {
-                Ok(outcome) => {
-                    if outcome.equipment_changed {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                    }
-                    send!(
-                        writer,
-                        player_action_result(
-                            player,
-                            kind,
-                            ActionResultKind::Accepted,
-                            "",
-                            "",
-                            0,
-                            0,
-                            &outcome.item_name,
-                            u32::from(outcome.changed),
-                            &player.map,
-                            "",
-                        )
-                    );
-                    send!(writer, inventory_update(player));
-                    if outcome.equipment_changed {
-                        send!(writer, attr_update(player, world).await);
-                        send!(writer, state_update(player, world).await);
-                    }
-                }
-                Err(reason) => send!(writer, rejected_player_action(player, kind, "", "", reason)),
-            }
+            result?;
         }
         C2sMsg::ItemCommand {
             command,
@@ -20486,38 +20680,48 @@ async fn handle_msg_inner(
             send!(writer, equipment_enhance::refused(player, "item-lock-life-skill"));
         }
         C2sMsg::Craft { action, .. } if action == crate::crafting::ENHANCE_ACTION => {
-            let active_dialogue = world
-                .lock()
-                .await
-                .task_dialogues
-                .get(&player.name)
-                .map(|dialogue| dialogue.npc_id.clone());
-            match equipment_enhance::decide(player, active_dialogue.as_deref()) {
-                equipment_enhance::Start::Busy => send!(writer, equipment_enhance::busy(player)),
-                equipment_enhance::Start::StillPending => {
-                    send!(writer, equipment_enhance::pending(player, "craft-busy"))
-                }
-                equipment_enhance::Start::Run => {
-                    send!(writer, equipment_enhance::pending(player, "craft-pending"));
-                    execute_source_detached_client_script(
-                        crate::task_ir::ENHANCE_CONFIRM_SCRIPT,
-                        crate::crafting::ENHANCE_INTERACTION,
-                        player,
-                        world,
-                        visibility,
-                        writer,
-                        teleport_publications,
-                        session_teleport_publications,
-                        player_state_publications,
-                        task_dialogue_publications,
-                        task_world_publications,
-                        deleted_character_counts,
-                        active_character_names,
-                        task_database_actions,
-                    )
-                    .await?;
-                }
-            }
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let active_dialogue = job_world
+                        .task_dialogues
+                        .get(&player.name)
+                        .map(|dialogue| dialogue.npc_id.clone());
+                    match equipment_enhance::decide(player, active_dialogue.as_deref()) {
+                        equipment_enhance::Start::Busy => {
+                            send!(writer, equipment_enhance::busy(player))
+                        }
+                        equipment_enhance::Start::StillPending => {
+                            send!(writer, equipment_enhance::pending(player, "craft-busy"))
+                        }
+                        equipment_enhance::Start::Run => {
+                            send!(writer, equipment_enhance::pending(player, "craft-pending"));
+                            execute_source_detached_client_script_in(
+                                crate::task_ir::ENHANCE_CONFIRM_SCRIPT,
+                                crate::crafting::ENHANCE_INTERACTION,
+                                player,
+                                job_world,
+                                visibility,
+                                writer,
+                                teleport_publications,
+                                session_teleport_publications,
+                                player_state_publications,
+                                task_dialogue_publications,
+                                task_world_publications,
+                                deleted_character_counts,
+                                active_character_names,
+                                task_database_actions,
+                            )?;
+                        }
+                    }
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::Craft {
             action,
@@ -21849,178 +22053,183 @@ async fn handle_msg_inner(
             interaction_id,
             fade_id,
         } => {
-            let mut dialogue = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    world.task_dialogues.remove(&player.name)
-                })
-            })
-            .await;
-            let Some(mut dialogue) = dialogue.take() else {
-                let duplicate = world
-                    .lock()
-                    .await
-                    .character_sessions
-                    .get(&player.name)
-                    .is_some_and(|active| {
-                        active
-                            .screen_fade
-                            .is_completed_capability(&interaction_id, &fade_id)
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let mut dialogue = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            world.task_dialogues.remove(&player.name)
+                        })
                     });
-                if !duplicate {
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("当前没有待完成的画面渐变").into(),
+                    let Some(mut dialogue) = dialogue.take() else {
+                        let duplicate =
+                            job_world
+                                .character_sessions
+                                .get(&player.name)
+                                .is_some_and(|active| {
+                                    active
+                                        .screen_fade
+                                        .is_completed_capability(&interaction_id, &fade_id)
+                                });
+                        if !duplicate {
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("当前没有待完成的画面渐变").into(),
+                                }
+                            );
                         }
-                    );
-                }
-                return Ok(());
-            };
-            dialogue.set_deleted_character_counts(deleted_character_counts.clone());
-            dialogue.set_active_character_names(active_character_names.clone());
-            let dialogue_before = dialogue.clone();
-            let player_before_fade = player.clone();
-            let response = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    let mut online_players = world.source_connection_snapshot();
-                    online_players.attach_client_visibility(visibility, player);
-                    let crate::world::World {
-                        data: game_data,
-                        maps,
-                        source_drops,
-                        source_death_scripts,
-                        ..
-                    } = &mut *world;
-                    let crate::world::GameData {
-                        task_ir,
-                        task_objectives,
-                        items,
-                        crafting,
-                        skills,
-                        source_portals,
-                        passability,
-                        source_flowers,
-                        ..
-                    } = &**game_data;
-                    match task_ir.as_ref() {
-                        Some(ir) => dialogue
-                            .acknowledge_screen_fade_with_authoritative_world_runtime(
-                                &interaction_id,
-                                &fade_id,
-                                player,
+                        return Ok(());
+                    };
+                    dialogue.set_deleted_character_counts(deleted_character_counts.clone());
+                    dialogue.set_active_character_names(active_character_names.clone());
+                    let dialogue_before = dialogue.clone();
+                    let player_before_fade = player.clone();
+                    let response = world_job::run_in(job_world, player, |world, job_player| {
+                        world_job::with_player(world, job_player, |world, player| {
+                            let mut online_players = world.source_connection_snapshot();
+                            online_players.attach_client_visibility(visibility, player);
+                            let crate::world::World {
+                                data: game_data,
+                                maps,
+                                source_drops,
+                                source_death_scripts,
+                                ..
+                            } = &mut *world;
+                            let crate::world::GameData {
+                                task_ir,
                                 task_objectives,
                                 items,
                                 crafting,
                                 skills,
-                                ir,
-                                &online_players,
-                                maps,
                                 source_portals,
                                 passability,
-                                source_drops,
                                 source_flowers,
-                                source_death_scripts,
-                            ),
-                        None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+                                ..
+                            } = &**game_data;
+                            match task_ir.as_ref() {
+                                Some(ir) => dialogue
+                                    .acknowledge_screen_fade_with_authoritative_world_runtime(
+                                        &interaction_id,
+                                        &fade_id,
+                                        player,
+                                        task_objectives,
+                                        items,
+                                        crafting,
+                                        skills,
+                                        ir,
+                                        &online_players,
+                                        maps,
+                                        source_portals,
+                                        passability,
+                                        source_drops,
+                                        source_flowers,
+                                        source_death_scripts,
+                                    ),
+                                None => Err(anyhow::anyhow!("task IR catalogue is unavailable")),
+                            }
+                        })
+                    });
+                    match response {
+                        Ok(
+                            crate::task_ir::ScreenFadeCompletion::Waiting
+                            | crate::task_ir::ScreenFadeCompletion::Duplicate,
+                        ) => {
+                            task_dialogue_publications.push(TaskDialoguePublication {
+                                player_name: player.name.clone(),
+                                before: Some(dialogue_before),
+                                client_variables: dialogue.connection_client_variables().clone(),
+                                screen_fade: dialogue.connection_screen_fade().clone(),
+                                compact_selection: dialogue.connection_compact_selection(),
+                                after: Some(dialogue),
+                            });
+                        }
+                        Ok(crate::task_ir::ScreenFadeCompletion::Advanced(advance)) => {
+                            let complete = advance.complete;
+                            let travel_changed = advance.effects.travel_changed;
+                            task_dialogue_publications.push(TaskDialoguePublication {
+                                player_name: player.name.clone(),
+                                before: Some(dialogue_before),
+                                client_variables: dialogue.connection_client_variables().clone(),
+                                screen_fade: dialogue.connection_screen_fade().clone(),
+                                compact_selection: dialogue.connection_compact_selection(),
+                                after: (!complete).then_some(dialogue),
+                            });
+                            for message in task_presentation_messages(&advance.effects) {
+                                send!(writer, message);
+                            }
+                            for message in advance.presentation_messages.iter().cloned() {
+                                send!(writer, message);
+                            }
+                            if travel_changed {
+                                prepare_source_task_teleport_in(
+                                    &player_before_fade,
+                                    player,
+                                    &interaction_id,
+                                    job_world,
+                                    writer,
+                                    teleport_publications,
+                                    session_teleport_publications,
+                                )?;
+                            }
+                            let task_messages =
+                                task_mutation_messages_in(player, job_world, &advance.effects);
+                            if advance.mutated && !travel_changed {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                            }
+                            if let Some(message) = advance.message {
+                                send!(writer, message);
+                            }
+                            for message in task_messages {
+                                send!(writer, message);
+                            }
+                            if advance.mutated {
+                                send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                            }
+                            if !advance.world_actions.is_empty() {
+                                task_world_publications.push(TaskWorldPublication {
+                                    actions: advance.world_actions,
+                                });
+                            }
+                            task_database_actions.extend(advance.database_actions);
+                        }
+                        Err(error) => {
+                            tracing::debug!(
+                                player = %player.name,
+                                %error,
+                                "rejected source screen-fade completion"
+                            );
+                            let retry = dialogue.pending_screen_fade_message();
+                            job_world
+                                .task_dialogues
+                                .insert(player.name.clone(), dialogue);
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("画面渐变响应无效").into(),
+                                }
+                            );
+                            if let Some(retry) = retry {
+                                send!(writer, retry);
+                            }
+                        }
                     }
+                    Ok(())
                 })
             })
             .await;
-            match response {
-                Ok(
-                    crate::task_ir::ScreenFadeCompletion::Waiting
-                    | crate::task_ir::ScreenFadeCompletion::Duplicate,
-                ) => {
-                    task_dialogue_publications.push(TaskDialoguePublication {
-                        player_name: player.name.clone(),
-                        before: Some(dialogue_before),
-                        client_variables: dialogue.connection_client_variables().clone(),
-                        screen_fade: dialogue.connection_screen_fade().clone(),
-                        compact_selection: dialogue.connection_compact_selection(),
-                        after: Some(dialogue),
-                    });
-                }
-                Ok(crate::task_ir::ScreenFadeCompletion::Advanced(advance)) => {
-                    let complete = advance.complete;
-                    let travel_changed = advance.effects.travel_changed;
-                    task_dialogue_publications.push(TaskDialoguePublication {
-                        player_name: player.name.clone(),
-                        before: Some(dialogue_before),
-                        client_variables: dialogue.connection_client_variables().clone(),
-                        screen_fade: dialogue.connection_screen_fade().clone(),
-                        compact_selection: dialogue.connection_compact_selection(),
-                        after: (!complete).then_some(dialogue),
-                    });
-                    for message in task_presentation_messages(&advance.effects) {
-                        send!(writer, message);
-                    }
-                    for message in advance.presentation_messages.iter().cloned() {
-                        send!(writer, message);
-                    }
-                    if travel_changed {
-                        prepare_source_task_teleport(
-                            &player_before_fade,
-                            player,
-                            &interaction_id,
-                            world,
-                            writer,
-                            teleport_publications,
-                            session_teleport_publications,
-                        )
-                        .await?;
-                    }
-                    let task_messages =
-                        task_mutation_messages(player, world, &advance.effects).await;
-                    if advance.mutated && !travel_changed {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                    }
-                    if let Some(message) = advance.message {
-                        send!(writer, message);
-                    }
-                    for message in task_messages {
-                        send!(writer, message);
-                    }
-                    if advance.mutated {
-                        send!(writer, task_snapshot(player, world).await);
-                    }
-                    if !advance.world_actions.is_empty() {
-                        task_world_publications.push(TaskWorldPublication {
-                            actions: advance.world_actions,
-                        });
-                    }
-                    task_database_actions.extend(advance.database_actions);
-                }
-                Err(error) => {
-                    tracing::debug!(
-                        player = %player.name,
-                        %error,
-                        "rejected source screen-fade completion"
-                    );
-                    let retry = dialogue.pending_screen_fade_message();
-                    world
-                        .lock()
-                        .await
-                        .task_dialogues
-                        .insert(player.name.clone(), dialogue);
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("画面渐变响应无效").into(),
-                        }
-                    );
-                    if let Some(retry) = retry {
-                        send!(writer, retry);
-                    }
-                }
-            }
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::DialogueResponse {
             interaction_id,
@@ -22244,174 +22453,160 @@ async fn handle_msg_inner(
             kind,
             expected_revision,
         } => {
-            if crate::afk::activity::is_activity_id(&task_id) {
-                // 活动任务: 放弃 (and the desktop 重置 button) abandons it.
-                let abandon = matches!(
-                    kind,
-                    xlqy3_shared::models::TaskCommandKind::Abandon
-                        | xlqy3_shared::models::TaskCommandKind::Reset
-                );
-                let abandon_data = std::sync::Arc::clone(&world.lock().await.data);
-                let text = match abandon.then(|| {
-                    crate::afk::activity::abandon(
-                        player,
-                        abandon_data.afk_display.as_deref(),
-                        &task_id,
-                        expected_revision,
-                    )
-                }) {
-                    Some(Ok(title)) => {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                        xlqy3_shared::tr!("已放弃活动任务「{}」，可以在活动大使处重新接取。", title)
-                    }
-                    _ => xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").to_owned(),
-                };
-                send!(
-                    writer,
-                    S2cMsg::Chat {
-                        channel: xlqy3_shared::chat_channel::SYSTEM,
-                        from: String::new(),
-                        to: String::new(),
-                        text,
-                    }
-                );
-                send!(writer, task_snapshot(player, world).await);
-                return Ok(());
-            }
-            if kind == xlqy3_shared::models::TaskCommandKind::Hint {
-                if !task_id.is_empty() || expected_revision != 0 || player.dead {
-                    tracing::debug!(
-                        player = %player.name,
-                        task = %task_id,
-                        expected_revision,
-                        dead = player.dead,
-                        "rejected malformed source task Hint command"
-                    );
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("当前状态无法查看任务提示").into(),
-                        }
-                    );
-                    return Ok(());
-                }
-                let active_node = world
-                    .lock()
-                    .await
-                    .task_dialogues
-                    .get(&player.name)
-                    .and_then(crate::task_ir::TaskDialogueSession::pending_message);
-                if let Some(active_node) = active_node {
-                    send!(
-                        writer,
-                        S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: xlqy3_shared::tr!("请先完成当前对话").into(),
-                        }
-                    );
-                    send!(writer, active_node);
-                    return Ok(());
-                }
-                execute_source_detached_client_script(
-                    SOURCE_TASK_HINT_SCRIPT_ID,
-                    "task-hint",
-                    player,
-                    world,
-                    visibility,
-                    writer,
-                    teleport_publications,
-                    session_teleport_publications,
-                    player_state_publications,
-                    task_dialogue_publications,
-                    task_world_publications,
-                    deleted_character_counts,
-                    active_character_names,
-                    task_database_actions,
-                )
-                .await?;
-            } else if kind == xlqy3_shared::models::TaskCommandKind::Reset {
-                match preflight_source_task_reset(player, world, &task_id, expected_revision).await
-                {
-                    Ok(script) => {
-                        execute_source_task_reset(
-                            player,
-                            world,
-                            visibility,
-                            &task_id,
-                            &script,
-                            writer,
-                            player_state_publications,
-                            task_world_publications,
-                            deleted_character_counts,
-                            active_character_names,
-                            task_database_actions,
-                        )
-                        .await?;
-                    }
-                    Err(error) => {
-                        tracing::debug!(
-                            player = %player.name,
-                            task = %task_id,
-                            %error,
-                            "rejected source task reset"
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    if crate::afk::activity::is_activity_id(&task_id) {
+                        // 活动任务: 放弃 (and the desktop 重置 button) abandons it.
+                        let abandon = matches!(
+                            kind,
+                            xlqy3_shared::models::TaskCommandKind::Abandon
+                                | xlqy3_shared::models::TaskCommandKind::Reset
                         );
+                        let abandon_data = std::sync::Arc::clone(&job_world.data);
+                        let text = match abandon.then(|| {
+                            crate::afk::activity::abandon(
+                                player,
+                                abandon_data.afk_display.as_deref(),
+                                &task_id,
+                                expected_revision,
+                            )
+                        }) {
+                            Some(Ok(title)) => {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                                xlqy3_shared::tr!("已放弃活动任务「{}」，可以在活动大使处重新接取。", title)
+                            }
+                            _ => xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").to_owned(),
+                        };
                         send!(
                             writer,
                             S2cMsg::Chat {
                                 channel: xlqy3_shared::chat_channel::SYSTEM,
                                 from: String::new(),
                                 to: String::new(),
-                                text: xlqy3_shared::tr!("任务无法重置，请使用最新任务列表").into(),
+                                text,
                             }
                         );
-                        send!(writer, task_snapshot(player, world).await);
+                        send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                        return Ok(());
                     }
-                }
-            } else {
-                match crate::task_state::apply_command(player, &task_id, kind, expected_revision) {
-                    Ok(()) => {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                        send!(writer, task_snapshot(player, world).await);
-                    }
-                    Err(error) => {
-                        tracing::debug!(player = %player.name, task = %task_id, %error, "rejected task lifecycle command");
-                        send!(
-                            writer,
-                            S2cMsg::Chat {
-                                channel: xlqy3_shared::chat_channel::SYSTEM,
-                                from: String::new(),
-                                to: String::new(),
-                                text: xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").into(),
+                    if kind == xlqy3_shared::models::TaskCommandKind::Hint {
+                        if !task_id.is_empty() || expected_revision != 0 || player.dead {
+                            tracing::debug!(
+                                player = %player.name,
+                                task = %task_id,
+                                expected_revision,
+                                dead = player.dead,
+                                "rejected malformed source task Hint command"
+                            );
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("当前状态无法查看任务提示").into(),
+                                }
+                            );
+                            return Ok(());
+                        }
+                        let active_node = job_world
+                            .task_dialogues
+                            .get(&player.name)
+                            .and_then(crate::task_ir::TaskDialogueSession::pending_message);
+                        if let Some(active_node) = active_node {
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: xlqy3_shared::tr!("请先完成当前对话").into(),
+                                }
+                            );
+                            send!(writer, active_node);
+                            return Ok(());
+                        }
+                        execute_source_detached_client_script_in(SOURCE_TASK_HINT_SCRIPT_ID, "task-hint", player, job_world, visibility, writer, teleport_publications, session_teleport_publications, player_state_publications, task_dialogue_publications, task_world_publications, deleted_character_counts, active_character_names, task_database_actions)?;
+                    } else if kind == xlqy3_shared::models::TaskCommandKind::Reset {
+                        match preflight_source_task_reset_in(player, job_world, &task_id, expected_revision)
+                        {
+                            Ok(script) => {
+                                execute_source_task_reset_in(player, job_world, visibility, &task_id, &script, writer, player_state_publications, task_world_publications, deleted_character_counts, active_character_names, task_database_actions)?;
                             }
-                        );
-                        send!(writer, task_snapshot(player, world).await);
+                            Err(error) => {
+                                tracing::debug!(
+                                    player = %player.name,
+                                    task = %task_id,
+                                    %error,
+                                    "rejected source task reset"
+                                );
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: xlqy3_shared::tr!("任务无法重置，请使用最新任务列表").into(),
+                                    }
+                                );
+                                send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                            }
+                        }
+                    } else {
+                        match crate::task_state::apply_command(player, &task_id, kind, expected_revision) {
+                            Ok(()) => {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                                send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                            }
+                            Err(error) => {
+                                tracing::debug!(player = %player.name, task = %task_id, %error, "rejected task lifecycle command");
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").into(),
+                                    }
+                                );
+                                send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                            }
+                        }
                     }
-                }
-            }
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::QuestAction { .. } => {
-            // Pre-TASK-003 clients carried unrevisioned free-form actions in a
-            // JSON chat envelope. Keep decoding compatibility, but never let
-            // that legacy path mutate durable task state.
-            send!(
-                writer,
-                S2cMsg::Chat {
-                    channel: xlqy3_shared::chat_channel::SYSTEM,
-                    from: String::new(),
-                    to: String::new(),
-                    text: xlqy3_shared::tr!("旧版任务指令已停用，请刷新任务列表后重试").into(),
-                }
-            );
-            send!(writer, task_snapshot(player, world).await);
+            // A world job (stage 3a, `session::world_job`).
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    // Pre-TASK-003 clients carried unrevisioned free-form actions in a
+                    // JSON chat envelope. Keep decoding compatibility, but never let
+                    // that legacy path mutate durable task state.
+                    send!(
+                        writer,
+                        S2cMsg::Chat {
+                            channel: xlqy3_shared::chat_channel::SYSTEM,
+                            from: String::new(),
+                            to: String::new(),
+                            text: xlqy3_shared::tr!("旧版任务指令已停用，请刷新任务列表后重试")
+                                .into(),
+                        }
+                    );
+                    send!(writer, crate::task_state::snapshot(player, &job_world.data));
+                    Ok(())
+                })
+            })
+            .await;
+            result?;
         }
         C2sMsg::ResourceAction {
             npc_id,
@@ -23919,16 +24114,50 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::WelfareRequest { action, tier, key } => {
-            let outcome =
-                crate::rewards::session::welfare_request(player, world, action, tier, &key).await;
-            write_welfare_outcome(player, world, writer, outcome).await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let outcome = crate::rewards::session::welfare_request_in(
+                        player, job_world, action, tier, &key,
+                    );
+                    write_welfare_outcome_in(player, job_world, writer, outcome)?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::AfkRequest { request } => {
-            afk_requests::request(player, world, writer, request).await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    afk_requests::request_in(player, job_world, writer, request)?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
         C2sMsg::MailboxRequest { action, mail_id } => {
-            let outcome = crate::mailbox::request(player, world, action, mail_id).await;
-            write_welfare_outcome(player, world, writer, outcome).await?;
+            // A world job (stage 3a, `session::world_job`).
+            let mut job_out = Out::new();
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let writer = &mut job_out;
+                    let outcome = crate::mailbox::request_in(player, job_world, action, mail_id);
+                    write_welfare_outcome_in(player, job_world, writer, outcome)?;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
         }
 
         C2sMsg::Quit => return Err(engine_net::disconnect::ClientQuit.into()),
@@ -25012,6 +25241,27 @@ async fn prepare_source_task_teleport(
     teleport_publications: &mut Vec<TeleportPublication>,
     session_teleport_publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {
+    prepare_source_task_teleport_in(
+        before,
+        player,
+        interaction_id,
+        &mut *world.lock().await,
+        writer,
+        teleport_publications,
+        session_teleport_publications,
+    )
+}
+
+/// [`prepare_source_task_teleport`] on the world itself (inside a world job).
+fn prepare_source_task_teleport_in(
+    before: &PlayerState,
+    player: &mut PlayerState,
+    interaction_id: &str,
+    world: &mut crate::world::World,
+    writer: &mut Out,
+    teleport_publications: &mut Vec<TeleportPublication>,
+    session_teleport_publications: &mut Vec<SessionTeleportPublication>,
+) -> Result<()> {
     if before.map != player.map {
         cancel_pending_skill_cast(player);
     }
@@ -25030,7 +25280,6 @@ async fn prepare_source_task_teleport(
     }
 
     let (view, npcs, items, pk_mode, map_rx) = {
-        let world = world.lock().await;
         let map = world
             .maps
             .get(&player.map)
@@ -25058,13 +25307,8 @@ async fn prepare_source_task_teleport(
     );
     send!(writer, action.clone());
     // Owned before the statement: a guard temporary would live through it.
-    let portals = world
-        .lock()
-        .await
-        .data
-        .source_portals
-        .portal_markers(&player.map);
-    npc_motion::write_projection(
+    let portals = world.data.source_portals.portal_markers(&player.map);
+    npc_motion::write_projection_in(
         world,
         &player.map,
         writer,
@@ -25078,8 +25322,7 @@ async fn prepare_source_task_teleport(
             pk_mode,
             portals,
         },
-    )
-    .await?;
+    )?;
     session_teleport_publications.push(SessionTeleportPublication {
         map_rx,
         visibility: SessionVisibility::new_with_items(
@@ -25242,9 +25485,17 @@ async fn run_source_revival_pill_script(
     world: &SharedWorld,
     visibility: &SessionVisibility,
 ) -> Result<crate::task_ir::DialogueAdvance> {
+    run_source_revival_pill_script_in(player, &mut *world.lock().await, visibility)
+}
+
+/// [`run_source_revival_pill_script`] on the world itself (inside a world job).
+fn run_source_revival_pill_script_in(
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    visibility: &SessionVisibility,
+) -> Result<crate::task_ir::DialogueAdvance> {
     const SCRIPT_ID: &str = "task/特殊道具/还魂丹.txt";
 
-    let mut world = world.lock().await;
     let script = world
         .data
         .task_ir
