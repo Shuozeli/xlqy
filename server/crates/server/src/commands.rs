@@ -17,7 +17,8 @@ use engine_session::commands::{Domain, Phases, Registry};
 pub(crate) enum Handler {
     /// `ws::latency_probe`: answered in every phase.
     Ping,
-    /// Forget a remembered login (before a character is chosen).
+    /// Forget a remembered login, in every phase: the client sends it on
+    /// its open game socket when there is one.
     RevokeResume,
     /// `session::login_step`: password login, registration, resume.
     Login,
@@ -46,7 +47,7 @@ const SESSION_COMMANDS: &[(&str, Phases, Domain, Handler)] = &[
     ("Ping", ANY, Domain::Connection, Handler::Ping),
     (
         "RevokeResume",
-        LOGIN.or(LOBBY),
+        ANY,
         Domain::Connection,
         Handler::RevokeResume,
     ),
@@ -241,7 +242,6 @@ mod tests {
             "SelectChar",
             "CreateChar",
             "DeleteChar",
-            "RevokeResume",
         ];
 
         // Act
@@ -252,6 +252,19 @@ mod tests {
 
         // Assert
         assert!(in_world.iter().all(Option::is_none), "{in_world:?}");
+    }
+
+    #[test]
+    fn forgetting_a_remembered_login_is_answered_in_every_phase() {
+        // Arrange: the client sends it on its open game socket when there is
+        // one (切换账号, or unticking 记住登录状态 in game).
+        let phases = [Phase::Login, Phase::CharacterSelect, Phase::InWorld];
+
+        // Act
+        let handlers = phases.map(|phase| handler("RevokeResume", phase));
+
+        // Assert
+        assert_eq!(handlers, [Some(Handler::RevokeResume); 3]);
     }
 
     #[test]
