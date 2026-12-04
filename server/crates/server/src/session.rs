@@ -19967,25 +19967,27 @@ async fn handle_msg_inner(
                 }
             }
             VendingCommand::Start => {
-                let proximity = {
-                    let world = world.lock().await;
-                    let near_npc = world.maps.get(&player.map).is_some_and(|map| {
-                        map.npcs.iter().any(|npc| {
-                            npc.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
-                                && npc.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
-                        })
-                    });
-                    let near_player = world.online.values().any(|other| {
-                        other.name != player.name
-                            && other.map == player.map
-                            && other.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
-                            && other.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
-                    });
-                    crate::vending::StartProximity {
-                        near_npc,
-                        near_player,
-                    }
-                };
+                let proximity = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        let near_npc = world.maps.get(&player.map).is_some_and(|map| {
+                            map.npcs.iter().any(|npc| {
+                                npc.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
+                                    && npc.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
+                            })
+                        });
+                        let near_player = world.online.values().any(|other| {
+                            other.name != player.name
+                                && other.map == player.map
+                                && other.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
+                                && other.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
+                        });
+                        crate::vending::StartProximity {
+                            near_npc,
+                            near_player,
+                        }
+                    })
+                })
+                .await;
                 match crate::vending::start(player, proximity, crate::inventory::source_local_day())
                 {
                     Ok(()) => {
@@ -20050,10 +20052,12 @@ async fn handle_msg_inner(
                 send!(writer, state_update(player, world).await);
             }
             VendingCommand::SetPrice => {
-                let outcome = {
-                    let world = world.lock().await;
-                    crate::vending::set_price(player, slot, unit_price, &world.data.items)
-                };
+                let outcome = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        crate::vending::set_price(player, slot, unit_price, &world.data.items)
+                    })
+                })
+                .await;
                 match outcome {
                     Ok(item_name) => {
                         player_state_publications.push(PlayerStatePublication {
@@ -20094,28 +20098,34 @@ async fn handle_msg_inner(
                 }
             }
             VendingCommand::View => {
-                let view = {
-                    let world = world.lock().await;
-                    world
-                        .online
-                        .values()
-                        .find(|seller| {
-                            crate::world::player_entity_id(&seller.name) == target_id
-                                && seller.name != player.name
-                                && seller.map == player.map
-                                && seller.x.abs_diff(player.x) < crate::vending::SOURCE_VIEW_WIDTH
-                                && seller.y.abs_diff(player.y) < crate::vending::SOURCE_VIEW_HEIGHT
-                        })
-                        .and_then(|seller| {
-                            crate::vending::listings(
-                                seller,
-                                &world.data.items,
-                                crate::inventory::source_local_day(),
-                            )
-                            .ok()
-                            .map(|listings| (seller.name.clone(), seller.sale_ad.clone(), listings))
-                        })
-                };
+                let view = world_job::run(world, player, |world, job_player| {
+                    world_job::with_player(world, job_player, |world, player| {
+                        world
+                            .online
+                            .values()
+                            .find(|seller| {
+                                crate::world::player_entity_id(&seller.name) == target_id
+                                    && seller.name != player.name
+                                    && seller.map == player.map
+                                    && seller.x.abs_diff(player.x)
+                                        < crate::vending::SOURCE_VIEW_WIDTH
+                                    && seller.y.abs_diff(player.y)
+                                        < crate::vending::SOURCE_VIEW_HEIGHT
+                            })
+                            .and_then(|seller| {
+                                crate::vending::listings(
+                                    seller,
+                                    &world.data.items,
+                                    crate::inventory::source_local_day(),
+                                )
+                                .ok()
+                                .map(|listings| {
+                                    (seller.name.clone(), seller.sale_ad.clone(), listings)
+                                })
+                            })
+                    })
+                })
+                .await;
                 if let Some((seller_name, advertisement, listings)) = view {
                     send!(
                         writer,
@@ -20822,10 +20832,12 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::TeamLeave => {
-            let result = {
-                let mut w = world.lock().await;
-                social_notices::leave_team_with_notices(&mut w, &player.name)
-            };
+            let result = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    social_notices::leave_team_with_notices(&mut *w, &player.name)
+                })
+            })
+            .await;
             player.party_leader.clear();
             let (remaining_msg, member_names) = match result {
                 Some((msg, member_names, _)) => (msg, member_names),
@@ -20861,24 +20873,26 @@ async fn handle_msg_inner(
                     xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!("你不是队长"))
                 );
             } else if is_leader && target != player.name {
-                let result = {
-                    let mut w = world.lock().await;
-                    // KickTeamMember (GameMain.cpp:10734): the whole team,
-                    // the kicked member included, reads the line first.
-                    let roster = w
-                        .parties
-                        .find_by_leader(&player.name)
-                        .filter(|party| party.contains(&target))
-                        .map(crate::party::Party::member_names);
-                    if let Some(roster) = &roster {
-                        social_notices::publish_team_notice(
-                            &w,
-                            roster,
-                            xlqy3_shared::tr!("{}被踢出了队伍", target),
-                        );
-                    }
-                    w.parties.kick(&player.name, &target)
-                };
+                let result = world_job::run(world, player, |w, job_player| {
+                    world_job::with_player(w, job_player, |w, player| {
+                        // KickTeamMember (GameMain.cpp:10734): the whole team,
+                        // the kicked member included, reads the line first.
+                        let roster = w
+                            .parties
+                            .find_by_leader(&player.name)
+                            .filter(|party| party.contains(&target))
+                            .map(crate::party::Party::member_names);
+                        if let Some(roster) = &roster {
+                            social_notices::publish_team_notice(
+                                &w,
+                                roster,
+                                xlqy3_shared::tr!("{}被踢出了队伍", target),
+                            );
+                        }
+                        w.parties.kick(&player.name, &target)
+                    })
+                })
+                .await;
                 if let Some((msg, member_names, _)) = result {
                     let mut w = world.lock().await;
                     if let Some(target_player) = w.online.get_mut(&target) {
@@ -20901,21 +20915,23 @@ async fn handle_msg_inner(
         }
         C2sMsg::TeamControl { kind, target, mode } => match kind {
             TeamControlKind::Create => {
-                let team_msg = {
-                    let mut w = world.lock().await;
-                    let life_max =
-                        crate::effects::effective_player_stats(player, &w.data.skills).life_max;
-                    let message = w.parties.create_with_life_max(player, life_max);
-                    if message.is_some() {
-                        sync_party_online_projection(
-                            &mut w,
-                            std::slice::from_ref(&player.name),
-                            &player.name,
-                        );
-                        w.online.insert(player.name.clone(), player.clone());
-                    }
-                    message
-                };
+                let team_msg = world_job::run(world, player, |w, job_player| {
+                    world_job::with_player(w, job_player, |w, player| {
+                        let life_max =
+                            crate::effects::effective_player_stats(player, &w.data.skills).life_max;
+                        let message = w.parties.create_with_life_max(player, life_max);
+                        if message.is_some() {
+                            sync_party_online_projection(
+                                &mut *w,
+                                std::slice::from_ref(&player.name),
+                                &player.name,
+                            );
+                            w.online.insert(player.name.clone(), player.clone());
+                        }
+                        message
+                    })
+                })
+                .await;
                 if let Some(team_msg) = team_msg {
                     visibility.observe_private_event(&team_msg);
                     writer.push(Outgoing::Message(team_msg));
@@ -20929,25 +20945,27 @@ async fn handle_msg_inner(
             }
             TeamControlKind::RejectInvite => {
                 let target = target.trim();
-                let inviter_sender = {
-                    let mut w = world.lock().await;
-                    let invited = w
-                        .pending_party_invites
-                        .get(&player.name)
-                        .is_some_and(|inviter| inviter == target);
-                    if !invited {
-                        None
-                    } else {
-                        w.pending_party_invites.remove(&player.name);
-                        let same_map = w
-                            .online
-                            .get(target)
-                            .is_some_and(|inviter| inviter.map == player.map);
-                        same_map
-                            .then(|| w.mailboxes.messages.address(target))
-                            .flatten()
-                    }
-                };
+                let inviter_sender = world_job::run(world, player, |w, job_player| {
+                    world_job::with_player(w, job_player, |w, player| {
+                        let invited = w
+                            .pending_party_invites
+                            .get(&player.name)
+                            .is_some_and(|inviter| inviter == target);
+                        if !invited {
+                            None
+                        } else {
+                            w.pending_party_invites.remove(&player.name);
+                            let same_map = w
+                                .online
+                                .get(target)
+                                .is_some_and(|inviter| inviter.map == player.map);
+                            same_map
+                                .then(|| w.mailboxes.messages.address(target))
+                                .flatten()
+                        }
+                    })
+                })
+                .await;
                 if let Some(sender) = inviter_sender {
                     let _ = sender.send(S2cMsg::Chat {
                         channel: xlqy3_shared::chat_channel::SYSTEM,
@@ -21037,19 +21055,21 @@ async fn handle_msg_inner(
             }
             TeamControlKind::RejectApplication => {
                 let applicant = target.trim().to_string();
-                let applicant_sender = {
-                    let mut w = world.lock().await;
-                    let pending = w
-                        .pending_party_applications
-                        .get(&player.name)
-                        .is_some_and(|pending| pending == &applicant);
-                    if pending {
-                        w.pending_party_applications.remove(&player.name);
-                        w.mailboxes.messages.address(&applicant)
-                    } else {
-                        None
-                    }
-                };
+                let applicant_sender = world_job::run(world, player, |w, job_player| {
+                    world_job::with_player(w, job_player, |w, player| {
+                        let pending = w
+                            .pending_party_applications
+                            .get(&player.name)
+                            .is_some_and(|pending| pending == &applicant);
+                        if pending {
+                            w.pending_party_applications.remove(&player.name);
+                            w.mailboxes.messages.address(&applicant)
+                        } else {
+                            None
+                        }
+                    })
+                })
+                .await;
                 if let Some(sender) = applicant_sender {
                     let _ = sender.send(S2cMsg::Chat {
                         channel: xlqy3_shared::chat_channel::SYSTEM,
@@ -21417,35 +21437,37 @@ async fn handle_msg_inner(
                 .copied()
                 .unwrap_or(0);
             let relation = friend_profile_relation(player, &name);
-            let profile = {
-                let w = world.lock().await;
-                player
-                    .friends
-                    .iter()
-                    .any(|friend| friend == &name)
-                    .then(|| {
-                        w.mailboxes
-                            .messages
-                            .is_open(&name)
-                            .then(|| w.online.get(&name))
-                            .flatten()
-                    })
-                    .flatten()
-                    .map(|target| S2cMsg::FriendProfile {
-                        name: target.name.clone(),
-                        favor,
-                        level: i32::from(target.level),
-                        fame: target.fame,
-                        partner: target.partner.clone(),
-                        profession: target.profession.display_name().to_string(),
-                        guild: target.guild_name.clone(),
-                        relation,
-                        location: target.map.clone(),
-                        portrait: i32::from(target.portrait),
-                        gender: target.gender,
-                        married: target.married,
-                    })
-            };
+            let profile = world_job::run(world, player, |w, job_player| {
+                world_job::with_player(w, job_player, |w, player| {
+                    player
+                        .friends
+                        .iter()
+                        .any(|friend| friend == &name)
+                        .then(|| {
+                            w.mailboxes
+                                .messages
+                                .is_open(&name)
+                                .then(|| w.online.get(&name))
+                                .flatten()
+                        })
+                        .flatten()
+                        .map(|target| S2cMsg::FriendProfile {
+                            name: target.name.clone(),
+                            favor,
+                            level: i32::from(target.level),
+                            fame: target.fame,
+                            partner: target.partner.clone(),
+                            profession: target.profession.display_name().to_string(),
+                            guild: target.guild_name.clone(),
+                            relation,
+                            location: target.map.clone(),
+                            portrait: i32::from(target.portrait),
+                            gender: target.gender,
+                            married: target.married,
+                        })
+                })
+            })
+            .await;
             if let Some(profile) = profile {
                 writer.push(Outgoing::Message(profile));
             } else {
