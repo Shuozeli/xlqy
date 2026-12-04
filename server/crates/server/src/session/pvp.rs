@@ -75,16 +75,18 @@ pub(crate) async fn deliver_kill_credit(
     visibility: &mut SessionVisibility,
     credit: PvpKillCredit,
 ) -> Result<()> {
-    deliver_kill_credit_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        writer,
-        map_rx,
-        visibility,
-        credit,
-    )
+    let mut job_out = Out::new();
+    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            let writer = &mut job_out;
+            deliver_kill_credit_in(
+                account, revision, player, job_world, writer, map_rx, visibility, credit,
+            )
+        })
+    })
+    .await;
+    writer.append(&mut job_out);
+    result
 }
 
 /// [`deliver_kill_credit`] on the world itself (inside a world job).

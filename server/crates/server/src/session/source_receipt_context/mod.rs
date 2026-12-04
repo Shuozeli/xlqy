@@ -14,7 +14,12 @@ use xlqy3_shared::models::{PlayerState, SourceReceiptContext};
 mod tests;
 
 pub(crate) async fn refresh(world: &SharedWorld, player: &mut PlayerState) {
-    refresh_in(&mut *world.lock().await, player)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            refresh_in(job_world, player)
+        })
+    })
+    .await
 }
 
 /// [`refresh`] on the world itself (inside a world job).

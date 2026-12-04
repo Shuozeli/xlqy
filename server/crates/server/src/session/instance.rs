@@ -131,16 +131,32 @@ pub(crate) async fn refresh_tower_progress(
     world: &SharedWorld,
 ) -> Result<Vec<S2cMsg>> {
     let (pending, storage_url) = {
-        let w = world.lock().await;
-        if w.dungeons.tower.is_none() {
-            return Ok(Vec::new());
+        // A world job (stage 3a, `session::world_job`).
+        let job_result = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(
+                job_world,
+                job_player,
+                |job_world, player| -> std::ops::ControlFlow<_, _> {
+                    let w = &mut *job_world;
+                    if w.dungeons.tower.is_none() {
+                        return std::ops::ControlFlow::Break(Ok(Vec::new()));
+                    }
+                    let week = dungeon::week_id_for_day(dungeon::local_day_at(now_ms(&w)));
+                    dungeon::roll_week(&mut player.tower, week);
+                    std::ops::ControlFlow::Continue({
+                        (
+                            dungeon::pending_settlements(&player.tower),
+                            w.dungeons.storage_url.clone(),
+                        )
+                    })
+                },
+            )
+        })
+        .await;
+        match job_result {
+            std::ops::ControlFlow::Continue(value) => value,
+            std::ops::ControlFlow::Break(early) => return early,
         }
-        let week = dungeon::week_id_for_day(dungeon::local_day_at(now_ms(&w)));
-        dungeon::roll_week(&mut player.tower, week);
-        (
-            dungeon::pending_settlements(&player.tower),
-            w.dungeons.storage_url.clone(),
-        )
     };
     if pending.is_empty() {
         return Ok(Vec::new());
@@ -620,13 +636,12 @@ async fn transfer_player(
     world: &SharedWorld,
     transfer: DungeonTransfer,
 ) -> Result<RemoteRecallAdvance> {
-    transfer_player_in(
-        account,
-        revision,
-        player,
-        &mut *world.lock().await,
-        transfer,
-    )
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            transfer_player_in(account, revision, player, job_world, transfer)
+        })
+    })
+    .await
 }
 
 /// [`transfer_player`] on the world itself (inside a world job).

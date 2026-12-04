@@ -44,7 +44,12 @@ pub(crate) async fn enter_trial(
     trial: Trial,
     difficulty: usize,
 ) -> TowerAttempt {
-    enter_trial_in(player, &mut *world.lock().await, trial, difficulty)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            enter_trial_in(player, job_world, trial, difficulty)
+        })
+    })
+    .await
 }
 
 /// [`enter_trial`] on the world itself (inside a world job).
@@ -90,7 +95,12 @@ pub(crate) async fn apply_trial_clear(
     world: &SharedWorld,
     clear: &TrialClear,
 ) -> Result<Vec<S2cMsg>> {
-    apply_trial_clear_in(account, revision, player, &mut *world.lock().await, clear)
+    crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
+            apply_trial_clear_in(account, revision, player, job_world, clear)
+        })
+    })
+    .await
 }
 
 /// [`apply_trial_clear`] on the world itself (inside a world job).

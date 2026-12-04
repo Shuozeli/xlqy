@@ -77,7 +77,12 @@ impl SessionLoopHooks {
         // 准备使用: derive the 聚气 start/cancel from the item timer, and
         // retire a timer orphaned by death or a map change.
         let variant = rand::thread_rng().gen_range(1..=3);
-        let interrupted = self.item_preparation.interrupt_orphaned(player);
+        let interrupted = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                self.item_preparation.interrupt_orphaned(player)
+            })
+        })
+        .await;
         let message = self.item_preparation.observe(
             player,
             std::mem::take(&mut self.item_preparation_tick),
@@ -94,7 +99,12 @@ impl SessionLoopHooks {
         // 福利 grants of committed events become reward ledger rows.
         crate::rewards::session::flush_pending_grants(player, world).await;
         // 日志: diff level/death/quests/gold/挂机, then push committed entries.
-        self.log_watch.observe(player);
+        crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                self.log_watch.observe(player);
+            })
+        })
+        .await;
         if let Some(frame) = self.log_watch.take_append(player) {
             writer.push(Outgoing::Encoded(frame));
         }
@@ -134,7 +144,12 @@ impl SessionLoopHooks {
         world: &SharedWorld,
         player: &mut PlayerState,
     ) {
-        let message = self.item_preparation.retire_on_disconnect(player);
+        let message = crate::session::world_job::run(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                self.item_preparation.retire_on_disconnect(player)
+            })
+        })
+        .await;
         if message.is_some() {
             item_preparation::publish(world, player, message, true).await;
         }
@@ -154,8 +169,12 @@ pub(crate) async fn forward_map_event(
         let world = world.lock().await;
         crate::effects::effective_player_stats(player, &world.data.skills)
     };
-    let player_changed =
-        super::apply_authoritative_event_to_player_with_stats(player, &event, stats);
+    let player_changed = crate::session::world_job::run(world, player, |job_world, job_player| {
+        crate::session::world_job::with_player(job_world, job_player, |_, player| {
+            super::apply_authoritative_event_to_player_with_stats(player, &event, stats)
+        })
+    })
+    .await;
     let Some(event) = visibility
         .filter_map_event_with_world(event, &player.map, player.x, player.y, world)
         .await
