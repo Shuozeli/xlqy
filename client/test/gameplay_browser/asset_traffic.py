@@ -103,6 +103,15 @@ def resolve_packs(url: str, packs: dict[str, str]) -> str:
     return f"{parsed.scheme}://{parsed.netloc}{prefix}/assets/{directory}/{name}"
 
 
+def asset_key(url: str) -> str:
+    """The file a URL names whatever origin served it: the path from
+    ``/assets/`` on, since a mirror may mount the tree elsewhere (such as
+    ``/web/assets/``); other URLs unchanged."""
+    path = unquote(urlparse(url).path)
+    index = path.find("/assets/")
+    return path[index:] if index >= 0 else url
+
+
 def media_switch(event: dict) -> bool:
     """An aborted read of a page-local ``blob:`` URL (a music track change)."""
     return bool(event.get("failed")) and str(event.get("url", "")).startswith("blob:")
@@ -128,8 +137,9 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
     # again (package_source/fetch.rs); on a local HTTP/1.1 origin a small file
     # can queue behind large packs that long. An aborted request whose file
     # arrived in the same phase is a retry: no failure, no second download.
+    # The retry may come from a mirror origin, so files match by asset path.
     succeeded = {
-        event["url"]
+        asset_key(event["url"])
         for event in done
         if not event.get("failed") and 200 <= int(event.get("status") or 0) < 400
     }
@@ -160,7 +170,7 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
             event["url"]
             for event in done
             if event.get("failed")
-            and event["url"] not in succeeded
+            and asset_key(event["url"]) not in succeeded
             and not media_switch(event)
         ],
         # The audio element cancels its read of the in-memory title track
@@ -168,7 +178,9 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
         # read, nothing was downloading.
         "media_switches": [event["url"] for event in done if media_switch(event)],
         "retried": [
-            event["url"] for event in done if event.get("failed") and event["url"] in succeeded
+            event["url"]
+            for event in done
+            if event.get("failed") and asset_key(event["url"]) in succeeded
         ],
         "not_ok": [
             [event["url"], event.get("status")]

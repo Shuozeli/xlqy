@@ -5,6 +5,7 @@ from __future__ import annotations
 from gameplay_browser.asset_traffic import Phase, category, in_flight, summarize, tile_map
 
 BASE = "http://host.test:9461"
+MIRROR = "https://mirror.example.com"
 
 
 def done(identifier: str, path: str, start: int, size: int, status: int = 200) -> dict:
@@ -89,6 +90,21 @@ def test_an_aborted_request_fetched_again_is_a_retry_not_a_failure() -> None:
     # Assert
     assert (summary["failed"], summary["duplicate_asset_requests"]) == ([], 0)
     assert summary["retried"] == [BASE + "/assets/index/a.xwis"]
+
+
+def test_an_aborted_request_fetched_again_from_a_mirror_is_a_retry() -> None:
+    # Arrange: the retry moved to a mirror that mounts the tree under /web/.
+    pack = "packs/" + "ab" * 16 + ".xpk"
+    aborted = {**done("1", "/assets/" + pack, 10, 0, status=0), "failed": True}
+    mirrored = {**done("2", "", 40, 100), "url": MIRROR + "/web/assets/" + pack}
+    packs = {pack: "ui/dialogue/images"}
+
+    # Act
+    summary = summarize([aborted, mirrored], Phase("enter_city", 0, 100), packs)
+
+    # Assert
+    assert summary["failed"] == []
+    assert summary["retried"] == [BASE + "/assets/ui/dialogue/images/" + pack]
 
 
 def test_an_aborted_request_never_fetched_again_is_a_failure() -> None:
