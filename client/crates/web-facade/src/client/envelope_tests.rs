@@ -1,6 +1,6 @@
 //! The game socket inside the engine envelope (engine protocol, stage 4).
 
-use engine_wire::envelope::{is_engine_frame, open, seal, wrap_game, Envelope};
+use engine_wire::envelope::{open, seal, wrap_game, Envelope};
 use engine_wire::protocol::SUBPROTOCOL;
 use xlqy_app::SessionScreen;
 use xlqy_wire::proto::wrapper::xlqy3::proto as p;
@@ -41,17 +41,20 @@ fn an_agreed_socket_logs_in_inside_the_envelope() {
 }
 
 #[test]
-fn a_socket_without_the_subprotocol_stays_plain() {
-    // Arrange
-    let mut client = opened_client("");
+fn a_server_without_the_envelope_is_refused_before_the_login() {
+    // Arrange: a server from before the engine envelope picks no subprotocol.
+    let selected = "";
 
     // Act
-    let login = client.next_outgoing().expect("login frame");
-    client.on_message(&login_ok(&["网页角色"]));
+    let mut client = opened_client(selected);
 
     // Assert
-    assert!(!is_engine_frame(&login));
-    assert_eq!(client.session().screen, SessionScreen::CharacterSelect);
+    assert!(client.next_outgoing().is_none());
+    assert!(matches!(
+        client.next_transport(),
+        Some(TransportAction::Close)
+    ));
+    assert_eq!(client.session().screen, SessionScreen::Login);
 }
 
 #[test]
@@ -92,11 +95,8 @@ fn a_closed_socket_forgets_the_envelope() {
     // Act
     client.on_close();
 
-    // Assert: no pong left over, and the next socket starts plain.
-    assert_eq!(
-        client.link.0.protocol(),
-        engine_wire::protocol::Protocol::Plain
-    );
+    // Assert: no pong left over, and the next socket starts afresh.
+    assert_eq!(client.link.0.pending(), 0);
     assert!(client.engine_replies.is_empty());
 }
 

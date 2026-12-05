@@ -17,6 +17,9 @@ pub struct WebClient {
     pub(crate) store: WorldStore,
     /// The socket's engine link: reassembly and the agreed protocol.
     pub(crate) link: SocketLink,
+    /// The open socket's server agreed to no engine envelope (0.8.25 and
+    /// older): [`Self::on_open`] refuses it.
+    pub(crate) server_without_envelope: bool,
     pub(crate) outbox: VecDeque<Vec<u8>>,
     pub(crate) transport: VecDeque<TransportAction>,
     pub(crate) socket_open: bool,
@@ -92,9 +95,9 @@ impl WebClient {
     /// The socket opened with `selected` as its subprotocol (empty when the
     /// server chose none); call before [`Self::on_open`].
     pub fn set_socket_protocol(&mut self, selected: &str) {
-        self.link = SocketLink::new(engine_wire::protocol::Protocol::from_handshake(Some(
-            selected.as_bytes(),
-        )));
+        let protocol = engine_wire::protocol::Protocol::from_handshake(Some(selected.as_bytes()));
+        self.server_without_envelope = !protocol.is_engine();
+        self.link = SocketLink::new(protocol);
     }
 
     pub fn next_transport(&mut self) -> Option<TransportAction> {

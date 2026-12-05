@@ -12,13 +12,22 @@ use super::socket_send::send_raw;
 const MAX_FRAME_BODY: usize = 16 * 1024 * 1024;
 
 thread_local! {
-    static LINK: RefCell<ClientLink> = RefCell::new(ClientLink::new(Protocol::Plain, MAX_FRAME_BODY));
+    static LINK: RefCell<ClientLink> = RefCell::new(ClientLink::new(Protocol::Engine, MAX_FRAME_BODY));
 }
 
 /// A fresh link: plain when a new connection starts, then the protocol the
 /// server answered with once the socket opens.
 pub(super) fn set_protocol(protocol: Protocol) {
     LINK.with(|link| *link.borrow_mut() = ClientLink::new(protocol, MAX_FRAME_BODY));
+}
+
+/// Adopt the opened socket's subprotocol (`selected`): the engine envelope,
+/// which every server since 0.8.26 agrees to. `false` for an older server
+/// (no subprotocol); there is no fallback to the old wire protocol.
+pub(super) fn adopt_handshake(selected: &str) -> bool {
+    let protocol = Protocol::from_handshake(Some(selected.as_bytes()));
+    set_protocol(protocol);
+    protocol.is_engine()
 }
 
 /// One game frame as the open socket sends it.

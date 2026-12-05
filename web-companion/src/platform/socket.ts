@@ -32,7 +32,7 @@ export class SocketPipe {
     private readonly url: string,
     private readonly createSocket: (url: string, protocol?: string) => SocketLike,
     private readonly events: SocketEvents,
-    /** Offered when opening (the engine envelope); an older server ignores it. */
+    /** Offered when opening (the engine envelope); a server must agree to it. */
     private readonly subprotocol?: string,
   ) {}
 

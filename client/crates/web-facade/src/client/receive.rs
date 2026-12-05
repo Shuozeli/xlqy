@@ -1,11 +1,18 @@
 use xlqy_app::SessionEvent;
 use xlqy_wire::{session_link, S2cKind};
 
-use super::WebClient;
+use super::{TransportAction, WebClient};
 
 impl WebClient {
     /// The socket opened: log in (or register) as the web client.
     pub fn on_open(&mut self) {
+        // Every server since 0.8.26 speaks the engine envelope; one that
+        // chose no subprotocol is older and is refused before the login.
+        if std::mem::take(&mut self.server_without_envelope) {
+            self.transport.push_back(TransportAction::Close);
+            self.apply(SessionEvent::ConnectionLost);
+            return;
+        }
         self.socket_open = true;
         // The automatic reconnect logs in with its in-memory resume token.
         if let Some(token) = &self.session.resume_token {
@@ -35,6 +42,7 @@ impl WebClient {
     /// The socket closed or failed.
     pub fn on_close(&mut self) {
         self.link = Default::default();
+        self.server_without_envelope = false;
         self.engine_replies.clear();
         let was_open = std::mem::replace(&mut self.socket_open, false);
         let connecting = self.session.screen == xlqy_app::SessionScreen::Connecting;
