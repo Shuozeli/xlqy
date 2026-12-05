@@ -182,7 +182,8 @@ export class GameDriver {
 
   private openSocket(): void {
     this.closeSocket();
-    // Offer the engine envelope; an older server ignores the offer.
+    // Offer the engine envelope; the facade refuses a server that does not
+    // agree to it (0.8.25 and older).
     const ws = new WebSocket(this.wsUrl, this.facade.engine_subprotocol());
     ws.binaryType = 'arraybuffer';
     this.ws = ws;

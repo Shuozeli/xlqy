@@ -20,7 +20,13 @@ impl SocketLink {
 }
 
 impl Default for SocketLink {
+    /// The engine envelope. Unit tests of the game logic exchange bare
+    /// frames (the envelope has its own tests in `client::envelope_tests`).
     fn default() -> Self {
-        Self::new(Protocol::Plain)
+        Self::new(if cfg!(test) {
+            Protocol::Plain
+        } else {
+            Protocol::Engine
+        })
     }
 }

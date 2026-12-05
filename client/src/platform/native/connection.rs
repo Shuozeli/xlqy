@@ -170,9 +170,9 @@ fn run_worker(
         .max_frame_size(Some(MAX_INBOUND_BYTES));
     match target {
         ConnectionTarget::Tcp(url) => {
-            let (mut socket, protocol) = open_negotiated(|offer| {
+            let (mut socket, protocol) = open_engine(|| {
                 tungstenite::client::connect_with_config(
-                    upgrade_request(url.as_str(), offer)?,
+                    upgrade_request(url.as_str())?,
                     Some(socket_config),
                     0,
                 )
@@ -220,39 +220,39 @@ fn run_worker(
 }
 
 /// The upgrade request for `url`, offering the engine envelope's
-/// subprotocol when `offer`.
-pub(super) fn upgrade_request(url: &str, offer: bool) -> Result<Request, Error> {
+/// subprotocol.
+pub(super) fn upgrade_request(url: &str) -> Result<Request, Error> {
     let mut request = url.into_client_request()?;
-    if offer {
-        request.headers_mut().insert(
-            SEC_WEBSOCKET_PROTOCOL,
-            HeaderValue::from_static(SUBPROTOCOL),
-        );
-    }
+    request.headers_mut().insert(
+        SEC_WEBSOCKET_PROTOCOL,
+        HeaderValue::from_static(SUBPROTOCOL),
+    );
     Ok(request)
 }
 
-/// Open a socket offering the engine envelope (`connect(true)`). A server
-/// that predates the envelope answers without a subprotocol, which
-/// tungstenite refuses; the socket is then opened again without the offer
-/// (`connect(false)`) and stays plain.
-pub(super) fn open_negotiated<S>(
-    mut connect: impl FnMut(bool) -> Result<(WebSocket<S>, Response), Error>,
+/// Why a server from before the engine envelope (0.8.25 and older) is not
+/// played on: there is no fallback to the old wire protocol.
+const SERVER_WITHOUT_ENVELOPE: &str = "the server does not speak the engine envelope";
+
+/// Open a socket inside the engine envelope: every server since 0.8.26
+/// agrees to its subprotocol. An older server answers without one, which
+/// tungstenite refuses, and the connection fails.
+pub(super) fn open_engine<S>(
+    connect: impl FnOnce() -> Result<(WebSocket<S>, Response), Error>,
 ) -> Result<(WebSocket<S>, Protocol), String> {
-    match connect(true) {
+    match connect() {
         Ok((socket, response)) => {
             let selected = response.headers().get(SEC_WEBSOCKET_PROTOCOL);
-            Ok((
-                socket,
-                Protocol::from_handshake(selected.map(HeaderValue::as_bytes)),
-            ))
+            let protocol = Protocol::from_handshake(selected.map(HeaderValue::as_bytes));
+            if protocol.is_engine() {
+                Ok((socket, protocol))
+            } else {
+                Err(SERVER_WITHOUT_ENVELOPE.into())
+            }
         }
         Err(Error::Protocol(ProtocolError::SecWebSocketSubProtocolError(
             SubProtocolError::NoSubProtocol,
-        ))) => {
-            let (socket, _) = connect(false).map_err(|error| error.to_string())?;
-            Ok((socket, Protocol::Plain))
-        }
+        ))) => Err(SERVER_WITHOUT_ENVELOPE.into()),
         Err(error) => Err(error.to_string()),
     }
 }

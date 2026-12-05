@@ -17,12 +17,12 @@ pub(super) fn connect_socket(
     config: WebSocketConfig,
     poll_interval: Duration,
 ) -> Result<(WebSocket<UnixStream>, Protocol), String> {
-    let (mut socket, protocol) = super::open_negotiated(|offer| {
+    let (mut socket, protocol) = super::open_engine(|| {
         let stream = UnixStream::connect(path)?;
         stream.set_read_timeout(Some(Duration::from_secs(5)))?;
         stream.set_write_timeout(Some(Duration::from_secs(5)))?;
         tungstenite::client::client_with_config(
-            super::upgrade_request(VIRTUAL_WS_ORIGIN, offer)?,
+            super::upgrade_request(VIRTUAL_WS_ORIGIN)?,
             stream,
             Some(config),
         )
@@ -110,28 +110,23 @@ mod tests {
     }
 
     #[test]
-    fn a_server_without_the_envelope_is_opened_again_plain() {
+    fn a_server_without_the_envelope_is_refused() {
         // Arrange: an older server that ignores the subprotocol offer.
         let (path, directory) = socket_path("uds-plain");
         let listener = UnixListener::bind(&path).unwrap();
         let server = std::thread::spawn(move || {
             let (refused, _) = listener.accept().unwrap();
             let _ = tungstenite::accept(refused);
-            let (stream, _) = listener.accept().unwrap();
-            let mut ws = tungstenite::accept(stream).unwrap();
-            assert!(matches!(ws.read().unwrap(), Message::Binary(_)));
-            ws.send(Message::binary(vec![7_u8, 8])).unwrap();
         });
 
         // Act
-        let (mut client, protocol) =
-            connect_socket(&path, WebSocketConfig::default(), Duration::from_secs(1)).unwrap();
-        client.send(Message::binary(vec![1_u8, 2])).unwrap();
-        let reply = client.read().unwrap();
+        let opened = connect_socket(&path, WebSocketConfig::default(), Duration::from_secs(1));
 
         // Assert
-        assert_eq!(protocol, Protocol::Plain);
-        assert_eq!(reply.into_data().as_ref(), &[7, 8]);
+        assert_eq!(
+            opened.err().as_deref(),
+            Some(super::super::SERVER_WITHOUT_ENVELOPE)
+        );
         server.join().unwrap();
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(directory).unwrap();

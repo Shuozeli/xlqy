@@ -123,7 +123,7 @@ pub fn connect(account: String, password: String, character: Option<String>) {
         xlqy_core::ActorMotionEvent::Reset,
     ));
     AUTO_CHARACTER.with(|slot| *slot.borrow_mut() = character);
-    set_protocol(Protocol::Plain);
+    set_protocol(Protocol::Engine);
     link::begin_connection();
     catalogue_asset::prepare_then(move |hash| {
         open_socket(generation, account, password, resume_token, hash)
@@ -142,9 +142,8 @@ fn open_socket(
     if !link::is_current_generation(generation) {
         return;
     }
-    set_protocol(Protocol::Plain);
-    // Offer the engine envelope; an older server ignores the offer and the
-    // socket stays plain.
+    set_protocol(Protocol::Engine);
+    // Offer the engine envelope (every server since 0.8.26 agrees to it).
     let Ok(ws) = web_sys::WebSocket::new_with_str(ws_url(), SUBPROTOCOL) else {
         set_conn(ConnStatus::Lost);
         SESSION_INBOX.lock().unwrap().push(xlqy_app::SessionEvent::ConnectionInterrupted);
@@ -159,7 +158,9 @@ fn open_socket(
             link::detach_and_close(&login_ws);
             return;
         }
-        set_protocol(Protocol::from_handshake(Some(login_ws.protocol().as_bytes())));
+        if !socket_link::adopt_handshake(&login_ws.protocol()) {
+            return link::refuse_server_without_envelope(&login_ws);
+        }
         let (version, kind) = (xlqy_wire::LOGIN_VERSION, xlqy_core::OnlineClient::Desktop);
         let login = locale_pref::encode_login_with_resume(
             &account, &password, resume_token.as_ref(), version, kind, catalogue_hash,

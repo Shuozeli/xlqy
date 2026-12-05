@@ -33,6 +33,18 @@ pub(super) fn detach_and_close(ws: &web_sys::WebSocket) {
     let _ = ws.close();
 }
 
+/// Close a socket whose server does not speak the engine envelope (0.8.25
+/// and older) and give up instead of retrying: the login screen reports the
+/// lost connection.
+pub(super) fn refuse_server_without_envelope(ws: &web_sys::WebSocket) {
+    detach_and_close(ws);
+    set_conn(ConnStatus::Lost);
+    SESSION_INBOX
+        .lock()
+        .unwrap()
+        .push(xlqy_app::SessionEvent::ConnectionLost);
+}
+
 /// Set when a connection opens; the first world snapshot it delivers is a
 /// placement baseline even when the previous world was kept on screen.
 static FIRST_WORLD_PENDING: AtomicBool = AtomicBool::new(false);
