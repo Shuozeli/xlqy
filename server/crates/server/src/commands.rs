@@ -5,7 +5,7 @@
 //!
 //! The connection's loops route each decoded command through this table's
 //! gate (`engine_session::lobby::gate`). A command outside its phases, or
-//! one that is not registered, is ignored (see `COMMANDS` for why); `C2sMsg::NAMES` must all be registered
+//! one that is not registered, closes the connection (see `COMMANDS`); `C2sMsg::NAMES` must all be registered
 //! (tested), so a new protocol message cannot be forgotten here.
 
 use std::sync::LazyLock;
@@ -175,13 +175,12 @@ const CONNECTION_WORLD_COMMANDS: &[&str] = &["Quit"];
 /// XLQY's command table.
 pub(crate) static COMMANDS: LazyLock<Registry<Handler>> = LazyLock::new(|| {
     let mut registry = Registry::new();
-    // Commands outside their phases are ignored, not disconnected (stage
-    // 2c-2, 2026-12-05 audit): the Bevy client sends in-world commands from
-    // the character list and login screens (gameplay hotkeys such as Z, Q,
-    // G, J) and, during an automatic reconnect, before the new socket has
-    // entered the world. Switch to `OutOfPhase::Disconnect` once the client
-    // gates its sends and the old clients are gone.
-    registry.out_of_phase(OutOfPhase::Ignore);
+    // A command outside its phases, or one nobody registered, closes the
+    // connection (stage 2c-2). Every client gates its sends by phase (the
+    // Bevy client since its send gate, the phone and web companion clients
+    // on their current connection's world), and clients from before that
+    // are refused at login (`LOGIN_VERSION` 2).
+    registry.out_of_phase(OutOfPhase::Disconnect);
     for &(name, phases, domain, handler) in SESSION_COMMANDS {
         registry.register(name, phases, domain, handler);
     }
@@ -224,6 +223,31 @@ mod tests {
             COMMANDS.len(),
             all.len(),
             "a registered name is not a C2sMsg"
+        );
+    }
+
+    #[test]
+    fn a_command_outside_its_phase_closes_the_connection() {
+        // Arrange
+        use engine_session::lobby::{gate, Gate};
+
+        // Act
+        let gates = [
+            gate(&COMMANDS, "Chat", Phase::Login),
+            gate(&COMMANDS, "Chat", Phase::CharacterSelect),
+            gate(&COMMANDS, "SelectChar", Phase::InWorld),
+            gate(&COMMANDS, "Chat", Phase::InWorld),
+        ];
+
+        // Assert
+        assert_eq!(
+            gates,
+            [
+                Gate::Disconnect,
+                Gate::Disconnect,
+                Gate::Disconnect,
+                Gate::Run(Handler::World)
+            ]
         );
     }
 

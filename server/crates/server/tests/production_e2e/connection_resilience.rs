@@ -389,3 +389,46 @@ async fn production_tells_a_client_without_the_engine_envelope_to_update() -> Re
     assert_eq!(received, ["客户端版本已经过期，请更新客户端", "close 1008"]);
     Ok(())
 }
+
+/// A command sent outside its phase (here chat before logging in) closes
+/// the connection (stage 2c-2): the shipped clients never send one.
+#[tokio::test]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn production_closes_a_connection_that_sends_a_command_out_of_its_phase() -> Result<()> {
+    use tokio_tungstenite::tungstenite::Message;
+
+    // Arrange
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
+    let mut client =
+        crate::support::engine_ws::connect(&format!("ws://{}/ws", server.ws_plain_addr)).await?;
+
+    // Act
+    let chat = C2sMsg::Chat {
+        channel: xlqy3_shared::chat_channel::NEAR,
+        to: String::new(),
+        text: "too early".into(),
+    };
+    client
+        .send(Message::Binary(
+            xlqy3_shared::encode::encode_c2s(&chat).into(),
+        ))
+        .await?;
+    let mut closed = false;
+    while let Some(message) = tokio::time::timeout(Duration::from_secs(10), client.next()).await? {
+        match message {
+            Ok(Message::Close(_)) | Err(_) => {
+                closed = true;
+                break;
+            }
+            Ok(_) => continue,
+        }
+    }
+
+    // Assert
+    assert!(
+        closed,
+        "the server kept a connection that sent chat before logging in"
+    );
+    Ok(())
+}
