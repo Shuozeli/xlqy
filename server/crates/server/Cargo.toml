@@ -21,12 +21,12 @@ required-features = ["test-world-harness"]
 
 [dependencies]
 xlqy3-shared = { path = "../shared" }
-engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
-engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
-engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
-engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
-engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
-engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }
@@ -56,7 +56,7 @@ sha2 = { workspace = true }
 xlqy3-test-world = { path = "../test-world" }
 tokio-tungstenite = "0.29"
 # The engine envelope, for test clients that speak it like the shipped ones.
-engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
 syn = { version = "=2.0.119", features = ["full"] }
 quote = "=1.0.47"
 xlqy-map-compiler = { path = "../../tools/map-compiler" }

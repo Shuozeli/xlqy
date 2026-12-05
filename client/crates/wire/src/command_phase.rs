@@ -7,18 +7,11 @@
 
 use crate::proto::wrapper::xlqy3::proto as p;
 
-/// The phases a command is accepted in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CommandPhase {
-    /// Every phase (`Ping`, `RevokeResume`).
-    Any,
-    /// Logging in (`Login`, `Register`, `Resume`).
-    Login,
-    /// On the character list (`SelectChar`, `CreateChar`, `DeleteChar`).
-    CharacterSelect,
-    /// In the world: every other command.
-    InWorld,
-}
+/// The phases a command is accepted in (the engine's, `engine-client`):
+/// `Any` is `Ping` and `RevokeResume`; `Login` is `Login`, `Register` and
+/// `Resume`; `CharacterSelect` is `SelectChar`, `CreateChar` and
+/// `DeleteChar`; every other command is `InWorld`.
+pub use engine_client::phase::CommandPhase;
 
 /// The phase of the size-prefixed client frame `frame`, or `None` when it
 /// is not one.

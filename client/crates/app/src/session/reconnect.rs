@@ -40,12 +40,13 @@ pub const RECONNECT_FIRST_DELAY: Duration = Duration::from_millis(500);
 /// The longest wait between two attempts.
 pub const RECONNECT_MAX_DELAY: Duration = Duration::from_secs(10);
 
+/// The engine's reconnect backoff with the source timings.
+const BACKOFF: engine_client::reconnect::Backoff =
+    engine_client::reconnect::Backoff::new(RECONNECT_FIRST_DELAY, RECONNECT_MAX_DELAY);
+
 /// Wait before reconnect attempt number `attempt` (0-based).
 pub fn reconnect_delay(attempt: u8) -> Duration {
-    let factor = 1u32 << u32::from(attempt.min(8));
-    RECONNECT_FIRST_DELAY
-        .saturating_mul(factor)
-        .min(RECONNECT_MAX_DELAY)
+    BACKOFF.delay(u32::from(attempt))
 }
 
 /// Whether the session still holds a way to log in again by itself.

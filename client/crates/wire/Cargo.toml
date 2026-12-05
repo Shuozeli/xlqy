@@ -16,6 +16,7 @@ path = "src/lib.rs"
 flatbuffers = "25.12.19"
 xlqy-app = { path = "../app" }
 xlqy-core = { path = "../core" }
+engine-client = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
 
 [build-dependencies]
 flatc-rs-build = { git = "https://github.com/Shuozeli/flatbuffers-rs.git", rev = "1b6556be363057dd5ae280e010d0c081bc5aafb1" }

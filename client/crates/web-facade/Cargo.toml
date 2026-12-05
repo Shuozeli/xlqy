@@ -20,7 +20,7 @@ xlqy-core = { path = "../core" }
 xlqy-movement = { path = "../movement" }
 xlqy-wire = { path = "../wire" }
 # The engine's wire envelope and per-connection protocol (shared with the server).
-engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
