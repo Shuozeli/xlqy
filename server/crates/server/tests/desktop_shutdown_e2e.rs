@@ -3,7 +3,6 @@
 //! IPv4 address of this machine.
 
 use anyhow::{anyhow, bail, Context, Result};
-use futures_util::{SinkExt, StreamExt};
 #[cfg(unix)]
 use std::os::unix::{
     ffi::OsStrExt,
@@ -23,7 +22,7 @@ use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
 };
-use tokio_tungstenite::{connect_async, tungstenite::Message};
+use tokio_tungstenite::tungstenite::Message;
 use xlqy3_shared::{
     encode::{decode_s2c, encode_c2s, is_world_snapshot_frame},
     models::{C2sMsg, S2cMsg},
@@ -36,7 +35,10 @@ const FRAME_TIMEOUT: Duration = Duration::from_secs(10);
 /// Readiness probe: the plain index page (the server serves no assets).
 const READY_PATH: &str = "/";
 
-type WsStream = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
+#[path = "support/engine_ws.rs"]
+mod engine_ws;
+
+type WsStream = engine_ws::EngineWs<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
 
 struct LocalSqliteServer {
     directory: PathBuf,
@@ -537,7 +539,7 @@ async fn authenticated_game_transport_refuses_maps_and_serves_bounded_typed_path
     let port = reserve_port(bind_ip)?;
     server.spawn(port)?;
     server.wait_ready(port).await?;
-    let (mut ws, _) = connect_async(format!("ws://{bind_ip}:{port}/ws")).await?;
+    let mut ws = engine_ws::connect(&format!("ws://{bind_ip}:{port}/ws")).await?;
     send(
         &mut ws,
         C2sMsg::Login {
@@ -721,7 +723,7 @@ async fn desktop_local_sqlite_save_survives_shutdown_and_restart() -> Result<()>
 
     // Act: create and move a real character over the typed game transport,
     // then require an exit-0 save acknowledgement before restarting.
-    let (mut ws, _) = connect_async(format!("ws://{bind_ip}:{port}/ws")).await?;
+    let mut ws = engine_ws::connect(&format!("ws://{bind_ip}:{port}/ws")).await?;
     send(
         &mut ws,
         C2sMsg::Login {
@@ -780,7 +782,7 @@ async fn desktop_local_sqlite_save_survives_shutdown_and_restart() -> Result<()>
     server.assert_private_file_mode()?;
     server.spawn(port)?;
     server.wait_ready(port).await?;
-    let (mut ws, _) = connect_async(format!("ws://{bind_ip}:{port}/ws")).await?;
+    let mut ws = engine_ws::connect(&format!("ws://{bind_ip}:{port}/ws")).await?;
     send(
         &mut ws,
         C2sMsg::Login {
@@ -839,8 +841,12 @@ async fn desktop_private_unix_socket_serves_typed_map_and_binary_game_websocket(
     // Act: perform a real WebSocket upgrade over the private Unix stream,
     // receive a typed login response, then require acknowledged shutdown.
     let stream = UnixStream::connect(&server.socket).await?;
-    let (mut ws, _) =
-        tokio_tungstenite::client_async("ws://xlqy-private-socket/ws", stream).await?;
+    let (socket, response) = tokio_tungstenite::client_async(
+        engine_ws::engine_request("ws://xlqy-private-socket/ws"),
+        stream,
+    )
+    .await?;
+    let mut ws = engine_ws::EngineWs::new(socket, &response);
     ws.send(Message::Binary(
         encode_c2s(&C2sMsg::Login {
             account: format!("unix-smoke-{}", std::process::id()),

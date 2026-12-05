@@ -9,7 +9,6 @@
 use super::serve_unix_desktop;
 use crate::world::{NpcAggroHit, NpcAttackKind, SharedWorld, World};
 use anyhow::{anyhow, bail, Context, Result};
-use futures_util::{SinkExt, StreamExt};
 use std::{
     collections::HashMap,
     os::unix::fs::PermissionsExt,
@@ -18,7 +17,10 @@ use std::{
     time::Duration,
 };
 use tokio::net::UnixStream;
-use tokio_tungstenite::{client_async, tungstenite::Message, WebSocketStream};
+use tokio_tungstenite::{client_async, tungstenite::Message};
+
+#[path = "../../tests/support/engine_ws.rs"]
+mod engine_ws;
 use xlqy3_shared::{
     encode::{decode_s2c, encode_c2s, is_world_snapshot_frame},
     models::{
@@ -79,7 +81,7 @@ fn binding_skill() -> crate::skills::SkillTemplate {
     }
 }
 
-pub(super) type Ws = WebSocketStream<UnixStream>;
+pub(super) type Ws = engine_ws::EngineWs<UnixStream>;
 
 fn data_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
@@ -238,7 +240,9 @@ impl DesktopServer {
         )?);
         crate::db::save_player(&self.storage_url, account, player)?;
         let stream = UnixStream::connect(&self.socket).await?;
-        let (mut ws, _) = client_async("ws://localhost/ws", stream).await?;
+        let (socket, response) =
+            client_async(engine_ws::engine_request("ws://localhost/ws"), stream).await?;
+        let mut ws = engine_ws::EngineWs::new(socket, &response);
         send(
             &mut ws,
             C2sMsg::Login {

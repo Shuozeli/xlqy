@@ -335,3 +335,57 @@ async fn quitting_the_game_keeps_the_remembered_login() -> Result<()> {
     drop(next);
     server.shutdown().await
 }
+
+/// A client released before the engine envelope offers no `eng1`: it gets
+/// the original game's outdated-client refusal, in the plain protocol it
+/// reads, and the link closes (stage 4-3).
+#[tokio::test]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn production_tells_a_client_without_the_engine_envelope_to_update() -> Result<()> {
+    use futures_util::{SinkExt, StreamExt};
+    use tokio_tungstenite::tungstenite::Message;
+
+    // Arrange
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
+    let (mut old_client, _) =
+        tokio_tungstenite::connect_async(format!("ws://{}/ws", server.ws_plain_addr)).await?;
+
+    // Act
+    let login = C2sMsg::Login {
+        account: ACCOUNT.into(),
+        password: PASSWORD.into(),
+        version: 1,
+        client_kind: ClientKind::Desktop,
+        locale: Default::default(),
+    };
+    old_client
+        .send(Message::Binary(
+            xlqy3_shared::encode::encode_c2s(&login).into(),
+        ))
+        .await?;
+    let mut received = Vec::new();
+    while let Some(message) =
+        tokio::time::timeout(Duration::from_secs(10), old_client.next()).await?
+    {
+        match message? {
+            Message::Ping(_) | Message::Pong(_) => continue,
+            Message::Close(frame) => {
+                received.push(format!(
+                    "close {}",
+                    frame.map(|f| u16::from(f.code)).unwrap_or(0)
+                ));
+                break;
+            }
+            Message::Binary(bytes) => match xlqy3_shared::encode::decode_s2c(&bytes)? {
+                S2cMsg::LoginFail { reason } => received.push(reason),
+                other => return Err(anyhow!("unexpected message {other:?}")),
+            },
+            other => return Err(anyhow!("unexpected frame {other:?}")),
+        }
+    }
+
+    // Assert
+    assert_eq!(received, ["客户端版本已经过期，请更新客户端", "close 1008"]);
+    Ok(())
+}

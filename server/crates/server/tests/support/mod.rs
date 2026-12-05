@@ -1,3 +1,5 @@
+#[allow(dead_code)]
+pub mod engine_ws;
 mod production_server;
 
 #[cfg(feature = "test-world-harness")]

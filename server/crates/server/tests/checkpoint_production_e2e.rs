@@ -3,12 +3,11 @@
 mod support;
 
 use anyhow::{anyhow, Result};
-use futures_util::{SinkExt, StreamExt};
 use std::time::Duration;
 use support::{
     storage_namespace_is_empty, ProductionClient, ProductionServer, TestWorldCredentials,
 };
-use tokio_tungstenite::{connect_async, tungstenite::Message};
+use tokio_tungstenite::tungstenite::Message;
 use xlqy3_shared::encode::{decode_s2c, encode_c2s, is_world_snapshot_frame};
 use xlqy3_shared::models::{C2sMsg, S2cMsg};
 
@@ -122,8 +121,9 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
         "checkpoint E2E WebSocket endpoint: ws://{host}:{}/ws",
         ws_addr.port()
     );
-    let (mut ws, _) =
-        connect_async(format!("ws://{host}:{}/ws", server.ws_plain_addr.port())).await?;
+    let mut ws =
+        support::engine_ws::connect(&format!("ws://{host}:{}/ws", server.ws_plain_addr.port()))
+            .await?;
     ws.send(Message::Binary(
         encode_c2s(&C2sMsg::Login {
             account: "browser-social-account-b".into(),
@@ -194,7 +194,7 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
 }
 
 type WsStream =
-    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+    support::engine_ws::EngineWs<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 async fn ws_move(ws: &mut WsStream, x: u16, y: u16) -> Result<(u16, u16, bool)> {
     ws.send(Message::Binary(

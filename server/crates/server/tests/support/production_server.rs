@@ -912,6 +912,8 @@ pub struct ProductionClient {
     inbound: tokio::sync::mpsc::UnboundedReceiver<InboundMessage>,
     reader: tokio::task::JoinHandle<()>,
     pending: Vec<u8>,
+    /// The engine envelope, as the shipped clients speak it.
+    link: engine_wire::link::ClientLink,
 }
 
 impl Drop for ProductionClient {
@@ -949,9 +951,19 @@ impl ProductionClient {
     }
 
     async fn connect(address: SocketAddr) -> Result<Self> {
-        let (socket, _) = tokio_tungstenite::connect_async(format!("ws://{address}/ws"))
-            .await
-            .with_context(|| format!("connect production WebSocket ws://{address}/ws"))?;
+        let url = format!("ws://{address}/ws");
+        let (socket, response) =
+            tokio_tungstenite::connect_async(super::engine_ws::engine_request(&url))
+                .await
+                .with_context(|| format!("connect production WebSocket {url}"))?;
+        let selected = response
+            .headers()
+            .get("Sec-WebSocket-Protocol")
+            .map(|value| value.as_bytes());
+        let link = engine_wire::link::ClientLink::new(
+            engine_wire::protocol::Protocol::from_handshake(selected),
+            8 * 1024 * 1024,
+        );
         let (sink, mut stream) = socket.split();
         let (sender, inbound) = tokio::sync::mpsc::unbounded_channel();
         let reader = tokio::spawn(async move {
@@ -973,12 +985,13 @@ impl ProductionClient {
             inbound,
             reader,
             pending: Vec::new(),
+            link,
         })
     }
 
     pub async fn send(&mut self, message: C2sMsg) -> Result<()> {
         self.sink
-            .send(Message::Binary(encode_c2s(&message).into()))
+            .send(Message::Binary(self.link.send(encode_c2s(&message)).into()))
             .await
             .context("send production WebSocket frame")
     }
@@ -988,7 +1001,7 @@ impl ProductionClient {
     #[cfg(feature = "test-world-harness")]
     pub async fn send_frame(&mut self, frame: Vec<u8>) -> Result<()> {
         self.sink
-            .send(Message::Binary(frame.into()))
+            .send(Message::Binary(self.link.send(frame).into()))
             .await
             .context("send production WebSocket frame")
     }
@@ -1024,7 +1037,24 @@ impl ProductionClient {
                 return Ok(None);
             };
             match next.ok_or_else(|| anyhow!("production WebSocket closed"))?? {
-                Message::Binary(bytes) => self.pending.extend_from_slice(&bytes),
+                Message::Binary(bytes) => {
+                    let received = self
+                        .link
+                        .receive(&bytes)
+                        .map_err(|error| anyhow!("engine link: {error:?}"))?;
+                    for item in received {
+                        match item {
+                            engine_wire::link::Received::Game(game) => {
+                                self.pending.extend_from_slice(&game)
+                            }
+                            engine_wire::link::Received::Reply(reply) => self
+                                .sink
+                                .send(Message::Binary(reply.into()))
+                                .await
+                                .context("answer the engine ping")?,
+                        }
+                    }
+                }
                 Message::Text(_) => {
                     return Err(anyhow!("production WebSocket emitted a text frame"))
                 }
