@@ -298,6 +298,9 @@ pub fn send_bytes(payload: &[u8]) {
 }
 
 pub fn try_send_bytes(payload: &[u8]) -> Result<(), &'static str> {
+    if !crate::runtime::send_gate::admits(payload) {
+        return Err("command-outside-its-phase");
+    }
     CONNECTION
         .lock()
         .unwrap()

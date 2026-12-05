@@ -441,6 +441,7 @@ const LOGOUT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8);
 
 fn session_state_system(
     mut session: ResMut<SessionFlow>,
+    gameplay_keys: Option<ResMut<game_render::input::GameplayKeys>>,
     mut ui_events: ResMut<SessionUiEvents>,
     time: Res<Time<Real>>,
     mut logout_deadline: Local<Option<std::time::Duration>>,
@@ -464,6 +465,7 @@ fn session_state_system(
                 | xlqy_app::SessionEvent::BackToLogin | xlqy_app::SessionEvent::LogoutTimedOut
         ) {
             assistant_window::clear_session(&mut ASSISTANT_SERVER_VIEW.lock().unwrap());
+            runtime::send_gate::close();
         }
         if matches!(
             event,
@@ -503,6 +505,10 @@ fn session_state_system(
                 effect => runtime::reconnect::apply(effect, time.elapsed()),
             }
         }
+    }
+    runtime::send_gate::follow(&session.0);
+    if let Some(mut keys) = gameplay_keys {
+        keys.0 = session.0.in_game_world();
     }
     if !export_requested(TestExport::SessionState) {
         return;

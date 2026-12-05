@@ -400,6 +400,7 @@ fn dispatch_s2c(payload: &[u8]) {
                 crate::runtime::inbox::begin_placement();
             }
             set_conn(ConnStatus::Live); // first world snapshot ⇒ fully connected
+            crate::runtime::send_gate::set_in_world(true); // the server put us in the world
             SESSION_INBOX
                 .lock()
                 .unwrap()

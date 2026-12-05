@@ -126,6 +126,8 @@ pub(crate) fn connect(
     open: fn(String, String, Option<String>),
 ) {
     cancel_scheduled();
+    // The new connection starts logging in, outside the world.
+    super::send_gate::close();
     if !session.reconnecting() {
         *super::inbox::FBS_WORLD.lock().unwrap() = None;
     }

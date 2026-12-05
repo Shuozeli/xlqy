@@ -37,7 +37,7 @@ const BASELINE: &[(&str, &str, usize)] = &[
     ("movement_sync", ROOT, 7),
     ("music", ROOT, 3),
     // Includes `use super::{...}` from root-mounted `#[path]` modules (`net`).
-    ("platform", ROOT, 119),
+    ("platform", ROOT, 118),
     ("preparation_lifecycle", ROOT, 1),
     ("resource_presentation", ROOT, 3),
     ("screen_ui", ROOT, 43),
