@@ -68,6 +68,51 @@ async fn login_refuses_an_outdated_client_version_before_any_account_check() {
     );
 }
 
+/// Version 1 is every client released before the engine envelope (0.8.25
+/// and older): since 2026-12-05 they are told to update, at login and at a
+/// remembered-login resume alike.
+#[tokio::test]
+async fn clients_from_before_the_engine_envelope_are_told_to_update() {
+    // Arrange
+    let world = shared_world();
+    let login = C2sMsg::Login {
+        account: ACCOUNT.into(),
+        password: "irrelevant".into(),
+        version: 1,
+        client_kind: xlqy3_shared::models::ClientKind::Unspecified,
+        locale: Default::default(),
+    };
+    let resume = C2sMsg::Resume {
+        token: "0f".repeat(32),
+        version: 1,
+        client_kind: xlqy3_shared::models::ClientKind::Unspecified,
+        locale: Default::default(),
+    };
+
+    // Act
+    let refusals = [
+        refusal_reason(
+            login_step(login, &world, "invalid://no-storage")
+                .await
+                .expect("login"),
+        ),
+        refusal_reason(
+            login_step(resume, &world, "invalid://no-storage")
+                .await
+                .expect("resume"),
+        ),
+    ];
+
+    // Assert
+    assert_eq!(
+        refusals,
+        [
+            Some("客户端版本已经过期，请更新客户端".to_owned()),
+            Some("客户端版本已经过期，请更新客户端".to_owned()),
+        ]
+    );
+}
+
 #[tokio::test]
 async fn legacy_login_right_after_a_takeover_is_refused_as_already_online() {
     // Arrange

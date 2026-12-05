@@ -47,8 +47,10 @@ pub use latency::encode_ping;
 pub use lobby_link::{encode_create_char, encode_delete_char, encode_register, encode_select_char};
 
 /// Login protocol version sent in `C2sLogin`; must equal the server's
-/// `xlqy3_shared::LOGIN_VERSION` (source `m_CheckCode`).
-pub const LOGIN_VERSION: u32 = 1;
+/// `xlqy3_shared::LOGIN_VERSION` (source `m_CheckCode`). 2 since
+/// 2026-12-05: clients that predate the engine envelope (version 1) are told
+/// to update.
+pub const LOGIN_VERSION: u32 = 2;
 mod map_presentation;
 mod map_resource;
 pub use map_resource::{decode_map_nav_digest, encode_map_nav_digest, MAP_NAV_DIGEST_VERSION};

@@ -527,7 +527,7 @@ pub enum Effect<G: Game> {
 - [x] 第 2b 阶段：`Outbox` 与类型化效果（`Outbox` 逐帧保序、类型化消息、2b-3 玩家邮箱、2b-5 引擎后写缓冲；2b-4 并入 3c；交易类同步存盘随 3a）
 - [x] 第 2c 阶段：命令注册表（2c-1：命令表、会话阶段、执行域和阶段闸门；处理函数不搬，见 2c 说明）
 - [x] 第 2c-2 阶段：阶段不对的命令断开连接（引擎：`Registry::out_of_phase`（`OutOfPhase::Ignore` / `Disconnect`）和统一的闸门 `lobby::gate`，登录、选角、在线三处都走它；demo-grid 断开；仙侣奇缘暂时忽略，原因见 2c-2 说明）
-- [ ] 旧客户端都更新之后（发布节奏，不是引擎工作）：仙侣奇缘的命令表改为 `OutOfPhase::Disconnect`（先修 Bevy 客户端的发送闸门），第 4-3 步去掉原协议
+- [ ] 旧客户端都更新之后（发布节奏，不是引擎工作）：仙侣奇缘的命令表改为 `OutOfPhase::Disconnect`（先修 Bevy 客户端的发送闸门），第 4-3 步去掉原协议。2026-12-05 用户定：下一次发版强制旧客户端更新。做法是原版的登录校验码：`LOGIN_VERSION` 从 1 改成 2，0.8.25 及更早的客户端登录或记住登录时收到原版的"客户端版本已经过期，请更新客户端"；之后服务端用引擎的 `PlainLinks::Refuse` 拒绝不说信封的连接（测试客户端先改成说信封），再去掉客户端里旧协议的兜底
 - [x] 第 2d 阶段：登录 / 重连 / 顶号 / 托管生命周期进引擎（连接管道 `engine_net::connection`、2d-2 顶号与停机、2d-3 登录与选角循环、WebSocket 入口 `engine_net::endpoint`、账号级在线表 `engine_session::online`；顶号改为重新绑定在 3a 完成，#77）
 - ~~第 2e 阶段：单份玩家状态~~（并入第 3a 阶段）
 - [x] 第 3-0 阶段：只读数据出锁（`GameData`）
@@ -604,3 +604,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：第 3c 阶段收尾：新 crate `engine-sync`，`Known<K>` 记一个客户端被介绍过的实体。`engine_space::Interest` 每个观察者的集合和仙侣奇缘 `SessionVisibility` 的 `visible_ids` / `source_ids` 都换成它。按格缩小投递、每格只编码一次按测量暂缓，字段级复制标记不做（理由见第 3 阶段 3c）。第 3a、3c 阶段完成；3b 是扩容步骤，按测量暂缓。行为不变。
 - 2026-12-05：第 2c-2 阶段：引擎命令表加 `OutOfPhase`，闸门 `lobby::gate` 统一处理阶段不对和没登记的命令（忽略或断开）。demo-grid 断开；仙侣奇缘先忽略：审计发现 Bevy 客户端会在大厅界面和自动重连期间发在线命令（细节见 2c-2 说明），等客户端加发送闸门、旧客户端更新后再改。行为不变。
 - 2026-12-05：第 7 阶段：引擎拆到 [Shuozeli/realmkit](https://github.com/Shuozeli/realmkit)（用户同意新建公开仓库，名字我定）。`server/engine/*` 和 `server/examples/demo-game` 连同历史搬过去（`git filter-repo`），加上独立的 workspace、CI 和英文文档；原来在仙侣奇缘 JSON 棘轮测试里查引擎源码的两条（引擎源码不出现 JSON、连接泵只发二进制）搬成 `engine-net` 自己的测试。仙侣奇缘的服务端（`xlqy3-server`）和客户端（Bevy、WASM 门面）改成按 git 提交 `670770b` 依赖，Dockerfile 不再复制引擎目录，边界检查改为检查所有 `engine-*` 依赖都从 realmkit 来、提交一致，再加上原来的世界不引用会话一条。行为不变。
+- 2026-12-05：强制旧客户端更新（用户定在下一次发版）：登录校验码 `LOGIN_VERSION`（原版的 `m_CheckCode`）在服务端和客户端都从 1 改成 2。0.8.25 及更早的客户端都带 1，登录和记住登录都会收到原版的"客户端版本已经过期，请更新客户端"，这是旧客户端本来就会显示的提示；从这一版起的客户端都说引擎信封。合并不等于上线：下一次发版时生效。引擎这边 realmkit 已经加了 `PlainLinks::Refuse`（给不说信封的连接回一条游戏自己的提示再断开），仙侣奇缘等测试客户端改成说信封后再用它去掉旧协议（第 4-3 步）。

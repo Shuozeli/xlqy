@@ -845,7 +845,7 @@ async fn desktop_private_unix_socket_serves_typed_map_and_binary_game_websocket(
         encode_c2s(&C2sMsg::Login {
             account: format!("unix-smoke-{}", std::process::id()),
             password: "unix-smoke-password".into(),
-            version: 1,
+            version: xlqy3_shared::LOGIN_VERSION,
             client_kind: xlqy3_shared::models::ClientKind::Unspecified,
             locale: Default::default(),
         })
