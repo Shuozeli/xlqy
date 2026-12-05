@@ -84,7 +84,8 @@ POINTER_ARRIVAL_TOLERANCE = 48.0
 # A click on a moving camera (mid-approach) lands where the camera is when the
 # pointer arrives, not where it was when the spot was computed; on a loaded
 # machine that is a few cells further along. The arrival check uses the
-# destination the client recorded, as long as it stays this close.
+# destination the client recorded, as long as it stays within this limit or
+# within how far the camera moved by the time the landing was seen.
 POINTER_DRIFT_LIMIT = 128.0
 LANDING_BUDGET_S = 2.0
 AGREEMENT_TOLERANCE = 2.0
@@ -179,9 +180,11 @@ def click_ground(browser: GameBrowser, at) -> dict:
     # Where the click landed: the client's latest navigation destination.
     started = time.monotonic()
     while time.monotonic() - started < LANDING_BUDGET_S:
-        landed = render(browser)["player"].get("last_navigation_request")
+        now = render(browser)
+        landed = now["player"].get("last_navigation_request")
         if landed is not None and landed != before:
             click["landed"] = landed
+            click["camera_shift"] = round(distance(camera(view), camera(now)), 1)
             break
         time.sleep(0.1)
     return click
@@ -272,11 +275,20 @@ def settled(row: dict) -> bool:
     )
 
 
+def arrival_goal(click: dict, at) -> tuple[float, float]:
+    """Where a click should take the player: the recorded landing when the
+    camera's drift explains it, else the clicked spot."""
+    landed = click.get("landed")
+    if landed is None:
+        return at
+    limit = max(POINTER_DRIFT_LIMIT, click.get("camera_shift", 0.0) + POINTER_ARRIVAL_TOLERANCE)
+    return landed if distance(landed, at) <= limit else at
+
+
 def walk_and_arrive(browser: GameBrowser, at, motion: Motion, clicker=click_ground) -> dict:
     click = clicker(browser, at)
     tolerance = POINTER_ARRIVAL_TOLERANCE if click["driver"] == "real-pointer" else ARRIVAL_TOLERANCE
-    landed = click.get("landed")
-    goal = landed if landed is not None and distance(landed, at) <= POINTER_DRIFT_LIMIT else at
+    goal = arrival_goal(click, at)
     started = time.monotonic()
     row = motion.sample(browser)
     while time.monotonic() - started < ARRIVAL_BUDGET_S:
