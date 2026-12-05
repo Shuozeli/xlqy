@@ -119,9 +119,22 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
         family["requests"] += 1
         family["bytes"] += int(event.get("bytes") or 0)
     assets = [event for event in done if "/assets/" in urlparse(event["url"]).path]
+    # The client aborts a request that misses its deadline and fetches it
+    # again (package_source/fetch.rs); on a local HTTP/1.1 origin a small file
+    # can queue behind large packs that long. An aborted request whose file
+    # arrived in the same phase is a retry: no failure, no second download.
+    succeeded = {
+        event["url"]
+        for event in done
+        if not event.get("failed") and 200 <= int(event.get("status") or 0) < 400
+    }
     # Media elements stream audio with range requests; every other asset
     # must be downloaded at most once per page.
-    fetched = [event["url"] for event in assets if category(event["url"]) != "audio"]
+    fetched = [
+        event["url"]
+        for event in assets
+        if category(event["url"]) != "audio" and not event.get("failed")
+    ]
     largest = sorted(done, key=lambda event: -(event.get("bytes") or 0))[:8]
     return {
         "phase": phase.name,
@@ -138,7 +151,12 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
         "json_requests": [
             event["url"] for event in done if urlparse(event["url"]).path.lower().endswith(".json")
         ],
-        "failed": [event["url"] for event in done if event.get("failed")],
+        "failed": [
+            event["url"] for event in done if event.get("failed") and event["url"] not in succeeded
+        ],
+        "retried": [
+            event["url"] for event in done if event.get("failed") and event["url"] in succeeded
+        ],
         "not_ok": [
             [event["url"], event.get("status")]
             for event in done

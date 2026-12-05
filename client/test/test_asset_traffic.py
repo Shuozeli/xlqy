@@ -78,6 +78,30 @@ def test_repeated_downloads_of_one_asset_are_counted_except_audio() -> None:
     assert summary["duplicate_asset_requests"] == 1
 
 
+def test_an_aborted_request_fetched_again_is_a_retry_not_a_failure() -> None:
+    # Arrange: the client aborted the first request at its deadline.
+    aborted = {**done("1", "/assets/index/a.xwis", 10, 0, status=0), "failed": True}
+    events = [aborted, done("2", "/assets/index/a.xwis", 40, 100)]
+
+    # Act
+    summary = summarize(events, Phase("enter_city", 0, 100))
+
+    # Assert
+    assert (summary["failed"], summary["duplicate_asset_requests"]) == ([], 0)
+    assert summary["retried"] == [BASE + "/assets/index/a.xwis"]
+
+
+def test_an_aborted_request_never_fetched_again_is_a_failure() -> None:
+    # Arrange
+    aborted = {**done("1", "/assets/index/a.xwis", 10, 0, status=0), "failed": True}
+
+    # Act
+    summary = summarize([aborted], Phase("enter_city", 0, 100))
+
+    # Assert
+    assert summary["failed"] == [BASE + "/assets/index/a.xwis"]
+
+
 def test_non_success_statuses_are_reported() -> None:
     # Arrange
     events = [done("1", "/assets/maps/missing.fbs", 10, 0, status=404)]
