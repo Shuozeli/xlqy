@@ -148,3 +148,48 @@ async fn repeat_stops_when_a_route_can_still_approach_the_target() {
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].0, ActionResultKind::Rejected);
 }
+
+#[tokio::test]
+async fn a_stunned_repeat_keeps_its_target_instead_of_being_refused() {
+    // Arrange: the monster's spell has just stunned the attacker.
+    let world = shared_world(vec![monster("entity/npc/ant", 1_032, 1_000)]);
+    let mut player = hero();
+    player.effects.timers[crate::effects::TIMER_FAINT] = 3;
+    let now = Instant::now();
+    let mut writer = crate::session::Out::new();
+
+    // Act
+    begin_basic_attack_cycle("entity/npc/ant", true, now, &mut player, &world, &mut writer)
+        .await
+        .unwrap();
+
+    // Assert
+    assert!(basic_results(&decode_frames(&writer)).is_empty());
+    assert_eq!(player.basic_attack_target, "entity/npc/ant");
+    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_RECOVERING);
+    assert_eq!(
+        player.basic_attack_deadline,
+        Some(now + STUNNED_ATTACK_RETRY)
+    );
+}
+
+#[tokio::test]
+async fn an_attack_held_through_a_stun_swings_once_the_stun_is_over() {
+    // Arrange: held through a stun that has now worn off.
+    let world = shared_world(vec![monster("entity/npc/ant", 1_032, 1_000)]);
+    let mut player = hero();
+    let now = Instant::now();
+    hold_basic_attack_through_stun("entity/npc/ant", now, &mut player);
+    let mut writer = crate::session::Out::new();
+
+    // Act
+    advance_basic_attack_inner(now + STUNNED_ATTACK_RETRY, &mut player, &world, &mut writer)
+        .await
+        .unwrap();
+
+    // Assert
+    let results = basic_results(&decode_frames(&writer));
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].0, ActionResultKind::Accepted);
+    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_WINDING_UP);
+}

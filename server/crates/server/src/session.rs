@@ -3572,6 +3572,20 @@ fn begin_basic_attack_cycle_in(
 /// forced attack uses (GameClient GameMain.cpp:740-741).
 const SOURCE_NPC_ATTACK_ACTION: u8 = 6;
 
+/// How often an attack held through a stun checks whether it can swing: a
+/// few source AI ticks (25 per second), so the swing follows the stun's end.
+const STUNNED_ATTACK_RETRY: Duration = Duration::from_millis(200);
+
+/// Keep `target_id` as the attack object while the player cannot swing. The
+/// recovery deadline brings the attack back through the normal repeat, which
+/// swings once the stun is over or ends the attack if the target is gone.
+fn hold_basic_attack_through_stun(target_id: &str, now: Instant, player: &mut PlayerState) {
+    clear_basic_attack(player);
+    player.basic_attack_target = target_id.to_string();
+    player.basic_attack_phase = BASIC_ATTACK_RECOVERING;
+    player.basic_attack_deadline = Some(now + STUNNED_ATTACK_RETRY);
+}
+
 /// Ctrl+left click on the ground (强制攻击, GameClient GameMain.cpp:736-744):
 /// `KmNpc::DoAttack` swings toward the snapped cell with no object
 /// (blade2/src/KmNpc.cpp:319-370). The server picks whatever that swing
@@ -3715,6 +3729,14 @@ fn begin_attack_cycle_in(
     if player.effects.timers[crate::effects::TIMER_FAINT] > 0
         || player.effects.timers[crate::effects::TIMER_IMMUNITY] > 0
     {
+        // DoAttack only returns: the player AI keeps `m_Object` and calls
+        // `DoWithObject` again every AI tick, so the swing comes once the
+        // stun ends (blade2/src/KmNpc.cpp:319-333, 1049-1086). A forced
+        // swing has no object (`m_Object = NULL`) and is simply lost.
+        if forced_point.is_none() && !target_id.is_empty() {
+            hold_basic_attack_through_stun(target_id, now, player);
+            return Ok(false);
+        }
         send!(
             writer,
             rejected_player_action(
