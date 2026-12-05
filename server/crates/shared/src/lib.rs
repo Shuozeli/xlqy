@@ -20,7 +20,11 @@ pub mod equipment_upgrade;
 /// Login protocol version (source `m_CheckCode`): the server refuses a login
 /// carrying any other value with 客户端版本已经过期，请更新客户端. The client
 /// copy is `xlqy_wire::LOGIN_VERSION`; bump both together.
-pub const LOGIN_VERSION: u32 = 1;
+///
+/// History: 1 until 2026-12-05; 2 retires every client released before the
+/// engine envelope (0.8.25 and older), so the old wire protocol can go
+/// (docs/design/engine-framework.md, stage 4-3).
+pub const LOGIN_VERSION: u32 = 2;
 pub mod afk;
 pub mod formulas;
 pub mod goals;

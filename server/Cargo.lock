@@ -1843,6 +1843,7 @@ dependencies = [
  "engine-persist",
  "engine-session",
  "engine-sync",
+ "engine-wire",
  "flatbuffers",
  "futures-util",
  "image",

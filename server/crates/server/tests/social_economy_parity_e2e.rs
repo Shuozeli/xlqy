@@ -21,7 +21,6 @@
 mod support;
 
 use anyhow::{anyhow, Context, Result};
-use futures_util::{SinkExt, StreamExt};
 use std::time::Duration;
 use support::{ProductionClient, ProductionServer, TestWorldCredentials};
 use tokio_tungstenite::tungstenite::Message;
@@ -1263,7 +1262,7 @@ fn retired_auction_frame() -> Vec<u8> {
 }
 
 type RawSocket =
-    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+    support::engine_ws::EngineWs<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 /// Read the hand-driven socket's size-prefixed frames until `EnterMap`.
 async fn wait_for_enter_map(socket: &mut RawSocket) -> Result<()> {
@@ -1309,8 +1308,8 @@ async fn retired_auction_frame_closes_only_the_sending_connection() -> Result<()
     ))
     .await?;
     let mut listener = server.login("listener").await?;
-    let (mut socket, _) =
-        tokio_tungstenite::connect_async(format!("ws://{}/ws", server.ws_plain_addr)).await?;
+    let mut socket =
+        support::engine_ws::connect(&format!("ws://{}/ws", server.ws_plain_addr)).await?;
     for command in [
         C2sMsg::Login {
             account: account_of("bidder"),

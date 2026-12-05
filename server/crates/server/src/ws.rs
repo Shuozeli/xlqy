@@ -812,9 +812,9 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         LinkSetup {
             limits: LINK_LIMITS,
             transform: Some(transform),
-            // Clients without the engine envelope are still served until the
-            // release that retires them (engine-framework.md, stage 4-3).
-            plain: engine_net::connection::PlainLinks::Serve,
+            // Clients released before the engine envelope are told to update
+            // (engine-framework.md, stage 4-3).
+            plain: engine_net::connection::PlainLinks::Refuse(plain_client_notice()),
             context: XlqyConnection {
                 locale,
                 source_connection_id,
@@ -896,6 +896,16 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
     // transport-specific second prefix: every transport uses the same blob.
     w.write_all(data).await?;
     Ok(())
+}
+
+/// What a client that does not speak the engine envelope gets instead of a
+/// session: every such client was released before it (0.8.25 and older),
+/// so it gets the original game's outdated-client refusal in the plain
+/// protocol it reads, then the link closes (stage 4-3).
+fn plain_client_notice() -> Vec<u8> {
+    encode_s2c(&S2cMsg::LoginFail {
+        reason: xlqy3_shared::tr!("客户端版本已经过期，请更新客户端").into(),
+    })
 }
 
 /// What the phase gate does with `msg` in `phase` ([`crate::commands`]).

@@ -55,6 +55,8 @@ sha2 = { workspace = true }
 # Test-only declarative worlds for the in-process assistant scenario runner.
 xlqy3-test-world = { path = "../test-world" }
 tokio-tungstenite = "0.29"
+# The engine envelope, for test clients that speak it like the shipped ones.
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
 syn = { version = "=2.0.119", features = ["full"] }
 quote = "=1.0.47"
 xlqy-map-compiler = { path = "../../tools/map-compiler" }
