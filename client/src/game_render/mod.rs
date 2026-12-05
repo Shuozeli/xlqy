@@ -147,9 +147,15 @@ impl Plugin for GameRenderPlugin {
         frame_schedule::configure(app);
         app.init_resource::<WorldVisualRegistry>()
             .init_resource::<world_sync::SceneObjectIndex>()
-            .init_resource::<input::VendingSignHover>();
-        app.init_resource::<input::HeldRun>().add_plugins((preload::PreloadPlugin, weather::WeatherPlugin, sprite::compositing::CompositingPlugin));
-        app.init_resource::<vfx::ClickMarker>().init_resource::<map::MapObjectAnimation>();
+            .init_resource::<input::VendingSignHover>()
+            .init_resource::<input::GameplayKeys>();
+        app.init_resource::<input::HeldRun>().add_plugins((
+            preload::PreloadPlugin,
+            weather::WeatherPlugin,
+            sprite::compositing::CompositingPlugin,
+        ));
+        app.init_resource::<vfx::ClickMarker>()
+            .init_resource::<map::MapObjectAnimation>();
         app.add_systems(
             Update,
             (

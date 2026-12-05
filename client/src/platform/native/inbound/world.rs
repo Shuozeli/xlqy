@@ -22,6 +22,8 @@ pub(super) fn snapshot(mut incoming: Box<crate::ui::WorldSnapshot>) {
     if placement_baseline {
         crate::runtime::inbox::begin_placement();
     }
+    // The server put this connection in the world (see `runtime::send_gate`).
+    crate::runtime::send_gate::set_in_world(true);
     SESSION_INBOX
         .lock()
         .unwrap()

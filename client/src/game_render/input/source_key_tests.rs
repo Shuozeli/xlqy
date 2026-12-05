@@ -143,3 +143,22 @@ fn released_chat_focus_lets_global_hotkeys_through_again() {
         .0
         .is_open(ui::WindowId::Inventory));
 }
+
+/// Gameplay keys outside the game world (here Z, 坐下) queue nothing: the
+/// connection is not in the world, so the server would not take the
+/// command. In the game the same key still works.
+#[test]
+fn gameplay_keys_wait_for_the_game_world() {
+    for in_game in [false, true] {
+        // Arrange
+        let mut app = app(false, &[KeyCode::KeyZ]);
+        app.insert_resource(GameplayKeys(in_game));
+
+        // Act
+        app.update();
+
+        // Assert
+        let queued = !app.world().resource::<Actions>().0.is_empty();
+        assert_eq!(queued, in_game);
+    }
+}

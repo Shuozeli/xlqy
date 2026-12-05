@@ -73,6 +73,14 @@ pub fn vending_sign_hover(
         .map(|entity| entity.id.clone());
 }
 
+/// Whether gameplay keys act: only in the game world (the session keeps it
+/// current every frame). On the login, character list and character
+/// creation screens they would send in-world commands the server does not
+/// take there (and J would leave the 日志 request pending); those screens'
+/// own keys are egui's.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct GameplayKeys(pub bool);
+
 pub fn keyboard_actions(
     keys: Res<ButtonInput<KeyCode>>,
     screen_capture: Res<ScreenInputCapture>,
@@ -80,7 +88,11 @@ pub fn keyboard_actions(
     mut model: ResMut<ui::UiRes>,
     mut walker: ResMut<Walker>,
     mut held_run: Option<ResMut<HeldRun>>,
+    gameplay: Option<Res<GameplayKeys>>,
 ) {
+    if gameplay.is_some_and(|keys| !keys.0) {
+        return;
+    }
     if let Some(event) = hotkeys::assistant_cancel(&keys, model.0.is_open(ui::WindowId::Assistant))
     {
         crate::apply_ui_event(&mut model.0, event, &mut actions);

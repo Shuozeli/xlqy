@@ -9,6 +9,9 @@ use super::WS;
 /// supplies message boundaries; adding another length would create a second
 /// incompatible wire format.
 pub fn send_bytes(payload: &[u8]) {
+    if !crate::runtime::send_gate::admits(payload) {
+        return;
+    }
     WS.with(|w| {
         if let Some(ws) = w.borrow().as_ref() {
             send_on_socket(ws, payload);
@@ -17,6 +20,9 @@ pub fn send_bytes(payload: &[u8]) {
 }
 
 pub fn try_send_bytes(payload: &[u8]) -> Result<(), &'static str> {
+    if !crate::runtime::send_gate::admits(payload) {
+        return Err("command-outside-its-phase");
+    }
     WS.with(|slot| {
         let socket = slot.borrow();
         let socket = socket.as_ref().ok_or("socket-not-connected")?;
