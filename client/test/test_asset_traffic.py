@@ -102,6 +102,21 @@ def test_an_aborted_request_never_fetched_again_is_a_failure() -> None:
     assert summary["failed"] == [BASE + "/assets/index/a.xwis"]
 
 
+def test_an_aborted_music_blob_read_is_a_media_switch_not_a_failure() -> None:
+    # Arrange: the title track's blob read is cancelled when the town music starts.
+    aborted = {
+        "kind": "done", "id": "1", "url": "blob:" + BASE + "/0f3c", "start": 10,
+        "t": 15, "bytes": 0, "status": 0, "failed": True,
+    }
+
+    # Act
+    summary = summarize([aborted], Phase("relog_portal", 0, 100))
+
+    # Assert
+    assert summary["failed"] == []
+    assert summary["media_switches"] == ["blob:" + BASE + "/0f3c"]
+
+
 def test_non_success_statuses_are_reported() -> None:
     # Arrange
     events = [done("1", "/assets/maps/missing.fbs", 10, 0, status=404)]

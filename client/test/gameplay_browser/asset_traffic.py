@@ -103,6 +103,11 @@ def resolve_packs(url: str, packs: dict[str, str]) -> str:
     return f"{parsed.scheme}://{parsed.netloc}{prefix}/assets/{directory}/{name}"
 
 
+def media_switch(event: dict) -> bool:
+    """An aborted read of a page-local ``blob:`` URL (a music track change)."""
+    return bool(event.get("failed")) and str(event.get("url", "")).startswith("blob:")
+
+
 def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = None) -> dict:
     """Request count, transferred bytes and per-family totals of a phase.
     ``packs`` (see ``load_pack_report``) attributes pack requests to their
@@ -152,8 +157,16 @@ def summarize(events: list[dict], phase: Phase, packs: dict[str, str] | None = N
             event["url"] for event in done if urlparse(event["url"]).path.lower().endswith(".json")
         ],
         "failed": [
-            event["url"] for event in done if event.get("failed") and event["url"] not in succeeded
+            event["url"]
+            for event in done
+            if event.get("failed")
+            and event["url"] not in succeeded
+            and not media_switch(event)
         ],
+        # The audio element cancels its read of the in-memory title track
+        # when the town music starts (login, relog): a page-local `blob:`
+        # read, nothing was downloading.
+        "media_switches": [event["url"] for event in done if media_switch(event)],
         "retried": [
             event["url"] for event in done if event.get("failed") and event["url"] in succeeded
         ],
