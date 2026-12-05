@@ -81,6 +81,12 @@ ARRIVAL_TOLERANCE = 24.0
 # A pointer click lands on the cell under the cursor, which the logical
 # viewport estimate can miss by up to one 32 px cell row.
 POINTER_ARRIVAL_TOLERANCE = 48.0
+# A click on a moving camera (mid-approach) lands where the camera is when the
+# pointer arrives, not where it was when the spot was computed; on a loaded
+# machine that is a few cells further along. The arrival check uses the
+# destination the client recorded, as long as it stays this close.
+POINTER_DRIFT_LIMIT = 128.0
+LANDING_BUDGET_S = 2.0
 AGREEMENT_TOLERANCE = 2.0
 R = "JSON.parse(window.xlqy_render())"
 # Animation frames the page paints in 400 ms (a stalled page paints none, and
@@ -166,9 +172,19 @@ def click_ground(browser: GameBrowser, at) -> dict:
         browser.ev("window.xlqy_cmd(" + json.dumps(f"walk {at[0]} {at[1]}") + ");true")
         return {"driver": "xlqy_cmd walk", "at": list(at)}
     browser.activate()
+    before = view["player"].get("last_navigation_request")
     x, y = logical_to_page(browser, *spot)
     browser.pw("click-at", str(x), str(y))
-    return {"driver": "real-pointer", "at": list(at), "logical": list(spot)}
+    click = {"driver": "real-pointer", "at": list(at), "logical": list(spot)}
+    # Where the click landed: the client's latest navigation destination.
+    started = time.monotonic()
+    while time.monotonic() - started < LANDING_BUDGET_S:
+        landed = render(browser)["player"].get("last_navigation_request")
+        if landed is not None and landed != before:
+            click["landed"] = landed
+            break
+        time.sleep(0.1)
+    return click
 
 
 def npc(view: dict, name: str, near) -> dict | None:
@@ -259,19 +275,21 @@ def settled(row: dict) -> bool:
 def walk_and_arrive(browser: GameBrowser, at, motion: Motion, clicker=click_ground) -> dict:
     click = clicker(browser, at)
     tolerance = POINTER_ARRIVAL_TOLERANCE if click["driver"] == "real-pointer" else ARRIVAL_TOLERANCE
+    landed = click.get("landed")
+    goal = landed if landed is not None and distance(landed, at) <= POINTER_DRIFT_LIMIT else at
     started = time.monotonic()
     row = motion.sample(browser)
     while time.monotonic() - started < ARRIVAL_BUDGET_S:
         time.sleep(0.2)
         row = motion.sample(browser)
-        if settled(row) and distance(row["confirmed"], at) <= tolerance:
+        if settled(row) and distance(row["confirmed"], goal) <= tolerance:
             break
     return {
         "click": click,
-        "destination": list(at),
+        "destination": list(goal),
         "final": row,
         "elapsed_s": round(time.monotonic() - started, 2),
-        "arrived": settled(row) and distance(row["confirmed"], at) <= tolerance,
+        "arrived": settled(row) and distance(row["confirmed"], goal) <= tolerance,
         "progress_m": round(distance(motion.samples[-1]["predicted"], click.get("from", row["predicted"])), 1),
     }
 

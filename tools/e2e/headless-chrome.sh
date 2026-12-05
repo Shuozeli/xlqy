@@ -17,7 +17,7 @@
 #   XLQY_E2E_CHROME_PORT    host loopback port (default 9223)
 #   XLQY_E2E_CHROME_NAME    container name (default xlqy-e2e-chrome)
 #   XLQY_E2E_CHROME_WINDOW  window size "W,H" (default 1280,800)
-#   XLQY_E2E_CHROME_MEMORY  container memory limit (default 4g)
+#   XLQY_E2E_CHROME_MEMORY  container memory limit (default 6g)
 #   XLQY_E2E_CHROME_CPUS    container CPU limit, e.g. 4 (default: no limit)
 #   XLQY_E2E_CHROME_TZ      browser time zone (default: the host's)
 #   XLQY_E2E_CHROME_LANG    browser UI language (default en-US)
@@ -35,7 +35,7 @@ context="$here/headless-chrome"
 name="${XLQY_E2E_CHROME_NAME:-xlqy-e2e-chrome}"
 port="${XLQY_E2E_CHROME_PORT:-9223}"
 window="${XLQY_E2E_CHROME_WINDOW:-1280,800}"
-memory="${XLQY_E2E_CHROME_MEMORY:-4g}"
+memory="${XLQY_E2E_CHROME_MEMORY:-6g}"
 cpus="${XLQY_E2E_CHROME_CPUS:-}"
 lang="${XLQY_E2E_CHROME_LANG:-en-US}"
 renderer="${XLQY_E2E_CHROME_RENDERER:-llvmpipe}"
