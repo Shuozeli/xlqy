@@ -2281,6 +2281,7 @@ dependencies = [
 [[package]]
 name = "engine-wire"
 version = "0.1.0"
+source = "git+https://github.com/Shuozeli/realmkit?rev=670770b501a5c9e226ceb5b1f5abe8744f5c73b6#670770b501a5c9e226ceb5b1f5abe8744f5c73b6"
 dependencies = [
  "flatbuffers",
  "flatc-rs-build",

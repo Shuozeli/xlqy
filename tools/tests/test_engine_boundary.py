@@ -9,9 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("check_engine_boundary", ROOT / "tools/check_engine_boundary.py")
 SUBJECT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SUBJECT)
+REPO = SUBJECT.ENGINE_REPOSITORY
 
 
-def test_the_engine_does_not_depend_on_or_name_the_game() -> None:
+def test_the_tree_keeps_the_engine_boundary() -> None:
     # Arrange / Act
     found = SUBJECT.violations(ROOT)
 
@@ -19,45 +20,39 @@ def test_the_engine_does_not_depend_on_or_name_the_game() -> None:
     assert found == []
 
 
-def test_a_game_dependency_and_a_game_name_are_reported(tmp_path: Path) -> None:
-    # Arrange
-    crate = tmp_path / "server" / "engine" / "leaky"
-    (crate / "src").mkdir(parents=True)
-    (tmp_path / "server" / "crates" / "game").mkdir(parents=True)
+def test_an_engine_crate_by_path_is_reported(tmp_path: Path) -> None:
+    # Arrange: a copy of the engine back inside the game.
+    crate = tmp_path / "server" / "crates" / "game"
+    crate.mkdir(parents=True)
     (crate / "Cargo.toml").write_text(
-        '[package]\nname = "leaky"\nversion = "0.1.0"\n\n'
-        '[dependencies]\ngame = { path = "../../crates/game" }\n',
+        '[package]\nname = "game"\nversion = "0.1.0"\n\n'
+        '[dependencies]\nengine-host = { path = "../../engine/host" }\n',
         encoding="utf-8",
     )
-    (crate / "src" / "lib.rs").write_text("// the xlqy client\n", encoding="utf-8")
 
     # Act
     found = SUBJECT.violations(tmp_path)
 
     # Assert
-    assert any("publish = false" in line for line in found)
-    assert any("dependencies.game" in line for line in found)
-    assert any("lib.rs:1" in line for line in found)
+    assert found == [f"server/crates/game/Cargo.toml: engine-host must come from {REPO} at a pinned rev"]
 
 
-def test_an_example_game_may_depend_only_on_engine_crates(tmp_path: Path) -> None:
+def test_server_and_client_pinned_at_different_revs_are_reported(tmp_path: Path) -> None:
     # Arrange
-    (tmp_path / "server" / "engine" / "clock").mkdir(parents=True)
-    (tmp_path / "server" / "crates" / "game").mkdir(parents=True)
-    example = tmp_path / "server" / "examples" / "demo"
-    (example / "src").mkdir(parents=True)
-    (example / "Cargo.toml").write_text(
-        '[package]\nname = "demo"\nversion = "0.1.0"\npublish = false\n\n'
-        '[dependencies]\nengine-clock = { path = "../../engine/clock" }\n'
-        'game = { path = "../../crates/game" }\n',
-        encoding="utf-8",
-    )
+    for tree, rev in (("server", "aaa"), ("client", "bbb")):
+        (tmp_path / tree).mkdir()
+        (tmp_path / tree / "Cargo.toml").write_text(
+            f'[package]\nname = "{tree}"\nversion = "0.1.0"\n\n'
+            f'[dependencies]\nengine-wire = {{ git = "{REPO}", rev = "{rev}" }}\n',
+            encoding="utf-8",
+        )
 
     # Act
     found = SUBJECT.violations(tmp_path)
 
     # Assert
-    assert found == ["server/examples/demo: dependencies.game reaches outside the engine"]
+    assert len(found) == 1
+    assert found[0].startswith("engine crates are pinned at different revs")
 
 
 def test_the_world_naming_the_session_layer_is_reported(tmp_path: Path) -> None:

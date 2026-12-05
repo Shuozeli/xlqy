@@ -1,16 +1,15 @@
 # Authoritative Server Architecture (`server/`)
 
-The game server is a self-contained Rust workspace under [`server/`](../../server/) built on `tokio` and `axum`. It is being split into a game-agnostic engine (`server/engine/*`) and the XLQY game layer; see [Engine Framework Extraction](../design/engine-framework.md). `tools/check_engine_boundary.py` (run in CI) fails when an engine crate depends on or names the game. It serves both online multi-player deployments and single-player local desktop sessions from the same `server` binary.
+The game server is a self-contained Rust workspace under [`server/`](../../server/) built on `tokio` and `axum`. Its game-agnostic engine lives in its own repository, [Shuozeli/realmkit](https://github.com/Shuozeli/realmkit), and is pinned here by git commit; see [Engine Framework Extraction](../design/engine-framework.md). `tools/check_engine_boundary.py` (run in CI) fails when an engine crate comes from anywhere else or from a different commit. It serves both online multi-player deployments and single-player local desktop sessions from the same `server` binary.
 
 ## Workspace Crates
 
 | Crate | Path | Responsibility |
 |---|---|---|
-| `engine-clock` | `server/engine/clock` | Engine (game-agnostic): deterministic simulation clock and fixed-frame tick pacing. |
-| `engine-net` | `server/engine/net` | Engine: WebSocket link liveness and write pacing, disconnect reasons, browser Origin allowlist, no-JSON serving contract. |
-| `engine-persist` | `server/engine/persist` | Engine: one SQLite file with ordered migrations, Argon2 password hashing, resume tokens. |
-| `demo-game` | `server/examples/demo-game` | demo-grid, the engine's second game (login, chat, grid movement, SQLite saves, heartbeat), built only on the engine crates; its WebSocket tests prove the engine works without XLQY. |
-| `engine-session` | `server/engine/session` | Engine: the event loop of one connected player (`drive` + `SessionHandler`): takeover, client frames, mailbox, map events, game timers, idle limit, heartbeat, in a fixed priority order. |
+| `engine-clock` | realmkit `engine/clock` | Engine (game-agnostic): deterministic simulation clock and fixed-frame tick pacing. |
+| `engine-net` | realmkit `engine/net` | Engine: WebSocket link liveness and write pacing, disconnect reasons, browser Origin allowlist, no-JSON serving contract. |
+| `engine-persist` | realmkit `engine/persist` | Engine: one SQLite file with ordered migrations, Argon2 password hashing, resume tokens. |
+| `engine-session` | realmkit `engine/session` | Engine: the event loop of one connected player (`drive` + `SessionHandler`): takeover, client frames, mailbox, map events, game timers, idle limit, heartbeat, in a fixed priority order. |
 | `xlqy3-server` | `server/crates/server` | Main authoritative server binary (`src/main.rs`) and library (`src/lib.rs`). WebSocket transport, world simulation, persistence, gameplay systems, snapshot encoding. |
 | `xlqy3-shared` | `server/crates/shared` | FlatBuffers-generated protocol bindings (`schema/protocol/*.fbs`), shared value types, map/catalogue binary decoders. |
 | `xlqy3-test-world` | `server/crates/test-world` | Declarative JSON world fixtures, account/character validators, and deterministic scenario seeding for tests (never served in production). |
@@ -72,7 +71,7 @@ flowchart TB
 ### Startup Modes
 - **Online server mode**: Binds to `XLQY_BIND` (default TCP listener behind a TLS reverse proxy like Caddy), enforces `XLQY_WEB_ORIGINS` exact-match browser Origin checks (`src/web_origin/`), and persists state to one SQLite file (`XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`, or `--storage-url`). The storage URL is required: only `sqlite:/absolute/path` is accepted, and the server creates the schema (WAL mode) when it starts.
 - **Desktop local mode (`--desktop-local --strict-accounts`)**: Spawned by `desktop/electron/server_child.js` on loopback (`127.0.0.1`), storing solo saves in a private SQLite database inside the user's app data folder.
-- **Simulation clock (engine crate `engine-clock`, `server/engine/clock`)**: Supports deterministic virtual time advancement in tests and E2E runs without wall-clock sleeps.
+- **Simulation clock (engine crate `engine-clock`, realmkit `engine/clock`)**: Supports deterministic virtual time advancement in tests and E2E runs without wall-clock sleeps.
 
 ## Gameplay Subsystems (`server/crates/server/src/`)
 

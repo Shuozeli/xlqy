@@ -21,12 +21,12 @@ required-features = ["test-world-harness"]
 
 [dependencies]
 xlqy3-shared = { path = "../shared" }
-engine-clock = { path = "../../engine/clock" }
-engine-host  = { path = "../../engine/host" }
-engine-net   = { path = "../../engine/net" }
-engine-persist = { path = "../../engine/persist" }
-engine-session = { path = "../../engine/session" }
-engine-sync    = { path = "../../engine/sync" }
+engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
+engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "670770b501a5c9e226ceb5b1f5abe8744f5c73b6" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }

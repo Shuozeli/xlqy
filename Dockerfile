@@ -41,8 +41,6 @@ COPY schema ./schema
 # xlqy-core compiles UI translation declarations and wire reads data/sprites/.
 COPY data ./data
 COPY assets ./assets
-# The engine's wire envelope crate, shared with the server.
-COPY server/engine/wire ./server/engine/wire
 COPY client ./client
 ENV XLQY3_SCHEMA_DIR=/workspace/schema/protocol
 ARG XLQY_WS_URL=ws://localhost:7003/ws
