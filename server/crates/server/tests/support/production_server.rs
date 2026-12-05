@@ -534,8 +534,9 @@ impl ProductionServer {
         let status = String::from_utf8_lossy(&response);
         if !status.starts_with("HTTP/1.1 204") {
             return Err(anyhow!(
-                "debug simulation clock advance failed: {}",
-                status.lines().next().unwrap_or("empty response")
+                "debug simulation request {path} failed: {} ({})",
+                status.lines().next().unwrap_or("empty response"),
+                status.lines().last().unwrap_or_default()
             ));
         }
         Ok(())
@@ -551,6 +552,27 @@ impl ProductionServer {
     #[cfg(feature = "test-world-harness")]
     pub async fn advance_clock(&self, milliseconds: u64) -> Result<()> {
         self.debug_clock_post(&format!("/debug/simulation/advance/{milliseconds}"))
+            .await
+    }
+
+    /// Place `name`'s talk NPC at (`x`, `y`) on `map` through the debug-only
+    /// dialogue showcase route, with the dialogue of `source_map`.
+    #[cfg(feature = "test-world-harness")]
+    pub async fn debug_dialogue_showcase(
+        &self,
+        source_map: &str,
+        map: &str,
+        name: &str,
+        x: u16,
+        y: u16,
+    ) -> Result<()> {
+        let query = format!(
+            "source_map={}&map={}&name={}&x={x}&y={y}",
+            query_value(source_map),
+            query_value(map),
+            query_value(name)
+        );
+        self.debug_clock_post(&format!("/debug/simulation/dialogue/showcase?{query}"))
             .await
     }
 
@@ -1222,4 +1244,18 @@ impl ProductionClient {
             observed.push(format!("{message:?}"));
         }
     }
+}
+
+/// `value` percent-encoded for a URL query.
+#[cfg(feature = "test-world-harness")]
+fn query_value(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                char::from(byte).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
 }

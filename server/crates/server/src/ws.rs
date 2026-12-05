@@ -1436,16 +1436,13 @@ where
         // In particular, the task snapshot is not part of S2cWorldSnapshot. It
         // must follow the baseline or a reconnecting client correctly discards
         // it and then renders an empty task log.
-        let login_data = std::sync::Arc::clone(&world.lease().await.data);
-        write_frame(
-            &mut send,
-            &encode_s2c(&crate::session::loop_hooks::task_snapshot(
-                &player,
-                &login_data,
-                simulation_clock.as_ref(),
-            )),
-        )
-        .await?;
+        // The data reference ends with the snapshot: one held for the whole
+        // connection keeps `World::try_data_mut` (debug tools) failing.
+        let task_snapshot = {
+            let data = std::sync::Arc::clone(&world.lease().await.data);
+            crate::session::loop_hooks::task_snapshot(&player, &data, simulation_clock.as_ref())
+        };
+        write_frame(&mut send, &encode_s2c(&task_snapshot)).await?;
         let assistant_snapshot = {
             let mut world = world.lease().await;
             let runtime = world

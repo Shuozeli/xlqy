@@ -10,6 +10,9 @@ mod chat_team;
 #[path = "production_e2e/connection_resilience.rs"]
 mod connection_resilience;
 #[cfg(feature = "test-world-harness")]
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/debug_routes.rs"]
+mod debug_routes;
 #[path = "production_e2e/divine_pet_regen.rs"]
 mod divine_pet_regen;
 #[cfg(feature = "test-world-harness")]
