@@ -538,7 +538,7 @@ pub enum Effect<G: Game> {
 - [x] 第 3c 阶段：`engine-space`（demo-grid 用）、`engine-sync`（`Known<K>`：`engine-space` 和仙侣奇缘的视野都用）、去掉每地图 broadcast 通道（地图事件由世界投递到会话邮箱，#81；视野和订阅放在世界里，#82；远程召回在世界里改，#83）。按格缩小投递候选人和每格只编码一次按测量暂缓，字段级复制标记不做（见第 3 阶段 3c 的决定）
 - [ ] 第 4 阶段：引擎协议层（4-1 `engine.fbs` 与按连接选择的信封已完成；4-2 客户端改用信封：`engine-wire`、Bevy 网页/原生客户端、WASM 门面（手机和网页伴侣客户端）已完成；4-3 等旧客户端都更新后去掉原协议）
 - [x] 第 5 阶段：demo 游戏进 CI（`server/examples/demo-game`：登录、聊天、网格移动、近战攻击、存档、心跳、视野；随 3b–3c 再补两张地图之间的切换、跨地图消息、顶号和断线重连）
-- [ ] 第 6 阶段：客户端侧引擎化（客户端链路 `engine_wire::link` 已完成，三个客户端共用）
+- [x] 第 6 阶段：客户端侧引擎化：客户端链路 `engine_wire::link::ClientLink`（三个客户端共用）；realmkit 的 `engine-client`（连接阶段闸门 `PhaseGate`、重连退避 `Backoff` / `Reconnect`），仙侣奇缘客户端用它的 `CommandPhase` 和 `Backoff`；demo-grid 有一个只用引擎的无界面客户端（登录、阶段闸门、断线重连，真服务器测试）。后续（连接驱动、网页 demo 页面）记在 realmkit 的 `docs/tasks.md`
 - [x] 第 7 阶段：定名与独立：[Shuozeli/realmkit](https://github.com/Shuozeli/realmkit)，仙侣奇缘按 git 提交依赖（§3.2）
 
 ## 9. 进展记录
@@ -607,3 +607,4 @@ pub enum Effect<G: Game> {
 - 2026-12-05：强制旧客户端更新（用户定在下一次发版）：登录校验码 `LOGIN_VERSION`（原版的 `m_CheckCode`）在服务端和客户端都从 1 改成 2。0.8.25 及更早的客户端都带 1，登录和记住登录都会收到原版的"客户端版本已经过期，请更新客户端"，这是旧客户端本来就会显示的提示；从这一版起的客户端都说引擎信封。合并不等于上线：下一次发版时生效。引擎这边 realmkit 已经加了 `PlainLinks::Refuse`（给不说信封的连接回一条游戏自己的提示再断开），仙侣奇缘等测试客户端改成说信封后再用它去掉旧协议（第 4-3 步）。
 - 2026-12-05：第 4-3 步（服务端）：仙侣奇缘的 WebSocket 入口改用 `PlainLinks::Refuse`：不说引擎信封的连接（都是 0.8.25 及更早的客户端）收到原版协议编码的"客户端版本已经过期，请更新客户端"，然后以 1008 断开，游戏代码看不到这条连接。测试客户端都改成说信封，和真的客户端一样：`tests/support/engine_ws.rs` 的 `EngineWs` 提供 `eng1` 子协议、用 `engine_wire::link::ClientLink` 封包、拆包和回 ping，`ProductionClient` 也一样；浏览器 E2E 用这一版构建的网页客户端。新的真服务器测试检查旧客户端收到提示并被断开。桌面本地的原始 TCP 通道不受影响（客户端和服务端同版打包）。
 - 2026-12-05：第 2c-2 阶段（客户端）：Bevy 客户端（网页和原生）不再在连接进入世界之前发在线命令。`xlqy_wire::command_phase` 是客户端那份命令阶段表（登录、选角、任何阶段、在线，和服务端 `commands.rs` 一致），两个平台的 `send_bytes` / `try_send_bytes` 都先过 `runtime::send_gate`：在线命令只在"画面是游戏、没有在重连"时发出，新连接一开始就关上；登录、选角、ping 和记住登录的命令不受限。这一处挡住了审计里所有的发送途径（快捷键、走路和长按跑的计时器、下载完才发的切换语言、PK 退出倒计时）。游戏快捷键也只在游戏画面里生效，大厅里按 J 不会再让日志请求一直挂着。手机和网页伴侣客户端本来就只在进入世界后发在线命令。等旧客户端都更新以后，仙侣奇缘的命令表就可以改成 `OutOfPhase::Disconnect`。
+- 2026-12-05：第 6 阶段：realmkit 新 crate `engine-client`（客户端的通用一半）：`phase::PhaseGate` 跟着连接走过登录、选角、进入世界，只放行这个阶段收的命令（命令属于哪个阶段由游戏按自己服务端的命令表分类，`CommandPhase`）；`reconnect::Backoff` / `Reconnect` 给出断线后每次重试前的等待。demo-grid 加了一个只用引擎的无界面客户端（`demo_game::client::DemoClient`：说信封、进入世界前不发在线命令、断线后按退避重连并重新登录），有三个真服务器测试。仙侣奇缘这边：`xlqy_wire::command_phase` 改用引擎的 `CommandPhase`，重连等待（0.5 秒起翻倍、最多 10 秒）改用引擎的 `Backoff`；realmkit 依赖升到 `619388f`。

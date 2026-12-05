@@ -2279,9 +2279,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "engine-client"
+version = "0.1.0"
+source = "git+https://github.com/Shuozeli/realmkit?rev=619388f1fe70c1d8e92460534ab14a82b1cd07ca#619388f1fe70c1d8e92460534ab14a82b1cd07ca"
+
+[[package]]
 name = "engine-wire"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=670770b501a5c9e226ceb5b1f5abe8744f5c73b6#670770b501a5c9e226ceb5b1f5abe8744f5c73b6"
+source = "git+https://github.com/Shuozeli/realmkit?rev=619388f1fe70c1d8e92460534ab14a82b1cd07ca#619388f1fe70c1d8e92460534ab14a82b1cd07ca"
 dependencies = [
  "flatbuffers",
  "flatc-rs-build",
@@ -5770,6 +5775,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 name = "xlqy-app"
 version = "0.1.0"
 dependencies = [
+ "engine-client",
  "xlqy-core",
 ]
 
@@ -5845,6 +5851,7 @@ dependencies = [
 name = "xlqy-wire"
 version = "0.1.0"
 dependencies = [
+ "engine-client",
  "flatbuffers",
  "flatc-rs-build",
  "serde_json",
