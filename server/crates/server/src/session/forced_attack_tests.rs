@@ -243,7 +243,9 @@ async fn a_stunned_player_cannot_force_attack() {
     assert_eq!(results[0].0, ActionResultKind::Rejected);
 }
 
-async fn targeted_attack_with_timer(timer: Option<usize>) -> (bool, Vec<ActionResultKind>) {
+async fn targeted_attack_with_timer(
+    timer: Option<usize>,
+) -> (bool, Vec<ActionResultKind>, PlayerState) {
     let world = shared_world(vec![monster("近身怪", 1_032, 1_000)]);
     let mut player = hero();
     if let Some(timer) = timer {
@@ -264,33 +266,37 @@ async fn targeted_attack_with_timer(timer: Option<usize>) -> (bool, Vec<ActionRe
         .into_iter()
         .map(|(result, ..)| result)
         .collect();
-    (started, results)
+    (started, results, player)
 }
 
+// `KmNpc::DoAttack` returns without a swing, but the clicked target stays the
+// AI's `m_Object`: the swing comes when the stun ends, with no refusal.
 #[tokio::test]
-async fn an_immune_player_cannot_start_a_targeted_basic_attack() {
+async fn an_immune_player_holds_a_targeted_basic_attack_without_swinging() {
     // Arrange
     let immunity = Some(crate::effects::TIMER_IMMUNITY);
 
     // Act
-    let (started, results) = targeted_attack_with_timer(immunity).await;
+    let (started, results, player) = targeted_attack_with_timer(immunity).await;
 
     // Assert
     assert!(!started);
-    assert_eq!(results, [ActionResultKind::Rejected]);
+    assert!(results.is_empty());
+    assert_eq!(player.basic_attack_target, "近身怪");
 }
 
 #[tokio::test]
-async fn a_stunned_player_cannot_start_a_targeted_basic_attack() {
+async fn a_stunned_player_holds_a_targeted_basic_attack_without_swinging() {
     // Arrange
     let faint = Some(crate::effects::TIMER_FAINT);
 
     // Act
-    let (started, results) = targeted_attack_with_timer(faint).await;
+    let (started, results, player) = targeted_attack_with_timer(faint).await;
 
     // Assert
     assert!(!started);
-    assert_eq!(results, [ActionResultKind::Rejected]);
+    assert!(results.is_empty());
+    assert_eq!(player.basic_attack_target, "近身怪");
 }
 
 #[tokio::test]
@@ -299,7 +305,7 @@ async fn a_free_player_starts_a_targeted_basic_attack() {
     let no_control = None;
 
     // Act
-    let (started, results) = targeted_attack_with_timer(no_control).await;
+    let (started, results, _) = targeted_attack_with_timer(no_control).await;
 
     // Assert
     assert!(started);
