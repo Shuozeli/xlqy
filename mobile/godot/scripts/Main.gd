@@ -1,0 +1,572 @@
+extends Node
+
+var bridge: Node = null
+var audio_mgr: AudioManager = null
+var pregame_view: PregameView = null
+var outer_hud: OuterHud = null
+var sheet_host: Control = null
+var chat_drawer: ChatDrawer = null
+var dialogue_host: Control = null
+var prompt_host: Control = null
+
+var primary_sheets := PrimarySheets.new()
+var secondary_sheets := SecondarySheets.new()
+var utility_sheets := UtilitySheets.new()
+
+var snap: Dictionary = {}
+var last_rev: int = 0
+var active_sheet: String = ""
+var sheet_needs_rebuild: bool = false
+var last_convo_sig: String = ""
+var last_prompt_sig: String = ""
+var hud_export_timer: float = 0.0
+var last_back_frame: int = -10
+var deferred_scrolls: Array[String] = []
+var ui_touch_hold_sec: float = 0.0
+var last_built_sheet: String = ""
+
+var prev_has_shop: bool = false
+var prev_has_storage: bool = false
+var prev_has_workshop: bool = false
+var prev_has_trade: bool = false
+var prev_has_vending_buyer: bool = false
+
+func _ready() -> void:
+	get_tree().set_auto_accept_quit(false)
+	get_tree().set_quit_on_go_back(false)
+
+	if ClassDB.class_exists("XlqyBridge"):
+		bridge = ClassDB.instantiate("XlqyBridge")
+		bridge.name = "XlqyBridge"
+		add_child(bridge)
+	else:
+		push_error("XlqyBridge GDExtension class not registered!")
+		return
+
+	UIKit.bridge = bridge
+	audio_mgr = AudioManager.new()
+	audio_mgr.name = "AudioManager"
+	add_child(audio_mgr)
+
+	var world_stage: Node2D = $WorldStage
+	world_stage.bridge = bridge
+
+	var font: FontFile = bridge.load_cjk_font()
+	if font != null:
+		var proj_theme := ThemeDB.get_project_theme()
+		if proj_theme != null:
+			proj_theme.default_font = font
+			proj_theme.default_font_size = 13
+		world_stage.world_font = font
+
+	var ui_layer: CanvasLayer = $UILayer
+
+	pregame_view = PregameView.new()
+	pregame_view.bridge = bridge
+	ui_layer.add_child(pregame_view)
+
+	outer_hud = OuterHud.new()
+	outer_hud.bridge = bridge
+	outer_hud.visible = false
+	outer_hud.request_sheet.connect(_on_request_sheet)
+	outer_hud.toggle_more_requested.connect(func() -> void:
+		outer_hud.set_more_open(not outer_hud.more_open)
+	)
+	ui_layer.add_child(outer_hud)
+
+	sheet_host = _make_overlay_host("SheetHost")
+	ui_layer.add_child(sheet_host)
+
+	chat_drawer = ChatDrawer.new()
+	chat_drawer.visible = false
+	chat_drawer.on_close_cb = func() -> void: set_active_sheet("")
+	ui_layer.add_child(chat_drawer)
+
+	dialogue_host = _make_overlay_host("DialogueHost")
+	ui_layer.add_child(dialogue_host)
+
+	prompt_host = _make_overlay_host("PromptHost")
+	ui_layer.add_child(prompt_host)
+
+	get_viewport().size_changed.connect(func() -> void: UIKit.mark_dirty())
+	RenderingServer.frame_post_draw.connect(_on_frame_post_draw)
+
+	# Sync initial frame-0 snapshot immediately
+	_poll_snapshot_delta()
+
+func _make_overlay_host(node_name: String) -> Control:
+	var c := Control.new()
+	c.name = node_name
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		var f := Engine.get_process_frames()
+		if f == last_back_frame:
+			return
+		last_back_frame = f
+		if not _handle_back():
+			get_tree().quit()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		get_tree().quit()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		ui_touch_hold_sec = 0.18 if st.pressed else 0.0
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			ui_touch_hold_sec = 0.18 if mb.pressed else 0.0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke := event as InputEventKey
+		if ke.pressed and not ke.echo and (ke.keycode == KEY_ESCAPE or ke.keycode == KEY_BACK):
+			var f := Engine.get_process_frames()
+			if f == last_back_frame:
+				get_viewport().set_input_as_handled()
+				return
+			last_back_frame = f
+			if _handle_back():
+				get_viewport().set_input_as_handled()
+
+func _on_request_sheet(sheet_name: Variant) -> void:
+	outer_hud.set_more_open(false)
+	var next_s := "" if sheet_name == null else str(sheet_name)
+	set_active_sheet(next_s)
+
+func set_active_sheet(next_sheet: String) -> void:
+	if active_sheet == next_sheet:
+		return
+	active_sheet = next_sheet
+	UIKit.prev_hud_rects.clear()
+	UIKit.prev_hud_texts.clear()
+	if next_sheet != "":
+		primary_sheets.on_open_sheet(next_sheet)
+		secondary_sheets.on_open_sheet(next_sheet)
+		utility_sheets.on_open_sheet(next_sheet)
+	if bridge != null:
+		bridge.set_active_sheet(active_sheet if active_sheet != "" else "none")
+	sheet_needs_rebuild = true
+	_sync_sheet_layers(true)
+	UIKit.mark_dirty()
+
+func rerender_active_sheet() -> void:
+	UIKit.prev_hud_rects.clear()
+	UIKit.prev_hud_texts.clear()
+	sheet_needs_rebuild = true
+	_sync_sheet_layers(true)
+	UIKit.mark_dirty()
+
+func _process(delta: float) -> void:
+	if bridge == null:
+		return
+
+	if ui_touch_hold_sec > 0.0:
+		ui_touch_hold_sec = maxf(0.0, ui_touch_hold_sec - delta)
+
+	bridge.tick(delta)
+	if audio_mgr != null:
+		audio_mgr.poll(bridge)
+	UIKit.pump_async_textures()
+
+	var pck_path := str(bridge.take_pending_pck_path())
+	if pck_path != "":
+		var loaded_ok := ProjectSettings.load_resource_pack(pck_path, true)
+		bridge.report_pck_loaded(pck_path, loaded_ok)
+
+	if bridge.consume_back_request():
+		_handle_back()
+
+	_poll_snapshot_delta()
+	if sheet_needs_rebuild and ui_touch_hold_sec <= 0.0:
+		_sync_sheet_layers()
+	_apply_pending_input_fills()
+
+	if bridge.is_e2e_active():
+		var scrolls: PackedStringArray = bridge.take_hud_scrolls()
+		for hid in scrolls:
+			if not deferred_scrolls.has(hid):
+				deferred_scrolls.append(hid)
+		if not deferred_scrolls.is_empty():
+			var still_pending: Array[String] = []
+			for hid in deferred_scrolls:
+				if not UIKit.scroll_to_hud(hid) and UIKit.hud_controls.has(hid):
+					still_pending.append(hid)
+			deferred_scrolls = still_pending
+		hud_export_timer += delta
+		var vp := get_viewport()
+		var vp_sz := vp.get_visible_rect().size
+		var win_sz := Vector2(DisplayServer.window_get_size())
+		if win_sz.x <= 0.0 or win_sz.y <= 0.0:
+			win_sz = vp_sz
+		bridge.update_render_report(vp_sz.x, vp_sz.y, win_sz.x, win_sz.y, Engine.get_frames_per_second())
+
+func _on_frame_post_draw() -> void:
+	if bridge == null or not bridge.is_e2e_active():
+		return
+	if UIKit.layout_dirty or hud_export_timer >= 0.20:
+		hud_export_timer = 0.0
+		UIKit.export_hud_to_bridge(get_viewport())
+
+func _poll_snapshot_delta() -> void:
+	var raw := str(bridge.poll_snapshot_json(last_rev))
+	if raw == "":
+		# Even when snapshot rev hasn't changed, keep online updater progress live during hot-update!
+		if not UIKit.b(snap, "inGame", false) and pregame_view.visible:
+			var upd_raw := str(bridge.updater_state_json())
+			var upd_parsed: Variant = JSON.parse_string(upd_raw)
+			if typeof(upd_parsed) == TYPE_DICTIONARY and UIKit.s(upd_parsed, "phase") != "idle":
+				pregame_view.sync_session(UIKit.dict(snap, "session"), upd_parsed)
+		return
+
+	var parsed: Variant = JSON.parse_string(raw)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var delta_d: Dictionary = parsed
+	last_rev = UIKit.i(delta_d, "rev", last_rev)
+
+	var was_in_game := UIKit.b(snap, "inGame", false)
+	var now_in_game := UIKit.b(delta_d, "inGame", was_in_game)
+	if snap.is_empty() or was_in_game != now_in_game:
+		snap = delta_d.duplicate()
+		if not now_in_game:
+			active_sheet = ""
+			outer_hud.set_more_open(false)
+			prev_has_shop = false
+			prev_has_storage = false
+			prev_has_workshop = false
+			prev_has_trade = false
+			prev_has_vending_buyer = false
+	else:
+		for k in delta_d.keys():
+			snap[k] = delta_d[k]
+
+	if not now_in_game or not UIKit.has_dict(snap, "hero"):
+		if not pregame_view.visible:
+			pregame_view.visible = true
+			pregame_view.last_sig = ""
+			UIKit.mark_dirty()
+		outer_hud.visible = false
+		chat_drawer.visible = false
+		UIKit.clear_children(sheet_host)
+		UIKit.clear_children(dialogue_host)
+		UIKit.clear_children(prompt_host)
+		last_convo_sig = ""
+		last_prompt_sig = ""
+		$WorldStage.visible = false
+		$WorldStage.ui_blocking = true
+		var upd_d: Variant = JSON.parse_string(str(bridge.updater_state_json()))
+		pregame_view.sync_session(
+			UIKit.dict(snap, "session"),
+			upd_d if typeof(upd_d) == TYPE_DICTIONARY else {}
+		)
+		return
+
+	# In-game UI
+	if not $WorldStage.visible:
+		$WorldStage.visible = true
+	if pregame_view.visible:
+		pregame_view.visible = false
+		UIKit.mark_dirty()
+	if not outer_hud.visible:
+		outer_hud.visible = true
+		UIKit.mark_dirty()
+
+	# Server-pushed auto-open sheet rules (mirrors `main.tsx` 1:1)
+	var has_shop := UIKit.has_dict(snap, "shop")
+	var has_storage := UIKit.b(UIKit.dict(snap, "storage"), "open")
+	var has_workshop := UIKit.b(UIKit.dict(snap, "workshop"), "open")
+	var has_trade := UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
+	var has_vending_buyer := UIKit.b(UIKit.dict(snap, "vending"), "buyerOpen")
+
+	if has_shop and not prev_has_shop:
+		set_active_sheet("shop")
+	elif not has_shop and prev_has_shop and active_sheet == "shop":
+		set_active_sheet("")
+
+	if has_storage and not prev_has_storage:
+		set_active_sheet("storage")
+	elif not has_storage and prev_has_storage and active_sheet == "storage":
+		set_active_sheet("")
+
+	if has_workshop and not prev_has_workshop:
+		set_active_sheet("craft")
+	if has_trade and not prev_has_trade:
+		set_active_sheet("social")
+	if has_vending_buyer and not prev_has_vending_buyer:
+		set_active_sheet("vending")
+
+	prev_has_shop = has_shop
+	prev_has_storage = has_storage
+	prev_has_workshop = has_workshop
+	prev_has_trade = has_trade
+	prev_has_vending_buyer = has_vending_buyer
+
+	outer_hud.sync_hud(snap, active_sheet)
+
+	if _delta_affects_sheet(active_sheet, delta_d):
+		sheet_needs_rebuild = true
+	_sync_sheet_layers()
+	_sync_dialogue_and_prompt()
+
+	$WorldStage.ui_blocking = (
+		active_sheet != ""
+		or UIKit.has_dict(snap, "convo")
+		or UIKit.has_dict(snap, "prompt")
+	)
+
+func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
+	if sheet_id == "":
+		return false
+	match sheet_id:
+		"chat":
+			return delta_d.has("chat")
+		"tasks":
+			return delta_d.has("tasks")
+		"character":
+			return delta_d.has("character") or delta_d.has("hero")
+		"skills":
+			return delta_d.has("skills") or delta_d.has("quickSkills")
+		"bag":
+			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems")
+		"craft":
+			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
+		"map":
+			if delta_d.has("minimap"):
+				return not secondary_sheets.sync_map_live(snap)
+			return false
+		"shop":
+			return delta_d.has("shop") or delta_d.has("bag")
+		"storage":
+			return delta_d.has("storage") or delta_d.has("bag")
+		"social", "guild":
+			return delta_d.has("social") or delta_d.has("bag")
+		"vending":
+			return delta_d.has("vending") or delta_d.has("bag")
+		"activity":
+			return delta_d.has("activity")
+		"mail":
+			return delta_d.has("mailbox")
+		"assistant":
+			return delta_d.has("assistant")
+		"ranking":
+			return delta_d.has("ranking")
+		"log":
+			return delta_d.has("playerLog")
+		"settings":
+			return delta_d.has("settings")
+	return true
+
+func _sync_sheet_layers(force: bool = false) -> void:
+	if active_sheet == "chat":
+		UIKit.clear_children(sheet_host, true)
+		var was_vis := chat_drawer.visible
+		chat_drawer.visible = true
+		if force or not was_vis or (ui_touch_hold_sec <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+			chat_drawer.sync_chat(UIKit.dict(snap, "chat"))
+		sheet_needs_rebuild = false
+		return
+
+	if chat_drawer.visible:
+		chat_drawer.visible = false
+		UIKit.mark_dirty()
+
+	if active_sheet == "":
+		if sheet_host.get_child_count() > 0:
+			UIKit.clear_children(sheet_host, true)
+		last_built_sheet = ""
+		sheet_needs_rebuild = false
+		return
+
+	if not sheet_needs_rebuild:
+		return
+	if (
+		not force
+		and sheet_host.get_child_count() > 0
+		and last_built_sheet == active_sheet
+		and (ui_touch_hold_sec > 0.0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	):
+		return
+	sheet_needs_rebuild = false
+	last_built_sheet = active_sheet
+
+	var close_cb := func() -> void: set_active_sheet("")
+	var open_cb := func(s: String) -> void: set_active_sheet(s)
+	var rerender_cb := func() -> void: rerender_active_sheet()
+
+	match active_sheet:
+		"tasks":
+			primary_sheets.build_tasks(sheet_host, snap, close_cb, rerender_cb)
+		"character":
+			primary_sheets.build_character(sheet_host, snap, close_cb)
+		"skills":
+			primary_sheets.build_skills(sheet_host, snap, close_cb, rerender_cb)
+		"bag":
+			primary_sheets.build_bag(sheet_host, snap, close_cb, open_cb, rerender_cb)
+		"craft":
+			secondary_sheets.build_craft(sheet_host, snap, close_cb, rerender_cb)
+		"map":
+			secondary_sheets.build_map_search(sheet_host, snap, bridge, close_cb, rerender_cb)
+		"shop":
+			if UIKit.has_dict(snap, "shop"):
+				secondary_sheets.build_shop(sheet_host, snap, close_cb, rerender_cb)
+			else:
+				UIKit.clear_children(sheet_host)
+		"storage":
+			secondary_sheets.build_storage(sheet_host, snap, close_cb)
+		"social", "guild":
+			secondary_sheets.build_social(
+				sheet_host,
+				snap,
+				"guild" if active_sheet == "guild" else "team",
+				open_cb,
+				close_cb,
+				rerender_cb
+			)
+		"vending":
+			secondary_sheets.build_vending(sheet_host, snap, close_cb, rerender_cb)
+		"activity", "mail", "assistant", "ranking", "log", "settings":
+			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb, rerender_cb)
+
+func _sync_dialogue_and_prompt() -> void:
+	if UIKit.has_dict(snap, "convo"):
+		var convo := UIKit.dict(snap, "convo")
+		var csig := JSON.stringify(convo)
+		if csig != last_convo_sig:
+			last_convo_sig = csig
+			secondary_sheets.build_dialogue(dialogue_host, convo)
+	elif last_convo_sig != "":
+		last_convo_sig = ""
+		UIKit.clear_children(dialogue_host, true)
+
+	if UIKit.has_dict(snap, "prompt"):
+		var pr := UIKit.dict(snap, "prompt")
+		var psig := JSON.stringify(pr)
+		if psig != last_prompt_sig:
+			last_prompt_sig = psig
+			utility_sheets.build_prompt(prompt_host, pr)
+	elif last_prompt_sig != "":
+		last_prompt_sig = ""
+		UIKit.clear_children(prompt_host, true)
+
+func _apply_pending_input_fills() -> void:
+	var fills: Array = bridge.take_input_fills()
+	if fills.is_empty():
+		return
+	for item in fills:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var d: Dictionary = item
+		var hud_id := UIKit.s(d, "hudId")
+		var val := UIKit.s(d, "value")
+		if hud_id == "chat.send_ch":
+			chat_drawer.set_send_channel(val.to_int())
+			if active_sheet == "chat":
+				chat_drawer.sync_chat(UIKit.dict(snap, "chat"))
+			continue
+		if hud_id == "world.sim_pinch":
+			var parts := val.split(",")
+			if parts.size() >= 2:
+				var d0 := maxf(20.0, parts[0].to_float())
+				var d1 := maxf(20.0, parts[1].to_float())
+				var center := get_viewport().get_visible_rect().size * 0.5
+				var vp := get_viewport()
+				var t0_dn := InputEventScreenTouch.new()
+				t0_dn.index = 0
+				t0_dn.pressed = true
+				t0_dn.position = center - Vector2(d0 * 0.5, 0.0)
+				vp.push_input(t0_dn)
+				var t1_dn := InputEventScreenTouch.new()
+				t1_dn.index = 1
+				t1_dn.pressed = true
+				t1_dn.position = center + Vector2(d0 * 0.5, 0.0)
+				vp.push_input(t1_dn)
+				var dr0 := InputEventScreenDrag.new()
+				dr0.index = 0
+				dr0.position = center - Vector2(d1 * 0.5, 0.0)
+				vp.push_input(dr0)
+				var dr1 := InputEventScreenDrag.new()
+				dr1.index = 1
+				dr1.position = center + Vector2(d1 * 0.5, 0.0)
+				vp.push_input(dr1)
+				var t0_up := InputEventScreenTouch.new()
+				t0_up.index = 0
+				t0_up.pressed = false
+				t0_up.position = dr0.position
+				vp.push_input(t0_up)
+				var t1_up := InputEventScreenTouch.new()
+				t1_up.index = 1
+				t1_up.pressed = false
+				t1_up.position = dr1.position
+				vp.push_input(t1_up)
+			continue
+		var ctrl_v: Variant = UIKit.input_controls.get(hud_id, null)
+		if ctrl_v == null or not is_instance_valid(ctrl_v):
+			# Fallback for pregame login/create fields before or across rebuilds
+			if hud_id == "login.account":
+				UIKit.act("session_account", val)
+			elif hud_id == "login.password":
+				UIKit.act("session_password", val)
+			elif hud_id == "create.name":
+				UIKit.act("session_char_name", val)
+			elif hud_id == "delete.input":
+				UIKit.act("session_delete_name", val)
+			continue
+		if ctrl_v is LineEdit:
+			var le := ctrl_v as LineEdit
+			le.text = val
+			le.text_changed.emit(val)
+		elif ctrl_v is TextEdit:
+			var te := ctrl_v as TextEdit
+			te.text = val
+			te.text_changed.emit()
+
+func _handle_back() -> bool:
+	if snap.is_empty():
+		return false
+	if not UIKit.b(snap, "inGame", false):
+		var sess := UIKit.dict(snap, "session")
+		if UIKit.has_dict(sess, "deletePrompt"):
+			UIKit.act("session_delete_cancel")
+			return true
+		var scr := UIKit.s(sess, "screen")
+		if scr == "create":
+			UIKit.act("session_back_select")
+			return true
+		if scr == "select":
+			UIKit.act("session_back_login")
+			return true
+		return false
+
+	if UIKit.has_dict(snap, "prompt"):
+		UIKit.act("modal_cancel")
+		return true
+	if UIKit.has_dict(snap, "convo"):
+		UIKit.act("dialogue_close")
+		return true
+	if active_sheet != "":
+		if active_sheet == "shop":
+			UIKit.act("shop_close")
+		elif active_sheet == "storage":
+			UIKit.act("storage_close")
+		elif active_sheet == "vending":
+			UIKit.act("vending_close")
+		elif active_sheet == "craft":
+			if UIKit.b(UIKit.dict(snap, "workshop"), "open"):
+				UIKit.act("workshop_close")
+			if UIKit.has_dict(snap, "recycle"):
+				UIKit.act("recycle_close")
+		elif active_sheet == "assistant":
+			var asst := UIKit.dict(snap, "assistant")
+			if UIKit.b(asst, "dirty") and not UIKit.b(asst, "saving"):
+				UIKit.act("assistant_apply")
+		set_active_sheet("")
+		return true
+	if outer_hud.more_open:
+		outer_hud.set_more_open(false)
+		return true
+	return false

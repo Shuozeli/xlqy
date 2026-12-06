@@ -5,7 +5,7 @@ mod crop;
 mod key;
 mod render;
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod build_declaration;
 
 use std::fmt;
@@ -101,7 +101,7 @@ impl From<AssetError> for MountFrameError {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod glow_tests;
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod tests;

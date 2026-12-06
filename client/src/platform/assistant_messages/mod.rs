@@ -12,7 +12,10 @@ fn assistant_running(view: &crate::assistant::AssistantServerStatus) -> bool {
 pub(crate) fn sync_world() {
     let running = assistant_running(&crate::ASSISTANT_SERVER_VIEW.lock().unwrap());
     if let Some(world) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-        world.assistant_running = running;
+        if world.assistant_running != running {
+            world.assistant_running = running;
+            crate::FBS_WORLD_REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
     }
 }
 

@@ -42,7 +42,7 @@ echo "== mirror stage $stage (gzip sidecars)"
 rm -rf "$stage"
 cp -al "$tree" "$stage"
 rm -f "$stage/_headers"
-find "$stage" -maxdepth 3 -type f \( -name '*.wasm' -o -name '*.js' \) ! -path '*/assets/*' |
+find "$stage" -maxdepth 3 -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.pck' \) ! -path '*/assets/*' |
   while read -r file; do gzip -9 -n -c "$file" > "$file.gz"; done
 
 remote() { ssh -o BatchMode=yes "$target" "$@"; }
@@ -59,7 +59,7 @@ rm -rf "$stage"
 
 echo "== check $base"
 python3 - "$tree" "$base" <<'EOF'
-import re, sys, urllib.request
+import hashlib, re, sys, urllib.request
 tree, base = sys.argv[1], sys.argv[2].rstrip("/")
 def get(path, headers=None):
     request = urllib.request.Request(base + path, headers={"User-Agent": "xlqy-mirror-check", **(headers or {})})
@@ -77,5 +77,12 @@ assert headers.get("Content-Type") == "application/wasm", headers.get("Content-T
 assert headers.get("Access-Control-Allow-Origin") == "*", "no CORS header"
 status, headers, body = get(path, {"Range": "bytes=10-"})
 assert status == 206 and len(body) == int(size) - 10, f"Range answered {status} with {len(body)} bytes"
+pck_meta = re.search(rb'<meta name="xlqy-godot-pck" content="([^"]*)">', page)
+if pck_meta:
+    pck_fields = pck_meta.group(1).decode().split()
+    pck_rel, pck_size, pck_sha = pck_fields[0], int(pck_fields[1]), pck_fields[2]
+    status, headers, body = get("/" + pck_rel)
+    assert status == 200 and len(body) == pck_size and hashlib.sha256(body).hexdigest() == pck_sha, f"{pck_rel} differs"
+    assert headers.get("Access-Control-Allow-Origin") == "*", "no CORS header on godot pck"
 print(f"mirror ok: page + {path} ({size} B) + Range 206")
 EOF

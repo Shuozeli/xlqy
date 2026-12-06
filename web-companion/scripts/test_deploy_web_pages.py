@@ -111,3 +111,30 @@ def test_a_companion_page_without_the_meta_names_no_index(tmp_path: Path) -> Non
 
     # Assert
     assert named is None
+
+
+def test_godot_pck_cache_rules_and_new_only_plan(tmp_path: Path) -> None:
+    # Arrange
+    named_pck = "godot/main-0123456789abcdef.pck"
+    tree = tree_with_named_index(tmp_path)
+    (tree / "godot").mkdir(parents=True)
+    (tree / "godot/main.pck").write_bytes(b"GDPC")
+    (tree / named_pck).write_bytes(b"GDPC")
+    (tree / "index.html").write_text(
+        '<meta name="xlqy-content-index" content="content-index-0123456789abcdef.bin">\n'
+        f'<meta name="xlqy-godot-pck" content="{named_pck} 4 {"0" * 64}">',
+        encoding="utf-8",
+    )
+    previous = {
+        rel: (deploy.pages.file_sha256(str(tree / rel)),)
+        for rel in deploy.pages.tree_files(str(tree))
+    }
+
+    # Act
+    files = deploy.files_to_check("new", str(tree), previous)
+
+    # Assert
+    assert deploy.cache_problems(named_pck, IMMUTABLE) == []
+    assert deploy.cache_problems(named_pck, ZONE_TTL) == [f"Cache-Control {ZONE_TTL!r} (want immutable)"]
+    assert deploy.cache_problems("godot/main.pck", ZONE_TTL) == []
+    assert named_pck in files and "godot/main.pck" in files

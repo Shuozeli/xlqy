@@ -3,6 +3,22 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val gamePkgFile = rootProject.file("../../desktop/electron/package.json")
+val gameVersionName: String = if (gamePkgFile.isFile) {
+    Regex("\"version\"\\s*:\\s*\"([^\"]+)\"")
+        .find(gamePkgFile.readText())
+        ?.groupValues
+        ?.getOrNull(1)
+        ?: "0.8.26"
+} else {
+    "0.8.26"
+}
+val semverParts = gameVersionName.split('.').map { it.toIntOrNull() ?: 0 }
+val gameVersionCode =
+    (semverParts.getOrElse(0) { 0 } * 10000) +
+        (semverParts.getOrElse(1) { 8 } * 100) +
+        semverParts.getOrElse(2) { 26 }
+
 android {
     namespace = "com.xlqy.mobile"
     compileSdk = 35
@@ -11,14 +27,20 @@ android {
         applicationId = "com.xlqy.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = gameVersionCode.coerceAtLeast(1)
+        versionName = gameVersionName
         manifestPlaceholders["appLabel"] = "仙侣奇缘2"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Sign with debug key locally unless an external release signing config is injected.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -26,10 +48,6 @@ android {
         }
         debug {
             isDebuggable = true
-            // Device test builds install beside any other XLQY app on the phone:
-            // the test build (.v2test), and with -PxlqyE2e=true the device-tier
-            // E2E build (.v2e2e, scripts/build-e2e-apk.sh), which talks only to a
-            // local test server and keeps its own storage.
             val e2e = project.findProperty("xlqyE2e") == "true"
             applicationIdSuffix = if (e2e) ".v2e2e" else ".v2test"
             versionNameSuffix = if (e2e) "-v2e2e" else "-v2test"
@@ -37,10 +55,18 @@ android {
         }
     }
 
-    // Keep all offline game asset pack shards & WASM uncompressed inside the APK
-    // for instant O(1) AssetManager.openFd() random-access reads and fast builds.
+    // Keep Godot `.pck` and offline XLPK v1 game asset shards uncompressed inside the APK
+    // for zero-copy `pread64` random access directly from `base.apk`.
     androidResources {
-        noCompress += listOf("pack", "idx", "wasm", "fbs", "webp", "mp3", "wav")
+        noCompress += listOf("pack", "idx", "cfg", "pck", "scn", "gdc", "binary", "fbs", "webp", "mp3", "wav")
+        ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
+    // Store 16KB-aligned native `.so` libraries uncompressed in APK so Android mmaps them directly.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     compileOptions {
@@ -56,5 +82,9 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.fragment:fragment:1.8.6")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
+    debugImplementation(fileTree("libs/debug") { include("*.aar", "**/*.jar") })
+    releaseImplementation(fileTree("libs/release") { include("*.aar", "**/*.jar") })
 }

@@ -210,5 +210,5 @@ fn decimal(raw: &str) -> Result<u32, FrameError> {
     raw.parse().map_err(|_| FrameError::InvalidKey)
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod tests;

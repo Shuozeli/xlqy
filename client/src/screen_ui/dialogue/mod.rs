@@ -1,4 +1,4 @@
-pub(super) mod assets;
+pub(crate) mod assets;
 mod glyph;
 mod keys;
 mod state;

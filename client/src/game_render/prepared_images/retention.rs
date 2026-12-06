@@ -31,6 +31,10 @@ impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
         self.images.get(url)
     }
 
+    pub(crate) fn has_all(&self, urls: &[String]) -> bool {
+        self.pending.is_empty() && urls.iter().all(|url| self.images.contains_key(url))
+    }
+
     pub(crate) fn replace_with(
         &mut self,
         urls: impl IntoIterator<Item = String>,

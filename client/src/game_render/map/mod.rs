@@ -1,3 +1,5 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use bevy::prelude::*;
 
 use crate::movement_sync::WorldView;
@@ -11,6 +13,18 @@ pub(super) use prefetch::warm_portal_destinations;
 mod animation;
 pub(super) use animation::advance_object_animation;
 pub use animation::MapObjectAnimation;
+
+/// Whether the current map's visible ground tiles and on-screen scene objects
+/// have finished loading so lower-priority background warmers may proceed.
+static VIEWPORT_MAP_READY: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn is_viewport_map_ready() -> bool {
+    VIEWPORT_MAP_READY.load(Ordering::Relaxed)
+}
+
+pub(crate) fn reset_viewport_map_ready() {
+    VIEWPORT_MAP_READY.store(false, Ordering::Relaxed);
+}
 
 /// Frame-0 sprite of a static object, or this tick's frame of an animated
 /// one (`KmObj::DrawImage` draws `m_Frame + m_Dir * m_DirFrm`, `m_Dir` = 0).
@@ -92,7 +106,9 @@ pub fn spawn(
             Transform::from_xyz(0.0, 0.0, -900.0),
         ),
     );
+    let mut viewport_settled = false;
     if grid.tile_cols > 0 && grid.tile_rows > 0 && !grid.tile_base.is_empty() {
+        viewport_settled = true;
         let cell_w = grid.world_w / grid.tile_cols as f32;
         let cell_h = grid.world_h / grid.tile_rows as f32;
         let (left, top, right, bottom) = view.rect(camera);
@@ -113,10 +129,14 @@ pub fn spawn(
                 let image = registry.image(assets, url);
                 let x = (col as f32 * cell_w + cell_w * 0.5 - camera.x) * scale;
                 let y = -(row as f32 * cell_h + cell_h * 0.5 - camera.y) * scale;
+                let state = assets.load_state(image.id());
                 if !matches!(
-                    assets.load_state(image.id()),
-                    bevy::asset::LoadState::Loaded
+                    state,
+                    bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
                 ) {
+                    viewport_settled = false;
+                }
+                if !matches!(state, bevy::asset::LoadState::Loaded) {
                     registry.upsert(
                         commands,
                         format!("map.tile-placeholder.{row}.{col}"),
@@ -147,10 +167,12 @@ pub fn spawn(
         }
     } else if !grid.img.is_empty() && grid.world_w > 0.0 {
         let image = registry.image(assets, grid.img.clone());
-        if !matches!(
-            assets.load_state(image.id()),
-            bevy::asset::LoadState::Loaded
-        ) {
+        let state = assets.load_state(image.id());
+        viewport_settled = matches!(
+            state,
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        );
+        if !matches!(state, bevy::asset::LoadState::Loaded) {
             let (c0, c1, r0, r1) = fallback_grid_range(camera, view);
             for row in r0..=r1 {
                 for col in c0..=c1 {
@@ -220,13 +242,19 @@ pub fn spawn(
         };
         if !intersects_view(x1, y1, x2, y2, near) {
             continue;
-        }
+        };
         let Some(reference) = crate::scene_object_sprite(object) else {
             continue;
         };
         let key = format!("map.ground.{index}");
         let at = (true, index);
         let image = object_image(assets, registry, animation, at, object, reference, &key);
+        if !matches!(
+            assets.load_state(image.id()),
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        ) {
+            viewport_settled = false;
+        }
         let size = Vec2::new(x2 - x1, y2 - y1) * scale;
         let x = ((x1 + x2) * 0.5 - camera.x) * scale;
         let y = -((y1 + y2) * 0.5 - camera.y) * scale;
@@ -254,13 +282,19 @@ pub fn spawn(
         };
         if !intersects_view(x1, y1, x2, y2, near) {
             continue;
-        }
+        };
         let Some(reference) = crate::scene_object_sprite(object) else {
             continue;
         };
         let key = format!("map.scene.{index}");
         let at = (false, index);
         let image = object_image(assets, registry, animation, at, object, reference, &key);
+        if !matches!(
+            assets.load_state(image.id()),
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        ) {
+            viewport_settled = false;
+        }
         let size = Vec2::new(x2 - x1, y2 - y1) * scale;
         let x = ((x1 + x2) * 0.5 - camera.x) * scale;
         let y = -((y1 + y2) * 0.5 - camera.y) * scale;
@@ -277,9 +311,22 @@ pub fn spawn(
             ),
         );
     }
-    // Queue off-screen halo prefetch AFTER all visible viewport tiles and
-    // scene objects have already been requested so visible art loads first.
-    registry.prepare_map_images(assets, prefetch::frame_urls_in(grid, (camera, view), objects));
+    VIEWPORT_MAP_READY.store(viewport_settled, Ordering::Relaxed);
+    // Start speculative off-screen halo prefetch ONLY once all visible viewport
+    // ground tiles and scene objects have settled, so 512 off-screen halo
+    // images never starve visible ground tiles in FIFO fetch/decode queues.
+    if viewport_settled {
+        let halo_key = (
+            grid.loaded_for.clone(),
+            (camera.x / 96.0).floor() as i32,
+            (camera.y / 96.0).floor() as i32,
+            (view.zoom() * 100.0).round() as u8,
+            grid.obj_ground.len() + grid.obj_scene.len(),
+        );
+        registry.refresh_map_halo(assets, halo_key, || {
+            prefetch::frame_urls_in(grid, (camera, view), objects)
+        });
+    }
 }
 
 #[cfg(test)]

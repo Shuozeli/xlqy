@@ -43,8 +43,26 @@ pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
         .set(ImagePlugin {
             default_sampler: pixel_art_sampler(),
         })
+        .add(GpuAtlasLimitPlugin)
         // Last: its panic hook wraps the engine's (see runtime/crash_report).
         .add(crate::runtime::crash_report::CrashReportPlugin)
+}
+
+struct GpuAtlasLimitPlugin;
+
+impl bevy::app::Plugin for GpuAtlasLimitPlugin {
+    fn build(&self, app: &mut bevy::app::App) {
+        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
+            render_app.add_systems(
+                bevy::render::RenderStartup,
+                |device: bevy::ecs::system::Res<bevy::render::renderer::RenderDevice>| {
+                    crate::game_render::sprite::set_max_direct_atlas_side(
+                        device.limits().max_texture_dimension_2d,
+                    );
+                },
+            );
+        }
+    }
 }
 
 /// The default sampler of every world image (map tiles, actor and effect
@@ -76,7 +94,12 @@ pub(crate) const UPLOAD_BYTES_PER_FRAME: usize = 24 * 1024 * 1024;
 
 /// The per-frame GPU upload budget resource.
 pub(crate) fn upload_budget() -> bevy::render::render_asset::RenderAssetBytesPerFrame {
-    bevy::render::render_asset::RenderAssetBytesPerFrame::new(UPLOAD_BYTES_PER_FRAME)
+    let bytes = if crate::runtime_config::is_mobile_hud() {
+        8 * 1024 * 1024
+    } else {
+        UPLOAD_BYTES_PER_FRAME
+    };
+    bevy::render::render_asset::RenderAssetBytesPerFrame::new(bytes)
 }
 
 #[cfg(test)]

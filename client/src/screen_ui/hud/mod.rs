@@ -2,8 +2,8 @@ pub(crate) mod action_buttons;
 pub(crate) mod activity_shortcuts;
 pub(crate) mod assets;
 mod bottom;
-mod cast;
-mod chat;
+pub(crate) mod cast;
+pub(crate) mod chat;
 pub(crate) mod cooldown_clock;
 pub(crate) mod daily_tracker;
 pub(crate) mod fireworks;
@@ -11,16 +11,16 @@ pub(crate) mod location;
 pub(crate) mod mailbox_button;
 pub(crate) mod minimap;
 pub mod model;
-mod player_menu;
+pub(crate) mod player_menu;
 
 /// Source origin of the 800x65 bottom status panel (Status.cpp). Shared by
 /// the renderer and the structured HUD contract.
 pub(crate) const BOTTOM_Y: f32 = 535.0;
-mod popups;
+pub(crate) mod popups;
 mod quick_hint;
 mod quick_items;
 mod server_label;
-mod status;
+pub(crate) mod status;
 mod team_list;
 mod tooltip;
 mod top;

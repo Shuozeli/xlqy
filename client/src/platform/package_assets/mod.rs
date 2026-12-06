@@ -7,28 +7,29 @@
 //! map lookups are typed tables generated at build time; no runtime JSON is
 //! read.
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod build_budget;
-#[cfg(any(target_arch = "wasm32", test))]
+#[allow(dead_code)]
 pub mod content_index;
 /// Bounded egui byte cache used by the native `xlqy://` loader.
-#[cfg(any(not(target_arch = "wasm32"), test))]
+#[cfg(all(any(not(target_arch = "wasm32"), test), not(feature = "godot_host")))]
+#[allow(dead_code)]
 pub mod egui_cache;
 /// Bounded decoded `ColorImage` cache for the non-blocking browser egui loader.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod egui_image_cache;
 pub mod frames;
 mod maps;
-#[cfg(any(target_arch = "wasm32", test))]
+#[allow(dead_code)]
 mod memory;
 pub(crate) mod reference;
 mod request;
 pub mod sheet_cache;
-#[cfg(any(target_arch = "wasm32", test))]
+#[allow(dead_code)]
 pub mod stream;
 
 pub use maps::map_file;
-#[cfg(any(target_arch = "wasm32", test))]
+#[allow(unused_imports)]
 pub use memory::MemoryPackage;
 pub use reference::{ActorCategory, AssetReference};
 pub use request::{PackageRequest, RequestError};
@@ -165,5 +166,5 @@ pub fn generated_sprite_uri(
     .map(|key| key.uri())
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod tests;

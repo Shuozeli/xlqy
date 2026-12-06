@@ -4,10 +4,11 @@ version = "0.1.0"
 edition = "2021"
 
 [workspace]
-members = ["crates/app", "crates/core", "crates/movement", "crates/testkit", "crates/web-facade", "crates/wire"]
+members = ["crates/app", "crates/core", "crates/godot-client", "crates/godot-client/bevy-shim", "crates/movement", "crates/testkit", "crates/web-facade", "crates/wire"]
 
 [features]
 default = []
+godot_host = []
 
 [dependencies]
 xlqy-app = { path = "crates/app" }

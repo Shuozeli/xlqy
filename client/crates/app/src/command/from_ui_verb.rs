@@ -3,7 +3,7 @@
 use xlqy_core::{EquipSlot, TradeAct};
 
 use super::from_ui_args::{argument_index, index, stat};
-use super::{ClientCommand, CommandError, FriendRelationKind, TeamCommand};
+use super::{ClientCommand, CommandError, FriendRelationKind, TaskCommandKind, TeamCommand};
 
 pub(super) fn verb_command(
     verb: String,
@@ -228,6 +228,11 @@ pub(super) fn verb_command(
                 accept: verb == "tradeaccept",
             })
         }
+        "abandon_task" if !arg.trim().is_empty() => Ok(ClientCommand::TaskCommand {
+            task_id: arg.trim().to_owned(),
+            kind: TaskCommandKind::Reset,
+            expected_revision: idx,
+        }),
         _ => Err(CommandError::UnsupportedAction { verb }),
     }
 }

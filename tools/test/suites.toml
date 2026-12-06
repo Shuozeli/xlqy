@@ -54,7 +54,7 @@ ci_job = "rust-server"
 id = "client-shared"
 tier = "pr"
 category = "rules"
-title = "Client shared crates: core, app, wire, web-facade, testkit"
+title = "Client shared crates: core, app, wire, godot-client, web-facade, testkit"
 cwd = "client"
 run = [["cargo", "test", "--release", "--workspace", "--exclude", "xlqy-bevy"]]
 needs = ["cargo"]
@@ -102,6 +102,20 @@ title = "Web loader of the Bevy WASM client"
 cwd = "client/web"
 run = [["node", "--test", "loading.test.mjs"]]
 needs = ["node"]
+minutes = 1
+ci_job = "javascript"
+
+[[suite]]
+id = "mobile-pack"
+tier = "pr"
+category = "platform"
+title = "Android XLPK v1 asset packager & release metadata gates"
+cwd = "mobile"
+run = [
+  ["pnpm", "install", "--frozen-lockfile"],
+  ["pnpm", "test"],
+]
+needs = ["pnpm", "node"]
 minutes = 1
 ci_job = "javascript"
 

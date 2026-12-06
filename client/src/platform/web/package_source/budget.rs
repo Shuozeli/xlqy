@@ -10,7 +10,9 @@ use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use crate::package_assets::build_budget::{FrameBudget, WASM_FRAME_BUDGET_MS};
+use crate::package_assets::build_budget::{
+    FrameBudget, WASM_FRAME_BUDGET_MS, WASM_INITIAL_MAP_BUDGET_MS,
+};
 use crate::package_assets::stream::waiters::WaiterList;
 
 thread_local! {
@@ -27,7 +29,16 @@ pub(crate) fn now_ms() -> f64 {
 /// Bevy `First` system: a new rendered frame restores the budget and wakes
 /// tasks suspended waiting for the next frame.
 pub fn begin_frame() {
-    BUDGET.with(|budget| budget.borrow_mut().begin_frame());
+    let limit = if crate::game_render::map::is_viewport_map_ready() {
+        WASM_FRAME_BUDGET_MS
+    } else {
+        WASM_INITIAL_MAP_BUDGET_MS
+    };
+    BUDGET.with(|budget| {
+        let mut budget = budget.borrow_mut();
+        budget.set_limit_ms(limit);
+        budget.begin_frame();
+    });
     NEXT_FRAME_WAITERS.with(|waiters| {
         waiters.borrow_mut().wake_all();
     });

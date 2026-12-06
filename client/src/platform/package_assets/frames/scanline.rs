@@ -151,6 +151,7 @@ mod tests {
         assert_eq!(rgba, vec![5, 6, 7, 8]);
     }
 
+    #[cfg(not(feature = "godot_host"))]
     #[test]
     fn packaged_player_shadow_layers_decode() {
         // Arrange: the two non-RGBA formats found in assets/player.

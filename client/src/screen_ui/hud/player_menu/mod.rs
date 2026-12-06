@@ -12,7 +12,7 @@ mod tests;
 
 const ITEM: (f32, f32) = (40.0, 15.0);
 
-pub(super) fn draw(
+pub(crate) fn draw(
     ui: &mut egui::Ui,
     frame: &mut HudFrame<'_>,
     world: &ui::WorldSnapshot,

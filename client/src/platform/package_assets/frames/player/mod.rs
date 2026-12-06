@@ -64,11 +64,11 @@ struct Variant {
 
 include!(concat!(env!("OUT_DIR"), "/native_player_manifest.rs"));
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 #[path = "build_declaration.rs"]
 mod build_declaration;
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod tests;
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod weapon_effect_tests;
