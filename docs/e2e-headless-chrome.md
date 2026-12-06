@@ -156,7 +156,7 @@ one of them timed out waiting 45 s for its map under the CPU contention.
 | `XLQY_E2E_CHROME_PORT` | `9223` | Host loopback port. |
 | `XLQY_E2E_CHROME_NAME` | `xlqy-e2e-chrome` | Container name. |
 | `XLQY_E2E_CHROME_WINDOW` | `1280,800` | Window size `W,H`. |
-| `XLQY_E2E_CHROME_MEMORY` | `6g` | Container memory limit. Under 4 GiB, the multi-tab suites (`world_zoom`, `movement_interrupts`) lost renderers to the kernel OOM killer when a tab navigated to a new login. Each parallel lane gets the same limit, so two lanes need about 12 GiB in the Docker VM, or a lower value. |
+| `XLQY_E2E_CHROME_MEMORY` | `8g` | Container memory limit. Under 4 GiB, the multi-tab suites (`world_zoom`, `movement_interrupts`) lost renderers to the kernel OOM killer when a tab navigated to a new login. One browser kept across all 16 browser suites peaked at about 7 GB, so 6 GiB lost a renderer partway through a full pass. Each parallel lane gets the same limit, so two lanes need about 16 GiB in the Docker VM, or a lower value. |
 | `XLQY_E2E_CHROME_CPUS` | no limit | Container CPU limit (for example `4`) to keep the host responsive, at some frame rate. |
 | `XLQY_E2E_CHROME_TZ` | host zone | Browser time zone. |
 | `XLQY_E2E_CHROME_LANG` | `en-US` | Browser UI language. |
@@ -175,8 +175,8 @@ one of them timed out waiting 45 s for its map under the CPU contention.
   environment.
 - **A tab stops answering mid-suite:** this shows up as a `wait-until` that
   outlives its own timeout, a page-state dump that fails, or "failed to
-  reattach tab". The container probably reached its memory limit and the
-  kernel killed a renderer. Check
+  reattach tab", or a login stuck on 正在登录服务器. The container probably
+  reached its memory limit and the kernel killed a renderer. Check
   `docker exec xlqy-e2e-chrome grep oom_kill /sys/fs/cgroup/memory.events`
   (the count since the container started). If it is above 0, raise
   `XLQY_E2E_CHROME_MEMORY`.
