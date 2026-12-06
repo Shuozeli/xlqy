@@ -84,13 +84,13 @@ func on_open_sheet(sheet_id: String) -> void:
 
 func _build_stage_selector(ws: Dictionary, snap: Dictionary) -> Control:
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(310, 0)
+	sc.custom_minimum_size = Vector2(340, 0)
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 5)
+	v.add_theme_constant_override("separation", 7)
 	sc.add_child(v)
-	v.add_child(UIKit.label("轻触选择目标装备", 12, UIKit.COL_GOLD))
+	v.add_child(UIKit.label("轻触选择目标装备", 13, UIKit.COL_GOLD))
 
 	var ws_open := UIKit.b(ws, "open")
 	for eq_v in UIKit.arr(snap, "equip"):
@@ -104,11 +104,11 @@ func _build_stage_selector(ws: Dictionary, snap: Dictionary) -> Control:
 			"[穿戴·%s] %s%s" % [UIKit.s(eq, "label"), UIKit.s(it, "name"), (" +%d" % enc) if enc > 0 else ""],
 			"craft.eq.%d" % sidx,
 			"default",
-			12,
-			38.0
+			14,
+			46.0
 		)
 		eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		UIKit.attach_btn_icon(eb, UIKit.s(it, "icon"), Vector2(24, 24), 36)
+		UIKit.attach_btn_icon(eb, UIKit.s(it, "icon"), Vector2(28, 28), 42)
 		eb.pressed.connect(func() -> void:
 			if ws_open:
 				UIKit.act("workshop_select", "Equip:%d" % sidx)
@@ -127,11 +127,11 @@ func _build_stage_selector(ws: Dictionary, snap: Dictionary) -> Control:
 			"[行囊] %s%s" % [UIKit.s(it, "name"), (" +%d" % enc) if enc > 0 else ""],
 			"craft.bag.%d" % sl,
 			"default",
-			12,
-			38.0
+			14,
+			46.0
 		)
 		bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(24, 24), 36)
+		UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(28, 28), 42)
 		bb.pressed.connect(func() -> void:
 			if ws_open:
 				UIKit.act("workshop_select", "Bag:%d" % sl)
@@ -254,10 +254,10 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 
 		var ae := UIKit.dict(ws, "autoEnhance")
 		var bot := HBoxContainer.new()
-		bot.add_theme_constant_override("separation", 8)
+		bot.add_theme_constant_override("separation", 10)
 		rv.add_child(bot)
 
-		var st_inc := UIKit.btn("目标+%d" % auto_star, "craft.auto_star_inc", "default", 12, 38.0)
+		var st_inc := UIKit.btn("目标+%d" % auto_star, "craft.auto_star_inc", "default", 14, 46.0)
 		st_inc.pressed.connect(func() -> void:
 			auto_star = (auto_star % 12) + 1
 			st_inc.text = "目标+%d" % auto_star
@@ -266,17 +266,17 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		bot.add_child(st_inc)
 
 		if UIKit.b(ae, "running"):
-			var astop := UIKit.btn("■ 停止自动 (%d次)" % UIKit.i(ae, "attempts"), "craft.auto_stop", "danger", 13, 38.0)
+			var astop := UIKit.btn("■ 停止自动 (%d次)" % UIKit.i(ae, "attempts"), "craft.auto_stop", "danger", 15, 46.0)
 			astop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			astop.pressed.connect(func() -> void: UIKit.act("auto_enhance_stop"))
 			bot.add_child(astop)
 		else:
-			var astart := UIKit.btn("⚡ 自动强化", "craft.auto_start", "jade", 13, 38.0)
+			var astart := UIKit.btn("⚡ 自动强化", "craft.auto_start", "jade", 15, 46.0)
 			astart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			astart.pressed.connect(func() -> void: UIKit.act("auto_enhance_start", "", auto_star))
 			bot.add_child(astart)
 
-		var ebtn := UIKit.btn("✨ 单次淬炼", "craft.enhance_btn", "gold", 13, 38.0)
+		var ebtn := UIKit.btn("✨ 单次淬炼", "craft.enhance_btn", "gold", 15, 46.0)
 		ebtn.disabled = not UIKit.b(enh, "canEnhance")
 		ebtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ebtn.pressed.connect(func() -> void: UIKit.act("workshop_enhance"))
@@ -508,14 +508,14 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.add_child(wrap)
 
-	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 16, 10, "sheet.dialogue")
+	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 12, "sheet.dialogue")
 	card.anchor_left = 0.5
 	card.anchor_right = 0.5
 	card.anchor_top = 1.0
 	card.anchor_bottom = 1.0
-	card.offset_left = -450
-	card.offset_right = 450
-	card.offset_top = -470 if choices.size() > 5 else (-330 if choices.size() > 3 else -245)
+	card.offset_left = -490
+	card.offset_right = 490
+	card.offset_top = -510 if choices.size() > 4 else (-375 if choices.size() > 2 else -270)
 	card.offset_bottom = -12
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.gui_input.connect(func(ev: InputEvent) -> void:
@@ -531,24 +531,26 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	card.add_child(v)
 
 	var head := HBoxContainer.new()
-	head.add_child(UIKit.label(UIKit.s(convo, "speaker", "江湖人物"), 16, UIKit.COL_GOLD))
+	head.add_child(UIKit.label(UIKit.s(convo, "speaker", "江湖人物"), 17, UIKit.COL_GOLD))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	var cls := UIKit.btn("✕", "dialogue.close", "danger", 12, 28.0)
+	var cls := UIKit.btn("✕ 关闭", "dialogue.close", "danger", 14, 38.0)
+	cls.custom_minimum_size = Vector2(66, 38)
 	cls.pressed.connect(func() -> void: UIKit.act("dialogue_close"))
 	head.add_child(cls)
 	v.add_child(head)
 
-	v.add_child(UIKit.wrap_label(UIKit.s(convo, "text"), 13, UIKit.COL_TEXT))
+	v.add_child(UIKit.wrap_label(UIKit.s(convo, "text"), 14, UIKit.COL_TEXT))
 
 	if is_input:
 		var ir := HBoxContainer.new()
-		ir.add_theme_constant_override("separation", 8)
-		var din := UIKit.line_edit(dialogue_input_val, "请输入内容…", "dialogue.input", UIKit.b(convo, "password"), 36.0)
+		ir.add_theme_constant_override("separation", 10)
+		var din := UIKit.line_edit(dialogue_input_val, "请输入内容…", "dialogue.input", UIKit.b(convo, "password"), 44.0)
 		din.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		din.text_changed.connect(func(val: String) -> void: dialogue_input_val = val)
-		var dsub := UIKit.btn("确定", "dialogue.submit", "gold", 13, 36.0)
+		var dsub := UIKit.btn("确定", "dialogue.submit", "gold", 15, 44.0)
+		dsub.custom_minimum_size = Vector2(88, 44)
 		dsub.pressed.connect(func() -> void:
 			var val := din.text if is_instance_valid(din) else dialogue_input_val
 			UIKit.act("dialogue_submit", val)
@@ -558,19 +560,19 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		v.add_child(ir)
 	elif not choices.is_empty():
 		var c_sc := ScrollContainer.new()
-		c_sc.custom_minimum_size = Vector2(0, 180 if choices.size() > 4 else 110)
+		c_sc.custom_minimum_size = Vector2(0, 210 if choices.size() > 4 else 135)
 		c_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		v.add_child(c_sc)
 		var cg := GridContainer.new()
 		cg.columns = 1
 		cg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cg.add_theme_constant_override("h_separation", 6)
-		cg.add_theme_constant_override("v_separation", 4 if choices.size() > 5 else 6)
+		cg.add_theme_constant_override("h_separation", 8)
+		cg.add_theme_constant_override("v_separation", 7)
 		c_sc.add_child(cg)
 		for ch_v in choices:
 			var ch: Dictionary = ch_v
 			var cidx := UIKit.i(ch, "idx")
-			var cb := UIKit.btn("▸ %s" % UIKit.s(ch, "label"), "dialogue.choice.%d" % cidx, "jade", 12, 26.0 if choices.size() > 5 else 34.0)
+			var cb := UIKit.btn("▸ %s" % UIKit.s(ch, "label"), "dialogue.choice.%d" % cidx, "jade", 15, 38.0 if choices.size() > 5 else 44.0)
 			cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cb.pressed.connect(func() -> void: UIKit.act("dialogue_choose", "", cidx))
@@ -578,7 +580,8 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	else:
 		var br := HBoxContainer.new()
 		br.alignment = BoxContainer.ALIGNMENT_END
-		var cont := UIKit.btn("继续对话 ▸", "dialogue.continue", "gold", 13, 36.0)
+		var cont := UIKit.btn("继续对话 ▸", "dialogue.continue", "gold", 15, 46.0)
+		cont.custom_minimum_size = Vector2(136, 46)
 		cont.pressed.connect(func() -> void: UIKit.act("dialogue_continue"))
 		br.add_child(cont)
 		v.add_child(br)
@@ -640,7 +643,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 				continue
 			var px := UIKit.i(p, "x")
 			var py := UIKit.i(p, "y")
-			var pb := UIKit.btn("🌀 前往：%s (%d,%d)" % [to_s, px, py], "map.portal.%d" % pi, "default", 12, 34.0)
+			var pb := UIKit.btn("🌀 前往：%s (%d,%d)" % [to_s, px, py], "map.portal.%d" % pi, "default", 14, 44.0)
 			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			pb.pressed.connect(func() -> void:
 				UIKit.act("walk_to", "", px, py)
@@ -657,7 +660,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 				continue
 			var nx := UIKit.i(npc, "x")
 			var ny := UIKit.i(npc, "y")
-			var nb := UIKit.btn("%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname], "map.npc.%d" % vis_idx, "default", 12, 36.0)
+			var nb := UIKit.btn("%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname], "map.npc.%d" % vis_idx, "default", 14, 44.0)
 			nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			nb.pressed.connect(func() -> void:
 				UIKit.act("auto_find_npc", nname, nx, ny)
@@ -717,8 +720,8 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 6)
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
 		sc.add_child(grid)
 		for it_v in UIKit.arr(shop, "items"):
 			var it: Dictionary = it_v
@@ -727,37 +730,40 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 				"%s  (%d %s)  [购买]" % [UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "银两")],
 				"shop.buy.%d" % idx,
 				"gold" if UIKit.b(it, "available", true) else "default",
-				12,
-				40.0
+				14,
+				50.0
 			)
 			bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(26, 26), 38)
+			UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(30, 30), 44)
 			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			bb.pressed.connect(func() -> void: UIKit.act("shop_buy", "", idx, shop_buy_qty))
 			grid.add_child(bb)
 	else:
 		var lv := VBoxContainer.new()
 		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lv.add_theme_constant_override("separation", 6)
+		lv.add_theme_constant_override("separation", 8)
 		sc.add_child(lv)
 		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
 			var it: Dictionary = it_v
 			var sl := UIKit.i(it, "slot")
 			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", 6)
-			hb.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(26, 26)))
-			var lb := UIKit.label("%s ×%d (售 %d 两)" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.i(it, "salePrice")], 12, UIKit.COL_TEXT)
+			hb.add_theme_constant_override("separation", 8)
+			hb.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(32, 32)))
+			var lb := UIKit.label("%s ×%d (售 %d 两)" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.i(it, "salePrice")], 14, UIKit.COL_TEXT)
 			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(lb)
 			if UIKit.b(it, "unidentified"):
-				var id_b := UIKit.btn("鉴定", "shop.identify.%d" % sl, "jade", 11, 30.0)
+				var id_b := UIKit.btn("鉴定", "shop.identify.%d" % sl, "jade", 14, 42.0)
+				id_b.custom_minimum_size = Vector2(72, 42)
 				id_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "identify", sl, 0))
 				hb.add_child(id_b)
 			if UIKit.i(it, "wearMax") > 0 and UIKit.i(it, "wear") < UIKit.i(it, "wearMax"):
-				var rp_b := UIKit.btn("修理", "shop.repair_bag.%d" % sl, "default", 11, 30.0)
+				var rp_b := UIKit.btn("修理", "shop.repair_bag.%d" % sl, "default", 14, 42.0)
+				rp_b.custom_minimum_size = Vector2(72, 42)
 				rp_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "repair", sl, 0))
 				hb.add_child(rp_b)
-			var sl_b := UIKit.btn("出售", "shop.sell.%d" % sl, "gold", 11, 30.0)
+			var sl_b := UIKit.btn("出售", "shop.sell.%d" % sl, "gold", 14, 42.0)
+			sl_b.custom_minimum_size = Vector2(72, 42)
 			sl_b.pressed.connect(func() -> void: UIKit.act("shop_sell", "", sl, 1))
 			hb.add_child(sl_b)
 			lv.add_child(hb)
@@ -796,8 +802,8 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
 		var it: Dictionary = it_v
 		var sl := UIKit.i(it, "slot")
-		var bb := UIKit.btn("%s\n×%d (存入)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.bag.%d" % sl, "default", 11, 46.0)
-		UIKit.attach_slot_icon(bb, UIKit.s(it, "icon"), Vector2(22, 22))
+		var bb := UIKit.btn("%s\n×%d (存入)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.bag.%d" % sl, "default", 13, 56.0)
+		UIKit.attach_slot_icon(bb, UIKit.s(it, "icon"), Vector2(26, 26))
 		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bb.pressed.connect(func() -> void: UIKit.act("to_storage", "", sl))
 		bag_g.add_child(bb)
@@ -814,29 +820,29 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var st_g := GridContainer.new()
 	st_g.columns = 3
 	st_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	st_g.add_theme_constant_override("h_separation", 6)
-	st_g.add_theme_constant_override("v_separation", 6)
+	st_g.add_theme_constant_override("h_separation", 8)
+	st_g.add_theme_constant_override("v_separation", 8)
 	st_sc.add_child(st_g)
 	for it_v in UIKit.arr(st, "items"):
 		var it: Dictionary = it_v
 		var sl := UIKit.i(it, "slot")
-		var sb := UIKit.btn("%s\n×%d (取出)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.slot.%d" % sl, "jade", 11, 46.0)
-		UIKit.attach_slot_icon(sb, UIKit.s(it, "icon"), Vector2(22, 22))
+		var sb := UIKit.btn("%s\n×%d (取出)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.slot.%d" % sl, "jade", 13, 56.0)
+		UIKit.attach_slot_icon(sb, UIKit.s(it, "icon"), Vector2(26, 26))
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.pressed.connect(func() -> void: UIKit.act("from_storage", "", sl))
 		st_g.add_child(sb)
 
 	var gr := HBoxContainer.new()
-	gr.add_theme_constant_override("separation", 6)
-	var gin := UIKit.line_edit(storage_gold_amt, "银两数额", "storage.gold_input", false, 34.0)
+	gr.add_theme_constant_override("separation", 8)
+	var gin := UIKit.line_edit(storage_gold_amt, "银两数额", "storage.gold_input", false, 44.0)
 	gin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gin.text_changed.connect(func(v: String) -> void: storage_gold_amt = v)
-	var dep := UIKit.btn("存银", "storage.deposit_gold", "default", 12, 34.0)
+	var dep := UIKit.btn("存银", "storage.deposit_gold", "default", 14, 44.0)
 	dep.pressed.connect(func() -> void:
 		var amt := (gin.text if is_instance_valid(gin) else storage_gold_amt).to_int()
 		UIKit.act("storage_gold", "", 1, amt)
 	)
-	var wit := UIKit.btn("取银", "storage.withdraw_gold", "gold", 12, 34.0)
+	var wit := UIKit.btn("取银", "storage.withdraw_gold", "gold", 14, 44.0)
 	wit.pressed.connect(func() -> void:
 		var amt := (gin.text if is_instance_valid(gin) else storage_gold_amt).to_int()
 		UIKit.act("storage_gold", "", -1, amt)

@@ -207,44 +207,67 @@ static func wrap_label(
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return lbl
 
-static func apply_btn_style(btn: Button, bg: Color, border_col: Color, text_col: Color, radius: int = 8, pad_x: int = 10, pad_y: int = 5) -> void:
+static func apply_btn_style(
+	btn_node: Button,
+	bg: Color,
+	border_col: Color,
+	text_col: Color,
+	radius: int = 10,
+	pad_x: int = 14,
+	pad_y: int = 7
+) -> void:
 	var normal := style_box(bg, border_col, radius, 1, pad_x, pad_y)
-	var hover := style_box(bg.lightened(0.12), border_col.lightened(0.2), radius, 1, pad_x, pad_y)
-	var pressed := style_box(bg.darkened(0.15), COL_GOLD, radius, 1, pad_x, pad_y)
-	var disabled_sb := style_box(Color(bg.r, bg.g, bg.b, 0.38), Color(border_col.r, border_col.g, border_col.b, 0.2), radius, 1, pad_x, pad_y)
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", hover)
-	btn.add_theme_stylebox_override("disabled", disabled_sb)
-	btn.add_theme_color_override("font_color", text_col)
-	btn.add_theme_color_override("font_hover_color", text_col.lightened(0.1))
-	btn.add_theme_color_override("font_pressed_color", COL_GOLD)
-	btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.62, 0.7))
+	normal.border_width_bottom = 3
+	var hover := style_box(bg.lightened(0.12), border_col.lightened(0.22), radius, 1, pad_x, pad_y)
+	hover.border_width_bottom = 3
+	var pressed := style_box(bg.darkened(0.16), COL_GOLD, radius, 2, pad_x, pad_y)
+	pressed.content_margin_top = pad_y + 1
+	pressed.content_margin_bottom = maxi(2, pad_y - 1)
+	var disabled_sb := style_box(
+		Color(bg.r, bg.g, bg.b, 0.36),
+		Color(border_col.r, border_col.g, border_col.b, 0.20),
+		radius,
+		1,
+		pad_x,
+		pad_y
+	)
+	btn_node.add_theme_stylebox_override("normal", normal)
+	btn_node.add_theme_stylebox_override("hover", hover)
+	btn_node.add_theme_stylebox_override("pressed", pressed)
+	btn_node.add_theme_stylebox_override("focus", hover)
+	btn_node.add_theme_stylebox_override("disabled", disabled_sb)
+	btn_node.add_theme_color_override("font_color", text_col)
+	btn_node.add_theme_color_override("font_hover_color", text_col.lightened(0.1))
+	btn_node.add_theme_color_override("font_pressed_color", COL_GOLD)
+	btn_node.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.62, 0.68))
 
 static func btn(
 	text_val: String,
 	hud_id: String = "",
 	variant: String = "default",
-	font_sz: int = 13,
-	min_h: float = 34.0
+	font_sz: int = 15,
+	min_h: float = 42.0
 ) -> Button:
 	var b_node := Button.new()
 	b_node.text = text_val
-	b_node.custom_minimum_size = Vector2(0, min_h)
+	var eff_h := maxf(min_h, 36.0)
+	var eff_w := 54.0 if eff_h >= 38.0 else 46.0
+	b_node.custom_minimum_size = Vector2(eff_w, eff_h)
 	b_node.focus_mode = Control.FOCUS_NONE
-	b_node.add_theme_font_size_override("font_size", font_sz)
+	b_node.add_theme_font_size_override("font_size", maxi(font_sz, 13))
 	match variant:
 		"gold":
-			apply_btn_style(b_node, Color(0.42, 0.30, 0.11, 0.96), COL_GOLD, Color(1.0, 0.95, 0.80))
+			apply_btn_style(b_node, Color(0.50, 0.35, 0.12, 0.98), COL_GOLD, Color(1.0, 0.96, 0.84))
 		"jade":
-			apply_btn_style(b_node, Color(0.10, 0.32, 0.25, 0.95), COL_JADE, Color(0.86, 1.0, 0.93))
+			apply_btn_style(b_node, Color(0.11, 0.38, 0.29, 0.97), COL_JADE, Color(0.88, 1.0, 0.94))
 		"danger":
-			apply_btn_style(b_node, Color(0.42, 0.13, 0.13, 0.95), COL_DANGER, Color(1.0, 0.88, 0.88))
+			apply_btn_style(b_node, Color(0.48, 0.15, 0.15, 0.97), COL_DANGER, Color(1.0, 0.90, 0.90))
 		"active":
-			apply_btn_style(b_node, Color(0.32, 0.25, 0.12, 0.95), COL_GOLD, COL_GOLD)
+			apply_btn_style(b_node, Color(0.38, 0.29, 0.13, 0.98), COL_GOLD, COL_GOLD)
+		"subtle":
+			apply_btn_style(b_node, Color(0.10, 0.13, 0.18, 0.90), Color(0.64, 0.68, 0.73, 0.32), COL_MUTED, 9, 10, 5)
 		_:
-			apply_btn_style(b_node, Color(0.13, 0.17, 0.22, 0.94), COL_GOLD_DIM, COL_TEXT)
+			apply_btn_style(b_node, Color(0.15, 0.20, 0.27, 0.96), Color(0.925, 0.776, 0.455, 0.48), COL_TEXT)
 	if hud_id != "":
 		tag_hud(b_node, hud_id)
 	b_node.pressed.connect(func() -> void: play_ui_click())
@@ -394,8 +417,8 @@ static func make_sheet(
 	active_tab: String,
 	on_select_tab: Callable,
 	on_close: Callable,
-	sheet_w: float = 980.0,
-	sheet_h: float = 500.0
+	sheet_w: float = 1140.0,
+	sheet_h: float = 532.0
 ) -> Dictionary:
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0.0, 0.0, 0.0, 0.58)
@@ -414,7 +437,7 @@ static func make_sheet(
 	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	backdrop.add_child(center)
 
-	var sheet := card_panel(COL_BG_DARK, COL_GOLD, 12, 14, 10, hud_id)
+	var sheet := card_panel(COL_BG_DARK, COL_GOLD, 12, 16, 10, hud_id)
 	sheet.custom_minimum_size = Vector2(sheet_w, sheet_h)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(sheet)
@@ -430,18 +453,19 @@ static func make_sheet(
 	header.add_theme_constant_override("separation", 10)
 	outer_v.add_child(header)
 
-	var title_lbl := label(title_text, 16, COL_GOLD)
+	var title_lbl := label(title_text, 17, COL_GOLD)
 	header.add_child(title_lbl)
 
 	if not tabs.is_empty():
 		var tabs_row := HBoxContainer.new()
-		tabs_row.add_theme_constant_override("separation", 5)
+		tabs_row.add_theme_constant_override("separation", 7)
 		header.add_child(tabs_row)
 		for t in tabs:
 			var tid: String = str(t["id"])
 			var tlabel: String = str(t["label"])
 			var is_act := (tid == active_tab)
-			var tb := btn(tlabel, "%s.tab.%s" % [hud_id, tid], "active" if is_act else "default", 12, 30.0)
+			var tb := btn(tlabel, "%s.tab.%s" % [hud_id, tid], "active" if is_act else "default", 14, 40.0)
+			tb.custom_minimum_size = Vector2(72, 40)
 			tb.pressed.connect(func() -> void: on_select_tab.call(tid))
 			tabs_row.add_child(tb)
 
@@ -451,11 +475,11 @@ static func make_sheet(
 	header.add_child(spacer)
 
 	var header_right := HBoxContainer.new()
-	header_right.add_theme_constant_override("separation", 6)
+	header_right.add_theme_constant_override("separation", 8)
 	header.add_child(header_right)
 
-	var close_btn := btn("✕", "%s.close" % hud_id, "danger", 13, 30.0)
-	close_btn.custom_minimum_size = Vector2(34, 30)
+	var close_btn := btn("✕ 关闭", "%s.close" % hud_id, "danger", 14, 40.0)
+	close_btn.custom_minimum_size = Vector2(68, 40)
 	close_btn.pressed.connect(on_close)
 	header.add_child(close_btn)
 

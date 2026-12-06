@@ -81,9 +81,9 @@ func _sync_controls() -> void:
 		if is_instance_valid(tb):
 			var is_act := (filter_ch == int(cid))
 			if is_act:
-				UIKit.apply_btn_style(tb, Color(0.32, 0.25, 0.12, 0.95), UIKit.COL_GOLD, UIKit.COL_GOLD)
+				UIKit.apply_btn_style(tb, Color(0.38, 0.29, 0.13, 0.98), UIKit.COL_GOLD, UIKit.COL_GOLD)
 			else:
-				UIKit.apply_btn_style(tb, Color(0.13, 0.17, 0.22, 0.94), UIKit.COL_GOLD_DIM, UIKit.COL_TEXT)
+				UIKit.apply_btn_style(tb, Color(0.15, 0.20, 0.27, 0.96), Color(0.925, 0.776, 0.455, 0.48), UIKit.COL_TEXT)
 
 func _send_msg(override_text: String = "") -> void:
 	if input_edit != null and is_instance_valid(input_edit):
@@ -117,14 +117,14 @@ func _ensure_chrome() -> void:
 		func() -> void:
 			if on_close_cb.is_valid():
 				on_close_cb.call(),
-		860.0,
-		470.0
+		1100.0,
+		526.0
 	)
 	add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
 	for ch in CHANNELS:
 		var cid: int = ch["id"]
-		var tb := UIKit.btn(ch["label"], "chat.tab.%d" % cid, "active" if filter_ch == cid else "default", 11, 28.0)
+		var tb := UIKit.btn(ch["label"], "chat.tab.%d" % cid, "active" if filter_ch == cid else "default", 13, 38.0)
 		tb.pressed.connect(func() -> void:
 			filter_ch = cid
 			if cid >= 0 and cid <= 5:
@@ -135,11 +135,11 @@ func _ensure_chrome() -> void:
 		tab_btns[cid] = tb
 		hr.add_child(tb)
 
-	var clr := UIKit.btn("清屏", "chat.clear", "default", 11, 28.0)
+	var clr := UIKit.btn("清屏", "chat.clear", "default", 13, 38.0)
 	clr.pressed.connect(func() -> void: UIKit.act("chat_clear"))
 	hr.add_child(clr)
 
-	var cls2 := UIKit.btn("收起", "chat.close", "default", 11, 28.0)
+	var cls2 := UIKit.btn("收起", "chat.close", "default", 13, 38.0)
 	cls2.pressed.connect(func() -> void:
 		if on_close_cb.is_valid():
 			on_close_cb.call()
@@ -154,42 +154,43 @@ func _ensure_chrome() -> void:
 
 	lines_box = VBoxContainer.new()
 	lines_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lines_box.add_theme_constant_override("separation", 5)
+	lines_box.add_theme_constant_override("separation", 6)
 	scroll.add_child(lines_box)
 
 	var qp_row := HBoxContainer.new()
-	qp_row.add_theme_constant_override("separation", 6)
+	qp_row.add_theme_constant_override("separation", 8)
 	body.add_child(qp_row)
 	for phrase in QUICK_PHRASES:
-		var pb := UIKit.btn(phrase, "", "default", 11, 26.0)
+		var pb := UIKit.btn(phrase, "", "default", 13, 38.0)
 		var p_str: String = phrase
 		pb.pressed.connect(func() -> void: _send_msg(p_str))
 		qp_row.add_child(pb)
 
 	var in_row := HBoxContainer.new()
-	in_row.add_theme_constant_override("separation", 6)
+	in_row.add_theme_constant_override("separation", 8)
 	body.add_child(in_row)
 
-	ch_cycle_btn = UIKit.btn("频道:世界", "chat.send_ch", "active", 12, 36.0)
+	ch_cycle_btn = UIKit.btn("频道:世界", "chat.send_ch", "active", 14, 46.0)
 	ch_cycle_btn.pressed.connect(func() -> void:
 		send_ch = (send_ch + 1) % 6
 		_sync_controls()
 	)
 	in_row.add_child(ch_cycle_btn)
 
-	target_edit = UIKit.line_edit(target_name, "私聊对象", "chat.target", false, 36.0)
-	target_edit.custom_minimum_size = Vector2(110, 36)
+	target_edit = UIKit.line_edit(target_name, "私聊对象", "chat.target", false, 46.0)
+	target_edit.custom_minimum_size = Vector2(120, 46)
 	target_edit.visible = (send_ch == 5)
 	target_edit.text_changed.connect(func(v: String) -> void: target_name = v)
 	in_row.add_child(target_edit)
 
-	input_edit = UIKit.line_edit(draft_text, "输入聊天内容…", "chat.input", false, 36.0)
+	input_edit = UIKit.line_edit(draft_text, "输入聊天内容…", "chat.input", false, 46.0)
 	input_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_edit.text_changed.connect(func(v: String) -> void: draft_text = v)
 	input_edit.text_submitted.connect(func(_v: String) -> void: _send_msg())
 	in_row.add_child(input_edit)
 
-	var send_b := UIKit.btn("发送", "chat.send", "gold", 13, 36.0)
+	var send_b := UIKit.btn("发送", "chat.send", "gold", 15, 46.0)
+	send_b.custom_minimum_size = Vector2(88, 46)
 	send_b.pressed.connect(func() -> void: _send_msg())
 	in_row.add_child(send_b)
 	_sync_controls()
@@ -214,7 +215,7 @@ func _rebuild_lines(lines: Array) -> void:
 			("%s: " % from_s) if from_s != "" else "",
 			UIKit.s(line, "text"),
 		]
-		var row_b := UIKit.btn(txt, "", "default", 12, 30.0)
+		var row_b := UIKit.btn(txt, "", "default", 13, 38.0)
 		row_b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if from_s != "":
 			row_b.pressed.connect(func() -> void:

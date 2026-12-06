@@ -22,7 +22,8 @@ var last_prompt_sig: String = ""
 var hud_export_timer: float = 0.0
 var last_back_frame: int = -10
 var deferred_scrolls: Array[String] = []
-var ui_touch_hold_sec: float = 0.0
+var active_ui_touches: Dictionary = {}
+var ui_press_safety_sec: float = 0.0
 var last_built_sheet: String = ""
 
 var prev_has_shop: bool = false
@@ -115,11 +116,22 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		ui_touch_hold_sec = 0.18 if st.pressed else 0.0
+		if st.pressed:
+			active_ui_touches[st.index] = true
+			ui_press_safety_sec = 1.5
+		else:
+			active_ui_touches.erase(st.index)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			ui_touch_hold_sec = 0.18 if mb.pressed else 0.0
+			if mb.pressed:
+				active_ui_touches[-1] = true
+				ui_press_safety_sec = 1.5
+			else:
+				active_ui_touches.erase(-1)
+
+func _is_ui_pointer_busy() -> bool:
+	return not active_ui_touches.is_empty() and ui_press_safety_sec > 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
@@ -165,8 +177,10 @@ func _process(delta: float) -> void:
 	if bridge == null:
 		return
 
-	if ui_touch_hold_sec > 0.0:
-		ui_touch_hold_sec = maxf(0.0, ui_touch_hold_sec - delta)
+	if ui_press_safety_sec > 0.0:
+		ui_press_safety_sec = maxf(0.0, ui_press_safety_sec - delta)
+		if ui_press_safety_sec <= 0.0:
+			active_ui_touches.clear()
 
 	bridge.tick(delta)
 	if audio_mgr != null:
@@ -182,7 +196,7 @@ func _process(delta: float) -> void:
 		_handle_back()
 
 	_poll_snapshot_delta()
-	if sheet_needs_rebuild and ui_touch_hold_sec <= 0.0:
+	if sheet_needs_rebuild and not _is_ui_pointer_busy():
 		_sync_sheet_layers()
 	_apply_pending_input_fills()
 
@@ -366,7 +380,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		UIKit.clear_children(sheet_host, true)
 		var was_vis := chat_drawer.visible
 		chat_drawer.visible = true
-		if force or not was_vis or (ui_touch_hold_sec <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		if force or not was_vis or not _is_ui_pointer_busy():
 			chat_drawer.sync_chat(UIKit.dict(snap, "chat"))
 		sheet_needs_rebuild = false
 		return
@@ -388,7 +402,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		not force
 		and sheet_host.get_child_count() > 0
 		and last_built_sheet == active_sheet
-		and (ui_touch_hold_sec > 0.0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+		and _is_ui_pointer_busy()
 	):
 		return
 	sheet_needs_rebuild = false

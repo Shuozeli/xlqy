@@ -222,10 +222,10 @@ func _add_backdrop(bg_asset: String, root_hud_id: String = "") -> MarginContaine
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 42)
-	margin.add_theme_constant_override("margin_right", 42)
-	margin.add_theme_constant_override("margin_top", 28)
-	margin.add_theme_constant_override("margin_bottom", 28)
+	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 	return margin
 
@@ -398,8 +398,8 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		brand.add_child(rel_row)
 		row.add_child(brand)
 
-		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "login.panel")
-		card.custom_minimum_size = Vector2(380, 0)
+		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 20, 16, "login.panel")
+		card.custom_minimum_size = Vector2(410, 0)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(card)
 
@@ -412,15 +412,15 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		var sp := Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(sp)
-		head.add_child(UIKit.label("● 专线畅通", 11, UIKit.COL_JADE))
+		head.add_child(UIKit.label("● 专线畅通", 12, UIKit.COL_JADE))
 		cv.add_child(head)
 
 		var busy := UIKit.b(session, "busy", false)
 
 		var acc_row := HBoxContainer.new()
 		acc_row.add_theme_constant_override("separation", 8)
-		acc_row.add_child(UIKit.label("账号", 13, UIKit.COL_MUTED))
-		account_edit = UIKit.line_edit(UIKit.s(session, "account", ""), "输入通行证账号", "login.account", false, 38.0)
+		acc_row.add_child(UIKit.label("账号", 14, UIKit.COL_MUTED))
+		account_edit = UIKit.line_edit(UIKit.s(session, "account", ""), "输入通行证账号", "login.account", false, 44.0)
 		account_edit.editable = not busy
 		account_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		account_edit.text_changed.connect(func(v: String) -> void: UIKit.act("session_account", v))
@@ -433,8 +433,8 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 
 		var pwd_row := HBoxContainer.new()
 		pwd_row.add_theme_constant_override("separation", 8)
-		pwd_row.add_child(UIKit.label("密码", 13, UIKit.COL_MUTED))
-		password_edit = UIKit.line_edit(UIKit.s(session, "password", ""), "输入登录密码", "login.password", not show_pwd, 38.0)
+		pwd_row.add_child(UIKit.label("密码", 14, UIKit.COL_MUTED))
+		password_edit = UIKit.line_edit(UIKit.s(session, "password", ""), "输入登录密码", "login.password", not show_pwd, 44.0)
 		password_edit.editable = not busy
 		password_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		password_edit.text_changed.connect(func(v: String) -> void: UIKit.act("session_password", v))
@@ -443,7 +443,7 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 				UIKit.act("session_login")
 		)
 		pwd_row.add_child(password_edit)
-		var toggle_pwd := UIKit.btn("隐藏" if show_pwd else "显示", "", "default", 11, 34.0)
+		var toggle_pwd := UIKit.btn("隐藏" if show_pwd else "显示", "", "default", 13, 44.0)
 		toggle_pwd.pressed.connect(func() -> void:
 			show_pwd = not show_pwd
 			if password_edit != null and is_instance_valid(password_edit):
@@ -457,13 +457,13 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		chk_row.add_theme_constant_override("separation", 8)
 		var rem_acc := UIKit.b(session, "rememberAccount", false)
 		var rem_login := UIKit.b(session, "rememberLogin", false)
-		var b_rem := UIKit.btn("%s 记住账号" % ("☑" if rem_acc else "☐"), "login.remember", "active" if rem_acc else "default", 12, 32.0)
+		var b_rem := UIKit.btn("%s 记住账号" % ("☑" if rem_acc else "☐"), "login.remember", "active" if rem_acc else "default", 13, 40.0)
 		b_rem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b_rem.pressed.connect(func() -> void:
 			if not busy:
 				UIKit.act("session_toggle_remember")
 		)
-		var b_reml := UIKit.btn("%s 下次自动登录" % ("☑" if rem_login else "☐"), "login.remember_login", "active" if rem_login else "default", 12, 32.0)
+		var b_reml := UIKit.btn("%s 下次自动登录" % ("☑" if rem_login else "☐"), "login.remember_login", "active" if rem_login else "default", 13, 40.0)
 		b_reml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b_reml.pressed.connect(func() -> void:
 			if not busy:
@@ -473,26 +473,26 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		chk_row.add_child(b_reml)
 		cv.add_child(chk_row)
 
-		var sub_b := UIKit.btn("正在连接服务器…" if busy else "踏入江湖 · 登录", "login.submit", "gold", 15, 44.0)
+		var sub_b := UIKit.btn("正在连接服务器…" if busy else "踏入江湖 · 登录", "login.submit", "gold", 17, 52.0)
 		sub_b.disabled = busy
 		sub_b.pressed.connect(func() -> void: UIKit.act("session_login"))
 		cv.add_child(sub_b)
 
 		var act_row := HBoxContainer.new()
 		act_row.add_theme_constant_override("separation", 8)
-		var reg_b := UIKit.btn("注册新账号", "login.register", "jade", 13, 36.0)
+		var reg_b := UIKit.btn("注册新账号", "login.register", "jade", 14, 44.0)
 		reg_b.disabled = busy
 		reg_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		reg_b.pressed.connect(func() -> void: UIKit.act("session_register"))
 		act_row.add_child(reg_b)
 
 		if busy:
-			var can_b := UIKit.btn("取消连接", "login.cancel", "danger", 13, 36.0)
+			var can_b := UIKit.btn("取消连接", "login.cancel", "danger", 14, 44.0)
 			can_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			can_b.pressed.connect(func() -> void: UIKit.act("session_back_login"))
 			act_row.add_child(can_b)
 		else:
-			var clr_b := UIKit.btn("清空输入", "login.clear", "default", 13, 36.0)
+			var clr_b := UIKit.btn("清空输入", "login.clear", "default", 14, 44.0)
 			clr_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			clr_b.pressed.connect(func() -> void:
 				if account_edit != null and is_instance_valid(account_edit):
@@ -533,8 +533,8 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 			empty_stage.add_child(UIKit.label("尚无角色 · 请在右侧创建侠客", 15, UIKit.COL_GOLD))
 			row.add_child(empty_stage)
 
-		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 16, 14, "select.panel")
-		card.custom_minimum_size = Vector2(360, 0)
+		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 14, "select.panel")
+		card.custom_minimum_size = Vector2(390, 0)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(card)
 
@@ -547,7 +547,7 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		var sp := Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(sp)
-		head.add_child(UIKit.label("%d / 4 位" % chars.size(), 12, UIKit.COL_MUTED))
+		head.add_child(UIKit.label("%d / 4 位" % chars.size(), 13, UIKit.COL_MUTED))
 		cv.add_child(head)
 
 		for slot_i in range(4):
@@ -561,36 +561,36 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 					UIKit.s(ch, "genderLabel"),
 					UIKit.s(ch, "map", "初入江湖"),
 				]
-				var sb := UIKit.btn(slot_txt, "select.slot.%d" % slot_i, "active" if is_sel else "default", 13, 44.0)
+				var sb := UIKit.btn(slot_txt, "select.slot.%d" % slot_i, "active" if is_sel else "default", 14, 48.0)
 				var captured_slot := slot_i
 				sb.pressed.connect(func() -> void: UIKit.act("session_select_char", "", captured_slot))
 				cv.add_child(sb)
 			else:
-				var eb := UIKit.btn("＋ 创建新角色", "select.create_slot.%d" % slot_i, "default", 12, 40.0)
+				var eb := UIKit.btn("＋ 创建新角色", "select.create_slot.%d" % slot_i, "default", 13, 44.0)
 				eb.pressed.connect(func() -> void: UIKit.act("session_open_create"))
 				cv.add_child(eb)
 
 		var busy := UIKit.b(session, "busy", false)
-		var enter_b := UIKit.btn("正在踏入江湖…" if busy else "进入江湖", "select.enter", "gold", 15, 44.0)
+		var enter_b := UIKit.btn("正在踏入江湖…" if busy else "进入江湖", "select.enter", "gold", 17, 50.0)
 		enter_b.disabled = (sel_char == null) or busy
 		enter_b.pressed.connect(func() -> void: UIKit.act("session_enter_char"))
 		cv.add_child(enter_b)
 
 		var bot_row := HBoxContainer.new()
-		bot_row.add_theme_constant_override("separation", 6)
-		var cr_b := UIKit.btn("新建", "select.create", "jade", 13, 36.0)
+		bot_row.add_theme_constant_override("separation", 8)
+		var cr_b := UIKit.btn("新建", "select.create", "jade", 14, 44.0)
 		cr_b.disabled = chars.size() >= 4
 		cr_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cr_b.pressed.connect(func() -> void: UIKit.act("session_open_create"))
 		bot_row.add_child(cr_b)
 
-		var del_b := UIKit.btn("删除", "select.delete", "danger", 13, 36.0)
+		var del_b := UIKit.btn("删除", "select.delete", "danger", 14, 44.0)
 		del_b.disabled = (sel_char == null)
 		del_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		del_b.pressed.connect(func() -> void: UIKit.act("session_open_delete"))
 		bot_row.add_child(del_b)
 
-		var bk_b := UIKit.btn("返回", "select.back", "default", 13, 36.0)
+		var bk_b := UIKit.btn("返回", "select.back", "default", 14, 44.0)
 		bk_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bk_b.pressed.connect(func() -> void: UIKit.act("session_back_login"))
 		bot_row.add_child(bk_b)
@@ -659,7 +659,7 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		for sect in SECTS:
 			var pfx: String = sect["prefix"]
 			var active := (pfx == cur_prefix)
-			var sb := UIKit.btn("%s\n%s" % [sect["name"], sect["tag"]], "create.sect.%s" % pfx, "active" if active else "default", 12, 52.0)
+			var sb := UIKit.btn("%s\n%s" % [sect["name"], sect["tag"]], "create.sect.%s" % pfx, "active" if active else "default", 13, 58.0)
 			sb.pressed.connect(func() -> void:
 				var key := "%s-%s" % [pfx, "female" if is_female else "male"]
 				UIKit.act("session_archetype", key)
@@ -668,10 +668,10 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 
 		var gen_row := HBoxContainer.new()
 		gen_row.add_theme_constant_override("separation", 8)
-		var gm := UIKit.btn("♂ 男侠", "create.gender.male", "gold" if not is_female else "default", 13, 36.0)
+		var gm := UIKit.btn("♂ 男侠", "create.gender.male", "gold" if not is_female else "default", 14, 44.0)
 		gm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gm.pressed.connect(func() -> void: UIKit.act("session_archetype", "%s-male" % cur_prefix))
-		var gf := UIKit.btn("♀ 女侠", "create.gender.female", "gold" if is_female else "default", 13, 36.0)
+		var gf := UIKit.btn("♀ 女侠", "create.gender.female", "gold" if is_female else "default", 14, 44.0)
 		gf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gf.pressed.connect(func() -> void: UIKit.act("session_archetype", "%s-female" % cur_prefix))
 		gen_row.add_child(gm)
@@ -682,23 +682,23 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		row.add_child(_build_hero_stage(arch, "%s · %s" % [cur_sect["name"], "女侠" if is_female else "男侠"], "点击侠客施展门派绝学"))
 
 		# Right: Lore & Name & Submit
-		var right_card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 16, 14, "create.info_panel")
-		right_card.custom_minimum_size = Vector2(300, 0)
+		var right_card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 14, "create.info_panel")
+		right_card.custom_minimum_size = Vector2(320, 0)
 		right_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(right_card)
 		var rv := VBoxContainer.new()
 		rv.add_theme_constant_override("separation", 10)
 		right_card.add_child(rv)
 		rv.add_child(UIKit.label(str(cur_sect["name"]), 18, UIKit.COL_GOLD))
-		rv.add_child(UIKit.wrap_label(str(cur_sect["desc"]), 12, UIKit.COL_MUTED))
+		rv.add_child(UIKit.wrap_label(str(cur_sect["desc"]), 13, UIKit.COL_MUTED))
 
 		var name_row := HBoxContainer.new()
-		name_row.add_theme_constant_override("separation", 6)
-		create_name_edit = UIKit.line_edit(UIKit.s(session, "newCharacterName", ""), "输入侠客名号", "create.name", false, 38.0)
+		name_row.add_theme_constant_override("separation", 8)
+		create_name_edit = UIKit.line_edit(UIKit.s(session, "newCharacterName", ""), "输入侠客名号", "create.name", false, 44.0)
 		create_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		create_name_edit.text_changed.connect(func(v: String) -> void: UIKit.act("session_char_name", v))
 		name_row.add_child(create_name_edit)
-		var rnd_b := UIKit.btn("🎲 随机", "create.random_name", "jade", 12, 38.0)
+		var rnd_b := UIKit.btn("🎲 随机", "create.random_name", "jade", 14, 44.0)
 		rnd_b.pressed.connect(func() -> void:
 			var base: String = POETIC_NAMES[randi() % POETIC_NAMES.size()]
 			var nxt := "%s%d" % [base, 10 + (randi() % 89)]
@@ -709,11 +709,11 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		name_row.add_child(rnd_b)
 		rv.add_child(name_row)
 
-		var create_sub := UIKit.btn("创立侠客 · 踏入江湖", "create.submit", "gold", 15, 44.0)
+		var create_sub := UIKit.btn("创立侠客 · 踏入江湖", "create.submit", "gold", 17, 50.0)
 		create_sub.pressed.connect(func() -> void: UIKit.act("session_create_submit"))
 		rv.add_child(create_sub)
 
-		var back_sel := UIKit.btn("返回角色选择", "create.back", "default", 13, 36.0)
+		var back_sel := UIKit.btn("返回角色选择", "create.back", "default", 14, 44.0)
 		back_sel.pressed.connect(func() -> void: UIKit.act("session_back_select"))
 		rv.add_child(back_sel)
 
