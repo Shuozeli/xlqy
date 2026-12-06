@@ -32,6 +32,7 @@ pub(crate) fn log_filter() -> String {
 /// references resolve to `xlqy://invalid/...`), which is the check it asks
 /// for, so its notice is silenced.
 pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    let plugins = memory_hints(plugins);
     plugins
         .set(LogPlugin {
             filter: log_filter(),
@@ -45,6 +46,29 @@ pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
         })
         // Last: its panic hook wraps the engine's (see runtime/crash_report).
         .add(crate::runtime::crash_report::CrashReportPlugin)
+}
+
+/// VRAM experiment: `XLQY_NATIVE_MEMORY_HINTS=memory` asks wgpu for small
+/// GPU memory blocks (8-64 MiB) instead of its default 128-256 MiB ones.
+#[cfg(not(target_arch = "wasm32"))]
+fn memory_hints(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    use bevy::render::settings::{MemoryHints, WgpuSettings};
+    if std::env::var("XLQY_NATIVE_MEMORY_HINTS").as_deref() != Ok("memory") {
+        return plugins;
+    }
+    plugins.set(bevy::render::RenderPlugin {
+        render_creation: WgpuSettings {
+            memory_hints: MemoryHints::MemoryUsage,
+            ..Default::default()
+        }
+        .into(),
+        ..Default::default()
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn memory_hints(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    plugins
 }
 
 /// The default sampler of every world image (map tiles, actor and effect

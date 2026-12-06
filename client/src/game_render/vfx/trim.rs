@@ -117,6 +117,13 @@ pub(crate) fn trimmed_sprite(trim: &Trim, size: Vec2, anchor: Anchor) -> (Vec2, 
     )
 }
 
+/// `XLQY_NATIVE_TRIM_EFFECTS=0` keeps full canvases (A/B measurement).
+fn trimming_enabled() -> bool {
+    static ENABLED: LazyLock<bool> =
+        LazyLock::new(|| std::env::var("XLQY_NATIVE_TRIM_EFFECTS").as_deref() != Ok("0"));
+    *ENABLED
+}
+
 fn is_effect_frame(path: &str) -> bool {
     path.contains("/assets/skills/")
 }
@@ -146,7 +153,7 @@ pub(crate) fn trim_effect_frames(
             }
             continue;
         }
-        if !is_effect_frame(&path) {
+        if !is_effect_frame(&path) || !trimming_enabled() {
             continue;
         }
         let Some(image) = images.get_mut_untracked(id) else {
