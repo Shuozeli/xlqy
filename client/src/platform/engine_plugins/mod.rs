@@ -32,7 +32,7 @@ pub(crate) fn log_filter() -> String {
 /// references resolve to `xlqy://invalid/...`), which is the check it asks
 /// for, so its notice is silenced.
 pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
-    plugins
+    small_gpu_memory_blocks(plugins)
         .set(LogPlugin {
             filter: log_filter(),
             ..Default::default()
@@ -45,6 +45,28 @@ pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
         })
         // Last: its panic hook wraps the engine's (see runtime/crash_report).
         .add(crate::runtime::crash_report::CrashReportPlugin)
+}
+
+/// Native wgpu suballocates textures from GPU memory blocks and keeps a
+/// block once allocated. With its default 128-256 MiB blocks, cropped frames
+/// freed nothing on Windows DX12; 8-64 MiB blocks (`MemoryUsage`) return it
+/// (docs/design/original-image-pipeline.md). WebGL2 has no such allocator.
+#[cfg(not(target_arch = "wasm32"))]
+fn small_gpu_memory_blocks(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    use bevy::render::settings::{MemoryHints, WgpuSettings};
+    plugins.set(bevy::render::RenderPlugin {
+        render_creation: WgpuSettings {
+            memory_hints: MemoryHints::MemoryUsage,
+            ..Default::default()
+        }
+        .into(),
+        ..Default::default()
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn small_gpu_memory_blocks(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    plugins
 }
 
 /// The default sampler of every world image (map tiles, actor and effect

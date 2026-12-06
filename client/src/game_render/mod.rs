@@ -6,6 +6,8 @@ pub mod actors;
 mod assistant_observation;
 mod frame_fallback;
 mod frame_schedule;
+mod image_cache;
+mod image_crop;
 pub mod hurt_numbers;
 pub(crate) mod local_swing;
 pub mod selection_highlight;
@@ -46,7 +48,7 @@ pub(crate) fn skill_stage_geometry(stage: &serde_json::Value) -> vfx::StageGeome
 }
 
 use bevy::{prelude::*, ui::ComputedStackIndex};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 use xlqy_testkit::{
     LogicalRect, UiComponentObservation, UiImageMode, UiNodeKind, UiRenderNode, UiRenderTree,
     UiTraceCoverage, UiTraceCoverageGap, UiTraceOwnershipIssue,
@@ -155,7 +157,9 @@ impl Plugin for GameRenderPlugin {
             sprite::compositing::CompositingPlugin,
         ));
         app.init_resource::<vfx::ClickMarker>()
-            .init_resource::<map::MapObjectAnimation>();
+            .init_resource::<map::MapObjectAnimation>()
+            .add_plugins(image_crop::ImageCropPlugin)
+            .add_systems(Last, image_cache::evict_image_cache);
         app.add_systems(
             Update,
             (
@@ -1724,6 +1728,8 @@ mod registry_census;
 pub(crate) use registry_census::RegistryCensus;
 mod same_visual;
 #[cfg(test)]
+mod image_cache_tests;
+#[cfg(test)]
 mod registry_tests;
 
 #[derive(Component, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1741,8 +1747,7 @@ pub struct WorldVisualRegistry {
     // this cache, a generated `/sprite?...` handle is dropped before its fetch
     // completes when the next 80 ms frame replaces it, so actors remain in
     // `Loading` forever.
-    images: HashMap<String, Handle<Image>>,
-    image_order: VecDeque<String>,
+    images: image_cache::ImageCache,
     prepared_images:
         prepared_images::PreparedImages<Handle<Image>, { prepared_images::MAX_LOCAL_IMAGES }>,
     prepared_map_images: prepared_images::PreparedImages<Handle<Image>, 512>,
@@ -1802,16 +1807,10 @@ impl WorldVisualRegistry {
             return handle.clone();
         }
         if let Some(handle) = self.images.get(&url) {
-            return handle.clone();
+            return handle;
         }
         let handle = crate::load_runtime_image(assets, url.clone());
-        self.images.insert(url.clone(), handle.clone());
-        self.image_order.push_back(url);
-        while self.image_order.len() > 512 {
-            if let Some(stale) = self.image_order.pop_front() {
-                self.images.remove(&stale);
-            }
-        }
+        self.images.insert(url, handle.clone());
         handle
     }
 
@@ -1854,7 +1853,7 @@ impl WorldVisualRegistry {
                 self.prepared_images
                     .get(url)
                     .or_else(|| self.prepared_remote_images.get(url))
-                    .or_else(|| self.images.get(url))
+                    .or_else(|| self.images.peek(url))
                     .and_then(|handle| {
                         matches!(
                             assets.load_state(handle.id()),

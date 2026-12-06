@@ -1,5 +1,10 @@
+[Last]
+system evict_image_cache
 [PostUpdate]
+system apply_crops
+system crop_new_images
 system publish_render_report
+order crop_new_images -> apply_crops
 [PreUpdate]
 system advance_craft_preparation
 system advance_item_preparation
