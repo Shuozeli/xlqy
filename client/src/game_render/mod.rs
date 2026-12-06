@@ -156,6 +156,11 @@ impl Plugin for GameRenderPlugin {
         ));
         app.init_resource::<vfx::ClickMarker>()
             .init_resource::<map::MapObjectAnimation>();
+        // Effect frames are cropped before their first upload (VRAM experiment).
+        app.add_systems(
+            PostUpdate,
+            vfx::trim::trim_effect_frames.after(bevy::asset::AssetEventSystems),
+        );
         app.add_systems(
             Update,
             (

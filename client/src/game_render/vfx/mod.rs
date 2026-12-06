@@ -11,6 +11,7 @@ mod craft_sound;
 pub(crate) mod map_presentation;
 mod placement;
 mod stage;
+pub(crate) mod trim;
 pub(crate) mod sound;
 
 pub use click_marker::{retire_click_markers, ClickMarker};
@@ -363,6 +364,10 @@ pub(crate) fn spawn_active(
         let height = geometry.height.unwrap_or(240.0) as f32 * scale;
         let anchor = source_anchor(&geometry);
         let image = registry.image(assets, url.to_owned());
+        let (size, anchor) = match trim::trim_of(image.id()) {
+            Some(trim) => trim::trimmed_sprite(&trim, Vec2::new(width, height), anchor),
+            None => (Vec2::new(width, height), anchor),
+        };
         let key = format!(
             "vfx.{}.{}.{}",
             visual.cast_id, visual.geometry_phase, stage_name
@@ -374,7 +379,7 @@ pub(crate) fn spawn_active(
                 Name::new(key),
                 Sprite {
                     image,
-                    custom_size: Some(Vec2::new(width, height)),
+                    custom_size: Some(size),
                     ..default()
                 },
                 anchor,
@@ -394,3 +399,5 @@ mod map_presentation_tests;
 mod placement_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod trim_tests;

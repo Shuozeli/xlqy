@@ -12,6 +12,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
 
 mod census;
+#[cfg(not(target_arch = "wasm32"))]
+mod texture_report;
 
 pub(crate) use census::{InboxCensus, ResourceCensus};
 
@@ -134,6 +136,8 @@ impl Plugin for ResourceProbePlugin {
     fn build(&self, app: &mut App) {
         #[cfg(target_arch = "wasm32")]
         install_browser_hook();
+        #[cfg(not(target_arch = "wasm32"))]
+        texture_report::install(app);
         app.add_systems(Last, publish.run_if(requested));
     }
 }
