@@ -192,14 +192,16 @@ fn dispatch_action(outcome: xlqy_wire::ActionOutcome) {
     let local_anim = {
         let world = FBS_WORLD.lock().unwrap();
         world.as_ref().and_then(|w| {
-            if outcome.actor_id != format!("entity/player/{}", w.char.name) {
+            let local_id = format!("entity/player/{}", w.char.name);
+            if outcome.actor_id != local_id {
                 return None;
             }
-            let anim = if outcome.result == 1 && outcome.kind == 1 && !outcome.ability.is_empty() {
-                Some(PendingActorAction {
-                    action: outcome.ability.clone(),
-                    direction: Some(outcome.direction),
-                })
+            let anim = if outcome.kind == 1 {
+                crate::runtime::inbox::reconcile_swing(
+                    &mut crate::runtime::inbox::LOCAL_SWING.lock().unwrap(),
+                    &local_id,
+                    &outcome,
+                )
             } else if outcome.result == 1 && outcome.kind == 3 && !outcome.ability.is_empty() {
                 Some(PendingActorAction {
                     action: outcome.ability.clone(),

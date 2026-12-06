@@ -233,6 +233,7 @@ pub mod platform_inbound;
 pub mod net;
 pub mod tex_cache;
 pub mod version_gate;
+pub mod world_overlays;
 pub mod world_scene;
 
 static MONOTONIC_ORIGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
@@ -987,6 +988,8 @@ struct GameCore {
     pinch_zoom: Option<f32>,
     last_settings_zoom: f32,
     remote_positions: Vec<xlqy_core::RemoteMotionPoint>,
+    remote_poses: Vec<(i64, u8, i64)>,
+    remote_lifts: Vec<i32>,
     logout_deadline: Option<Duration>,
     remembered_checked: bool,
     trade_was_active: bool,
@@ -1025,6 +1028,8 @@ impl Default for GameCore {
             pinch_zoom: None,
             last_settings_zoom,
             remote_positions: Vec::new(),
+            remote_poses: Vec::new(),
+            remote_lifts: Vec::new(),
             logout_deadline: None,
             remembered_checked: false,
             trade_was_active: false,
@@ -1127,6 +1132,7 @@ impl GameCore {
         self.flush_actions(now_ms);
 
         // 7. Update World Render VFX / Floaters & Remote Actor Positions
+        let sound_on = self.model.system_options[ui::SystemOption::Sound.index()];
         {
             let mut guard = FBS_WORLD.lock().unwrap();
             let prep_in = PREP_INBOX.lock().unwrap().take();
@@ -1147,9 +1153,7 @@ impl GameCore {
                 if !base_map.is_empty() && self.grid.begin_fetch(base_map) {
                     net::fetch_map(base_map);
                 }
-                self.world_render
-                    .ingest_events(world, &self.walker, now_ms, self.elapsed_sec);
-                let poses: Vec<_> = world
+                let orig_poses: Vec<_> = world
                     .entities
                     .iter()
                     .map(|e| (e.direction, e.appearance_action, e.state))
@@ -1158,13 +1162,41 @@ impl GameCore {
                     self.remote_motions
                         .0
                         .project(&world.char.map, &mut world.entities, now_ms);
-                for (ent, (dir, app, st)) in world.entities.iter_mut().zip(poses) {
+                self.remote_poses = world
+                    .entities
+                    .iter()
+                    .map(|e| (e.direction, e.appearance_action, e.state))
+                    .collect();
+                self.remote_lifts = world
+                    .entities
+                    .iter()
+                    .map(|e| self.remote_motions.0.jump_lift(&e.id, now_ms))
+                    .collect();
+                for (ent, (dir, app, st)) in world.entities.iter_mut().zip(orig_poses) {
                     ent.direction = dir;
                     ent.appearance_action = app;
                     ent.state = st;
                 }
             } else {
                 self.remote_positions.clear();
+                self.remote_poses.clear();
+                self.remote_lifts.clear();
+            }
+        }
+        {
+            let world_arc = self.sync_cached_world();
+            if !world_arc.char.name.is_empty() {
+                self.world_render.ingest_events(
+                    &world_arc,
+                    &mut self.walker,
+                    &mut self.preparation,
+                    &self.remote_positions,
+                    &self.remote_poses,
+                    &self.remote_lifts,
+                    sound_on,
+                    now_ms,
+                    self.elapsed_sec,
+                );
             }
         }
 
@@ -1544,12 +1576,7 @@ impl GameCore {
             });
             self.ui_rev = self.ui_rev.wrapping_add(1);
         }
-        if let Some(anim) = PENDING_ANIM.lock().unwrap().take() {
-            self.walker.act = anim.action;
-            if let Some(dir) = anim.direction {
-                self.walker.facing = movement_sync::source_direction_vector(dir);
-            }
-        }
+        world_scene::advance_local_swing(&mut self.walker, self.elapsed_sec);
     }
 
     fn apply_typed_motion(
@@ -2019,6 +2046,13 @@ impl GameCore {
                     }
                 }
                 QueuedAction::Routed(a, arg, idx) => {
+                    world_scene::predict_local_attack(
+                        &self.walker,
+                        &world,
+                        &a,
+                        &arg,
+                        self.elapsed_sec,
+                    );
                     let _ = action_dispatch::dispatch_ui_action_at(
                         &mut transport,
                         &world,
@@ -2484,23 +2518,21 @@ impl XlqyBridge {
             world
                 .entities
                 .iter()
-                .map(|e| {
-                    let act_str = if e.state == 8 {
-                        "死亡"
-                    } else if e.on_sale || e.state == 6 {
-                        "打坐"
-                    } else if matches!(e.state, 1 | 5) {
-                        "跑步"
-                    } else if e.state == 2 {
-                        "攻01"
-                    } else {
-                        "站立"
-                    };
+                .enumerate()
+                .map(|(idx, e)| {
+                    let mut proj = e.clone();
+                    if let Some(&(dir, app, st)) = self.core.remote_poses.get(idx) {
+                        proj.direction = dir;
+                        proj.appearance_action = app;
+                        proj.state = st;
+                    }
+                    let act_str = world_overlays::remote_action_select(&proj).unwrap_or("站立");
                     json!({
                         "id": e.id,
                         "name": e.name,
+                        "label": world_overlays::entity_label(&proj),
                         "kind": e.kind,
-                        "state": e.state,
+                        "state": proj.state,
                         "hp": e.hp,
                         "hp_max": e.hp_max,
                         "x": e.x,
@@ -2646,6 +2678,8 @@ impl XlqyBridge {
             &self.core.walker,
             &self.core.grid,
             &self.core.remote_positions,
+            &self.core.remote_poses,
+            &self.core.remote_lifts,
             &self.core.preparation,
             &mut self.core.world_render,
             tc,
