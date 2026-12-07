@@ -235,7 +235,7 @@ describe('02 · Pre-Game Lifecycle, Auto-Resume, Server Reconnect & Duplicate-Lo
     );
 
     // TC-02.10: Duplicate login from a second client triggers S2cKick -> returns to Login without loop!
-    const peer = await harness.spawnWebPeer();
+    const peer = await harness.spawnPeer();
     await peer.loginExisting({ account: acct, password: 'pass1234' });
     await harness.waitUntil(
       async () => {

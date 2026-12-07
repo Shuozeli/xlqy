@@ -190,7 +190,6 @@ pub mod runtime {
 
         pub(crate) fn start_remembered(session: &mut SessionState) {
             if let Some(login) = load_stored() {
-                let target_char = (!login.character.is_empty()).then(|| login.character.clone());
                 *session = login.session();
                 if let SessionEffect::Connect {
                     account,
@@ -204,7 +203,7 @@ pub mod runtime {
                     *super::inbox::FBS_WORLD.lock().unwrap() = None;
                     super::inbox::FBS_WORLD_REVISION
                         .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
-                    crate::net::connect(account, password, resume_token, target_char);
+                    crate::net::connect(account, password, resume_token);
                 }
                 return;
             }
@@ -1484,7 +1483,7 @@ impl GameCore {
                             self.pending_mount_target = None;
                             self.model = ui::UiModel::default();
                         }
-                        net::connect(account, password, resume_token, None);
+                        net::connect(account, password, resume_token);
                     }
                     xlqy_app::SessionEffect::Disconnect => {
                         runtime::reconnect::cancel_scheduled();
@@ -2720,6 +2719,13 @@ impl XlqyBridge {
     #[func]
     pub fn current_release(&self) -> GString {
         GString::from(&version_gate::current_release())
+    }
+
+    /// The app went to the background (`true`) or came back (`false`); the
+    /// socket keeps its link but polls less often while paused.
+    #[func]
+    pub fn set_app_paused(&self, paused: bool) {
+        net::set_app_paused(paused);
     }
 
     #[func]

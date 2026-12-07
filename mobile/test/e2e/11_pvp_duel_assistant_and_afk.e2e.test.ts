@@ -140,7 +140,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'entered game as 切磋内丹甲',
     );
 
-    const peer = await harness.spawnWebPeer();
+    const peer = await harness.spawnPeer();
     await peer.act('session_account', 'pvp-account-b');
     await peer.act('session_password', 'pass1234');
     await peer.act('session_login');

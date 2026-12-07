@@ -112,6 +112,12 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		if bridge != null:
+			bridge.set_app_paused(true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		if bridge != null:
+			bridge.set_app_paused(false)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

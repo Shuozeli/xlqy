@@ -183,7 +183,7 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       'arrived near observer',
     );
 
-    const peer = await harness.spawnWebPeer();
+    const peer = await harness.spawnPeer();
     await peer.loginExisting({ account: 'observer-account' });
 
     await harness.tapHud('hud.mount');

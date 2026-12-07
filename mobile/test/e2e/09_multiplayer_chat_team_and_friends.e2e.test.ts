@@ -93,7 +93,7 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'social-account-a' });
 
-    const peer = await harness.spawnWebPeer();
+    const peer = await harness.spawnPeer();
     await peer.loginExisting({ account: 'social-account-b' });
 
     // TC-09.4 & TC-09.3: Nearby list & Inspect Player Equipment (UserData / SeeItems)

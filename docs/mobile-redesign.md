@@ -1534,3 +1534,56 @@ offers the NPCs instead (`ui/world/Talk.tsx`). The owner asked for this on
   - the flows review reaches 新手指导员 through ⇄ and opens its dialogue
     with 对话;
   - the panels review keeps both buttons clear of every other HUD control.
+
+## 12. Native Godot client (2026-12-07)
+
+The phone client is now native: a Godot 4.7 UI (`mobile/godot`) over a Rust
+GDExtension (`client/crates/godot-client`, crate `xlqy-godot`) that reuses the
+shared client crates. There is no WebView and no WASM on the phone. The §0
+distribution rule still holds: the APK is complete, the app never downloads
+anything, and its only network connection is the game WebSocket.
+
+### 12.1 Emulator E2E
+
+- `mobile/test/e2e/*.e2e.test.ts`, 15 suites, run with
+  `pnpm run test:e2e` in `mobile/` against `emulator-5554`
+  (`XLQY_ANDROID_SERIAL`; a physical serial also needs
+  `XLQY_ALLOW_PHYSICAL_DEVICE=1`).
+- The harness starts a throwaway server (`server/target/release/server`,
+  seeded by `examples/seed_test_world`) on a temp SQLite file and reaches it
+  from the emulator through `adb reverse`. It drives the app over the
+  debug-only E2E RPC (`--xlqy-e2e-port`, app port 19777, `adb forward`) and
+  taps with `adb shell input`.
+- **The harness does not install the APK.** Build it with
+  `scripts/build-e2e-apk.sh` and install it first
+  (`adb install -r android/app/build/outputs/apk/debug/app-debug.apk`);
+  otherwise the suites test whatever build is on the emulator.
+- **Second player.** Suites 02, 03, 09, 10 and 11 need another player. It is
+  the same Godot project and GDExtension run headless on the host
+  (`godot --headless`, `XLQY_GODOT_BIN` to override), driven over the same
+  E2E RPC as the phone. Each peer gets its own temporary `HOME`, so its
+  `user://` data never touches a real profile. It needs the host build of the
+  GDExtension, which `scripts/prepare-godot-android.sh` writes to
+  `mobile/godot/bin/`. No browser is involved.
+
+### 12.2 Release signing
+
+A release APK is signed only with the project's release key, which lives
+outside the repository. Players install a new APK over the old one, and
+Android accepts that only with the same key, so the release is never signed
+with a machine's debug key. `scripts/build-release-apk.sh` refuses to run
+without:
+
+| Variable | Meaning |
+|---|---|
+| `XLQY_ANDROID_KEYSTORE` | Path to the release keystore. |
+| `XLQY_ANDROID_KEYSTORE_PASSWORD` | Keystore password. |
+| `XLQY_ANDROID_KEY_ALIAS` | Key alias (default `xlqy`). |
+| `XLQY_ANDROID_KEY_PASSWORD` | Key password (default: the keystore password). |
+
+### 12.3 Storage and background
+
+- App data is excluded from cloud backup and device transfer
+  (`res/xml/data_extraction_rules.xml`): it holds the login resume token.
+- In the background the socket keeps the link and reads every 100 ms instead
+  of every 4 ms.

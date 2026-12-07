@@ -73,7 +73,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'merchant-account-a' });
 
-    const peer = await harness.spawnWebPeer();
+    const peer = await harness.spawnPeer();
     await peer.loginExisting({ account: 'merchant-account-b' });
 
     // ── Part 1: Face-to-Face Trade (Cancel + Atomic Completion) ─────────────
