@@ -1580,6 +1580,7 @@ without:
 | `XLQY_ANDROID_KEYSTORE_PASSWORD` | Keystore password. |
 | `XLQY_ANDROID_KEY_ALIAS` | Key alias (default `xlqy`). |
 | `XLQY_ANDROID_KEY_PASSWORD` | Key password (default: the keystore password). |
+| `XLQY_ANDROID_CERT_SHA256` | The release certificate's SHA-256 (lowercase hex, as `apksigner` prints it). The script checks the built APK against it and fails on any other signer. |
 
 ### 12.3 Storage and background
 

@@ -30,6 +30,13 @@ if [ -z "${XLQY_ANDROID_KEYSTORE_PASSWORD:-}" ]; then
   echo "error: XLQY_ANDROID_KEYSTORE_PASSWORD is not set" >&2
   exit 1
 fi
+case "${XLQY_ANDROID_CERT_SHA256:-}" in
+  [0-9a-f]*) ;;
+  *)
+    echo "error: XLQY_ANDROID_CERT_SHA256 must hold the release certificate's SHA-256 (lowercase hex)" >&2
+    exit 1
+    ;;
+esac
 
 version=$(node -p "require('$game/desktop/electron/package.json').version" 2>/dev/null || echo "0.8.26")
 sha=$(git -C "$game" rev-parse --short HEAD 2>/dev/null || echo unknown)
@@ -62,5 +69,18 @@ echo "== gradle assembleRelease (com.xlqy.mobile)"
 rm -f android/app/build/outputs/apk/release/app-release.apk
 (cd android && ./gradlew --quiet assembleRelease)
 ls -lh android/app/build/outputs/apk/release/app-release.apk
-"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -m1 'certificate SHA-256'
+
+echo "== verify the signature"
+apksigner=""
+for tools in "$ANDROID_HOME"/build-tools/*/; do
+  if [ -x "${tools}apksigner" ]; then apksigner="${tools}apksigner"; fi
+done
+[ -n "$apksigner" ] || { echo "error: no apksigner under $ANDROID_HOME/build-tools" >&2; exit 1; }
+signed=$("$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk |
+  sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+if [ "$signed" != "$XLQY_ANDROID_CERT_SHA256" ]; then
+  echo "error: the APK is signed by certificate '$signed', not the release certificate" >&2
+  exit 1
+fi
+echo "signed by the release certificate $signed"
 
