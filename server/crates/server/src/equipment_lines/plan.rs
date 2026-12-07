@@ -334,8 +334,9 @@ fn stat_rows(
     let upgraded = upgraded_item(item, target)?;
     let before = EffectiveItemStats::from_source(item, current, pet_mount);
     let after = EffectiveItemStats::from_source(&upgraded, target, pet_mount);
-    let level =
-        |definition: &ItemDefinition| definition.requirements.level + i32::from(item.enchant) * 2;
+    let level = |definition: &ItemDefinition| {
+        crate::equipment::equip_level_requirement(definition, item)
+    };
     let rows = [
         (EquipmentUpgradeStat::PhysicalAttack, before.attack[0], after.attack[0]),
         (EquipmentUpgradeStat::MagicAttack, before.attack[1], after.attack[1]),

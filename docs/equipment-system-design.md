@@ -76,6 +76,19 @@
 5. 补差价（2026-11-16 追加）：升级时额外收取「已做过的炼化和强化」在新旧装备上的价差，
    堵住「低级时便宜地炼化/强化、再升级」的漏洞（见下方「补差价」）。
 
+## 用户决定（2026-12-07）：强化不提高等级要求
+
+**规则：强化多少星都不加等级要求。** 装备的「需要等级」永远是它原来的等级（模板等级；宠物是宠物等级
+减去忠诚超过 150 的部分，最低 1）。装备和宠物都一样，以后所有强化都按这条走。
+
+- 原版（`SpcCanEquipItem`、`KmItem::CanEquip`、`KmItem::GetHint`）是「需要等级 = 原等级 + 星级 × 2」，
+  比如 10 级、7 星的宠物要 24 级才能装备；现在 10 级就能装。
+- 代码里只有一处定义：服务端 `equipment::equip_level_requirement`。装备校验、欧冶子「神兵工坊」
+  升级预览、装备谱系升级预览都用它；客户端物品提示（`client/crates/core/src/view.rs`）的「需要等级」
+  也不再加星级。
+- 测试：`equipment::tests::enhancement_stars_never_raise_the_level_requirement`（10 星装备在原等级就能穿，
+  低一级不能），以及宠物、新手宠物、物品提示的对应测试。
+
 ## 实现（2026-11-16 已完成）
 
 **数据**：`data/items/equipment_lines.json`（`format = xlqy-equipment-lines`，schema_version 1），

@@ -321,8 +321,8 @@ fn complete_source(source: Option<&str>, digest: Option<&str>) -> bool {
 }
 
 /// `LoadItemData` item level for a pet (KsItem.cpp:268-272): the pet's own
-/// level, lowered by each faith point above 150, never below 1. Equip gates
-/// (`SpcCanEquipItem`, `KmItem::CanEquip`) add two levels per star on top.
+/// level, lowered by each faith point above 150, never below 1. Unlike the
+/// original, stars add nothing on top (`equipment::equip_level_requirement`).
 pub(crate) fn source_item_level(item: &xlqy3_shared::models::ItemSlot) -> i32 {
     let level = i32::from(item.pet_level);
     let discount = item.pet_faith.saturating_sub(150).max(0);

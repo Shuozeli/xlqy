@@ -201,8 +201,9 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
     let ch = &w.char;
     let req = def.map(|d| &d.req);
     let rl = |sel: fn(&ItemReq) -> i64| req.map_or(0, sel);
-    // KmItem shows and checks `需要等级 m_Level + m_Star * 2`. A pet's m_Level
-    // follows its current level and faith above 150 lowers it (min 1).
+    // 需要等级 is the item's own level (XLQY2 rule, owner 2026-12-07: stars
+    // never raise it; the original `KmItem` showed `m_Level + m_Star * 2`).
+    // A pet's level follows its current level; faith above 150 lowers it (min 1).
     let kind = def.map_or(ItemKind::Unknown, |d| d.kind);
     let base_level = if kind == ItemKind::Pet {
         inst.pet_level
@@ -211,7 +212,7 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
     } else {
         rl(|r| r.level)
     };
-    let req_level = base_level.saturating_add(inst.enchant.saturating_mul(2));
+    let req_level = base_level;
     let (req_gender, req_profession, req_numen, req_strength, req_celerity, req_body, req_soul) = (
         rl(|r| r.gender),
         rl(|r| r.profession),

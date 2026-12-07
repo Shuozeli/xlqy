@@ -259,8 +259,9 @@ fn main_story_profession_mount_world_with_power(
                     {"slot":"pet","item":"雪刃虎","enchant":5,"bound":true,"quality":4,"item_class":4,"appearance_flags":8388607,"wu_xing":1,"gem_count":9,"pet_name":"主线雪刃虎","pet_level":160,"pet_experience":0,"pet_faith":230,"pet_full_life":true}
                 ]);
                 // Pet item level (KsItem.cpp:268-272) is pet level minus
-                // max(0, faith - 150) plus two per star: 160 - 80 + 5 * 2 = 90,
-                // so faith 230 keeps the level-160 pet equippable at level 90.
+                // max(0, faith - 150): 160 - 80 = 80 (stars add nothing, XLQY2
+                // rule 2026-12-07), so faith 230 keeps the level-160 pet
+                // equippable at level 90.
                 // Level nine is the highest ordinary unlock at level 90; the
                 // tenth source row uses the sentinel requirement zero.
                 upsert_checkpoint_skill(character, "道家/剑术/001", 9, 0)?;

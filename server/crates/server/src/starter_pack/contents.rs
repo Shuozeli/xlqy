@@ -20,8 +20,9 @@ use xlqy3_shared::models::{Gender, Profession};
 pub(crate) const PET: &str = "雪刃虎";
 pub(crate) const PET_LEVEL: u8 = 80;
 /// 雪刃虎 stars (user decision 2026-11-19: 7, it was the source
-/// `EnhanceSpcItem` maximum of 16). Equip gates add two levels per star, so a
-/// level-80 / 220-faith pet (item level 10) is worn from level 24.
+/// `EnhanceSpcItem` maximum of 16). Stars add no level requirement (XLQY2
+/// rule, owner 2026-12-07), so a level-80 / 220-faith pet (item level 10) is
+/// worn from level 10.
 pub(crate) const PET_STARS: u8 = 7;
 /// `驯兽卷轴`/`五行驯化符` refuse at 220: "宠物忠诚度已经到达上限".
 pub(crate) const PET_FAITH: i32 = 220;
