@@ -1074,14 +1074,14 @@ export class MobileDeviceHarness {
   }
 
   async eval<T = any>(expression: string): Promise<T> {
-    const [hudData, render, snap, updater] = await Promise.all([
+    const [hudData, render, snap, health] = await Promise.all([
       this.rpcGetJson<{
         rects?: Record<string, [number, number, number, number]>;
         texts?: Record<string, string>;
       }>('/hud'),
       this.rpcGetJson<any>('/render'),
       this.rpcGetJson<any>('/snap'),
-      this.rpcGetJson<any>('/updater'),
+      this.rpcGetJson<any>('/health'),
     ]);
     const rects = hudData.rects ?? {};
     const texts = hudData.texts ?? {};
@@ -1210,12 +1210,9 @@ export class MobileDeviceHarness {
           pendingOps.push(this.rpcPostJson('/act', { verb, arg, a, b }));
         },
       },
+      // The APK is complete: there is no updater, only the bundled release.
       XlqyUpdater: {
-        currentRelease: () => String(updater.release || ''),
-        stateJson: () => JSON.stringify(updater ?? {}),
-        startOnlineUpdate: (force = true) => {
-          pendingOps.push(this.rpcPostJson('/start_update', { force: Boolean(force) }));
-        },
+        currentRelease: () => String(health?.release || ''),
       },
       requestAnimationFrame: (cb: (t: number) => void) => setTimeout(() => cb(Date.now()), 16),
     };

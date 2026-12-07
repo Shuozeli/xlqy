@@ -94,12 +94,20 @@ describe('15 · Pre-login version gate (complete APK, no in-app update)', () => 
     });
     await harness.waitForHud('version.outdated_panel', 10_000);
 
-    // Act
-    const screen = await harness.eval<{ howTo: string; recheck: boolean; updateNow: boolean }>(`(() => ({
-      howTo: document.querySelector('[data-hud-id="version.how_to_update"]')?.textContent || '',
-      recheck: Boolean(document.querySelector('[data-hud-id="version.recheck"]')),
-      updateNow: Boolean(document.querySelector('[data-hud-id="version.update_now"]')),
-    }))()`);
+    // Act: HUD texts are exported once the panel has settled.
+    const screen = await harness.waitUntil(
+      async () => {
+        const s = await harness.eval<{ howTo: string; recheck: boolean; updateNow: boolean }>(`(() => ({
+          howTo: document.querySelector('[data-hud-id="version.how_to_update"]')?.textContent || '',
+          recheck: Boolean(document.querySelector('[data-hud-id="version.recheck"]')),
+          updateNow: Boolean(document.querySelector('[data-hud-id="version.update_now"]')),
+        }))()`);
+        return s.howTo ? s : null;
+      },
+      10_000,
+      'outdated screen text',
+      60,
+    );
 
     // Assert
     expect(screen.howTo).toContain('QQ 群');
