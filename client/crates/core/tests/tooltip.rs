@@ -43,9 +43,10 @@ fn equipment_tooltip_merges_def_and_instance() {
     assert_eq!((t.wear, t.wear_max), (90, 100));
     assert!(t.bound, "认主");
     assert_eq!(t.quality, 3);
-    // 原版 DrawHint/CanEquip 把星级计入等级需求：Lv8 + 5×2 = Lv18。
-    assert_eq!((t.req_level, t.req_strength), (18, 20));
-    assert!(!t.req_met, "角色 Lv8 不满足强化后的 Lv18 需求");
+    // 本作规则（用户，2026-12-07）：强化不加等级要求，5 星的 Lv8 头盔仍是 Lv8
+    // （原版 DrawHint/CanEquip 是 Lv8 + 5×2 = Lv18）。
+    assert_eq!((t.req_level, t.req_strength), (8, 20));
+    assert!(t.req_met, "Lv8、力量 30 的角色满足 Lv8、力量 20");
 }
 
 #[test]

@@ -146,9 +146,10 @@ fn merchant_tame_raises_each_carried_pet_once_and_stops_when_gold_runs_out() {
 }
 
 #[test]
-fn pet_equip_requirement_follows_pet_level_faith_and_stars() {
-    // Arrange: SpcCanEquipItem checks m_Level + m_Star * 2, where a pet's
-    // m_Level is its own level discounted by faith above 150.
+fn pet_equip_requirement_follows_pet_level_and_faith_not_stars() {
+    // Arrange: the requirement is the pet's own level discounted by faith
+    // above 150; stars add nothing (XLQY2 rule, owner 2026-12-07; the
+    // original SpcCanEquipItem added two levels per star).
     let items = catalogue();
     let mut pet = source_pet(&items);
     (pet.pet_level, pet.pet_faith, pet.enchant, pet.pet_life) = (40, 50, 0, 1);
@@ -170,10 +171,7 @@ fn pet_equip_requirement_follows_pet_level_faith_and_stars() {
         Err(crate::equipment::EquipmentError("level-requirement"))
     );
     assert_eq!(discounted, Ok(()));
-    assert_eq!(
-        starred,
-        Err(crate::equipment::EquipmentError("level-requirement"))
-    );
+    assert_eq!(starred, Ok(()));
 }
 
 #[test]

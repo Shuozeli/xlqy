@@ -552,10 +552,11 @@ fn starter_pet_item_level_is_its_level_less_faith_above_150() {
 }
 
 #[test]
-fn white_name_character_wears_the_starter_pet_from_level_24() {
-    // Arrange: SpcCanEquipItem needs item level 10 + 7 stars x 2.
-    let below = 23;
-    let at = 24;
+fn white_name_character_wears_the_starter_pet_from_level_10() {
+    // Arrange: the pet's item level is 10 and its 7 stars add nothing
+    // (XLQY2 rule, owner 2026-12-07; the original needed 10 + 7 x 2 = 24).
+    let below = 9;
+    let at = 10;
 
     // Act
     let rejected = equip_pet_at(below, AscClass::Mortal);

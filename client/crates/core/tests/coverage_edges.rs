@@ -308,8 +308,10 @@ fn pet_tooltip_uses_source_effective_stats_in_bag_and_equipment() {
 }
 
 #[test]
-fn pet_tooltip_requirement_adds_two_levels_per_star_like_kmitem() {
-    // Arrange: 需要等级 = m_Level + m_Star * 2; faith 160 lowers m_Level by 10.
+fn pet_tooltip_requirement_ignores_stars() {
+    // Arrange: 需要等级 is the pet's own level, faith 160 lowering it by 10;
+    // its 3 stars add nothing (XLQY2 rule, owner 2026-12-07; the original
+    // KmItem showed m_Level + m_Star * 2 = 26).
     let mut w = world();
     std::sync::Arc::make_mut(&mut w.item_defs).push(ItemDef {
         definition_id: "item/test-star-pet".into(),
@@ -334,7 +336,7 @@ fn pet_tooltip_requirement_adds_two_levels_per_star_like_kmitem() {
     let tooltip = item_tooltip(&w, SlotRef::Bag(7)).expect("pet tooltip");
 
     // Assert
-    assert_eq!(tooltip.req_level, 26);
+    assert_eq!(tooltip.req_level, 20);
 }
 
 #[test]

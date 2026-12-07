@@ -280,6 +280,21 @@ pub(crate) fn default_slot_for_kind(kind: u8) -> Option<u8> {
     }
 }
 
+/// The level an item requires to equip. **XLQY2 rule (owner, 2026-12-07):
+/// enhancement stars never raise it**: whatever an item's stars, the
+/// requirement is the item's own level (the template level; a pet's level
+/// less faith above 150). The original (`SpcCanEquipItem`,
+/// `KmItem::CanEquip`) added two levels per star; this game does not, for
+/// equipment and pets alike. Every level requirement the server checks or
+/// shows goes through here.
+pub(crate) fn equip_level_requirement(definition: &ItemDefinition, item: &ItemSlot) -> i32 {
+    if definition.kind.source_id == 8 {
+        crate::pets::source_item_level(item)
+    } else {
+        definition.requirements.level
+    }
+}
+
 fn effective_requirement_level(player: &PlayerState) -> i32 {
     let mut level = i32::from(player.level);
     let ascension = player.asc_class as usize;
@@ -322,13 +337,7 @@ pub fn validate_equippable(
     {
         return Err(EquipmentError("profession-requirement"));
     }
-    let base_level = if definition.kind.source_id == 8 {
-        crate::pets::source_item_level(item)
-    } else {
-        definition.requirements.level
-    };
-    let required_level = base_level.saturating_add(i32::from(item.enchant).saturating_mul(2));
-    if required_level > effective_requirement_level(player) {
+    if equip_level_requirement(definition, item) > effective_requirement_level(player) {
         return Err(EquipmentError("level-requirement"));
     }
     // Source `KmItem::GetHint` compares the requirement with `GpSpc->m_Soul`
@@ -869,6 +878,37 @@ mod tests {
             .map(|definition| definition.name.clone())
             .take(2)
             .collect()
+    }
+
+    #[test]
+    fn enhancement_stars_never_raise_the_level_requirement() {
+        // Arrange: XLQY2 rule (owner, 2026-12-07): a 10-star item needs only
+        // its own level; the original asked for two more levels per star.
+        let catalogue = catalogue();
+        let definition = catalogue
+            .definitions()
+            .find(|d| {
+                let r = &d.requirements;
+                d.kind.source_id < 8
+                    && r.level >= 10
+                    && (r.gender, r.profession, r.numen) == (0, 0, 0)
+                    && (r.strength, r.celerity, r.body, r.soul) == (0, 0, 0, 0)
+            })
+            .expect("an equipment template with only a level requirement");
+        let slot = default_slot_for_kind(definition.kind.source_id).expect("equipment slot");
+        let mut item = catalogue.new_slot(&definition.name, 1).expect("item");
+        item.enchant = 10;
+        let level = u8::try_from(definition.requirements.level).expect("level fits u8");
+        let at_level = PlayerState { level, ..PlayerState::default() };
+        let one_below = PlayerState { level: level - 1, ..PlayerState::default() };
+
+        // Act
+        let accepted = validate_equippable(&at_level, &catalogue, &item, slot, 20_000);
+        let rejected = validate_equippable(&one_below, &catalogue, &item, slot, 20_000);
+
+        // Assert
+        assert_eq!(accepted, Ok(()));
+        assert_eq!(rejected, Err(EquipmentError("level-requirement")));
     }
 
     #[test]
@@ -1536,7 +1576,8 @@ mod tests {
         item.enchant = 30;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
-            Err(EquipmentError("level-requirement"))
+            Ok(()),
+            "stars never raise the level requirement (XLQY2 rule, owner 2026-12-07)"
         );
         item.enchant = 0;
         player.soul = 11;
