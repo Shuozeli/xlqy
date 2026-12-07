@@ -88,6 +88,7 @@ flowchart TB
 
 | Document | Scope |
 |---|---|
+| [客户端与服务端走读](client-server-walkthrough.md) | End-to-end walkthrough (Chinese): how the server runs, how the Bevy client draws a frame, how actions (动作) are chosen and timed, the full life of one skill cast, and what to reuse or replace for another game |
 | [Backend / Server Game Components](server-game-components.md) | Authoritative server boot sequence, `session/` vs `world/` vs domain modules, complete backend gameplay feature catalog, and "where to edit" lookup |
 | [Client Game Components](client-game-components.md) | Client 3-layer split (`core`/`app`/`web-facade`, Bevy `client/src/`, `web-companion/`), Bevy frame schedule, complete client gameplay component catalog, and "where to edit" lookup |
 | [Authoritative Server](server.md) | `server/` workspace crates, startup modes, transport, and persistence infrastructure |
