@@ -1,12 +1,12 @@
 import { ChildProcess, execFileSync, spawn } from 'node:child_process';
 import {
-  createReadStream,
+  closeSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
 import http from 'node:http';
@@ -36,19 +36,17 @@ function resolveFfmpegBin(): string {
   return 'ffmpeg';
 }
 
-function resolveChromeBin(): string {
-  if (process.env.XLQY_CHROMIUM_PATH) return process.env.XLQY_CHROMIUM_PATH;
+function resolveGodotBin(): string {
+  if (process.env.XLQY_GODOT_BIN) return process.env.XLQY_GODOT_BIN;
   const candidates = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
+    '/opt/homebrew/bin/godot',
+    '/usr/local/bin/godot',
+    '/Applications/Godot.app/Contents/MacOS/Godot',
   ];
   for (const c of candidates) {
     if (existsSync(c)) return c;
   }
-  throw new Error('No Chrome/Chromium binary found; set XLQY_CHROMIUM_PATH');
+  return 'godot';
 }
 
 export function resolveSerial(): string {
@@ -164,215 +162,38 @@ function httpPostJson(port: number, urlPath: string, payload: unknown): Promise<
   });
 }
 
-function mimeForExt(filePath: string): string {
-  const ext = path.extname(filePath).toLowerCase();
-  switch (ext) {
-    case '.html':
-      return 'text/html; charset=utf-8';
-    case '.js':
-    case '.mjs':
-      return 'text/javascript; charset=utf-8';
-    case '.css':
-      return 'text/css; charset=utf-8';
-    case '.wasm':
-      return 'application/wasm';
-    case '.json':
-      return 'application/json; charset=utf-8';
-    case '.png':
-      return 'image/png';
-    case '.jpg':
-    case '.jpeg':
-      return 'image/jpeg';
-    case '.webp':
-      return 'image/webp';
-    case '.wav':
-      return 'audio/wav';
-    case '.mp3':
-      return 'audio/mpeg';
-    default:
-      return 'application/octet-stream';
-  }
-}
-
-function startStaticRangeServer(rootDir: string, port: number): Promise<http.Server> {
-  return new Promise((resolve, reject) => {
-    const srv = http.createServer((req, res) => {
-      const rawPath = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
-      const rel = rawPath === '/' ? '/index.html' : rawPath;
-      const resolved = path.resolve(rootDir, '.' + rel);
-      if (!resolved.startsWith(rootDir) || !existsSync(resolved)) {
-        res.writeHead(404);
-        res.end('Not Found');
-        return;
-      }
-      const st = statSync(resolved);
-      if (!st.isFile()) {
-        res.writeHead(404);
-        res.end('Not Found');
-        return;
-      }
-      const total = st.size;
-      const baseHeaders: Record<string, string | number> = {
-        'Content-Type': mimeForExt(resolved),
-        'Accept-Ranges': 'bytes',
-        'Access-Control-Allow-Origin': '*',
-        'Cache-Control': 'no-cache',
-      };
-      const range = req.headers.range;
-      if (range) {
-        const m = /^bytes=(\d*)-(\d*)$/.exec(range);
-        if (!m) {
-          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
-          res.end();
-          return;
-        }
-        const start = m[1] ? Number(m[1]) : 0;
-        const end = m[2] ? Math.min(total - 1, Number(m[2])) : total - 1;
-        if (start >= total || start > end) {
-          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
-          res.end();
-          return;
-        }
-        res.writeHead(206, {
-          ...baseHeaders,
-          'Content-Range': `bytes ${start}-${end}/${total}`,
-          'Content-Length': end - start + 1,
-        });
-        if (req.method === 'HEAD') {
-          res.end();
-          return;
-        }
-        createReadStream(resolved, { start, end }).pipe(res);
-        return;
-      }
-      res.writeHead(200, { ...baseHeaders, 'Content-Length': total });
-      if (req.method === 'HEAD') {
-        res.end();
-        return;
-      }
-      createReadStream(resolved).pipe(res);
-    });
-    srv.once('error', reject);
-    srv.listen(port, '127.0.0.1', () => resolve(srv));
-  });
-}
-
-export class CdpClient {
-  private ws: WebSocket;
-  private nextId = 1;
-  private pending = new Map<
-    number,
-    { resolve: (val: any) => void; reject: (err: Error) => void }
-  >();
-  public readonly jsExceptions: string[] = [];
-
-  private constructor(ws: WebSocket) {
-    this.ws = ws;
-    ws.addEventListener('message', (ev) => {
-      const msg = JSON.parse(String(ev.data));
-      if (msg.method === 'Runtime.exceptionThrown') {
-        const detail = msg.params?.exceptionDetails;
-        const text = detail?.exception?.description || detail?.text || 'Runtime exception';
-        this.jsExceptions.push(String(text));
-      }
-      if (msg.id && this.pending.has(msg.id)) {
-        const entry = this.pending.get(msg.id)!;
-        this.pending.delete(msg.id);
-        if (msg.error) entry.reject(new Error(msg.error.message));
-        else entry.resolve(msg.result);
-      }
-    });
-  }
-
-  static async connect(port: number, urlMatch?: string): Promise<CdpClient> {
-    const raw = await httpGetText(`http://127.0.0.1:${port}/json`);
-    const targets = JSON.parse(raw) as Array<{
-      type?: string;
-      url?: string;
-      webSocketDebuggerUrl?: string;
-    }>;
-    const page =
-      (urlMatch &&
-        targets.find(
-          (t) => t.type === 'page' && t.url?.includes(urlMatch) && t.webSocketDebuggerUrl,
-        )) ||
-      targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl) ||
-      targets.find((t) => t.webSocketDebuggerUrl);
-    if (!page?.webSocketDebuggerUrl) {
-      throw new Error('No DevTools page target available');
-    }
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
-    await new Promise<void>((resolve, reject) => {
-      ws.addEventListener('open', () => resolve(), { once: true });
-      ws.addEventListener('error', () => reject(new Error('CDP WebSocket failed')), {
-        once: true,
-      });
-    });
-    const client = new CdpClient(ws);
-    await client.send('Runtime.enable');
-    return client;
-  }
-
-  send(method: string, params: Record<string, unknown> = {}): Promise<any> {
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-
-  async eval<T = any>(expression: string): Promise<T> {
-    const res = await this.send('Runtime.evaluate', {
-      expression,
-      returnByValue: true,
-      awaitPromise: true,
-    });
-    if (res.exceptionDetails) {
-      const desc =
-        res.exceptionDetails.exception?.description ||
-        res.exceptionDetails.text ||
-        JSON.stringify(res.exceptionDetails);
-      throw new Error(`CDP eval error: ${desc}`);
-    }
-    return res.result?.value as T;
-  }
-
-  close(): void {
-    try {
-      this.ws.close();
-    } catch {
-      // ignore close errors
-    }
-  }
-}
-
-export class WebPeerClient {
+/**
+ * A second player for the multiplayer suites: the same native Godot client and
+ * GDExtension as the APK, run headless on the host and driven over the same
+ * E2E RPC as the device. No browser is involved.
+ */
+export class GodotPeerClient {
   constructor(
     private readonly proc: ChildProcess,
-    private readonly profileDir: string,
-    public readonly cdp: CdpClient,
+    private readonly homeDir: string,
+    private readonly rpcPort: number,
+    public readonly logPath: string,
   ) {}
 
-  async eval<T = any>(expr: string): Promise<T> {
-    return this.cdp.eval<T>(expr);
+  private async rpcGetJson<T = any>(urlPath: string): Promise<T> {
+    const text = await httpGetText(`http://127.0.0.1:${this.rpcPort}${urlPath}`);
+    return JSON.parse(text || '{}') as T;
+  }
+
+  async health(): Promise<{ ok?: boolean; ready?: boolean }> {
+    return this.rpcGetJson('/health');
   }
 
   async snap(): Promise<any> {
-    return this.eval(`window.__xlqyMobile ? window.__xlqyMobile.poll(0) : null`);
+    return this.rpcGetJson('/snap');
   }
 
   async renderReport(): Promise<any> {
-    return this.eval(`(() => {
-      if (!window.xlqy_render) return {};
-      const raw = window.xlqy_render();
-      try { return JSON.parse(raw || "{}"); } catch { return {}; }
-    })()`);
+    return this.rpcGetJson('/render');
   }
 
   async act(verb: string, arg = '', a = 0, b = 0): Promise<void> {
-    await this.eval(
-      `window.__xlqyMobile && window.__xlqyMobile.act(${JSON.stringify(verb)}, ${JSON.stringify(arg)}, ${a}, ${b})`,
-    );
+    await httpPostJson(this.rpcPort, '/act', { verb, arg, a, b });
   }
 
   async waitUntil<T>(
@@ -473,7 +294,6 @@ export class WebPeerClient {
   }
 
   close(): void {
-    this.cdp.close();
     try {
       if (this.proc.pid) {
         process.kill(-this.proc.pid, 'SIGKILL');
@@ -484,18 +304,13 @@ export class WebPeerClient {
       try {
         this.proc.kill('SIGKILL');
       } catch {
-        // ignore
+        // already gone
       }
     }
     try {
-      rmSync(this.profileDir, {
-        recursive: true,
-        force: true,
-        maxRetries: 5,
-        retryDelay: 120,
-      });
+      rmSync(this.homeDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 });
     } catch {
-      // ignore transient Chromium child-process cleanup race
+      // ignore cleanup race with the exiting process
     }
   }
 }
@@ -518,14 +333,11 @@ export class MobileDeviceHarness {
   private debugRandomSeed: number | null = null;
   private tempDir: string | null = null;
   public wsPort = 0;
-  private cdpPort = 0;
-  private peerHttpPort = 0;
-  private peerHttpServer: http.Server | null = null;
-  private peers: WebPeerClient[] = [];
+  private rpcPort = 0;
+  private peers: GodotPeerClient[] = [];
   private activeRecordSlug: string | null = null;
   private recordProc: ChildProcess | null = null;
   private recordSegments: string[] = [];
-  public cdp: CdpClient | null = null;
 
   adb(...args: string[]): string {
     return execFileSync(this.adbBin, ['-s', this.serial, ...args], {
@@ -534,10 +346,6 @@ export class MobileDeviceHarness {
   }
 
   private spawnServerProcess(): ChildProcess {
-    const origins = [
-      APP_ORIGIN,
-      ...(this.peerHttpPort > 0 ? [`http://127.0.0.1:${this.peerHttpPort}`] : []),
-    ].join(',');
     const args = [
       '--ws-plain-bind',
       `127.0.0.1:${this.wsPort}`,
@@ -556,7 +364,7 @@ export class MobileDeviceHarness {
     return spawn(this.serverBinPath, args, {
       env: {
         ...process.env,
-        XLQY_WEB_ORIGINS: origins,
+        XLQY_WEB_ORIGINS: APP_ORIGIN,
       },
       stdio: 'ignore',
     });
@@ -566,7 +374,6 @@ export class MobileDeviceHarness {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
     this.dataDirPath = path.join(repoRoot, 'data');
     this.tempDir = mkdtempSync(path.join(tmpdir(), 'xlqy-mobile-e2e-'));
-    this.peerHttpPort = await findFreePort();
 
     const externalPort = process.env.XLQY_E2E_WS_PORT
       ? Number(process.env.XLQY_E2E_WS_PORT)
@@ -644,7 +451,7 @@ export class MobileDeviceHarness {
       await waitTcpReady('127.0.0.1', this.wsPort, 25_000);
     }
 
-    this.cdpPort = await findFreePort();
+    this.rpcPort = await findFreePort();
     this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
 
     if (opts.recordSlug && process.env.XLQY_RECORD_DIR) {
@@ -692,74 +499,75 @@ export class MobileDeviceHarness {
     }
   }
 
-  async spawnWebPeer(): Promise<WebPeerClient> {
+  /**
+   * Starts a second player: headless Godot on the host with this repo's Godot
+   * project and its host GDExtension build (`mobile/scripts/prepare-godot-android.sh`).
+   * Each peer gets its own HOME, so its `user://` data never touches a real profile.
+   */
+  async spawnPeer(): Promise<GodotPeerClient> {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
-    const distWeb = path.join(repoRoot, 'mobile', 'dist-web');
-    if (!this.peerHttpServer) {
-      this.peerHttpServer = await startStaticRangeServer(distWeb, this.peerHttpPort);
+    const projectDir = path.join(repoRoot, 'mobile', 'godot');
+    const hostLib = path.join(projectDir, 'bin', 'libxlqy_godot.dylib');
+    if (process.platform === 'darwin' && !existsSync(hostLib)) {
+      throw new Error(
+        `Host GDExtension missing at ${hostLib}; run mobile/scripts/prepare-godot-android.sh`,
+      );
     }
-    const chromeBin = resolveChromeBin();
+    const godotBin = resolveGodotBin();
+    const assetsDir = path.join(repoRoot, 'assets');
     let lastErr: unknown = null;
     for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
-      const peerCdpPort = await findFreePort();
-      const profileDir = mkdtempSync(path.join(tmpdir(), 'xlqy-peer-chrome-'));
-      const peerUrl =
-        `http://127.0.0.1:${this.peerHttpPort}/index.html?hud=mobile` +
-        `&ws-url=${encodeURIComponent(`ws://127.0.0.1:${this.wsPort}/ws`)}` +
-        `&server-http-base=${encodeURIComponent(`http://127.0.0.1:${this.peerHttpPort}`)}` +
-        `&debug-simulation=1&asset-store=off&asset-progress=off`;
-
-      const proc = spawn(
-        chromeBin,
-        [
-          '--headless=new',
-          '--no-sandbox',
-          '--disable-background-timer-throttling',
-          '--disable-renderer-backgrounding',
-          '--use-gl=angle',
-          '--use-angle=metal',
-          '--window-size=1280,720',
-          `--remote-debugging-port=${peerCdpPort}`,
-          `--user-data-dir=${profileDir}`,
-          peerUrl,
-        ],
-        { stdio: 'ignore', detached: true },
-      );
-
+      const rpcPort = await findFreePort();
+      const homeDir = mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
+      const logPath = path.join(homeDir, 'godot.log');
+      const logFd = openSync(logPath, 'a');
+      const args = [
+        '--headless',
+        '--path',
+        projectDir,
+        '--',
+        `--xlqy-ws=ws://127.0.0.1:${this.wsPort}/ws`,
+        `--xlqy-e2e-port=${rpcPort}`,
+        '--xlqy-debug=1',
+      ];
+      if (existsSync(assetsDir)) {
+        args.push(`--xlqy-assets-dir=${assetsDir}`);
+      }
+      const proc = spawn(godotBin, args, {
+        env: { ...process.env, HOME: homeDir },
+        stdio: ['ignore', logFd, logFd],
+        detached: true,
+      });
+      closeSync(logFd);
+      const peer = new GodotPeerClient(proc, homeDir, rpcPort, logPath);
       try {
-        await waitTcpReady('127.0.0.1', peerCdpPort, 25_000);
-        let cdp: CdpClient | null = null;
-        for (let i = 0; i < 30; i++) {
-          try {
-            cdp = await CdpClient.connect(peerCdpPort, 'index.html');
-            break;
-          } catch {
-            await sleep(250);
-          }
-        }
-        if (!cdp) {
-          throw new Error('Failed to attach CDP to WebPeer Chrome');
-        }
-        const peer = new WebPeerClient(proc, profileDir, cdp);
         await peer.waitUntil(
-          () => peer.eval<boolean>(`Boolean(window.xlqy_ready && window.__xlqyMobile)`),
-          30_000,
-          'WebPeer WASM ready',
+          async () => {
+            const snap = await peer.snap();
+            const screen = snap?.session?.screen;
+            return snap?.session?.versionGate === 'ok' && screen === 'login' ? true : null;
+          },
+          45_000,
+          'Godot peer login screen',
         );
         this.peers.push(peer);
         return peer;
       } catch (err) {
         lastErr = err;
+        let tail = '';
         try {
-          if (proc.pid) process.kill(-proc.pid, 'SIGKILL');
-          else proc.kill('SIGKILL');
+          tail = readFileSync(logPath, 'utf8').split('\n').slice(-15).join('\n');
         } catch {
-          // ignore
+          // no log
+        }
+        peer.close();
+        if (tail) {
+          lastErr = new Error(`${String(err)}\n--- godot peer log ---\n${tail}`);
         }
         await sleep(500);
       }
     }
-    throw lastErr ?? new Error('Failed to spawn WebPeer Chrome');
+    throw lastErr ?? new Error('Failed to start the Godot peer');
   }
 
   private spawnRecordSegment(slug: string, segIdx: number): void {
@@ -933,17 +741,9 @@ export class MobileDeviceHarness {
     for (const p of this.peers.splice(0)) {
       p.close();
     }
-    if (this.peerHttpServer) {
-      this.peerHttpServer.close();
-      this.peerHttpServer = null;
-    }
-    if (this.cdp) {
-      this.cdp.close();
-      this.cdp = null;
-    }
-    if (this.cdpPort > 0) {
+    if (this.rpcPort > 0) {
       try {
-        this.adb('forward', '--remove', `tcp:${this.cdpPort}`);
+        this.adb('forward', '--remove', `tcp:${this.rpcPort}`);
       } catch {
         // ignore
       }
@@ -991,12 +791,12 @@ export class MobileDeviceHarness {
   }
 
   private async rpcGetJson<T = any>(urlPath: string): Promise<T> {
-    const text = await httpGetText(`http://127.0.0.1:${this.cdpPort}${urlPath}`);
+    const text = await httpGetText(`http://127.0.0.1:${this.rpcPort}${urlPath}`);
     return JSON.parse(text || '{}') as T;
   }
 
   private async rpcPostJson<T = any>(urlPath: string, payload: unknown): Promise<T> {
-    return httpPostJson(this.cdpPort, urlPath, payload) as Promise<T>;
+    return httpPostJson(this.rpcPort, urlPath, payload) as Promise<T>;
   }
 
   async launchApp(
@@ -1006,10 +806,6 @@ export class MobileDeviceHarness {
       intentExtras?: Record<string, string>;
     } = {},
   ): Promise<number> {
-    if (this.cdp) {
-      this.cdp.close();
-      this.cdp = null;
-    }
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
     this.adb('shell', 'am', 'force-stop', APP_PKG);
@@ -1018,7 +814,7 @@ export class MobileDeviceHarness {
     }
     await sleep(250);
     this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
-    this.adb('forward', `tcp:${this.cdpPort}`, 'tcp:19777');
+    this.adb('forward', `tcp:${this.rpcPort}`, 'tcp:19777');
 
     const extraArgs: string[] = [];
     if (opts.intentExtras) {
@@ -1110,11 +906,11 @@ export class MobileDeviceHarness {
         },
         set value(next: string) {
           valStr = String(next);
-          pendingOps.push(httpPostJson(this_port, '/fill_input', { hudId, value: valStr }));
+          pendingOps.push(httpPostJson(rpcPort, '/fill_input', { hudId, value: valStr }));
         },
       };
     };
-    const this_port = this.cdpPort;
+    const rpcPort = this.rpcPort;
 
     const fakeDoc = {
       querySelector: (sel: string) => {
