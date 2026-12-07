@@ -1,0 +1,1447 @@
+class_name SecondarySheets
+extends RefCounted
+
+class BigMapCanvas extends Control:
+	var bridge: Node = null
+	var mm: Dictionary = {}
+	var tap_cb: Callable
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var mb := event as InputEventMouseButton
+			var ww := maxf(1.0, UIKit.f(mm, "worldW", 1000.0))
+			var wh := maxf(1.0, UIKit.f(mm, "worldH", 1000.0))
+			var wx := int(round((mb.position.x / maxf(1.0, size.x)) * ww))
+			var wy := int(round((mb.position.y / maxf(1.0, size.y)) * wh))
+			if tap_cb.is_valid():
+				tap_cb.call(wx, wy)
+			accept_event()
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		draw_rect(Rect2(0, 0, w, h), Color(0.045, 0.065, 0.09, 0.98))
+		var img_uri := UIKit.s(mm, "imgUri")
+		if img_uri != "" and bridge != null:
+			var tex: Texture2D = bridge.get_texture(img_uri)
+			if tex != null:
+				draw_texture_rect(tex, Rect2(0, 0, w, h), false)
+		var ww := maxf(1.0, UIKit.f(mm, "worldW", 1000.0))
+		var wh := maxf(1.0, UIKit.f(mm, "worldH", 1000.0))
+		for p in UIKit.arr(mm, "portals"):
+			draw_circle(Vector2((UIKit.f(p, "x") / ww) * w, (UIKit.f(p, "y") / wh) * h), 5.0, Color(0.30, 0.89, 0.96))
+		for n in UIKit.arr(mm, "npcs"):
+			var ht := UIKit.b(n, "hasTask")
+			draw_circle(Vector2((UIKit.f(n, "x") / ww) * w, (UIKit.f(n, "y") / wh) * h), 3.5 if ht else 2.5, UIKit.COL_GOLD if ht else UIKit.COL_JADE)
+		var hx := (UIKit.f(mm, "heroX") / ww) * w
+		var hy := (UIKit.f(mm, "heroY") / wh) * h
+		draw_circle(Vector2(hx, hy), 6.0, UIKit.COL_GOLD)
+		draw_circle(Vector2(hx, hy), 4.0, Color.WHITE)
+		draw_rect(Rect2(0, 0, w, h), UIKit.COL_GOLD_DIM, false, 1.5)
+
+var craft_tab: String = ""
+var auto_star: int = 1
+var craft_qty: int = 1
+
+var map_filter: String = ""
+var active_map_canvas: BigMapCanvas = null
+var active_map_name: String = ""
+
+var shop_tab: String = "buy"
+var shop_buy_qty: int = 1
+
+var storage_gold_amt: String = "100"
+
+var social_tab: String = ""
+var social_rel_sub: String = "friends"
+var social_input_text: String = ""
+var guild_notice_text: String = ""
+var trade_gold_text: String = "100"
+
+var vending_tab: String = ""
+var vending_ad_text: String = ""
+var vending_price_text: String = "100"
+var vending_word_text: String = ""
+
+var dialogue_key: String = ""
+var dialogue_input_val: String = ""
+
+func on_open_sheet(sheet_id: String) -> void:
+	match sheet_id:
+		"craft":
+			craft_tab = ""
+			craft_qty = 1
+		"map":
+			map_filter = ""
+		"shop":
+			shop_tab = "buy"
+			shop_buy_qty = 1
+		"social", "guild":
+			social_tab = ""
+			social_rel_sub = "friends"
+		"vending":
+			vending_tab = ""
+
+func _build_stage_selector(ws: Dictionary, snap: Dictionary) -> Control:
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(310, 0)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 5)
+	sc.add_child(v)
+	v.add_child(UIKit.label("轻触选择目标装备", 12, UIKit.COL_GOLD))
+
+	var ws_open := UIKit.b(ws, "open")
+	for eq_v in UIKit.arr(snap, "equip"):
+		var eq: Dictionary = eq_v
+		if not UIKit.has_dict(eq, "item"):
+			continue
+		var it := UIKit.dict(eq, "item")
+		var sidx := UIKit.i(eq, "slotIdx")
+		var enc := UIKit.i(it, "enchant")
+		var eb := UIKit.btn(
+			"[穿戴·%s] %s%s" % [UIKit.s(eq, "label"), UIKit.s(it, "name"), (" +%d" % enc) if enc > 0 else ""],
+			"craft.eq.%d" % sidx,
+			"default",
+			12,
+			38.0
+		)
+		eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UIKit.attach_btn_icon(eb, UIKit.s(it, "icon"), Vector2(24, 24), 36)
+		eb.pressed.connect(func() -> void:
+			if ws_open:
+				UIKit.act("workshop_select", "Equip:%d" % sidx)
+			else:
+				UIKit.act("craft_stage_equip", "", sidx)
+		)
+		v.add_child(eb)
+
+	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+		var it: Dictionary = it_v
+		if not UIKit.b(it, "equippable"):
+			continue
+		var sl := UIKit.i(it, "slot")
+		var enc := UIKit.i(it, "enchant")
+		var bb := UIKit.btn(
+			"[行囊] %s%s" % [UIKit.s(it, "name"), (" +%d" % enc) if enc > 0 else ""],
+			"craft.bag.%d" % sl,
+			"default",
+			12,
+			38.0
+		)
+		bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(24, 24), 36)
+		bb.pressed.connect(func() -> void:
+			if ws_open:
+				UIKit.act("workshop_select", "Bag:%d" % sl)
+			else:
+				UIKit.act("craft_add_bag", "", sl)
+		)
+		v.add_child(bb)
+	return sc
+
+func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var ws := UIKit.dict(snap, "workshop")
+	var craft := UIKit.dict(snap, "craft")
+	var has_recycle := UIKit.has_dict(snap, "recycle")
+	var recycle := UIKit.dict(snap, "recycle")
+	var enh := UIKit.dict(ws, "enhance")
+
+	if craft_tab == "":
+		if has_recycle:
+			craft_tab = "recycle"
+		elif UIKit.has_dict(ws, "inlay"):
+			craft_tab = "inlay"
+		elif UIKit.has_dict(ws, "refine"):
+			craft_tab = "refine"
+		else:
+			craft_tab = "enhance"
+
+	var sh := UIKit.make_sheet(
+		"sheet.craft",
+		"神兵工坊 · 百工造物",
+		[
+			{"id": "enhance", "label": "强化"},
+			{"id": "inlay", "label": "宝石镶嵌"},
+			{"id": "refine", "label": "词条洗练"},
+			{"id": "craft", "label": "生活制造"},
+			{"id": "recycle", "label": "回收分解"},
+		],
+		craft_tab,
+		func(tid: String) -> void:
+			craft_tab = tid
+			if tid == "recycle":
+				UIKit.act("recycle_open")
+			elif tid == "inlay":
+				UIKit.act("workshop_tab", "inlay")
+				UIKit.act("inlay_open")
+			elif tid == "refine":
+				UIKit.act("workshop_tab", "refine")
+				UIKit.act("refine_open")
+			elif tid == "enhance":
+				UIKit.act("workshop_tab", "enhance")
+			rerender.call(),
+		func() -> void:
+			if UIKit.has_dict(ws, "inlay"):
+				UIKit.act("inlay_close")
+			if UIKit.has_dict(ws, "refine"):
+				UIKit.act("refine_close")
+			if UIKit.b(ws, "open"):
+				UIKit.act("workshop_close")
+			if has_recycle:
+				UIKit.act("recycle_close")
+			craft_tab = ""
+			on_close.call()
+	)
+	host.add_child(sh["root"])
+	var body: VBoxContainer = sh["body"]
+
+	if craft_tab == "enhance":
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override("separation", 12)
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(split)
+		split.add_child(_build_stage_selector(ws, snap))
+
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 8)
+		split.add_child(rv)
+
+		var has_it := UIKit.b(enh, "hasItem")
+		rv.add_child(UIKit.label(
+			("%s (+%d ➔ +%d)" % [UIKit.s(enh, "itemName"), UIKit.i(enh, "star"), UIKit.i(enh, "nextStar")]) if has_it else "请先从左侧放入一件装备",
+			15,
+			UIKit.COL_GOLD
+		))
+		rv.add_child(UIKit.label(
+			"成功率：%d%%    强化宝石：%d / %d    银两：%d    元神：%d" % [
+				UIKit.i(enh, "successPct"),
+				UIKit.i(enh, "gemsOwned"),
+				UIKit.i(enh, "gemsReq"),
+				UIKit.i(enh, "goldReq"),
+				UIKit.i(enh, "numenReq"),
+			],
+			12,
+			UIKit.COL_JADE
+		))
+		var rsn := UIKit.s(enh, "reason")
+		if rsn != "":
+			rv.add_child(UIKit.wrap_label(rsn, 12, Color(1.0, 0.72, 0.45)))
+		var ntc := UIKit.dict(enh, "notice")
+		if not ntc.is_empty():
+			rv.add_child(UIKit.wrap_label(UIKit.s(ntc, "text"), 12, UIKit.COL_JADE if UIKit.b(ntc, "ok") else UIKit.COL_DANGER))
+		var ae_sum := UIKit.s(UIKit.dict(ws, "autoEnhance"), "summary")
+		if ae_sum != "":
+			rv.add_child(UIKit.wrap_label(ae_sum, 12, UIKit.COL_GOLD))
+
+		var slots_r := HBoxContainer.new()
+		slots_r.add_theme_constant_override("separation", 6)
+		for s_v in UIKit.arr(craft, "slots"):
+			var sd: Dictionary = s_v
+			var sl := UIKit.i(sd, "slot")
+			var usb := UIKit.btn("%s ✕" % UIKit.s(sd, "name"), "craft.unstage.%d" % sl, "default", 11, 28.0)
+			usb.pressed.connect(func() -> void: UIKit.act("craft_remove", "", sl))
+			slots_r.add_child(usb)
+		rv.add_child(slots_r)
+
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(sp)
+
+		var ae := UIKit.dict(ws, "autoEnhance")
+		var bot := HBoxContainer.new()
+		bot.add_theme_constant_override("separation", 8)
+		rv.add_child(bot)
+
+		var st_inc := UIKit.btn("目标+%d" % auto_star, "craft.auto_star_inc", "default", 12, 38.0)
+		st_inc.pressed.connect(func() -> void:
+			auto_star = (auto_star % 12) + 1
+			st_inc.text = "目标+%d" % auto_star
+			UIKit.act("auto_enhance_target", "", auto_star)
+		)
+		bot.add_child(st_inc)
+
+		if UIKit.b(ae, "running"):
+			var astop := UIKit.btn("■ 停止自动 (%d次)" % UIKit.i(ae, "attempts"), "craft.auto_stop", "danger", 13, 38.0)
+			astop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			astop.pressed.connect(func() -> void: UIKit.act("auto_enhance_stop"))
+			bot.add_child(astop)
+		else:
+			var astart := UIKit.btn("⚡ 自动强化", "craft.auto_start", "jade", 13, 38.0)
+			astart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			astart.pressed.connect(func() -> void: UIKit.act("auto_enhance_start", "", auto_star))
+			bot.add_child(astart)
+
+		var ebtn := UIKit.btn("✨ 单次淬炼", "craft.enhance_btn", "gold", 13, 38.0)
+		ebtn.disabled = not UIKit.b(enh, "canEnhance")
+		ebtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ebtn.pressed.connect(func() -> void: UIKit.act("workshop_enhance"))
+		bot.add_child(ebtn)
+
+	elif craft_tab == "inlay":
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override("separation", 12)
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(split)
+		split.add_child(_build_stage_selector(ws, snap))
+
+		var inl := UIKit.dict(ws, "inlay")
+		var rv_sc := ScrollContainer.new()
+		rv_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		split.add_child(rv_sc)
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 6)
+		rv_sc.add_child(rv)
+
+		rv.add_child(UIKit.label(UIKit.s(inl, "itemLine", "请先放入可镶嵌的装备或坐骑"), 14, UIKit.COL_GOLD))
+		var imsg := UIKit.s(inl, "message")
+		if imsg != "":
+			rv.add_child(UIKit.wrap_label(imsg, 12, UIKit.COL_DANGER if UIKit.b(inl, "isError") else UIKit.COL_JADE))
+		for row_v in UIKit.arr(inl, "rows"):
+			var r: Dictionary = row_v
+			var sw := UIKit.i(r, "statWire")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 8)
+			var inf := UIKit.label(
+				"%s +%d (%s %d/%d)" % [UIKit.s(r, "label"), UIKit.i(r, "totalBonus"), UIKit.s(r, "gem"), UIKit.i(r, "gemsOwned"), UIKit.i(r, "nextCost")],
+				12,
+				UIKit.COL_TEXT
+			)
+			inf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(inf)
+			var ib := UIKit.btn("镶嵌", "craft.inlay.%d" % sw, "gold", 12, 32.0)
+			ib.disabled = not UIKit.b(r, "canInlay")
+			ib.pressed.connect(func() -> void: UIKit.act("inlay_exec", "", sw))
+			hb.add_child(ib)
+			rv.add_child(hb)
+
+	elif craft_tab == "refine":
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override("separation", 12)
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(split)
+		split.add_child(_build_stage_selector(ws, snap))
+
+		var ref_d := UIKit.dict(ws, "refine")
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 6)
+		split.add_child(rv)
+
+		var iname := UIKit.s(ref_d, "itemName")
+		rv.add_child(UIKit.label(("词条洗练：%s" % iname) if iname != "" else "请先放入可洗练的装备", 14, UIKit.COL_GOLD))
+		if UIKit.s(ref_d, "costLine") != "":
+			rv.add_child(UIKit.label(UIKit.s(ref_d, "costLine"), 12, UIKit.COL_MUTED))
+		if UIKit.s(ref_d, "message") != "":
+			rv.add_child(UIKit.label(UIKit.s(ref_d, "message"), 12, UIKit.COL_JADE))
+
+		for r_v in UIKit.arr(ref_d, "rows"):
+			var r: Dictionary = r_v
+			var ridx := UIKit.i(r, "idx")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 8)
+			var cand := UIKit.s(r, "candidate")
+			var rl := UIKit.label("%s%s" % [UIKit.s(r, "current"), (" ➔ %s" % cand) if cand != "" else ""], 12, UIKit.COL_TEXT)
+			rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(rl)
+			if UIKit.b(r, "lockable"):
+				var tmask := UIKit.i(r, "toggledMask")
+				var lkb := UIKit.btn("🔒 已锁" if UIKit.b(r, "locked") else "🔓 锁定", "craft.refine_lock.%d" % ridx, "default", 11, 28.0)
+				lkb.pressed.connect(func() -> void: UIKit.act("refine_locks", "", tmask))
+				hb.add_child(lkb)
+			rv.add_child(hb)
+
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(sp)
+
+		var bot := HBoxContainer.new()
+		bot.alignment = BoxContainer.ALIGNMENT_END
+		bot.add_theme_constant_override("separation", 8)
+		rv.add_child(bot)
+		if UIKit.b(ref_d, "choiceEnabled"):
+			var d_b := UIKit.btn("放弃新词条", "craft.refine_discard", "default", 12, 36.0)
+			d_b.pressed.connect(func() -> void: UIKit.act("refine_discard"))
+			var k_b := UIKit.btn("保留新词条", "craft.refine_keep", "gold", 12, 36.0)
+			k_b.pressed.connect(func() -> void: UIKit.act("refine_keep"))
+			bot.add_child(d_b)
+			bot.add_child(k_b)
+		else:
+			var lmask := UIKit.i(ref_d, "lockMask", 0)
+			var roll_b := UIKit.btn("🔮 洗练词条", "craft.refine_roll", "gold", 13, 36.0)
+			roll_b.disabled = not UIKit.b(ref_d, "rollEnabled")
+			roll_b.pressed.connect(func() -> void: UIKit.act("refine_roll", "", lmask))
+			bot.add_child(roll_b)
+
+	elif craft_tab == "craft":
+		var cols := HBoxContainer.new()
+		cols.add_theme_constant_override("separation", 10)
+		cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(cols)
+
+		var op_sc := ScrollContainer.new()
+		op_sc.custom_minimum_size = Vector2(180, 0)
+		cols.add_child(op_sc)
+		var op_v := VBoxContainer.new()
+		op_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		op_v.add_theme_constant_override("separation", 5)
+		op_sc.add_child(op_v)
+		var sel_op := UIKit.i(craft, "selectedOp")
+		for op_item in UIKit.arr(craft, "operations"):
+			var act_id := UIKit.i(op_item, "action")
+			var ob := UIKit.btn(UIKit.s(op_item, "label"), "craft.op.%d" % act_id, "gold" if sel_op == act_id else "default", 12, 34.0)
+			ob.pressed.connect(func() -> void: UIKit.act("craft_op", "", act_id))
+			op_v.add_child(ob)
+
+		var rec_sc := ScrollContainer.new()
+		rec_sc.custom_minimum_size = Vector2(320, 0)
+		cols.add_child(rec_sc)
+		var rec_v := VBoxContainer.new()
+		rec_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rec_v.add_theme_constant_override("separation", 5)
+		rec_sc.add_child(rec_v)
+		var recipes := UIKit.arr(craft, "recipes")
+		var sel_rec := UIKit.i(craft, "selectedRecipe", 0)
+		for r_item in recipes:
+			var ridx := UIKit.i(r_item, "idx")
+			var rb := UIKit.btn("%s (%s Lv.%d)" % [UIKit.s(r_item, "outName"), UIKit.s(r_item, "reqSkill"), UIKit.i(r_item, "reqLevel")], "craft.recipe.%d" % ridx, "active" if sel_rec == ridx else "default", 12, 38.0)
+			rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			UIKit.attach_btn_icon(rb, UIKit.s(r_item, "outIcon"), Vector2(24, 24), 36)
+			rb.pressed.connect(func() -> void: UIKit.act("craft_recipe", "", ridx))
+			rec_v.add_child(rb)
+
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 6)
+		cols.add_child(rv)
+		rv.add_child(UIKit.label("所需材料", 13, UIKit.COL_GOLD))
+		if sel_rec >= 0 and sel_rec < recipes.size():
+			for req in UIKit.arr(recipes[sel_rec], "reqs"):
+				var req_r := HBoxContainer.new()
+				req_r.add_theme_constant_override("separation", 6)
+				req_r.add_child(UIKit.async_icon(UIKit.s(req, "icon"), UIKit.s(req, "name"), Vector2(22, 22)))
+				req_r.add_child(UIKit.label("%s：%d / %d" % [UIKit.s(req, "name"), UIKit.i(req, "owned"), UIKit.i(req, "req")], 12, UIKit.COL_JADE if UIKit.b(req, "ok") else UIKit.COL_DANGER))
+				rv.add_child(req_r)
+		var cres := UIKit.dict(craft, "result")
+		if not cres.is_empty():
+			rv.add_child(UIKit.label(UIKit.s(cres, "reason", "产出：%s" % UIKit.s(cres, "output")), 12, UIKit.COL_JADE if UIKit.b(cres, "ok") else UIKit.COL_DANGER))
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(sp)
+		var bot := HBoxContainer.new()
+		bot.add_theme_constant_override("separation", 6)
+		rv.add_child(bot)
+		var qb := UIKit.btn("×%d" % craft_qty, "craft.qty_cycle", "default", 12, 38.0)
+		qb.pressed.connect(func() -> void:
+			craft_qty = 5 if craft_qty == 1 else 1
+			rerender.call()
+		)
+		var sb := UIKit.btn("🔨 开始制造", "craft.start", "gold", 13, 38.0)
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.pressed.connect(func() -> void: UIKit.act("craft_start", "", craft_qty))
+		bot.add_child(qb)
+		bot.add_child(sb)
+
+	elif craft_tab == "recycle":
+		body.add_child(UIKit.label("勾选要批量回收或分解的行囊多余装备品质：", 14, UIKit.COL_GOLD))
+		var mask := UIKit.i(recycle, "classMask", 3)
+		var counts := UIKit.arr(recycle, "counts")
+		var q_names := ["凡器", "法器", "宝器", "仙器"]
+		var m_row := HBoxContainer.new()
+		m_row.add_theme_constant_override("separation", 8)
+		body.add_child(m_row)
+		for bit in range(4):
+			var chk := ((mask & (1 << bit)) != 0)
+			var cnt := int(counts[bit]) if bit < counts.size() else 0
+			var mb := UIKit.btn("%s %s (%d件)" % ["☑" if chk else "☐", q_names[bit], cnt], "craft.recycle_mask.%d" % bit, "active" if chk else "default", 13, 44.0)
+			mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var cap_bit := bit
+			mb.pressed.connect(func() -> void: UIKit.act("recycle_toggle", "", cap_bit))
+			m_row.add_child(mb)
+
+		body.add_child(UIKit.wrap_label(
+			"预计可回收 %d 件装备，获得银两 %d、元神 %d  %s" % [
+				UIKit.i(recycle, "previewItems"),
+				UIKit.i(recycle, "previewGold"),
+				UIKit.i(recycle, "previewNumen"),
+				UIKit.s(recycle, "message"),
+			],
+			13,
+			UIKit.COL_TEXT
+		))
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sp)
+		var bot := HBoxContainer.new()
+		bot.alignment = BoxContainer.ALIGNMENT_END
+		bot.add_theme_constant_override("separation", 10)
+		body.add_child(bot)
+		var dec_b := UIKit.btn("一键分解材料", "craft.decompose_exec", "jade", 13, 40.0)
+		dec_b.disabled = not UIKit.b(recycle, "canDecompose")
+		dec_b.pressed.connect(func() -> void: UIKit.act("recycle_decompose"))
+		var rec_b := UIKit.btn("一键回收换银两", "craft.recycle_exec", "gold", 13, 40.0)
+		rec_b.disabled = not UIKit.b(recycle, "canRecycle")
+		rec_b.pressed.connect(func() -> void: UIKit.act("recycle_exec"))
+		bot.add_child(dec_b)
+		bot.add_child(rec_b)
+
+func build_dialogue(host: Control, convo: Dictionary) -> void:
+	UIKit.clear_children(host, true)
+	var cur_key := "%s|%s" % [UIKit.s(convo, "speaker"), UIKit.s(convo, "text").substr(0, 24)]
+	if cur_key != dialogue_key:
+		dialogue_key = cur_key
+		dialogue_input_val = ""
+
+	var is_input := UIKit.i(convo, "inputMax", 0) > 0
+	var choices := UIKit.arr(convo, "choices")
+
+	var wrap := Control.new()
+	wrap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(wrap)
+
+	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 16, 10, "sheet.dialogue")
+	card.anchor_left = 0.5
+	card.anchor_right = 0.5
+	card.anchor_top = 1.0
+	card.anchor_bottom = 1.0
+	card.offset_left = -450
+	card.offset_right = 450
+	card.offset_top = -470 if choices.size() > 5 else (-330 if choices.size() > 3 else -245)
+	card.offset_bottom = -12
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if not is_input and choices.is_empty():
+				UIKit.act("dialogue_continue")
+			card.accept_event()
+	)
+	wrap.add_child(card)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	card.add_child(v)
+
+	var head := HBoxContainer.new()
+	head.add_child(UIKit.label(UIKit.s(convo, "speaker", "江湖人物"), 16, UIKit.COL_GOLD))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	var cls := UIKit.btn("✕", "dialogue.close", "danger", 12, 28.0)
+	cls.pressed.connect(func() -> void: UIKit.act("dialogue_close"))
+	head.add_child(cls)
+	v.add_child(head)
+
+	v.add_child(UIKit.wrap_label(UIKit.s(convo, "text"), 13, UIKit.COL_TEXT))
+
+	if is_input:
+		var ir := HBoxContainer.new()
+		ir.add_theme_constant_override("separation", 8)
+		var din := UIKit.line_edit(dialogue_input_val, "请输入内容…", "dialogue.input", UIKit.b(convo, "password"), 36.0)
+		din.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		din.text_changed.connect(func(val: String) -> void: dialogue_input_val = val)
+		var dsub := UIKit.btn("确定", "dialogue.submit", "gold", 13, 36.0)
+		dsub.pressed.connect(func() -> void:
+			var val := din.text if is_instance_valid(din) else dialogue_input_val
+			UIKit.act("dialogue_submit", val)
+		)
+		ir.add_child(din)
+		ir.add_child(dsub)
+		v.add_child(ir)
+	elif not choices.is_empty():
+		var c_sc := ScrollContainer.new()
+		c_sc.custom_minimum_size = Vector2(0, 180 if choices.size() > 4 else 110)
+		c_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(c_sc)
+		var cg := GridContainer.new()
+		cg.columns = 1
+		cg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cg.add_theme_constant_override("h_separation", 6)
+		cg.add_theme_constant_override("v_separation", 4 if choices.size() > 5 else 6)
+		c_sc.add_child(cg)
+		for ch_v in choices:
+			var ch: Dictionary = ch_v
+			var cidx := UIKit.i(ch, "idx")
+			var cb := UIKit.btn("▸ %s" % UIKit.s(ch, "label"), "dialogue.choice.%d" % cidx, "jade", 12, 26.0 if choices.size() > 5 else 34.0)
+			cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.pressed.connect(func() -> void: UIKit.act("dialogue_choose", "", cidx))
+			cg.add_child(cb)
+	else:
+		var br := HBoxContainer.new()
+		br.alignment = BoxContainer.ALIGNMENT_END
+		var cont := UIKit.btn("继续对话 ▸", "dialogue.continue", "gold", 13, 36.0)
+		cont.pressed.connect(func() -> void: UIKit.act("dialogue_continue"))
+		br.add_child(cont)
+		v.add_child(br)
+
+func sync_map_live(snap: Dictionary) -> bool:
+	if active_map_canvas == null or not is_instance_valid(active_map_canvas) or not active_map_canvas.is_inside_tree():
+		return false
+	var mm := UIKit.dict(snap, "minimap")
+	if UIKit.s(mm, "map") != active_map_name:
+		return false
+	active_map_canvas.mm = mm
+	active_map_canvas.queue_redraw()
+	return true
+
+func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var mm := UIKit.dict(snap, "minimap")
+	active_map_name = UIKit.s(mm, "map")
+	var hero := UIKit.dict(snap, "hero")
+	var sh := UIKit.make_sheet("sheet.map", "九州舆图 · %s" % UIKit.s(hero, "posLabel", UIKit.s(mm, "map")), [], "", Callable(), on_close)
+	host.add_child(sh["root"])
+
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(split)
+
+	var canvas := BigMapCanvas.new()
+	active_map_canvas = canvas
+	canvas.bridge = bridge
+	canvas.mm = mm
+	canvas.custom_minimum_size = Vector2(460, 380)
+	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	canvas.tap_cb = func(wx: int, wy: int) -> void:
+		UIKit.act("walk_to", "", wx, wy)
+		on_close.call()
+	UIKit.tag_hud(canvas, "map.canvas")
+	split.add_child(canvas)
+
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 6)
+	split.add_child(rv)
+
+	var f_in := UIKit.line_edit(map_filter, "搜索本图人物 / 传送阵…", "map.filter", false, 36.0)
+	var list_box := VBoxContainer.new()
+	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_box.add_theme_constant_override("separation", 5)
+
+	var rebuild_list := func(flt: String) -> void:
+		UIKit.clear_children(list_box)
+		var q := flt.strip_edges()
+		var portals := UIKit.arr(mm, "portals")
+		for pi in range(portals.size()):
+			var p: Dictionary = portals[pi]
+			var to_s := UIKit.s(p, "to")
+			if q != "" and not to_s.contains(q):
+				continue
+			var px := UIKit.i(p, "x")
+			var py := UIKit.i(p, "y")
+			var pb := UIKit.btn("🌀 前往：%s (%d,%d)" % [to_s, px, py], "map.portal.%d" % pi, "default", 12, 34.0)
+			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			pb.pressed.connect(func() -> void:
+				UIKit.act("walk_to", "", px, py)
+				on_close.call()
+			)
+			list_box.add_child(pb)
+
+		var npcs := UIKit.arr(mm, "npcs")
+		var vis_idx := 0
+		for n_v in npcs:
+			var npc: Dictionary = n_v
+			var nname := UIKit.s(npc, "name")
+			if q != "" and not nname.contains(q):
+				continue
+			var nx := UIKit.i(npc, "x")
+			var ny := UIKit.i(npc, "y")
+			var nb := UIKit.btn("%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname], "map.npc.%d" % vis_idx, "default", 12, 36.0)
+			nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			nb.pressed.connect(func() -> void:
+				UIKit.act("auto_find_npc", nname, nx, ny)
+				on_close.call()
+			)
+			list_box.add_child(nb)
+			vis_idx += 1
+
+	f_in.text_changed.connect(func(v: String) -> void:
+		map_filter = v
+		rebuild_list.call(v)
+	)
+	rv.add_child(f_in)
+	var l_sc := ScrollContainer.new()
+	l_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	l_sc.add_child(list_box)
+	rv.add_child(l_sc)
+	rebuild_list.call(map_filter)
+
+func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var shop := UIKit.dict(snap, "shop")
+	var hero := UIKit.dict(snap, "hero")
+	var sh := UIKit.make_sheet(
+		"sheet.shop",
+		UIKit.s(shop, "npcName", "商铺"),
+		[
+			{"id": "buy", "label": "购买商品"},
+			{"id": "sell", "label": "出售/鉴定/修理"},
+		],
+		shop_tab,
+		func(tid: String) -> void:
+			shop_tab = tid
+			rerender.call(),
+		func() -> void:
+			UIKit.act("shop_close")
+			on_close.call()
+	)
+	host.add_child(sh["root"])
+	var hr: HBoxContainer = sh["header_right"]
+	hr.add_child(UIKit.label("银两:%d  元宝:%d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 12, UIKit.COL_GOLD))
+	var qt := UIKit.btn("单次×%d" % shop_buy_qty, "shop.qty_toggle", "default", 11, 28.0)
+	qt.pressed.connect(func() -> void:
+		shop_buy_qty = 5 if shop_buy_qty == 1 else 1
+		rerender.call()
+	)
+	hr.add_child(qt)
+	var rep_all := UIKit.btn("全身修理", "shop.repair_all", "jade", 11, 28.0)
+	rep_all.pressed.connect(func() -> void: UIKit.act("shop_repair_all"))
+	hr.add_child(rep_all)
+
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(sc)
+
+	if shop_tab == "buy":
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 6)
+		sc.add_child(grid)
+		for it_v in UIKit.arr(shop, "items"):
+			var it: Dictionary = it_v
+			var idx := UIKit.i(it, "idx")
+			var bb := UIKit.btn(
+				"%s  (%d %s)  [购买]" % [UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "银两")],
+				"shop.buy.%d" % idx,
+				"gold" if UIKit.b(it, "available", true) else "default",
+				12,
+				40.0
+			)
+			bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(26, 26), 38)
+			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bb.pressed.connect(func() -> void: UIKit.act("shop_buy", "", idx, shop_buy_qty))
+			grid.add_child(bb)
+	else:
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 6)
+		sc.add_child(lv)
+		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+			var it: Dictionary = it_v
+			var sl := UIKit.i(it, "slot")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 6)
+			hb.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(26, 26)))
+			var lb := UIKit.label("%s ×%d (售 %d 两)" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.i(it, "salePrice")], 12, UIKit.COL_TEXT)
+			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(lb)
+			if UIKit.b(it, "unidentified"):
+				var id_b := UIKit.btn("鉴定", "shop.identify.%d" % sl, "jade", 11, 30.0)
+				id_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "identify", sl, 0))
+				hb.add_child(id_b)
+			if UIKit.i(it, "wearMax") > 0 and UIKit.i(it, "wear") < UIKit.i(it, "wearMax"):
+				var rp_b := UIKit.btn("修理", "shop.repair_bag.%d" % sl, "default", 11, 30.0)
+				rp_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "repair", sl, 0))
+				hb.add_child(rp_b)
+			var sl_b := UIKit.btn("出售", "shop.sell.%d" % sl, "gold", 11, 30.0)
+			sl_b.pressed.connect(func() -> void: UIKit.act("shop_sell", "", sl, 1))
+			hb.add_child(sl_b)
+			lv.add_child(hb)
+
+func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
+	UIKit.clear_children(host)
+	var st := UIKit.dict(snap, "storage")
+	var hero := UIKit.dict(snap, "hero")
+	var sh := UIKit.make_sheet(
+		"sheet.storage",
+		"珍藏钱庄 · 仓库",
+		[],
+		"",
+		Callable(),
+		func() -> void:
+			UIKit.act("storage_close")
+			on_close.call()
+	)
+	host.add_child(sh["root"])
+	(sh["header_right"] as HBoxContainer).add_child(UIKit.label("身上:%d  庄内:%d" % [UIKit.i(hero, "gold"), UIKit.i(st, "storeGold")], 12, UIKit.COL_GOLD))
+
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(split)
+
+	var bag_sc := ScrollContainer.new()
+	bag_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(bag_sc)
+	var bag_g := GridContainer.new()
+	bag_g.columns = 3
+	bag_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bag_g.add_theme_constant_override("h_separation", 6)
+	bag_g.add_theme_constant_override("v_separation", 6)
+	bag_sc.add_child(bag_g)
+	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+		var it: Dictionary = it_v
+		var sl := UIKit.i(it, "slot")
+		var bb := UIKit.btn("%s\n×%d (存入)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.bag.%d" % sl, "default", 11, 46.0)
+		UIKit.attach_slot_icon(bb, UIKit.s(it, "icon"), Vector2(22, 22))
+		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bb.pressed.connect(func() -> void: UIKit.act("to_storage", "", sl))
+		bag_g.add_child(bb)
+
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 8)
+	split.add_child(rv)
+
+	var st_sc := ScrollContainer.new()
+	st_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_child(st_sc)
+	var st_g := GridContainer.new()
+	st_g.columns = 3
+	st_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	st_g.add_theme_constant_override("h_separation", 6)
+	st_g.add_theme_constant_override("v_separation", 6)
+	st_sc.add_child(st_g)
+	for it_v in UIKit.arr(st, "items"):
+		var it: Dictionary = it_v
+		var sl := UIKit.i(it, "slot")
+		var sb := UIKit.btn("%s\n×%d (取出)" % [UIKit.s(it, "name").substr(0, 5), UIKit.i(it, "qty", 1)], "storage.slot.%d" % sl, "jade", 11, 46.0)
+		UIKit.attach_slot_icon(sb, UIKit.s(it, "icon"), Vector2(22, 22))
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.pressed.connect(func() -> void: UIKit.act("from_storage", "", sl))
+		st_g.add_child(sb)
+
+	var gr := HBoxContainer.new()
+	gr.add_theme_constant_override("separation", 6)
+	var gin := UIKit.line_edit(storage_gold_amt, "银两数额", "storage.gold_input", false, 34.0)
+	gin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gin.text_changed.connect(func(v: String) -> void: storage_gold_amt = v)
+	var dep := UIKit.btn("存银", "storage.deposit_gold", "default", 12, 34.0)
+	dep.pressed.connect(func() -> void:
+		var amt := (gin.text if is_instance_valid(gin) else storage_gold_amt).to_int()
+		UIKit.act("storage_gold", "", 1, amt)
+	)
+	var wit := UIKit.btn("取银", "storage.withdraw_gold", "gold", 12, 34.0)
+	wit.pressed.connect(func() -> void:
+		var amt := (gin.text if is_instance_valid(gin) else storage_gold_amt).to_int()
+		UIKit.act("storage_gold", "", -1, amt)
+	)
+	gr.add_child(gin)
+	gr.add_child(dep)
+	gr.add_child(wit)
+	rv.add_child(gr)
+
+func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_sheet: Callable, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var social := UIKit.dict(snap, "social")
+	var team := UIKit.dict(social, "team")
+	var guild := UIKit.dict(social, "guild")
+	var trade := UIKit.dict(social, "trade")
+	var nearby := UIKit.arr(social, "nearby")
+	var friends := UIKit.arr(social, "friends")
+
+	if UIKit.b(trade, "active"):
+		social_tab = "trade"
+	elif social_tab == "":
+		social_tab = initial_tab
+
+	var tabs_arr: Array = [
+		{"id": "team", "label": "队伍 (%d)" % UIKit.arr(team, "members").size()},
+		{"id": "nearby", "label": "附近 (%d)" % nearby.size()},
+		{"id": "friends", "label": "关系 (%d)" % friends.size()},
+		{"id": "guild", "label": "帮派宗门"},
+	]
+	if UIKit.b(trade, "active"):
+		tabs_arr.append({"id": "trade", "label": "当面交易"})
+
+	var sh := UIKit.make_sheet(
+		"sheet.social",
+		"江湖结义 · 社交宗门",
+		tabs_arr,
+		social_tab,
+		func(tid: String) -> void:
+			social_tab = tid
+			rerender.call(),
+		func() -> void:
+			social_tab = ""
+			on_close.call()
+	)
+	host.add_child(sh["root"])
+	var body: VBoxContainer = sh["body"]
+
+	if social_tab == "team":
+		var members := UIKit.arr(team, "members")
+		var is_leader := UIKit.b(team, "isLeader")
+		if not members.is_empty() and is_leader:
+			var mr := HBoxContainer.new()
+			mr.add_theme_constant_override("separation", 6)
+			mr.add_child(UIKit.label("经验:", 11, UIKit.COL_MUTED))
+			for m in range(2):
+				var eb := UIKit.btn("均分" if m == 0 else "独享", "social.team_exp.%d" % m, "active" if UIKit.i(team, "expMode") == m else "default", 11, 28.0)
+				var cap_m := m
+				eb.pressed.connect(func() -> void: UIKit.act("team_exp_mode", "", cap_m))
+				mr.add_child(eb)
+			mr.add_child(UIKit.label("  拾取:", 11, UIKit.COL_MUTED))
+			var im_names := ["自由", "轮流", "队长"]
+			for m in range(3):
+				var ib := UIKit.btn(im_names[m], "social.team_item.%d" % m, "active" if UIKit.i(team, "itemMode") == m else "default", 11, 28.0)
+				var cap_m := m
+				ib.pressed.connect(func() -> void: UIKit.act("team_item_mode", "", cap_m))
+				mr.add_child(ib)
+			body.add_child(mr)
+
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sc)
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 6)
+		sc.add_child(lv)
+		for m_v in members:
+			var m: Dictionary = m_v
+			var midx := UIKit.i(m, "idx")
+			var mname := UIKit.s(m, "name")
+			var ml := UIKit.b(m, "isLeader")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 6)
+			var inf := UIKit.label("%s%s · Lv.%d %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof")], 13, UIKit.COL_TEXT)
+			inf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(inf)
+			if not ml:
+				var loc_b := UIKit.btn("座标", "social.team_locate.%d" % midx, "default", 11, 28.0)
+				loc_b.pressed.connect(func() -> void: UIKit.act("team_locate", mname))
+				hb.add_child(loc_b)
+			if is_leader and not ml:
+				var tr_b := UIKit.btn("移交队长", "social.team_transfer.%d" % midx, "jade", 11, 28.0)
+				tr_b.pressed.connect(func() -> void: UIKit.act("team_transfer", mname, midx))
+				var kk_b := UIKit.btn("请离", "social.team_kick.%d" % midx, "danger", 11, 28.0)
+				kk_b.pressed.connect(func() -> void: UIKit.act("team_kick", mname, midx))
+				hb.add_child(tr_b)
+				hb.add_child(kk_b)
+			lv.add_child(hb)
+
+		var bot := HBoxContainer.new()
+		bot.alignment = BoxContainer.ALIGNMENT_END
+		body.add_child(bot)
+		if members.is_empty():
+			var nb := UIKit.btn("创建队伍", "social.team_new", "gold", 13, 36.0)
+			nb.pressed.connect(func() -> void: UIKit.act("team_new"))
+			bot.add_child(nb)
+		else:
+			var lb := UIKit.btn("离开队伍", "social.team_leave", "danger", 13, 36.0)
+			lb.pressed.connect(func() -> void: UIKit.act("team_leave"))
+			bot.add_child(lb)
+
+	elif social_tab == "nearby":
+		if UIKit.has_dict(social, "userData"):
+			var ud := UIKit.dict(social, "userData")
+			var ucard := UIKit.card_panel(UIKit.COL_BG_SLOT, UIKit.COL_GOLD, 8, 10, 6, "social.userdata_card")
+			var uh := HBoxContainer.new()
+			var ul := UIKit.label("侠客档案：%s · Lv.%d %s · 位置 %s" % [UIKit.s(ud, "name"), UIKit.i(ud, "level"), UIKit.s(ud, "prof"), UIKit.s(ud, "location")], 12, UIKit.COL_GOLD)
+			ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			uh.add_child(ul)
+			var uc := UIKit.btn("关闭", "social.userdata_close", "default", 11, 26.0)
+			uc.pressed.connect(func() -> void: UIKit.act("close_userdata"))
+			uh.add_child(uc)
+			ucard.add_child(uh)
+			body.add_child(ucard)
+
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sc)
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 6)
+		sc.add_child(lv)
+		for p_v in nearby:
+			var p: Dictionary = p_v
+			var pidx := UIKit.i(p, "idx")
+			var pname := UIKit.s(p, "name")
+			var pid := UIKit.s(p, "id", pname)
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 5)
+			UIKit.tag_hud(hb, "social.nearby_row.%d" % pidx)
+			var pl := UIKit.label("%s  Lv.%d · %s" % [pname, UIKit.i(p, "level"), UIKit.s(p, "prof")], 12, UIKit.COL_TEXT)
+			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(pl)
+			if UIKit.b(p, "onSale"):
+				var stb := UIKit.btn("逛摊", "social.nearby_stall.%d" % pidx, "gold", 11, 30.0)
+				stb.pressed.connect(func() -> void:
+					UIKit.act("vending_view", pid)
+					on_open_sheet.call("vending")
+				)
+				hb.add_child(stb)
+			var b_inv := UIKit.btn("邀入队", "social.nearby_invite.%d" % pidx, "jade", 11, 30.0)
+			b_inv.pressed.connect(func() -> void: UIKit.act("team_invite", pname, pidx))
+			var b_app := UIKit.btn("申入队", "social.nearby_apply.%d" % pidx, "default", 11, 30.0)
+			b_app.pressed.connect(func() -> void: UIKit.act("team_apply", pname))
+			var b_frd := UIKit.btn("加好友", "social.nearby_friend.%d" % pidx, "default", 11, 30.0)
+			b_frd.pressed.connect(func() -> void: UIKit.act("friend_add", pname))
+			var b_trd := UIKit.btn("交易", "social.nearby_trade.%d" % pidx, "default", 11, 30.0)
+			b_trd.pressed.connect(func() -> void: UIKit.act("nearby_trade", pid, pidx))
+			var b_ins := UIKit.btn("查装备", "social.nearby_inspect.%d" % pidx, "default", 11, 30.0)
+			b_ins.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 2))
+			hb.add_child(b_inv)
+			hb.add_child(b_app)
+			hb.add_child(b_frd)
+			hb.add_child(b_trd)
+			hb.add_child(b_ins)
+			lv.add_child(hb)
+
+	elif social_tab == "friends":
+		var sub_r := HBoxContainer.new()
+		sub_r.add_theme_constant_override("separation", 6)
+		var sub_defs := [
+			["friends", "好友 (%d)" % friends.size()],
+			["enemies", "仇人 (%d)" % UIKit.arr(social, "enemies").size()],
+			["blocked", "屏蔽 (%d)" % UIKit.arr(social, "blocked").size()],
+		]
+		for sd in sub_defs:
+			var sk: String = sd[0]
+			var sb := UIKit.btn(sd[1], "social.rel_tab.%s" % sk, "active" if social_rel_sub == sk else "default", 12, 28.0)
+			sb.pressed.connect(func() -> void:
+				social_rel_sub = sk
+				rerender.call()
+			)
+			sub_r.add_child(sb)
+		body.add_child(sub_r)
+
+		var in_r := HBoxContainer.new()
+		in_r.add_theme_constant_override("separation", 6)
+		var rin := UIKit.line_edit(social_input_text, "输入侠客名号…", "social.rel_input", false, 34.0)
+		rin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rin.text_changed.connect(func(v: String) -> void: social_input_text = v)
+		var radd := UIKit.btn("加仇人" if social_rel_sub == "enemies" else ("加屏蔽" if social_rel_sub == "blocked" else "加好友"), "social.rel_add", "gold", 12, 34.0)
+		radd.pressed.connect(func() -> void:
+			var nm := rin.text if is_instance_valid(rin) else social_input_text
+			if social_rel_sub == "enemies":
+				UIKit.act("enemy_set", nm, 1)
+			elif social_rel_sub == "blocked":
+				UIKit.act("block_set", nm, 1)
+			else:
+				UIKit.act("friend_add", nm)
+			social_input_text = ""
+			if is_instance_valid(rin):
+				rin.text = ""
+		)
+		in_r.add_child(rin)
+		in_r.add_child(radd)
+		body.add_child(in_r)
+
+		var rel_list := UIKit.arr(social, social_rel_sub)
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sc)
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 5)
+		sc.add_child(lv)
+		for f_v in rel_list:
+			var fd: Dictionary = f_v
+			var fidx := UIKit.i(fd, "idx")
+			var fname := UIKit.s(fd, "name")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 6)
+			var fl := UIKit.label("● %s  Lv.%d · 好感 %d" % [fname, UIKit.i(fd, "level"), UIKit.i(fd, "favor")], 12, UIKit.COL_JADE if UIKit.b(fd, "online") else UIKit.COL_MUTED)
+			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(fl)
+			var del_b := UIKit.btn("移除", "social.rel_del.%d" % fidx, "danger", 11, 28.0)
+			del_b.pressed.connect(func() -> void:
+				if social_rel_sub == "enemies":
+					UIKit.act("enemy_set", fname, 0)
+				elif social_rel_sub == "blocked":
+					UIKit.act("block_set", fname, 0)
+				else:
+					UIKit.act("friend_del", fname)
+			)
+			hb.add_child(del_b)
+			lv.add_child(hb)
+
+	elif social_tab == "guild":
+		if not UIKit.b(guild, "joined"):
+			var cv := VBoxContainer.new()
+			cv.custom_minimum_size = Vector2(360, 0)
+			cv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			cv.add_theme_constant_override("separation", 8)
+			body.add_child(cv)
+			cv.add_child(UIKit.label("尚未加入帮派，可开宗立派或输入帮主名号申请加入：", 13, UIKit.COL_MUTED))
+			var gin := UIKit.line_edit(social_input_text, "输入新帮派名号或帮主名号…", "guild.create_input", false, 36.0)
+			gin.text_changed.connect(func(v: String) -> void: social_input_text = v)
+			cv.add_child(gin)
+			var gr := HBoxContainer.new()
+			gr.add_theme_constant_override("separation", 8)
+			var g_cr := UIKit.btn("创立帮派", "guild.create_btn", "gold", 13, 38.0)
+			g_cr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			g_cr.pressed.connect(func() -> void:
+				var nm := gin.text if is_instance_valid(gin) else social_input_text
+				UIKit.act("guild_create", nm)
+			)
+			var g_ap := UIKit.btn("申请入帮", "guild.apply_btn", "jade", 13, 38.0)
+			g_ap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			g_ap.pressed.connect(func() -> void:
+				var nm := gin.text if is_instance_valid(gin) else social_input_text
+				UIKit.act("guild_apply", nm)
+			)
+			gr.add_child(g_cr)
+			gr.add_child(g_ap)
+			cv.add_child(gr)
+		else:
+			var self_name := UIKit.s(UIKit.dict(snap, "hero"), "name")
+			var is_master := (UIKit.s(guild, "master") == self_name)
+			body.add_child(UIKit.label(
+				"%s · Lv.%d · 帮主：%s · 资金 %d · 成员 %d" % [
+					UIKit.s(guild, "name"),
+					UIKit.i(guild, "level"),
+					UIKit.s(guild, "master"),
+					UIKit.i(guild, "money"),
+					UIKit.i(guild, "memberCount"),
+				],
+				13,
+				UIKit.COL_GOLD
+			))
+			var nr := HBoxContainer.new()
+			nr.add_theme_constant_override("separation", 6)
+			var nin := UIKit.line_edit(guild_notice_text, "发布宗门公告或输入邀请侠客名…", "guild.notice_input", false, 32.0)
+			nin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			nin.text_changed.connect(func(v: String) -> void: guild_notice_text = v)
+			var npub := UIKit.btn("发公告", "guild.notice_pub", "gold", 11, 32.0)
+			npub.pressed.connect(func() -> void:
+				var txt := nin.text if is_instance_valid(nin) else guild_notice_text
+				UIKit.act("guild_notice", txt)
+				guild_notice_text = ""
+				if is_instance_valid(nin):
+					nin.text = ""
+			)
+			var ninv := UIKit.btn("邀入帮", "guild.invite_btn", "jade", 11, 32.0)
+			ninv.pressed.connect(func() -> void:
+				var txt := nin.text if is_instance_valid(nin) else guild_notice_text
+				UIKit.act("guild_invite", txt)
+				guild_notice_text = ""
+				if is_instance_valid(nin):
+					nin.text = ""
+			)
+			nr.add_child(nin)
+			nr.add_child(npub)
+			nr.add_child(ninv)
+			body.add_child(nr)
+
+			var sc := ScrollContainer.new()
+			sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			body.add_child(sc)
+			var lv := VBoxContainer.new()
+			lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lv.add_theme_constant_override("separation", 5)
+			sc.add_child(lv)
+
+			for n_v in UIKit.arr(guild, "notices"):
+				var n: Dictionary = n_v
+				var nidx := UIKit.i(n, "idx")
+				var nh := HBoxContainer.new()
+				var nl := UIKit.label("📜 [%s] %s" % [UIKit.s(n, "author"), UIKit.s(n, "text")], 12, UIKit.COL_GOLD)
+				nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				nh.add_child(nl)
+				if is_master:
+					var ndel := UIKit.btn("删", "guild.notice_del.%d" % nidx, "default", 11, 26.0)
+					ndel.pressed.connect(func() -> void: UIKit.act("guild_notice_del", "", nidx))
+					nh.add_child(ndel)
+				lv.add_child(nh)
+
+			for m_v in UIKit.arr(guild, "members"):
+				var m: Dictionary = m_v
+				var midx := UIKit.i(m, "idx")
+				var mname := UIKit.s(m, "name")
+				var mh := HBoxContainer.new()
+				mh.add_theme_constant_override("separation", 5)
+				var ml := UIKit.label("%s %s (%s%s) · 贡献 %d" % [
+					"🟢" if UIKit.b(m, "online") else "⚪",
+					mname,
+					UIKit.s(m, "rank"),
+					("·%s" % UIKit.s(m, "title")) if UIKit.s(m, "title") != "" else "",
+					UIKit.i(m, "contrib"),
+				], 12, UIKit.COL_TEXT)
+				ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				mh.add_child(ml)
+				if is_master and mname != self_name:
+					var rk_b := UIKit.btn("任长老", "guild.rank.%d" % midx, "default", 11, 26.0)
+					rk_b.pressed.connect(func() -> void: UIKit.act("guild_rank", "%s:长老" % mname))
+					var tt_b := UIKit.btn("赐封号", "guild.title.%d" % midx, "default", 11, 26.0)
+					tt_b.pressed.connect(func() -> void: UIKit.act("guild_title", "%s:护法先锋" % mname))
+					var kk_b := UIKit.btn("踢出", "guild.kick.%d" % midx, "danger", 11, 26.0)
+					kk_b.pressed.connect(func() -> void: UIKit.act("guild_kick", mname))
+					mh.add_child(rk_b)
+					mh.add_child(tt_b)
+					mh.add_child(kk_b)
+				lv.add_child(mh)
+
+			var bot := HBoxContainer.new()
+			bot.alignment = BoxContainer.ALIGNMENT_END
+			bot.add_theme_constant_override("separation", 8)
+			var don_b := UIKit.btn("捐献500两", "guild.donate", "default", 12, 34.0)
+			don_b.pressed.connect(func() -> void: UIKit.act("guild_donate", "500"))
+			var lv_b := UIKit.btn("退出帮派", "guild.leave", "danger", 12, 34.0)
+			lv_b.pressed.connect(func() -> void: UIKit.act("guild_leave"))
+			bot.add_child(don_b)
+			bot.add_child(lv_b)
+			body.add_child(bot)
+
+	elif social_tab == "trade":
+		var mine_locked := UIKit.b(trade, "mineLocked")
+		var theirs_locked := UIKit.b(trade, "theirsLocked")
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 8)
+		var tl := UIKit.label("正在与「%s」当面交易" % UIKit.s(trade, "partner"), 14, UIKit.COL_GOLD)
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(tl)
+		var tgin := UIKit.line_edit(trade_gold_text, "银两", "trade.gold_input", false, 32.0)
+		tgin.text_changed.connect(func(v: String) -> void: trade_gold_text = v)
+		var tgset := UIKit.btn("设银两", "trade.gold_set", "default", 12, 32.0)
+		tgset.disabled = mine_locked
+		tgset.pressed.connect(func() -> void:
+			var amt := (tgin.text if is_instance_valid(tgin) else trade_gold_text).to_int()
+			UIKit.act("trade_gold", "", amt)
+		)
+		top.add_child(tgin)
+		top.add_child(tgset)
+		body.add_child(top)
+
+		var cols := HBoxContainer.new()
+		cols.add_theme_constant_override("separation", 10)
+		cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(cols)
+
+		var b_sc := ScrollContainer.new()
+		b_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cols.add_child(b_sc)
+		var bv := VBoxContainer.new()
+		bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bv.add_theme_constant_override("separation", 4)
+		b_sc.add_child(bv)
+		bv.add_child(UIKit.label("行囊（点选上架）", 12, UIKit.COL_GOLD))
+		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+			var it: Dictionary = it_v
+			var sl := UIKit.i(it, "slot")
+			var tb := UIKit.btn("%s ×%d" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1)], "trade.add_bag.%d" % sl, "default", 11, 30.0)
+			tb.disabled = mine_locked or UIKit.b(it, "bound")
+			tb.pressed.connect(func() -> void: UIKit.act("trade_add", "", sl, -1))
+			bv.add_child(tb)
+
+		var mv := VBoxContainer.new()
+		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mv.add_child(UIKit.label("我方：%d 两 %s" % [UIKit.i(trade, "mineGold"), "🔒" if mine_locked else ""], 13, UIKit.COL_TEXT))
+		for mi in UIKit.arr(trade, "mineItems"):
+			mv.add_child(UIKit.label("• %s ×%d" % [UIKit.s(mi, "name"), UIKit.i(mi, "qty", 1)], 12, UIKit.COL_JADE))
+		cols.add_child(mv)
+
+		var tv := VBoxContainer.new()
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.add_child(UIKit.label("对方：%d 两 %s" % [UIKit.i(trade, "theirsGold"), "🔒" if theirs_locked else ""], 13, UIKit.COL_TEXT))
+		for ti in UIKit.arr(trade, "theirsItems"):
+			tv.add_child(UIKit.label("• %s ×%d" % [UIKit.s(ti, "name"), UIKit.i(ti, "qty", 1)], 12, UIKit.COL_JADE))
+		cols.add_child(tv)
+
+		var bot := HBoxContainer.new()
+		bot.alignment = BoxContainer.ALIGNMENT_END
+		bot.add_theme_constant_override("separation", 8)
+		var tc_b := UIKit.btn("取消交易", "trade.cancel", "danger", 12, 36.0)
+		tc_b.pressed.connect(func() -> void: UIKit.act("trade_cancel"))
+		var tl_b := UIKit.btn("解除锁定" if mine_locked else "锁定物品", "trade.lock", "default", 12, 36.0)
+		tl_b.pressed.connect(func() -> void: UIKit.act("trade_unlock" if mine_locked else "trade_lock"))
+		var ok_b := UIKit.btn("确认成交", "trade.confirm", "gold", 13, 36.0)
+		ok_b.disabled = not (mine_locked and theirs_locked)
+		ok_b.pressed.connect(func() -> void: UIKit.act("trade_confirm"))
+		bot.add_child(tc_b)
+		bot.add_child(tl_b)
+		bot.add_child(ok_b)
+		body.add_child(bot)
+
+func build_vending(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var vd := UIKit.dict(snap, "vending")
+	var has_buyer := UIKit.has_dict(vd, "buyer")
+	var buyer := UIKit.dict(vd, "buyer")
+	var words := UIKit.dict(vd, "words")
+	var on_sale := UIKit.b(vd, "onSale")
+
+	if vending_tab == "":
+		vending_tab = "buyer" if has_buyer else "seller"
+	elif has_buyer and vending_tab == "seller" and not on_sale and UIKit.arr(vd, "saleItems").is_empty():
+		vending_tab = "buyer"
+
+	if vending_ad_text == "":
+		vending_ad_text = UIKit.s(vd, "saleAd", "奇珍异宝欢迎选购")
+
+	var active_seller_id := UIKit.s(buyer, "sellerId")
+	if active_seller_id == "":
+		active_seller_id = UIKit.s(words, "sellerId", UIKit.s(vd, "selfSellerId"))
+
+	var tabs_arr: Array = [{"id": "seller", "label": "我的摊位 (营业中)" if on_sale else "我的摊位"}]
+	if has_buyer:
+		tabs_arr.append({"id": "buyer", "label": "%s的摊位" % UIKit.s(buyer, "sellerName")})
+	tabs_arr.append({"id": "words", "label": "摊位留言板"})
+
+	var sh := UIKit.make_sheet(
+		"sheet.vending",
+		"长安百货 · 摆摊市集",
+		tabs_arr,
+		vending_tab,
+		func(tid: String) -> void:
+			if tid == "words":
+				UIKit.act("vending_words_open", active_seller_id)
+			vending_tab = tid
+			rerender.call(),
+		func() -> void:
+			UIKit.act("vending_close")
+			vending_tab = ""
+			on_close.call()
+	)
+	host.add_child(sh["root"])
+	var body: VBoxContainer = sh["body"]
+
+	if vending_tab == "seller":
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override("separation", 12)
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(split)
+
+		var b_sc := ScrollContainer.new()
+		b_sc.custom_minimum_size = Vector2(340, 0)
+		split.add_child(b_sc)
+		var bv := VBoxContainer.new()
+		bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bv.add_theme_constant_override("separation", 5)
+		b_sc.add_child(bv)
+		bv.add_child(UIKit.label("行囊物品（点击上架至摊位）", 12, UIKit.COL_GOLD))
+		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+			var it: Dictionary = it_v
+			if UIKit.b(it, "bound"):
+				continue
+			var sl := UIKit.i(it, "slot")
+			var vb := UIKit.btn("%s ×%d  上架 ▸" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1)], "vending.bag.%d" % sl, "default", 12, 34.0)
+			vb.disabled = on_sale
+			vb.pressed.connect(func() -> void: UIKit.act("vending_stage_bag", "", sl))
+			bv.add_child(vb)
+
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 6)
+		split.add_child(rv)
+
+		var top_r := HBoxContainer.new()
+		top_r.add_theme_constant_override("separation", 6)
+		var ad_in := UIKit.line_edit(vending_ad_text, "摊位招牌…", "vending.ad_input", false, 32.0)
+		ad_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ad_in.text_changed.connect(func(v: String) -> void: vending_ad_text = v)
+		var ad_set := UIKit.btn("设招牌", "vending.ad_set", "default", 11, 32.0)
+		ad_set.pressed.connect(func() -> void:
+			var ad := ad_in.text if is_instance_valid(ad_in) else vending_ad_text
+			UIKit.act("vending_set_ad", ad)
+		)
+		var pr_in := UIKit.line_edit(vending_price_text, "单价", "vending.price_input", false, 32.0)
+		pr_in.custom_minimum_size = Vector2(80, 32)
+		pr_in.text_changed.connect(func(v: String) -> void: vending_price_text = v)
+		top_r.add_child(ad_in)
+		top_r.add_child(ad_set)
+		top_r.add_child(pr_in)
+		rv.add_child(top_r)
+
+		var s_sc := ScrollContainer.new()
+		s_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(s_sc)
+		var sv := VBoxContainer.new()
+		sv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sv.add_theme_constant_override("separation", 5)
+		s_sc.add_child(sv)
+		for it_v in UIKit.arr(vd, "saleItems"):
+			var it: Dictionary = it_v
+			var sl := UIKit.i(it, "slot")
+			var shb := HBoxContainer.new()
+			shb.add_theme_constant_override("separation", 6)
+			var slbl := UIKit.label("%s ×%d · 单价 %d 两" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.i(it, "salePrice")], 12, UIKit.COL_TEXT)
+			slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			shb.add_child(slbl)
+			if not on_sale:
+				var sp_b := UIKit.btn("改价", "vending.set_price.%d" % sl, "jade", 11, 28.0)
+				sp_b.pressed.connect(func() -> void:
+					var pr := (pr_in.text if is_instance_valid(pr_in) else vending_price_text).to_int()
+					UIKit.act("vending_set_price", "", sl, pr)
+				)
+				var us_b := UIKit.btn("下架", "vending.unstage.%d" % sl, "default", 11, 28.0)
+				us_b.pressed.connect(func() -> void: UIKit.act("vending_unstage", "", sl))
+				shb.add_child(sp_b)
+				shb.add_child(us_b)
+			sv.add_child(shb)
+
+		var tog := UIKit.btn("收摊歇业" if on_sale else "开始摆摊营业", "vending.toggle", "danger" if on_sale else "gold", 13, 38.0)
+		tog.pressed.connect(func() -> void: UIKit.act("vending_toggle"))
+		rv.add_child(tog)
+
+	elif vending_tab == "buyer":
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sc)
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 6)
+		sc.add_child(lv)
+		var sid := UIKit.s(buyer, "sellerId")
+		for l_v in UIKit.arr(buyer, "listings"):
+			var l: Dictionary = l_v
+			var sl := UIKit.i(l, "slot")
+			var it := UIKit.dict(l, "item")
+			var bb := UIKit.btn("%s ×%d · 单价 %d 两  [购买]" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.i(l, "price")], "vending.buy.%d" % sl, "gold", 12, 38.0)
+			bb.pressed.connect(func() -> void: UIKit.act("vending_buy", sid, sl, 1))
+			lv.add_child(bb)
+
+	elif vending_tab == "words":
+		var in_r := HBoxContainer.new()
+		in_r.add_theme_constant_override("separation", 6)
+		var win := UIKit.line_edit(vending_word_text, "给摊主留言…", "vending.word_input", false, 34.0)
+		win.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		win.text_changed.connect(func(v: String) -> void: vending_word_text = v)
+		var wpost := UIKit.btn("发布留言", "vending.word_post", "gold", 12, 34.0)
+		wpost.pressed.connect(func() -> void:
+			var wtxt := win.text if is_instance_valid(win) else vending_word_text
+			UIKit.act("vending_word_post", "%s:%s" % [active_seller_id, wtxt])
+			vending_word_text = ""
+			if is_instance_valid(win):
+				win.text = ""
+		)
+		in_r.add_child(win)
+		in_r.add_child(wpost)
+		body.add_child(in_r)
+
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(sc)
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 5)
+		sc.add_child(lv)
+		for w_v in UIKit.arr(words, "rows"):
+			var w: Dictionary = w_v
+			var widx := UIKit.i(w, "idx")
+			var wh := HBoxContainer.new()
+			var wl := UIKit.label("[%s] %s" % [UIKit.s(w, "author"), UIKit.s(w, "word")], 12, UIKit.COL_TEXT)
+			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			wh.add_child(wl)
+			var wdel := UIKit.btn("删", "vending.word_del.%d" % widx, "danger", 11, 26.0)
+			wdel.pressed.connect(func() -> void: UIKit.act("vending_word_del", active_seller_id, widx))
+			wh.add_child(wdel)
+			lv.add_child(wh)

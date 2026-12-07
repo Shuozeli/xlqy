@@ -1,0 +1,332 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MobileDeviceHarness, sleep } from './harness';
+
+const SUITE_12_WORLD = {
+  format: 'xlqy-test-world',
+  id: 'mobile/activity-mail-fireworks-ranking-log-settings',
+  random_seed: 261212,
+  clock: { kind: 'system' },
+  accounts: [
+    {
+      id: 'utility-account',
+      password: { kind: 'test-default' },
+      characters: [
+        {
+          id: 'utility-player',
+          name: '九州巡察使',
+          archetype: 'fresh-character',
+          profession: 'taoist',
+          gender: 'female',
+          level: 90,
+          ascension: 3,
+          numen: 50000,
+          fame: 200,
+          currencies: { gold: 80000, item_gold: 500 },
+          location: { map: '杭州城', x: 8142, y: 7777 },
+        },
+      ],
+    },
+  ],
+  guilds: [
+    {
+      id: 'utility-guild',
+      name: '苍穹仙盟',
+      level: 3,
+      fame: 100,
+      treasury: 50000,
+      members: [
+        {
+          character: 'utility-player',
+          authority: 'master',
+          position: '帮主',
+          title: '盟主',
+          contribution: 300,
+        },
+      ],
+    },
+  ],
+};
+
+describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, World Zoom, Locale Switch & Back Stack', () => {
+  const harness = new MobileDeviceHarness();
+
+  beforeAll(async () => {
+    await harness.start({
+      worldJson: SUITE_12_WORLD,
+      recordSlug: 'e2e_12_activity_mail_ranking_log_settings',
+    });
+  });
+
+  afterAll(async () => {
+    await harness.stop();
+  });
+
+  it('TC-12.1..12.10: signs in & browses Activity tabs, plays fireworks & claims/cleans mail, views all 6 rankings & PlayerLog, zooms 50–100% at 1:1, toggles zh/en locale, and walks Android Back stack', async () => {
+    await harness.launchApp({ clearData: true });
+    await harness.loginExisting({ account: 'utility-account' });
+
+    // TC-12.1 & TC-12.2: Activity Hub daily sign-in, chests, commissions, weekly & guide tabs!
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.activity');
+    await harness.waitForHud('sheet.activity', 5_000);
+
+    if ((await harness.snap())?.activity?.unsignedToday) {
+      await harness.tapHud('activity.signin');
+      await harness.waitUntil(
+        async () => ((await harness.snap())?.activity?.unsignedToday === false ? true : null),
+        6_000,
+        'daily sign-in completed',
+      );
+    }
+    await harness.tapHud('activity.chest.0');
+    await sleep(150);
+
+    for (const tabId of ['welfare', 'weekly', 'guide', 'daily']) {
+      await harness.tapHud(`sheet.activity.tab.${tabId}`);
+      await sleep(180);
+    }
+    await harness.tapHud('sheet.activity.close');
+    await sleep(200);
+
+    // TC-12.3 & TC-12.4: Stage-clear fireworks (click-through!) + Mailbox unread badge, single claim, claim all & delete read!
+    await harness.debugSimPost(
+      `/debug/simulation/stage/clear?map=${encodeURIComponent('杭州城')}&activity=0&stage=1&stages=10&finished=false&title=${encodeURIComponent('通天塔第1层')}`,
+    );
+    await harness.debugSimPost(
+      `/debug/simulation/mailbox/send?name=${encodeURIComponent('九州巡察使')}&title=${encodeURIComponent('首通飞鸽奖')}&item=${encodeURIComponent('金创药')}&count=2&gold=5000`,
+    );
+    await harness.debugSimPost(
+      `/debug/simulation/mailbox/send?name=${encodeURIComponent('九州巡察使')}&title=${encodeURIComponent('二层飞鸽奖')}&item=${encodeURIComponent('益元丹')}&count=3&gold=4000`,
+    );
+
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.mailbox?.badge ?? 0) >= 2 ? true : null),
+      8_000,
+      'HUD mailbox unread badge >= 2',
+    );
+
+    // Fireworks must remain click-through: tapping menu.more -> more.mail works immediately!
+    const goldPreMail = (await harness.snap()).hero.gold as number;
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.mail');
+    await harness.waitForHud('sheet.mail', 5_000);
+
+    const rows0 = await harness.waitUntil(
+      async () => {
+        const rs = (await harness.snap())?.mailbox?.rows ?? [];
+        return rs.length >= 2 ? rs : null;
+      },
+      6_000,
+      '2 reward mails listed in Mailbox sheet',
+    );
+    await harness.tapHud(`mail.row.${rows0[0].id}`);
+    await harness.waitForHud('mail.claim', 5_000);
+    await harness.tapHud('mail.claim');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.hero?.gold >= goldPreMail + 4000 ? true : null),
+      6_000,
+      'single mail reward claimed',
+    );
+
+    await harness.tapHud('mail.claim_all');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.hero?.gold === goldPreMail + 9000 ? true : null),
+      6_000,
+      'mail.claim_all claimed remaining mail rewards',
+    );
+
+    await harness.tapHud('mail.del_read');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.mailbox?.rows ?? []).length === 0 ? true : null),
+      6_000,
+      'mail.del_read cleaned all read/claimed mails',
+    );
+    await harness.tapHud('sheet.mail.close');
+    await sleep(200);
+
+    // TC-12.5: 风云排行 — cycle all 6 leaderboards (等级/元神/财富/好感/杀手/帮派)
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.ranking');
+    await harness.waitForHud('sheet.ranking', 5_000);
+    for (const catIdx of [0, 1, 2, 3, 4, 5]) {
+      await harness.tapHud(`sheet.ranking.tab.${catIdx}`);
+      await harness.waitUntil(
+        async () => ((await harness.snap())?.ranking?.category === catIdx ? true : null),
+        5_000,
+        `ranking category ${catIdx} active`,
+      );
+      await sleep(150);
+    }
+    await harness.tapHud('sheet.ranking.close');
+    await sleep(200);
+
+    // TC-12.6: 江湖日志 (PlayerLog) + category filters
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.log');
+    await harness.waitForHud('sheet.log', 5_000);
+    for (const fIdx of [1, 3, 9, 0]) {
+      await harness.tapHud(`log.cat.${fIdx}`);
+      await harness.waitUntil(
+        async () => ((await harness.snap())?.playerLog?.filter === fIdx ? true : null),
+        4_000,
+        `PlayerLog filter ${fIdx} selected`,
+      );
+    }
+    await harness.tapHud('sheet.log.close');
+    await sleep(200);
+
+    // TC-12.7, TC-12.8 & TC-12.9: System Settings — World Zoom 50%..100% (1:1 aspect gate!), SetLocale zh/en, SystemOption toggles!
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.settings');
+    await harness.waitForHud('sheet.settings', 5_000);
+
+    const screenRatio = await harness.eval<number>('window.innerWidth / window.innerHeight');
+    for (const pct of [50, 60, 70, 80, 90, 100]) {
+      await harness.tapHud(`settings.zoom.${pct}`);
+      await harness.waitUntil(
+        async () => ((await harness.snap())?.settings?.zoomPct === pct ? true : null),
+        4_000,
+        `world zoom ${pct}%`,
+      );
+      const r = await harness.renderReport();
+      const wv = r.camera?.world_viewport;
+      if (wv && wv.max_x > wv.min_x && wv.max_y > wv.min_y) {
+        const worldRatio = (wv.max_x - wv.min_x) / (wv.max_y - wv.min_y);
+        expect(Math.abs(worldRatio - screenRatio) / screenRatio).toBeLessThan(0.03);
+      }
+    }
+
+    // Locale switch zh -> en -> zh (TC-12.8)
+    await harness.tapHud('settings.locale.en');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.settings?.locale === 'en' ? true : null),
+      5_000,
+      'locale switched to English',
+    );
+    await harness.tapHud('settings.locale.zh');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.settings?.locale === 'zh' ? true : null),
+      5_000,
+      'locale restored to Chinese',
+    );
+
+    // SystemOption checkbox toggles + Native Audio BGM/SFX mute sync (TC-12.9)
+    const audioPreMute = (await harness.renderReport()).audio;
+    expect(audioPreMute?.bgmPlaying).toBe(true);
+    expect(Number(audioPreMute?.totalSfxPlayed ?? 0)).toBeGreaterThan(0);
+
+    await harness.tapHud('settings.opt.4'); // SystemOption::Music (index 4) mute toggle
+    await harness.waitUntil(
+      async () => {
+        const a = (await harness.renderReport()).audio;
+        return a?.musicEnabled === false && a?.bgmPlaying === false ? true : null;
+      },
+      4_000,
+      'Music toggle stops BGM immediately',
+    );
+    await harness.tapHud('settings.opt.4'); // Restore Music
+    await harness.waitUntil(
+      async () => ((await harness.renderReport()).audio?.bgmPlaying === true ? true : null),
+      4_000,
+      'Music toggle resumes BGM immediately',
+    );
+
+    await harness.tapHud('settings.opt.3'); // SystemOption::Sound (index 3) SFX mute toggle
+    await harness.waitUntil(
+      async () => ((await harness.renderReport()).audio?.soundEnabled === false ? true : null),
+      4_000,
+      'Sound toggle mutes SFX pool',
+    );
+    await harness.tapHud('settings.opt.3'); // Restore Sound
+
+    const opt0Before = Boolean((await harness.snap()).settings.options[0].checked);
+    await harness.tapHud('settings.opt.0');
+    await harness.waitUntil(
+      async () => (Boolean((await harness.snap())?.settings?.options?.[0]?.checked) !== opt0Before ? true : null),
+      4_000,
+      'toggled SystemOption 0',
+    );
+    await harness.tapHud('settings.opt.0'); // restore
+
+    // TC-12.10: Android Hardware KEYCODE_BACK full navigation stack!
+    // 1) Back closes active Settings sheet
+    harness.pressBack();
+    await harness.waitUntil(
+      () => harness.eval<boolean>(`!document.querySelector('[data-hud-id="sheet.settings"]')`),
+      5_000,
+      'KEYCODE_BACK closed Settings sheet',
+    );
+
+    // 2) Back closes More popover
+    await harness.tapHud('menu.more');
+    await harness.waitForHud('hud.more_popover', 4_000);
+    harness.pressBack();
+    await harness.waitUntil(
+      () => harness.eval<boolean>(`!document.querySelector('[data-hud-id="hud.more_popover"]')`),
+      5_000,
+      'KEYCODE_BACK closed More popover',
+    );
+
+    // 3) Back closes NPC Dialogue card
+    const nearNpc = await harness.waitUntil(
+      async () => ((await harness.snap())?.interact?.talk ?? [])[0] ?? null,
+      6_000,
+      'nearby NPC for dialogue back-key test',
+    );
+    await harness.tapHud('hud.talk');
+    await harness.waitForHud('sheet.dialogue', 6_000);
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.convo?.requiresResponse === true ? true : null),
+      5_000,
+      'NPC Line dialogue ready for response',
+    );
+    await sleep(150);
+    // First KEYCODE_BACK advances Line ("少侠需要我帮你些什么？") -> ChoiceTable ("游戏帮助")
+    harness.pressBack();
+    await harness.waitUntil(
+      async () => {
+        const c = (await harness.snap())?.convo;
+        return c === null || (c.kind === 'ChoiceTable' && c.requiresResponse === true) ? true : null;
+      },
+      5_000,
+      'KEYCODE_BACK #1 advanced NPC Line to ChoiceTable',
+    );
+    if ((await harness.snap())?.convo !== null) {
+      await sleep(150);
+      // Second KEYCODE_BACK cancels ChoiceTable -> closes dialogue completely
+      harness.pressBack();
+    }
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.convo === null ? true : null),
+      5_000,
+      'KEYCODE_BACK closed NPC dialogue',
+    );
+
+    // 4) Back stack in pre-game screens: Create -> Select -> Delete Modal -> Select -> Login!
+    await harness.act('logout', 'login');
+    await harness.waitForHud('login.panel', 10_000);
+    await harness.fillInput('login.account', 'utility-account');
+    await harness.fillInput('login.password', 'pass1234');
+    await harness.tapHud('login.submit');
+    await harness.waitForHud('select.panel', 12_000);
+
+    await harness.tapHud('select.create');
+    await harness.waitForHud('create.sect_panel', 5_000);
+    harness.pressBack();
+    await harness.waitForHud('select.panel', 5_000);
+
+    await harness.tapHud('select.delete');
+    await harness.waitForHud('delete.modal', 5_000);
+    harness.pressBack();
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.session?.deletePrompt === null ? true : null),
+      5_000,
+      'KEYCODE_BACK closed delete modal',
+    );
+
+    harness.pressBack();
+    await harness.waitForHud('login.panel', 6_000);
+
+    harness.assertNoJsExceptions();
+  });
+});

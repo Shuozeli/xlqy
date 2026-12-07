@@ -1,0 +1,370 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MobileDeviceHarness, sleep } from './harness';
+
+const SUITE_09_WORLD = {
+  format: 'xlqy-test-world',
+  id: 'mobile/multiplayer-chat-team-friends',
+  random_seed: 260909,
+  clock: { kind: 'system' },
+  accounts: [
+    {
+      id: 'social-account-a',
+      password: { kind: 'test-default' },
+      characters: [
+        {
+          id: 'social-player-a',
+          name: '结义队长甲',
+          archetype: 'fresh-character',
+          profession: 'buddhist',
+          gender: 'male',
+          level: 85,
+          ascension: 3,
+          fame: 50,
+          currencies: { gold: 50000 },
+          location: { map: '杭州城', x: 8142, y: 7777 },
+          equipment: [
+            { slot: 'weapon', item: '金鳞刀' },
+            { slot: 'body', item: '古铜甲' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'social-account-b',
+      password: { kind: 'test-default' },
+      characters: [
+        {
+          id: 'social-player-b',
+          name: '结义同伴乙',
+          archetype: 'fresh-character',
+          profession: 'taoist',
+          gender: 'female',
+          level: 82,
+          ascension: 3,
+          fame: 35,
+          currencies: { gold: 50000 },
+          location: { map: '杭州城', x: 8196, y: 7777 },
+          equipment: [{ slot: 'weapon', item: '青霜剑' }],
+        },
+      ],
+    },
+  ],
+  guilds: [
+    {
+      id: 'social-guild',
+      name: '九州同心',
+      level: 2,
+      treasury: 10000,
+      members: [
+        {
+          character: 'social-player-a',
+          authority: 'master',
+          position: '帮主',
+          title: '盟主',
+          contribution: 100,
+        },
+        {
+          character: 'social-player-b',
+          authority: 'member',
+          position: '帮众',
+          title: '侠女',
+          contribution: 20,
+        },
+      ],
+    },
+  ],
+};
+
+describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, Full Team Controls & Friends/Enemies/Blocked', () => {
+  const harness = new MobileDeviceHarness();
+
+  beforeAll(async () => {
+    await harness.start({
+      worldJson: SUITE_09_WORLD,
+      recordSlug: 'e2e_09_multiplayer_chat_team_friends',
+    });
+  });
+
+  afterAll(async () => {
+    await harness.stop();
+  });
+
+  it('TC-09.1..09.10: exchanges all 6 chat channels + bubbles, inspects player equipment, manages full team lifecycle, and updates Friends/Enemies/Blocked lists', async () => {
+    await harness.launchApp({ clearData: true });
+    await harness.loginExisting({ account: 'social-account-a' });
+
+    const peer = await harness.spawnWebPeer();
+    await peer.loginExisting({ account: 'social-account-b' });
+
+    // TC-09.4 & TC-09.3: Nearby list & Inspect Player Equipment (UserData / SeeItems)
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.social');
+    await harness.waitForHud('sheet.social', 5_000);
+    await harness.tapHud('sheet.social.tab.nearby');
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.social?.nearby ?? []).some((p: any) => p.name === '结义同伴乙')
+          ? true
+          : null,
+      8_000,
+      '结义同伴乙 visible in Nearby tab',
+    );
+    await harness.tapHud('social.nearby_inspect.0');
+    const ud = await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.userData?.name === '结义同伴乙' ? (await harness.snap()).social.userData : null),
+      8_000,
+      'UserData card populated with peer equipment',
+    );
+    expect(ud.equipNames).toContain('青霜剑');
+    await harness.tapHud('social.userdata_close');
+    await sleep(150);
+
+    // TC-09.5, TC-09.6 & TC-09.7: Create Team, Invite Peer, Exp/Item Modes, Locate, Transfer Leader, Kick & Re-Apply!
+    await harness.tapHud('sheet.social.tab.team');
+    await sleep(150);
+    await harness.tapHud('social.team_new');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 1 ? true : null),
+      6_000,
+      'team created with leader',
+    );
+
+    await harness.tapHud('sheet.social.tab.nearby');
+    await sleep(150);
+    await harness.tapHud('social.nearby_invite.0');
+
+    const peerInvite = await peer.waitUntil(
+      async () => (await peer.snap())?.prompt ?? null,
+      8_000,
+      'peer received team invitation prompt',
+    );
+    await peer.act('prompt_decide', `${peerInvite.subKind}:${peerInvite.target}`, 1);
+
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 2 ? true : null),
+      8_000,
+      '2-member party formed',
+    );
+
+    // Switch back to Team tab & test Exp Mode, Item Mode, and Locate Teammate (TC-09.6)
+    await harness.tapHud('sheet.social.tab.team');
+    await sleep(150);
+    await harness.tapHud('social.team_exp.1'); // 独享
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.team?.expMode === 1 ? true : null),
+      5_000,
+      'team expMode switched to 1',
+    );
+    await harness.tapHud('social.team_item.1'); // 轮流
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.team?.itemMode === 1 ? true : null),
+      5_000,
+      'team itemMode switched to 1',
+    );
+    const memberRow = ((await harness.snap()).social.team.members as any[]).find(
+      (m) => m.name === '结义同伴乙',
+    );
+    await harness.tapHud(`social.team_locate.${memberRow.idx}`);
+    await sleep(200);
+
+    // Transfer leader to peer -> peer kicks Android -> Android re-applies -> peer approves! (TC-09.7 & TC-09.5b)
+    await harness.tapHud(`social.team_transfer.${memberRow.idx}`);
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.team?.isLeader === false ? true : null),
+      6_000,
+      'leadership transferred to 结义同伴乙',
+    );
+    await peer.act('team_kick', '结义队长甲', 0);
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
+      6_000,
+      'kicked from team by new leader',
+    );
+
+    // Re-apply via Nearby tab
+    await harness.tapHud('sheet.social.tab.nearby');
+    await sleep(150);
+    await harness.tapHud('social.nearby_apply.0');
+    const applyPrompt = await peer.waitUntil(
+      async () => (await peer.snap())?.prompt ?? null,
+      8_000,
+      'peer leader received team application',
+    );
+    await peer.act('prompt_decide', `${applyPrompt.subKind}:${applyPrompt.target}`, 1);
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 2 ? true : null),
+      8_000,
+      'rejoined team via TeamApply approval',
+    );
+    await harness.tapHud('sheet.social.close');
+    await sleep(200);
+
+    // TC-09.1 & TC-09.2: All 6 Chat Channels (World 0, Map 1, Near 2, Team 3, Guild 4, Whisper 5) + Clear Chat!
+    await harness.tapHud('hud.chat_pill');
+    await harness.waitForHud('sheet.chat', 5_000);
+
+    let firstChat = true;
+    for (const [chId, msgText] of [
+      [0, '世界频道问好E2E'],
+      [1, '本图频道集结E2E'],
+      [2, '附近当面寒暄E2E'],
+      [3, '队伍协同作战E2E'],
+      [4, '宗门同心协力E2E'],
+    ] as const) {
+      if (!firstChat && chId !== 4) {
+        await sleep(2_150); // Status.cpp SendChatText 2000ms anti-spam interval
+      }
+      firstChat = false;
+      await harness.eval(`(() => {
+        const sel = document.querySelector('[data-hud-id="chat.send_ch"]');
+        if (sel) { sel.value = String(${chId}); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      })()`);
+      await sleep(80);
+      await harness.fillInput('chat.input', msgText);
+      await sleep(80);
+      await harness.tapHud('chat.send');
+      await peer.waitUntil(
+        async () =>
+          ((await peer.snap())?.chat?.lines ?? []).some((l: any) => String(l.text).includes(msgText))
+            ? true
+            : null,
+        8_000,
+        `peer received ch=${chId} message "${msgText}"`,
+      );
+    }
+
+    // Whisper (ch=5) to 结义同伴乙 (wait out 2000ms interval from previous non-guild send)
+    await sleep(2_150);
+    await harness.eval(`(() => {
+      const sel = document.querySelector('[data-hud-id="chat.send_ch"]');
+      if (sel) { sel.value = '5'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    })()`);
+    await harness.waitForHud('chat.target', 4_000);
+    await harness.fillInput('chat.target', '结义同伴乙');
+    await harness.fillInput('chat.input', '千里传音密语E2E');
+    await sleep(80);
+    await harness.tapHud('chat.send');
+    await peer.waitUntil(
+      async () =>
+        ((await peer.snap())?.chat?.lines ?? []).some((l: any) =>
+          String(l.text).includes('千里传音密语E2E'),
+        )
+          ? true
+          : null,
+      8_000,
+      'peer received private whisper',
+    );
+
+    // Peer replies in Near channel -> Android receives + clears chat!
+    await peer.act('chat_send', '收到密语同伴回礼', 2);
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.chat?.lines ?? []).some((l: any) =>
+          String(l.text).includes('收到密语同伴回礼'),
+        )
+          ? true
+          : null,
+      8_000,
+      'Android received peer reply',
+    );
+    await harness.tapHud('chat.clear');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.chat?.lines ?? []).length === 0 ? true : null),
+      5_000,
+      'chat lines cleared locally',
+    );
+    await harness.tapHud('chat.close');
+    await sleep(200);
+
+    // TC-09.8, TC-09.9 & TC-09.10: Friends (add + approve), Enemies (add + remove), Blocked (add + remove) + Leave Team
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.social');
+    await harness.waitForHud('sheet.social', 5_000);
+    await harness.tapHud('sheet.social.tab.friends');
+    await sleep(150);
+
+    // Add Friend
+    await harness.fillInput('social.rel_input', '结义同伴乙');
+    await sleep(80);
+    await harness.tapHud('social.rel_add');
+    const friendPrompt = await peer.waitUntil(
+      async () => (await peer.snap())?.prompt ?? null,
+      8_000,
+      'peer received friend request',
+    );
+    await peer.act('prompt_decide', `${friendPrompt.subKind}:${friendPrompt.target}`, 1);
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.social?.friends ?? []).some(
+          (f: any) => f.name === '结义同伴乙' && f.online === true,
+        )
+          ? true
+          : null,
+      8_000,
+      '结义同伴乙 added to online Friends list',
+    );
+    // Remove from Friends first ("好友不能加为仇人") — also verifies FriendRemove!
+    await harness.tapHud('social.rel_del.0');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.friends ?? []).length === 0 ? true : null),
+      6_000,
+      '结义同伴乙 removed from Friends list',
+    );
+
+    // Enemies list add & remove (TC-09.9)
+    await harness.tapHud('social.rel_tab.enemies');
+    await sleep(120);
+    await harness.fillInput('social.rel_input', '结义同伴乙');
+    await sleep(80);
+    await harness.tapHud('social.rel_add');
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.social?.enemies ?? []).some((e: any) => e.name === '结义同伴乙')
+          ? true
+          : null,
+      6_000,
+      '结义同伴乙 added to Enemies list',
+    );
+    await harness.tapHud('social.rel_del.0');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.enemies ?? []).length === 0 ? true : null),
+      6_000,
+      '结义同伴乙 removed from Enemies list',
+    );
+
+    // Blocked list add & remove (TC-09.10)
+    await harness.tapHud('social.rel_tab.blocked');
+    await sleep(120);
+    await harness.fillInput('social.rel_input', '结义同伴乙');
+    await sleep(80);
+    await harness.tapHud('social.rel_add');
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.social?.blocked ?? []).some((b: any) => b.name === '结义同伴乙')
+          ? true
+          : null,
+      6_000,
+      '结义同伴乙 added to Blocked list',
+    );
+    await harness.tapHud('social.rel_del.0');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.blocked ?? []).length === 0 ? true : null),
+      6_000,
+      '结义同伴乙 removed from Blocked list',
+    );
+
+    // Leave Team cleanly
+    await harness.tapHud('sheet.social.tab.team');
+    await sleep(150);
+    await harness.tapHud('social.team_leave');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
+      6_000,
+      'left team cleanly',
+    );
+    await harness.tapHud('sheet.social.close');
+
+    peer.close();
+    harness.assertNoJsExceptions();
+  });
+});

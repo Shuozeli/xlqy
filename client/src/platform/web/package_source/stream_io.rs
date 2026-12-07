@@ -74,6 +74,15 @@ pub(super) async fn gated_fetch(
     relative: &str,
     expected: Option<u64>,
 ) -> Result<Vec<u8>, AssetError> {
+    // Typed map frames (`maps/*.fbs`) define the entire world grid and scene;
+    // never stall them behind 48 sprite/UI fetches at the concurrency gate.
+    if relative.starts_with("maps/") && relative.ends_with(".fbs") {
+        state().progress.start(now_ms(), expected);
+        let fetched = fetch_with_retry(relative, expected).await;
+        let received = fetched.as_ref().ok().map(|bytes| bytes.len() as u64);
+        state().progress.finish(now_ms(), expected, received);
+        return fetched;
+    }
     state().progress.start(now_ms(), expected);
     GateAcquire.await;
     let fetched = fetch_with_retry(relative, expected).await;

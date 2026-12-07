@@ -16,7 +16,7 @@ mod source_key_tests;
 mod tests;
 use hotkeys::{intents as hotkey_intents, HotkeyIntent};
 pub use pointer::{follow_held_pointer, world_pointer, HeldRun};
-pub use skill_cursor::skill_cursor;
+pub use skill_cursor::{mobile_skill_cursor, skill_cursor};
 
 #[derive(Resource, Default, Clone, Debug, PartialEq, Eq)]
 pub struct VendingSignHover {

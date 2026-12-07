@@ -20,9 +20,9 @@ use crate::package_assets::stream::packed::Locate;
 use crate::package_assets::AssetError;
 
 /// Maximum unpacked members extracted per `budget::run` step before yielding.
-const UNPACK_STEP_FILES: usize = 8;
+const UNPACK_STEP_FILES: usize = 48;
 /// Maximum bytes hashed/copied per `budget::run` step before yielding.
-const UNPACK_STEP_BYTES: usize = 256 * 1024;
+const UNPACK_STEP_BYTES: usize = 1536 * 1024;
 /// Siblings persisted per background IndexedDB transaction.
 const PERSIST_BATCH_FILES: usize = 24;
 

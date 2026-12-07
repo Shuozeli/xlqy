@@ -194,3 +194,44 @@ fn small_maps_still_fill_the_plane_at_fifty_and_sixty_percent() {
         assert!(rect.1 >= -1e-3 && rect.3 <= h + 1e-3, "{requested} {w}x{h}: {rect:?}");
     }
 }
+
+#[test]
+fn widescreen_viewport_expands_horizontally_with_strict_one_to_one_scale() {
+    // Arrange: 2400x1080 (20:9 landscape phone) -> logical_scale = 1080 / 600 = 1.8.
+    let (win_w, win_h) = (2_400.0, 1_080.0);
+    let plane_scale = crate::game_ui::root::logical_scale(win_w, win_h);
+    let plane_half = viewport_plane_half(win_w, win_h);
+
+    // Act
+    let view = WorldView::for_viewport(1.0, BIG_MAP.0, BIG_MAP.1, plane_half);
+    let scale = view.world_scale(plane_scale);
+    let camera = Vec2::new(3_000.0, 2_000.0);
+    // An actor in the right widescreen wing (600 world px right of camera, outside 4:3's 400 px).
+    let wing_actor = Vec2::new(3_600.0, 2_150.0);
+    let drawn_offset = (wing_actor - camera) * scale;
+    let picked = camera + view.screen_offset_to_world(plane_scale, drawn_offset).unwrap();
+
+    // Assert: height stays 300 source px, width grows to ~666.67 source px, X and Y use one scalar.
+    assert!((plane_scale - 1.8).abs() < 1e-5);
+    assert!((plane_half.x - 2_400.0 * 0.5 / 1.8).abs() < 1e-3, "{plane_half}");
+    assert!((plane_half.y - 300.0).abs() < 1e-3, "{plane_half}");
+    assert!((scale - 1.8).abs() < 1e-5);
+    assert!(picked.distance(wing_actor) < 1e-3, "{picked} != {wing_actor}");
+}
+
+#[test]
+fn widescreen_camera_clamp_and_fill_zoom_keep_map_edges_inside_viewport() {
+    // Arrange: 20:9 plane_half = (666.67, 300); a 1200x900 map is narrower than 2 * 666.67 = 1333.33.
+    let plane_half = viewport_plane_half(2_400.0, 1_080.0);
+
+    // Act
+    let big = WorldView::for_viewport(1.0, BIG_MAP.0, BIG_MAP.1, plane_half);
+    let left_edge = big.rect(big.camera_center(Vec2::new(10.0, 10.0), BIG_MAP.0, BIG_MAP.1));
+    let right_edge = big.rect(big.camera_center(Vec2::new(6_390.0, 4_790.0), BIG_MAP.0, BIG_MAP.1));
+    let narrow = WorldView::for_viewport(0.8, 1_200.0, 900.0, plane_half);
+
+    // Assert: big map clamps cleanly at 0 and BIG_MAP; narrow map stays capped at 1.0 without stretching.
+    assert!((left_edge.0 - 0.0).abs() < 1e-3 && (left_edge.1 - 0.0).abs() < 1e-3, "{left_edge:?}");
+    assert!((right_edge.2 - BIG_MAP.0).abs() < 1e-2 && (right_edge.3 - BIG_MAP.1).abs() < 1e-3, "{right_edge:?}");
+    assert_eq!(narrow.zoom(), 1.0);
+}

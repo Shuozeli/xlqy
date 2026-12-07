@@ -44,11 +44,16 @@ pub fn in_magic_window(entity: &Entity, hero: Vec2) -> bool {
 }
 
 fn is_actor(entity: &Entity) -> bool {
+    if entity.state == 8 || entity.kind == "corpse" {
+        return false;
+    }
+    if entity.kind == "enemy" && entity.hp <= 0 {
+        return false;
+    }
     matches!(
         entity.kind.as_str(),
         "enemy" | "npc" | "player" | "pet" | "summon"
     ) && entity.hp >= 0
-        && entity.state != 8
 }
 
 /// The press target: `locked` (the client's own lock, else the server's

@@ -338,6 +338,19 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
                 expected_revision: task.revision,
             }
         }
+        "abandon_task" if !argument.trim().is_empty() => {
+            let task_id = argument.trim().to_owned();
+            let expected_revision = world
+                .quests
+                .iter()
+                .find(|q| q.id == task_id)
+                .map_or(index, |q| q.revision);
+            ClientCommand::TaskCommand {
+                task_id,
+                kind: TaskCommandKind::Reset,
+                expected_revision,
+            }
+        }
         "taskhint" => ClientCommand::TaskCommand {
             task_id: String::new(),
             kind: TaskCommandKind::Hint,

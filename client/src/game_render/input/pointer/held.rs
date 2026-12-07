@@ -116,7 +116,8 @@ pub(crate) fn pointer_offset(window: &Window, cursor: Vec2, view: WorldView) -> 
         cursor.x - window.width() * 0.5,
         cursor.y - window.height() * 0.5,
     );
-    view.clamped_screen_offset_to_world(scale, screen, Vec2::new(399.0, 299.0))
+    let max = (view.plane_half() - Vec2::ONE).max(Vec2::new(399.0, 299.0));
+    view.clamped_screen_offset_to_world(scale, screen, max)
 }
 
 pub fn follow_held_pointer(

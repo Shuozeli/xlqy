@@ -13,9 +13,32 @@ pub struct SheetFrame {
 }
 
 // WebGL2 implementations used by supported desktop browsers expose at least
-// this practical limit. Larger source strips stay on the per-frame package
-// crop instead of failing the complete texture upload.
+// this practical limit, while mobile/emulator GPUs (GLES3 / Virtio-GPU /
+// downlevel WebGL2) may expose 4,096. `set_max_direct_atlas_side` updates this
+// from `RenderDevice::limits().max_texture_dimension_2d` at render startup so
+// larger source strips stay on the per-frame package crop instead of crashing
+// `Device::create_texture`.
 const MAX_DIRECT_ATLAS_SIDE: u32 = 8_192;
+#[cfg(target_arch = "wasm32")]
+const INITIAL_DIRECT_ATLAS_SIDE: u32 = 4_096;
+#[cfg(not(target_arch = "wasm32"))]
+const INITIAL_DIRECT_ATLAS_SIDE: u32 = MAX_DIRECT_ATLAS_SIDE;
+
+static RUNTIME_MAX_DIRECT_ATLAS_SIDE: std::sync::atomic::AtomicU32 =
+    std::sync::atomic::AtomicU32::new(INITIAL_DIRECT_ATLAS_SIDE);
+
+pub(crate) fn set_max_direct_atlas_side(gpu_limit: u32) {
+    if gpu_limit > 0 {
+        RUNTIME_MAX_DIRECT_ATLAS_SIDE.store(
+            gpu_limit.min(MAX_DIRECT_ATLAS_SIDE),
+            std::sync::atomic::Ordering::Relaxed,
+        );
+    }
+}
+
+pub(crate) fn max_direct_atlas_side() -> u32 {
+    RUNTIME_MAX_DIRECT_ATLAS_SIDE.load(std::sync::atomic::Ordering::Relaxed)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FrameGeometry {
@@ -179,12 +202,13 @@ pub fn sheet_frame_with_override(
     );
     let directions = u32::try_from(geometry.dirs.max(1)).ok()?;
     let frames = u32::try_from(frames).ok()?;
+    let max_side = max_direct_atlas_side();
     if sheet_width == 0
         || sheet_height == 0
         || cell_width == 0
         || cell_height == 0
-        || sheet_width > MAX_DIRECT_ATLAS_SIDE
-        || sheet_height > MAX_DIRECT_ATLAS_SIDE
+        || sheet_width > max_side
+        || sheet_height > max_side
         || cell_width.checked_mul(frames) != Some(sheet_width)
         || cell_height.checked_mul(directions) != Some(sheet_height)
     {

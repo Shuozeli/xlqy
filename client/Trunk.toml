@@ -5,7 +5,7 @@ public_url = "/xlqy-bevy-native/"
 
 [watch]
 # The pre_build hook writes these; watching them would rebuild forever.
-ignore = ["web/observe/dist", "web/observe/node_modules"]
+ignore = ["web/observe/dist", "web/observe/node_modules", "web/mobile/dist", "web/mobile/node_modules"]
 
 [serve]
 addresses = ["0.0.0.0"]
@@ -17,3 +17,9 @@ port = 8893
 stage = "pre_build"
 command = "sh"
 command_arguments = ["web/observe/build.sh"]
+
+# Bundle the mobile-native touch UI (?hud=mobile); see web/mobile/build.sh.
+[[hooks]]
+stage = "pre_build"
+command = "sh"
+command_arguments = ["web/mobile/build.sh"]

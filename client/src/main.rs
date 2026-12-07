@@ -28,6 +28,7 @@ mod game_render;
 mod game_ui;
 mod craft_preparation;
 mod item_preparation;
+mod mobile_bridge;
 mod movement_sync;
 mod music;
 mod object_selection;
@@ -927,6 +928,8 @@ fn ws_send(
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     timeline: Res<RenderTimeline>,
     preparation: Res<CastPreparation>,
+    model: Res<ui::UiRes>,
+    screen_capture: Option<Res<screen_ui::ScreenInputCapture>>,
 ) {
     struct BrowserTransport;
     impl action_dispatch::UiActionTransport for BrowserTransport {
@@ -946,8 +949,29 @@ fn ws_send(
     let mut transport = BrowserTransport;
     let world = FBS_WORLD.lock().unwrap().clone().unwrap_or_default();
     // Source KmGame::UseQuickSkill aims hotkey and skill-bar casts with the
-    // object under the mouse, else the mouse world point.
-    let cursor = game_render::input::skill_cursor(windows.single().ok(), (walker.display_camera(), walker.view), &world);
+    // object under the mouse, else the mouse world point; on mobile touch HUD,
+    // a HUD button tap aims via auto_target instead of the ground under F1-F4.
+    let cursor = if runtime_config::is_mobile_hud() {
+        let hero_pos = if walker.have_pos {
+            walker.pos
+        } else {
+            Vec2::new(world.char.x as f32, world.char.y as f32)
+        };
+        game_render::input::mobile_skill_cursor(
+            windows.single().ok(),
+            screen_capture.as_deref(),
+            (walker.display_camera(), walker.view),
+            hero_pos,
+            model.0.locked_target_id.as_deref(),
+            &world,
+        )
+    } else {
+        game_render::input::skill_cursor(
+            windows.single().ok(),
+            (walker.display_camera(), walker.view),
+            &world,
+        )
+    };
     for action in actions.0.drain(..) {
         if control_state::refuses_action(&walker.control, &action) {
             continue;

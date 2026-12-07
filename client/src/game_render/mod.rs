@@ -1773,6 +1773,10 @@ pub struct WorldVisualRegistry {
     one_shot_clips: actors::remote_action::OneShotClips,
     corpse_fade: actors::corpse_fade::Tracker,
     overhead_chat: actors::chat_bubble::OverheadChatState,
+    last_halo_key: Option<(String, i32, i32, u8, usize)>,
+    cached_halo_urls: Vec<String>,
+    halo_tick: u32,
+    remote_prefetch_tick: u32,
 }
 
 impl WorldVisualRegistry {
@@ -1784,6 +1788,31 @@ impl WorldVisualRegistry {
     }
     pub fn prepare_map_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
         prepared_images::advance(&mut self.prepared_map_images, assets, urls);
+    }
+    pub fn refresh_map_halo(
+        &mut self,
+        assets: &AssetServer,
+        key: (String, i32, i32, u8, usize),
+        compute: impl FnOnce() -> Vec<String>,
+    ) {
+        if self.last_halo_key.as_ref() != Some(&key) {
+            self.last_halo_key = Some(key);
+            self.cached_halo_urls = compute();
+            self.halo_tick = 0;
+            let urls = self.cached_halo_urls.clone();
+            self.prepare_map_images(assets, urls);
+            return;
+        }
+        self.halo_tick = self.halo_tick.wrapping_add(1);
+        if self.halo_tick % 6 == 0 && !self.prepared_map_images.has_all(&self.cached_halo_urls) {
+            let urls = self.cached_halo_urls.clone();
+            self.prepare_map_images(assets, urls);
+        }
+    }
+    pub fn should_advance_remote_prefetch(&mut self) -> bool {
+        let run = self.remote_prefetch_tick % 6 == 0;
+        self.remote_prefetch_tick = self.remote_prefetch_tick.wrapping_add(1);
+        run
     }
     pub fn prepare_local_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
         prepared_images::advance(&mut self.prepared_images, assets, urls);
@@ -1927,6 +1956,61 @@ impl WorldVisualRegistry {
                     WorldVisualKey(key.clone()),
                     Visibility::Visible,
                     bundle,
+                ))
+                .id();
+            self.entities.insert(key, entity);
+        }
+    }
+
+    pub fn upsert_text2d(
+        &mut self,
+        commands: &mut Commands,
+        key: impl Into<String>,
+        text: String,
+        font: TextFont,
+        color: TextColor,
+        transform: Transform,
+    ) {
+        use same_visual::SameVisual;
+        let key = key.into();
+        let style = (Text2d::new(text), font, color);
+        if let Some(entity) = self.entities.get(&key).copied() {
+            let prev = self
+                .signatures
+                .get(&key)
+                .and_then(|p| p.downcast_ref::<((Text2d, TextFont, TextColor), Transform)>());
+            match prev {
+                Some((prev_style, prev_transform))
+                    if prev_style.same_visual(&style) && prev_transform.same_visual(&transform) => {}
+                Some((prev_style, _)) if prev_style.same_visual(&style) => {
+                    self.signatures
+                        .insert(key.clone(), Box::new((style, transform)));
+                    commands.entity(entity).insert(transform);
+                }
+                _ => {
+                    self.signatures
+                        .insert(key.clone(), Box::new((style.clone(), transform)));
+                    let (t, f, c) = style;
+                    commands
+                        .entity(entity)
+                        .insert((Visibility::Visible, t, f, c, transform));
+                }
+            }
+            self.live.insert(key);
+        } else {
+            self.live.insert(key.clone());
+            self.signatures
+                .insert(key.clone(), Box::new((style.clone(), transform)));
+            let (t, f, c) = style;
+            let entity = commands
+                .spawn((
+                    WorldVisual,
+                    WorldVisualKey(key.clone()),
+                    Visibility::Visible,
+                    t,
+                    f,
+                    c,
+                    transform,
                 ))
                 .id();
             self.entities.insert(key, entity);

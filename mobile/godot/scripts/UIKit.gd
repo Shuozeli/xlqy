@@ -1,0 +1,570 @@
+class_name UIKit
+extends RefCounted
+
+const COL_BG_DARK := Color(0.055, 0.070, 0.095, 0.94)
+const COL_BG_CARD := Color(0.085, 0.110, 0.145, 0.94)
+const COL_BG_SLOT := Color(0.11, 0.14, 0.18, 0.92)
+const COL_GOLD := Color(0.925, 0.776, 0.455, 1.0)
+const COL_GOLD_DIM := Color(0.925, 0.776, 0.455, 0.34)
+const COL_JADE := Color(0.32, 0.88, 0.65, 1.0)
+const COL_DANGER := Color(0.92, 0.34, 0.30, 1.0)
+const COL_TEXT := Color(0.96, 0.94, 0.89, 1.0)
+const COL_MUTED := Color(0.64, 0.68, 0.73, 1.0)
+
+static var bridge: Node = null
+static var hud_controls: Dictionary = {}
+static var input_controls: Dictionary = {}
+static var async_tex_nodes: Array = []
+static var prev_hud_rects: Dictionary = {}
+static var prev_hud_texts: Dictionary = {}
+static var layout_dirty: bool = true
+
+static func mark_dirty() -> void:
+	layout_dirty = true
+
+# ── Null-safe JSON Dictionary Readers (handles JSON `null` & float numbers) ──
+static func s(d: Variant, key: String, fallback: String = "") -> String:
+	if typeof(d) != TYPE_DICTIONARY:
+		return fallback
+	var v: Variant = d.get(key, null)
+	if v == null:
+		return fallback
+	if typeof(v) == TYPE_FLOAT and absf(v) < 1e15 and is_equal_approx(v, roundf(v)):
+		return str(int(round(v)))
+	return str(v)
+
+static func i(d: Variant, key: String, fallback: int = 0) -> int:
+	if typeof(d) != TYPE_DICTIONARY:
+		return fallback
+	var v: Variant = d.get(key, null)
+	if v == null:
+		return fallback
+	if typeof(v) == TYPE_INT:
+		return v
+	if typeof(v) == TYPE_FLOAT:
+		return int(round(v))
+	if typeof(v) == TYPE_BOOL:
+		return 1 if v else 0
+	if typeof(v) == TYPE_STRING and v.is_valid_int():
+		return v.to_int()
+	if typeof(v) == TYPE_STRING and v.is_valid_float():
+		return int(round(v.to_float()))
+	return fallback
+
+static func f(d: Variant, key: String, fallback: float = 0.0) -> float:
+	if typeof(d) != TYPE_DICTIONARY:
+		return fallback
+	var v: Variant = d.get(key, null)
+	if v == null:
+		return fallback
+	if typeof(v) == TYPE_FLOAT or typeof(v) == TYPE_INT:
+		return float(v)
+	if typeof(v) == TYPE_STRING and v.is_valid_float():
+		return v.to_float()
+	return fallback
+
+static func b(d: Variant, key: String, fallback: bool = false) -> bool:
+	if typeof(d) != TYPE_DICTIONARY:
+		return fallback
+	var v: Variant = d.get(key, null)
+	if v == null:
+		return fallback
+	return bool(v)
+
+static func arr(d: Variant, key: String) -> Array:
+	if typeof(d) != TYPE_DICTIONARY:
+		return []
+	var v: Variant = d.get(key, null)
+	if typeof(v) == TYPE_ARRAY:
+		return v
+	return []
+
+static func dict(d: Variant, key: String) -> Dictionary:
+	if typeof(d) != TYPE_DICTIONARY:
+		return {}
+	var v: Variant = d.get(key, null)
+	if typeof(v) == TYPE_DICTIONARY:
+		return v
+	return {}
+
+static func has_dict(d: Variant, key: String) -> bool:
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	var v: Variant = d.get(key, null)
+	return typeof(v) == TYPE_DICTIONARY
+
+static func act(verb: String, arg: String = "", a: int = 0, b_val: int = 0) -> void:
+	if bridge != null:
+		bridge.act(verb, arg, a, b_val)
+
+static func play_ui_click() -> void:
+	if bridge != null:
+		bridge.play_ui_sfx("assets/ui/items/button.wav", 0.36)
+
+# ── HUD ID Registration & Screen-Space Export ────────────────────────────────
+static func tag_hud(ctrl: Control, hud_id: String) -> Control:
+	if hud_id == "":
+		return ctrl
+	ctrl.set_meta("hud_id", hud_id)
+	ctrl.set_meta("tagged_frame", Engine.get_process_frames())
+	hud_controls[hud_id] = ctrl
+	if ctrl is LineEdit or ctrl is TextEdit:
+		input_controls[hud_id] = ctrl
+	layout_dirty = true
+	return ctrl
+
+static func _untag_subtree(node: Node, removed: PackedStringArray, clear_prev_cache: bool) -> PackedStringArray:
+	if node is Control and node.has_meta("hud_id"):
+		var hid := str(node.get_meta("hud_id"))
+		if hud_controls.get(hid, null) == node:
+			hud_controls.erase(hid)
+			if clear_prev_cache:
+				prev_hud_rects.erase(hid)
+				prev_hud_texts.erase(hid)
+			removed.append(hid)
+		if input_controls.get(hid, null) == node:
+			input_controls.erase(hid)
+	for ch in node.get_children():
+		removed = _untag_subtree(ch, removed, clear_prev_cache)
+	return removed
+
+static func clear_children(node: Node, immediate_bridge_remove: bool = false) -> void:
+	var removed := PackedStringArray()
+	for c in node.get_children():
+		removed = _untag_subtree(c, removed, immediate_bridge_remove)
+		node.remove_child(c)
+		c.queue_free()
+	if immediate_bridge_remove and bridge != null and not removed.is_empty():
+		bridge.remove_hud_keys(removed)
+	layout_dirty = true
+
+static func scroll_to_hud(hud_id: String) -> bool:
+	var c: Variant = hud_controls.get(hud_id, null)
+	if c == null or not is_instance_valid(c):
+		return false
+	var ctrl: Control = c
+	if not ctrl.is_inside_tree() or not ctrl.is_visible_in_tree():
+		return false
+	var tagged_frame := int(ctrl.get_meta("tagged_frame", 0))
+	if Engine.get_process_frames() - tagged_frame < 2:
+		return false
+	var scrolled := false
+	var cur: Node = ctrl.get_parent()
+	while cur != null:
+		if cur is ScrollContainer:
+			var sc := cur as ScrollContainer
+			sc.ensure_control_visible(ctrl)
+			var rel_y := ctrl.get_global_rect().position.y - sc.get_global_rect().position.y
+			if rel_y < 0.0 or rel_y + ctrl.size.y > sc.size.y:
+				sc.scroll_vertical = maxi(0, int(round(float(sc.scroll_vertical) + rel_y - sc.size.y * 0.35)))
+			scrolled = true
+		cur = cur.get_parent()
+	if scrolled:
+		layout_dirty = true
+	return true
+
+static func style_box(
+	bg: Color,
+	border_col: Color = COL_GOLD_DIM,
+	radius: int = 8,
+	border_w: int = 1,
+	pad_x: int = 8,
+	pad_y: int = 6
+) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border_col
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+static func label(
+	text_val: String,
+	font_sz: int = 13,
+	col: Color = COL_TEXT,
+	hud_id: String = ""
+) -> Label:
+	var lbl := Label.new()
+	lbl.text = text_val
+	lbl.add_theme_font_size_override("font_size", font_sz)
+	lbl.add_theme_color_override("font_color", col)
+	if hud_id != "":
+		tag_hud(lbl, hud_id)
+	return lbl
+
+static func wrap_label(
+	text_val: String,
+	font_sz: int = 12,
+	col: Color = COL_TEXT,
+	hud_id: String = ""
+) -> Label:
+	var lbl := label(text_val, font_sz, col, hud_id)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return lbl
+
+static func apply_btn_style(btn: Button, bg: Color, border_col: Color, text_col: Color, radius: int = 8, pad_x: int = 10, pad_y: int = 5) -> void:
+	var normal := style_box(bg, border_col, radius, 1, pad_x, pad_y)
+	var hover := style_box(bg.lightened(0.12), border_col.lightened(0.2), radius, 1, pad_x, pad_y)
+	var pressed := style_box(bg.darkened(0.15), COL_GOLD, radius, 1, pad_x, pad_y)
+	var disabled_sb := style_box(Color(bg.r, bg.g, bg.b, 0.38), Color(border_col.r, border_col.g, border_col.b, 0.2), radius, 1, pad_x, pad_y)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("focus", hover)
+	btn.add_theme_stylebox_override("disabled", disabled_sb)
+	btn.add_theme_color_override("font_color", text_col)
+	btn.add_theme_color_override("font_hover_color", text_col.lightened(0.1))
+	btn.add_theme_color_override("font_pressed_color", COL_GOLD)
+	btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.62, 0.7))
+
+static func btn(
+	text_val: String,
+	hud_id: String = "",
+	variant: String = "default",
+	font_sz: int = 13,
+	min_h: float = 34.0
+) -> Button:
+	var b_node := Button.new()
+	b_node.text = text_val
+	b_node.custom_minimum_size = Vector2(0, min_h)
+	b_node.focus_mode = Control.FOCUS_NONE
+	b_node.add_theme_font_size_override("font_size", font_sz)
+	match variant:
+		"gold":
+			apply_btn_style(b_node, Color(0.42, 0.30, 0.11, 0.96), COL_GOLD, Color(1.0, 0.95, 0.80))
+		"jade":
+			apply_btn_style(b_node, Color(0.10, 0.32, 0.25, 0.95), COL_JADE, Color(0.86, 1.0, 0.93))
+		"danger":
+			apply_btn_style(b_node, Color(0.42, 0.13, 0.13, 0.95), COL_DANGER, Color(1.0, 0.88, 0.88))
+		"active":
+			apply_btn_style(b_node, Color(0.32, 0.25, 0.12, 0.95), COL_GOLD, COL_GOLD)
+		_:
+			apply_btn_style(b_node, Color(0.13, 0.17, 0.22, 0.94), COL_GOLD_DIM, COL_TEXT)
+	if hud_id != "":
+		tag_hud(b_node, hud_id)
+	b_node.pressed.connect(func() -> void: play_ui_click())
+	return b_node
+
+static func line_edit(
+	val: String,
+	placeholder: String = "",
+	hud_id: String = "",
+	secret: bool = false,
+	min_h: float = 36.0
+) -> LineEdit:
+	var le := LineEdit.new()
+	le.text = val
+	le.placeholder_text = placeholder
+	le.secret = secret
+	le.custom_minimum_size = Vector2(80, min_h)
+	le.add_theme_font_size_override("font_size", 13)
+	le.add_theme_color_override("font_color", COL_TEXT)
+	le.add_theme_color_override("font_placeholder_color", COL_MUTED)
+	var normal := style_box(Color(0.05, 0.07, 0.10, 0.96), COL_GOLD_DIM, 7, 1, 9, 5)
+	var focus := style_box(Color(0.07, 0.10, 0.14, 0.98), COL_GOLD, 7, 1, 9, 5)
+	le.add_theme_stylebox_override("normal", normal)
+	le.add_theme_stylebox_override("focus", focus)
+	if hud_id != "":
+		tag_hud(le, hud_id)
+	return le
+
+static func card_panel(
+	bg: Color = COL_BG_CARD,
+	border_col: Color = COL_GOLD_DIM,
+	radius: int = 10,
+	pad_x: int = 10,
+	pad_y: int = 8,
+	hud_id: String = ""
+) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", style_box(bg, border_col, radius, 1, pad_x, pad_y))
+	if hud_id != "":
+		tag_hud(pc, hud_id)
+	return pc
+
+static func progress_bar(pct: float, fill_col: Color, h: float = 8.0) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.min_value = 0.0
+	pb.max_value = 100.0
+	pb.value = clampf(pct, 0.0, 100.0)
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(40, h)
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pb.add_theme_stylebox_override("background", style_box(Color(0.04, 0.05, 0.07, 0.9), Color(1, 1, 1, 0.12), int(h * 0.5), 1, 0, 0))
+	pb.add_theme_stylebox_override("fill", style_box(fill_col, Color(0, 0, 0, 0), int(h * 0.5), 0, 0, 0))
+	return pb
+
+static func async_icon(asset_ref: String, fallback_text: String, sz: Vector2 = Vector2(36, 36)) -> Control:
+	var box := CenterContainer.new()
+	box.custom_minimum_size = sz
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = sz
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fb := label(fallback_text.substr(0, 2), 11, COL_GOLD)
+	fb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fb.visible = (fallback_text != "")
+	box.add_child(fb)
+	box.add_child(tr)
+	if asset_ref != "" and bridge != null:
+		var tex: Texture2D = bridge.get_texture(asset_ref)
+		if tex != null:
+			tr.texture = tex
+			fb.visible = false
+		else:
+			tr.set_meta("pending_uri", asset_ref)
+			tr.set_meta("fallback_lbl", fb)
+			async_tex_nodes.append(tr)
+	return box
+
+static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(26, 26), left_pad: int = 38) -> Button:
+	if asset_ref == "":
+		return btn_node
+	for st_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := btn_node.get_theme_stylebox(st_name)
+		if sb is StyleBoxFlat:
+			var dup := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+			dup.content_margin_left = left_pad
+			btn_node.add_theme_stylebox_override(st_name, dup)
+	var ic := async_icon(asset_ref, "", icon_sz)
+	ic.anchor_top = 0.5
+	ic.anchor_bottom = 0.5
+	ic.offset_left = 7.0
+	ic.offset_right = 7.0 + icon_sz.x
+	ic.offset_top = -icon_sz.y * 0.5
+	ic.offset_bottom = icon_sz.y * 0.5
+	btn_node.add_child(ic)
+	return btn_node
+
+static func attach_slot_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(22, 22)) -> Button:
+	if asset_ref == "":
+		return btn_node
+	var ic := async_icon(asset_ref, "", icon_sz)
+	ic.anchor_left = 0.0
+	ic.anchor_top = 0.5
+	ic.anchor_bottom = 0.5
+	ic.offset_left = 4.0
+	ic.offset_right = 4.0 + icon_sz.x
+	ic.offset_top = -icon_sz.y * 0.5
+	ic.offset_bottom = icon_sz.y * 0.5
+	for st_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := btn_node.get_theme_stylebox(st_name)
+		if sb is StyleBoxFlat:
+			var dup := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+			dup.content_margin_left = int(icon_sz.x) + 8
+			btn_node.add_theme_stylebox_override(st_name, dup)
+	btn_node.add_child(ic)
+	return btn_node
+
+static func pump_async_textures() -> void:
+	if bridge == null or async_tex_nodes.is_empty():
+		return
+	var keep: Array = []
+	for item in async_tex_nodes:
+		if not is_instance_valid(item):
+			continue
+		var tr: TextureRect = item
+		var uri: String = str(tr.get_meta("pending_uri", ""))
+		if uri == "":
+			continue
+		var tex: Texture2D = bridge.get_texture(uri)
+		if tex != null:
+			tr.texture = tex
+			var fb: Variant = tr.get_meta("fallback_lbl", null)
+			if fb != null and is_instance_valid(fb):
+				(fb as Control).visible = false
+		else:
+			keep.append(tr)
+	async_tex_nodes = keep
+
+# Builds standard full-screen sheet backdrop + centered modal sheet (`MobileSheet` equivalent).
+# Returns `{ "root": Control, "body": VBoxContainer, "header_right": HBoxContainer }`.
+static func make_sheet(
+	hud_id: String,
+	title_text: String,
+	tabs: Array,
+	active_tab: String,
+	on_select_tab: Callable,
+	on_close: Callable,
+	sheet_w: float = 980.0,
+	sheet_h: float = 500.0
+) -> Dictionary:
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.58)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	var opened_frame := Engine.get_process_frames()
+	backdrop.gui_input.connect(func(ev: InputEvent) -> void:
+		if Engine.get_process_frames() - opened_frame <= 2:
+			return
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			on_close.call()
+	)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	backdrop.add_child(center)
+
+	var sheet := card_panel(COL_BG_DARK, COL_GOLD, 12, 14, 10, hud_id)
+	sheet.custom_minimum_size = Vector2(sheet_w, sheet_h)
+	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(sheet)
+
+	var outer_v := VBoxContainer.new()
+	outer_v.add_theme_constant_override("separation", 8)
+	outer_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sheet.add_child(outer_v)
+
+	# Header
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	outer_v.add_child(header)
+
+	var title_lbl := label(title_text, 16, COL_GOLD)
+	header.add_child(title_lbl)
+
+	if not tabs.is_empty():
+		var tabs_row := HBoxContainer.new()
+		tabs_row.add_theme_constant_override("separation", 5)
+		header.add_child(tabs_row)
+		for t in tabs:
+			var tid: String = str(t["id"])
+			var tlabel: String = str(t["label"])
+			var is_act := (tid == active_tab)
+			var tb := btn(tlabel, "%s.tab.%s" % [hud_id, tid], "active" if is_act else "default", 12, 30.0)
+			tb.pressed.connect(func() -> void: on_select_tab.call(tid))
+			tabs_row.add_child(tb)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(spacer)
+
+	var header_right := HBoxContainer.new()
+	header_right.add_theme_constant_override("separation", 6)
+	header.add_child(header_right)
+
+	var close_btn := btn("✕", "%s.close" % hud_id, "danger", 13, 30.0)
+	close_btn.custom_minimum_size = Vector2(34, 30)
+	close_btn.pressed.connect(on_close)
+	header.add_child(close_btn)
+
+	var sep := HSeparator.new()
+	sep.modulate = Color(1, 1, 1, 0.25)
+	outer_v.add_child(sep)
+
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer_v.add_child(body)
+
+	return {
+		"root": backdrop,
+		"sheet": sheet,
+		"body": body,
+		"header_right": header_right,
+	}
+
+static func extract_control_text(ctrl: Control) -> String:
+	if ctrl is Button:
+		return (ctrl as Button).text
+	if ctrl is Label:
+		return (ctrl as Label).text
+	if ctrl is LineEdit:
+		return (ctrl as LineEdit).text
+	if ctrl is TextEdit:
+		return (ctrl as TextEdit).text
+	# Concatenate immediate/descendant Labels up to depth 3 for card/row containers
+	var parts: PackedStringArray = []
+	_collect_text(ctrl, parts, 0)
+	return " ".join(parts)
+
+static func _collect_text(node: Node, out: PackedStringArray, depth: int) -> void:
+	if depth > 4:
+		return
+	if node is Label and (node as Control).is_visible_in_tree():
+		var t := (node as Label).text.strip_edges()
+		if t != "":
+			out.append(t)
+	elif node is Button and (node as Control).is_visible_in_tree() and depth > 0:
+		var t := (node as Button).text.strip_edges()
+		if t != "":
+			out.append(t)
+	for ch in node.get_children():
+		_collect_text(ch, out, depth + 1)
+
+static func _clip_to_scroll_ancestors(ctrl: Control, gr: Rect2) -> Rect2:
+	var out := gr
+	var cur: Node = ctrl.get_parent()
+	while cur != null:
+		if cur is ScrollContainer:
+			var sc_rect := (cur as ScrollContainer).get_global_rect()
+			out = out.intersection(sc_rect)
+			if out.size.x <= 0.5 or out.size.y <= 0.5:
+				return Rect2()
+		cur = cur.get_parent()
+	return out
+
+static func export_hud_to_bridge(vp: Viewport) -> void:
+	if bridge == null or vp == null:
+		return
+	if not bridge.is_e2e_active():
+		layout_dirty = false
+		return
+	var cur_frame := Engine.get_process_frames()
+	var final_xform: Transform2D = vp.get_final_transform()
+	var rects_dict: Dictionary = {}
+	var texts_dict := {}
+	var dead_keys: Array = []
+	var has_unsettled := false
+
+	for k in hud_controls.keys():
+		var c: Variant = hud_controls[k]
+		if c == null or not is_instance_valid(c):
+			dead_keys.append(k)
+			continue
+		var ctrl: Control = c
+		if ctrl.is_queued_for_deletion():
+			dead_keys.append(k)
+			continue
+		if not ctrl.is_inside_tree() or not ctrl.is_visible_in_tree():
+			continue
+		var tagged_frame := int(ctrl.get_meta("tagged_frame", 0))
+		if cur_frame - tagged_frame < 1:
+			has_unsettled = true
+			var ks := str(k)
+			if prev_hud_rects.has(k):
+				rects_dict[k] = prev_hud_rects[k]
+				texts_dict[ks] = extract_control_text(ctrl)
+			continue
+		var gr: Rect2 = _clip_to_scroll_ancestors(ctrl, ctrl.get_global_rect())
+		if gr.size.x < 8.0 or gr.size.y < 14.0:
+			continue
+		var p0: Vector2 = final_xform * gr.position
+		var p1: Vector2 = final_xform * (gr.position + gr.size)
+		var sx := snappedf(p0.x, 0.1)
+		var sy := snappedf(p0.y, 0.1)
+		var sw := snappedf(maxf(1.0, p1.x - p0.x), 0.1)
+		var sh := snappedf(maxf(1.0, p1.y - p0.y), 0.1)
+		rects_dict[k] = [sx, sy, sw, sh]
+		texts_dict[str(k)] = extract_control_text(ctrl)
+
+	for dk in dead_keys:
+		hud_controls.erase(dk)
+		input_controls.erase(dk)
+
+	prev_hud_rects = rects_dict.duplicate()
+	prev_hud_texts = texts_dict.duplicate()
+	bridge.set_hud_layout(JSON.stringify(rects_dict), texts_dict)
+	layout_dirty = has_unsettled

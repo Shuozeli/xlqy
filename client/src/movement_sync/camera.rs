@@ -104,10 +104,21 @@ pub(crate) fn camera_system(
     mut walker: ResMut<Walker>,
     grid: Res<MapGrid>,
     ui_model: Res<crate::ui::UiRes>,
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
 ) {
     let smooth = ui_model.0.system_options[crate::ui::SystemOption::SmoothScroll.index()];
     let zoom = ui_model.0.settings.world_zoom.factor();
-    let view = super::WorldView::for_map(zoom, grid.world_w, grid.world_h);
+    let plane_half = if crate::runtime_config::page_flags::is_mobile_hud() {
+        windows
+            .single()
+            .ok()
+            .map_or(super::world_view::SOURCE_HALF, |window| {
+                super::world_view::viewport_plane_half(window.width(), window.height())
+            })
+    } else {
+        super::world_view::SOURCE_HALF
+    };
+    let view = super::WorldView::for_viewport(zoom, grid.world_w, grid.world_h, plane_half);
     walker.view = view;
     if !walker.have_pos {
         walker.camera_focus = walker.pos;

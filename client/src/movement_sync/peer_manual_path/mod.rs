@@ -6,5 +6,5 @@ pub(crate) use model::strict_source_query;
 pub(crate) use model::PeerManualEvent;
 pub(crate) use update::{apply_event, apply_frame, run_event, stand_event};
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "godot_host")))]
 mod tests;

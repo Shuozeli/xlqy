@@ -846,6 +846,9 @@ fn dispatch_s2c(payload: &[u8]) {
         event @ (xlqy_wire::S2cKind::LoginFail(_)
         | xlqy_wire::S2cKind::SelectCharFail(_)
         | xlqy_wire::S2cKind::DeleteCharResult { .. }) => {
+            if let xlqy_wire::S2cKind::LoginFail(reason) = &event {
+                crate::mobile_bridge::version_gate::observe_status(reason);
+            }
             // Source RecvPlayerGetFail keeps character select (Main.cpp:387-391).
             clog("[fbs] lobby reply (login or select refusal, character delete)");
             push_session_event(&event);
@@ -1103,6 +1106,10 @@ pub fn initialize_browser() {
         time_control.as_ref().unchecked_ref(),
     );
     time_control.forget();
+
+    // Android WebView Back button, touch HUD layout, and mobile UI bridge hooks.
+    crate::mobile_bridge::install_web_bindings(&win);
+
     let _ = js_sys::Reflect::set(
         &win,
         &JsValue::from_str("xlqy_ready"),

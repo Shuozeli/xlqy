@@ -58,13 +58,14 @@ UA = {"User-Agent": "xlqy-web-deploy/1"}  # Cloudflare 403s the default urllib a
 NO_CACHE = ("index.html",)
 # Fixed URLs kept for older clients; fetched with a random query, no
 # Cache-Control requirement (the zone overrides it), never immutable.
-FIXED_URL = ("assets/content-index.bin", "service-worker.js")
+FIXED_URL = ("assets/content-index.bin", "service-worker.js", "godot/main.pck")
 MUTABLE = NO_CACHE + FIXED_URL
 HASHED = re.compile(
-    r"^(assets/packs/|assets/index/|snippets/|assets/content-index-[0-9a-f]{16}\.bin$)"
+    r"^(assets/packs/|assets/index/|snippets/|assets/content-index-[0-9a-f]{16}\.bin$|godot/main-[0-9a-f]{16}\.pck$)"
     r"|-[0-9a-f]{16}(_bg)?(\.part\d+-[0-9a-f]{16})?\.(js|wasm)$"
 )
 INDEX_META = re.compile(r'<meta name="xlqy-content-index" content="([^"]*)">')
+GODOT_PCK_META = re.compile(r'<meta name="xlqy-godot-pck" content="([^"]*)">')
 
 
 def page_index(tree):
@@ -79,6 +80,22 @@ def page_index(tree):
     rel = "assets/" + names[0]
     if len(names) != 1 or not HASHED.search(rel) or not os.path.isfile(os.path.join(tree, rel)):
         raise pages.DeployError("index.html names a bad content index %r" % names)
+    return rel
+
+
+def page_godot_pck(tree):
+    """`godot/main-<hash>.pck` named by `xlqy-godot-pck` in the page, or None."""
+    page = os.path.join(tree, "index.html")
+    if not os.path.isfile(page):
+        return None
+    with open(page, encoding="utf-8", errors="replace") as f:
+        metas = GODOT_PCK_META.findall(f.read())
+    if not metas:
+        return None
+    fields = metas[0].split()
+    rel = fields[0] if fields else ""
+    if len(metas) != 1 or len(fields) not in (3, 4) or not HASHED.search(rel) or not os.path.isfile(os.path.join(tree, rel)):
+        raise pages.DeployError("index.html names a bad godot pck %r" % metas)
     return rel
 
 
@@ -148,9 +165,10 @@ def files_to_check(mode, tree, previous):
         return files
     current = {rel: pages.file_sha256(os.path.join(tree, rel)) for rel in files}
     named = page_index(tree)
+    named_pck = page_godot_pck(tree)
     return sorted(
         rel for rel in files
-        if rel in MUTABLE or rel == named or previous.get(rel, (None,))[0] != current[rel]
+        if rel in MUTABLE or rel in (named, named_pck) or previous.get(rel, (None,))[0] != current[rel]
     )
 
 
@@ -160,6 +178,7 @@ def local_checks(tree):
     problems += ["%s: %d bytes > 25 MiB" % (rel, os.path.getsize(os.path.join(tree, rel)))
                  for rel in files if os.path.getsize(os.path.join(tree, rel)) > 25 * 1024 * 1024]
     page_index(tree)  # raises on a page naming a missing/misnamed index
+    page_godot_pck(tree)  # raises on a page naming a missing/misnamed godot pck
     if len(files) + 1 > 20000:
         problems.append("%d files > 20,000" % (len(files) + 1))
     if problems:

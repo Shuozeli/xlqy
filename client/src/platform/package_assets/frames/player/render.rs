@@ -53,7 +53,7 @@ impl PlayerFrameKey {
 
 impl PlayerFrameKey {
     /// Package sheets this frame reads, in paint order (may repeat a sheet).
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[allow(dead_code)]
     pub fn required_sheets(&self) -> Result<Vec<&'static str>, PlayerFrameError> {
         Ok(plan_with_manifest(self, PLAYER_VARIANTS)?
             .into_iter()

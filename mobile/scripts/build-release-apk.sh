@@ -1,0 +1,60 @@
+#!/bin/sh
+# Build the native Godot 4.7 + Rust GDExtension release APK (`com.xlqy.mobile`, "仙侣奇缘2"):
+# zero WebView, zero WASM — bundles 16KB-aligned `libxlqy_godot.so`, `main.pck`,
+# offline XLPK v1 asset shards, and differential online hot-update origins.
+#
+# Output: android/app/build/outputs/apk/release/app-release.apk
+set -eu
+cd "$(dirname "$0")/.."
+game=$(cd .. && pwd)
+
+if [ -z "${JAVA_HOME:-}" ] && [ -d "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" ]; then
+  export JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+fi
+if [ -z "${ANDROID_HOME:-}" ] && [ -d "$HOME/Library/Android/sdk" ]; then
+  export ANDROID_HOME="$HOME/Library/Android/sdk"
+fi
+export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}${ANDROID_HOME:+$ANDROID_HOME/platform-tools:}$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+[ -f "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}" ] && . "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}"
+
+ws_url="${XLQY_GAME_WS_URL:-wss://game.example.com/ws}"
+play_domain="${XLQY_PLAY_DOMAIN:-play.example.com}"
+mirrors="${XLQY_WEB_MIRROR_BASES:-}"
+update_origins="https://${play_domain}"
+if [ -n "$mirrors" ]; then
+  update_origins="${update_origins},${mirrors}"
+fi
+
+version=$(node -p "require('$game/desktop/electron/package.json').version" 2>/dev/null || echo "0.8.26")
+sha=$(git -C "$game" rev-parse --short HEAD 2>/dev/null || echo unknown)
+release_tag="xlqy@${version}+${sha}"
+
+if [ ! -f "android/app/src/main/assets/xlqy-assets.idx" ] && [ ! -f "dist-web/assets/content-index.bin" ]; then
+  echo "== generate content-addressed game asset packs"
+  XLQY_OPS_ENV=/dev/null \
+  XLQY_SENTRY_DSN="" \
+  XLQY_WEB_MIRROR_BASES="" \
+  XLQY_WEB_FALLBACK_ENTRY="" \
+    sh "$game/tools/web_assets/build_web_client.sh" \
+      --out "$PWD/dist-web" \
+      --ws-url "$ws_url" \
+      --server-http-base "https://appassets.androidplatform.net"
+fi
+
+echo "== stage XLPK v1 game asset shards + online updater config ($release_tag, 0 WASM)"
+XLQY_UPDATE_ORIGINS="$update_origins" node scripts/pack-apk.mjs \
+  --godot-native \
+  --assets "$PWD/dist-web/assets" \
+  --out "$PWD/android/app/src/main/assets" \
+  --release "$release_tag" \
+  --ws-url "$ws_url" \
+  --update-origins "$update_origins"
+
+echo "== build Rust GDExtension (.so) + Godot main.pck"
+sh scripts/prepare-godot-android.sh
+
+echo "== gradle assembleRelease (com.xlqy.mobile)"
+rm -f android/app/build/outputs/apk/release/app-release.apk
+(cd android && ./gradlew --quiet assembleRelease)
+ls -lh android/app/build/outputs/apk/release/app-release.apk

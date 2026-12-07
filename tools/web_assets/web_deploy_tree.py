@@ -75,6 +75,15 @@ INDEX_META = "xlqy-content-index"
 # exactly this shape and fails closed on anything else).
 NAMED_INDEX = re.compile(r"^content-index-[0-9a-f]{16}\.bin$")
 INDEX_META_TAG = re.compile(r'<meta name="xlqy-content-index" content="([^"]*)">')
+GODOT_PCK = "godot/main.pck"
+GODOT_PCK_META = "xlqy-godot-pck"
+GODOT_PCK_DOMAIN = "XLQY-GODOT-PCK-V1"
+NAMED_GODOT_PCK = re.compile(r"^godot/main-[0-9a-f]{16}\.pck$")
+GODOT_PCK_META_TAG = re.compile(r'<meta name="xlqy-godot-pck" content="([^"]*)">')
+HEX_64 = re.compile(r"^[0-9a-f]{64}$")
+HEX_128 = re.compile(r"^[0-9a-f]{128}$")
+SECRET_KEY_HEADER = "XLQY-DIST-ED25519-SECRET-V1"
+DEFAULT_SIGNING_KEY = os.environ.get("XLQY_RELEASE_SIGNING_KEY", "")
 # Build-machine home paths (`/Users/<name>/.cargo/...`, `C:\\Users\\<name>\\...`)
 # in panic and log locations. The release builds strip them with
 # `--remap-path-prefix` (tools/release_rustflags.sh); a module that still
@@ -191,6 +200,169 @@ def name_index(tree: Path) -> str:
     return name
 
 
+# Pure standard-library RFC 8032 Ed25519 so `web_deploy_tree.py` needs zero
+# third-party packages on build machines, CI runners, or remote deploy hosts.
+_ED_P = (1 << 255) - 19
+_ED_L = (1 << 252) + 27742317777372353535851937790883648493
+_ED_D = (-121665 * pow(121666, _ED_P - 2, _ED_P)) % _ED_P
+_ED_I = pow(2, (_ED_P - 1) // 4, _ED_P)
+
+
+def _ed_xrecover(y: int, sign: int) -> int | None:
+    if y >= _ED_P:
+        return None
+    y2 = (y * y) % _ED_P
+    x2 = ((y2 - 1) * pow(_ED_D * y2 + 1, _ED_P - 2, _ED_P)) % _ED_P
+    if x2 == 0:
+        return None if sign else 0
+    x = pow(x2, (_ED_P + 3) // 8, _ED_P)
+    if (x * x - x2) % _ED_P != 0:
+        x = (x * _ED_I) % _ED_P
+    if (x * x - x2) % _ED_P != 0:
+        return None
+    if (x & 1) != sign:
+        x = _ED_P - x
+    return x
+
+
+_ED_BY = (4 * pow(5, _ED_P - 2, _ED_P)) % _ED_P
+_ED_BX = _ed_xrecover(_ED_BY, 0)
+assert _ED_BX is not None
+_ED_B = (_ED_BX, _ED_BY, 1, (_ED_BX * _ED_BY) % _ED_P)
+
+
+def _ed_add(p1: tuple[int, int, int, int], p2: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    x1, y1, z1, t1 = p1
+    x2, y2, z2, t2 = p2
+    a = ((y1 - x1) * (y2 - x2)) % _ED_P
+    b = ((y1 + x1) * (y2 + x2)) % _ED_P
+    c = (2 * _ED_D * t1 * t2) % _ED_P
+    d = (2 * z1 * z2) % _ED_P
+    e = (b - a) % _ED_P
+    f = (d - c) % _ED_P
+    g = (d + c) % _ED_P
+    h = (b + a) % _ED_P
+    return (e * f) % _ED_P, (g * h) % _ED_P, (f * g) % _ED_P, (e * h) % _ED_P
+
+
+def _ed_mul(s: int, pt: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    res = (0, 1, 1, 0)
+    cur = pt
+    while s > 0:
+        if s & 1:
+            res = _ed_add(res, cur)
+        cur = _ed_add(cur, cur)
+        s >>= 1
+    return res
+
+
+def _ed_encode(pt: tuple[int, int, int, int]) -> bytes:
+    x, y, z, _t = pt
+    zi = pow(z, _ED_P - 2, _ED_P)
+    xp = (x * zi) % _ED_P
+    yp = (y * zi) % _ED_P
+    return (yp | ((xp & 1) << 255)).to_bytes(32, "little")
+
+
+def _ed_decode(enc: bytes) -> tuple[int, int, int, int] | None:
+    if len(enc) != 32:
+        return None
+    v = int.from_bytes(enc, "little")
+    y = v & ((1 << 255) - 1)
+    sign = (v >> 255) & 1
+    x = _ed_xrecover(y, sign)
+    if x is None:
+        return None
+    return x, y, 1, (x * y) % _ED_P
+
+
+def ed25519_pubkey(seed: bytes) -> bytes:
+    if len(seed) != 32:
+        raise ValueError("Ed25519 seed must be 32 bytes")
+    h = bytearray(hashlib.sha512(seed).digest()[:32])
+    h[0] &= 248
+    h[31] = (h[31] & 127) | 64
+    a = int.from_bytes(h, "little")
+    return _ed_encode(_ed_mul(a, _ED_B))
+
+
+def ed25519_sign(seed: bytes, message: bytes) -> bytes:
+    if len(seed) != 32:
+        raise ValueError("Ed25519 seed must be 32 bytes")
+    digest = hashlib.sha512(seed).digest()
+    clamped = bytearray(digest[:32])
+    clamped[0] &= 248
+    clamped[31] = (clamped[31] & 127) | 64
+    a = int.from_bytes(clamped, "little")
+    prefix = digest[32:64]
+    pub = _ed_encode(_ed_mul(a, _ED_B))
+    r = int.from_bytes(hashlib.sha512(prefix + message).digest(), "little") % _ED_L
+    r_enc = _ed_encode(_ed_mul(r, _ED_B))
+    k = int.from_bytes(hashlib.sha512(r_enc + pub + message).digest(), "little") % _ED_L
+    s = (r + k * a) % _ED_L
+    return r_enc + s.to_bytes(32, "little")
+
+
+def ed25519_verify(pubkey: bytes, message: bytes, signature: bytes) -> bool:
+    if len(pubkey) != 32 or len(signature) != 64:
+        return False
+    r_enc, s_enc = signature[:32], signature[32:]
+    s = int.from_bytes(s_enc, "little")
+    if s >= _ED_L:
+        return False
+    a_pt = _ed_decode(pubkey)
+    r_pt = _ed_decode(r_enc)
+    if a_pt is None or r_pt is None:
+        return False
+    k = int.from_bytes(hashlib.sha512(r_enc + pubkey + message).digest(), "little") % _ED_L
+    lhs = _ed_encode(_ed_mul(s, _ED_B))
+    rhs = _ed_encode(_ed_add(r_pt, _ed_mul(k, a_pt)))
+    return lhs == rhs
+
+
+def load_ed25519_signing_seed(key_path: Path) -> bytes:
+    if not key_path.is_file():
+        raise TreeError(f"--signing-key: {key_path} does not exist")
+    if os.name == "posix":
+        mode = key_path.stat().st_mode & 0o777
+        if mode & 0o077:
+            raise TreeError(f"--signing-key: {key_path} has mode {mode:o}; secret keys must be 0600")
+    lines = [ln.strip() for ln in key_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if len(lines) != 2 or lines[0] != SECRET_KEY_HEADER or not HEX_64.match(lines[1].lower()):
+        raise TreeError(f"--signing-key: {key_path} is not a valid {SECRET_KEY_HEADER} key")
+    return bytes.fromhex(lines[1])
+
+
+def godot_pck_signing_message(named_pck: str, size: int, sha256_hex: str) -> bytes:
+    return f"{GODOT_PCK_DOMAIN}:{named_pck}:{size}:{sha256_hex}".encode("ascii")
+
+
+def name_godot_pck(tree: Path, signing_key: str = "") -> str | None:
+    """If `godot/main.pck` exists, write `godot/main-<sha16>.pck` and return its meta value."""
+    source = tree / GODOT_PCK
+    if not source.is_file():
+        return None
+    data = source.read_bytes()
+    if len(data) < 4 or data[:4] != b"GDPC":
+        raise TreeError(f"{GODOT_PCK}: not a Godot resource pack (missing GDPC magic)")
+    leaked = build_path_problems(GODOT_PCK, data)
+    if leaked:
+        raise TreeError("\n  ".join([f"{GODOT_PCK} rejected:", *leaked]))
+    sha256_hex = hashlib.sha256(data).hexdigest()
+    named = f"godot/main-{sha256_hex[:16]}.pck"
+    for stale in source.parent.glob("main-*.pck"):
+        stale.unlink()
+    (source.parent / Path(named).name).write_bytes(data)
+    meta = f"{named} {len(data)} {sha256_hex}"
+    key_str = signing_key.strip()
+    if key_str:
+        seed = load_ed25519_signing_seed(Path(key_str))
+        pub_hex = ed25519_pubkey(seed).hex()
+        sig_hex = ed25519_sign(seed, godot_pck_signing_message(named, len(data), sha256_hex)).hex()
+        meta = f"{meta} {pub_hex}:{sig_hex}"
+    return meta
+
+
 def reporting_from_env(env: dict | None = None) -> dict[str, str]:
     """The ``--sentry-*`` defaults: XLQY_SENTRY_DSN etc. (empty = off)."""
     env = os.environ if env is None else env
@@ -242,7 +414,8 @@ def entry_url(entry: str) -> str:
 
 
 def rewrite_page(html: str, parts: list[tuple[str, int]], total: int, wasm_url: str, ws_url: str,
-                 http_base: str, index_name: str, mirrors: str = "", fallback_entry: str = "") -> str:
+                 http_base: str, index_name: str, mirrors: str = "", fallback_entry: str = "",
+                 godot_pck_meta: str | None = None) -> str:
     if ASSET_BASE_META not in html:
         raise TreeError("index.html: no xlqy-asset-base meta (not the client page?)")
     if not NAMED_INDEX.match(index_name):
@@ -250,10 +423,11 @@ def rewrite_page(html: str, parts: list[tuple[str, int]], total: int, wasm_url: 
     if sum(size for _url, size in parts) != total:
         raise TreeError("wasm parts do not add up to the module")
     listed = ", ".join(f"{url} {size}" for url, size in parts)
+    pck_line = f'\n  <meta name="{GODOT_PCK_META}" content="{godot_pck_meta}">' if godot_pck_meta else ""
     metas = (
         f'{ASSET_BASE_META}\n  <meta name="xlqy-ws-url" content="{ws_url}">\n'
         f'  <meta name="xlqy-server-http-base" content="{http_base}">\n'
-        f'  <meta name="{INDEX_META}" content="{index_name}">\n'
+        f'  <meta name="{INDEX_META}" content="{index_name}">{pck_line}\n'
         f'  <meta name="xlqy-wasm-parts" content="{listed}">\n'
         f'  <meta name="xlqy-mirror-bases" content="{mirror_list(mirrors)}">\n'
         f'  <meta name="xlqy-fallback-entry" content="{entry_url(fallback_entry)}">'
@@ -287,16 +461,22 @@ def headers(tree: Path) -> str:
         for name in files_of(tree)
         if "/" not in name and re.search(r"-[0-9a-f]{16}(_bg)?(\.part\d+-[0-9a-f]{16})?\.(js|wasm)$", name)
     )
+    has_pck = (tree / GODOT_PCK).is_file()
+    no_cache_paths = ["/", "/index.html", "/" + INDEX, "/" + RETIRED_WORKER]
+    immutable_paths = hashed + ["/snippets/*", "/assets/packs/*", "/assets/index/*", "/assets/content-index-*"]
+    if has_pck:
+        no_cache_paths.append("/" + GODOT_PCK)
+        immutable_paths.append("/godot/main-*")
     lines = ["/*", "  X-Content-Type-Options: nosniff", "  Access-Control-Allow-Origin: *", ""]
-    for path in ["/", "/index.html", "/" + INDEX, "/" + RETIRED_WORKER]:
+    for path in no_cache_paths:
         lines += [path, f"  Cache-Control: {NO_CACHE}", ""]
-    for path in hashed + ["/snippets/*", "/assets/packs/*", "/assets/index/*", "/assets/content-index-*"]:
+    for path in immutable_paths:
         lines += [path, f"  Cache-Control: {IMMUTABLE}", ""]
     return "\n".join(lines)
 
 
 def finish(tree: Path, ws_url: str, http_base: str, reporting: dict[str, str] | None = None,
-           mirrors: str = "", fallback_entry: str = "") -> None:
+           mirrors: str = "", fallback_entry: str = "", signing_key: str = "") -> None:
     page = tree / "index.html"
     html = page.read_text(encoding="utf-8")
     match = INIT.search(html)
@@ -312,10 +492,14 @@ def finish(tree: Path, ws_url: str, http_base: str, reporting: dict[str, str] | 
     mirror_list(mirrors)
     entry_url(fallback_entry)
     index_name = name_index(tree)
+    godot_pck_meta = name_godot_pck(tree, signing_key)
     parts, total = split_wasm(tree, wasm_url)
     html = fill_reporting(html, reporting)
     page.write_text(
-        rewrite_page(html, parts, total, wasm_url, ws_url, http_base, index_name, mirrors, fallback_entry),
+        rewrite_page(
+            html, parts, total, wasm_url, ws_url, http_base, index_name,
+            mirrors, fallback_entry, godot_pck_meta,
+        ),
         encoding="utf-8",
     )
     (tree / RETIRED_WORKER).write_text(KILL_SWITCH, encoding="utf-8")
@@ -339,7 +523,7 @@ def verify(tree: Path, ws_url: str | None = None, sentry_dsn: str | None = None)
             text = (tree / name).read_text(encoding="utf-8", errors="replace")
             problems += [f"{name}: contains {what}" for needle, what in BANNED_TEXT if needle in text]
     for name in names:
-        if name.endswith((".wasm", ".js")):
+        if name.endswith((".wasm", ".js", ".pck")):
             problems += build_path_problems(name, (tree / name).read_bytes())
     html = (tree / "index.html").read_text(encoding="utf-8") if "index.html" in sizes else ""
     if not html:
@@ -365,6 +549,7 @@ def verify(tree: Path, ws_url: str | None = None, sentry_dsn: str | None = None)
     if not index.is_file() or index.read_bytes()[8:12] != (2).to_bytes(4, "little"):
         problems.append(f"{INDEX}: missing or not a packed (v2) index")
     problems += index_problems(tree, html, sizes)
+    problems += godot_pck_problems(tree, html, sizes)
     problems += reporting_problems(html, sentry_dsn)
     if RETIRED_WORKER not in sizes or "addEventListener(\"fetch\"" in (
         (tree / RETIRED_WORKER).read_text(encoding="utf-8") if RETIRED_WORKER in sizes else ""
@@ -407,6 +592,50 @@ def index_problems(tree: Path, html: str, sizes: dict[str, int]) -> list[str]:
     return problems
 
 
+def godot_pck_problems(tree: Path, html: str, sizes: dict[str, int]) -> list[str]:
+    """When `godot/main.pck` or `xlqy-godot-pck` is present, verify digest, naming, and signature."""
+    metas = GODOT_PCK_META_TAG.findall(html)
+    has_pck_files = any(n == GODOT_PCK or n.startswith("godot/") for n in sizes)
+    if not metas and not has_pck_files:
+        return []
+    if len(metas) != 1:
+        return [f"index.html: {len(metas)} {GODOT_PCK_META} metas (want 1)"]
+    fields = metas[0].split()
+    if len(fields) not in (3, 4):
+        return [f"index.html: bad {GODOT_PCK_META} {metas[0]!r}"]
+    named, size_str, sha256_hex = fields[0], fields[1], fields[2]
+    if not NAMED_GODOT_PCK.match(named) or not size_str.isdigit() or not HEX_64.match(sha256_hex):
+        return [f"index.html: bad {GODOT_PCK_META} {metas[0]!r}"]
+    if named not in sizes:
+        return [f"index.html names missing {named}"]
+    if GODOT_PCK not in sizes:
+        return [f"{GODOT_PCK}: missing fixed-path copy"]
+    data = (tree / named).read_bytes()
+    problems = []
+    if len(data) < 4 or data[:4] != b"GDPC":
+        problems.append(f"{named}: missing GDPC magic")
+    if len(data) != int(size_str):
+        problems.append(f"{named}: size is not {size_str}")
+    actual_sha = hashlib.sha256(data).hexdigest()
+    if actual_sha != sha256_hex or named != f"godot/main-{actual_sha[:16]}.pck":
+        problems.append(f"{named}: sha256 does not match {GODOT_PCK_META}")
+    if (tree / GODOT_PCK).read_bytes() != data:
+        problems.append(f"{named}: differs from {GODOT_PCK}")
+    if len(fields) == 4:
+        pub_hex, sep, sig_hex = fields[3].partition(":")
+        if sep != ":" or not HEX_64.match(pub_hex) or not HEX_128.match(sig_hex):
+            problems.append(f"index.html: malformed {GODOT_PCK_META} signature")
+        elif not ed25519_verify(
+            bytes.fromhex(pub_hex),
+            godot_pck_signing_message(named, int(size_str), sha256_hex),
+            bytes.fromhex(sig_hex),
+        ):
+            problems.append(f"{named}: invalid Ed25519 signature")
+    stale = [n for n in sizes if n.startswith("godot/main-") and n != named]
+    problems += [f"{n}: stale named godot pck" for n in stale]
+    return problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -419,6 +648,7 @@ def main() -> None:
             command.add_argument("--server-http-base", default=DEFAULT_HTTP_BASE)
             command.add_argument("--mirror-bases", default=DEFAULT_MIRRORS)
             command.add_argument("--fallback-entry", default=DEFAULT_FALLBACK_ENTRY)
+            command.add_argument("--signing-key", default=DEFAULT_SIGNING_KEY)
             for meta in SENTRY_METAS:
                 command.add_argument(f"--sentry-{meta}", default=defaults[meta])
         else:
@@ -427,7 +657,7 @@ def main() -> None:
     if options.command == "finish":
         reporting = {meta: getattr(options, f"sentry_{meta}") for meta in SENTRY_METAS}
         finish(options.tree, options.ws_url, options.server_http_base, reporting,
-               options.mirror_bases, options.fallback_entry)
+               options.mirror_bases, options.fallback_entry, options.signing_key)
     expected_dsn = options.sentry_dsn if options.command == "verify" else None
     summary = verify(options.tree, options.ws_url, expected_dsn)
     print(" ".join(f"{key}={value}" for key, value in summary.items()))

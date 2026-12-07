@@ -1,5 +1,6 @@
 # Never publish original art (assets/); mobile keeps its own art outputs ignored (mobile/.gitignore).
 /assets/
+/client/assets/
 
 # Rust and generated web builds
 target/
