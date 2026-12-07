@@ -57,7 +57,6 @@ static FILES_DIR: LazyLock<Mutex<Option<PathBuf>>> = LazyLock::new(|| Mutex::new
 static ASSET_STORE: LazyLock<Mutex<Option<Arc<NativeAssetStore>>>> =
     LazyLock::new(|| Mutex::new(None));
 static ACTIVE_SOCKET: LazyLock<Mutex<Option<ActiveSocket>>> = LazyLock::new(|| Mutex::new(None));
-static AUTO_CHARACTER: LazyLock<Mutex<Option<String>>> = LazyLock::new(|| Mutex::new(None));
 static STATIC_CATALOGUE_HASH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 pub fn configure(ws_url: String, files_dir: Option<PathBuf>, store: Arc<NativeAssetStore>) {
@@ -95,14 +94,12 @@ pub fn disconnect() {
     if let Some(prev) = ACTIVE_SOCKET.lock().unwrap().take() {
         prev.close();
     }
-    *AUTO_CHARACTER.lock().unwrap() = None;
 }
 
 pub fn connect(
     account: String,
     password: String,
     resume_token: Option<xlqy_app::ResumeToken>,
-    auto_character: Option<String>,
 ) {
     // Outdated client gate: refuse opening a real login socket if marked outdated.
     if crate::version_gate::current_state().0 == crate::version_gate::STATE_OUTDATED {
@@ -118,7 +115,6 @@ pub fn connect(
     if let Some(prev) = ACTIVE_SOCKET.lock().unwrap().take() {
         prev.close();
     }
-    *AUTO_CHARACTER.lock().unwrap() = auto_character;
 
     let url = WS_URL.lock().unwrap().clone();
     let cat_hash = STATIC_CATALOGUE_HASH.load(Ordering::Acquire);
@@ -161,15 +157,42 @@ pub fn connect(
     });
 }
 
-fn set_nonblocking_timeout(ws: &mut WebSocket<MaybeTlsStream<std::net::TcpStream>>) {
-    let tcp = match ws.get_mut() {
+/// How long one socket read waits while the app is in the foreground: it is
+/// also the most an outbound command waits before it is written.
+const ACTIVE_READ_WAIT: Duration = Duration::from_millis(4);
+/// The read wait while the app is in the background: the link stays up (the
+/// server keeps the player in the world) without waking the CPU 250 times a
+/// second.
+const PAUSED_READ_WAIT: Duration = Duration::from_millis(100);
+
+static APP_PAUSED: AtomicBool = AtomicBool::new(false);
+
+pub fn set_app_paused(paused: bool) {
+    APP_PAUSED.store(paused, Ordering::Release);
+}
+
+fn read_wait(paused: bool) -> Duration {
+    if paused {
+        PAUSED_READ_WAIT
+    } else {
+        ACTIVE_READ_WAIT
+    }
+}
+
+fn tcp_of(
+    ws: &mut WebSocket<MaybeTlsStream<std::net::TcpStream>>,
+) -> Option<&mut std::net::TcpStream> {
+    match ws.get_mut() {
         MaybeTlsStream::Plain(s) => Some(s),
         MaybeTlsStream::Rustls(tls) => Some(tls.get_mut()),
         _ => None,
-    };
-    if let Some(stream) = tcp {
+    }
+}
+
+fn set_nonblocking_timeout(ws: &mut WebSocket<MaybeTlsStream<std::net::TcpStream>>, wait: Duration) {
+    if let Some(stream) = tcp_of(ws) {
         let _ = stream.set_nodelay(true);
-        let _ = stream.set_read_timeout(Some(Duration::from_millis(4)));
+        let _ = stream.set_read_timeout(Some(wait));
         let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
     }
 }
@@ -211,7 +234,8 @@ fn run_ws_worker(
         return Err("server did not agree to xlqy.eng1".into());
     }
 
-    set_nonblocking_timeout(&mut ws);
+    let mut paused = APP_PAUSED.load(Ordering::Acquire);
+    set_nonblocking_timeout(&mut ws, read_wait(paused));
 
     let mut link = ClientLink::new(Protocol::Engine, 16 * 1024 * 1024);
     let locale = xlqy_core::i18n::ui_locale();
@@ -240,6 +264,13 @@ fn run_ws_worker(
     let mut last_ping_check = Instant::now();
     let mut last_inbound = Instant::now();
     while !cancelled.load(Ordering::Acquire) {
+        let now_paused = APP_PAUSED.load(Ordering::Acquire);
+        if now_paused != paused {
+            paused = now_paused;
+            if let Some(stream) = tcp_of(&mut ws) {
+                let _ = stream.set_read_timeout(Some(read_wait(paused)));
+            }
+        }
         if last_inbound.elapsed() > STALL_CLOSE
             && crate::runtime::inbox::FBS_WORLD.lock().unwrap().is_some()
         {
@@ -271,7 +302,7 @@ fn run_ws_worker(
             });
         }
 
-        // 2. Read inbound frames (25 ms socket read timeout)
+        // 2. Read inbound frames (waits up to `read_wait`)
         match ws.read() {
             Ok(Message::Binary(bytes)) => match link.receive(&bytes) {
                 Ok(items) => {
@@ -381,13 +412,10 @@ fn dispatch_inbound(frame: &[u8]) {
     {
         crate::version_gate::observe_status(reason);
     }
-    if let xlqy_wire::S2cKind::LoginOk(ref chars) = event {
+    // A remembered login re-selects its character through the session's own
+    // `SelectCharacter` effect; the socket never selects one by itself.
+    if let xlqy_wire::S2cKind::LoginOk(_) = event {
         crate::version_gate::mark_ok_if_checking();
-        if let Some(target_char) = AUTO_CHARACTER.lock().unwrap().take() {
-            if chars.iter().any(|c| c.name == target_char) {
-                send_bytes(&xlqy_wire::encode_select_char(&target_char));
-            }
-        }
     }
     crate::platform_inbound::dispatch_s2c(frame);
 }
@@ -528,6 +556,19 @@ pub fn write_stored_login_raw(value: Option<&str>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_paused_app_reads_less_often_but_well_inside_the_stall_limit() {
+        // Arrange
+        let active = read_wait(false);
+
+        // Act
+        let paused = read_wait(true);
+
+        // Assert
+        assert!(paused > active);
+        assert!(paused * 10 < STALL_CLOSE);
+    }
 
     #[test]
     fn a_write_that_is_not_whole_frames_is_refused() {

@@ -36,11 +36,27 @@ android {
         }
     }
 
+    // Release APKs are signed only with the project's own release key, kept
+    // outside the repository. Players install updates over the old APK, which
+    // Android allows only with the same key, so a release is never signed with
+    // a machine's debug key: without the key, assembleRelease fails.
+    val releaseKeystore = System.getenv("XLQY_ANDROID_KEYSTORE")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("XLQY_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("XLQY_ANDROID_KEY_ALIAS") ?: "xlqy"
+                keyPassword = System.getenv("XLQY_ANDROID_KEY_PASSWORD")
+                    ?: System.getenv("XLQY_ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Sign with debug key locally unless an external release signing config is injected.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseKeystore != null) signingConfigs.getByName("release") else null
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

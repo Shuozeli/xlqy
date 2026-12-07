@@ -21,6 +21,16 @@ export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}${ANDROID_HOME:+$ANDROID_HOME/platform
 
 ws_url="${XLQY_GAME_WS_URL:-wss://game.example.com/ws}"
 
+# The release key lives outside the repository; see docs/mobile-redesign.md.
+if [ -z "${XLQY_ANDROID_KEYSTORE:-}" ] || [ ! -f "$XLQY_ANDROID_KEYSTORE" ]; then
+  echo "error: XLQY_ANDROID_KEYSTORE must name the release keystore (never the debug key)" >&2
+  exit 1
+fi
+if [ -z "${XLQY_ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+  echo "error: XLQY_ANDROID_KEYSTORE_PASSWORD is not set" >&2
+  exit 1
+fi
+
 version=$(node -p "require('$game/desktop/electron/package.json').version" 2>/dev/null || echo "0.8.26")
 sha=$(git -C "$game" rev-parse --short HEAD 2>/dev/null || echo unknown)
 release_tag="xlqy@${version}+${sha}"
@@ -52,3 +62,5 @@ echo "== gradle assembleRelease (com.xlqy.mobile)"
 rm -f android/app/build/outputs/apk/release/app-release.apk
 (cd android && ./gradlew --quiet assembleRelease)
 ls -lh android/app/build/outputs/apk/release/app-release.apk
+"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -m1 'certificate SHA-256'
+
