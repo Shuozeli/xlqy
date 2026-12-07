@@ -1,0 +1,873 @@
+class_name PrimarySheets
+extends RefCounted
+
+# Persistent UI state across snapshot refreshes while a sheet stays open
+var tasks_tab: String = "active"
+var tasks_sel_idx: int = 0
+
+var skills_page: int = 0
+var skills_sel_id: String = ""
+
+var bag_cat: String = "all"
+var bag_sel_from: String = "bag"
+var bag_sel_slot: int = -1
+var bag_show_lock: bool = false
+var bag_lock_pwd: String = ""
+var bag_show_pet_rename: bool = false
+var bag_pet_name: String = ""
+var bag_show_more: bool = false
+var bag_confirm_drop_slot: int = -1
+
+func on_open_sheet(sheet_id: String) -> void:
+	match sheet_id:
+		"tasks":
+			tasks_tab = "active"
+			tasks_sel_idx = 0
+		"skills":
+			skills_page = 0
+			skills_sel_id = ""
+		"bag":
+			bag_cat = "all"
+			bag_sel_from = "bag"
+			bag_sel_slot = -1
+			bag_show_lock = false
+			bag_lock_pwd = ""
+			bag_show_pet_rename = false
+			bag_pet_name = ""
+			bag_show_more = false
+			bag_confirm_drop_slot = -1
+
+func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var tasks_d := UIKit.dict(snap, "tasks")
+	var quests := UIKit.arr(tasks_d, "quests")
+	var query_rows := UIKit.arr(tasks_d, "query")
+
+	var sh := UIKit.make_sheet(
+		"sheet.tasks",
+		"江湖榜文 · 任务",
+		[
+			{"id": "active", "label": "当前任务 (%d)" % quests.size()},
+			{"id": "query", "label": "可接任务查询"},
+		],
+		tasks_tab,
+		func(tid: String) -> void:
+			tasks_tab = tid
+			if tid == "query":
+				UIKit.act("request_task_query")
+			rerender.call(),
+		on_close
+	)
+	host.add_child(sh["root"])
+	var body: VBoxContainer = sh["body"]
+
+	if tasks_tab == "active":
+		var split := HBoxContainer.new()
+		split.add_theme_constant_override("separation", 12)
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(split)
+
+		var left_sc := ScrollContainer.new()
+		left_sc.custom_minimum_size = Vector2(380, 0)
+		left_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		split.add_child(left_sc)
+
+		var lv := VBoxContainer.new()
+		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lv.add_theme_constant_override("separation", 8)
+		left_sc.add_child(lv)
+
+		if quests.is_empty():
+			lv.add_child(UIKit.label("当前暂无进行中的任务", 13, UIKit.COL_MUTED))
+		else:
+			tasks_sel_idx = clampi(tasks_sel_idx, 0, quests.size() - 1)
+			for qi in range(quests.size()):
+				var q: Dictionary = quests[qi]
+				var row_idx := UIKit.i(q, "idx", qi)
+				var is_sel := (qi == tasks_sel_idx)
+				var q_txt := "%s  [%s]" % [UIKit.s(q, "title"), UIKit.s(q, "status", "进行中")]
+				var rb := UIKit.btn(q_txt, "tasks.row.%d" % row_idx, "active" if is_sel else "default", 14, 48.0)
+				rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				var cap_qi := qi
+				rb.pressed.connect(func() -> void:
+					tasks_sel_idx = cap_qi
+					rerender.call()
+				)
+				lv.add_child(rb)
+
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 8)
+		split.add_child(rv)
+
+		if not quests.is_empty():
+			var aq: Dictionary = quests[clampi(tasks_sel_idx, 0, quests.size() - 1)]
+			rv.add_child(UIKit.label(UIKit.s(aq, "title"), 16, UIKit.COL_GOLD))
+			var npc_s := UIKit.s(aq, "npc")
+			if npc_s != "":
+				rv.add_child(UIKit.label("关联人物：%s" % npc_s, 12, UIKit.COL_JADE))
+
+			var desc_sc := ScrollContainer.new()
+			desc_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			rv.add_child(desc_sc)
+			var dv := VBoxContainer.new()
+			dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dv.add_theme_constant_override("separation", 5)
+			desc_sc.add_child(dv)
+			dv.add_child(UIKit.wrap_label(UIKit.s(aq, "text", UIKit.s(aq, "desc")), 12, UIKit.COL_TEXT))
+
+			for obj in UIKit.arr(aq, "objectives"):
+				dv.add_child(UIKit.label(
+					"• %s：%d / %d" % [UIKit.s(obj, "target"), UIKit.i(obj, "progress"), UIKit.i(obj, "required")],
+					12,
+					UIKit.COL_JADE if UIKit.b(obj, "complete") else UIKit.COL_GOLD
+				))
+			var rw_txt := UIKit.s(aq, "rewardText")
+			if rw_txt != "":
+				dv.add_child(UIKit.wrap_label("奖励：%s" % rw_txt, 12, UIKit.COL_GOLD))
+
+			var act_r := HBoxContainer.new()
+			act_r.add_theme_constant_override("separation", 10)
+			rv.add_child(act_r)
+
+			var ab_b := UIKit.btn("放弃任务", "tasks.abandon", "danger", 14, 46.0)
+			var q_idx := UIKit.i(aq, "idx", tasks_sel_idx)
+			var is_act_q := UIKit.b(aq, "activity", false)
+			var q_id := UIKit.s(aq, "id")
+			var q_rev := UIKit.i(aq, "revision", 0)
+			ab_b.pressed.connect(func() -> void:
+				if is_act_q:
+					UIKit.act("activity_abandon", q_id, q_rev)
+				else:
+					UIKit.act("abandon_task", "", q_idx)
+			)
+			act_r.add_child(ab_b)
+
+			var hint_b := UIKit.btn("任务提示", "tasks.hint", "default", 14, 46.0)
+			hint_b.pressed.connect(func() -> void: UIKit.act("task_hint", "", q_idx))
+			act_r.add_child(hint_b)
+
+			var go_b := UIKit.btn("🧭 自动寻路", "tasks.autofind", "gold", 16, 46.0)
+			go_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			go_b.pressed.connect(func() -> void:
+				UIKit.act("auto_find_task", "", q_idx)
+				on_close.call()
+			)
+			act_r.add_child(go_b)
+	else:
+		var q_sc := ScrollContainer.new()
+		q_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(q_sc)
+		var qv := VBoxContainer.new()
+		qv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qv.add_theme_constant_override("separation", 8)
+		q_sc.add_child(qv)
+		if query_rows.is_empty():
+			qv.add_child(UIKit.label("正在查询可接任务…", 13, UIKit.COL_MUTED))
+		for row_v in query_rows:
+			var row: Dictionary = row_v
+			var r_idx := UIKit.i(row, "idx")
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 10)
+			var info := UIKit.label(
+				"Lv.%d  %s · %s (%s)" % [UIKit.i(row, "level"), UIKit.s(row, "task"), UIKit.s(row, "npc"), UIKit.s(row, "map")],
+				14,
+				UIKit.COL_TEXT
+			)
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hb.add_child(info)
+			var gb := UIKit.btn("前往寻路 ▸", "tasks.query_go.%d" % r_idx, "gold", 14, 44.0)
+			gb.pressed.connect(func() -> void:
+				UIKit.act("auto_find_query", "", r_idx)
+				on_close.call()
+			)
+			hb.add_child(gb)
+			qv.add_child(hb)
+
+func build_character(host: Control, snap: Dictionary, on_close: Callable) -> void:
+	UIKit.clear_children(host)
+	var hero := UIKit.dict(snap, "hero")
+	var ch := UIKit.dict(snap, "character")
+
+	var sh := UIKit.make_sheet("sheet.character", "侠客属性 · 命格潜能", [], "", Callable(), on_close)
+	host.add_child(sh["root"])
+	var hr: HBoxContainer = sh["header_right"]
+	hr.add_child(UIKit.label("PK模式:", 13, UIKit.COL_MUTED))
+	var pkm := UIKit.i(hero, "pkMode", 0)
+	var pk_defs := [[0, "和平"], [1, "切磋"], [2, "仇杀"]]
+	for pd in pk_defs:
+		var m_val: int = pd[0]
+		var pb := UIKit.btn(pd[1], "char.pk.%d" % m_val, "active" if pkm == m_val else "default", 14, 38.0)
+		pb.custom_minimum_size = Vector2(68, 38)
+		pb.pressed.connect(func() -> void: UIKit.act("set_pk", "", m_val))
+		hr.add_child(pb)
+
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 16)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(cols)
+
+	# Col 1: Identity & Vitals
+	var c1 := VBoxContainer.new()
+	c1.custom_minimum_size = Vector2(310, 0)
+	c1.add_theme_constant_override("separation", 8)
+	cols.add_child(c1)
+
+	c1.add_child(UIKit.label("%s  Lv.%d · %s · %s" % [
+		UIKit.s(hero, "name"),
+		UIKit.i(hero, "level", 1),
+		UIKit.s(hero, "prof", "散修"),
+		UIKit.s(hero, "gender"),
+	], 15, UIKit.COL_GOLD))
+	var gname := UIKit.s(ch, "guildName")
+	c1.add_child(UIKit.label("帮派：%s" % (gname if gname != "" else "暂无帮派"), 13, UIKit.COL_MUTED))
+
+	var port_r := HBoxContainer.new()
+	port_r.add_theme_constant_override("separation", 8)
+	var cur_port := UIKit.i(hero, "portrait", 0)
+	var p_prev := UIKit.btn("◀ 上一头像", "char.portrait_prev", "default", 13, 42.0)
+	p_prev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p_prev.pressed.connect(func() -> void: UIKit.act("set_portrait", "", (cur_port + 50) % 51))
+	var p_next := UIKit.btn("下一头像 ▶", "char.portrait_next", "default", 13, 42.0)
+	p_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p_next.pressed.connect(func() -> void: UIKit.act("set_portrait", "", (cur_port + 1) % 51))
+	port_r.add_child(p_prev)
+	port_r.add_child(p_next)
+	c1.add_child(port_r)
+
+	var hp_a := UIKit.arr(hero, "hp")
+	var mp_a := UIKit.arr(hero, "mp")
+	var tw_a := UIKit.arr(hero, "thew")
+	if hp_a.size() >= 2:
+		c1.add_child(UIKit.label("气血：%d / %d" % [int(hp_a[0]), int(hp_a[1])], 13, Color(0.95, 0.36, 0.32)))
+	if mp_a.size() >= 2:
+		c1.add_child(UIKit.label("法力：%d / %d" % [int(mp_a[0]), int(mp_a[1])], 13, Color(0.32, 0.65, 0.98)))
+	if tw_a.size() >= 2:
+		c1.add_child(UIKit.label("体力：%d / %d" % [int(tw_a[0]), int(tw_a[1])], 13, UIKit.COL_JADE))
+	c1.add_child(UIKit.label("经验：%s" % UIKit.s(hero, "expLabel"), 13, UIKit.COL_GOLD))
+	c1.add_child(UIKit.label("元神：%d    声望：%d" % [UIKit.i(ch, "numen"), UIKit.i(ch, "fame")], 13, UIKit.COL_TEXT))
+	c1.add_child(UIKit.label("攻行：%s    防行：%s" % [UIKit.s(ch, "attackWuXing"), UIKit.s(ch, "defendWuXing")], 13, UIKit.COL_JADE))
+
+	# Col 2: Potential Stat Allocation
+	var c2 := VBoxContainer.new()
+	c2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c2.add_theme_constant_override("separation", 8)
+	cols.add_child(c2)
+
+	var pot := UIKit.i(ch, "potential", 0)
+	var staged := UIKit.i(ch, "staged", 0)
+	c2.add_child(UIKit.label("潜能加点（可用潜能：%d）" % pot, 15, UIKit.COL_GOLD))
+
+	for st_v in UIKit.arr(ch, "stats"):
+		var st: Dictionary = st_v
+		var skey := UIKit.s(st, "key")
+		var pend := UIKit.i(st, "pending", 0)
+		var sr := HBoxContainer.new()
+		sr.add_theme_constant_override("separation", 8)
+		var slbl := UIKit.label(
+			"%s：%d%s" % [UIKit.s(st, "label"), UIKit.i(st, "value"), (" (+%d)" % pend) if pend > 0 else ""],
+			15,
+			UIKit.COL_TEXT
+		)
+		slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sr.add_child(slbl)
+		var add1 := UIKit.btn("＋ 加点", "char.alloc.%s" % skey, "gold" if pot > 0 else "default", 14, 42.0)
+		add1.custom_minimum_size = Vector2(88, 42)
+		add1.disabled = (pot <= 0)
+		add1.pressed.connect(func() -> void: UIKit.act("alloc_stat", skey, 1))
+		sr.add_child(add1)
+		c2.add_child(sr)
+
+	var alloc_btns := HBoxContainer.new()
+	alloc_btns.add_theme_constant_override("separation", 10)
+	var rst_b := UIKit.btn("重置预加", "char.reset_alloc", "default", 14, 46.0)
+	rst_b.disabled = (staged <= 0)
+	rst_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rst_b.pressed.connect(func() -> void: UIKit.act("cancel_alloc"))
+	var cfm_b := UIKit.btn("✓ 确认加点", "char.confirm_alloc", "gold", 15, 46.0)
+	cfm_b.disabled = (staged <= 0)
+	cfm_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cfm_b.pressed.connect(func() -> void: UIKit.act("confirm_alloc"))
+	alloc_btns.add_child(rst_b)
+	alloc_btns.add_child(cfm_b)
+	c2.add_child(alloc_btns)
+
+	# Col 3: Combat Stats & Emotes
+	var c3 := VBoxContainer.new()
+	c3.custom_minimum_size = Vector2(300, 0)
+	c3.add_theme_constant_override("separation", 8)
+	cols.add_child(c3)
+	c3.add_child(UIKit.label("战斗属性", 15, UIKit.COL_GOLD))
+	var phys := UIKit.arr(ch, "phys")
+	var mag := UIKit.arr(ch, "magic")
+	if phys.size() >= 2:
+		c3.add_child(UIKit.label("外功攻防：%d / %d" % [int(phys[0]), int(phys[1])], 13, UIKit.COL_TEXT))
+	if mag.size() >= 2:
+		c3.add_child(UIKit.label("内功攻防：%d / %d" % [int(mag[0]), int(mag[1])], 13, UIKit.COL_TEXT))
+	c3.add_child(UIKit.label("命中：%d    闪避：%d" % [UIKit.i(ch, "accuracy"), UIKit.i(ch, "dodge")], 13, UIKit.COL_MUTED))
+
+	c3.add_child(UIKit.label("江湖动作表情", 14, UIKit.COL_GOLD))
+	var em_grid := GridContainer.new()
+	em_grid.columns = 3
+	em_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	em_grid.add_theme_constant_override("h_separation", 8)
+	em_grid.add_theme_constant_override("v_separation", 8)
+	c3.add_child(em_grid)
+	var emotes := ["抱拳", "大笑", "悲泣", "起舞", "打坐", "挑衅"]
+	for ei in range(emotes.size()):
+		var eb := UIKit.btn(emotes[ei], "char.emote.%d" % ei, "default", 14, 42.0)
+		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cap_ei := ei
+		eb.pressed.connect(func() -> void:
+			UIKit.act("emote_action", "", cap_ei)
+			on_close.call()
+		)
+		em_grid.add_child(eb)
+
+func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var sk_data := UIKit.dict(snap, "skills")
+	var tab_names := UIKit.arr(sk_data, "tabs")
+	var tabs_arr: Array = []
+	for idx in range(tab_names.size()):
+		tabs_arr.append({"id": str(idx), "label": str(tab_names[idx])})
+
+	var sh := UIKit.make_sheet(
+		"sheet.skills",
+		"门派绝学 · 武功秘籍",
+		tabs_arr,
+		str(skills_page),
+		func(tid: String) -> void:
+			skills_page = tid.to_int()
+			rerender.call(),
+		on_close
+	)
+	host.add_child(sh["root"])
+	var hr: HBoxContainer = sh["header_right"]
+	hr.add_child(UIKit.label("战斗点:%d  生活点:%d" % [UIKit.i(sk_data, "fightPts"), UIKit.i(sk_data, "livePts")], 12, UIKit.COL_GOLD))
+
+	var all_list := UIKit.arr(sk_data, "list")
+	var page_skills: Array = []
+	for s_v in all_list:
+		var sd: Dictionary = s_v
+		if UIKit.i(sd, "page") == skills_page:
+			page_skills.append(sd)
+
+	var sel_sk: Variant = null
+	for sd in page_skills:
+		if UIKit.s(sd, "id") == skills_sel_id:
+			sel_sk = sd
+			break
+	if sel_sk == null and not page_skills.is_empty():
+		sel_sk = page_skills[0]
+		skills_sel_id = UIKit.s(sel_sk, "id")
+
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(split)
+
+	var left_sc := ScrollContainer.new()
+	left_sc.custom_minimum_size = Vector2(490, 0)
+	left_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_child(left_sc)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	left_sc.add_child(grid)
+
+	for sd in page_skills:
+		var sid := UIKit.s(sd, "id")
+		var is_sel := (sel_sk != null and UIKit.s(sel_sk, "id") == sid)
+		var learned := UIKit.b(sd, "learned")
+		var bslot := UIKit.i(sd, "boundSlot", -1)
+		var sub := ("Lv.%d/%d" % [UIKit.i(sd, "level"), UIKit.i(sd, "maxLevel")]) if learned else ("未习得(需Lv.%d)" % UIKit.i(sd, "nextReqLevel"))
+		if bslot >= 0:
+			sub += " · F%d" % (bslot + 1)
+		var cb := UIKit.btn("%s\n%s" % [UIKit.s(sd, "name"), sub], "skills.card.%s" % sid, "active" if is_sel else "default", 14, 58.0)
+		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		UIKit.attach_btn_icon(cb, UIKit.s(sd, "icon", sid), Vector2(32, 32), 46)
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.pressed.connect(func() -> void:
+			skills_sel_id = sid
+			rerender.call()
+		)
+		grid.add_child(cb)
+
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 10)
+	split.add_child(rv)
+
+	if sel_sk != null:
+		var sk: Dictionary = sel_sk
+		var sid := UIKit.s(sk, "id")
+		var sk_head := HBoxContainer.new()
+		sk_head.add_theme_constant_override("separation", 10)
+		sk_head.add_child(UIKit.async_icon(UIKit.s(sk, "icon", sid), UIKit.s(sk, "name"), Vector2(44, 44)))
+		sk_head.add_child(UIKit.label("%s  (Lv.%d/%d)" % [UIKit.s(sk, "name"), UIKit.i(sk, "level"), UIKit.i(sk, "maxLevel")], 17, UIKit.COL_GOLD))
+		rv.add_child(sk_head)
+		rv.add_child(UIKit.wrap_label(UIKit.s(sk, "desc", "潜心修习可大幅提升威力。"), 13, UIKit.COL_TEXT))
+		rv.add_child(UIKit.label("进阶需等级 Lv.%d · 消耗 %d 点" % [UIKit.i(sk, "nextReqLevel"), UIKit.i(sk, "nextCost")], 13, UIKit.COL_JADE))
+
+		var learned := UIKit.b(sk, "learned")
+		var is_life := UIKit.b(sk, "isLife")
+		var is_passive := UIKit.b(sk, "isPassive")
+		var bslot := UIKit.i(sk, "boundSlot", -1)
+
+		if learned and not is_life and not is_passive:
+			rv.add_child(UIKit.label("一键装配至技能轮盘（F1–F8）：", 13, UIKit.COL_GOLD))
+			var bind_grid := GridContainer.new()
+			bind_grid.columns = 4
+			bind_grid.add_theme_constant_override("h_separation", 8)
+			bind_grid.add_theme_constant_override("v_separation", 8)
+			rv.add_child(bind_grid)
+			for sl in range(8):
+				var is_b := (bslot == sl)
+				var bb := UIKit.btn("F%d%s" % [sl + 1, " ✓" if is_b else ""], "skills.bind.%d" % sl, "gold" if is_b else "default", 14, 42.0)
+				bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				var cap_sl := sl
+				bb.pressed.connect(func() -> void: UIKit.act("bind_skill", sid, cap_sl))
+				bind_grid.add_child(bb)
+
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(sp)
+
+		var bot := HBoxContainer.new()
+		bot.alignment = BoxContainer.ALIGNMENT_END
+		bot.add_theme_constant_override("separation", 10)
+		rv.add_child(bot)
+
+		if bslot >= 0:
+			var ub := UIKit.btn("卸下快捷", "skills.unbind", "default", 14, 46.0)
+			ub.pressed.connect(func() -> void: UIKit.act("clear_quick_skill", sid))
+			bot.add_child(ub)
+		if learned and not is_life and not is_passive:
+			var cast_b := UIKit.btn("⚡ 立即施放", "skills.cast", "jade", 15, 46.0)
+			cast_b.pressed.connect(func() -> void:
+				UIKit.act("cast_skill", sid)
+				on_close.call()
+			)
+			bot.add_child(cast_b)
+		var upg_b := UIKit.btn("✦ 升级武学" if learned else "✦ 研习武学", "skills.upgrade", "gold", 15, 46.0)
+		upg_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		upg_b.disabled = not UIKit.b(sk, "canAdvance")
+		upg_b.pressed.connect(func() -> void: UIKit.act("upgrade_skill", sid))
+		bot.add_child(upg_b)
+
+func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_sheet: Callable, rerender: Callable) -> void:
+	UIKit.clear_children(host)
+	var hero := UIKit.dict(snap, "hero")
+	var equip := UIKit.arr(snap, "equip")
+	var bag := UIKit.dict(snap, "bag")
+	var bag_items := UIKit.arr(bag, "items")
+	var locked := UIKit.b(bag, "locked")
+
+	var sh := UIKit.make_sheet(
+		"sheet.bag",
+		"行囊与披挂",
+		[
+			{"id": "all", "label": "全部"},
+			{"id": "equip", "label": "装备"},
+			{"id": "usable", "label": "消耗品"},
+			{"id": "material", "label": "材料宝石"},
+			{"id": "task", "label": "任务"},
+		],
+		bag_cat,
+		func(cid: String) -> void:
+			bag_cat = cid
+			bag_show_more = false
+			bag_confirm_drop_slot = -1
+			rerender.call(),
+		on_close
+	)
+	host.add_child(sh["root"])
+	var hr: HBoxContainer = sh["header_right"]
+	hr.add_child(UIKit.label("银两:%d  元宝:%d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 13, UIKit.COL_GOLD))
+	var lk_btn := UIKit.btn("🔒 已加锁" if locked else "🔓 财产锁", "bag.lock_toggle", "default", 13, 38.0)
+	lk_btn.pressed.connect(func() -> void:
+		bag_show_lock = not bag_show_lock
+		rerender.call()
+	)
+	hr.add_child(lk_btn)
+
+	var filtered: Array = []
+	for it_v in bag_items:
+		var it: Dictionary = it_v
+		if bag_cat == "all" or UIKit.s(it, "category") == bag_cat:
+			filtered.append(it)
+
+	# Resolve active selection
+	var active_item: Variant = null
+	if bag_sel_slot >= 0:
+		if bag_sel_from == "bag":
+			for it in bag_items:
+				if UIKit.i(it, "slot", -1) == bag_sel_slot:
+					active_item = it
+					break
+		else:
+			for eq in equip:
+				if UIKit.i(eq, "slotIdx", -1) == bag_sel_slot and UIKit.has_dict(eq, "item"):
+					active_item = UIKit.dict(eq, "item")
+					break
+	if active_item == null:
+		bag_show_more = false
+		bag_confirm_drop_slot = -1
+		if not filtered.is_empty():
+			bag_sel_from = "bag"
+			bag_sel_slot = UIKit.i(filtered[0], "slot", 0)
+			active_item = filtered[0]
+		else:
+			for eq in equip:
+				if UIKit.has_dict(eq, "item"):
+					bag_sel_from = "equip"
+					bag_sel_slot = UIKit.i(eq, "slotIdx", 0)
+					active_item = UIKit.dict(eq, "item")
+					break
+
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 12)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	(sh["body"] as VBoxContainer).add_child(cols)
+
+	# Left: 2x5 Equipment Slots
+	var left_v := VBoxContainer.new()
+	left_v.custom_minimum_size = Vector2(266, 0)
+	left_v.add_theme_constant_override("separation", 7)
+	cols.add_child(left_v)
+	left_v.add_child(UIKit.label("已穿戴披挂", 14, UIKit.COL_GOLD))
+
+	var eq_grid := GridContainer.new()
+	eq_grid.columns = 2
+	eq_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	eq_grid.add_theme_constant_override("h_separation", 7)
+	eq_grid.add_theme_constant_override("v_separation", 7)
+	left_v.add_child(eq_grid)
+
+	for eq_v in equip:
+		var eq: Dictionary = eq_v
+		var sidx := UIKit.i(eq, "slotIdx")
+		var has_it := UIKit.has_dict(eq, "item")
+		var it_d := UIKit.dict(eq, "item")
+		var is_sel := (bag_sel_from == "equip" and bag_sel_slot == sidx and has_it)
+		var txt := UIKit.s(eq, "label")
+		if has_it:
+			var enc := UIKit.i(it_d, "enchant", 0)
+			txt = "%s%s" % [UIKit.s(it_d, "name").substr(0, 5), (" +%d" % enc) if enc > 0 else ""]
+		var eb := UIKit.btn(txt, "bag.equip.%d" % sidx, "active" if is_sel else "default", 13, 50.0)
+		if has_it:
+			UIKit.attach_slot_icon(eb, UIKit.s(it_d, "icon"), Vector2(24, 24))
+		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		eb.pressed.connect(func() -> void:
+			if has_it:
+				bag_sel_from = "equip"
+				bag_sel_slot = sidx
+				bag_show_more = false
+				bag_confirm_drop_slot = -1
+				rerender.call()
+		)
+		eq_grid.add_child(eb)
+
+	var util_r := HBoxContainer.new()
+	util_r.add_theme_constant_override("separation", 8)
+	var sort_b := UIKit.btn("整理行囊", "bag.sort", "default", 14, 44.0)
+	sort_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sort_b.pressed.connect(func() -> void: UIKit.act("sort_bag"))
+	var rec_b := UIKit.btn("批量回收", "", "default", 14, 44.0)
+	rec_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rec_b.pressed.connect(func() -> void:
+		UIKit.act("recycle_open")
+		on_open_sheet.call("craft")
+	)
+	util_r.add_child(sort_b)
+	util_r.add_child(rec_b)
+	left_v.add_child(util_r)
+
+	# Center: Scrollable Bag Grid
+	var mid_sc := ScrollContainer.new()
+	mid_sc.custom_minimum_size = Vector2(456, 0)
+	mid_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_child(mid_sc)
+
+	var bag_grid := GridContainer.new()
+	bag_grid.columns = 4
+	bag_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bag_grid.add_theme_constant_override("h_separation", 8)
+	bag_grid.add_theme_constant_override("v_separation", 8)
+	mid_sc.add_child(bag_grid)
+
+	if filtered.is_empty():
+		bag_grid.add_child(UIKit.label("该分类下暂无物品", 13, UIKit.COL_MUTED))
+	for it_v in filtered:
+		var it: Dictionary = it_v
+		var sl := UIKit.i(it, "slot")
+		var is_sel := (bag_sel_from == "bag" and bag_sel_slot == sl)
+		var qty := UIKit.i(it, "qty", 1)
+		var enc := UIKit.i(it, "enchant", 0)
+		var cell_txt := "%s%s%s" % [
+			UIKit.s(it, "name").substr(0, 4),
+			("+%d" % enc) if enc > 0 else "",
+			("\n×%d" % qty) if qty > 1 else "",
+		]
+		var ib := UIKit.btn(cell_txt, "bag.slot.%d" % sl, "active" if is_sel else "default", 13, 62.0)
+		UIKit.attach_slot_icon(ib, UIKit.s(it, "icon"), Vector2(26, 26))
+		ib.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ib.pressed.connect(func() -> void:
+			bag_sel_from = "bag"
+			bag_sel_slot = sl
+			bag_show_more = false
+			bag_confirm_drop_slot = -1
+			rerender.call()
+		)
+		bag_grid.add_child(ib)
+
+	# Right: Item Inspector & Actions
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 7)
+	cols.add_child(rv)
+
+	if bag_show_lock:
+		var lr := HBoxContainer.new()
+		lr.add_theme_constant_override("separation", 6)
+		var lk_in := UIKit.line_edit(bag_lock_pwd, "输入行囊锁密码…", "bag.lock_input", true, 40.0)
+		lk_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lk_in.text_changed.connect(func(v: String) -> void: bag_lock_pwd = v)
+		var lk_sub := UIKit.btn("解锁" if locked else "加锁", "bag.lock_submit", "gold", 14, 40.0)
+		lk_sub.pressed.connect(func() -> void:
+			var pwd := lk_in.text if is_instance_valid(lk_in) else bag_lock_pwd
+			UIKit.act("bag_unlock" if locked else "bag_lock", pwd)
+			bag_lock_pwd = ""
+			bag_show_lock = false
+			rerender.call()
+		)
+		lr.add_child(lk_in)
+		lr.add_child(lk_sub)
+		rv.add_child(lr)
+
+	if active_item != null:
+		var it: Dictionary = active_item
+		var sl := bag_sel_slot
+		var disp_name := UIKit.s(it, "petName")
+		if disp_name == "":
+			disp_name = UIKit.s(it, "name")
+		var enc := UIKit.i(it, "enchant", 0)
+		var it_head := HBoxContainer.new()
+		it_head.add_theme_constant_override("separation", 10)
+		it_head.add_child(UIKit.async_icon(UIKit.s(it, "icon"), disp_name, Vector2(44, 44)))
+		var title_v := VBoxContainer.new()
+		title_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_v.add_theme_constant_override("separation", 3)
+		title_v.add_child(UIKit.label("%s%s" % [disp_name, (" +%d" % enc) if enc > 0 else ""], 16, UIKit.COL_GOLD))
+		var meta_parts: Array[String] = []
+		var q_names := ["凡器", "法器", "宝器", "仙器", "神器"]
+		if UIKit.b(it, "equippable"):
+			var icls := clampi(UIKit.i(it, "itemClass", 0), 0, q_names.size() - 1)
+			meta_parts.append(q_names[icls])
+		if UIKit.i(it, "wearMax", 0) > 0:
+			meta_parts.append("耐久 %d/%d" % [UIKit.i(it, "wear"), UIKit.i(it, "wearMax")])
+		if UIKit.b(it, "bound"):
+			meta_parts.append("已认主")
+		if not meta_parts.is_empty():
+			title_v.add_child(UIKit.label(" · ".join(meta_parts), 12, UIKit.COL_MUTED))
+		it_head.add_child(title_v)
+		rv.add_child(it_head)
+
+		var d_sc := ScrollContainer.new()
+		d_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rv.add_child(d_sc)
+		var dv := VBoxContainer.new()
+		dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dv.add_theme_constant_override("separation", 5)
+		d_sc.add_child(dv)
+
+		for st_line in UIKit.arr(it, "stats"):
+			dv.add_child(UIKit.label(str(st_line), 12, UIKit.COL_JADE))
+
+		# Equipment stat comparison tooltip card (bag equippable vs currently equipped)
+		if bag_sel_from == "bag" and UIKit.b(it, "equippable") and UIKit.has_dict(it, "compare"):
+			var cmp := UIKit.dict(it, "compare")
+			var cmp_card := UIKit.card_panel(Color(0.06, 0.09, 0.12, 0.92), UIKit.COL_GOLD_DIM, 8, 8, 6, "bag.compare_card")
+			var cmp_v := VBoxContainer.new()
+			cmp_v.add_theme_constant_override("separation", 3)
+			var has_eq := UIKit.b(cmp, "hasEquipped")
+			var eq_nm := UIKit.s(cmp, "equippedName")
+			cmp_v.add_child(UIKit.label(
+				("⚖ 对比已穿戴：%s" % eq_nm) if has_eq else "⚖ 当前部位未穿戴 · 穿戴净增",
+				12,
+				UIKit.COL_GOLD
+			))
+			var deltas := UIKit.arr(cmp, "deltas")
+			if deltas.is_empty():
+				cmp_v.add_child(UIKit.label("与当前装备核心属性持平", 12, UIKit.COL_MUTED))
+			else:
+				for dl_v in deltas:
+					var dl: Dictionary = dl_v
+					var diff_n := UIKit.i(dl, "diff", 0)
+					var arrow := "▲" if diff_n > 0 else "▼"
+					var sign_s := ("+%d" % diff_n) if diff_n > 0 else str(diff_n)
+					cmp_v.add_child(UIKit.label(
+						"%s %s %s" % [UIKit.s(dl, "label"), sign_s, arrow],
+						12,
+						UIKit.COL_JADE if diff_n > 0 else UIKit.COL_DANGER
+					))
+			cmp_card.add_child(cmp_v)
+			dv.add_child(cmp_card)
+
+		var desc_s := UIKit.s(it, "desc")
+		if desc_s != "":
+			dv.add_child(UIKit.wrap_label(desc_s, 12, UIKit.COL_MUTED))
+
+		if UIKit.i(it, "equipSlot", -1) == 9 or UIKit.i(it, "petLevel", 0) > 0:
+			if bag_show_pet_rename:
+				var pr := HBoxContainer.new()
+				pr.add_theme_constant_override("separation", 6)
+				var pin := UIKit.line_edit(bag_pet_name, "新灵宠名号", "bag.pet_rename_input", false, 40.0)
+				pin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				pin.text_changed.connect(func(v: String) -> void: bag_pet_name = v)
+				var psub := UIKit.btn("保存", "bag.pet_rename_submit", "gold", 14, 40.0)
+				psub.pressed.connect(func() -> void:
+					var nm := pin.text if is_instance_valid(pin) else bag_pet_name
+					UIKit.act("pet_rename", nm, sl, 2 if bag_sel_from == "equip" else 0)
+					bag_pet_name = ""
+					bag_show_pet_rename = false
+					rerender.call()
+				)
+				pr.add_child(pin)
+				pr.add_child(psub)
+				rv.add_child(pr)
+			else:
+				var prb := UIKit.btn("✎ 灵宠改名", "bag.pet_rename", "default", 13, 38.0)
+				prb.pressed.connect(func() -> void:
+					bag_show_pet_rename = true
+					rerender.call()
+				)
+				rv.add_child(prb)
+
+		if bag_sel_from == "bag" and UIKit.b(it, "usable"):
+			var qr := HBoxContainer.new()
+			qr.add_theme_constant_override("separation", 6)
+			qr.add_child(UIKit.label("快捷:", 12, UIKit.COL_GOLD))
+			for qs in range(3):
+				var qb := UIKit.btn("药栏%d" % (qs + 1), "bag.bind_quick.%d" % qs, "default", 13, 38.0)
+				qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				var cap_qs := qs
+				qb.pressed.connect(func() -> void: UIKit.act("bind_quick_item", "", sl, cap_qs))
+				qr.add_child(qb)
+			rv.add_child(qr)
+
+		var q_items := UIKit.arr(snap, "quickItems")
+		var uqr := HBoxContainer.new()
+		uqr.add_theme_constant_override("separation", 6)
+		var any_q := false
+		for qs in range(q_items.size()):
+			if typeof(q_items[qs]) == TYPE_DICTIONARY:
+				any_q = true
+				var qd: Dictionary = q_items[qs]
+				var uqb := UIKit.btn("%s ✕" % UIKit.s(qd, "name").substr(0, 3), "bag.unbind_quick.%d" % qs, "default", 13, 36.0)
+				var cap_qs := qs
+				uqb.pressed.connect(func() -> void: UIKit.act("unbind_quick_item", "", cap_qs))
+				uqr.add_child(uqb)
+		if any_q:
+			rv.add_child(uqr)
+
+		if bag_sel_from == "equip":
+			var eq_act := HBoxContainer.new()
+			eq_act.add_theme_constant_override("separation", 8)
+			var ge := UIKit.btn("⚒ 前往强化", "bag.go_enhance", "jade", 15, 48.0)
+			ge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ge.pressed.connect(func() -> void:
+				UIKit.act("craft_stage_equip", "", sl)
+				on_open_sheet.call("craft")
+			)
+			var ueq := UIKit.btn("卸下装备", "bag.unequip", "gold", 15, 48.0)
+			ueq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ueq.pressed.connect(func() -> void: UIKit.act("unequip", "", sl))
+			eq_act.add_child(ge)
+			eq_act.add_child(ueq)
+			rv.add_child(eq_act)
+		else:
+			# Secondary utility row (split / bind / tucked-away "更多" menu — NO direct Discard button!)
+			var sec_r := HBoxContainer.new()
+			sec_r.add_theme_constant_override("separation", 6)
+			if UIKit.i(it, "qty", 1) > 1:
+				var spb := UIKit.btn("拆分1个", "bag.split_btn", "default", 13, 38.0)
+				spb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				spb.pressed.connect(func() -> void: UIKit.act("split_bag", "", sl, 1))
+				sec_r.add_child(spb)
+			if UIKit.b(it, "equippable") and not UIKit.b(it, "bound"):
+				var bnb := UIKit.btn("认主绑定", "bag.bind_btn", "default", 13, 38.0)
+				bnb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				bnb.pressed.connect(func() -> void: UIKit.act("bind_item", "", sl, 0))
+				sec_r.add_child(bnb)
+			if sec_r.get_child_count() == 0:
+				var sec_sp := Control.new()
+				sec_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				sec_r.add_child(sec_sp)
+			var more_b := UIKit.btn("收起 ▴" if bag_show_more else "⋯ 更多", "bag.more_ops", "subtle", 13, 38.0)
+			more_b.custom_minimum_size = Vector2(78, 38)
+			more_b.pressed.connect(func() -> void:
+				bag_show_more = not bag_show_more
+				bag_confirm_drop_slot = -1
+				rerender.call()
+			)
+			sec_r.add_child(more_b)
+			rv.add_child(sec_r)
+
+			if bag_show_more:
+				var more_box := HBoxContainer.new()
+				more_box.add_theme_constant_override("separation", 6)
+				if bag_confirm_drop_slot == sl:
+					var warn_lbl := UIKit.label("确定销毁此物？", 13, UIKit.COL_DANGER)
+					warn_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					more_box.add_child(warn_lbl)
+					var dc_can := UIKit.btn("取消", "bag.drop_cancel", "default", 13, 38.0)
+					dc_can.pressed.connect(func() -> void:
+						bag_confirm_drop_slot = -1
+						bag_show_more = false
+						rerender.call()
+					)
+					var dc_ok := UIKit.btn("确认丢弃", "bag.drop_confirm", "danger", 13, 38.0)
+					dc_ok.pressed.connect(func() -> void:
+						bag_confirm_drop_slot = -1
+						bag_show_more = false
+						UIKit.act("drop_bag", "", sl)
+					)
+					more_box.add_child(dc_can)
+					more_box.add_child(dc_ok)
+				else:
+					var m_sp := Control.new()
+					m_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					more_box.add_child(m_sp)
+					var drb := UIKit.btn("🗑 丢弃此物…", "bag.drop_btn", "subtle", 13, 38.0)
+					drb.pressed.connect(func() -> void:
+						bag_confirm_drop_slot = sl
+						rerender.call()
+					)
+					more_box.add_child(drb)
+				rv.add_child(more_box)
+
+			# Large, unmistakable Primary Action Button(s) at bottom thumb zone!
+			var is_eq := UIKit.b(it, "equippable")
+			var is_us := UIKit.b(it, "usable")
+			if is_eq or is_us:
+				var pri_r := HBoxContainer.new()
+				pri_r.add_theme_constant_override("separation", 8)
+				if is_eq:
+					var eqb := UIKit.btn("🛡 穿戴装备", "bag.equip_btn", "gold", 17, 50.0)
+					eqb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					eqb.pressed.connect(func() -> void: UIKit.act("equip_bag", "", sl))
+					pri_r.add_child(eqb)
+				if is_us:
+					var usb := UIKit.btn("✦ 使用物品", "bag.use_btn", "gold", 17, 50.0)
+					usb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					usb.pressed.connect(func() -> void: UIKit.act("use_bag", "", sl))
+					pri_r.add_child(usb)
+				rv.add_child(pri_r)

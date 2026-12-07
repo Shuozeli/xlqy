@@ -195,7 +195,7 @@ impl MountFrameKey {
     }
 
     /// Package sheets this frame reads, in paint order.
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
     pub fn required_sheets(&self) -> Result<Vec<&'static str>, MountFrameError> {
         Ok(
             render::plan(self, super::MOUNT_VISUALS, super::RIDER_VISUALS)?

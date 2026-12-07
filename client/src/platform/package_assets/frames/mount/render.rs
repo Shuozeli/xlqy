@@ -30,7 +30,7 @@ pub(super) enum Planned<'a> {
 }
 
 impl Planned<'_> {
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
     pub(super) fn sheet(&self) -> &'static str {
         match self {
             Self::Canvas(layer) => layer.sheet,
