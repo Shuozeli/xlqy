@@ -3,8 +3,8 @@
 //!
 //! Shares 100% of `xlqy-core`, `xlqy-app`, `xlqy-wire` (`LOGIN_VERSION = 2`),
 //! `xlqy-movement`, `engine-wire` (`xlqy.eng1`), `package_assets`, `corpse_peeling`,
-//! `entity_interaction`, `action_dispatch`, `assistant`, `mobile_bridge/commands`,
-//! and `mobile_bridge/snapshot` without pulling in Bevy ECS, WebView, or WASM.
+//! `entity_interaction`, `action_dispatch`, `assistant`, the touch-UI command and snapshot layer
+//! (`mobile_commands_impl`, `mobile_snapshot_impl`) without pulling in Bevy ECS, WebView, or WASM.
 
 use std::collections::{HashMap, HashSet};
 use std::ops::{Deref, DerefMut};
@@ -81,9 +81,7 @@ pub(crate) use screen_ui::hud::location;
 pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
-#[path = "../../../src/mobile_bridge/commands.rs"]
 pub mod mobile_commands_impl;
-#[path = "../../../src/mobile_bridge/snapshot.rs"]
 pub mod mobile_snapshot_impl;
 
 pub mod runtime {
@@ -2236,12 +2234,10 @@ impl INode for XlqyBridge {
         let mut files_dir: Option<PathBuf> = None;
         let mut local_assets_dir: Option<PathBuf> = None;
         let mut ws_url = std::env::var("XLQY_WS_URL").unwrap_or_default();
-        let mut update_urls = std::env::var("XLQY_UPDATE_URLS").unwrap_or_default();
         let mut probe_version: Option<u32> = None;
         let mut force_outdated = false;
         let mut e2e_port: Option<u16> = None;
         let mut debug_mode = false;
-        let mut pck_pubkey: Option<String> = None;
 
         let os = Os::singleton();
         let mut all_args = Vec::new();
@@ -2269,10 +2265,6 @@ impl INode for XlqyBridge {
                 if !v.is_empty() {
                     ws_url = v.to_owned();
                 }
-            } else if let Some(v) = arg.strip_prefix("--xlqy-update-url=") {
-                if !v.is_empty() {
-                    update_urls = v.to_owned();
-                }
             } else if let Some(v) = arg.strip_prefix("--xlqy-probe-version=") {
                 probe_version = v.parse::<u32>().ok();
             } else if arg == "--xlqy-force-outdated=1" {
@@ -2281,10 +2273,6 @@ impl INode for XlqyBridge {
                 e2e_port = v.parse::<u16>().ok();
             } else if arg == "--xlqy-debug=1" || arg == "--xlqy-debug" {
                 debug_mode = true;
-            } else if let Some(v) = arg.strip_prefix("--xlqy-pck-pubkey=") {
-                if !v.trim().is_empty() {
-                    pck_pubkey = Some(v.trim().to_owned());
-                }
             }
         }
 
@@ -2296,18 +2284,14 @@ impl INode for XlqyBridge {
             }
         }
 
-        let hot_update_root = files_dir.as_ref().map(|d| d.join("xlqy-hot-update"));
-
         let store = Arc::new(apk_pack::NativeAssetStore::new(
             apk_path.as_deref(),
             local_assets_dir.as_deref(),
-            hot_update_root.as_deref(),
         ));
 
         let raw_cfg = store.read_apk_meta_file("xlqy-update.cfg").unwrap_or_default();
         let mut kv_release = String::new();
         let mut kv_ws = String::new();
-        let mut kv_origins = String::new();
         for line in raw_cfg.lines() {
             let trimmed = line.trim();
             if trimmed.is_empty() || trimmed.starts_with('#') {
@@ -2317,7 +2301,6 @@ impl INode for XlqyBridge {
                 match k.trim() {
                     "release" | "bundledRelease" => kv_release = v.trim().to_owned(),
                     "ws_url" | "wsUrl" => kv_ws = v.trim().to_owned(),
-                    "origins" => kv_origins = v.trim().to_owned(),
                     _ => {}
                 }
             }
@@ -2334,29 +2317,6 @@ impl INode for XlqyBridge {
                 .to_owned()
         };
 
-        let mut origins: Vec<String> = update_urls
-            .split(|c| c == ',' || c == '|')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned)
-            .collect();
-        if origins.is_empty() && ws_url.is_empty() && !kv_origins.is_empty() {
-            for s in kv_origins.split(|c| c == ',' || c == '|').map(str::trim) {
-                if !s.is_empty() {
-                    origins.push(s.to_owned());
-                }
-            }
-        }
-        if origins.is_empty() && ws_url.is_empty() {
-            if let Some(arr) = cfg_json["origins"].as_array() {
-                for item in arr {
-                    if let Some(s) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) {
-                        origins.push(s.to_owned());
-                    }
-                }
-            }
-        }
-
         let effective_ws = if !ws_url.is_empty() {
             ws_url
         } else if !kv_ws.is_empty() {
@@ -2368,27 +2328,17 @@ impl INode for XlqyBridge {
                 .unwrap_or_else(|| "wss://game.example.com/ws".to_owned())
         };
 
-        let effective_extra_pck_pubkey = if debug_mode || e2e_port.is_some() {
-            pck_pubkey
-        } else {
-            None
-        };
-
         version_gate::configure(
             effective_ws.clone(),
-            origins,
             bundled_release,
             probe_version.and_then(|v| u8::try_from(v).ok()),
-            hot_update_root,
-            effective_extra_pck_pubkey,
-            Arc::clone(&store),
         );
 
         net::configure(effective_ws, files_dir, Arc::clone(&store));
         if force_outdated {
             version_gate::mark_outdated("客户端版本已经过期，请更新客户端");
         } else {
-            version_gate::run_preflight_and_start_probe();
+            version_gate::start_probe();
         }
 
         if debug_mode || e2e_port.is_some() {
@@ -2768,30 +2718,8 @@ impl XlqyBridge {
     }
 
     #[func]
-    pub fn start_online_update(&self, force: bool) {
-        version_gate::start_online_update(force);
-    }
-
-    #[func]
-    pub fn updater_state_json(&self) -> GString {
-        GString::from(&version_gate::updater_state_json())
-    }
-
-    #[func]
     pub fn current_release(&self) -> GString {
         GString::from(&version_gate::current_release())
-    }
-
-    #[func]
-    pub fn take_pending_pck_path(&self) -> GString {
-        version_gate::take_pending_pck()
-            .and_then(|p| p.to_str().map(GString::from))
-            .unwrap_or_default()
-    }
-
-    #[func]
-    pub fn report_pck_loaded(&self, pck_path: GString, ok: bool) {
-        version_gate::report_pck_loaded(pck_path.to_string(), ok);
     }
 
     #[func]

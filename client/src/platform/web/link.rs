@@ -39,7 +39,6 @@ pub(super) fn detach_and_close(ws: &web_sys::WebSocket) {
 pub(super) fn refuse_server_without_envelope(ws: &web_sys::WebSocket) {
     detach_and_close(ws);
     set_conn(ConnStatus::Lost);
-    crate::mobile_bridge::version_gate::mark_outdated("客户端与服务器连接协议不匹配，请更新客户端");
     SESSION_INBOX
         .lock()
         .unwrap()

@@ -188,7 +188,7 @@ pub(crate) fn preload_skill_effects(
         .as_ref()
         .map(|world| world.quick_skill_ids.clone())
         .unwrap_or_default();
-    if sets.bar.as_ref() != Some(&bar) && crate::game_render::map::is_viewport_map_ready() {
+    if sets.bar.as_ref() != Some(&bar) {
         sets.replan_bar(&assets, bar);
     }
     let casting = requested_effect_ids(

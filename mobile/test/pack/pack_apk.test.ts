@@ -71,16 +71,14 @@ describe('APK pack gates & unified client tree packaging', () => {
         tree,
         out,
         allowLocal: false,
-        updateOrigins: 'https://play.example.com',
       });
       expect(summary.webFiles).toBe(4);
       expect(summary.packedFiles).toBe(2);
       expect(existsSync(path.join(out, 'web', 'index.html'))).toBe(true);
       expect(existsSync(path.join(out, 'web', 'xlqy-bevy.part0-deadbeef.wasm'))).toBe(true);
       expect(existsSync(path.join(out, 'web', '_headers'))).toBe(false);
-      expect(readFileSync(path.join(out, 'xlqy-update.cfg'), 'utf8')).toContain(
-        'origins=https://play.example.com',
-      );
+      // The app downloads nothing (docs/mobile-redesign.md §0): no update origins.
+      expect(readFileSync(path.join(out, 'xlqy-update.cfg'), 'utf8')).not.toContain('origins=');
 
       const idx = decodeIndex(readFileSync(path.join(out, 'xlqy-assets.idx')));
       expect(idx.entries.map((e) => e.key)).toEqual([

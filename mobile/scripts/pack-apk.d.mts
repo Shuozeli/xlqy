@@ -26,5 +26,4 @@ export declare function packWebTree(opts: {
   tree: string;
   out: string;
   allowLocal?: boolean;
-  updateOrigins?: string;
 }): PackSummary;

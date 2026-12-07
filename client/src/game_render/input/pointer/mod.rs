@@ -40,31 +40,21 @@ pub fn world_pointer(
     }
     // Source OnMouseDown clears always-run before any UI or world handling.
     held.press();
+    let world = crate::FBS_WORLD.lock().unwrap().clone().unwrap_or_default();
     let Ok(window) = windows.single() else { return };
-    let empty_world;
-    let ground = {
-        let world_guard = crate::FBS_WORLD.lock().unwrap();
-        let world = match world_guard.as_ref() {
-            Some(w) => w,
-            None => {
-                empty_world = ui::WorldSnapshot::default();
-                &empty_world
-            }
-        };
-        apply_pointer_click(
-            PointerFrame {
-                mouse: &mouse,
-                keys: &keys,
-                capture: &screen_capture,
-                window,
-                world,
-                hover: &hover,
-            },
-            &mut model.0,
-            &mut walker,
-            &mut actions,
-        )
-    };
+    let ground = apply_pointer_click(
+        PointerFrame {
+            mouse: &mouse,
+            keys: &keys,
+            capture: &screen_capture,
+            window,
+            world: &world,
+            hover: &hover,
+        },
+        &mut model.0,
+        &mut walker,
+        &mut actions,
+    );
     if let Some(ground) = ground {
         let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
         // Source SetMousePos: one marker per ground click, before Shift.

@@ -9,27 +9,26 @@
 
 #[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod build_budget;
-#[allow(dead_code)]
+#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub mod content_index;
 /// Bounded egui byte cache used by the native `xlqy://` loader.
 #[cfg(all(any(not(target_arch = "wasm32"), test), not(feature = "godot_host")))]
-#[allow(dead_code)]
 pub mod egui_cache;
 /// Bounded decoded `ColorImage` cache for the non-blocking browser egui loader.
 #[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod egui_image_cache;
 pub mod frames;
 mod maps;
-#[allow(dead_code)]
+#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 mod memory;
 pub(crate) mod reference;
 mod request;
 pub mod sheet_cache;
-#[allow(dead_code)]
+#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub mod stream;
 
 pub use maps::map_file;
-#[allow(unused_imports)]
+#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub use memory::MemoryPackage;
 pub use reference::{ActorCategory, AssetReference};
 pub use request::{PackageRequest, RequestError};

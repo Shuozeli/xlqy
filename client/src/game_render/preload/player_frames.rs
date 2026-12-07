@@ -89,9 +89,6 @@ pub(crate) fn retained_bytes(count: usize) -> usize {
 }
 
 pub(crate) fn warm_player_frames(assets: Res<AssetServer>, mut warm: ResMut<PlayerWarm>) {
-    if !crate::game_render::map::is_viewport_map_ready() {
-        return;
-    }
     {
         let world = crate::runtime::inbox::FBS_WORLD.lock().unwrap();
         let Some(world) = world.as_ref() else {

@@ -325,17 +325,19 @@ fn spawn_actor(
             camera,
             scale,
         );
-        registry.upsert_text2d(
+        registry.upsert(
             commands,
             format!("actor.{id}.name"),
-            crate::game_ui::theme::display_text(name),
-            TextFont {
-                font: font.clone().into(),
-                font_size: FontSize::Px(12.0 * scale),
-                ..default()
-            },
-            TextColor(color),
-            Transform::from_xyz(screen.x, screen.y, z + 10.0),
+            (
+                Text2d::new(crate::game_ui::theme::display_text(name)),
+                TextFont {
+                    font: font.clone().into(),
+                    font_size: FontSize::Px(12.0 * scale),
+                    ..default()
+                },
+                TextColor(color),
+                Transform::from_xyz(screen.x, screen.y, z + 10.0),
+            ),
         );
     }
     if let Some(label) = show_school
@@ -347,17 +349,19 @@ fn spawn_actor(
             camera,
             scale,
         );
-        registry.upsert_text2d(
+        registry.upsert(
             commands,
             guild_visual_key(id),
-            crate::game_ui::theme::display_text(&label),
-            TextFont {
-                font: font.clone().into(),
-                font_size: FontSize::Px(12.0 * scale),
-                ..default()
-            },
-            TextColor(Color::srgb_u8(0, 219, 255)),
-            Transform::from_xyz(screen.x, screen.y, z + 11.0),
+            (
+                Text2d::new(crate::game_ui::theme::display_text(&label)),
+                TextFont {
+                    font: font.clone().into(),
+                    font_size: FontSize::Px(12.0 * scale),
+                    ..default()
+                },
+                TextColor(Color::srgb_u8(0, 219, 255)),
+                Transform::from_xyz(screen.x, screen.y, z + 11.0),
+            ),
         );
     }
     if let Some((current, maximum)) = hp.filter(|(_, maximum)| *maximum > 0) {
@@ -390,20 +394,22 @@ fn spawn_actor(
             ),
         );
         if let Some(text) = life_number::text(show_life_numbers, current, maximum) {
-            registry.upsert_text2d(
+            registry.upsert(
                 commands,
                 format!("actor.{id}.hp.number"),
-                crate::game_ui::theme::display_text(text),
-                TextFont {
-                    font: font.clone().into(),
-                    font_size: FontSize::Px(12.0 * scale),
-                    ..default()
-                },
-                TextColor(life_color),
-                Transform::from_xyz(
-                    top_left.x + width * 0.5,
-                    top_left.y - 10.0 * scale,
-                    z + 10.0,
+                (
+                    Text2d::new(crate::game_ui::theme::display_text(text)),
+                    TextFont {
+                        font: font.clone().into(),
+                        font_size: FontSize::Px(12.0 * scale),
+                        ..default()
+                    },
+                    TextColor(life_color),
+                    Transform::from_xyz(
+                        top_left.x + width * 0.5,
+                        top_left.y - 10.0 * scale,
+                        z + 10.0,
+                    ),
                 ),
             );
         }
@@ -456,22 +462,15 @@ pub fn spawn(
         act: &walker.act,
     });
     // Keep bounded active-direction preparation separate from the rolling
-    // world cache. Defer speculative multi-clip/death prewarming until the
-    // visible map ground & scene sprites have settled.
-    let viewport_map_ready = crate::game_render::map::is_viewport_map_ready();
-    if viewport_map_ready {
-        registry.prepare_local_images(
-            assets,
-            local_prefetch::frame_urls(&world.char, direction, action),
-        );
-    }
-    let death_urls = if world.char.dead || viewport_map_ready {
-        player_descriptor
-            .map(|descriptor| local_death::frame_urls(descriptor, Some(direction)))
-            .unwrap_or_default()
-    } else {
-        Vec::new()
-    };
+    // world cache. The active clip is admitted first, followed by the current
+    // direction's locomotion/death clips and the equipped alternate form.
+    registry.prepare_local_images(
+        assets,
+        local_prefetch::frame_urls(&world.char, direction, action),
+    );
+    let death_urls = player_descriptor
+        .map(|descriptor| local_death::frame_urls(descriptor, Some(direction)))
+        .unwrap_or_default();
     let death_ready = !death_urls.is_empty()
         && death_urls.into_iter().all(|url| {
             let image = registry.image(assets, url);
@@ -639,25 +638,18 @@ pub fn spawn(
             font,
         );
     }
-    // 画面缩放: prewarm every actor the zoomed view shows once the visible map is ready.
-    if viewport_map_ready && registry.should_advance_remote_prefetch() {
-        let origin = remote_prefetch::ViewOrigin::around(render_camera, walker.view);
-        registry.prepare_remote_sheets(assets, remote_prefetch::sheet_urls(&world.entities, origin));
-        registry.prepare_remote_images(
-            assets,
-            remote_prefetch::frame_urls(
-                &world.entities,
-                origin,
-                &summon_prefetch::bound_visuals(world),
-                seconds,
-            ),
-        );
-    }
-    let cull_far_actors =
-        crate::runtime_config::is_mobile_hud() && !crate::runtime::inbox::render_report_requested();
-    let zoom_inv = 1.0 / walker.view.zoom().max(0.25);
-    let cull_rx = 960.0 * zoom_inv;
-    let cull_ry = 720.0 * zoom_inv;
+    // 画面缩放: prewarm every actor the zoomed view shows (camera-centred).
+    let origin = remote_prefetch::ViewOrigin::around(render_camera, walker.view);
+    registry.prepare_remote_sheets(assets, remote_prefetch::sheet_urls(&world.entities, origin));
+    registry.prepare_remote_images(
+        assets,
+        remote_prefetch::frame_urls(
+            &world.entities,
+            origin,
+            &summon_prefetch::bound_visuals(world),
+            seconds,
+        ),
+    );
     let local_actor_id = format!("entity/player/{}", world.char.name);
     let viewer_find_hide = walker.control.finding_hidden() || world.control.find_hide_seconds > 0;
     let npc_deaths = crate::runtime::inbox::take_npc_deaths();
@@ -683,35 +675,6 @@ pub fn spawn(
         }
         let (entity_action, action_frame) =
             remote_action::pose(entity, state_phase_ms, &mut registry.one_shot_clips, now_ms);
-        if cull_far_actors
-            && ((position.x - render_camera.x).abs() > cull_rx
-                || (position.y - render_camera.y).abs() > cull_ry)
-        {
-            if matches!(
-                entity.kind.as_str(),
-                "enemy" | "corpse" | "npc" | "player" | "pet" | "summon"
-            ) {
-                let top = overlay_frame_top(
-                    Vec2::new(position.x, position.y),
-                    entity.sprite.as_ref(),
-                    entity.direction,
-                    entity_action,
-                );
-                let dead = entity.state == 8 || entity.kind == "corpse";
-                combat.0.observe_life(
-                    &entity.id,
-                    if dead { 0 } else { entity.hp },
-                    if entity.kind == "enemy" || entity.kind == "corpse" {
-                        Owner::Monster
-                    } else {
-                        Owner::Actor
-                    },
-                    Vec2::new(position.x, top - super::hurt_numbers::ABOVE_FRAME_TOP),
-                    npc_deaths.get(&entity.id).copied(),
-                );
-            }
-            continue;
-        }
         // Warm the finite death action only for actor classes that can enter
         // the authoritative death lifecycle. Passive NPCs stream their idle
         // frames and must not fill the browser cache with unused death images.
@@ -929,30 +892,26 @@ pub fn spawn(
         }
     }
     for (index, portal) in world.portals.iter().enumerate() {
-        if cull_far_actors
-            && ((portal.x as f32 - render_camera.x).abs() > cull_rx
-                || (portal.y as f32 - render_camera.y).abs() > cull_ry)
-        {
-            continue;
-        }
         let base = Vec2::new((portal.x as f32 - render_camera.x) * scale, -(portal.y as f32 - render_camera.y) * scale);
-        registry.upsert_text2d(
+        registry.upsert(
             commands,
             format!("portal.{index}"),
-            crate::game_ui::theme::display_text(xlqy_core::tr!(
-                "传送 · {}",
-                portal.to
-            )),
-            TextFont {
-                font: font.clone().into(),
-                font_size: FontSize::Px(12.0 * scale),
-                ..default()
-            },
-            TextColor(Color::srgb(0.80, 0.70, 0.95)),
-            Transform::from_xyz(
-                base.x,
-                base.y,
-                portal_depths.get(index).copied().unwrap_or_default() + 10.0,
+            (
+                Text2d::new(crate::game_ui::theme::display_text(xlqy_core::tr!(
+                    "传送 · {}",
+                    portal.to
+                ))),
+                TextFont {
+                    font: font.clone().into(),
+                    font_size: FontSize::Px(12.0 * scale),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.80, 0.70, 0.95)),
+                Transform::from_xyz(
+                    base.x,
+                    base.y,
+                    portal_depths.get(index).copied().unwrap_or_default() + 10.0,
+                ),
             ),
         );
     }

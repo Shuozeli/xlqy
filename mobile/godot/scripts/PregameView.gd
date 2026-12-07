@@ -48,7 +48,6 @@ var current_hero_arch: String = ""
 var hero_anim_elapsed: float = 0.0
 var hero_playing_action: bool = true
 var last_sig: String = ""
-var auto_update_triggered: bool = false
 var show_pwd: bool = false
 
 # Live updatable refs inside current screen so typing never loses focus!
@@ -57,10 +56,7 @@ var account_edit: LineEdit = null
 var password_edit: LineEdit = null
 var create_name_edit: LineEdit = null
 var delete_edit: LineEdit = null
-var outdated_bar: ProgressBar = null
-var outdated_detail_lbl: Label = null
 var outdated_reason_lbl: Label = null
-var outdated_btn: Button = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -104,7 +100,7 @@ func _is_outdated_status(st: String) -> bool:
 		or lower.contains("update your client")
 	)
 
-func sync_session(session: Dictionary, updater: Dictionary) -> void:
+func sync_session(session: Dictionary) -> void:
 	var gate := UIKit.s(session, "versionGate", "checking")
 	var status_str := UIKit.s(session, "status", "")
 	var is_outdated := (gate == "outdated") or _is_outdated_status(status_str)
@@ -123,13 +119,10 @@ func sync_session(session: Dictionary, updater: Dictionary) -> void:
 		else:
 			mode = "login"
 
-	if mode != "outdated":
-		auto_update_triggered = false
-
 	var chars: Array = UIKit.arr(session, "characters")
 	var del_open := session.get("deletePrompt", null) != null
-	var rel_sig := UIKit.s(updater, "release", "")
-	if rel_sig == "" and bridge != null:
+	var rel_sig := ""
+	if bridge != null:
 		rel_sig = bridge.current_release()
 	var struct_sig := "%s|%d|%d|%s|%s|%s|%s|%s|%s" % [
 		mode,
@@ -145,11 +138,11 @@ func sync_session(session: Dictionary, updater: Dictionary) -> void:
 
 	if struct_sig != last_sig:
 		last_sig = struct_sig
-		_rebuild(mode, session, updater)
+		_rebuild(mode, session)
 	else:
-		_refresh_live(mode, session, updater)
+		_refresh_live(mode, session)
 
-func _refresh_live(mode: String, session: Dictionary, updater: Dictionary) -> void:
+func _refresh_live(mode: String, session: Dictionary) -> void:
 	if status_lbl != null and is_instance_valid(status_lbl):
 		status_lbl.text = UIKit.s(session, "status", "")
 	if mode == "login":
@@ -164,24 +157,10 @@ func _refresh_live(mode: String, session: Dictionary, updater: Dictionary) -> vo
 		if create_name_edit != null and is_instance_valid(create_name_edit) and not create_name_edit.has_focus() and create_name_edit.text != cname:
 			create_name_edit.text = cname
 	elif mode == "outdated":
-		var pct := clampf(UIKit.f(updater, "pct", 0.0), 0.0, 100.0)
-		var ph := UIKit.s(updater, "phase", "idle")
-		var is_upd := (ph == "updating" or ph == "checking")
-		if outdated_bar != null and is_instance_valid(outdated_bar):
-			outdated_bar.value = maxf(pct, 6.0) if is_upd else pct
-		if outdated_detail_lbl != null and is_instance_valid(outdated_detail_lbl):
-			var det := UIKit.s(updater, "detail", "")
-			outdated_detail_lbl.text = "%s %s" % [
-				det if det != "" else ("正在连接更新源…" if is_upd else "等待开始更新"),
-				("%d%%" % int(pct)) if is_upd else "",
-			]
-		if outdated_btn != null and is_instance_valid(outdated_btn):
-			outdated_btn.disabled = is_upd
-			outdated_btn.text = "正在在线更新…" if is_upd else "立即在线更新"
 		if outdated_reason_lbl != null and is_instance_valid(outdated_reason_lbl):
 			var r := UIKit.s(session, "outdatedReason", "")
 			if r == "":
-				r = UIKit.s(session, "status", "客户端版本已经过期，请在线更新后进入游戏")
+				r = UIKit.s(session, "status", "客户端版本已经过期，请更新客户端")
 			outdated_reason_lbl.text = r
 
 func _add_backdrop(bg_asset: String, root_hud_id: String = "") -> MarginContainer:
@@ -191,10 +170,7 @@ func _add_backdrop(bg_asset: String, root_hud_id: String = "") -> MarginContaine
 	password_edit = null
 	create_name_edit = null
 	delete_edit = null
-	outdated_bar = null
-	outdated_detail_lbl = null
 	outdated_reason_lbl = null
-	outdated_btn = null
 	current_hero_arch = ""
 
 	var base_bg := ColorRect.new()
@@ -268,9 +244,9 @@ func _build_hero_stage(archetype: String, caption: String, hint: String) -> Cont
 	stage.add_child(replay_btn)
 	return stage
 
-func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
-	var rel := UIKit.s(updater, "release", "")
-	if rel == "" and bridge != null:
+func _rebuild(mode: String, session: Dictionary) -> void:
+	var rel := ""
+	if bridge != null:
 		rel = bridge.current_release()
 	if rel == "":
 		rel = "xlqy@mobile"
@@ -292,9 +268,6 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		return
 
 	if mode == "outdated":
-		if not auto_update_triggered and bridge != null:
-			auto_update_triggered = true
-			bridge.start_online_update(true)
 		var m := _add_backdrop("assets/ui/session/login-background-generated.png", "version.outdated_panel")
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 36)
@@ -305,9 +278,9 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		brand.alignment = BoxContainer.ALIGNMENT_CENTER
 		brand.add_theme_constant_override("separation", 8)
-		brand.add_child(UIKit.label("✦ 在线热更新 · 版本门禁保护", 12, UIKit.COL_GOLD))
+		brand.add_child(UIKit.label("✦ 版本门禁保护", 12, UIKit.COL_GOLD))
 		brand.add_child(UIKit.label("仙侣奇缘 · 贰", 36, UIKit.COL_TEXT))
-		brand.add_child(UIKit.label("检测到新版本协议，更新后即可直接进入江湖", 13, UIKit.COL_MUTED))
+		brand.add_child(UIKit.label("服务器已升级，请安装新版客户端", 13, UIKit.COL_MUTED))
 		row.add_child(brand)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "version.card")
@@ -319,56 +292,25 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		cv.add_theme_constant_override("separation", 10)
 		card.add_child(cv)
 
-		var ph := UIKit.s(updater, "phase", "idle")
-		var is_upd := (ph == "updating" or ph == "checking")
-		cv.add_child(UIKit.label("正在在线更新客户端" if is_upd else "需要更新客户端", 18, UIKit.COL_GOLD))
+		cv.add_child(UIKit.label("需要更新客户端", 18, UIKit.COL_GOLD))
 
 		var reason := UIKit.s(session, "outdatedReason", "")
 		if reason == "":
 			reason = UIKit.s(session, "status", "")
 		if reason == "":
-			reason = "客户端版本已经过期，请在线更新后进入游戏"
+			reason = "客户端版本已经过期，请更新客户端"
 		outdated_reason_lbl = UIKit.wrap_label(reason, 13, Color(1.0, 0.91, 0.63), "version.reason")
 		cv.add_child(outdated_reason_lbl)
 
-		cv.add_child(UIKit.wrap_label("当前版本：%s（仅增量下载变更索引，复用本地 1GB 美术包）" % rel, 11, UIKit.COL_MUTED))
+		# The APK is the whole game (docs/mobile-redesign.md §0): a new
+		# version is a new APK from the QQ group, never an in-app download.
+		cv.add_child(UIKit.wrap_label("请到 QQ 群下载最新的完整版安装包，覆盖安装后即可进入游戏。", 13, UIKit.COL_TEXT, "version.how_to_update"))
+		cv.add_child(UIKit.wrap_label("当前版本：%s" % rel, 11, UIKit.COL_MUTED))
 
-		var pct := clampf(UIKit.f(updater, "pct", 0.0), 0.0, 100.0)
-		outdated_bar = UIKit.progress_bar(maxf(pct, 6.0) if is_upd else pct, UIKit.COL_GOLD, 12.0)
-		cv.add_child(outdated_bar)
-
-		var det := UIKit.s(updater, "detail", "")
-		outdated_detail_lbl = UIKit.label(
-			det if det != "" else ("正在连接更新源…" if is_upd else "等待开始更新"),
-			12,
-			UIKit.COL_TEXT,
-			"version.progress_detail"
-		)
-		cv.add_child(outdated_detail_lbl)
-
-		var btn_row := HBoxContainer.new()
-		btn_row.add_theme_constant_override("separation", 8)
-		cv.add_child(btn_row)
-
-		outdated_btn = UIKit.btn(
-			"正在在线更新…" if is_upd else "立即在线更新",
-			"version.update_now",
-			"gold",
-			14,
-			42.0
-		)
-		outdated_btn.disabled = is_upd
-		outdated_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		outdated_btn.pressed.connect(func() -> void:
-			if bridge != null:
-				bridge.start_online_update(true)
-		)
-		btn_row.add_child(outdated_btn)
-
-		var recheck_b := UIKit.btn("重新检测", "version.recheck", "default", 12, 42.0)
-		recheck_b.disabled = is_upd
+		var recheck_b := UIKit.btn("重新检测", "version.recheck", "gold", 14, 42.0)
+		recheck_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recheck_b.pressed.connect(func() -> void: UIKit.act("session_recheck_version"))
-		btn_row.add_child(recheck_b)
+		cv.add_child(recheck_b)
 		return
 
 	if mode == "login":
@@ -389,12 +331,6 @@ func _rebuild(mode: String, session: Dictionary, updater: Dictionary) -> void:
 		var rel_row := HBoxContainer.new()
 		rel_row.add_theme_constant_override("separation", 8)
 		rel_row.add_child(UIKit.label(rel, 11, UIKit.COL_MUTED, "login.release_tag"))
-		var chk_upd := UIKit.btn("↻ 检查更新", "login.check_update", "default", 11, 26.0)
-		chk_upd.pressed.connect(func() -> void:
-			if bridge != null:
-				bridge.start_online_update(false)
-		)
-		rel_row.add_child(chk_upd)
 		brand.add_child(rel_row)
 		row.add_child(brand)
 

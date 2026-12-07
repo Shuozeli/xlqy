@@ -5561,13 +5561,6 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
         S2cKind::NpcDespawned(id) => {
             let old_len = world.entities.len();
             world.entities.retain(|entity| entity.id != *id);
-            if world
-                .combat
-                .as_ref()
-                .is_some_and(|combat| combat.target_id == *id)
-            {
-                world.combat = None;
-            }
             crate::motion_application::retain_known(world);
             world.entities.len() != old_len
         }
@@ -5575,14 +5568,6 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             update_entity(world, id, |entity| {
                 entity.hp = i64::from(*hp);
             });
-            if *hp <= 0
-                && world
-                    .combat
-                    .as_ref()
-                    .is_some_and(|combat| combat.target_id == *id)
-            {
-                world.combat = None;
-            }
             true
         }
         S2cKind::NpcDied { id, .. } => {
@@ -5590,13 +5575,6 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 entity.hp = 0;
                 entity.state = 8;
             });
-            if world
-                .combat
-                .as_ref()
-                .is_some_and(|combat| combat.target_id == *id)
-            {
-                world.combat = None;
-            }
             true
         }
         S2cKind::FloorItem { entity, appeared } => {
@@ -6010,23 +5988,8 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 .iter()
                 .find(|entity| entity.id == result.target_id)
             else {
-                if world
-                    .combat
-                    .as_ref()
-                    .is_some_and(|combat| combat.target_id == result.target_id)
-                {
-                    world.combat = None;
-                }
                 return false;
             };
-            if result.target_life <= 0
-                || target.state == 8
-                || target.kind == "corpse"
-                || (target.kind == "enemy" && target.hp_max > 0 && target.hp <= 0)
-            {
-                world.combat = None;
-                return true;
-            }
             world.combat = Some(Combat {
                 target_id: result.target_id.clone(),
                 name: target.name.clone(),

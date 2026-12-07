@@ -8,11 +8,7 @@
 /// Native `createImageBitmap` decodes PNG/JPEG off-thread, leaving ~6.7 ms for
 /// Bevy + egui rendering at 60 FPS while draining burst loads 2.5x faster.
 #[cfg(target_arch = "wasm32")]
-pub const WASM_FRAME_BUDGET_MS: f64 = 3.5;
-/// Boosted per-frame decode/unpack budget while the initial viewport map tiles
-/// and on-screen scene objects are still settling after entering a map.
-#[cfg(target_arch = "wasm32")]
-pub const WASM_INITIAL_MAP_BUDGET_MS: f64 = 28.0;
+pub const WASM_FRAME_BUDGET_MS: f64 = 10.0;
 /// Pixels decoded per fallback Rust sheet-decode step.
 #[cfg(target_arch = "wasm32")]
 pub const DECODE_STEP_PIXELS: usize = 256 * 1024;
@@ -30,12 +26,6 @@ impl FrameBudget {
             limit_ms,
             generation: 0,
             spent_ms: 0.0,
-        }
-    }
-
-    pub fn set_limit_ms(&mut self, limit_ms: f64) {
-        if limit_ms.is_finite() && limit_ms > 0.0 {
-            self.limit_ms = limit_ms;
         }
     }
 
@@ -110,18 +100,5 @@ mod tests {
 
         // Assert
         assert_eq!(budget.spent_ms(), 0.0);
-    }
-
-    #[test]
-    fn dynamic_limit_expands_and_contracts_frame_room() {
-        let mut budget = FrameBudget::new(10.0);
-        budget.charge(12.0);
-        assert!(!budget.has_room());
-
-        budget.set_limit_ms(28.0);
-        assert!(budget.has_room());
-
-        budget.set_limit_ms(10.0);
-        assert!(!budget.has_room());
     }
 }

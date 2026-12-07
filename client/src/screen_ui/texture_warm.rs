@@ -106,9 +106,6 @@ pub fn warm_textures(
     assets: Res<super::assets::ScreenAssets>,
     runtime: Res<super::root::ScreenUiRuntime>,
 ) -> Result {
-    if crate::runtime_config::page_flags::is_mobile_hud() {
-        return Ok(());
-    }
     if !session.0.in_game_world() {
         if warm_state.started {
             warm_state.reset();

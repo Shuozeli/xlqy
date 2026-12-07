@@ -20,7 +20,7 @@ pub fn cursor_world_point(window: &Window, cursor: Vec2, (camera, view): (Vec2, 
         cursor.x - window.width() * 0.5,
         cursor.y - window.height() * 0.5,
     );
-    camera + view.clamped_screen_offset_to_world(scale, screen, view.plane_half())
+    camera + view.clamped_screen_offset_to_world(scale, screen, Vec2::new(400.0, 300.0))
 }
 
 /// The cursor a quick-skill cast aims with; empty when the cursor is unknown.
@@ -50,34 +50,6 @@ pub fn skill_cursor(
     SkillCursor {
         hovered_id,
         point: Some((coordinate(point.x), coordinate(point.y))),
-    }
-}
-
-/// Touch HUD skill-bar aim: when a tap lands on a HUD button (inside
-/// `ScreenInputCapture`) or no world touch cursor is active, aim at the
-/// locked/nearest hostile in range (`xlqy_movement::auto_target`), else self.
-pub fn mobile_skill_cursor(
-    window: Option<&Window>,
-    capture: Option<&crate::screen_ui::ScreenInputCapture>,
-    camera: (Vec2, WorldView),
-    hero_pos: Vec2,
-    locked_target_id: Option<&str>,
-    world: &xlqy_core::WorldSnapshot,
-) -> SkillCursor {
-    if let Some((win, cursor)) = window.and_then(|w| Some((w, w.cursor_position()?))) {
-        let captured = capture.is_some_and(|cap| cap.contains_point(cursor.x, cursor.y));
-        if !captured {
-            return skill_cursor(Some(win), camera, world);
-        }
-    }
-    if let Some(target) = xlqy_movement::auto_target(world, locked_target_id, hero_pos).entity() {
-        let coordinate = |value: i64| value.clamp(0, i64::from(u16::MAX)) as u16;
-        SkillCursor {
-            hovered_id: Some(target.id.clone()),
-            point: Some((coordinate(target.x), coordinate(target.y))),
-        }
-    } else {
-        SkillCursor::default()
     }
 }
 

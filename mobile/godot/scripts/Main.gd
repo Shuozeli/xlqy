@@ -187,11 +187,6 @@ func _process(delta: float) -> void:
 		audio_mgr.poll(bridge)
 	UIKit.pump_async_textures()
 
-	var pck_path := str(bridge.take_pending_pck_path())
-	if pck_path != "":
-		var loaded_ok := ProjectSettings.load_resource_pack(pck_path, true)
-		bridge.report_pck_loaded(pck_path, loaded_ok)
-
 	if bridge.consume_back_request():
 		_handle_back()
 
@@ -229,12 +224,6 @@ func _on_frame_post_draw() -> void:
 func _poll_snapshot_delta() -> void:
 	var raw := str(bridge.poll_snapshot_json(last_rev))
 	if raw == "":
-		# Even when snapshot rev hasn't changed, keep online updater progress live during hot-update!
-		if not UIKit.b(snap, "inGame", false) and pregame_view.visible:
-			var upd_raw := str(bridge.updater_state_json())
-			var upd_parsed: Variant = JSON.parse_string(upd_raw)
-			if typeof(upd_parsed) == TYPE_DICTIONARY and UIKit.s(upd_parsed, "phase") != "idle":
-				pregame_view.sync_session(UIKit.dict(snap, "session"), upd_parsed)
 		return
 
 	var parsed: Variant = JSON.parse_string(raw)
@@ -273,11 +262,7 @@ func _poll_snapshot_delta() -> void:
 		last_prompt_sig = ""
 		$WorldStage.visible = false
 		$WorldStage.ui_blocking = true
-		var upd_d: Variant = JSON.parse_string(str(bridge.updater_state_json()))
-		pregame_view.sync_session(
-			UIKit.dict(snap, "session"),
-			upd_d if typeof(upd_d) == TYPE_DICTIONARY else {}
-		)
+		pregame_view.sync_session(UIKit.dict(snap, "session"))
 		return
 
 	# In-game UI

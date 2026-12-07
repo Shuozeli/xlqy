@@ -129,7 +129,6 @@ export function packWebTree({
   tree,
   out,
   allowLocal = process.env.XLQY_ALLOW_LOCAL_WS === '1',
-  updateOrigins = process.env.XLQY_UPDATE_ORIGINS || '',
 }) {
   const treeDir = path.resolve(tree);
   const outDir = path.resolve(out);
@@ -207,7 +206,7 @@ export function packWebTree({
   const index = encodeIndex(entries, shardCount);
   writeFileSync(path.join(outDir, 'xlqy-assets.idx'), index);
 
-  // Write non-JSON key=value metadata read by XlqyHotUpdater.kt on startup.
+  // Non-JSON key=value metadata the app reads at startup (release, server URL).
   const indexHtmlText = readFileSync(path.join(treeDir, 'index.html'), 'utf8');
   const metaOf = (name) => {
     const m = new RegExp(`<meta\\s+name="${name}"\\s+content="([^"]*)"`).exec(indexHtmlText);
@@ -218,7 +217,6 @@ export function packWebTree({
   const updateCfg = [
     `release=${releaseTag}`,
     `ws_url=${wsUrl}`,
-    `origins=${updateOrigins.trim()}`,
   ].join('\n') + '\n';
   writeFileSync(path.join(outDir, 'xlqy-update.cfg'), updateCfg, 'utf8');
 
@@ -257,7 +255,6 @@ export function packNativeAssets({
   out,
   releaseTag = 'xlqy@0.8.26',
   wsUrl = '',
-  updateOrigins = process.env.XLQY_UPDATE_ORIGINS || '',
   repack = false,
 }) {
   const outDir = path.resolve(out);
@@ -330,7 +327,6 @@ export function packNativeAssets({
   const updateCfg = [
     `release=${releaseTag}`,
     `ws_url=${wsUrl}`,
-    `origins=${updateOrigins.trim()}`,
   ].join('\n') + '\n';
   writeFileSync(path.join(outDir, 'xlqy-update.cfg'), updateCfg, 'utf8');
 
@@ -339,14 +335,13 @@ export function packNativeAssets({
 
 function main() {
   const out = arg('out', 'android/app/src/main/assets');
-  const updateOrigins = arg('update-origins', process.env.XLQY_UPDATE_ORIGINS || '');
   if (process.argv.includes('--godot-native')) {
     const tree = arg('tree', 'dist-web');
     const assetsRoot = arg('assets', path.join(tree, 'assets'));
     const releaseTag = arg('release', 'xlqy@0.8.26');
     const wsUrl = arg('ws-url', '');
     const repack = process.argv.includes('--repack');
-    const res = packNativeAssets({ assetsRoot, out, releaseTag, wsUrl, updateOrigins, repack });
+    const res = packNativeAssets({ assetsRoot, out, releaseTag, wsUrl, repack });
     const mb = (n) => `${(n / 1048576).toFixed(1)} MiB`;
     console.log(
       `[pack-native] ${res.reused ? 'reused' : 'packed'} ${res.packedFiles} entries in ${res.shardCount} shard(s), ${mb(res.packBytes)} (0 WASM/JS files)`,
@@ -354,7 +349,7 @@ function main() {
     return;
   }
   const tree = arg('tree', arg('dist', 'dist-web'));
-  const summary = packWebTree({ tree, out, updateOrigins });
+  const summary = packWebTree({ tree, out });
   const mb = (n) => `${(n / 1048576).toFixed(1)} MiB`;
   console.log(`[pack] web bundle: ${summary.webFiles} files, ${mb(summary.webBytes)}`);
   console.log(

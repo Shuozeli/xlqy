@@ -54,10 +54,8 @@ class MainActivity : GodotActivity() {
         val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (isDebuggable && (
                 intent.hasExtra("ws") ||
-                    intent.hasExtra("update_url") ||
                     intent.hasExtra("probe_version") ||
-                    intent.hasExtra("force_outdated") ||
-                    intent.hasExtra("pck_pubkey")
+                    intent.hasExtra("force_outdated")
                 )
         ) {
             triggerRebirth(null, intent)
@@ -79,17 +77,11 @@ class MainActivity : GodotActivity() {
             curIntent?.getStringExtra("ws")?.takeIf { it.isNotBlank() }?.let {
                 params.add("--xlqy-ws=$it")
             }
-            curIntent?.getStringExtra("update_url")?.takeIf { it.isNotBlank() }?.let {
-                params.add("--xlqy-update-url=$it")
-            }
             curIntent?.getStringExtra("probe_version")?.takeIf { it.isNotBlank() }?.let {
                 params.add("--xlqy-probe-version=$it")
             }
             if (curIntent?.getStringExtra("force_outdated") == "1") {
                 params.add("--xlqy-force-outdated=1")
-            }
-            curIntent?.getStringExtra("pck_pubkey")?.takeIf { it.isNotBlank() }?.let {
-                params.add("--xlqy-pck-pubkey=$it")
             }
         }
         return params

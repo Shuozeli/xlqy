@@ -92,7 +92,7 @@ impl<'a> PackageRequest<'a> {
     }
 
     /// Every package file `render` reads, deduplicated, in first-use order.
-    #[allow(dead_code)]
+    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
     pub fn required(&self) -> Result<Vec<AssetReference<'_>>, RequestError> {
         let mut references = match self {
             Self::Sprite(key) => vec![key.sheet_reference()],
@@ -131,7 +131,7 @@ impl<'a> PackageRequest<'a> {
     }
 
     /// Whether this request composes a frame from package sheets.
-    #[allow(dead_code)]
+    #[cfg(any(target_arch = "wasm32", feature = "godot_host"))]
     pub fn is_generated(&self) -> bool {
         !matches!(self, Self::File(_))
     }

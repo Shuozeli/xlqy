@@ -1,5 +1,7 @@
-//! Zero-copy Android APK `pread` + XLPK v1 shard + differential hot-update +
-//! local directory asset reader implementing [`PackageRead`].
+//! Zero-copy Android APK `pread` + XLPK v1 shard + local directory asset
+//! reader implementing [`PackageRead`]. Every asset comes from the APK (or,
+//! in desktop development, a local `assets/` directory); nothing is
+//! downloaded (docs/mobile-redesign.md §0).
 //!
 //! On Android (`--apk-path=/data/app/.../base.apk`), uncompressed `XLPK` v1
 //! shards (`assets/xlqy-assets-*.pack` + `assets/xlqy-assets.idx`) are located
@@ -55,7 +57,6 @@ pub struct NativeAssetStore {
     apk: Option<ApkShards>,
     packed: Mutex<Option<PackedState>>,
     local_assets_dir: Option<PathBuf>,
-    hot_update_root: Option<PathBuf>,
     sheets: Mutex<SheetCache>,
 }
 
@@ -64,7 +65,6 @@ impl std::fmt::Debug for NativeAssetStore {
         f.debug_struct("NativeAssetStore")
             .field("has_apk", &self.apk.is_some())
             .field("local_assets_dir", &self.local_assets_dir)
-            .field("hot_update_root", &self.hot_update_root)
             .finish()
     }
 }
@@ -330,13 +330,9 @@ fn safe_join(root: &Path, rel: &str) -> Option<PathBuf> {
 }
 
 impl NativeAssetStore {
-    pub fn new(
-        apk_path: Option<&Path>,
-        local_assets_dir: Option<&Path>,
-        hot_update_root: Option<&Path>,
-    ) -> Self {
+    pub fn new(apk_path: Option<&Path>, local_assets_dir: Option<&Path>) -> Self {
         let apk = apk_path.and_then(ApkShards::open);
-        let content_idx = Self::load_initial_content_index(apk.as_ref(), hot_update_root);
+        let content_idx = Self::load_content_index(apk.as_ref());
         let packed = content_idx.map(|idx| PackedState {
             locator: Locator::new(Some(Arc::new(idx))),
             unpacked: ByteLru::new(UNPACKED_MEMBER_LRU_BYTES),
@@ -347,59 +343,21 @@ impl NativeAssetStore {
             local_assets_dir: local_assets_dir
                 .filter(|p| p.is_dir())
                 .map(Path::to_path_buf),
-            hot_update_root: hot_update_root.map(Path::to_path_buf),
             sheets: Mutex::new(SheetCache::new(MOBILE_SHEET_CACHE_BYTES)),
         }
     }
 
-    fn load_initial_content_index(
-        apk: Option<&ApkShards>,
-        hot_update_root: Option<&Path>,
-    ) -> Option<ContentIndex> {
-        if let Some(root) = hot_update_root {
-            if let Some(p) = safe_join(&root.join("current"), "assets/content-index.bin") {
-                if let Ok(bytes) = std::fs::read(p) {
-                    if let Ok(idx) = crate::package_assets::content_index::decode(&bytes) {
-                        return Some(idx);
-                    }
-                }
-            }
-        }
+    fn load_content_index(apk: Option<&ApkShards>) -> Option<ContentIndex> {
         let raw = apk?.read_xlpk_key("assets/content-index.bin")?;
         crate::package_assets::content_index::decode(&raw).ok()
-    }
-
-    pub fn reload_hot_update_index(&self) {
-        if let Some(idx) =
-            Self::load_initial_content_index(self.apk.as_ref(), self.hot_update_root.as_deref())
-        {
-            *self.packed.lock().unwrap() = Some(PackedState {
-                locator: Locator::new(Some(Arc::new(idx))),
-                unpacked: ByteLru::new(UNPACKED_MEMBER_LRU_BYTES),
-            });
-        }
     }
 
     /// Read a raw `assets/...` key (used by `Locator` for `index/*.shard`, `packs/*.pack`, and singles).
     pub fn read_raw_origin_entry(&self, relative_inside_assets: &str) -> Option<Vec<u8>> {
         let xlpk_key = format!("assets/{}", relative_inside_assets.trim_start_matches('/'));
-        if let Some(root) = &self.hot_update_root {
-            if let Some(p) = safe_join(&root.join("current"), &xlpk_key) {
-                if let Ok(bytes) = std::fs::read(p) {
-                    return Some(bytes);
-                }
-            }
-        }
         if let Some(apk) = &self.apk {
             if let Some(bytes) = apk.read_xlpk_key(&xlpk_key) {
                 return Some(bytes);
-            }
-        }
-        if let Some(root) = &self.hot_update_root {
-            if let Some(p) = safe_join(&root.join("cache"), &xlpk_key) {
-                if let Ok(bytes) = std::fs::read(p) {
-                    return Some(bytes);
-                }
             }
         }
         if let Some(dir) = &self.local_assets_dir {
@@ -422,18 +380,7 @@ impl NativeAssetStore {
             return Err(AssetError::InvalidReference);
         }
 
-        // 1. Hot-update direct file override (`current/assets/<rel>`)
-        if let Some(root) = &self.hot_update_root {
-            if let Some(p) = safe_join(&root.join("current/assets"), rel) {
-                if let Ok(bytes) = std::fs::read(p) {
-                    if bytes.len() <= MAX_ASSET_BYTES {
-                        return Ok(bytes);
-                    }
-                }
-            }
-        }
-
-        // 2. Local unpacked `assets/` directory (desktop / headless development)
+        // 1. Local unpacked `assets/` directory (desktop / headless development)
         if let Some(dir) = &self.local_assets_dir {
             if let Some(p) = safe_join(dir, rel) {
                 if let Ok(bytes) = std::fs::read(p) {
@@ -445,7 +392,7 @@ impl NativeAssetStore {
             }
         }
 
-        // 3. Content-indexed APK XLPK v1 shards (`Locator` -> `Single` or `Pack`)
+        // 2. Content-indexed APK XLPK v1 shards (`Locator` -> `Single` or `Pack`)
         let mut packed_guard = self.packed.lock().unwrap();
         if let Some(state) = packed_guard.as_mut() {
             if let Some(hit) = state.unpacked.get(rel) {
@@ -505,18 +452,11 @@ impl NativeAssetStore {
         }
         drop(packed_guard);
 
-        // 4. Direct XLPK entry fallback (e.g. `assets/catalogue/zh-cn.fbs`)
+        // 3. Direct XLPK entry fallback (e.g. `assets/catalogue/zh-cn.fbs`)
         self.read_raw_origin_entry(rel).ok_or(AssetError::MissingFile)
     }
 
     pub fn read_apk_meta_file(&self, name_under_assets: &str) -> Option<String> {
-        if let Some(root) = &self.hot_update_root {
-            if let Some(p) = safe_join(&root.join("current"), name_under_assets) {
-                if let Ok(s) = std::fs::read_to_string(p) {
-                    return Some(s);
-                }
-            }
-        }
         let bytes = self.apk.as_ref()?.read_apk_asset(name_under_assets)?;
         String::from_utf8(bytes).ok()
     }

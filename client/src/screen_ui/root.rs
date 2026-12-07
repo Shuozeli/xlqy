@@ -26,17 +26,9 @@ pub struct ScreenUiRuntime {
     pub selected_object: Option<String>,
     craft_effect: super::life_skill::window::CraftEffectClock,
     fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
-    mobile_bridge: crate::mobile_bridge::MobileBridgeRuntime,
     /// The source cursor image is drawn this frame, so the OS cursor must be
     /// hidden (`cursor::system_cursor`).
     pub hide_system_cursor: bool,
-}
-
-#[derive(bevy::ecs::system::SystemParam)]
-pub struct ScreenWorldBridge<'w> {
-    pub model: ResMut<'w, crate::ui::UiRes>,
-    pub walker: ResMut<'w, crate::Walker>,
-    pub actions: ResMut<'w, crate::Actions>,
 }
 
 impl ScreenUiRuntime {
@@ -54,11 +46,12 @@ pub fn screen_frame(
     mut runtime: ResMut<ScreenUiRuntime>,
     mut capture: ResMut<ScreenInputCapture>,
     mut trace: ResMut<ScreenUiTrace>,
-    mut bridge: ScreenWorldBridge,
+    model: Res<crate::ui::UiRes>,
     mut events: ResMut<crate::game_ui::semantics::UiEventQueue>,
     preparation: Res<crate::preparation_lifecycle::CastPreparation>,
     timeline: Res<crate::clock::RenderTimeline>,
     grid: Res<crate::MapGrid>,
+    walker: Res<crate::Walker>,
     mut minimap_search: ResMut<super::hud::minimap::search::MinimapSearch>,
     assets: Res<super::assets::ScreenAssets>,
     mut dialogue_state: ResMut<super::dialogue::DialogueState>,
@@ -73,15 +66,11 @@ pub fn screen_frame(
     runtime.hide_system_cursor = false;
     let is_game = session.0.in_game_world();
     // 界面缩放 (decision 37): in game every view places itself on this plane.
-    let source_plane = sampling::begin_frame(
-        context,
-        source_plane,
-        is_game.then(|| bridge.model.0.settings.ui_scale.factor()),
-    );
+    let source_plane = sampling::begin_frame(context, source_plane, is_game.then(|| model.0.settings.ui_scale.factor()));
     trace.0.logical_size = [800, 600];
     trace.0.nodes.clear();
     trace.0.coverage = Default::default();
-    if !runtime.fonts_installed && !crate::runtime_config::is_mobile_hud() {
+    if !runtime.fonts_installed {
         context.set_fonts(super::fonts::definitions());
         egui_extras::install_image_loaders(context);
         super::local_images::install(context);
@@ -99,80 +88,6 @@ pub fn screen_frame(
         // the transition; in-game images load below on demand in this frame.
         context.forget_all_images();
     }
-    if crate::runtime_config::is_mobile_hud() {
-        runtime.interactive_rects.clear();
-        if !is_game {
-            runtime.selected_object = None;
-            let empty_world = crate::ui::WorldSnapshot::default();
-            crate::mobile_bridge::sync_frame(
-                &mut runtime.mobile_bridge,
-                false,
-                timeline.now_seconds(),
-                &session.0,
-                &mut session_events.0,
-                &empty_world,
-                &mut bridge.model.0,
-                &mut bridge.walker,
-                &grid,
-                None,
-                &preparation,
-                &mut bridge.actions,
-                &mut events.0,
-                &mut dialogue_state,
-            );
-            *capture = crate::mobile_bridge::screen_input_capture(context, false, false);
-            return Ok(());
-        }
-
-        let empty_world = crate::ui::WorldSnapshot::default();
-        let (has_char, location) = {
-            let world_guard = crate::runtime::inbox::FBS_WORLD.lock().unwrap();
-            let world_ref = world_guard.as_ref().unwrap_or(&empty_world);
-            let loc = (!world_ref.char.name.is_empty()).then(|| {
-                let mut loc = super::hud::location::project(
-                    world_ref,
-                    &bridge.walker,
-                    crate::FBS_PLACEMENT_REVISION.load(std::sync::atomic::Ordering::Relaxed),
-                );
-                let route = super::hud::minimap::search::RouteOwnership::of(&bridge.walker);
-                minimap_search.settle(route);
-                loc.search = minimap_search.visible(route).map(|point| (point.x, point.y));
-                loc
-            });
-            crate::mobile_bridge::sync_frame(
-                &mut runtime.mobile_bridge,
-                true,
-                timeline.now_seconds(),
-                &session.0,
-                &mut session_events.0,
-                world_ref,
-                &mut bridge.model.0,
-                &mut bridge.walker,
-                &grid,
-                loc.as_ref(),
-                &preparation,
-                &mut bridge.actions,
-                &mut events.0,
-                &mut dialogue_state,
-            );
-            (!world_ref.char.name.is_empty(), loc)
-        };
-        if has_char && location.is_some() {
-            let runtime_ref = &mut *runtime;
-            super::hud::fireworks::play(
-                context,
-                source_plane,
-                &mut runtime_ref.fireworks,
-                timeline.now_seconds(),
-                &mut trace.0,
-            );
-        }
-        runtime.selected_object = bridge.model.0.locked_target_id.clone();
-        fade.paint(context, source_plane);
-        *capture = crate::mobile_bridge::screen_input_capture(context, true, fade.level() > 0);
-        return Ok(());
-    }
-
     if !is_game {
         runtime.selected_object = None;
         super::session::draw(
@@ -200,17 +115,17 @@ pub fn screen_frame(
     // A dropped link keeps the world and HUD usable under a small banner.
     let banner = super::standby::banner(connection, session.0.reconnect_message(), !world.char.name.is_empty());
     if (connection == crate::ConnStatus::Live || banner.is_some()) && !world.char.name.is_empty() {
-        let view = crate::ui::build_view(&bridge.model.0, &world);
+        let view = crate::ui::build_view(&model.0, &world);
         let npc_search = view
             .windows_open
             .contains(&crate::ui::WindowId::NpcSearch)
-            .then(|| crate::ui::project_npc_search(&bridge.model.0, &grid.npc_placements));
+            .then(|| crate::ui::project_npc_search(&model.0, &grid.npc_placements));
         let mut location = super::hud::location::project(
             &world,
-            &bridge.walker,
+            &walker,
             crate::FBS_PLACEMENT_REVISION.load(std::sync::atomic::Ordering::Relaxed),
         );
-        let route = super::hud::minimap::search::RouteOwnership::of(&bridge.walker);
+        let route = super::hud::minimap::search::RouteOwnership::of(&walker);
         minimap_search.settle(route);
         location.search = minimap_search
             .visible(route)
@@ -220,12 +135,12 @@ pub fn screen_frame(
             context,
             source_plane,
             &world,
-            &bridge.model.0,
+            &model.0,
             &preparation,
             timeline.now_seconds(),
             &grid,
             &location,
-            &bridge.walker.control,
+            &walker.control,
             &mut runtime.interactive_rects,
             &mut events.0,
             &mut trace.0,
@@ -585,27 +500,20 @@ pub fn screen_frame(
         let spot =
             super::cursor::selection::mouse_spot(context, source_plane, &runtime.interactive_rects);
         let previous = runtime.selected_object.take();
-        let (camera, spot) = (
-            bridge.walker.display_camera(),
-            spot.unzoomed(bridge.walker.view.zoom()),
-        );
+        let (camera, spot) = (walker.display_camera(), spot.unzoomed(walker.view.zoom()));
         runtime.selected_object = super::cursor::selection::next_selection(previous, &world, camera, spot);
-        runtime.hide_system_cursor = if crate::runtime_config::is_mobile_hud() {
-            false
-        } else {
-            super::cursor::draw_source(
-                context,
-                source_plane,
-                assets.as_ref(),
-                &world,
-                (bridge.walker.display_camera(), bridge.walker.view.zoom()),
-                (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64,
-                &runtime.interactive_rects,
-                shop_service,
-                view.cursor.is_some() || view.skill_cursor.is_some(),
-                &mut trace.0,
-            )
-        };
+        runtime.hide_system_cursor = super::cursor::draw_source(
+            context,
+            source_plane,
+            assets.as_ref(),
+            &world,
+            (walker.display_camera(), walker.view.zoom()),
+            (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64,
+            &runtime.interactive_rects,
+            shop_service,
+            view.cursor.is_some() || view.skill_cursor.is_some(),
+            &mut trace.0,
+        );
         if let Some(cursor) = &view.cursor {
             super::cursor::draw(
                 context,
@@ -636,12 +544,7 @@ pub fn screen_frame(
 
     fade.paint(context, source_plane);
     if fade.level() > 0 {
-        let fade_rect = if crate::runtime_config::is_mobile_hud() {
-            context.viewport_rect()
-        } else {
-            source_plane.rect
-        };
-        runtime.interactive_rects.push(fade_rect);
+        runtime.interactive_rects.push(source_plane.rect);
     }
 
     // Publish one capture decision for the complete egui screen tree so screen

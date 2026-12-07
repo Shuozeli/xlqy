@@ -84,17 +84,12 @@ impl ScreenFadeState {
         let alpha = u8::try_from(u16::from(level) * 255 / 32).unwrap_or(255);
         // Original `KmGame::Draw` runs `FadeScreen()` after world/weather and
         // before minimap, team list, HUD, and dialogue (`GameMain.cpp:331-344`).
-        let target_rect = if crate::runtime_config::page_flags::is_mobile_hud() {
-            context.viewport_rect()
-        } else {
-            plane.rect
-        };
         context
             .layer_painter(egui::LayerId::new(
                 Self::LAYER_ORDER,
                 egui::Id::new("xlqy.screen.source-fade"),
             ))
-            .rect_filled(target_rect, 0.0, egui::Color32::from_black_alpha(alpha));
+            .rect_filled(plane.rect, 0.0, egui::Color32::from_black_alpha(alpha));
     }
 
     pub(crate) const LAYER_ORDER: egui::Order = egui::Order::Background;

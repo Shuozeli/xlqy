@@ -1,64 +1,6 @@
 //! Page query flags read once at startup (debug simulation clock and the
 //! egui component-preview registry).
 
-/// Which outer HUD chrome is active while in-game (`hud=mobile` on the page,
-/// or `XLQY_HUD=mobile` natively). All internal `screen_ui` windows stay on
-/// the 1:1 centred `SourcePlane` in both modes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum HudMode {
-    Desktop,
-    Mobile,
-}
-
-#[cfg(target_arch = "wasm32")]
-pub(crate) fn hud_mode() -> HudMode {
-    static MODE: std::sync::LazyLock<HudMode> = std::sync::LazyLock::new(|| {
-        let mobile = web_sys::window()
-            .and_then(|window| window.location().search().ok())
-            .is_some_and(|query| {
-                query
-                    .trim_start_matches('?')
-                    .split('&')
-                    .any(|part| part == "hud=mobile")
-            });
-        if mobile {
-            HudMode::Mobile
-        } else {
-            HudMode::Desktop
-        }
-    });
-    *MODE
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn hud_mode() -> HudMode {
-    static MODE: std::sync::LazyLock<HudMode> = std::sync::LazyLock::new(|| {
-        if std::env::var("XLQY_HUD").ok().as_deref() == Some("mobile") {
-            HudMode::Mobile
-        } else {
-            HudMode::Desktop
-        }
-    });
-    *MODE
-}
-
-pub(crate) fn is_mobile_hud() -> bool {
-    hud_mode() == HudMode::Mobile
-}
-
-/// Bundled local origins (Android `WebViewAssetLoader` and Electron): assets
-/// are already on local storage, so neither IndexedDB duplication nor an HTTP
-/// asset-download progress bar is needed.
-#[cfg(target_arch = "wasm32")]
-fn is_bundled_local_origin() -> bool {
-    web_sys::window()
-        .and_then(|window| window.location().hostname().ok())
-        .is_some_and(|host| {
-            host.eq_ignore_ascii_case("appassets.androidplatform.net")
-                || host.eq_ignore_ascii_case("xlqy.local")
-        })
-}
-
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn debug_simulation_requested() -> bool {
     web_sys::window()
@@ -81,15 +23,14 @@ pub(crate) fn debug_simulation_requested() -> bool {
 /// disk cache).
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn asset_store_enabled() -> bool {
-    !is_bundled_local_origin()
-        && !web_sys::window()
-            .and_then(|window| window.location().search().ok())
-            .is_some_and(|query| {
-                query
-                    .trim_start_matches('?')
-                    .split('&')
-                    .any(|part| part == "asset-store=off")
-            })
+    !web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .is_some_and(|query| {
+            query
+                .trim_start_matches('?')
+                .split('&')
+                .any(|part| part == "asset-store=off")
+        })
 }
 
 /// Whether the in-game asset loading bar is drawn (`asset-progress=off`
@@ -99,15 +40,14 @@ pub(crate) fn asset_store_enabled() -> bool {
 pub(crate) fn asset_progress_enabled() -> bool {
     // Read every frame by the progress publisher: parse the page URL once.
     static ENABLED: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        !is_bundled_local_origin()
-            && !web_sys::window()
-                .and_then(|window| window.location().search().ok())
-                .is_some_and(|query| {
-                    query
-                        .trim_start_matches('?')
-                        .split('&')
-                        .any(|part| part == "asset-progress=off")
-                })
+        !web_sys::window()
+            .and_then(|window| window.location().search().ok())
+            .is_some_and(|query| {
+                query
+                    .trim_start_matches('?')
+                    .split('&')
+                    .any(|part| part == "asset-progress=off")
+            })
     });
     *ENABLED
 }

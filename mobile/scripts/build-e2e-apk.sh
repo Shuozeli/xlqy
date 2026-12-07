@@ -41,8 +41,7 @@ node scripts/pack-apk.mjs \
   --assets "$PWD/dist-web/assets" \
   --out "$PWD/android/app/src/main/assets" \
   --release "$release_tag" \
-  --ws-url "$ws_url" \
-  --update-origins ""
+  --ws-url "$ws_url"
 
 echo "== build Rust GDExtension (.so) + Godot main.pck"
 sh scripts/prepare-godot-android.sh

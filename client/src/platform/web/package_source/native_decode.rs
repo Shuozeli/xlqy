@@ -11,11 +11,10 @@ use std::cell::RefCell;
 
 use wasm_bindgen::{JsCast, JsValue};
 
-/// Maximum single-axis dimension decoded via the scratch 2D canvas (still
-/// bounded by `MAX_NATIVE_RGBA_BYTES = 64 MiB`). Wide multi-direction sprite
-/// sheets up to 8192 px decode via Chromium's multi-threaded C++/SIMD pool
-/// instead of falling back to single-threaded WASM PNG inflate.
-const MAX_NATIVE_DIM: u32 = 8192;
+/// Maximum single-axis dimension decoded via the scratch 2D canvas. Larger
+/// atlases (e.g. 6400x3840 / 8000x6400 enemy sheets) fall back cleanly to the
+/// row-stepped Rust decoder so Canvas2D never allocates huge backing stores.
+const MAX_NATIVE_DIM: u32 = 4096;
 /// Maximum RGBA byte size decoded via the scratch 2D canvas (64 MiB).
 const MAX_NATIVE_RGBA_BYTES: usize = 64 * 1024 * 1024;
 /// Reset the scratch canvas to 1x1 after decoding images larger than this edge

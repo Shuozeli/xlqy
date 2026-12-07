@@ -24,6 +24,14 @@ const CONNECTING: u8 = 0;
 const OPEN: u8 = 1;
 const LOST: u8 = 2;
 
+/// TCP connect plus TLS/WebSocket handshake limit: a dead mobile route must
+/// fail into the normal reconnect flow instead of hanging on the OS timeout.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
+/// In the world the client pings every 2 s and the server answers, so this
+/// much silence is a dead link. Same rule as desktop and web
+/// (`client/src/runtime/reconnect/liveness.rs` `STALL_CLOSE_MS`).
+const STALL_CLOSE: Duration = Duration::from_secs(12);
+
 enum OutboundCmd {
     Frame(Vec<u8>),
     Close,
@@ -88,10 +96,6 @@ pub fn disconnect() {
         prev.close();
     }
     *AUTO_CHARACTER.lock().unwrap() = None;
-}
-
-pub fn close_if_stalled() {
-    // Heartbeats are driven automatically by `engine_wire::ClientLink`.
 }
 
 pub fn connect(
@@ -188,8 +192,14 @@ fn run_ws_worker(
     let ws_cfg = tungstenite::protocol::WebSocketConfig::default()
         .max_message_size(Some(16 * 1024 * 1024))
         .max_frame_size(Some(16 * 1024 * 1024));
-    let (mut ws, resp) =
-        tungstenite::client::connect_with_config(req, Some(ws_cfg), 0).map_err(|e| e.to_string())?;
+    let tcp = connect_tcp(&req)?;
+    let (mut ws, resp) = tungstenite::client_tls_with_config(req, tcp, Some(ws_cfg), None)
+        .map_err(|e| format!("websocket handshake: {e}"))?;
+    // A connection cancelled while it was connecting never logs in.
+    if cancelled.load(Ordering::Acquire) {
+        let _ = ws.close(None);
+        return Ok(());
+    }
     let agreed = resp
         .headers()
         .get(SEC_WEBSOCKET_PROTOCOL)
@@ -228,7 +238,15 @@ fn run_ws_worker(
     state.store(OPEN, Ordering::Release);
 
     let mut last_ping_check = Instant::now();
+    let mut last_inbound = Instant::now();
     while !cancelled.load(Ordering::Acquire) {
+        if last_inbound.elapsed() > STALL_CLOSE
+            && crate::runtime::inbox::FBS_WORLD.lock().unwrap().is_some()
+        {
+            let _ = ws.close(None);
+            return Err(format!("no server frames for {} s", STALL_CLOSE.as_secs()));
+        }
+
         // 1. Drain outbound frames
         loop {
             match rx.try_recv() {
@@ -257,11 +275,18 @@ fn run_ws_worker(
         match ws.read() {
             Ok(Message::Binary(bytes)) => match link.receive(&bytes) {
                 Ok(items) => {
+                    last_inbound = Instant::now();
                     for item in items {
                         match item {
                             Received::Game(frame) => {
-                                if !cancelled.load(Ordering::Acquire) {
-                                    dispatch_game_write(&frame);
+                                if cancelled.load(Ordering::Acquire) {
+                                    continue;
+                                }
+                                // Fail closed: a write that is not whole
+                                // frames ends the link (AGENTS.md).
+                                if !dispatch_game_write(&frame) {
+                                    let _ = ws.close(None);
+                                    return Err("malformed game write".into());
                                 }
                             }
                             Received::Reply(reply) => {
@@ -274,6 +299,7 @@ fn run_ws_worker(
                 Err(e) => return Err(format!("wire envelope error: {e:?}")),
             },
             Ok(Message::Ping(p)) => {
+                last_inbound = Instant::now();
                 let _ = ws.send(Message::Pong(p));
             }
             Ok(Message::Close(cf)) => {
@@ -285,6 +311,11 @@ fn run_ws_worker(
                     }
                 }
                 return Ok(());
+            }
+            // The game link is binary only: a text frame ends it.
+            Ok(Message::Text(_)) => {
+                let _ = ws.close(None);
+                return Err("text frame on the binary game link".into());
             }
             Ok(_) => {}
             Err(Error::Io(io_err))
@@ -300,12 +331,48 @@ fn run_ws_worker(
     Ok(())
 }
 
-fn dispatch_game_write(write: &[u8]) {
-    if let Some(frames) = xlqy_wire::split_frames(write) {
-        for frame in frames {
-            dispatch_inbound(frame);
+/// Dispatch every frame of one game write; `false` when the write is not a
+/// sequence of whole frames.
+fn dispatch_game_write(write: &[u8]) -> bool {
+    let Some(frames) = xlqy_wire::split_frames(write) else {
+        return false;
+    };
+    for frame in frames {
+        dispatch_inbound(frame);
+    }
+    true
+}
+
+/// Resolve the request's host and connect with [`CONNECT_TIMEOUT`], trying
+/// each address; the handshake that follows is bounded by the same limit.
+fn connect_tcp(req: &tungstenite::http::Request<()>) -> Result<std::net::TcpStream, String> {
+    use std::net::ToSocketAddrs;
+    let uri = req.uri();
+    let host = uri.host().ok_or("no host in the server URL")?;
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let port = uri
+        .port_u16()
+        .unwrap_or(if uri.scheme_str() == Some("wss") {
+            443
+        } else {
+            80
+        });
+    let addrs = (host, port)
+        .to_socket_addrs()
+        .map_err(|e| format!("resolve {host}: {e}"))?;
+    let mut last_err = format!("no address for {host}");
+    for addr in addrs {
+        match std::net::TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) {
+            Ok(tcp) => {
+                let _ = tcp.set_nodelay(true);
+                let _ = tcp.set_read_timeout(Some(CONNECT_TIMEOUT));
+                let _ = tcp.set_write_timeout(Some(CONNECT_TIMEOUT));
+                return Ok(tcp);
+            }
+            Err(e) => last_err = format!("connect {addr}: {e}"),
         }
     }
+    Err(last_err)
 }
 
 fn dispatch_inbound(frame: &[u8]) {
@@ -455,5 +522,36 @@ pub fn write_stored_login_raw(value: Option<&str>) {
         None => {
             let _ = std::fs::remove_file(path);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_write_that_is_not_whole_frames_is_refused() {
+        // Arrange: a length prefix promising more bytes than follow.
+        let truncated = [0xFFu8, 0xFF, 0x00];
+
+        // Act
+        let accepted = dispatch_game_write(&truncated);
+
+        // Assert
+        assert!(!accepted);
+    }
+
+    #[test]
+    fn an_unresolvable_server_fails_fast_instead_of_hanging() {
+        // Arrange: `.invalid` never resolves (RFC 6761).
+        let req = "ws://server.invalid:7003/ws".into_client_request().unwrap();
+
+        // Act
+        let started = Instant::now();
+        let result = connect_tcp(&req);
+
+        // Assert
+        assert!(result.is_err());
+        assert!(started.elapsed() < CONNECT_TIMEOUT + Duration::from_secs(2));
     }
 }

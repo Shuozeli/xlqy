@@ -21,21 +21,7 @@
     // them from the Tailscale file-server root.
     document.querySelector('meta[name="xlqy-asset-base"]').content =
       new URL('.', window.location.href).href.replace(/\/$/, '');
-    if (new URLSearchParams(window.location.search).get('hud') === 'mobile') {
-      document.documentElement.dataset.hud = 'mobile';
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'xlqy-mobile.css';
-      document.head.appendChild(css);
-      const js = document.createElement('script');
-      js.src = 'xlqy-mobile.js';
-      js.defer = true;
-      document.head.appendChild(js);
-    }
   </script>
-  <!-- Mobile touch UI assets copied into tree root (loaded above only when ?hud=mobile). -->
-  <link data-trunk rel="copy-file" href="web/mobile/dist/xlqy-mobile.js">
-  <link data-trunk rel="copy-file" href="web/mobile/dist/xlqy-mobile.css">
   <!-- Inlined before anything else runs: window.xlqyReport (bundled by the
        Trunk.toml pre_build hook, web/observe/build.sh). -->
   <link data-trunk rel="inline" href="web/observe/dist/xlqy-observe.js">
@@ -48,7 +34,6 @@
     body{display:flex;align-items:center;justify-content:center}
     #game-frame{position:relative;width:min(100vw,133.333333vh);aspect-ratio:4/3;
       flex:none;overflow:hidden;background:#000}
-    html[data-hud="mobile"] #game-frame{width:100vw;height:100vh;aspect-ratio:auto}
     canvas{display:block;width:100%;height:100%;outline:none}
     /* Startup loading bar (web/loading.js); removed after the first frame. */
     #xlqy-loading{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;

@@ -3,7 +3,7 @@
 //!
 //! Exposes the exact live Godot UI layout (`hudMap`), full `MobileSnapshot`
 //! (`snap`), `renderReport` (0 egui nodes, map/sprite load readiness, viewport
-//! dimensions, memory/FPS), `updaterState`, `act(verb, arg, a, b)`, `fillInput`,
+//! dimensions, memory/FPS), `act(verb, arg, a, b)`, `fillInput`,
 //! and `storedLogin` inspection so the 15 mobile E2E suites drive the real
 //! native Godot Android app over `adb forward` + real `adb shell input tap/swipe`.
 
@@ -196,7 +196,6 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             )
         }
         ("GET", "/render") => (200, RENDER_REPORT_JSON.lock().unwrap().clone()),
-        ("GET", "/updater") => (200, crate::version_gate::updater_state_json()),
         ("GET", "/pack_check") => {
             let store_opt = E2E_STORE.lock().unwrap().clone();
             if let Some(store) = store_opt {
@@ -266,14 +265,6 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
                 let val = v["value"].as_str();
                 crate::net::write_stored_login_raw(val);
             }
-            (200, "{\"ok\":true}".to_owned())
-        }
-        ("POST", "/start_update") => {
-            let force = serde_json::from_slice::<Value>(body)
-                .ok()
-                .and_then(|v| v["force"].as_bool())
-                .unwrap_or(true);
-            crate::version_gate::start_online_update(force);
             (200, "{\"ok\":true}".to_owned())
         }
         ("POST", "/back") => {
