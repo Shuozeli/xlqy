@@ -14,7 +14,7 @@ pub(crate) fn sync_world() {
     if let Some(world) = crate::FBS_WORLD.lock().unwrap().as_mut() {
         if world.assistant_running != running {
             world.assistant_running = running;
-            crate::FBS_WORLD_REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            crate::runtime::inbox::FBS_WORLD_REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
     }
 }
