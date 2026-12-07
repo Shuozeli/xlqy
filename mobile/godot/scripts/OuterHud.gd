@@ -244,10 +244,10 @@ var active_talk_id: String = ""
 var active_pot_slots: Array[int] = [0, 1, 2]
 
 const SKILL_ARC_POSITIONS := [
-	Vector2(188, 224),
-	Vector2(208, 150),
-	Vector2(262, 96),
-	Vector2(336, 76),
+	Vector2(184, 222),
+	Vector2(204, 146),
+	Vector2(260, 90),
+	Vector2(336, 70),
 ]
 
 func _ready() -> void:
@@ -311,7 +311,7 @@ func _build_static_hud() -> void:
 	top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_center)
 
-	map_pill_btn = UIKit.btn("◈ 杭州城", "hud.map_pill", "default", 14, 38.0)
+	map_pill_btn = UIKit.btn("◈ 杭州城", "hud.map_pill", "default", 15, 44.0)
 	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
 	top_center.add_child(map_pill_btn)
 
@@ -336,17 +336,17 @@ func _build_static_hud() -> void:
 	var top_right := VBoxContainer.new()
 	top_right.anchor_left = 1.0
 	top_right.anchor_right = 1.0
-	top_right.offset_left = -426
+	top_right.offset_left = -470
 	top_right.offset_right = -12
 	top_right.offset_top = 10
-	top_right.offset_bottom = 200
+	top_right.offset_bottom = 210
 	top_right.add_theme_constant_override("separation", 6)
 	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_right)
 
 	var nav_bar := HBoxContainer.new()
 	nav_bar.alignment = BoxContainer.ALIGNMENT_END
-	nav_bar.add_theme_constant_override("separation", 6)
+	nav_bar.add_theme_constant_override("separation", 7)
 	nav_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_right.add_child(nav_bar)
 
@@ -358,15 +358,15 @@ func _build_static_hud() -> void:
 	]
 	for nd in nav_defs:
 		var s_key: String = nd[0]
-		var nb := UIKit.btn(nd[1], nd[2], "default", 15, 42.0)
-		nb.custom_minimum_size = Vector2(72, 42)
+		var nb := UIKit.btn(nd[1], nd[2], "default", 16, 48.0)
+		nb.custom_minimum_size = Vector2(80, 48)
 		nb.pressed.connect(func() -> void:
 			request_sheet.emit(null if active_sheet_name == s_key else s_key)
 		)
 		nav_bar.add_child(nb)
 
-	more_btn = UIKit.btn("≡ 菜单", "menu.more", "default", 15, 42.0)
-	more_btn.custom_minimum_size = Vector2(82, 42)
+	more_btn = UIKit.btn("≡ 菜单", "menu.more", "default", 16, 48.0)
+	more_btn.custom_minimum_size = Vector2(92, 48)
 	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
 	nav_bar.add_child(more_btn)
 
@@ -385,19 +385,19 @@ func _build_static_hud() -> void:
 	minimap_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mm_btn.add_child(minimap_canvas)
 
-	more_popover = UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 10, 10, 10, "hud.more_popover")
+	more_popover = UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 12, 12, "hud.more_popover")
 	more_popover.anchor_left = 1.0
 	more_popover.anchor_right = 1.0
-	more_popover.offset_left = -462
+	more_popover.offset_left = -516
 	more_popover.offset_right = -152
-	more_popover.offset_top = 58
+	more_popover.offset_top = 64
 	more_popover.visible = false
 	add_child(more_popover)
 
 	var more_grid := GridContainer.new()
 	more_grid.columns = 3
-	more_grid.add_theme_constant_override("h_separation", 6)
-	more_grid.add_theme_constant_override("v_separation", 6)
+	more_grid.add_theme_constant_override("h_separation", 8)
+	more_grid.add_theme_constant_override("v_separation", 8)
 	more_popover.add_child(more_grid)
 
 	var more_items := [
@@ -415,8 +415,8 @@ func _build_static_hud() -> void:
 	]
 	for mi in more_items:
 		var mid: String = mi[0]
-		var mb := UIKit.btn(mi[1], "more.%s" % mid, "default", 14, 42.0)
-		mb.custom_minimum_size = Vector2(94, 42)
+		var mb := UIKit.btn(mi[1], "more.%s" % mid, "default", 15, 48.0)
+		mb.custom_minimum_size = Vector2(108, 48)
 		mb.pressed.connect(func() -> void:
 			set_more_open(false)
 			if mid == "shop_cash":
@@ -456,19 +456,19 @@ func _build_static_hud() -> void:
 	left_utils.anchor_top = 1.0
 	left_utils.anchor_bottom = 1.0
 	left_utils.offset_left = 214
-	left_utils.offset_right = 290
-	left_utils.offset_top = -126
+	left_utils.offset_right = 300
+	left_utils.offset_top = -134
 	left_utils.offset_bottom = -18
 	left_utils.add_theme_constant_override("separation", 10)
 	add_child(left_utils)
 
-	mount_btn = UIKit.btn("骑乘", "hud.mount", "default", 15, 48.0)
-	mount_btn.custom_minimum_size = Vector2(76, 48)
+	mount_btn = UIKit.btn("骑乘", "hud.mount", "default", 16, 52.0)
+	mount_btn.custom_minimum_size = Vector2(86, 52)
 	mount_btn.pressed.connect(func() -> void: UIKit.act("mount"))
 	left_utils.add_child(mount_btn)
 
-	autoplay_btn = UIKit.btn("挂机", "hud.autoplay", "default", 15, 48.0)
-	autoplay_btn.custom_minimum_size = Vector2(76, 48)
+	autoplay_btn = UIKit.btn("挂机", "hud.autoplay", "default", 16, 52.0)
+	autoplay_btn.custom_minimum_size = Vector2(86, 52)
 	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
 	left_utils.add_child(autoplay_btn)
 
@@ -480,14 +480,14 @@ func _build_static_hud() -> void:
 	bot_center.anchor_bottom = 1.0
 	bot_center.offset_left = -155
 	bot_center.offset_right = 155
-	bot_center.offset_top = -126
+	bot_center.offset_top = -134
 	bot_center.offset_bottom = -12
 	bot_center.alignment = BoxContainer.ALIGNMENT_END
 	bot_center.add_theme_constant_override("separation", 6)
 	bot_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bot_center)
 
-	revive_btn = UIKit.btn("✦ 回城复活", "hud.revive", "danger", 16, 46.0)
+	revive_btn = UIKit.btn("✦ 回城复活", "hud.revive", "danger", 17, 52.0)
 	revive_btn.visible = false
 	revive_btn.pressed.connect(func() -> void: UIKit.act("revive"))
 	bot_center.add_child(revive_btn)
@@ -504,7 +504,7 @@ func _build_static_hud() -> void:
 	cast_panel.add_child(cv)
 	bot_center.add_child(cast_panel)
 
-	chat_pill_btn = UIKit.btn("💬 点击发言 · 畅聊江湖", "hud.chat_pill", "default", 13, 40.0)
+	chat_pill_btn = UIKit.btn("💬 点击发言 · 畅聊江湖", "hud.chat_pill", "default", 14, 44.0)
 	chat_pill_btn.clip_text = true
 	chat_pill_btn.pressed.connect(func() -> void: request_sheet.emit("chat"))
 	bot_center.add_child(chat_pill_btn)
@@ -522,9 +522,9 @@ func _build_static_hud() -> void:
 	cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cluster)
 
-	# Quick Potions + Target Cycle + Skill Page (top row of cluster, y=14..62)
+	# Quick Potions + Target Cycle + Skill Page (top row of cluster, y=10..58)
 	var pots_row := HBoxContainer.new()
-	pots_row.position = Vector2(6, 14)
+	pots_row.position = Vector2(6, 10)
 	pots_row.add_theme_constant_override("separation", 6)
 	pots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cluster.add_child(pots_row)
@@ -532,7 +532,7 @@ func _build_static_hud() -> void:
 	pot_btns.clear()
 	for pi in range(3):
 		var pb := UIKit.btn("", "hud.item.%d" % pi, "default", 13, 48.0)
-		pb.custom_minimum_size = Vector2(56, 48)
+		pb.custom_minimum_size = Vector2(58, 48)
 		pb.visible = false
 		var ptr := TextureRect.new()
 		ptr.name = "SlotIcon"
@@ -549,13 +549,13 @@ func _build_static_hud() -> void:
 		pots_row.add_child(pb)
 		pot_btns.append(pb)
 
-	var cyc_t := UIKit.btn("⇄", "hud.cycle_target", "default", 17, 48.0)
-	cyc_t.custom_minimum_size = Vector2(52, 48)
+	var cyc_t := UIKit.btn("⇄", "hud.cycle_target", "default", 18, 48.0)
+	cyc_t.custom_minimum_size = Vector2(56, 48)
 	cyc_t.pressed.connect(func() -> void: UIKit.act("cycle_target"))
 	pots_row.add_child(cyc_t)
 
-	skill_page_btn = UIKit.btn("1/2", "hud.skill_page", "default", 13, 48.0)
-	skill_page_btn.custom_minimum_size = Vector2(54, 48)
+	skill_page_btn = UIKit.btn("1/2", "hud.skill_page", "default", 14, 48.0)
+	skill_page_btn.custom_minimum_size = Vector2(58, 48)
 	skill_page_btn.pressed.connect(func() -> void:
 		skill_page = (skill_page + 1) % 2
 		if not last_snap.is_empty():
@@ -566,14 +566,14 @@ func _build_static_hud() -> void:
 	)
 	pots_row.add_child(skill_page_btn)
 
-	# Contextual Pickup & Talk (stacked on left of cluster at x=-24..160 so zero overlap with 4-skill arc)
+	# Contextual Pickup & Talk (stacked on left of cluster at x=-36..158 so zero overlap with 4-skill arc)
 	var ctx_col := VBoxContainer.new()
-	ctx_col.position = Vector2(-24, 72)
+	ctx_col.position = Vector2(-36, 72)
 	ctx_col.add_theme_constant_override("separation", 6)
 	ctx_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cluster.add_child(ctx_col)
 
-	pickup_btn = UIKit.btn("✨ 拾取", "hud.pickup", "gold", 14, 46.0)
+	pickup_btn = UIKit.btn("✨ 拾取", "hud.pickup", "gold", 15, 48.0)
 	pickup_btn.visible = false
 	pickup_btn.pressed.connect(func() -> void:
 		if active_pickup_id != "":
@@ -586,7 +586,7 @@ func _build_static_hud() -> void:
 	talk_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ctx_col.add_child(talk_row)
 
-	talk_btn = UIKit.btn("💬 对话", "hud.talk", "jade", 14, 46.0)
+	talk_btn = UIKit.btn("💬 对话", "hud.talk", "jade", 15, 48.0)
 	talk_btn.visible = false
 	talk_btn.pressed.connect(func() -> void:
 		if active_talk_id != "":
@@ -594,8 +594,8 @@ func _build_static_hud() -> void:
 	)
 	talk_row.add_child(talk_btn)
 
-	talk_cycle_btn = UIKit.btn("换", "hud.talk_cycle", "default", 13, 46.0)
-	talk_cycle_btn.custom_minimum_size = Vector2(44, 46)
+	talk_cycle_btn = UIKit.btn("换", "hud.talk_cycle", "default", 14, 48.0)
+	talk_cycle_btn.custom_minimum_size = Vector2(48, 48)
 	talk_cycle_btn.visible = false
 	talk_cycle_btn.pressed.connect(func() -> void:
 		talk_idx += 1
@@ -605,11 +605,11 @@ func _build_static_hud() -> void:
 	)
 	talk_row.add_child(talk_cycle_btn)
 
-	# 4-Slot Enlarged Skill Arc (66x66 each, spaciously spaced around 104x104 Attack)
+	# 4-Slot Enlarged Skill Arc (68x68 each, spaciously spaced around 110x110 Attack)
 	skill_btns.clear()
 	for ai in range(4):
-		var sb := UIKit.btn("＋\nF%d" % (ai + 1), "hud.skill.%d" % ai, "default", 14, 66.0)
-		sb.size = Vector2(66, 66)
+		var sb := UIKit.btn("＋\nF%d" % (ai + 1), "hud.skill.%d" % ai, "default", 14, 68.0)
+		sb.size = Vector2(68, 68)
 		sb.position = SKILL_ARC_POSITIONS[ai]
 		var str_ic := TextureRect.new()
 		str_ic.name = "SlotIcon"
@@ -631,10 +631,10 @@ func _build_static_hud() -> void:
 		cluster.add_child(sb)
 		skill_btns.append(sb)
 
-	# Enlarged Primary Attack Circle (104x104)
-	var atk := UIKit.btn("攻击", "hud.attack", "gold", 20, 104.0)
-	atk.size = Vector2(104, 104)
-	atk.position = Vector2(302, 194)
+	# Enlarged Primary Attack Circle (110x110)
+	var atk := UIKit.btn("攻击", "hud.attack", "gold", 22, 110.0)
+	atk.size = Vector2(110, 110)
+	atk.position = Vector2(296, 188)
 	atk.pressed.connect(func() -> void: UIKit.act("attack"))
 	cluster.add_child(atk)
 

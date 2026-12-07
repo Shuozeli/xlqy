@@ -223,12 +223,20 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
       'bag unlocked with password',
     );
 
-    // TC-05.6b: Drop ordinary item (金创药) after unlocking
+    // TC-05.6b: Drop is tucked inside secondary `bag.more_ops` + `bag.drop_confirm` (not directly exposed in bag)
     const potItem = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '金创药');
     expect(potItem).toBeDefined();
     await harness.tapHud(`bag.slot.${potItem.slot}`);
     await sleep(100);
+    const hasDirectDrop = await harness.eval<boolean>(
+      `Boolean(document.querySelector('[data-hud-id="bag.drop_btn"]'))`,
+    );
+    expect(hasDirectDrop).toBe(false);
+    await harness.tapHud('bag.more_ops');
+    await harness.waitForHud('bag.drop_btn', 4_000);
     await harness.tapHud('bag.drop_btn');
+    await harness.waitForHud('bag.drop_confirm', 4_000);
+    await harness.tapHud('bag.drop_confirm');
     await sleep(250);
     if ((await harness.snap())?.prompt) {
       await harness.tapHud('prompt.confirm');

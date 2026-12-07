@@ -575,8 +575,8 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 				],
 				"mail.row.%s" % mid,
 				"active" if UIKit.b(r, "selected") else "default",
-				12,
-				36.0
+				14,
+				44.0
 			)
 			rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			rb.pressed.connect(func() -> void: UIKit.act("mail_select", mid))
@@ -591,20 +591,20 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	if UIKit.has_dict(mb, "detail"):
 		var det := UIKit.dict(mb, "detail")
 		var did := UIKit.s(det, "id")
-		rv.add_child(UIKit.label(UIKit.s(det, "title"), 14, UIKit.COL_GOLD))
-		rv.add_child(UIKit.label("发件人：%s · %s" % [UIKit.s(det, "sender"), UIKit.s(det, "time")], 11, UIKit.COL_MUTED))
-		rv.add_child(UIKit.wrap_label(UIKit.s(det, "body"), 12, UIKit.COL_TEXT))
+		rv.add_child(UIKit.label(UIKit.s(det, "title"), 16, UIKit.COL_GOLD))
+		rv.add_child(UIKit.label("发件人：%s · %s" % [UIKit.s(det, "sender"), UIKit.s(det, "time")], 12, UIKit.COL_MUTED))
+		rv.add_child(UIKit.wrap_label(UIKit.s(det, "body"), 13, UIKit.COL_TEXT))
 		var rw_arr := UIKit.arr(det, "rewards")
 		if not rw_arr.is_empty():
 			var rw_strs: PackedStringArray = []
 			for rw_v in rw_arr:
 				rw_strs.append(str(rw_v))
-			rv.add_child(UIKit.wrap_label("附件：%s" % " · ".join(rw_strs), 12, UIKit.COL_JADE))
+			rv.add_child(UIKit.wrap_label("附件：%s" % " · ".join(rw_strs), 13, UIKit.COL_JADE))
 		var spacer := Control.new()
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rv.add_child(spacer)
 		if UIKit.b(det, "claimable"):
-			var clm_b := UIKit.btn("领取附件奖励", "mail.claim", "gold", 13, 36.0)
+			var clm_b := UIKit.btn("🎁 领取附件奖励", "mail.claim", "gold", 15, 48.0)
 			clm_b.pressed.connect(func() -> void: UIKit.act("mail_claim", did))
 			rv.add_child(clm_b)
 	else:
@@ -1201,8 +1201,8 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 
 	var opt_grid := GridContainer.new()
 	opt_grid.columns = 2
-	opt_grid.add_theme_constant_override("h_separation", 6)
-	opt_grid.add_theme_constant_override("v_separation", 6)
+	opt_grid.add_theme_constant_override("h_separation", 8)
+	opt_grid.add_theme_constant_override("v_separation", 8)
 	opt_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lv.add_child(opt_grid)
 	var opts := UIKit.arr(st, "options")
@@ -1210,7 +1210,7 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		var opt: Dictionary = opts[idx]
 		var oidx := UIKit.i(opt, "idx", idx)
 		var chk := UIKit.b(opt, "checked")
-		var ob := UIKit.btn("%s %s" % ["☑" if chk else "☐", UIKit.s(opt, "label")], "settings.opt.%d" % oidx, "active" if chk else "default", 12, 34.0)
+		var ob := UIKit.btn("%s %s" % ["☑" if chk else "☐", UIKit.s(opt, "label")], "settings.opt.%d" % oidx, "active" if chk else "default", 14, 44.0)
 		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func() -> void: UIKit.act("toggle_opt", "", oidx))
@@ -1219,25 +1219,25 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rv.add_theme_constant_override("separation", 8)
+	rv.add_theme_constant_override("separation", 10)
 	split.add_child(rv)
 
-	rv.add_child(UIKit.label("当前角色：%s\n所在地图：%s" % [UIKit.s(hero, "name"), UIKit.s(hero, "map")], 12, UIKit.COL_MUTED))
+	rv.add_child(UIKit.label("当前角色：%s\n所在地图：%s" % [UIKit.s(hero, "name"), UIKit.s(hero, "map")], 13, UIKit.COL_MUTED))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
 
-	var rest_b := UIKit.btn("🧘 原地打坐调息", "settings.rest", "jade", 13, 38.0)
+	var rest_b := UIKit.btn("🧘 原地打坐调息", "settings.rest", "jade", 15, 48.0)
 	rest_b.pressed.connect(func() -> void:
 		UIKit.act("rest")
 		on_close.call()
 	)
-	var trust_b := UIKit.btn("🌙 离线托管挂机", "settings.trust", "default", 13, 38.0)
+	var trust_b := UIKit.btn("🌙 离线托管挂机", "settings.trust", "default", 15, 48.0)
 	trust_b.pressed.connect(func() -> void:
 		UIKit.act("logout", "trust")
 		on_close.call()
 	)
-	var out_b := UIKit.btn("返回登录界面", "settings.logout", "danger", 13, 38.0)
+	var out_b := UIKit.btn("返回登录界面", "settings.logout", "danger", 15, 48.0)
 	out_b.pressed.connect(func() -> void:
 		UIKit.act("logout", "login")
 		on_close.call()
@@ -1264,43 +1264,43 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.add_child(center)
 
-	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 16, 12, "sheet.prompt")
-	card.custom_minimum_size = Vector2(360, 0)
+	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 20, 16, "sheet.prompt")
+	card.custom_minimum_size = Vector2(430, 0)
 	center.add_child(card)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 12)
 	card.add_child(v)
 
-	v.add_child(UIKit.label(UIKit.s(prompt, "title", "江湖提示"), 15, UIKit.COL_GOLD))
-	v.add_child(UIKit.wrap_label(UIKit.s(prompt, "msg"), 13, UIKit.COL_TEXT))
+	v.add_child(UIKit.label(UIKit.s(prompt, "title", "江湖提示"), 17, UIKit.COL_GOLD))
+	v.add_child(UIKit.wrap_label(UIKit.s(prompt, "msg"), 14, UIKit.COL_TEXT))
 
 	var inp_edit: LineEdit = null
 	if p_kind == "input":
-		inp_edit = UIKit.line_edit(prompt_draft, "请输入…", "prompt.input", false, 36.0)
+		inp_edit = UIKit.line_edit(prompt_draft, "请输入…", "prompt.input", false, 44.0)
 		inp_edit.text_changed.connect(func(val: String) -> void: prompt_draft = val)
 		v.add_child(inp_edit)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)
 
 	if p_kind == "server_invite":
 		var sub_k := UIKit.s(prompt, "subKind")
 		var tgt := UIKit.s(prompt, "target")
-		var rej := UIKit.btn("婉拒", "prompt.reject", "default", 13, 36.0)
+		var rej := UIKit.btn("婉拒", "prompt.reject", "default", 15, 46.0)
 		rej.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rej.pressed.connect(func() -> void: UIKit.act("prompt_decide", "%s:%s" % [sub_k, tgt], 0))
-		var acc := UIKit.btn("同意", "prompt.accept", "gold", 13, 36.0)
+		var acc := UIKit.btn("同意", "prompt.accept", "gold", 15, 46.0)
 		acc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		acc.pressed.connect(func() -> void: UIKit.act("prompt_decide", "%s:%s" % [sub_k, tgt], 1))
 		row.add_child(rej)
 		row.add_child(acc)
 	else:
-		var can := UIKit.btn("取消", "prompt.cancel", "default", 13, 36.0)
+		var can := UIKit.btn("取消", "prompt.cancel", "default", 15, 46.0)
 		can.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		can.pressed.connect(func() -> void: UIKit.act("modal_cancel"))
-		var cfm := UIKit.btn("确定", "prompt.confirm", "gold", 13, 36.0)
+		var cfm := UIKit.btn("确定", "prompt.confirm", "gold", 15, 46.0)
 		cfm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cfm.pressed.connect(func() -> void:
 			if p_kind == "input":
