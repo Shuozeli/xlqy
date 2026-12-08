@@ -1,0 +1,39 @@
+{
+  "name": "xlqy-player-dashboard-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Player activity dashboard page (React + Mantine); reads the FlatBuffers report of ops/player-dashboard.",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm run typecheck && vite build && node scripts/no-json-gate.mjs dist",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "check": "pnpm run typecheck && vitest run && vite build && node scripts/no-json-gate.mjs dist"
+  },
+  "dependencies": {
+    "@mantine/charts": "9.7.5",
+    "@mantine/core": "9.7.5",
+    "@mantine/hooks": "9.7.5",
+    "@tabler/icons-react": "3.50.0",
+    "flatbuffers": "25.9.23",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "5.1.0"
+  }
+}
