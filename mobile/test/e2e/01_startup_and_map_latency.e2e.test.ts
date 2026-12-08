@@ -103,9 +103,15 @@ describe('01 · Cold Startup, Asset Pack HTTP Range, 1:1 Geometry & Fast Map Loa
     expect(background.failed).toBe(0);
     // 杭州城's spawn shows buildings and props: each one in view is drawn from
     // its exported image (map files store `/png/source/image/...` references).
-    const objects = render.map?.objects ?? {};
-    expect(objects.visible).toBeGreaterThan(0);
-    expect(objects.drawn).toBe(objects.visible);
+    // Objects decode in the background, so give the last ones a moment.
+    const objects = await harness.waitUntil(
+      async () => {
+        const o = (await harness.renderReport()).map?.objects;
+        return (o?.visible ?? 0) > 0 && o.drawn === o.visible ? o : null;
+      },
+      5_000,
+      'every map object in view drawn',
+    );
     expect(objects.failed).toBe(0);
     expect(render.map?.textures?.failed ?? 0).toBe(0);
     expect(render.asset_stream?.failures ?? 0).toBe(0);
