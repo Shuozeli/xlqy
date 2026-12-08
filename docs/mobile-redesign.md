@@ -1787,4 +1787,7 @@ APKs load the library from inside the APK and cannot take a logic update.
   The E2E build has no backup mirror, so no suite ever reaches a real host.
   Godot's Android export plugin stops the adb server when it exits, which
   drops every port reverse, so the mirror builds its bundle before it
-  forwards its port and forwards again after each publish.
+  forwards its port and forwards again after each publish. A USB phone
+  reconnects to the restarted adb server a moment later than an emulator,
+  so the mirror waits for the device (`adb wait-for-device`) before it
+  forwards.

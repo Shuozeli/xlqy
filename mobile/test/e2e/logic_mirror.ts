@@ -40,8 +40,10 @@ export class LogicMirror {
     mirror.dist('keyset', '--store', mirror.store, '--root-key', path.join(KEYS, 'root.key'),
       '--release-pub', path.join(KEYS, 'release.key.pub'), '--version', '1');
     // Godot's Android export plugin stops the adb server when it exits,
-    // which drops every port reverse: build the bundle before forwarding.
+    // which drops every port reverse: build the bundle before forwarding,
+    // then wait for a USB phone to reconnect to the restarted server.
     mirror.bundle();
+    harness.waitForDevice();
     mirror.server = await serve(mirror.site, MIRROR_PORT);
     harness.adbReverse(MIRROR_PORT);
     return mirror;
