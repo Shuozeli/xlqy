@@ -24,6 +24,7 @@ var last_back_frame: int = -10
 var deferred_scrolls: Array[String] = []
 var active_ui_touches: Dictionary = {}
 var ui_press_safety_sec: float = 0.0
+var logic_boot_ok_sent := false
 var last_built_sheet: String = ""
 
 var prev_has_shop: bool = false
@@ -231,6 +232,10 @@ func _poll_snapshot_delta() -> void:
 	var raw := str(bridge.poll_snapshot_json(last_rev))
 	if raw == "":
 		return
+	if not logic_boot_ok_sent:
+		# The logic runs: Boot.gd stops counting this version's starts.
+		logic_boot_ok_sent = true
+		bridge.logic_boot_ok()
 
 	var parsed: Variant = JSON.parse_string(raw)
 	if typeof(parsed) != TYPE_DICTIONARY:

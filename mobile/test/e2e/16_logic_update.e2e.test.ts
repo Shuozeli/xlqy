@@ -1,0 +1,122 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MobileDeviceHarness, sleep } from './harness';
+import { LogicMirror } from './logic_mirror';
+
+// Logic updates (docs/mobile-redesign.md §13): the APK keeps its assets, and
+// the game logic (Rust library + scripts) updates from the signed `android`
+// channel without a new APK. The E2E APK ships logic build 1 and trusts the
+// test root key; this suite publishes builds to a local mirror.
+describe('16 · Logic update without a new APK', () => {
+  const harness = new MobileDeviceHarness();
+  let mirror: LogicMirror;
+
+  beforeAll(async () => {
+    await harness.start({
+      recordSlug: 'e2e_16_logic_update',
+      worldJson: {
+        format: 'xlqy-test-world',
+        id: 'mobile/logic-update',
+        random_seed: 261207,
+        clock: { kind: 'system' },
+        accounts: [
+          {
+            id: 'logic01',
+            password: { kind: 'test-default' },
+            characters: [
+              {
+                id: 'logic-hero',
+                name: '更新侠客',
+                archetype: 'fresh-character',
+                profession: 'buddhist',
+                gender: 'male',
+                level: 35,
+                ascension: 0,
+                currencies: { gold: 50000 },
+                location: { map: '杭州城', x: 16605, y: 6309 },
+              },
+            ],
+          },
+        ],
+      },
+    });
+    mirror = await LogicMirror.start(harness);
+  }, 240_000);
+
+  afterAll(async () => {
+    await mirror?.stop();
+    await harness.stop();
+  }, 60_000);
+
+  /** `/health` once the app answers with `want`, across its own restarts. */
+  async function waitForLogic(want: (h: any) => boolean, what: string, timeoutMs = 90_000): Promise<any> {
+    return harness.waitUntil(
+      async () => {
+        try {
+          const h = await harness.health();
+          return h?.ok && h?.ready && want(h) ? h : null;
+        } catch {
+          return null; // restarting
+        }
+      },
+      timeoutMs,
+      what,
+      500,
+    );
+  }
+
+  it('TC-16.1: a newer logic build installs, restarts the app and plays', async () => {
+    // Arrange: the APK runs build 1; the channel offers build 2.
+    mirror.publish(2);
+
+    // Act
+    await harness.launchApp({ clearData: true, skipWaitLogin: true });
+    const health = await waitForLogic((h) => h.logicSeq === 2 && h.logicUpdate === 'latest', 'logic build 2 running');
+    await harness.waitForHud('login.panel', 20_000);
+    await harness.fillInput('login.account', 'logic01');
+    await harness.fillInput('login.password', 'pass1234');
+    await sleep(150);
+    await harness.tapHud('login.submit');
+    await harness.waitForHud('select.enter', 15_000);
+    await harness.tapHud('select.enter');
+    const entered = await harness.waitUntil(
+      async () => {
+        const s = await harness.snap();
+        return s?.inGame && s?.hero?.map === '杭州城' ? true : null;
+      },
+      20_000,
+      'enter 杭州城 on logic build 2',
+    );
+
+    // Assert
+    expect(health.logicSeq).toBe(2);
+    expect(entered).toBe(true);
+    expect(mirror.bootRecord()).toMatch(/seq=2\b[\s\S]*attempts=0/);
+  });
+
+  it('TC-16.2: a build that cannot load falls back to the last good build', async () => {
+    // Arrange: build 3's library is not a shared library.
+    mirror.publish(3, { broken: true });
+
+    // Act: build 2 installs 3 and restarts; Boot marks 3 bad and restarts on 2.
+    await harness.launchApp({ clearData: false, skipWaitLogin: true });
+    const record = await harness.waitUntil(
+      async () => {
+        const text = mirror.bootRecord();
+        return /bad=\[3\]/.test(text) ? text : null;
+      },
+      90_000,
+      'build 3 marked bad',
+      500,
+    );
+    const settled = await waitForLogic(
+      (h) => h.logicSeq === 2 && h.logicUpdate === 'latest',
+      'build 2 running, build 3 skipped',
+    );
+    await harness.waitForHud('login.panel', 20_000);
+
+    // Assert
+    expect(record).toMatch(/seq=2\b/);
+    expect(settled.logicSeq).toBe(2);
+    expect(mirror.bootRecord()).toMatch(/bad=\[3\]/);
+  });
+});

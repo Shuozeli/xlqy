@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="仙侣奇缘2"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/Boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
 run/low_processor_mode=false

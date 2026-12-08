@@ -36,7 +36,7 @@ function resolveFfmpegBin(): string {
   return 'ffmpeg';
 }
 
-function resolveGodotBin(): string {
+export function resolveGodotBin(): string {
   if (process.env.XLQY_GODOT_BIN) return process.env.XLQY_GODOT_BIN;
   const candidates = [
     '/opt/homebrew/bin/godot',
@@ -1085,6 +1085,11 @@ export class MobileDeviceHarness {
     }
     await this.rpcPostJson('/fill_input', { hudId, value });
     await sleep(40);
+  }
+
+  /** The app's `/health`: engine, package, logic build and updater phase. */
+  async health(): Promise<any> {
+    return this.rpcGetJson('/health');
   }
 
   assertNoJsExceptions(): void {

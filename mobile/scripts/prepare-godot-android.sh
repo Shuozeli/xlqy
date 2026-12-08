@@ -117,6 +117,12 @@ tmp_zip="$(mktemp -t xlqy-godot-assets).zip"
 rm -f "$tmp_zip"
 "$godot_bin" --headless --path "$mobile_dir/godot" --import >/dev/null 2>&1 || true
 "$godot_bin" --headless --path "$mobile_dir/godot" --export-pack "Android" "$tmp_zip" >/dev/null
-unzip -qo "$tmp_zip" -d "$mobile_dir/android/app/src/main/assets"
+# -DD: stamp the files with the current time. The export zip stores a fixed
+# 1980 time, so a changed file of the same size (e.g. a renamed scene path in
+# project.binary) looked unchanged to Gradle's incremental asset merge.
+unzip -qo -DD "$tmp_zip" -d "$mobile_dir/android/app/src/main/assets"
+# SPIKE: scenes/Boot.tscn loads the GDExtension after any logic pack, so the
+# engine must not load it at startup.
+: > "$mobile_dir/android/app/src/main/assets/.godot/extension_list.cfg"
 rm -rf "$tmp_zip" "$mobile_dir/android/app/src/main/assets/bin"
 ls -la "$mobile_dir/android/app/src/main/assets/project.binary" "$mobile_dir/android/app/src/main/assets/xlqy.gdextension"
