@@ -252,6 +252,17 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       25_000,
       'portal transition 杭州城 -> 天目山 with map, sprite & switched map BGM ready',
     );
+    // A second map: every 天目山 object in view (trees, rocks, props) is drawn
+    // from its exported image, and none failed to load.
+    await harness.waitUntil(
+      async () => {
+        const objects = (await harness.renderReport()).map?.objects;
+        return (objects?.visible ?? 0) > 0 && objects.drawn === objects.visible ? true : null;
+      },
+      10_000,
+      '天目山 map objects drawn',
+    );
+    expect((await harness.renderReport()).map?.objects?.failed ?? -1).toBe(0);
 
     // TC-03.7: Ground loot drop & pickup via contextual hud.pickup pill
     const bagBeforePickup = ((await harness.snap()).bag.items as any[]).length;

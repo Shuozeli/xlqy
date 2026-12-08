@@ -1588,3 +1588,39 @@ without:
   (`res/xml/data_extraction_rules.xml`): it holds the login resume token.
 - In the background the socket keeps the link and reads every 100 ms instead
   of every 4 ms.
+
+### 12.4 Map drawing
+
+The native client draws the world itself (`world_scene::draw_world`), so it
+must match the desktop client's map rules. What it shares or mirrors:
+
+- **Object images.** Map files store object sprites as the source references
+  `/png/source/image/...` (and `/png/source/tile/...`). The texture cache
+  sends those through the shared `package_assets::relative_path`, which maps
+  them to the exported `img/...` and `tiles/...` files, as on desktop. Effect
+  frames placed as map objects (`/png/source/magic/...`, e.g. portals and
+  聚气) are exported under their own path and load as they are.
+- **Texture budget.** 128 MiB of decoded textures. 杭州城's spawn needs about
+  127 MiB (211 textures) once objects draw; at the old 64 MiB the animated
+  objects' frames were evicted and decoded again every cycle.
+- **Object animation.** The per-object source clocks live in
+  `client/src/game_render/map/object_clock.rs`, compiled by both clients:
+  one frame every `(间隔 + 2) × 40 ms`, frozen far off screen, animating only
+  after the object has been on screen once. While a new frame decodes, the
+  last loaded frame stays on screen.
+- **Camera.** `world_scene::view_geometry` is the one view used for drawing,
+  tap picking and the E2E report. A map narrower or shorter than the view
+  zooms in just enough to fill the screen; the view's top-left stays inside
+  the map (source `KmMap::MoveTo`).
+- **Markers.** Portals show only their destination label, in draw order.
+  The locked target gets the animated `ui/click-marker` ring, hidden for
+  corpses and stealthed targets. There is no ground-tap marker because a
+  ground tap does not walk on the phone (movement is the D-pad).
+
+Deliberate differences: the 20:9 screen is filled (cropped), not letterboxed,
+and pinch zoom reaches 2×. Weather is not drawn yet.
+
+The E2E render report counts what the last frame drew: `map.background`
+(tiles in view / drawn / failed), `map.objects` (objects in view / drawn /
+failed) and every failed texture. Suite 01 requires every tile and object in
+view of 杭州城's spawn to be drawn with none failed; suite 03 checks 天目山.

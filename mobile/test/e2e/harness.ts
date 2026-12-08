@@ -1313,12 +1313,15 @@ export class MobileDeviceHarness {
         if (st?.inGame && r.player?.sprite_drawn && playerReadyMs === null) {
           playerReadyMs = dt;
         }
+        // The scene looks complete: every background tile and every map
+        // object (building, tree, prop) in view is drawn from its image.
+        const objects = r.map?.objects;
         if (
           st?.inGame &&
           r.map?.background?.ready &&
           r.player?.sprite_drawn &&
-          (r.map?.textures?.loaded ?? 0) >= 180 &&
-          (r.map?.textures?.loading ?? 999) <= 6 &&
+          (objects?.visible ?? 0) > 0 &&
+          objects?.drawn === objects?.visible &&
           sceneVisualReadyMs === null
         ) {
           sceneVisualReadyMs = dt;

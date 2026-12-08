@@ -94,8 +94,19 @@ describe('01 · Cold Startup, Asset Pack HTTP Range, 1:1 Geometry & Fast Map Loa
     expect(snap.conn).toBe('live');
     expect(snap.reconnectMsg).toBeNull();
     expect(render.map?.name).toBe('杭州城');
-    expect(render.map?.background?.ready).toBe(true);
-    expect(render.map?.background?.loaded).toBeGreaterThan(50);
+    // Counted by the last drawn frame: every background tile in view is drawn
+    // from its image, and none failed.
+    const background = render.map?.background ?? {};
+    expect(background.ready).toBe(true);
+    expect(background.expected).toBeGreaterThan(0);
+    expect(background.loaded).toBe(background.expected);
+    expect(background.failed).toBe(0);
+    // 杭州城's spawn shows buildings and props: each one in view is drawn from
+    // its exported image (map files store `/png/source/image/...` references).
+    const objects = render.map?.objects ?? {};
+    expect(objects.visible).toBeGreaterThan(0);
+    expect(objects.drawn).toBe(objects.visible);
+    expect(objects.failed).toBe(0);
     expect(render.map?.textures?.failed ?? 0).toBe(0);
     expect(render.asset_stream?.failures ?? 0).toBe(0);
     expect(render.asset_stream?.prefetches ?? 0).toBeGreaterThanOrEqual(2);
