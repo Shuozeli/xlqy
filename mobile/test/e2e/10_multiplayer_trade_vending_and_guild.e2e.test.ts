@@ -346,6 +346,13 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       6_000,
       'guild notice deleted',
     );
+    // The member rows move up once the notice row is gone: wait for the sheet
+    // to report its new layout before tapping a member button by position.
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['guild.notice_del.0'] ? null : true),
+      3_000,
+      'notice row removed from the guild sheet',
+    );
 
     // TC-10.10: Assign Rank ("长老") and Assign Title ("护法先锋")!
     const peerMember = ((await harness.snap()).social.guild.members as any[]).find(

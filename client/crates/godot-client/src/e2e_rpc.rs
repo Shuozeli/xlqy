@@ -1,5 +1,7 @@
 //! Lightweight localhost HTTP automation & telemetry endpoint (`127.0.0.1:<port>`)
-//! enabled ONLY in debug/E2E runs (`--xlqy-e2e-port=19777` / `debug=1` intent extra).
+//! opened ONLY when a test launch asks for it: `--xlqy-e2e-port=<port>`, which a
+//! debuggable APK passes only for the `e2e_port` intent extra. A debug build
+//! started from the launcher never listens.
 //!
 //! Exposes the exact live Godot UI layout (`hudMap`), full `MobileSnapshot`
 //! (`snap`), `renderReport` (0 egui nodes, map/sprite load readiness, viewport
@@ -34,6 +36,14 @@ pub fn is_running() -> bool {
 
 pub fn set_asset_store(store: std::sync::Arc<crate::apk_pack::NativeAssetStore>) {
     *E2E_STORE.lock().unwrap() = Some(store);
+}
+
+/// The Android package serving this port, reported by `/health` so a harness
+/// can refuse to drive any other app that holds the same port.
+static APP_PACKAGE: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new(String::new()));
+
+pub fn set_package(package: String) {
+    *APP_PACKAGE.lock().unwrap() = package;
 }
 
 pub fn take_pending_input_fills() -> Vec<(String, String)> {
@@ -178,6 +188,7 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
                     "ready": ready,
                     "engine": "godot-4.7-native",
                     "release": crate::version_gate::current_release(),
+                    "package": APP_PACKAGE.lock().unwrap().clone(),
                 })
                 .to_string(),
             )

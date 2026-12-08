@@ -528,7 +528,6 @@ export class MobileDeviceHarness {
         '--',
         `--xlqy-ws=ws://127.0.0.1:${this.wsPort}/ws`,
         `--xlqy-e2e-port=${rpcPort}`,
-        '--xlqy-debug=1',
       ];
       if (existsSync(assetsDir)) {
         args.push(`--xlqy-assets-dir=${assetsDir}`);
@@ -847,10 +846,16 @@ export class MobileDeviceHarness {
     );
 
     let rpcReady = false;
+    let otherOwner: string | null = null;
     for (let attempt = 0; attempt < 110; attempt++) {
       try {
-        const h = await this.rpcGetJson<{ ok?: boolean; ready?: boolean }>('/health');
-        if (h?.ok && h?.ready) {
+        const h = await this.rpcGetJson<{ ok?: boolean; ready?: boolean; package?: string }>(
+          '/health',
+        );
+        if (h?.ok && h.package !== APP_PKG) {
+          // Another debug build on the device holds the port: never drive it.
+          otherOwner = h.package || 'an older build';
+        } else if (h?.ok && h?.ready) {
           rpcReady = true;
           break;
         }
@@ -858,6 +863,9 @@ export class MobileDeviceHarness {
         // wait for native Godot E2E HTTP listener
       }
       await sleep(220);
+    }
+    if (!rpcReady && otherOwner) {
+      throw new Error(`E2E port 19777 belongs to ${otherOwner}, not ${APP_PKG}; stop that app first`);
     }
     if (!rpcReady) {
       throw new Error('Failed to connect to native Godot E2E RPC on tcp:19777');
@@ -1313,12 +1321,15 @@ export class MobileDeviceHarness {
         if (st?.inGame && r.player?.sprite_drawn && playerReadyMs === null) {
           playerReadyMs = dt;
         }
+        // The scene looks complete: every background tile and every map
+        // object (building, tree, prop) in view is drawn from its image.
+        const objects = r.map?.objects;
         if (
           st?.inGame &&
           r.map?.background?.ready &&
           r.player?.sprite_drawn &&
-          (r.map?.textures?.loaded ?? 0) >= 180 &&
-          (r.map?.textures?.loading ?? 999) <= 6 &&
+          (objects?.visible ?? 0) > 0 &&
+          objects?.drawn === objects?.visible &&
           sceneVisualReadyMs === null
         ) {
           sceneVisualReadyMs = dt;

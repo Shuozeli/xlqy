@@ -41,6 +41,8 @@ pub mod runtime_config {
 // ── Shared Pure-Rust Client Modules (`client/src/...`) ───────────────────────
 #[path = "../../../src/platform/package_assets/mod.rs"]
 pub mod package_assets;
+#[path = "../../../src/game_render/map/object_clock.rs"]
+pub mod object_clock;
 #[path = "../../../src/corpse_peeling/mod.rs"]
 pub mod corpse_peeling;
 #[path = "../../../src/entity_interaction.rs"]
@@ -228,6 +230,8 @@ pub mod e2e_rpc;
 #[path = "inbound.rs"]
 pub mod platform_inbound;
 pub mod net;
+pub mod fireworks;
+pub mod map_view;
 pub mod tex_cache;
 pub mod version_gate;
 pub mod world_overlays;
@@ -1953,27 +1957,18 @@ impl GameCore {
         }
         let zoom = self.pinch_zoom.unwrap_or(settings_zoom).clamp(0.5, 2.0);
         self.walker.view = movement_sync::WorldView::with_zoom(zoom);
-        let hero_pos = if self.walker.have_pos {
-            self.walker.pos
+        let (hero_pos, drawn) = if self.walker.have_pos {
+            (self.walker.pos, self.walker.display_pos())
         } else {
-            FBS_WORLD
+            let char_pos = FBS_WORLD
                 .lock()
                 .unwrap()
                 .as_ref()
-                .map_or(glam::Vec2::ZERO, |w| glam::Vec2::new(w.char.x as f32, w.char.y as f32))
+                .map_or(glam::Vec2::ZERO, |w| glam::Vec2::new(w.char.x as f32, w.char.y as f32));
+            (char_pos, char_pos)
         };
-        self.walker.camera = hero_pos;
-        if !self.walker.smooth_camera_ready
-            || (self.walker.smooth_camera - hero_pos).length() > 400.0
-        {
-            self.walker.smooth_camera = hero_pos;
-            self.walker.smooth_camera_ready = true;
-        } else if self.model.system_options[ui::SystemOption::SmoothScroll.index()] {
-            let alpha = 1.0 - (-dt.min(0.1) / 0.065).exp();
-            self.walker.smooth_camera = self.walker.smooth_camera.lerp(hero_pos, alpha);
-        } else {
-            self.walker.smooth_camera = hero_pos;
-        }
+        let smooth_scroll = self.model.system_options[ui::SystemOption::SmoothScroll.index()];
+        map_view::follow_camera(&mut self.walker, hero_pos, drawn, smooth_scroll, dt);
     }
 
     fn flush_actions(&mut self, now_ms: u64) {
@@ -2236,7 +2231,7 @@ impl INode for XlqyBridge {
         let mut probe_version: Option<u32> = None;
         let mut force_outdated = false;
         let mut e2e_port: Option<u16> = None;
-        let mut debug_mode = false;
+        let mut app_package = String::new();
 
         let os = Os::singleton();
         let mut all_args = Vec::new();
@@ -2270,8 +2265,8 @@ impl INode for XlqyBridge {
                 force_outdated = true;
             } else if let Some(v) = arg.strip_prefix("--xlqy-e2e-port=") {
                 e2e_port = v.parse::<u16>().ok();
-            } else if arg == "--xlqy-debug=1" || arg == "--xlqy-debug" {
-                debug_mode = true;
+            } else if let Some(v) = arg.strip_prefix("--xlqy-package=") {
+                app_package = v.to_owned();
             }
         }
 
@@ -2340,9 +2335,11 @@ impl INode for XlqyBridge {
             version_gate::start_probe();
         }
 
-        if debug_mode || e2e_port.is_some() {
+        // The E2E control port opens only when a test launch asks for it.
+        if let Some(port) = e2e_port {
             e2e_rpc::set_asset_store(Arc::clone(&store));
-            e2e_rpc::start(e2e_port.unwrap_or(19777));
+            e2e_rpc::set_package(app_package);
+            e2e_rpc::start(port);
         }
 
         self.tex_cache = Some(tex_cache::GodotTextureCache::new(Arc::clone(&store)));
@@ -2436,29 +2433,35 @@ impl XlqyBridge {
         let world_arc = self.core.sync_cached_world();
         let world: &ui::WorldSnapshot = &world_arc;
 
-        let zoom = self.core.walker.view.zoom().clamp(0.5, 2.0);
-        let base_scale = (vp_w / 800.0).max(vp_h / 600.0).max(0.5);
-        let scale = base_scale * zoom;
-        let half_w = (vp_w * 0.5) / scale;
-        let half_h = (vp_h * 0.5) / scale;
         let hero_pos = if self.core.walker.have_pos {
             self.core.walker.pos
         } else {
             glam::Vec2::new(world.char.x as f32, world.char.y as f32)
         };
-        let cam = if self.core.walker.smooth_camera_ready {
-            self.core.walker.smooth_camera
-        } else if self.core.walker.camera != glam::Vec2::ZERO {
-            self.core.walker.camera
-        } else {
-            hero_pos
-        };
+        // The view the last frame was drawn with (`world_scene::draw_world`).
+        let map_view::ViewGeometry {
+            zoom,
+            scale,
+            half_w,
+            half_h,
+            cam,
+        } = map_view::view_geometry(
+            vp_w,
+            vp_h,
+            self.core.walker.view.zoom(),
+            map_view::camera_follow(&self.core.walker, world),
+            self.core.grid.world_w,
+            self.core.grid.world_h,
+        );
+        let tc = self.tex_cache.as_ref();
+        let (failed_textures, prefetches) = tc.map_or((0, 0), |tc| tc.failure_stats());
+        let (loaded, loading, _) = tc.map_or((0, 0, 0), |tc| tc.stats());
+        let failed_keys = tc.map_or_else(Vec::new, |tc| tc.failed_keys(12));
 
         let base_map = world.char.map.split('@').next().unwrap_or(&world.char.map);
         let map_identity_ready =
             in_game && !base_map.is_empty() && self.core.grid.loaded_for == base_map;
         let bg_ready = map_identity_ready && self.core.world_render.map_tiles_loaded;
-        let total_tiles = (self.core.grid.tile_cols * self.core.grid.tile_rows).max(64);
         let player_ready = in_game
             && !world.char.name.is_empty()
             && self.core.world_render.player_sprite_loaded;
@@ -2514,25 +2517,16 @@ impl XlqyBridge {
             "inGame": in_game,
             "loadedMap": self.core.grid.loaded_for,
             "map_name": world.char.map,
-            "map": {
-                "name": world.char.map,
-                "ready": bg_ready,
-                "background": {
-                    "ready": bg_ready,
-                    "expected": total_tiles,
-                    "loaded": if bg_ready { total_tiles } else { 0 },
-                    "loading": if bg_ready { 0 } else { 1 },
-                    "failed": 0,
-                },
-                "textures": {
-                    "loaded": if bg_ready { total_tiles.max(200) } else { 0 },
-                    "loading": 0,
-                    "failed": 0,
-                },
-            },
+            "map": map_view::map_report(
+                &world.char.map,
+                bg_ready,
+                self.core.world_render.map_stats,
+                (loaded, loading, failed_textures),
+                &failed_keys,
+            ),
             "asset_stream": {
-                "failures": 0,
-                "prefetches": 2,
+                "failures": failed_textures,
+                "prefetches": prefetches,
             },
             "camera": {
                 "scale": scale,
@@ -2548,11 +2542,16 @@ impl XlqyBridge {
                     "max_y": cam.y + half_h,
                 },
             },
+            "fireworks": fireworks::report(&self.core.world_render.fireworks, self.core.elapsed_sec),
             "player": {
                 "name": world.char.name,
                 "sprite_drawn": player_ready,
                 "mount_sprite_drawn": world.char.mount && player_ready,
                 "predicted": [hero_pos.x, hero_pos.y],
+                "motion": {
+                    "moving_frames": self.core.world_render.hero_motion.moving_frames,
+                    "frozen_frames": self.core.world_render.hero_motion.frozen_frames,
+                },
                 "moving": self.core.walker.moving,
                 "run_active": self.core.walker.run_active,
             },

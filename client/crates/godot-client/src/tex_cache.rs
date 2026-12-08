@@ -18,9 +18,12 @@ use godot::obj::Gd;
 use godot::prelude::PackedByteArray;
 
 use crate::apk_pack::NativeAssetStore;
-use crate::package_assets::{registry_path, PackageRequest};
+use crate::package_assets::{registry_path, AssetReference, PackageRequest};
 
-const MAX_VRAM_BYTES: usize = 64 * 1024 * 1024;
+/// Decoded texture budget. A city view holds ~110 background tiles and ~50 map
+/// objects, several animated over many frames; at 64 MiB those frames were
+/// evicted and decoded again every animation cycle.
+const MAX_VRAM_BYTES: usize = 128 * 1024 * 1024;
 const MAX_UPLOADS_PER_FRAME: usize = 4;
 const MAX_UPLOAD_BYTES_PER_FRAME: usize = 2_560 * 1024;
 const WORKER_COUNT: usize = 4;
@@ -46,6 +49,8 @@ pub struct GodotTextureCache {
     done_rx: Receiver<Result<DecodedRgba, String>>,
     in_flight: HashSet<String>,
     failed: HashSet<String>,
+    /// Prefetch requests sent to the decoder (E2E render report).
+    prefetched: u64,
     ready: HashMap<String, CachedTex>,
     vram_bytes: usize,
     tick: u64,
@@ -89,16 +94,33 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
         };
     }
 
-    let rel = if let Some(rest) = key.strip_prefix("/static/") {
-        rest.to_owned()
-    } else if let Some(rest) = key.strip_prefix("assets/") {
-        rest.to_owned()
-    } else if let Some(mapped) = registry_path(key) {
-        mapped.to_owned()
-    } else {
-        key.trim_start_matches('/').to_owned()
-    };
+    let rel = fallback_relative(key).ok_or_else(|| key.to_owned())?;
     decode_relative_image(store, key, &rel)
+}
+
+/// Package-relative path of a plain (non-`xlqy://`) texture key.
+///
+/// Map objects store the source references `/png/source/image/...` and
+/// `/png/source/tile/...`; the exported files live under `img/` and `tiles/`.
+/// Those two go through the shared `package_assets::relative_path`; any other
+/// `/png/source/...` reference (effect frames such as `png/source/magic/...`)
+/// is exported under its own path. This is the Bevy client's
+/// `resource_urls::static_image_url`.
+fn fallback_relative(key: &str) -> Option<String> {
+    if let Some(rest) = key.strip_prefix("/static/") {
+        return Some(rest.to_owned());
+    }
+    if let Some(rest) = key.strip_prefix("assets/") {
+        return Some(rest.to_owned());
+    }
+    if let Some(mapped) = registry_path(key) {
+        return Some(mapped.to_owned());
+    }
+    let source = key.trim_start_matches('/');
+    if source.starts_with("png/source/image/") || source.starts_with("png/source/tile/") {
+        return crate::package_assets::relative_path(AssetReference::Static(key)).ok();
+    }
+    Some(source.to_owned())
 }
 
 fn decode_relative_image(
@@ -148,6 +170,7 @@ impl GodotTextureCache {
             done_rx,
             in_flight: HashSet::new(),
             failed: HashSet::new(),
+            prefetched: 0,
             ready: HashMap::new(),
             vram_bytes: 0,
             tick: 0,
@@ -268,6 +291,7 @@ impl GodotTextureCache {
         }
         let owned = raw_key.to_owned();
         self.in_flight.insert(owned.clone());
+        self.prefetched += 1;
         let _ = self.req_tx.send(owned);
     }
 
@@ -275,7 +299,29 @@ impl GodotTextureCache {
         self.ready.contains_key(raw_key)
     }
 
+    /// The key was requested and could not be read or decoded.
+    pub fn is_failed(&self, raw_key: &str) -> bool {
+        self.failed.contains(raw_key)
+    }
+
     pub fn stats(&self) -> (usize, usize, usize) {
         (self.ready.len(), self.in_flight.len(), self.vram_bytes)
     }
+
+    /// Keys that could not be read or decoded, and prefetches sent so far.
+    pub fn failure_stats(&self) -> (usize, u64) {
+        (self.failed.len(), self.prefetched)
+    }
+
+    /// Up to `limit` failed keys, sorted, so a report can name what is missing.
+    pub fn failed_keys(&self, limit: usize) -> Vec<String> {
+        let mut keys: Vec<String> = self.failed.iter().cloned().collect();
+        keys.sort_unstable();
+        keys.truncate(limit);
+        keys
+    }
 }
+
+#[cfg(test)]
+#[path = "tex_cache_tests.rs"]
+mod tests;

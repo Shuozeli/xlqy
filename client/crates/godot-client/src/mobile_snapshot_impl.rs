@@ -1212,18 +1212,17 @@ fn build_minimap_dots(world: &ui::WorldSnapshot, hero_pos: Vec2) -> Vec<Value> {
         .collect()
 }
 
-fn build_minimap_npcs(world: &ui::WorldSnapshot, grid: &MapGrid) -> Vec<Value> {
-    grid.npc_placements
-        .iter()
-        .map(|npc| {
-            let has_task = crate::runtime::inbox::npc_task_marks::mark(&world.char.map, &npc.name)
-                .is_some();
-            json!({
-                "name": npc.name,
-                "x": npc.x,
-                "y": npc.y,
-                "hasTask": has_task,
-            })
+/// The map search list: the source `KmSearchNpc::ShowSearch` rows shared with
+/// the desktop (friendly NPCs only, one row per name). Every placement
+/// (monsters, repeats) was 452 rows in 杭州城 and froze the sheet for ~15 s.
+pub(crate) fn build_minimap_npcs(world: &ui::WorldSnapshot, grid: &MapGrid) -> Vec<Value> {
+    xlqy_core::project_npc_search(&ui::UiModel::default(), &grid.npc_placements)
+        .rows
+        .into_iter()
+        .map(|row| {
+            let has_task =
+                crate::runtime::inbox::npc_task_marks::mark(&world.char.map, &row.name).is_some();
+            json!({ "name": row.name, "x": row.x, "y": row.y, "hasTask": has_task })
         })
         .collect()
 }

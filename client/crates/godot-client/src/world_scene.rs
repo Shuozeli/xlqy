@@ -29,6 +29,7 @@ use xlqy_core::{
 };
 
 use crate::package_assets::frames::{parse_equipment_appearance, player};
+use crate::map_view::{self, MapDrawStats, ViewGeometry};
 use crate::tex_cache::GodotTextureCache;
 use crate::world_overlays::{
     actor_name_visible, actor_overlay_visibility, all_hurt_digit_paths, attached_effect,
@@ -47,8 +48,8 @@ use crate::{ui, ActiveCastPreparation, Actions, CastPreparation, MapGrid, Walker
 
 include!(concat!(env!("OUT_DIR"), "/warrior_ultimate_skills.rs"));
 
-const LOGICAL_WIDTH: f32 = 800.0;
-const LOGICAL_HEIGHT: f32 = 600.0;
+pub(crate) const LOGICAL_WIDTH: f32 = 800.0;
+pub(crate) const LOGICAL_HEIGHT: f32 = 600.0;
 const MARGIN: f32 = 224.0;
 const LOADING_GRID_CELL: f32 = 256.0;
 const VENDING_SIGN_WIDTH: f32 = 119.0;
@@ -277,13 +278,22 @@ pub struct WorldRenderState {
     pub click_marker: Option<(Vec2, u64)>,
     pub screen_fade_alpha: f32,
     pub screen_fade_until_ms: u64,
-    pub fireworks_until_ms: u64,
+    /// 过关特效 show (shared `xlqy_core::fireworks`), on the `now_sec` clock.
+    pub fireworks: xlqy_core::fireworks::FireworksPlayer,
     /// Last actor frame loaded per visual key + body identity so cold walk/turn
     /// frames hold the previous pose smoothly without flickering blank.
     pub fallback_tex: HashMap<String, (String, Gd<ImageTexture>, u32, u32, f32, f32)>,
     pub map_tiles_loaded: bool,
     pub player_sprite_loaded: bool,
     pub visible_sprites_loaded: bool,
+    /// Source per-object animation clocks (shared with the desktop client).
+    pub(crate) object_clocks: crate::object_clock::ObjectClocks,
+    /// Last loaded frame of each `(ground, index)` object, shown while the
+    /// current frame is still decoding so animated objects never blink.
+    pub object_displayed: HashMap<(bool, usize), String>,
+    pub object_clock_sec: Option<f64>,
+    pub map_stats: MapDrawStats,
+    pub hero_motion: map_view::HeroMotionStats,
 }
 
 impl WorldRenderState {
@@ -308,11 +318,7 @@ impl WorldRenderState {
         now_sec: f64,
     ) {
         self.ensure_vfx_manifest();
-        let hero_pos = if walker.have_pos {
-            walker.pos
-        } else {
-            Vec2::new(world.char.x as f32, world.char.y as f32)
-        };
+        let hero_pos = map_view::hero_draw_pos(walker, world);
         let hx_i = hero_pos.x.round() as i32;
         let hy_i = hero_pos.y.round() as i32;
         let local_actor_id = format!("entity/player/{}", world.char.name);
@@ -552,9 +558,8 @@ impl WorldRenderState {
         if now_ms >= self.screen_fade_until_ms {
             self.screen_fade_alpha = (self.screen_fade_alpha - 0.08).max(0.0);
         }
-        if !crate::runtime::inbox::stage_clear::drain().is_empty() {
-            self.fireworks_until_ms = now_ms + 3_500;
-        }
+        self.fireworks
+            .receive(crate::runtime::inbox::stage_clear::drain(), now_sec);
 
         // 6. Overhead 10s speech bubbles (`KmMpc::DrawChat`)
         self.overhead_chat.observe(&world.chat_log, now_sec);
@@ -652,7 +657,7 @@ impl WorldRenderState {
             .get(stage)
     }
 
-    fn measure_text(&mut self, font: &Gd<Font>, text: &str, sz: i32) -> (f32, f32, f32) {
+    pub(crate) fn measure_text(&mut self, font: &Gd<Font>, text: &str, sz: i32) -> (f32, f32, f32) {
         let key = (text.to_owned(), sz);
         if let Some(&cached) = self.text_metrics.get(&key) {
             return cached;
@@ -866,35 +871,29 @@ pub fn draw_world(
         render_state.map_tiles_loaded = false;
         render_state.player_sprite_loaded = false;
         render_state.visible_sprites_loaded = false;
+        render_state.map_stats = MapDrawStats::default();
         return;
     }
 
     render_state.ensure_vfx_manifest();
 
-    let zoom = walker.view.zoom().clamp(0.5, 2.0);
-    let base_scale = (vp_w / LOGICAL_WIDTH).max(vp_h / LOGICAL_HEIGHT).max(0.5);
-    let scale = base_scale * zoom;
-    let half_w = (vp_w * 0.5) / scale;
-    let half_h = (vp_h * 0.5) / scale;
-
-    let hero_pos = if walker.have_pos {
-        walker.pos
-    } else {
-        Vec2::new(world.char.x as f32, world.char.y as f32)
-    };
-    let mut cam = if walker.smooth_camera_ready {
-        walker.smooth_camera
-    } else if walker.camera != Vec2::ZERO {
-        walker.camera
-    } else {
-        hero_pos
-    };
-    if grid.world_w > half_w * 2.0 {
-        cam.x = cam.x.clamp(half_w, grid.world_w - half_w);
-    }
-    if grid.world_h > half_h * 2.0 {
-        cam.y = cam.y.clamp(half_h, grid.world_h - half_h);
-    }
+    let hero_pos = map_view::hero_draw_pos(walker, world);
+    render_state.hero_motion.observe(walker.moving, hero_pos);
+    let view = map_view::view_geometry(
+        vp_w,
+        vp_h,
+        walker.view.zoom(),
+        map_view::camera_follow(walker, world),
+        grid.world_w,
+        grid.world_h,
+    );
+    let ViewGeometry {
+        scale,
+        half_w,
+        half_h,
+        cam,
+        ..
+    } = view;
 
     let center = Vec2::new(vp_w * 0.5, vp_h * 0.5);
     let to_screen = |wx: f32, wy: f32| -> Vector2 {
@@ -912,6 +911,7 @@ pub fn draw_world(
     let base_map = world.char.map.split('@').next().unwrap_or(&world.char.map);
 
     // ── 1. Ground Terrain Tiles ──────────────────────────────────────────────
+    let mut stats = MapDrawStats::default();
     let mut tiles_all_ready = false;
     if grid.loaded_for == base_map
         && grid.tile_cols > 0
@@ -935,6 +935,7 @@ pub fn draw_world(
                 let Some(name) = grid.tile_name(row, col) else {
                     continue;
                 };
+                stats.tiles_expected += 1;
                 let rel = format!("{}/{}.png", grid.tile_base.trim_end_matches('/'), name);
                 let top_left = to_screen(col as f32 * cell_w, row as f32 * cell_h);
                 let rect = Rect2::from_components(
@@ -944,8 +945,12 @@ pub fn draw_world(
                     cell_h * scale + 0.75,
                 );
                 if let Some((tex, _, _)) = tex_cache.get_or_request(&rel) {
+                    stats.tiles_drawn += 1;
                     canvas.draw_texture_rect(&tex.upcast::<Texture2D>(), rect, false);
                 } else {
+                    if tex_cache.is_failed(&rel) {
+                        stats.tiles_failed += 1;
+                    }
                     tiles_all_ready = false;
                     let c = if (row + col) % 2 == 0 {
                         Color::from_rgb(0.11, 0.13, 0.10)
@@ -957,7 +962,12 @@ pub fn draw_world(
             }
         }
     } else if grid.loaded_for == base_map && !grid.img.is_empty() && grid.world_w > 0.0 {
+        stats.tiles_expected += 1;
+        if tex_cache.is_failed(&grid.img) {
+            stats.tiles_failed += 1;
+        }
         if let Some((tex, _, _)) = tex_cache.get_or_request(&grid.img) {
+            stats.tiles_drawn += 1;
             tiles_all_ready = true;
             let tl = to_screen(0.0, 0.0);
             let rect =
@@ -1001,7 +1011,8 @@ pub fn draw_world(
     }
 
     // ── 2. Ground-layer Scene Props (`obj_ground`) ───────────────────────────
-    for obj in &grid.obj_ground {
+    map_view::advance_object_clocks(render_state, grid, &view, now_sec);
+    for (idx, obj) in grid.obj_ground.iter().enumerate() {
         let Some((x1, y1, x2, y2)) = scene_object_rect(obj) else {
             continue;
         };
@@ -1011,35 +1022,24 @@ pub fn draw_world(
         if obj.sprite.is_empty() {
             continue;
         }
-        let sprite_key = animated_obj_sprite(
-            &obj.sprite,
-            obj.frame_count,
-            obj.frame_interval.clamp(40, 2_000) as u16,
-            now_ms,
-        );
-        if let Some((tex, _, _)) = tex_cache.get_or_request(&sprite_key) {
+        if let Some(tex) =
+            map_view::object_texture(render_state, tex_cache, &mut stats, (true, idx), obj)
+        {
             let tl = to_screen(x1, y1);
             let rect = Rect2::from_components(tl.x, tl.y, (x2 - x1) * scale, (y2 - y1) * scale);
             canvas.draw_texture_rect(&tex.upcast::<Texture2D>(), rect, false);
         }
     }
 
-    // Target ground ring under locked monster/NPC/player
-    if let Some(tid) = model.locked_target_id.as_deref() {
-        if let Some((idx, _)) = world.entities.iter().enumerate().find(|(_, e)| e.id == tid) {
-            let tpos = remote_positions
-                .get(idx)
-                .map(|p| Vec2::new(p.x, p.y))
-                .unwrap_or_else(|| {
-                    let e = &world.entities[idx];
-                    Vec2::new(e.x as f32, e.y as f32)
-                });
-            let lift = remote_lifts.get(idx).copied().unwrap_or(0) as f32;
-            let sp = to_screen(tpos.x, tpos.y + lift);
-            canvas.draw_circle(sp, 20.0 * scale, Color::from_rgba(1.0, 0.28, 0.22, 0.36));
-            canvas.draw_circle(sp, 14.0 * scale, Color::from_rgba(1.0, 0.82, 0.30, 0.48));
-        }
-    }
+    map_view::draw_target_ring(
+        canvas,
+        tex_cache,
+        (world, remote_positions, remote_lifts),
+        model.locked_target_id.as_deref(),
+        &to_screen,
+        scale,
+        now_ms,
+    );
 
     // ── 3. `KmMapDraw::InsertObj` (`KmQuad::Compare`) Painter Order ──────────
     let hide_nearby_players = model.system_options[ui::SystemOption::HideNearbyPlayers.index()];
@@ -1238,13 +1238,13 @@ pub fn draw_world(
                 let obj = &grid.obj_scene[idx];
                 if let Some((x1, y1, x2, y2)) = scene_object_rect(obj) {
                     if !obj.sprite.is_empty() {
-                        let key = animated_obj_sprite(
-                            &obj.sprite,
-                            obj.frame_count,
-                            obj.frame_interval.clamp(40, 2_000) as u16,
-                            now_ms,
-                        );
-                        if let Some((tex, _, _)) = tex_cache.get_or_request(&key) {
+                        if let Some(tex) = map_view::object_texture(
+                            render_state,
+                            tex_cache,
+                            &mut stats,
+                            (false, idx),
+                            obj,
+                        ) {
                             let tl = to_screen(x1, y1);
                             canvas.draw_texture_rect(
                                 &tex.upcast::<Texture2D>(),
@@ -1261,26 +1261,20 @@ pub fn draw_world(
                 }
             }
             OrderedItem::World(DrawableKind::Portal(idx)) => {
+                // Like the desktop client: only the destination label, centred
+                // on the portal and painted in the shared draw order.
                 let portal = &world.portals[idx];
-                let sp = to_screen(portal.x as f32, portal.y as f32);
-                let pulse = 0.55 + 0.35 * ((now_sec * 3.5).sin() as f32 * 0.5 + 0.5);
-                canvas.draw_circle(
-                    sp,
-                    20.0 * scale,
-                    Color::from_rgba(0.52, 0.42, 0.88, pulse * 0.38),
-                );
-                canvas.draw_circle(
-                    sp,
-                    10.0 * scale,
-                    Color::from_rgba(0.80, 0.70, 0.95, pulse * 0.72),
-                );
-                overlays.push(QueuedOverlay::CenteredLabel {
-                    wx: portal.x as f32,
-                    wy: portal.y as f32,
-                    text: xlqy_core::tr!("传送 · {}", portal.to),
-                    color: Color::from_rgb(0.80, 0.70, 0.95),
-                    font_px: font_px_12,
-                });
+                if let Some(f) = font {
+                    let sp = to_screen(portal.x as f32, portal.y as f32);
+                    map_view::draw_portal_label(
+                        canvas,
+                        f,
+                        render_state,
+                        sp,
+                        &portal.to,
+                        font_px_12,
+                    );
+                }
             }
             OrderedItem::World(DrawableKind::LocalPlayer) => {
                 let mounted = world.char.mount && world.char.mount_sprite.is_some();
@@ -1862,26 +1856,15 @@ pub fn draw_world(
         }
     }
 
-    // ── 6. Celebration Fireworks & Screen Fade ───────────────────────────────
-    if now_ms < render_state.fireworks_until_ms {
-        let rem = (render_state.fireworks_until_ms - now_ms) as f32 / 3_500.0;
-        for i in 0..6 {
-            let angle = (i as f32) * 1.047 + now_sec as f32 * 2.3;
-            let rx = vp_w * (0.22 + 0.11 * (i as f32)) + angle.cos() * 24.0;
-            let ry = vp_h * 0.28 + angle.sin() * 18.0;
-            canvas.draw_circle(
-                Vector2::new(rx, ry),
-                14.0 * (1.2 - rem * 0.5),
-                Color::from_rgba(1.0, 0.78, 0.28, rem * 0.65),
-            );
-        }
-    }
+    // ── 6. Screen Fade, then 过关特效 Fireworks above it ──────────────────────
     if render_state.screen_fade_alpha > 0.01 {
         canvas.draw_rect(
             Rect2::from_components(0.0, 0.0, vp_w, vp_h),
             Color::from_rgba(0.0, 0.0, 0.0, render_state.screen_fade_alpha),
         );
     }
+    crate::fireworks::draw(canvas, font, render_state, (vp_w, vp_h), now_sec);
+    render_state.map_stats = stats;
 }
 
 fn draw_ground_shadow(
@@ -1993,19 +1976,6 @@ fn draw_npc_task_mark(
             Rect2::from_components(center_sp.x - sz * 0.5, center_sp.y - sz * 0.5, sz, sz),
             false,
         );
-    }
-}
-
-fn animated_obj_sprite(base: &str, frame_count: u16, frame_ms: u16, now_ms: u64) -> String {
-    if frame_count <= 1 {
-        return base.to_owned();
-    }
-    let step_ms = u64::from(frame_ms.max(60));
-    let idx = ((now_ms / step_ms) % u64::from(frame_count)) as usize;
-    if let Some(prefix) = base.strip_suffix("_f000.png") {
-        format!("{prefix}_f{idx:03}.png")
-    } else {
-        base.to_owned()
     }
 }
 
@@ -2178,30 +2148,14 @@ pub fn handle_world_tap(
         return;
     }
 
-    let zoom = walker.view.zoom().clamp(0.5, 2.0);
-    let base_scale = (vp_w / LOGICAL_WIDTH).max(vp_h / LOGICAL_HEIGHT).max(0.5);
-    let scale = base_scale * zoom;
-    let half_w = (vp_w * 0.5) / scale;
-    let half_h = (vp_h * 0.5) / scale;
-
-    let hero_pos = if walker.have_pos {
-        walker.pos
-    } else {
-        Vec2::new(world.char.x as f32, world.char.y as f32)
-    };
-    let mut cam = if walker.smooth_camera_ready {
-        walker.smooth_camera
-    } else if walker.camera != Vec2::ZERO {
-        walker.camera
-    } else {
-        hero_pos
-    };
-    if grid.world_w > half_w * 2.0 {
-        cam.x = cam.x.clamp(half_w, grid.world_w - half_w);
-    }
-    if grid.world_h > half_h * 2.0 {
-        cam.y = cam.y.clamp(half_h, grid.world_h - half_h);
-    }
+    let ViewGeometry { scale, cam, .. } = map_view::view_geometry(
+        vp_w,
+        vp_h,
+        walker.view.zoom(),
+        map_view::camera_follow(walker, world),
+        grid.world_w,
+        grid.world_h,
+    );
 
     let wx = cam.x + (sx - vp_w * 0.5) / scale;
     let wy = cam.y + (sy - vp_h * 0.5) / scale;
