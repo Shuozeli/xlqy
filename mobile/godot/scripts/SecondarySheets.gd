@@ -596,6 +596,20 @@ func sync_map_live(snap: Dictionary) -> bool:
 	active_map_canvas.queue_redraw()
 	return true
 
+## Map search rows: button height and row pitch (height + 5 px gap).
+const MAP_ROW_H := 44.0
+const MAP_ROW_STEP := 49.0
+
+## Remove one list row and its HUD tag (virtualized map search list).
+func _drop_row(row: Control) -> void:
+	var removed := UIKit._untag_subtree(row, PackedStringArray(), true)
+	if UIKit.bridge != null and not removed.is_empty():
+		UIKit.bridge.remove_hud_keys(removed)
+	if row.get_parent() != null:
+		row.get_parent().remove_child(row)
+	row.queue_free()
+	UIKit.layout_dirty = true
+
 func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var mm := UIKit.dict(snap, "minimap")
@@ -628,12 +642,50 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 	split.add_child(rv)
 
 	var f_in := UIKit.line_edit(map_filter, "搜索本图人物 / 传送阵…", "map.filter", false, 36.0)
-	var list_box := VBoxContainer.new()
+	var l_sc := ScrollContainer.new()
+	l_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	l_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list_box := Control.new()
 	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_box.add_theme_constant_override("separation", 5)
+	l_sc.add_child(list_box)
+	# Row data for the whole list; only the rows inside the scroll view exist
+	# as buttons. 杭州城 lists 346 NPCs, and building them all at once froze
+	# the phone for ~11 s.
+	var rows: Array = []
+	var shown: Dictionary = {}
+
+	var refresh_rows := func() -> void:
+		if not is_instance_valid(l_sc):
+			return
+		var top := float(l_sc.scroll_vertical)
+		var first := maxi(0, int(top / MAP_ROW_STEP) - 1)
+		var last := mini(rows.size(), int((top + maxf(l_sc.size.y, 400.0)) / MAP_ROW_STEP) + 2)
+		for idx in shown.keys():
+			if idx < first or idx >= last:
+				_drop_row(shown[idx])
+				shown.erase(idx)
+		for idx in range(first, last):
+			if shown.has(idx):
+				continue
+			var row: Dictionary = rows[idx]
+			var b := UIKit.btn(row["text"], row["hud"], "default", 14, MAP_ROW_H)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.set_anchors_preset(Control.PRESET_TOP_WIDE)
+			b.offset_top = idx * MAP_ROW_STEP
+			b.offset_bottom = idx * MAP_ROW_STEP + MAP_ROW_H
+			var act: Callable = row["act"]
+			b.pressed.connect(func() -> void:
+				act.call()
+				on_close.call()
+			)
+			list_box.add_child(b)
+			shown[idx] = b
 
 	var rebuild_list := func(flt: String) -> void:
-		UIKit.clear_children(list_box)
+		for idx in shown.keys():
+			_drop_row(shown[idx])
+		shown.clear()
+		rows.clear()
 		var q := flt.strip_edges()
 		var portals := UIKit.arr(mm, "portals")
 		for pi in range(portals.size()):
@@ -643,40 +695,36 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 				continue
 			var px := UIKit.i(p, "x")
 			var py := UIKit.i(p, "y")
-			var pb := UIKit.btn("🌀 前往：%s (%d,%d)" % [to_s, px, py], "map.portal.%d" % pi, "default", 14, 44.0)
-			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			pb.pressed.connect(func() -> void:
-				UIKit.act("walk_to", "", px, py)
-				on_close.call()
-			)
-			list_box.add_child(pb)
-
-		var npcs := UIKit.arr(mm, "npcs")
+			rows.append({
+				"text": "🌀 前往：%s (%d,%d)" % [to_s, px, py],
+				"hud": "map.portal.%d" % pi,
+				"act": func() -> void: UIKit.act("walk_to", "", px, py),
+			})
 		var vis_idx := 0
-		for n_v in npcs:
+		for n_v in UIKit.arr(mm, "npcs"):
 			var npc: Dictionary = n_v
 			var nname := UIKit.s(npc, "name")
 			if q != "" and not nname.contains(q):
 				continue
 			var nx := UIKit.i(npc, "x")
 			var ny := UIKit.i(npc, "y")
-			var nb := UIKit.btn("%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname], "map.npc.%d" % vis_idx, "default", 14, 44.0)
-			nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			nb.pressed.connect(func() -> void:
-				UIKit.act("auto_find_npc", nname, nx, ny)
-				on_close.call()
-			)
-			list_box.add_child(nb)
+			rows.append({
+				"text": "%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname],
+				"hud": "map.npc.%d" % vis_idx,
+				"act": func() -> void: UIKit.act("auto_find_npc", nname, nx, ny),
+			})
 			vis_idx += 1
+		list_box.custom_minimum_size = Vector2(0, rows.size() * MAP_ROW_STEP)
+		l_sc.scroll_vertical = 0
+		refresh_rows.call()
 
 	f_in.text_changed.connect(func(v: String) -> void:
 		map_filter = v
 		rebuild_list.call(v)
 	)
+	l_sc.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: refresh_rows.call())
+	l_sc.resized.connect(refresh_rows)
 	rv.add_child(f_in)
-	var l_sc := ScrollContainer.new()
-	l_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	l_sc.add_child(list_box)
 	rv.add_child(l_sc)
 	rebuild_list.call(map_filter)
 

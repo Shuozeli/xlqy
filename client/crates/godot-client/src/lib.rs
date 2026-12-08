@@ -230,6 +230,7 @@ pub mod e2e_rpc;
 #[path = "inbound.rs"]
 pub mod platform_inbound;
 pub mod net;
+pub mod fireworks;
 pub mod map_view;
 pub mod tex_cache;
 pub mod version_gate;
@@ -1956,27 +1957,18 @@ impl GameCore {
         }
         let zoom = self.pinch_zoom.unwrap_or(settings_zoom).clamp(0.5, 2.0);
         self.walker.view = movement_sync::WorldView::with_zoom(zoom);
-        let hero_pos = if self.walker.have_pos {
-            self.walker.pos
+        let (hero_pos, drawn) = if self.walker.have_pos {
+            (self.walker.pos, self.walker.display_pos())
         } else {
-            FBS_WORLD
+            let char_pos = FBS_WORLD
                 .lock()
                 .unwrap()
                 .as_ref()
-                .map_or(glam::Vec2::ZERO, |w| glam::Vec2::new(w.char.x as f32, w.char.y as f32))
+                .map_or(glam::Vec2::ZERO, |w| glam::Vec2::new(w.char.x as f32, w.char.y as f32));
+            (char_pos, char_pos)
         };
-        self.walker.camera = hero_pos;
-        if !self.walker.smooth_camera_ready
-            || (self.walker.smooth_camera - hero_pos).length() > 400.0
-        {
-            self.walker.smooth_camera = hero_pos;
-            self.walker.smooth_camera_ready = true;
-        } else if self.model.system_options[ui::SystemOption::SmoothScroll.index()] {
-            let alpha = 1.0 - (-dt.min(0.1) / 0.065).exp();
-            self.walker.smooth_camera = self.walker.smooth_camera.lerp(hero_pos, alpha);
-        } else {
-            self.walker.smooth_camera = hero_pos;
-        }
+        let smooth_scroll = self.model.system_options[ui::SystemOption::SmoothScroll.index()];
+        map_view::follow_camera(&mut self.walker, hero_pos, drawn, smooth_scroll, dt);
     }
 
     fn flush_actions(&mut self, now_ms: u64) {
@@ -2239,7 +2231,7 @@ impl INode for XlqyBridge {
         let mut probe_version: Option<u32> = None;
         let mut force_outdated = false;
         let mut e2e_port: Option<u16> = None;
-        let mut debug_mode = false;
+        let mut app_package = String::new();
 
         let os = Os::singleton();
         let mut all_args = Vec::new();
@@ -2273,8 +2265,8 @@ impl INode for XlqyBridge {
                 force_outdated = true;
             } else if let Some(v) = arg.strip_prefix("--xlqy-e2e-port=") {
                 e2e_port = v.parse::<u16>().ok();
-            } else if arg == "--xlqy-debug=1" || arg == "--xlqy-debug" {
-                debug_mode = true;
+            } else if let Some(v) = arg.strip_prefix("--xlqy-package=") {
+                app_package = v.to_owned();
             }
         }
 
@@ -2343,9 +2335,11 @@ impl INode for XlqyBridge {
             version_gate::start_probe();
         }
 
-        if debug_mode || e2e_port.is_some() {
+        // The E2E control port opens only when a test launch asks for it.
+        if let Some(port) = e2e_port {
             e2e_rpc::set_asset_store(Arc::clone(&store));
-            e2e_rpc::start(e2e_port.unwrap_or(19777));
+            e2e_rpc::set_package(app_package);
+            e2e_rpc::start(port);
         }
 
         self.tex_cache = Some(tex_cache::GodotTextureCache::new(Arc::clone(&store)));
@@ -2548,11 +2542,16 @@ impl XlqyBridge {
                     "max_y": cam.y + half_h,
                 },
             },
+            "fireworks": fireworks::report(&self.core.world_render.fireworks, self.core.elapsed_sec),
             "player": {
                 "name": world.char.name,
                 "sprite_drawn": player_ready,
                 "mount_sprite_drawn": world.char.mount && player_ready,
                 "predicted": [hero_pos.x, hero_pos.y],
+                "motion": {
+                    "moving_frames": self.core.world_render.hero_motion.moving_frames,
+                    "frozen_frames": self.core.world_render.hero_motion.frozen_frames,
+                },
                 "moving": self.core.walker.moving,
                 "run_active": self.core.walker.run_active,
             },

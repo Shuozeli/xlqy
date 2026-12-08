@@ -278,7 +278,8 @@ pub struct WorldRenderState {
     pub click_marker: Option<(Vec2, u64)>,
     pub screen_fade_alpha: f32,
     pub screen_fade_until_ms: u64,
-    pub fireworks_until_ms: u64,
+    /// 过关特效 show (shared `xlqy_core::fireworks`), on the `now_sec` clock.
+    pub fireworks: xlqy_core::fireworks::FireworksPlayer,
     /// Last actor frame loaded per visual key + body identity so cold walk/turn
     /// frames hold the previous pose smoothly without flickering blank.
     pub fallback_tex: HashMap<String, (String, Gd<ImageTexture>, u32, u32, f32, f32)>,
@@ -292,6 +293,7 @@ pub struct WorldRenderState {
     pub object_displayed: HashMap<(bool, usize), String>,
     pub object_clock_sec: Option<f64>,
     pub map_stats: MapDrawStats,
+    pub hero_motion: map_view::HeroMotionStats,
 }
 
 impl WorldRenderState {
@@ -316,11 +318,7 @@ impl WorldRenderState {
         now_sec: f64,
     ) {
         self.ensure_vfx_manifest();
-        let hero_pos = if walker.have_pos {
-            walker.pos
-        } else {
-            Vec2::new(world.char.x as f32, world.char.y as f32)
-        };
+        let hero_pos = map_view::hero_draw_pos(walker, world);
         let hx_i = hero_pos.x.round() as i32;
         let hy_i = hero_pos.y.round() as i32;
         let local_actor_id = format!("entity/player/{}", world.char.name);
@@ -560,9 +558,8 @@ impl WorldRenderState {
         if now_ms >= self.screen_fade_until_ms {
             self.screen_fade_alpha = (self.screen_fade_alpha - 0.08).max(0.0);
         }
-        if !crate::runtime::inbox::stage_clear::drain().is_empty() {
-            self.fireworks_until_ms = now_ms + 3_500;
-        }
+        self.fireworks
+            .receive(crate::runtime::inbox::stage_clear::drain(), now_sec);
 
         // 6. Overhead 10s speech bubbles (`KmMpc::DrawChat`)
         self.overhead_chat.observe(&world.chat_log, now_sec);
@@ -880,11 +877,8 @@ pub fn draw_world(
 
     render_state.ensure_vfx_manifest();
 
-    let hero_pos = if walker.have_pos {
-        walker.pos
-    } else {
-        Vec2::new(world.char.x as f32, world.char.y as f32)
-    };
+    let hero_pos = map_view::hero_draw_pos(walker, world);
+    render_state.hero_motion.observe(walker.moving, hero_pos);
     let view = map_view::view_geometry(
         vp_w,
         vp_h,
@@ -1862,26 +1856,14 @@ pub fn draw_world(
         }
     }
 
-    // ── 6. Celebration Fireworks & Screen Fade ───────────────────────────────
-    if now_ms < render_state.fireworks_until_ms {
-        let rem = (render_state.fireworks_until_ms - now_ms) as f32 / 3_500.0;
-        for i in 0..6 {
-            let angle = (i as f32) * 1.047 + now_sec as f32 * 2.3;
-            let rx = vp_w * (0.22 + 0.11 * (i as f32)) + angle.cos() * 24.0;
-            let ry = vp_h * 0.28 + angle.sin() * 18.0;
-            canvas.draw_circle(
-                Vector2::new(rx, ry),
-                14.0 * (1.2 - rem * 0.5),
-                Color::from_rgba(1.0, 0.78, 0.28, rem * 0.65),
-            );
-        }
-    }
+    // ── 6. Screen Fade, then 过关特效 Fireworks above it ──────────────────────
     if render_state.screen_fade_alpha > 0.01 {
         canvas.draw_rect(
             Rect2::from_components(0.0, 0.0, vp_w, vp_h),
             Color::from_rgba(0.0, 0.0, 0.0, render_state.screen_fade_alpha),
         );
     }
+    crate::fireworks::draw(canvas, font, render_state, (vp_w, vp_h), now_sec);
     render_state.map_stats = stats;
 }
 

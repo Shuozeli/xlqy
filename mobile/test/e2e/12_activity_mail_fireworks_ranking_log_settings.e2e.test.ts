@@ -92,6 +92,15 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.debugSimPost(
       `/debug/simulation/stage/clear?map=${encodeURIComponent('杭州城')}&activity=0&stage=1&stages=10&finished=false&title=${encodeURIComponent('通天塔第1层')}`,
     );
+    // The shared 过关特效 show plays: rockets and sparks plus the title banner.
+    await harness.waitUntil(
+      async () => {
+        const fx = (await harness.renderReport()).fireworks;
+        return fx?.playing && fx.title === '通天塔第1层' && fx.sparks > 6 ? true : null;
+      },
+      3_000,
+      'stage-clear fireworks with sparks and the 通天塔第1层 banner',
+    );
     await harness.debugSimPost(
       `/debug/simulation/mailbox/send?name=${encodeURIComponent('九州巡察使')}&title=${encodeURIComponent('首通飞鸽奖')}&item=${encodeURIComponent('金创药')}&count=2&gold=5000`,
     );

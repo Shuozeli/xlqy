@@ -3,7 +3,9 @@ use xlqy_core::RemoteMotionPoint;
 
 use super::geometry::MAX_ZOOM;
 use super::markers::locked_target_ground_position;
-use super::{map_report, view_geometry, MapDrawStats};
+use super::{
+    follow_camera, hero_draw_pos, map_report, view_geometry, HeroMotionStats, MapDrawStats,
+};
 use crate::object_clock::{object_sprite, ObjectClocks, Window};
 use crate::ui;
 
@@ -176,4 +178,148 @@ fn the_map_report_counts_what_the_frame_drew() {
         report["textures"]["failed_keys"][0],
         "/png/source/image/x_f000.png"
     );
+}
+
+/// A hero halfway between two 40 ms movement ticks, walking east.
+fn walker_mid_tick() -> crate::Walker {
+    let mut walker = crate::Walker::default();
+    walker.have_pos = true;
+    walker.prev_tick_pos = Vec2::new(100.0, 100.0);
+    walker.pos = Vec2::new(110.0, 100.0);
+    walker.tick_carry = 0.02;
+    walker.tick_interpolating = true;
+    walker
+}
+
+#[test]
+fn the_hero_is_drawn_between_movement_ticks() {
+    // Arrange
+    let walker = walker_mid_tick();
+
+    // Act
+    let drawn = hero_draw_pos(&walker, &ui::WorldSnapshot::default());
+
+    // Assert: not the tick position (110, 100) it jumps to every 40 ms.
+    assert_eq!(drawn, Vec2::new(105.0, 100.0));
+}
+
+#[test]
+fn without_smooth_scroll_the_camera_sits_on_the_drawn_hero() {
+    // Arrange
+    let mut walker = walker_mid_tick();
+    walker.smooth_camera = Vec2::new(104.0, 100.0);
+    walker.smooth_camera_ready = true;
+    let drawn = hero_draw_pos(&walker, &ui::WorldSnapshot::default());
+
+    // Act
+    follow_camera(&mut walker, Vec2::new(110.0, 100.0), drawn, false, 0.016);
+
+    // Assert
+    assert_eq!(walker.smooth_camera, Vec2::new(105.0, 100.0));
+    assert_eq!(walker.camera, Vec2::new(110.0, 100.0));
+}
+
+#[test]
+fn the_camera_snaps_to_the_hero_after_a_long_jump() {
+    // Arrange: a portal moved the hero 1000 px.
+    let mut walker = crate::Walker::default();
+    walker.smooth_camera = Vec2::ZERO;
+    walker.smooth_camera_ready = true;
+    let drawn = Vec2::new(1_000.0, 0.0);
+
+    // Act
+    follow_camera(&mut walker, drawn, drawn, true, 0.016);
+
+    // Assert
+    assert_eq!(walker.smooth_camera, drawn);
+}
+
+#[test]
+fn a_hero_that_moves_only_on_ticks_counts_frozen_frames() {
+    // Arrange: 60 Hz frames, position advancing every 40 ms (2-3-2-3 cadence).
+    let mut stats = HeroMotionStats::default();
+    let ticks = [0.0, 0.0, 8.0, 8.0, 8.0, 16.0, 16.0, 24.0];
+
+    // Act
+    for x in ticks {
+        stats.observe(true, Vec2::new(x, 0.0));
+    }
+
+    // Assert
+    assert_eq!((stats.moving_frames, stats.frozen_frames), (7, 4));
+}
+
+#[test]
+fn standing_still_is_not_judder() {
+    // Arrange
+    let mut stats = HeroMotionStats::default();
+
+    // Act
+    for _ in 0..5 {
+        stats.observe(false, Vec2::new(10.0, 10.0));
+    }
+
+    // Assert
+    assert_eq!((stats.moving_frames, stats.frozen_frames), (0, 0));
+}
+
+#[test]
+fn the_map_search_lists_each_friendly_npc_once() {
+    // Arrange: a vendor placed twice and a monster spawn.
+    let placement = |name: &str, x, behavior| xlqy_core::MapNpcPlacement {
+        name: name.into(),
+        x,
+        y: 100,
+        behavior,
+    };
+    let grid = crate::MapGrid {
+        npc_placements: vec![
+            placement("小贩", 10, xlqy_core::MapNpcBehavior::Friendly),
+            placement("野狼", 20, xlqy_core::MapNpcBehavior::ActiveEnemy),
+            placement("小贩", 30, xlqy_core::MapNpcBehavior::Friendly),
+        ],
+        ..Default::default()
+    };
+
+    // Act
+    let rows =
+        crate::mobile_snapshot_impl::build_minimap_npcs(&ui::WorldSnapshot::default(), &grid);
+
+    // Assert: the source search list keeps the first placement of each name.
+    let names: Vec<(String, i64)> = rows
+        .iter()
+        .map(|row| {
+            (
+                row["name"].as_str().unwrap().to_owned(),
+                row["x"].as_i64().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(names, [("小贩".to_owned(), 10)]);
+}
+
+#[test]
+fn a_stage_clear_plays_the_shared_fireworks_show() {
+    // Arrange
+    let mut player = xlqy_core::fireworks::FireworksPlayer::default();
+    let cleared = xlqy_core::stage_clear::StageCleared {
+        stage: 1,
+        stages: 10,
+        title: "通天塔第1层通关".into(),
+        ..Default::default()
+    };
+    player.receive(
+        [xlqy_core::fireworks::FireworksEvent::Cleared(cleared)],
+        10.0,
+    );
+
+    // Act: one second into the show, and long after it.
+    let playing = crate::fireworks::report(&player, 11.0);
+    let over = crate::fireworks::report(&player, 60.0);
+
+    // Assert
+    assert_eq!(playing["playing"], true);
+    assert_eq!(playing["title"], "通天塔第1层通关");
+    assert!(playing["sparks"].as_u64().unwrap() > 6);
+    assert_eq!(over["playing"], false);
 }

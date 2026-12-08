@@ -67,15 +67,42 @@ pub fn view_geometry(
 }
 
 /// The point the camera follows: the smoothed camera once it is primed, else
-/// the walker camera, else the hero.
+/// the walker camera, else the drawn hero.
 pub fn camera_follow(walker: &Walker, world: &ui::WorldSnapshot) -> Vec2 {
     if walker.smooth_camera_ready {
         walker.smooth_camera
     } else if walker.camera != Vec2::ZERO {
         walker.camera
-    } else if walker.have_pos {
-        walker.pos
+    } else {
+        hero_draw_pos(walker, world)
+    }
+}
+
+/// Where the hero is drawn this frame: between its last two 40 ms movement
+/// ticks (`Walker::display_pos`, as on desktop), so walking moves every
+/// display frame instead of jumping 25 times a second. Game logic (routes,
+/// targeting, taps) keeps the tick position `walker.pos`.
+pub fn hero_draw_pos(walker: &Walker, world: &ui::WorldSnapshot) -> Vec2 {
+    if walker.have_pos {
+        walker.display_pos()
     } else {
         Vec2::new(world.char.x as f32, world.char.y as f32)
+    }
+}
+
+/// One frame of the camera follow. The camera chases the drawn hero (`drawn`)
+/// with a 65 ms ease when 平滑滚屏 is on, sits on it when off, and snaps when
+/// more than 400 px behind (a portal or teleport). `walker.camera` keeps the
+/// tick position `hero`.
+pub fn follow_camera(walker: &mut Walker, hero: Vec2, drawn: Vec2, smooth_scroll: bool, dt: f32) {
+    walker.camera = hero;
+    if !walker.smooth_camera_ready || (walker.smooth_camera - drawn).length() > 400.0 {
+        walker.smooth_camera = drawn;
+        walker.smooth_camera_ready = true;
+    } else if smooth_scroll {
+        let alpha = 1.0 - (-dt.min(0.1) / 0.065).exp();
+        walker.smooth_camera = walker.smooth_camera.lerp(drawn, alpha);
+    } else {
+        walker.smooth_camera = drawn;
     }
 }

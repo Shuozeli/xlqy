@@ -102,6 +102,7 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
     const startSnap = await harness.snap();
     const startX = startSnap.hero.x as number;
     const startY = startSnap.hero.y as number;
+    const motionBefore = (await harness.renderReport()).player?.motion ?? {};
 
     const swipeTask = harness.swipeHud('hud.joystick', 48, 16, 2_200);
     let flickerCount = 0;
@@ -116,6 +117,7 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       expect((r.ui_render_tree?.nodes ?? []).length).toBe(0);
     }
     await swipeTask;
+    const motionAfter = (await harness.renderReport()).player?.motion ?? {};
     await sleep(300);
 
     const movedSnap = await harness.snap();
@@ -123,6 +125,12 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
     expect(sampledFrames).toBe(40);
     expect(flickerCount).toBe(0);
     expect(movedDist).toBeGreaterThan(24);
+    // The drawn hero moves on every display frame while walking, not only on
+    // the 40 ms movement ticks (which would freeze about half the frames).
+    const movingFrames = (motionAfter.moving_frames ?? 0) - (motionBefore.moving_frames ?? 0);
+    const frozenFrames = (motionAfter.frozen_frames ?? 0) - (motionBefore.frozen_frames ?? 0);
+    expect(movingFrames).toBeGreaterThan(30);
+    expect(frozenFrames / movingFrames).toBeLessThan(0.2);
 
     // TC-03.2: Movement direction interrupt mid-walk (interrupt a long eastward walk and reverse west)
     const eastDestX = movedSnap.hero.x + 480;

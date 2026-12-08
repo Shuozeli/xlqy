@@ -70,9 +70,13 @@ class MainActivity : GodotActivity() {
         val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (isDebuggable) {
             val curIntent = intent
-            params.add("--xlqy-debug=1")
-            val e2ePort = curIntent?.getStringExtra("e2e_port")?.takeIf { it.isNotBlank() } ?: "19777"
-            params.add("--xlqy-e2e-port=$e2ePort")
+            // The E2E control port opens only when a test launch asks for it,
+            // so a debug build started from the launcher (such as a test build
+            // that plays on the live server) never listens for commands.
+            curIntent?.getStringExtra("e2e_port")?.takeIf { it.isNotBlank() }?.let {
+                params.add("--xlqy-e2e-port=$it")
+                params.add("--xlqy-package=$packageName")
+            }
 
             curIntent?.getStringExtra("ws")?.takeIf { it.isNotBlank() }?.let {
                 params.add("--xlqy-ws=$it")
