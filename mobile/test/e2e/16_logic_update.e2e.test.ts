@@ -11,6 +11,9 @@ describe('16 · Logic update without a new APK', () => {
   let mirror: LogicMirror;
 
   beforeAll(async () => {
+    // Mirror first: its bundle build restarts adb (see logic_mirror.ts),
+    // which would cut the screen recording `harness.start` begins.
+    mirror = await LogicMirror.start(harness);
     await harness.start({
       recordSlug: 'e2e_16_logic_update',
       worldJson: {
@@ -39,7 +42,6 @@ describe('16 · Logic update without a new APK', () => {
         ],
       },
     });
-    mirror = await LogicMirror.start(harness);
   }, 240_000);
 
   afterAll(async () => {
