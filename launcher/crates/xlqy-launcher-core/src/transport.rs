@@ -83,6 +83,17 @@ pub struct DefaultTransport {
     agent: ureq::Agent,
 }
 
+/// The OS verifier on desktop. On Android it needs a JVM context handed in
+/// over JNI, so the Android logic updater (`crates/godot-client`) trusts the
+/// bundled Mozilla roots instead, as its WebSocket TLS already does.
+fn root_certs() -> ureq::tls::RootCerts {
+    if cfg!(target_os = "android") {
+        ureq::tls::RootCerts::WebPki
+    } else {
+        ureq::tls::RootCerts::PlatformVerifier
+    }
+}
+
 impl DefaultTransport {
     pub fn new() -> Self {
         Self::with_timeouts(CONNECT, FIRST_BYTE, STALL)
@@ -90,9 +101,7 @@ impl DefaultTransport {
 
     /// Custom connect / first-byte / stall limits (tests of slow mirrors).
     pub fn with_timeouts(connect: Duration, first_byte: Duration, stall: Duration) -> Self {
-        let tls = ureq::tls::TlsConfig::builder()
-            .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-            .build();
+        let tls = ureq::tls::TlsConfig::builder().root_certs(root_certs()).build();
         let config = ureq::Agent::config_builder()
             .timeout_resolve(Some(connect))
             .timeout_connect(Some(connect))

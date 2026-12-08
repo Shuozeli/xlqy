@@ -33,6 +33,11 @@ The owner answered §6.9 with "Yes, use defaults":
    streamed map pack; a resource or client change ships as a new APK
    (QQ group). Default atlas scale 0.84 (APK about 650 MB, §8.2); 0.6
    (about 430 MB) only if the device gate's GPU memory forces it.
+   **Revised on 2026-12-07:** the app is not in a store, and the owner
+   requires logic updates without a new APK (「我们不能上架，我们必须要支持逻辑
+   更新，不能重新下apk，asset不会变」). The game logic (the Rust library and
+   the scripts) now updates in place from a signed channel (§13). Assets
+   still never download: they stay in the APK and do not change.
 5. **Origin.** The app origin `https://appassets.androidplatform.net` may be
    added to the production `XLQY_WEB_ORIGINS` through the ops config (never
    through code), so the base64 native socket bridge is removed in M4.
@@ -1539,13 +1544,13 @@ offers the NPCs instead (`ui/world/Talk.tsx`). The owner asked for this on
 
 The phone client is now native: a Godot 4.7 UI (`mobile/godot`) over a Rust
 GDExtension (`client/crates/godot-client`, crate `xlqy-godot`) that reuses the
-shared client crates. There is no WebView and no WASM on the phone. The §0
-distribution rule still holds: the APK is complete, the app never downloads
-anything, and its only network connection is the game WebSocket.
+shared client crates. There is no WebView and no WASM on the phone. The APK
+carries every asset and the app never downloads one; the only download is a
+logic update (§13). Play itself uses only the game WebSocket.
 
 ### 12.1 Emulator E2E
 
-- `mobile/test/e2e/*.e2e.test.ts`, 15 suites, run with
+- `mobile/test/e2e/*.e2e.test.ts`, 16 suites, run with
   `pnpm run test:e2e` in `mobile/` against `emulator-5554`
   (`XLQY_ANDROID_SERIAL`; a physical serial also needs
   `XLQY_ALLOW_PHYSICAL_DEVICE=1`).
@@ -1647,3 +1652,139 @@ The E2E render report counts what the last frame drew: `map.background`
 (tiles in view / drawn / failed), `map.objects` (objects in view / drawn /
 failed) and every failed texture. Suite 01 requires every tile and object in
 view of 杭州城's spawn to be drawn with none failed; suite 03 checks 天目山.
+
+## 13. Logic updates (2026-12-07)
+
+The owner's rule (§0): no store, no new APK for a logic change, assets never
+change. So the APK is split in two:
+
+| Part | Ships in | Changes by |
+|---|---|---|
+| Shell: Android activity, Godot engine, `scenes/Boot.tscn` + `scripts/Boot.gd`, every asset (XLPK shards) | the APK | a new APK only |
+| Logic: `libxlqy_godot.so` (all Rust: protocol, rules, drawing) and the scripts pack (the Godot export of `mobile/godot`) | the APK (its built-in logic), then `files/logic/versions/<seq>/` | a logic update |
+
+### 13.1 Starting a version
+
+`scenes/Boot.tscn` is the main scene. Before any game script runs,
+`Boot.gd` reads `files/logic/state/boot.cfg` (Godot `ConfigFile`):
+
+```text
+[logic]
+seq=12          ; installed version to load, 0 = the APK's logic
+fallback=11     ; version to use when seq fails, 0 = the APK's logic
+bad=[13]        ; versions that failed to boot, never used again
+attempts=0      ; starts of seq that have not got going yet
+```
+
+- For `seq > 0` it loads `versions/<seq>/logic.zip` with
+  `ProjectSettings.load_resource_pack(..., true)`, then the extension
+  `versions/<seq>/xlqy.gdextension`, whose library path is the plain file
+  `libxlqy_godot.so` beside it. Otherwise it loads `res://xlqy.gdextension`.
+  The APK's own `.godot/extension_list.cfg` is empty, so the engine loads no
+  library before Boot decides.
+- Official export templates refuse `--main-pack` from outside the APK, and a
+  library inside a pack cannot be opened (`dlopen` needs a file), hence this
+  layout.
+- Every start counts one attempt before loading. The logic clears the count
+  on its first snapshot from the bridge (not on login, so offline starts do
+  not count against a good version).
+- **Rollback.** A version that fails to load its scripts or library, or that
+  has used `MAX_ATTEMPTS` (2) starts without clearing the count, goes to
+  `bad`. Boot then uses the fallback, else the APK's logic, and restarts the
+  process when the failed load may already have replaced scripts. The
+  APK's logic is always the last fallback, and an update never replaces
+  `Boot.gd`: the APK's Boot runs before any pack is loaded.
+
+### 13.2 Checking and installing
+
+`client/crates/godot-client/src/logic_update/` runs one check per process,
+on Android only, in the background thread `xlqy-logic-update`. It reuses the
+desktop launcher's update code (`xlqy-launcher-core`,
+`docs/installer-launcher-design.md`): root-signed key set, signed channel pointer, signed manifest,
+content-addressed zstd blobs, every digest checked, staged install with a
+journal under `files/logic/`.
+
+- **Channel `android`.** Platforms `android-arm64` and `android-x86_64`
+  (`schema/dist/dist.fbs`). Desktop launchers reject a pointer with a
+  platform they do not know, so Android never shares a desktop channel.
+- **Build-time settings** (the same ones the desktop launcher uses):
+  `XLQY_LAUNCHER_ROOT_KEYS` (trusted root public keys),
+  `XLQY_DEFAULT_BASE_URL` (primary mirror) and optional
+  `XLQY_DEFAULT_BACKUP_BASE_URL`. `scripts/build-release-apk.sh` refuses to
+  run without the first two and `XLQY_LOGIC_SEQ`. Real values live in the
+  private ops config, never in the repository.
+- **APK compatibility.** `xlqy-update.cfg` in the APK records `shell=` (the
+  shell build, `ANDROID_SHELL` in `scripts/pack-apk.mjs`) and `logic_seq=`
+  (the logic build the APK carries). A bundle's
+  `min_launcher_build_seq` means "oldest APK shell it runs on". A newer
+  bundle for a newer shell reports `apk_too_old`, and the phone keeps its
+  logic. Bump `ANDROID_SHELL` whenever the shell changes in a way the logic
+  depends on (Godot version, activity, Boot, assets).
+- **Decision.** A version newer than the running one and not in `bad` is
+  downloaded and installed, then made `seq` in the boot record; the running
+  version becomes the fallback. An installed version that was never started
+  is only activated. The installer keeps only the newest two versions, so
+  after a rollback the bad version is first retired from its state: the
+  running version then stays as the next install's fallback.
+- **Two writers.** The update thread and the main thread (the first
+  snapshot) both change the boot record; each change is one locked
+  load-change-save.
+- **Screens.** The check runs behind the current screen, so a slow or
+  failed check never hides the login. A download at the pregame screens
+  shows the 「正在更新游戏」 card with progress; when it is installed the app
+  restarts itself 1.2 s later (a loaded library cannot be unloaded, so a new
+  process loads the update). Godot strips command-line parameters from
+  intents to an exported activity, so `MainActivity` restarts with its own
+  launch extras, which `getCommandLine()` turns back into the same
+  parameters (the E2E port and server in debug builds). During play the download finishes silently and
+  the next start loads it. When the server rejects the client version and
+  no update can be installed, the outdated screen still asks for the new
+  APK (suite 15).
+- **Status.** The debug E2E `/health` reports `logicSeq` (running logic
+  build) and `logicUpdate` (`off`, `checking`, `downloading`, `latest`,
+  `ready`, `apk_too_old`, `failed`).
+
+### 13.3 Publishing a logic update
+
+```sh
+sh scripts/prepare-godot-android.sh                 # library for both ABIs + scripts
+sh scripts/build-logic-bundle.sh arm64-v8a <tree-arm64>
+sh scripts/build-logic-bundle.sh x86_64    <tree-x86_64>
+xlqy-dist build --store <store> --product game --platform android-arm64 \
+  --version <v> --build-seq <N> --input =<tree-arm64> --min-launcher-build-seq <shell>
+xlqy-dist build ... --platform android-x86_64 ... --input =<tree-x86_64> ...
+xlqy-dist sign --store <store> <store>/pending/game-android-*-<N>.xrm
+xlqy-dist channel --store <store> --channel android \
+  --set game/android-arm64=<N> --set game/android-x86_64=<N>
+xlqy-dist assemble --store <store> --out <site>   # then verify and upload as for desktop
+```
+
+The bundle must be built from the same Godot version as the APK's engine.
+An APK built at logic build `N` sets `XLQY_LOGIC_SEQ=N`, so a fresh install
+does not download what it already carries.
+
+**Players need one more APK install:** the first APK with `Boot.gd`. Older
+APKs load the library from inside the APK and cannot take a logic update.
+
+### 13.4 Tests
+
+- `cargo test --release -p xlqy-godot` (`logic_update/tests.rs`): the boot
+  record format and rollback rules, the update decision, and installs from
+  a real signed `file://` site: install and activate, already running, a bad
+  version never reinstalled, the running version kept through the install
+  after a rollback, `apk_too_old`, an unreachable mirror and a site signed
+  by another root.
+- `mobile/test/pack`: the APK records its shell and logic build.
+- **Suite 16** (`16_logic_update.e2e.test.ts`): the E2E APK trusts a test
+  root key (generated by `scripts/build-e2e-apk.sh` under
+  `~/.cache/xlqy/e2e-logic-keys`, `XLQY_E2E_LOGIC_KEYS`) and updates from
+  `http://127.0.0.1:17640/`, which `test/e2e/logic_mirror.ts` serves on the
+  host and forwards with `adb reverse`. The mirror builds real sites with
+  `xlqy-dist` and `scripts/build-logic-bundle.sh`. TC-16.1 publishes build 2:
+  the app installs it, restarts itself, runs build 2 and logs in. TC-16.2
+  publishes build 3 with a library that cannot load: the app installs it,
+  restarts, marks 3 bad, falls back to 2 and does not install 3 again.
+  The E2E build has no backup mirror, so no suite ever reaches a real host.
+  Godot's Android export plugin stops the adb server when it exits, which
+  drops every port reverse, so the mirror builds its bundle before it
+  forwards its port and forwards again after each publish.

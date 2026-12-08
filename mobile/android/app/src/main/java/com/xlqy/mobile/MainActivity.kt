@@ -62,6 +62,19 @@ class MainActivity : GodotActivity() {
         }
     }
 
+    /**
+     * A logic update restarts the app (docs/mobile-redesign.md §13). Godot
+     * strips command-line parameters from intents to an exported activity,
+     * so the new process gets this launch's extras instead; getCommandLine()
+     * turns them back into the same parameters (debug builds only).
+     */
+    override fun onNewGodotInstanceRequested(args: Array<String>): Int {
+        val restart = Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent?.extras?.let { restart.putExtras(it) }
+        triggerRebirth(null, restart)
+        return RESTARTED_INSTANCE_ID
+    }
+
     override fun getCommandLine(): MutableList<String> {
         val params = ArrayList<String>(super.getCommandLine())
         params.add("--xlqy-apk-path=${applicationInfo.sourceDir}")
@@ -96,5 +109,10 @@ class MainActivity : GodotActivity() {
         controller.hide(WindowInsetsCompat.Type.systemBars())
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    private companion object {
+        /** The id Godot's own restart returns (GodotActivity.DEFAULT_WINDOW_ID). */
+        const val RESTARTED_INSTANCE_ID = 664
     }
 }

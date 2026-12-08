@@ -3,12 +3,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  ANDROID_SHELL,
   MIME,
   decodeIndex,
   encodeIndex,
   isJsonPath,
   mimeOf,
   offOriginUrls,
+  packNativeAssets,
   packWebTree,
 } from '../../scripts/pack-apk.mjs';
 
@@ -85,6 +87,33 @@ describe('APK pack gates & unified client tree packaging', () => {
         'assets/content-index.bin',
         'assets/packs/ui-001.bin',
       ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('stamps the APK shell and its built-in logic build for the logic updater', () => {
+    // Arrange
+    const root = mkdtempSync(path.join(tmpdir(), 'xlqy-pack-native-'));
+    try {
+      const assets = path.join(root, 'assets');
+      const out = path.join(root, 'out');
+      mkdirSync(assets, { recursive: true });
+      writeFileSync(path.join(assets, 'content-index.bin'), Buffer.from([1, 2, 3, 4]));
+
+      // Act
+      packNativeAssets({
+        assetsRoot: assets,
+        out,
+        releaseTag: 'xlqy@0.8.30+abc',
+        wsUrl: 'wss://game.example.com/ws',
+        logicSeq: 7,
+      });
+
+      // Assert
+      const cfg = readFileSync(path.join(out, 'xlqy-update.cfg'), 'utf8');
+      expect(cfg).toContain(`shell=${ANDROID_SHELL}\n`);
+      expect(cfg).toContain('logic_seq=7\n');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

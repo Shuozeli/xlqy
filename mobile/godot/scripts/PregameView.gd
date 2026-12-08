@@ -57,6 +57,12 @@ var password_edit: LineEdit = null
 var create_name_edit: LineEdit = null
 var delete_edit: LineEdit = null
 var outdated_reason_lbl: Label = null
+# Logic updater (docs/mobile-redesign.md §13), polled from the bridge.
+var update_view: Dictionary = {}
+var update_poll_sec := 0.0
+var update_lbl: Label = null
+var restart_in_sec := -1.0
+var last_session: Dictionary = {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -65,6 +71,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not visible or bridge == null:
 		return
+	update_poll_sec -= delta
+	if update_poll_sec <= 0.0:
+		update_poll_sec = 0.25
+		_poll_logic_update()
+	if restart_in_sec >= 0.0:
+		restart_in_sec -= delta
+		if restart_in_sec < 0.0:
+			# A new process loads the update (the running library cannot unload).
+			OS.set_restart_on_exit(true, OS.get_cmdline_args())
+			get_tree().quit()
 	if current_bg_uri != "" and bg_rect != null and is_instance_valid(bg_rect) and bg_rect.texture == null:
 		var btex: Texture2D = bridge.get_texture(current_bg_uri)
 		if btex != null:
@@ -89,6 +105,27 @@ func _process(delta: float) -> void:
 		if htex != null:
 			hero_tex_rect.texture = htex
 
+func _poll_logic_update() -> void:
+	var view: Dictionary = bridge.logic_update_view()
+	var phase := UIKit.s(view, "phase", "off")
+	var changed := phase != UIKit.s(update_view, "phase", "off")
+	update_view = view
+	if changed:
+		sync_session(last_session)
+	elif update_lbl != null and is_instance_valid(update_lbl):
+		update_lbl.text = _update_text()
+	if phase == "ready" and restart_in_sec < 0.0:
+		restart_in_sec = 1.2
+
+func _update_text() -> String:
+	match UIKit.s(update_view, "phase", "off"):
+		"downloading":
+			return "正在下载新版本 … %d%%" % UIKit.i(update_view, "percent", 0)
+		"ready":
+			return "更新完成，正在重新启动游戏 …"
+		_:
+			return "正在检查更新 …"
+
 func _is_outdated_status(st: String) -> bool:
 	var s_trim := st.strip_edges()
 	var lower := s_trim.to_lower()
@@ -101,12 +138,18 @@ func _is_outdated_status(st: String) -> bool:
 	)
 
 func sync_session(session: Dictionary) -> void:
+	last_session = session
 	var gate := UIKit.s(session, "versionGate", "checking")
 	var status_str := UIKit.s(session, "status", "")
 	var is_outdated := (gate == "outdated") or _is_outdated_status(status_str)
+	var update_phase := UIKit.s(update_view, "phase", "off")
 
 	var mode := "login"
-	if is_outdated:
+	# Only a running download takes the screen; a check runs behind the
+	# current screen, so a slow or failed check never hides the login.
+	if update_phase == "downloading" or update_phase == "ready":
+		mode = "updating"
+	elif is_outdated:
 		mode = "outdated"
 	elif gate == "checking":
 		mode = "checking"
@@ -265,6 +308,22 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		v.add_child(UIKit.label("仙侣奇缘 · 贰", 34, UIKit.COL_TEXT))
 		v.add_child(UIKit.label("正在与服务器核验客户端版本…", 14, UIKit.COL_JADE))
 		v.add_child(UIKit.label("当前构建：%s" % rel, 12, UIKit.COL_MUTED))
+		return
+
+	if mode == "updating":
+		var um := _add_backdrop("assets/ui/session/login-background-generated.png", "update.panel")
+		var ucard := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "update.card")
+		ucard.custom_minimum_size = Vector2(420, 0)
+		ucard.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		ucard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		um.add_child(ucard)
+		var uv := VBoxContainer.new()
+		uv.add_theme_constant_override("separation", 10)
+		ucard.add_child(uv)
+		uv.add_child(UIKit.label("正在更新游戏", 18, UIKit.COL_GOLD))
+		update_lbl = UIKit.wrap_label(_update_text(), 14, UIKit.COL_TEXT, "update.progress")
+		uv.add_child(update_lbl)
+		uv.add_child(UIKit.wrap_label("只更新游戏程序，不用重新安装。", 12, UIKit.COL_MUTED))
 		return
 
 	if mode == "outdated":

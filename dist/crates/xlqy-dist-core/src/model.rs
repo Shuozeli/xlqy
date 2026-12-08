@@ -11,6 +11,9 @@ pub enum Platform {
     Any,
     MacosArm64,
     WindowsX64,
+    /// Android logic bundles (`android` channel only).
+    AndroidArm64,
+    AndroidX86_64,
 }
 
 impl Platform {
@@ -19,7 +22,11 @@ impl Platform {
             "any" => Self::Any,
             "macos-arm64" => Self::MacosArm64,
             "windows-x64" => Self::WindowsX64,
-            other => bail!("unsupported platform {other:?} (macos-arm64 | windows-x64 | any)"),
+            "android-arm64" => Self::AndroidArm64,
+            "android-x86_64" => Self::AndroidX86_64,
+            other => bail!(
+                "unsupported platform {other:?} (macos-arm64 | windows-x64 | android-arm64 | android-x86_64 | any)"
+            ),
         })
     }
     pub fn as_str(self) -> &'static str {
@@ -27,6 +34,8 @@ impl Platform {
             Self::Any => "any",
             Self::MacosArm64 => "macos-arm64",
             Self::WindowsX64 => "windows-x64",
+            Self::AndroidArm64 => "android-arm64",
+            Self::AndroidX86_64 => "android-x86_64",
         }
     }
     pub fn to_wire(self) -> u8 {
@@ -34,6 +43,8 @@ impl Platform {
             Self::Any => 0,
             Self::MacosArm64 => 1,
             Self::WindowsX64 => 2,
+            Self::AndroidArm64 => 3,
+            Self::AndroidX86_64 => 4,
         }
     }
     pub fn from_wire(value: u8) -> Result<Self> {
@@ -41,6 +52,8 @@ impl Platform {
             0 => Self::Any,
             1 => Self::MacosArm64,
             2 => Self::WindowsX64,
+            3 => Self::AndroidArm64,
+            4 => Self::AndroidX86_64,
             other => bail!("unknown platform value {other}"),
         })
     }

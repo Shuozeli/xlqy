@@ -231,6 +231,7 @@ pub mod e2e_rpc;
 pub mod platform_inbound;
 pub mod net;
 pub mod fireworks;
+pub mod logic_update;
 pub mod map_view;
 pub mod tex_cache;
 pub mod version_gate;
@@ -2284,6 +2285,7 @@ impl INode for XlqyBridge {
         ));
 
         let raw_cfg = store.read_apk_meta_file("xlqy-update.cfg").unwrap_or_default();
+        logic_update::bridge::start_from_godot(files_dir.as_deref(), &raw_cfg);
         let mut kv_release = String::new();
         let mut kv_ws = String::new();
         for line in raw_cfg.lines() {
@@ -2713,11 +2715,6 @@ impl XlqyBridge {
             return Some(font);
         }
         None
-    }
-
-    #[func]
-    pub fn current_release(&self) -> GString {
-        GString::from(&version_gate::current_release())
     }
 
     /// The app went to the background (`true`) or came back (`false`); the

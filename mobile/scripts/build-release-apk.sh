@@ -30,6 +30,12 @@ if [ -z "${XLQY_ANDROID_KEYSTORE_PASSWORD:-}" ]; then
   echo "error: XLQY_ANDROID_KEYSTORE_PASSWORD is not set" >&2
   exit 1
 fi
+# Logic updates (docs/mobile-redesign.md §13): the root public key(s) the
+# updater trusts, the mirror it fetches from, and the dist build of the logic
+# this APK ships (published as game/android-* on the `android` channel).
+: "${XLQY_LAUNCHER_ROOT_KEYS:?the release root public key(s), as for the desktop launcher}"
+: "${XLQY_DEFAULT_BASE_URL:?the logic update mirror}"
+: "${XLQY_LOGIC_SEQ:?the dist build of the logic shipped in this APK}"
 case "${XLQY_ANDROID_CERT_SHA256:-}" in
   [0-9a-f]*) ;;
   *)
@@ -60,7 +66,8 @@ node scripts/pack-apk.mjs \
   --assets "$PWD/dist-web/assets" \
   --out "$PWD/android/app/src/main/assets" \
   --release "$release_tag" \
-  --ws-url "$ws_url"
+  --ws-url "$ws_url" \
+  --logic-seq "$XLQY_LOGIC_SEQ"
 
 echo "== build Rust GDExtension (.so) + Godot main.pck"
 sh scripts/prepare-godot-android.sh

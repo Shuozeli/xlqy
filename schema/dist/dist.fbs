@@ -12,7 +12,10 @@
 namespace Xlqy.Dist;
 
 /// Supported targets: macOS arm64 and Windows x64. New platforms append values.
-enum Platform : ubyte { Any = 0, MacosArm64 = 1, WindowsX64 = 2 }
+// Appended 2026-12-07: Android logic bundles (docs/mobile-redesign.md §13).
+// They are published on their own channel (`android`), so desktop launchers,
+// which reject unknown platforms, never decode these values.
+enum Platform : ubyte { Any = 0, MacosArm64 = 1, WindowsX64 = 2, AndroidArm64 = 3, AndroidX86_64 = 4 }
 enum Codec : ubyte { Raw = 0, Zstd = 1 }
 enum EntryKind : ubyte { File = 0, Dir = 1, Symlink = 2 }
 enum Product : ubyte { Unknown = 0, Game = 1, Launcher = 2 }

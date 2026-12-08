@@ -250,12 +250,18 @@ function arg(name, fallback) {
   return i >= 0 ? process.argv[i + 1] : fallback;
 }
 
+/** APK shell build: Boot.gd, the Godot engine and the assets. A logic bundle
+ * names the oldest shell it runs on (docs/mobile-redesign.md §13). */
+export const ANDROID_SHELL = 1;
+
 export function packNativeAssets({
   assetsRoot,
   out,
   releaseTag = 'xlqy@0.8.26',
   wsUrl = '',
   repack = false,
+  shell = ANDROID_SHELL,
+  logicSeq = 0,
 }) {
   const outDir = path.resolve(out);
   mkdirSync(outDir, { recursive: true });
@@ -327,6 +333,8 @@ export function packNativeAssets({
   const updateCfg = [
     `release=${releaseTag}`,
     `ws_url=${wsUrl}`,
+    `shell=${shell}`,
+    `logic_seq=${logicSeq}`,
   ].join('\n') + '\n';
   writeFileSync(path.join(outDir, 'xlqy-update.cfg'), updateCfg, 'utf8');
 
@@ -341,7 +349,8 @@ function main() {
     const releaseTag = arg('release', 'xlqy@0.8.26');
     const wsUrl = arg('ws-url', '');
     const repack = process.argv.includes('--repack');
-    const res = packNativeAssets({ assetsRoot, out, releaseTag, wsUrl, repack });
+    const logicSeq = Number(arg('logic-seq', '0'));
+    const res = packNativeAssets({ assetsRoot, out, releaseTag, wsUrl, repack, logicSeq });
     const mb = (n) => `${(n / 1048576).toFixed(1)} MiB`;
     console.log(
       `[pack-native] ${res.reused ? 'reused' : 'packed'} ${res.packedFiles} entries in ${res.shardCount} shard(s), ${mb(res.packBytes)} (0 WASM/JS files)`,

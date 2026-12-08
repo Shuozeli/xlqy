@@ -18,6 +18,25 @@ fi
 export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}${ANDROID_HOME:+$ANDROID_HOME/platform-tools:}$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 ws_url="${XLQY_E2E_DEVICE_WS:-ws://127.0.0.1:17631/ws}"
+
+# Logic updates (docs/mobile-redesign.md §13): the E2E build trusts a test
+# root key (kept outside the repository) and updates from the harness's local
+# mirror; it ships logic build 1 so a test can publish build 2 and up.
+dist_bin="$game/dist/target/release/xlqy-dist"
+if [ ! -x "$dist_bin" ]; then
+  (cd "$game/dist" && CARGO_INCREMENTAL=0 cargo build --release -p xlqy-dist --quiet)
+fi
+logic_keys="${XLQY_E2E_LOGIC_KEYS:-$HOME/.cache/xlqy/e2e-logic-keys}"
+if [ ! -f "$logic_keys/root.key.pub" ]; then
+  mkdir -p "$logic_keys"
+  chmod 700 "$logic_keys"
+  "$dist_bin" keygen --out "$logic_keys/root.key" >/dev/null
+  "$dist_bin" keygen --out "$logic_keys/release.key" >/dev/null
+fi
+export XLQY_LAUNCHER_ROOT_KEYS="$logic_keys/root.key.pub"
+export XLQY_DEFAULT_BASE_URL="${XLQY_E2E_LOGIC_MIRROR:-http://127.0.0.1:17640/}"
+# No built-in backup mirror: the E2E build never fetches from a real host.
+export XLQY_DEFAULT_BACKUP_BASE_URL=""
 version=$(node -p "require('$game/desktop/electron/package.json').version" 2>/dev/null || echo "0.8.26")
 sha=$(git -C "$game" rev-parse --short HEAD 2>/dev/null || echo unknown)
 release_tag="xlqy@${version}+${sha}"
@@ -41,7 +60,8 @@ node scripts/pack-apk.mjs \
   --assets "$PWD/dist-web/assets" \
   --out "$PWD/android/app/src/main/assets" \
   --release "$release_tag" \
-  --ws-url "$ws_url"
+  --ws-url "$ws_url" \
+  --logic-seq 1
 
 echo "== build Rust GDExtension (.so) + Godot main.pck"
 sh scripts/prepare-godot-android.sh

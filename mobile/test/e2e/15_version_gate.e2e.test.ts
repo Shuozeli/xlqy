@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MobileDeviceHarness, sleep } from './harness';
 
-// The APK is complete (docs/mobile-redesign.md §0): the app downloads nothing
-// and its only connection is the game WebSocket. An outdated client is
-// blocked before the login screen and told to install the new APK; there is
-// no in-app update. The pre-login probe is an empty-token Resume, so it never
-// logs in or creates an account.
-describe('15 · Pre-login version gate (complete APK, no in-app update)', () => {
+// The APK carries every asset (docs/mobile-redesign.md §0); only the game
+// logic updates in place (§13, suite 16). An outdated client with no logic
+// update to install is blocked before the login screen and told to install
+// the new APK. The pre-login probe is an empty-token Resume, so it never logs
+// in or creates an account.
+describe('15 · Pre-login version gate (no logic update available)', () => {
   const harness = new MobileDeviceHarness();
 
   beforeAll(async () => {

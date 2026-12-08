@@ -189,6 +189,8 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
                     "engine": "godot-4.7-native",
                     "release": crate::version_gate::current_release(),
                     "package": APP_PACKAGE.lock().unwrap().clone(),
+                    "logicSeq": crate::logic_update::running_seq(),
+                    "logicUpdate": crate::logic_update::view().phase.as_str(),
                 })
                 .to_string(),
             )
