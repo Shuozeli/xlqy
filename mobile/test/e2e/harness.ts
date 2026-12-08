@@ -789,6 +789,17 @@ export class MobileDeviceHarness {
     this.adb('reverse', `tcp:${devicePort}`, `tcp:${hostPort}`);
   }
 
+  /**
+   * Block until the device is attached again. After the adb server restarts,
+   * an emulator is back at once but a USB phone reconnects a moment later.
+   */
+  waitForDevice(timeoutMs = 60_000): void {
+    execFileSync(this.adbBin, ['-s', this.serial, 'wait-for-device'], {
+      timeout: timeoutMs,
+      stdio: 'ignore',
+    });
+  }
+
   private async rpcGetJson<T = any>(urlPath: string): Promise<T> {
     const text = await httpGetText(`http://127.0.0.1:${this.rpcPort}${urlPath}`);
     return JSON.parse(text || '{}') as T;
