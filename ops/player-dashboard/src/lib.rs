@@ -7,6 +7,7 @@
 //! * `report` encodes one FlatBuffers `Report` (`schema/ops/player_dashboard.fbs`).
 //! * `web` serves the React page and `/api/report` (binary, never JSON).
 
+pub mod act;
 pub mod activity;
 pub mod collect;
 pub mod logbook;

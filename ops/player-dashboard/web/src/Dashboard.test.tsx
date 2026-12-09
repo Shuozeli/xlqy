@@ -49,6 +49,10 @@ describe('Dashboard', () => {
     expect(screen.getByText('小妖×3')).toBeTruthy();
     expect(screen.getByText(/账号 acct-a · 已在线 1 小时 0 分/)).toBeTruthy();
     expect(screen.getAllByText('击败了小妖，经验+130').length).toBe(2); // card and feed
+    expect(screen.getByText('800/1000')).toBeTruthy();
+    expect(screen.getByText('最近一分钟：攻击×4、移动×2')).toBeTruthy();
+    expect(screen.getByText(/杭州城（10140, 10265）/)).toBeTruthy();
+    expect(screen.getByText('大家好')).toBeTruthy();
   });
 
   it('warns when the save has not been read for a long time', () => {
@@ -65,7 +69,7 @@ describe('Dashboard', () => {
     (await screen.findByRole('tab', { name: /上线记录/ })).click();
     // Assert
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeTruthy();
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img, b')).toBeNull();
   });
 
   it('opens a player history from a name', async () => {

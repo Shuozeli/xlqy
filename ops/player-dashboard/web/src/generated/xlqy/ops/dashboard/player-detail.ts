@@ -9,6 +9,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { CharacterInfo } from './character-info.js';
+import { ChatLine } from './chat-line.js';
 import { LogEntry } from './log-entry.js';
 import { NameCount } from './name-count.js';
 import { OnlinePlayer } from './online-player.js';
@@ -138,8 +139,18 @@ export class PlayerDetail {
     return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
   }
 
+  chat(index: number, obj?:ChatLine):ChatLine|null {
+    const offset = this.bb!.__offset(this.bb_pos, 32);
+    return offset ? (obj || new ChatLine()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+  }
+
+  chatLength():number {
+    const offset = this.bb!.__offset(this.bb_pos, 32);
+    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+  }
+
   static startPlayerDetail(builder:flatbuffers.Builder) {
-    builder.startObject(14);
+    builder.startObject(15);
   }
 
   static addGeneratedMs(builder:flatbuffers.Builder, generatedMs:bigint) {
@@ -270,12 +281,28 @@ export class PlayerDetail {
     builder.startVector(4, numElems, 4);
   }
 
+  static addChat(builder:flatbuffers.Builder, chatOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(14, chatOffset, 0);
+  }
+
+  static createChatVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+    builder.startVector(4, data.length, 4);
+    for (let i = data.length - 1; i >= 0; i--) {
+      builder.addOffset(data[i]!);
+    }
+    return builder.endVector();
+  }
+
+  static startChatVector(builder:flatbuffers.Builder, numElems:number) {
+    builder.startVector(4, numElems, 4);
+  }
+
   static endPlayerDetail(builder:flatbuffers.Builder):flatbuffers.Offset {
     const offset = builder.endObject();
     return offset;
   }
 
-  static createPlayerDetail(builder:flatbuffers.Builder, generatedMs:bigint, character:flatbuffers.Offset, online:flatbuffers.Offset, entries:flatbuffers.Offset, nextBeforeSeq:bigint, sessions:flatbuffers.Offset, play7dMs:bigint, windowDays:number, kills:flatbuffers.Offset, items:flatbuffers.Offset, goldIn:bigint, goldOut:bigint, levels:flatbuffers.Offset, trail:flatbuffers.Offset):flatbuffers.Offset {
+  static createPlayerDetail(builder:flatbuffers.Builder, generatedMs:bigint, character:flatbuffers.Offset, online:flatbuffers.Offset, entries:flatbuffers.Offset, nextBeforeSeq:bigint, sessions:flatbuffers.Offset, play7dMs:bigint, windowDays:number, kills:flatbuffers.Offset, items:flatbuffers.Offset, goldIn:bigint, goldOut:bigint, levels:flatbuffers.Offset, trail:flatbuffers.Offset, chat:flatbuffers.Offset):flatbuffers.Offset {
     PlayerDetail.startPlayerDetail(builder);
     PlayerDetail.addGeneratedMs(builder, generatedMs);
     PlayerDetail.addCharacter(builder, character);
@@ -291,6 +318,7 @@ export class PlayerDetail {
     PlayerDetail.addGoldOut(builder, goldOut);
     PlayerDetail.addLevels(builder, levels);
     PlayerDetail.addTrail(builder, trail);
+    PlayerDetail.addChat(builder, chat);
     return PlayerDetail.endPlayerDetail(builder);
   }
 

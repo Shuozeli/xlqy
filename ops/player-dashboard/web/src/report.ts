@@ -3,6 +3,8 @@
 // a Report carries XPDR, a PlayerDetail XPDP.
 import * as flatbuffers from 'flatbuffers';
 import type { CharacterInfo } from './generated/xlqy/ops/dashboard/character-info.js';
+import type { ChatLine } from './generated/xlqy/ops/dashboard/chat-line.js';
+import type { Live } from './generated/xlqy/ops/dashboard/live.js';
 import { Doing } from './generated/xlqy/ops/dashboard/doing.js';
 import type { LogEntry } from './generated/xlqy/ops/dashboard/log-entry.js';
 import type { OnlinePlayer } from './generated/xlqy/ops/dashboard/online-player.js';
@@ -57,6 +59,31 @@ export interface LogEntryModel {
   goldDelta: number;
 }
 
+export interface LiveModel {
+  atMs: number;
+  map: string;
+  x: number | null;
+  y: number | null;
+  level: number | null;
+  life: number | null;
+  lifeMax: number | null;
+  mana: number | null;
+  manaMax: number | null;
+  dead: boolean;
+  /** Client commands of the last minute: `Attack:4,Move:2`. */
+  commands: string;
+}
+
+export interface ChatLineModel {
+  atMs: number;
+  character: string;
+  /** 0 world, 1 map, 2 near, 3 team, 4 guild, 5 private. */
+  channel: number;
+  to: string;
+  text: string;
+  muted: boolean;
+}
+
 export interface OnlinePlayerModel {
   session: SessionModel;
   doing: Doing;
@@ -69,6 +96,8 @@ export interface OnlinePlayerModel {
   lastEntryMs: number | null;
   /** Newest first. */
   recent: LogEntryModel[];
+  /** The server's latest presence line (null until the server writes them). */
+  live: LiveModel | null;
 }
 
 export interface DayModel {
@@ -121,6 +150,8 @@ export interface ReportModel {
   onlinePlayers: OnlinePlayerModel[];
   /** Every character's newest 日志 entries, newest first. */
   feed: LogEntryModel[];
+  /** Every channel, newest first. */
+  chat: ChatLineModel[];
   activeToday: number;
   activeYesterday: number;
   active7d: number;
@@ -171,6 +202,8 @@ export interface PlayerDetailModel {
   goldOut: number;
   levels: StatePointModel[];
   trail: StatePointModel[];
+  /** Said by the character or privately to it, newest first. */
+  chat: ChatLineModel[];
 }
 
 const ms = (value: bigint): number => Number(value);
@@ -232,6 +265,35 @@ function logEntry(e: LogEntry | null): LogEntryModel {
   };
 }
 
+function live(l: Live | null): LiveModel | null {
+  if (!l) return null;
+  return {
+    atMs: ms(l.atMs()),
+    map: text(l.map()),
+    x: optional32(l.x()),
+    y: optional32(l.y()),
+    level: optional32(l.level()),
+    life: optional32(l.life()),
+    lifeMax: optional32(l.lifeMax()),
+    mana: optional32(l.mana()),
+    manaMax: optional32(l.manaMax()),
+    dead: l.dead(),
+    commands: text(l.commands()),
+  };
+}
+
+function chatLine(c: ChatLine | null): ChatLineModel {
+  if (!c) throw new Error('report: missing chat line');
+  return {
+    atMs: ms(c.atMs()),
+    character: text(c.character()),
+    channel: c.channel(),
+    to: text(c.to()),
+    text: text(c.text()),
+    muted: c.muted(),
+  };
+}
+
 function onlinePlayer(o: OnlinePlayer | null): OnlinePlayerModel {
   if (!o) throw new Error('report: missing online player');
   return {
@@ -245,6 +307,7 @@ function onlinePlayer(o: OnlinePlayer | null): OnlinePlayerModel {
     gold1h: ms(o.gold1h()),
     lastEntryMs: optional(o.lastEntryMs()),
     recent: list(o.recentLength(), (i) => logEntry(o.recent(i))),
+    live: live(o.live()),
   };
 }
 
@@ -295,6 +358,7 @@ export function decodeReport(bytes: Uint8Array): ReportModel {
     online: list(r.onlineLength(), (i) => session(r.online(i))),
     onlinePlayers: list(r.onlinePlayersLength(), (i) => onlinePlayer(r.onlinePlayers(i))),
     feed: list(r.feedLength(), (i) => logEntry(r.feed(i))),
+    chat: list(r.chatLength(), (i) => chatLine(r.chat(i))),
     activeToday: r.activeToday(),
     activeYesterday: r.activeYesterday(),
     active7d: r.active7d(),
@@ -367,6 +431,7 @@ export function decodeDetail(bytes: Uint8Array): PlayerDetailModel {
     goldOut: ms(d.goldOut()),
     levels: list(d.levelsLength(), (i) => statePoint(d.levels(i))),
     trail: list(d.trailLength(), (i) => statePoint(d.trail(i))),
+    chat: list(d.chatLength(), (i) => chatLine(d.chat(i))),
   };
 }
 

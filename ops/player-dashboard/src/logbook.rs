@@ -118,6 +118,7 @@ pub enum Doing {
     Vending,
     Dead,
     Moving,
+    Chatting,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -126,6 +127,36 @@ pub struct Activity {
     pub detail: String,
     pub since_ms: Option<i64>,
 }
+
+/// What the server's presence lines say of the last minute (empty before
+/// the server writes them).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Recent {
+    pub dead: bool,
+    /// Client commands of the last minute, by name (`C2sMsg::name`).
+    pub commands: BTreeMap<String, i64>,
+    pub map: String,
+}
+
+/// The activity a client command belongs to.
+fn command_class(name: &str) -> Option<Doing> {
+    Some(match name {
+        "Attack" | "ForcedAttack" | "UseSkill" | "SkillCommand" | "CombatObject" | "CompanionAttack" => Doing::Fighting,
+        "Craft" | "CraftPrompt" | "EquipmentUpgrade" | "EquipmentRefine" | "EquipmentInlay" | "EquipmentRecycle" => {
+            Doing::Upgrading
+        }
+        "OpenShop" | "BuyItem" | "SellItem" | "TradeCommand" | "VendingCommand" | "BuyVendingItem" => Doing::Trading,
+        "TalkToNpc" | "DialogueResponse" | "QuestAction" | "TaskCommand" | "QuestionCommand" => Doing::Questing,
+        "Chat" => Doing::Chatting,
+        "Move" | "Run" | "MoveCommand" | "PathRequest" | "Jump" | "UsePortal" => Doing::Moving,
+        _ => return None,
+    })
+}
+
+/// When several kinds of command were sent, the first of these names the
+/// activity.
+const COMMAND_ORDER: [Doing; 6] =
+    [Doing::Fighting, Doing::Upgrading, Doing::Trading, Doing::Questing, Doing::Chatting, Doing::Moving];
 
 fn class(kind: &str) -> Option<Doing> {
     Some(match kind {
@@ -149,12 +180,24 @@ fn monsters(entries: &[&LogEntry], since_ms: i64) -> String {
 }
 
 /// What `character` is doing now. `entries` are its 日志 entries since its
-/// session began, oldest first; `moved_ms` is when its saved position last
-/// changed.
-pub fn activity(character: Option<&Character>, entries: &[&LogEntry], moved_ms: Option<i64>, now: i64) -> Activity {
+/// session began, oldest first; `moved_ms` is when its position last
+/// changed; `recent` is what the server's presence lines say.
+///
+/// In order: dead, vending, 挂机, the commands of the last minute, a 日志
+/// activity of the last 3 minutes, moving in the last 2 minutes, idle.
+pub fn activity(
+    character: Option<&Character>,
+    entries: &[&LogEntry],
+    moved_ms: Option<i64>,
+    recent: &Recent,
+    now: i64,
+) -> Activity {
     let last = entries.last();
     if let Some(e) = last.filter(|e| e.kind == "Died" && now - e.at_ms <= RECENT_MS) {
         return Activity { doing: Doing::Dead, detail: text(e), since_ms: Some(e.at_ms) };
+    }
+    if recent.dead {
+        return Activity { doing: Doing::Dead, detail: String::new(), since_ms: None };
     }
     if character.is_some_and(|c| c.vending) {
         return Activity { doing: Doing::Vending, detail: String::new(), since_ms: None };
@@ -164,6 +207,23 @@ pub fn activity(character: Option<&Character>, entries: &[&LogEntry], moved_ms: 
     if let Some(started) = started.filter(|s| stopped.is_none_or(|t| t.at_ms <= s.at_ms)) {
         let detail = monsters(entries, now - FIGHT_WINDOW_MS);
         return Activity { doing: Doing::Auto, detail, since_ms: Some(started.at_ms) };
+    }
+    let sent = |doing: Doing| recent.commands.keys().any(|c| command_class(c) == Some(doing));
+    if let Some(doing) = COMMAND_ORDER.into_iter().find(|d| sent(*d)) {
+        let detail = match doing {
+            Doing::Fighting => {
+                let fought = monsters(entries, now - FIGHT_WINDOW_MS);
+                if fought.is_empty() { "手动攻击".to_string() } else { fought }
+            }
+            Doing::Questing => entries
+                .iter()
+                .rev()
+                .find(|e| class(&e.kind) == Some(Doing::Questing) && now - e.at_ms <= RECENT_MS)
+                .map_or_else(|| "和 NPC 对话".to_string(), |e| e.subject.clone()),
+            Doing::Moving => recent.map.clone(),
+            _ => String::new(),
+        };
+        return Activity { doing, detail, since_ms: None };
     }
     if let Some((index, e)) =
         entries.iter().enumerate().rev().find(|(_, e)| class(&e.kind).is_some() && now - e.at_ms <= RECENT_MS)

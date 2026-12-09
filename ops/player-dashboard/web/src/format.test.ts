@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bucketConcurrency,
   category,
+  describeCommands,
   describeCharacter,
   formatAgo,
   formatClock,
@@ -103,5 +104,14 @@ describe('formatSigned and category', () => {
     const shown = [formatSigned(1200), formatSigned(-30), formatSigned(0), category('Combat').label, category('New').label];
     // Assert
     expect(shown).toEqual(['+1,200', '-30', '0', '战斗', 'New']);
+  });
+});
+
+describe('describeCommands', () => {
+  it('names commands in the game words, most first, merging synonyms', () => {
+    // Act
+    const text = describeCommands('Move:2,Attack:4,MoveCommand:1,Mystery:2');
+    // Assert
+    expect(text).toBe('攻击×4、移动×3、Mystery×2');
   });
 });

@@ -50,6 +50,12 @@ const FEED: usize = 200;
 const DETAIL_DAYS: i64 = 7;
 const DETAIL_PAGE: usize = 200;
 const DETAIL_PAGE_MAX: usize = 1000;
+/// Presence lines the report looks at.
+const PRESENCE_WINDOW_MS: i64 = 15 * 60_000;
+/// Presence lines are kept this long.
+const PRESENCE_DAYS: i64 = 30;
+/// Chat lines in the report and in a player detail.
+const CHAT: usize = 200;
 const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; \
 connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -106,7 +112,7 @@ impl App {
 
     pub fn report(&self, now_ms: i64) -> Result<Vec<u8>> {
         let since = now_ms - DAY_MS;
-        let (events, characters, accounts_total, recent_entries, recent_points, feed) = {
+        let (events, characters, accounts_total, recent_entries, recent_points, feed, presence, chat) = {
             let store = self.store.lock().unwrap();
             (
                 store.events()?,
@@ -115,6 +121,8 @@ impl App {
                 store.entries_since(since)?,
                 store.points_since(since)?,
                 store.latest_entries(FEED)?,
+                store.presence_since(now_ms - PRESENCE_WINDOW_MS)?,
+                store.chat(None, CHAT)?,
             )
         };
         let status = self.status.lock().unwrap().clone();
@@ -130,6 +138,8 @@ impl App {
             recent_entries: &recent_entries,
             recent_points: &recent_points,
             feed: &feed,
+            presence: &presence,
+            chat: &chat,
         }))
     }
 
@@ -153,6 +163,8 @@ impl App {
         let trail = store.state_points(account, name, window_start)?;
         let recent_entries = store.character_entries_since(account, name, now - DAY_MS)?;
         let recent_points = store.points_since(now - DAY_MS)?;
+        let presence = store.presence_since(now - PRESENCE_WINDOW_MS)?;
+        let chat = store.chat(Some(name), CHAT)?;
         let (events, characters) = (store.events()?, store.characters()?);
         drop(store);
         let sessions = report::sessions(&events, &characters);
@@ -166,7 +178,7 @@ impl App {
         let online = mine
             .iter()
             .find(|s| s.end_ms.is_none())
-            .map(|s| report::online(s, Some(&character), &recent_entries, &recent_points, now));
+            .map(|s| report::online(s, Some(&character), &recent_entries, &recent_points, &presence, now));
         Ok(Some(report::encode_detail(&report::DetailInputs {
             now_ms: now,
             character: &character,
@@ -178,6 +190,7 @@ impl App {
             window_days: DETAIL_DAYS as u32,
             window_entries: &window_entries,
             trail: &trail,
+            chat: &chat,
         })))
     }
 
@@ -197,6 +210,12 @@ impl App {
             status.last_attempt_ms = Some(started);
         }
         let result = collect::poll(&self.store, &collector.remote, &collector.save_path, full).await;
+        if full {
+            let cutoff = started - PRESENCE_DAYS * DAY_MS;
+            if let Err(error) = self.store.lock().unwrap().prune_presence(cutoff) {
+                tracing::warn!("pruning presence failed: {error:#}");
+            }
+        }
         let changed = {
             let mut status = self.status.lock().unwrap();
             let changed = match &result {

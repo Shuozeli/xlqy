@@ -15,5 +15,6 @@ export enum Doing {
   Upgrading = 5,
   Vending = 6,
   Dead = 7,
-  Moving = 8
+  Moving = 8,
+  Chatting = 9
 }

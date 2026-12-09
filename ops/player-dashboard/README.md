@@ -22,12 +22,15 @@ host: it never writes there and never reads password columns.
   characters in the save.
 - **实时 tab:**
   - one card per online player: what they are doing (挂机, 打怪, 做任务,
-    买卖, 强化装备, 摆摊, 走动, 死亡, 空闲) and for how long, the monsters
-    they are fighting, their map and position, kills of the last 10
-    minutes, experience and net gold of the last hour, and their latest
-    日志 lines;
+    买卖, 强化装备, 摆摊, 聊天, 走动, 死亡, 空闲) and for how long, the
+    monsters they are fighting, their map and position (updated every few
+    seconds), life and mana, the commands of the last minute, kills of the
+    last 10 minutes, experience and net gold of the last hour, and their
+    latest 日志 lines;
   - 实时动态: every player's 日志 as it happens, filterable by category and
-    searchable.
+    searchable;
+  - 聊天: every chat line the server admitted, by channel (世界, 地图, 附近,
+    队伍, 帮派, 私聊) and searchable.
 - **统计 tab:** daily active accounts and the peak at once, daily play
   hours, and players at once over the last 48 hours.
 - **玩家 tab:** accounts of the last 7 days, searchable.
@@ -40,7 +43,8 @@ host: it never writes there and never reads password columns.
     on demand;
   - the last 7 days: time online, kills by monster with experience, items
     gained, gold in and out, level and gold over time;
-  - its sessions of the last 30 days.
+  - its sessions of the last 30 days;
+  - its chat: what it said and the private lines sent to it.
 
 The page holds a WebSocket to the service and redraws whenever the history
 changes. It falls back to fetching every 30 seconds while the socket is
@@ -50,8 +54,18 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
 
 - **Server journal, followed live.** `journalctl -f -o export`, filtered on
   the host with `--grep` to the lines the dashboard knows: enter, saved,
-  left, taken over, resumed, refused, server start and stop. It resumes
-  from the last journald cursor and reconnects after a growing pause.
+  left, taken over, resumed, refused, server start and stop, and the
+  operator lines below. It resumes from the last journald cursor and
+  reconnects after a growing pause.
+- **The server's operator lines** (`server/crates/server/src/activity_log.rs`):
+  - `[act] "<name>" presence map=.. x=.. y=.. level=.. life=a/b mana=a/b
+    dead=0|1 cmds="Attack:4,Move:2"`: every 5 seconds while the character
+    moves, fights or sends commands, every 60 seconds otherwise, and once
+    more with `end=1` when the session ends. `cmds` counts the client
+    commands since the previous line.
+  - `[act] "<name>" chat channel=N to=".." muted=0|1 text=".."`: each chat
+    line the server admitted. Slash commands are never logged.
+  - Presence lines are kept 30 days; chat is kept for good.
 - **The save, read every `--poll-secs` (default 10).** One `sqlite3
   -readonly -ascii` query sends the save revision and 日志 sequence the
   dashboard already holds of every character. The host parses only the
@@ -76,10 +90,11 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
     ends.
   - Characters are linked to accounts from the save, or from a resume line
     just before the character enters.
-- **What a player is doing** comes from its 日志 since it logged in: a
-  running 挂机 assistant, then the newest entry of the last 3 minutes
-  (kill, quest, shop or trade, 强化), then a position change in the last 2
-  minutes; a recent death or a vending stall wins over all of them.
+- **What a player is doing**, in order: dead (a recent 死亡 entry or a dead
+  presence), a vending stall, a running 挂机 assistant, the commands of the
+  last minute (attack, then 强化 or crafting, shop or trade, NPC and quests,
+  chat, moving), the newest 日志 entry of the last 3 minutes (kill, quest,
+  shop or trade, 强化), a position change in the last 2 minutes, idle.
 - **Days.** Days use `--tz-offset-minutes`, default 480 (UTC+8).
 
 ## Use

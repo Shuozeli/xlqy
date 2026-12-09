@@ -5,6 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use flatbuffers::{FlatBufferBuilder, WIPOffset};
 
+use crate::act::{Chat, Presence};
 use crate::activity::{self as act, End, Event, Kind, Session, DAY_MS};
 use crate::fbs::xlqy::ops::dashboard as fb;
 use crate::logbook::{self, Activity, Doing};
@@ -61,6 +62,10 @@ pub struct Inputs<'a> {
     pub recent_points: &'a [(String, String, StatePoint)],
     /// The newest entries of every character, newest first.
     pub feed: &'a [LogEntry],
+    /// Presence lines of the last minutes, oldest first.
+    pub presence: &'a [Presence],
+    /// The newest chat lines, newest first.
+    pub chat: &'a [Chat],
 }
 
 /// Characters by name; a live character wins over a deleted one.
@@ -89,7 +94,14 @@ pub struct Online<'a> {
     pub rates: logbook::Rates,
     /// Newest first.
     pub recent: Vec<&'a LogEntry>,
+    /// The latest presence line, its commands those of the last minute.
+    pub live: Option<Presence>,
 }
+
+/// Presence lines count toward "what it is doing" for this long.
+const LIVE_COMMANDS_MS: i64 = 60_000;
+/// A presence line older than this no longer says the character is dead.
+const LIVE_STALE_MS: i64 = 2 * 60_000;
 
 /// When the character's saved map or position last changed at or after
 /// `since_ms`: a point counts when it differs from the one before it.
@@ -104,13 +116,14 @@ fn moved_ms(points: &[&StatePoint], since_ms: i64) -> Option<i64> {
     moved
 }
 
-/// What the page shows of one online session. `entries` and `points` may
-/// hold other characters too.
+/// What the page shows of one online session. `entries`, `points` and
+/// `presence` may hold other characters too.
 pub fn online<'a>(
     session: &'a Session,
     character: Option<&Character>,
     entries: &'a [LogEntry],
     points: &[(String, String, StatePoint)],
+    presence: &[Presence],
     now: i64,
 ) -> Online<'a> {
     let account = character.map_or(session.account.as_str(), |c| c.account.as_str());
@@ -119,12 +132,35 @@ pub fn online<'a>(
     let in_session: Vec<&LogEntry> = mine.iter().copied().filter(|e| e.at_ms >= session.start_ms).collect();
     let my_points: Vec<&StatePoint> =
         points.iter().filter(|(a, n, _)| a == account && n == &session.character).map(|(_, _, p)| p).collect();
-    let moved = moved_ms(&my_points, session.start_ms);
+    let lines: Vec<&Presence> =
+        presence.iter().filter(|p| p.character == session.character && p.ts_ms >= session.start_ms).collect();
+    let mut commands = std::collections::BTreeMap::new();
+    for p in lines.iter().filter(|p| now - p.ts_ms <= LIVE_COMMANDS_MS) {
+        for (name, n) in crate::act::commands(&p.commands) {
+            *commands.entry(name).or_insert(0) += n;
+        }
+    }
+    let live = lines.last().map(|p| Presence {
+        commands: commands.iter().map(|(name, n)| format!("{name}:{n}")).collect::<Vec<_>>().join(","),
+        ..(*p).clone()
+    });
+    let walked = lines
+        .windows(2)
+        .filter(|w| (&w[0].map, w[0].x, w[0].y) != (&w[1].map, w[1].x, w[1].y))
+        .map(|w| w[1].ts_ms)
+        .last();
+    let moved = moved_ms(&my_points, session.start_ms).max(walked);
+    let recent = logbook::Recent {
+        dead: live.as_ref().is_some_and(|p| p.dead && now - p.ts_ms <= LIVE_STALE_MS),
+        commands,
+        map: live.as_ref().map(|p| p.map.clone()).unwrap_or_default(),
+    };
     Online {
         session,
-        activity: logbook::activity(character, &in_session, moved, now),
+        activity: logbook::activity(character, &in_session, moved, &recent, now),
         rates: logbook::rates(&mine, now),
         recent: in_session.iter().rev().take(CARD_ENTRIES).copied().collect(),
+        live,
     }
 }
 
@@ -157,7 +193,7 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
         .iter()
         .map(|s| {
             let character = by_name.get(s.character.as_str()).copied();
-            online(s, character, inputs.recent_entries, inputs.recent_points, now)
+            online(s, character, inputs.recent_entries, inputs.recent_points, inputs.presence, now)
         })
         .collect();
     let refusal_days: Vec<i64> = days[days.len().saturating_sub(7)..].iter().map(|&d| act::day_start_ms(d, tz)).collect();
@@ -172,6 +208,8 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
     let online_players = fbb.create_vector(&online_players);
     let feed: Vec<_> = inputs.feed.iter().map(|e| log_entry(&mut fbb, e)).collect();
     let feed = fbb.create_vector(&feed);
+    let chat: Vec<_> = inputs.chat.iter().map(|c| chat_line(&mut fbb, c)).collect();
+    let chat = fbb.create_vector(&chat);
     let day_tables: Vec<_> = figures
         .iter()
         .map(|d| {
@@ -247,6 +285,7 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
         version: inputs.version,
         online_players: Some(online_players),
         feed: Some(feed),
+        chat: Some(chat),
     });
     fbb.finish(report, Some(fb::REPORT_IDENTIFIER));
     fbb.finished_data().to_vec()
@@ -267,6 +306,8 @@ pub struct DetailInputs<'a> {
     pub window_entries: &'a [LogEntry],
     /// The window's state points, oldest first.
     pub trail: &'a [StatePoint],
+    /// Chat said by the character or privately to it, newest first.
+    pub chat: &'a [Chat],
 }
 
 pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
@@ -293,6 +334,8 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
     let levels = fbb.create_vector(&levels);
     let trail: Vec<_> = inputs.trail.iter().map(|p| state_point(&mut fbb, p)).collect();
     let trail = fbb.create_vector(&trail);
+    let chat: Vec<_> = inputs.chat.iter().map(|c| chat_line(&mut fbb, c)).collect();
+    let chat = fbb.create_vector(&chat);
     let detail = fb::PlayerDetail::create(&mut fbb, &fb::PlayerDetailArgs {
         generated_ms: inputs.now_ms,
         character: Some(character),
@@ -308,6 +351,7 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
         gold_out: tally.gold_out,
         levels: Some(levels),
         trail: Some(trail),
+        chat: Some(chat),
     });
     fbb.finish(detail, Some(DETAIL_IDENTIFIER));
     fbb.finished_data().to_vec()
@@ -401,6 +445,7 @@ fn doing(d: Doing) -> fb::Doing {
         Doing::Vending => fb::Doing::Vending,
         Doing::Dead => fb::Doing::Dead,
         Doing::Moving => fb::Doing::Moving,
+        Doing::Chatting => fb::Doing::Chatting,
     }
 }
 
@@ -409,6 +454,7 @@ fn online_player<'a>(fbb: &mut FlatBufferBuilder<'a>, o: &Online) -> WIPOffset<f
     let detail = fbb.create_string(&o.activity.detail);
     let recent: Vec<_> = o.recent.iter().map(|e| log_entry(fbb, e)).collect();
     let recent = fbb.create_vector(&recent);
+    let live = o.live.as_ref().map(|p| live(fbb, p));
     fb::OnlinePlayer::create(fbb, &fb::OnlinePlayerArgs {
         session: Some(session),
         doing: doing(o.activity.doing),
@@ -420,6 +466,39 @@ fn online_player<'a>(fbb: &mut FlatBufferBuilder<'a>, o: &Online) -> WIPOffset<f
         gold_1h: o.rates.gold_1h,
         last_entry_ms: opt(o.rates.last_entry_ms),
         recent: Some(recent),
+        live,
+    })
+}
+
+fn live<'a>(fbb: &mut FlatBufferBuilder<'a>, p: &Presence) -> WIPOffset<fb::Live<'a>> {
+    let map = fbb.create_string(&p.map);
+    let commands = fbb.create_string(&p.commands);
+    fb::Live::create(fbb, &fb::LiveArgs {
+        at_ms: p.ts_ms,
+        map: Some(map),
+        x: opt32(p.x),
+        y: opt32(p.y),
+        level: opt32(p.level),
+        life: opt32(p.life),
+        life_max: opt32(p.life_max),
+        mana: opt32(p.mana),
+        mana_max: opt32(p.mana_max),
+        dead: p.dead,
+        commands: Some(commands),
+    })
+}
+
+fn chat_line<'a>(fbb: &mut FlatBufferBuilder<'a>, c: &Chat) -> WIPOffset<fb::ChatLine<'a>> {
+    let character = fbb.create_string(&c.character);
+    let to = fbb.create_string(&c.to);
+    let text = fbb.create_string(&c.text);
+    fb::ChatLine::create(fbb, &fb::ChatLineArgs {
+        at_ms: c.ts_ms,
+        character: Some(character),
+        channel: u8::try_from(c.channel).unwrap_or(u8::MAX),
+        to: Some(to),
+        text: Some(text),
+        muted: c.muted,
     })
 }
 

@@ -10,6 +10,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { Account } from './account.js';
 import { CharacterInfo } from './character-info.js';
+import { ChatLine } from './chat-line.js';
 import { CollectStatus } from './collect-status.js';
 import { ConcurrencyPoint } from './concurrency-point.js';
 import { Day } from './day.js';
@@ -230,8 +231,18 @@ export class Report {
     return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
   }
 
+  chat(index: number, obj?:ChatLine):ChatLine|null {
+    const offset = this.bb!.__offset(this.bb_pos, 56);
+    return offset ? (obj || new ChatLine()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+  }
+
+  chatLength():number {
+    const offset = this.bb!.__offset(this.bb_pos, 56);
+    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+  }
+
   static startReport(builder:flatbuffers.Builder) {
-    builder.startObject(26);
+    builder.startObject(27);
   }
 
   static addGeneratedMs(builder:flatbuffers.Builder, generatedMs:bigint) {
@@ -450,6 +461,22 @@ export class Report {
     builder.startVector(4, numElems, 4);
   }
 
+  static addChat(builder:flatbuffers.Builder, chatOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(26, chatOffset, 0);
+  }
+
+  static createChatVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+    builder.startVector(4, data.length, 4);
+    for (let i = data.length - 1; i >= 0; i--) {
+      builder.addOffset(data[i]!);
+    }
+    return builder.endVector();
+  }
+
+  static startChatVector(builder:flatbuffers.Builder, numElems:number) {
+    builder.startVector(4, numElems, 4);
+  }
+
   static endReport(builder:flatbuffers.Builder):flatbuffers.Offset {
     const offset = builder.endObject();
     return offset;
@@ -463,7 +490,7 @@ export class Report {
     builder.finish(offset, 'XPDR', true);
   }
 
-  static createReport(builder:flatbuffers.Builder, generatedMs:bigint, tzOffsetMinutes:number, historyStartMs:bigint, lastEventMs:bigint, status:flatbuffers.Offset, accountsTotal:number, charactersTotal:number, characters:flatbuffers.Offset, online:flatbuffers.Offset, activeToday:number, activeYesterday:number, active7d:number, newCharacters7d:number, days:flatbuffers.Offset, concurrencyStartMs:bigint, concurrencyEndMs:bigint, concurrency:flatbuffers.Offset, peak48h:number, peak48hAtMs:bigint, accounts:flatbuffers.Offset, sessions:flatbuffers.Offset, refusalDays:flatbuffers.Offset, refusals:flatbuffers.Offset, version:bigint, onlinePlayers:flatbuffers.Offset, feed:flatbuffers.Offset):flatbuffers.Offset {
+  static createReport(builder:flatbuffers.Builder, generatedMs:bigint, tzOffsetMinutes:number, historyStartMs:bigint, lastEventMs:bigint, status:flatbuffers.Offset, accountsTotal:number, charactersTotal:number, characters:flatbuffers.Offset, online:flatbuffers.Offset, activeToday:number, activeYesterday:number, active7d:number, newCharacters7d:number, days:flatbuffers.Offset, concurrencyStartMs:bigint, concurrencyEndMs:bigint, concurrency:flatbuffers.Offset, peak48h:number, peak48hAtMs:bigint, accounts:flatbuffers.Offset, sessions:flatbuffers.Offset, refusalDays:flatbuffers.Offset, refusals:flatbuffers.Offset, version:bigint, onlinePlayers:flatbuffers.Offset, feed:flatbuffers.Offset, chat:flatbuffers.Offset):flatbuffers.Offset {
     Report.startReport(builder);
     Report.addGeneratedMs(builder, generatedMs);
     Report.addTzOffsetMinutes(builder, tzOffsetMinutes);
@@ -491,6 +518,7 @@ export class Report {
     Report.addVersion(builder, version);
     Report.addOnlinePlayers(builder, onlinePlayers);
     Report.addFeed(builder, feed);
+    Report.addChat(builder, chat);
     return Report.endReport(builder);
   }
 

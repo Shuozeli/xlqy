@@ -58,6 +58,8 @@ pub struct Sample {
     pub characters: Vec<Character>,
     pub entries: Vec<LogEntry>,
     pub points: Vec<(String, String, StatePoint)>,
+    pub presence: Vec<Presence>,
+    pub chat: Vec<Chat>,
     pub status: Status,
     pub now: i64,
 }
@@ -113,7 +115,38 @@ pub fn sample() -> Sample {
         follow_error: String::new(),
         poll_error: String::new(),
     };
-    Sample { events, characters, entries, points, status, now: ts_ms("2026-12-08T00:00:00").unwrap() }
+    let presence_at = |ts: &str, x: i64, commands: &str| Presence {
+        ts_ms: ts_ms(ts).unwrap(),
+        character: "甲侠客".into(),
+        map: "杭州城".into(),
+        x: Some(x),
+        y: Some(10265),
+        level: Some(120),
+        life: Some(800),
+        life_max: Some(1000),
+        mana: Some(50),
+        mana_max: Some(80),
+        commands: commands.into(),
+        ..Presence::default()
+    };
+    let presence = vec![
+        presence_at("2026-12-07T23:58:40", 10139, "Move:1"),
+        presence_at("2026-12-07T23:59:40", 10139, "Attack:3"),
+        presence_at("2026-12-07T23:59:50", 10140, "Attack:1,Move:2"),
+    ];
+    let chat_at = |ts: &str, character: &str, channel: i64, to: &str, text: &str| Chat {
+        ts_ms: ts_ms(ts).unwrap(),
+        character: character.into(),
+        channel,
+        to: to.into(),
+        text: text.into(),
+        muted: false,
+    };
+    let chat = vec![
+        chat_at("2026-12-07T23:58:30", "甲侠客", 0, "", "大家好"),
+        chat_at("2026-12-07T16:00:00", "<img src=x onerror=alert(1)>", 5, "甲侠客", "<b>hi</b>"),
+    ];
+    Sample { events, characters, entries, points, presence, chat, status, now: ts_ms("2026-12-08T00:00:00").unwrap() }
 }
 
 fn encode_sample() -> Vec<u8> {
@@ -131,6 +164,8 @@ fn encode_sample() -> Vec<u8> {
         recent_entries: &s.entries,
         recent_points: &s.points,
         feed: &feed,
+        presence: &s.presence,
+        chat: &s.chat,
     })
 }
 
@@ -142,7 +177,7 @@ fn encode_sample_detail() -> Vec<u8> {
     let online = mine
         .iter()
         .find(|x| x.end_ms.is_none())
-        .map(|x| online(x, Some(&s.characters[0]), &s.entries, &s.points, s.now));
+        .map(|x| online(x, Some(&s.characters[0]), &s.entries, &s.points, &s.presence, s.now));
     let trail: Vec<StatePoint> = s.points.iter().map(|(_, _, p)| p.clone()).collect();
     encode_detail(&DetailInputs {
         now_ms: s.now,
@@ -155,6 +190,7 @@ fn encode_sample_detail() -> Vec<u8> {
         window_days: 7,
         window_entries: &s.entries,
         trail: &trail,
+        chat: &s.chat,
     })
 }
 
@@ -309,4 +345,31 @@ fn sample_fixtures_are_current() {
         let committed = std::fs::read(&path).unwrap_or_default();
         assert!(committed == bytes, "{} is stale: run UPDATE_FIXTURES=1 cargo test --release sample_fixtures", path.display());
     }
+}
+
+#[test]
+fn online_players_carry_their_live_presence_and_last_minute_commands() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let live = report.online_players().unwrap().get(0).live().unwrap();
+    assert_eq!((live.map(), live.x(), live.life(), live.life_max()), (Some("杭州城"), 10140, 800, 1000));
+    assert_eq!(live.commands(), Some("Attack:4,Move:2"), "23:58:40 is older than a minute");
+    assert_eq!(live.at_ms(), ts_ms("2026-12-07T23:59:50").unwrap());
+}
+
+#[test]
+fn chat_is_listed_newest_first_with_private_recipients() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let chat: Vec<(&str, u8, &str, &str)> = report
+        .chat()
+        .unwrap()
+        .iter()
+        .map(|c| (c.character().unwrap(), c.channel(), c.to().unwrap(), c.text().unwrap()))
+        .collect();
+    assert_eq!(chat, vec![("甲侠客", 0, "", "大家好"), ("<img src=x onerror=alert(1)>", 5, "甲侠客", "<b>hi</b>")]);
 }

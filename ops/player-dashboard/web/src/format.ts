@@ -98,6 +98,7 @@ export const DOINGS: Record<Doing, { label: string; color: string }> = {
   [Doing.Vending]: { label: '摆摊', color: 'lime' },
   [Doing.Dead]: { label: '死亡', color: 'dark' },
   [Doing.Moving]: { label: '走动', color: 'teal' },
+  [Doing.Chatting]: { label: '聊天', color: 'cyan' },
 };
 
 /** 日志 categories (the save's names): label and Mantine colour. */
@@ -145,4 +146,87 @@ export function formatNumber(value: number | null): string {
 /** `+1,200` / `-30` / `0`. */
 export function formatSigned(value: number): string {
   return value > 0 ? `+${formatNumber(value)}` : formatNumber(value);
+}
+
+/** Chat channels (`Channel` of schema/protocol/common.fbs). */
+export const CHANNELS: Record<number, { label: string; color: string }> = {
+  0: { label: '世界', color: 'orange' },
+  1: { label: '地图', color: 'blue' },
+  2: { label: '附近', color: 'teal' },
+  3: { label: '队伍', color: 'green' },
+  4: { label: '帮派', color: 'grape' },
+  5: { label: '私聊', color: 'pink' },
+};
+
+export function channel(id: number): { label: string; color: string } {
+  return CHANNELS[id] ?? { label: `频道${id}`, color: 'gray' };
+}
+
+/** Client commands (`C2sMsg::name`) in the game's words. */
+const COMMANDS: Record<string, string> = {
+  Move: '移动',
+  Run: '跑',
+  MoveCommand: '移动',
+  PathRequest: '寻路',
+  Stand: '站立',
+  Sit: '打坐',
+  Jump: '跳跃',
+  UsePortal: '传送',
+  Attack: '攻击',
+  ForcedAttack: '强制攻击',
+  UseSkill: '技能',
+  SkillCommand: '技能',
+  CombatObject: '攻击',
+  Revive: '复活',
+  Pickup: '拾取',
+  TalkToNpc: '找 NPC',
+  DialogueResponse: '对话',
+  QuestAction: '任务',
+  TaskCommand: '任务',
+  QuestionCommand: '答题',
+  Chat: '聊天',
+  UseItem: '用物品',
+  Equip: '穿装备',
+  Unequip: '脱装备',
+  MoveItem: '整理背包',
+  SortBag: '整理背包',
+  SplitItem: '拆分物品',
+  DropItem: '丢物品',
+  OpenShop: '商店',
+  BuyItem: '购买',
+  SellItem: '出售',
+  TradeCommand: '交易',
+  VendingCommand: '摆摊',
+  BuyVendingItem: '买摊位',
+  Craft: '制作',
+  EquipmentUpgrade: '强化',
+  EquipmentRefine: '洗练',
+  EquipmentInlay: '镶嵌',
+  EquipmentRecycle: '回收',
+  AssistantStart: '开始挂机',
+  AssistantStop: '停止挂机',
+  AssistantUpdateConfig: '挂机设置',
+  TeamInvite: '组队',
+  TeamAccept: '组队',
+  TeamLeave: '离队',
+  FriendAdd: '加好友',
+  Duel: '切磋',
+  SetPkMode: 'PK 模式',
+  SetMount: '坐骑',
+  MapRequest: '读地图',
+};
+
+/** `Attack:4,Move:2` → `攻击×4、移动×2`, most first. */
+export function describeCommands(text: string): string {
+  const counts = new Map<string, number>();
+  for (const part of text.split(',')) {
+    const [name, n] = part.split(':');
+    if (!name) continue;
+    const label = COMMANDS[name] ?? name;
+    counts.set(label, (counts.get(label) ?? 0) + (Number(n) || 0));
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([label, n]) => `${label}×${n}`)
+    .join('、');
 }
