@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -7,19 +7,10 @@ use tower::ServiceExt;
 
 use super::*;
 use crate::fbs::xlqy::ops::dashboard as fb;
-use crate::report::Status;
 use crate::store::Store;
 
 fn app(web_dir: &Path) -> Arc<App> {
-    Arc::new(App {
-        store: Mutex::new(Store::in_memory().unwrap()),
-        status: Mutex::new(Status::default()),
-        web_dir: web_dir.to_path_buf(),
-        tz_offset_minutes: 480,
-        chart_days: 30,
-        collector: None,
-        collecting: tokio::sync::Mutex::new(()),
-    })
+    Arc::new(App::new(Store::in_memory().unwrap(), web_dir.to_path_buf(), 480, 30, None, 10).unwrap())
 }
 
 fn web_dir() -> tempfile::TempDir {
@@ -100,4 +91,137 @@ fn only_the_page_file_types_have_a_content_type() {
     // Assert
     assert_eq!(types[..3].iter().filter(|t| t.is_some()).count(), 3);
     assert!(types[3..].iter().all(Option::is_none));
+}
+
+fn with_character(app: &App) {
+    let poll = crate::store::Poll {
+        characters: vec![crate::store::Character {
+            account: "acct-a".into(),
+            name: "甲侠客".into(),
+            revision: 1,
+            level: Some(12),
+            saved_at_ms: Some(1),
+            ..Default::default()
+        }],
+        entries: vec![crate::store::LogEntry {
+            account: "acct-a".into(),
+            character: "甲侠客".into(),
+            seq: 1,
+            at_ms: 1,
+            category: "Combat".into(),
+            kind: "Kill".into(),
+            subject: "小妖".into(),
+            quantity: 12,
+            ..Default::default()
+        }],
+        accounts_total: Some(1),
+        ..Default::default()
+    };
+    app.store.lock().unwrap().apply_poll(&poll).unwrap();
+}
+
+#[tokio::test]
+async fn player_detail_is_a_flatbuffers_body_with_its_own_identifier() {
+    // Arrange
+    let dir = web_dir();
+    let app = app(dir.path());
+    with_character(&app);
+    // Act
+    let (status, kind, cache, body) =
+        send(app, Method::GET, "/api/player/acct-a/%E7%94%B2%E4%BE%A0%E5%AE%A2?category=Combat").await;
+    // Assert
+    assert_eq!((status, kind.as_str(), cache.as_str()), (StatusCode::OK, REPORT_TYPE, "no-store"));
+    assert!(flatbuffers::buffer_has_identifier(&body, crate::report::DETAIL_IDENTIFIER, false));
+    let detail = flatbuffers::root::<fb::PlayerDetail>(&body).unwrap();
+    assert_eq!(detail.entries().unwrap().get(0).text(), Some("击败了小妖，经验+12"));
+}
+
+#[tokio::test]
+async fn unknown_player_is_not_found() {
+    // Arrange
+    let dir = web_dir();
+    // Act
+    let (status, kind, _, _) = send(app(dir.path()), Method::GET, "/api/player/acct-a/nobody").await;
+    // Assert
+    assert_eq!((status, kind.as_str()), (StatusCode::NOT_FOUND, "text/plain; charset=utf-8"));
+}
+
+#[test]
+fn websocket_origin_must_be_the_host_it_was_sent_to() {
+    // Arrange
+    let headers = |origin: Option<&str>| {
+        let mut h = HeaderMap::new();
+        h.insert(header::HOST, HeaderValue::from_static("ops-host.example.test:9993"));
+        if let Some(origin) = origin {
+            h.insert(header::ORIGIN, HeaderValue::from_str(origin).unwrap());
+        }
+        h
+    };
+    // Act
+    let verdicts = [
+        same_origin(&headers(Some("http://ops-host.example.test:9993"))),
+        same_origin(&headers(None)),
+        same_origin(&headers(Some("https://evil.example.test"))),
+        same_origin(&headers(Some("http://ops-host.example.test:9994"))),
+        same_origin(&headers(Some("null"))),
+    ];
+    // Assert
+    assert_eq!(verdicts, [true, true, false, false, false]);
+}
+
+async fn serve(app: Arc<App>) -> std::net::SocketAddr {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, router(app)).await.unwrap() });
+    addr
+}
+
+async fn next_binary(
+    socket: &mut tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>,
+) -> Vec<u8> {
+    use futures_util::StreamExt;
+    loop {
+        let message = tokio::time::timeout(Duration::from_secs(5), socket.next()).await.unwrap().unwrap().unwrap();
+        match message {
+            tokio_tungstenite::tungstenite::Message::Binary(bytes) => return bytes.to_vec(),
+            tokio_tungstenite::tungstenite::Message::Text(text) => panic!("text frame: {text}"),
+            _ => {}
+        }
+    }
+}
+
+#[tokio::test]
+async fn live_socket_sends_a_report_at_once_and_after_each_change() {
+    // Arrange
+    let dir = web_dir();
+    let app = app(dir.path());
+    let addr = serve(app.clone()).await;
+    let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/api/live")).await.unwrap();
+    let first = next_binary(&mut socket).await;
+    // Act
+    with_character(&app);
+    app.bump();
+    let second = next_binary(&mut socket).await;
+    // Assert
+    assert!(fb::report_buffer_has_identifier(&first));
+    let (a, b) = (fb::root_as_report(&first).unwrap(), fb::root_as_report(&second).unwrap());
+    assert_eq!((a.version(), b.version()), (0, 1));
+    assert_eq!(b.feed().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn live_socket_refuses_another_origin() {
+    // Arrange
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    let dir = web_dir();
+    let addr = serve(app(dir.path())).await;
+    let mut request = format!("ws://{addr}/api/live").into_client_request().unwrap();
+    request.headers_mut().insert(header::ORIGIN, HeaderValue::from_static("https://evil.example.test"));
+    // Act
+    let result = tokio_tungstenite::connect_async(request).await;
+    // Assert
+    match result {
+        Err(tokio_tungstenite::tungstenite::Error::Http(response)) => assert_eq!(response.status(), StatusCode::FORBIDDEN),
+        other => panic!("expected 403, got {other:?}"),
+    }
 }

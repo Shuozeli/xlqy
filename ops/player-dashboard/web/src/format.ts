@@ -1,4 +1,4 @@
-import { SessionEnd, type CharacterModel } from './report';
+import { Doing, SessionEnd, type CharacterModel } from './report';
 
 export const PROFESSIONS: Record<string, string> = { Buddhist: '武士', Taoist: '道士', Scholar: '法师' };
 export const ASC_CLASSES: Record<string, string> = {
@@ -85,4 +85,64 @@ export function bucketConcurrency(
     out.push({ atMs: at, count: most });
   }
   return out;
+}
+
+/** What an online player is doing: label and Mantine colour. */
+export const DOINGS: Record<Doing, { label: string; color: string }> = {
+  [Doing.Idle]: { label: '空闲', color: 'gray' },
+  [Doing.Auto]: { label: '挂机', color: 'violet' },
+  [Doing.Fighting]: { label: '打怪', color: 'red' },
+  [Doing.Questing]: { label: '做任务', color: 'blue' },
+  [Doing.Trading]: { label: '买卖', color: 'yellow' },
+  [Doing.Upgrading]: { label: '强化装备', color: 'orange' },
+  [Doing.Vending]: { label: '摆摊', color: 'lime' },
+  [Doing.Dead]: { label: '死亡', color: 'dark' },
+  [Doing.Moving]: { label: '走动', color: 'teal' },
+};
+
+/** 日志 categories (the save's names): label and Mantine colour. */
+export const CATEGORIES: Record<string, { label: string; color: string }> = {
+  Combat: { label: '战斗', color: 'red' },
+  Drop: { label: '掉落', color: 'grape' },
+  Item: { label: '物品', color: 'indigo' },
+  Upgrade: { label: '强化', color: 'orange' },
+  Trade: { label: '交易', color: 'yellow' },
+  Quest: { label: '任务', color: 'blue' },
+  Level: { label: '升级', color: 'green' },
+  Death: { label: '死亡', color: 'dark' },
+  Gold: { label: '金钱', color: 'lime' },
+  System: { label: '系统', color: 'gray' },
+};
+
+export function category(name: string): { label: string; color: string } {
+  return CATEGORIES[name] ?? { label: name || '其他', color: 'gray' };
+}
+
+/** `HH:mm:ss` in the report's time zone. */
+export function formatClock(ms: number | null, tzOffsetMinutes: number): string {
+  if (ms === null) return '—';
+  const t = new Date(ms + tzOffsetMinutes * 60_000);
+  return `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}`;
+}
+
+/** `刚刚`, `5 分钟前`, `2 小时前`, `3 天前`. */
+export function formatAgo(ms: number | null, nowMs: number): string {
+  if (ms === null) return '—';
+  const seconds = Math.max(0, Math.round((nowMs - ms) / 1000));
+  if (seconds < 60) return '刚刚';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  return `${Math.floor(hours / 24)} 天前`;
+}
+
+/** Digits grouped by thousands; `—` for none. */
+export function formatNumber(value: number | null): string {
+  return value === null ? '—' : value.toLocaleString('en-US');
+}
+
+/** `+1,200` / `-30` / `0`. */
+export function formatSigned(value: number): string {
+  return value > 0 ? `+${formatNumber(value)}` : formatNumber(value);
 }

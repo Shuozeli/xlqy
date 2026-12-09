@@ -1,6 +1,9 @@
-// Player activity dashboard (ops/player-dashboard): the body of
-// `GET /api/report` and `POST /api/refresh`. Times are Unix milliseconds
-// (UTC); -1 means "none". Durations are milliseconds.
+// Player activity dashboard (ops/player-dashboard). A `Report` (file
+// identifier XPDR) is the body of `GET /api/report` and `POST /api/refresh`
+// and each binary frame of the `/api/live` WebSocket; a `PlayerDetail`
+// (identifier XPDP, checked by hand) is the body of `GET /api/player/<name>`.
+// Times are Unix milliseconds (UTC); -1 means "none". Durations are
+// milliseconds.
 
 namespace xlqy.ops.dashboard;
 
@@ -16,7 +19,7 @@ enum SessionEnd : ubyte {
   Switch = 7,       // the account entered with another character
 }
 
-// One character of the save snapshot.
+// One character as of its latest save.
 table CharacterInfo {
   name: string;
   account: string;
@@ -25,6 +28,91 @@ table CharacterInfo {
   asc_class: string;    // Mortal, First .. Fifth
   deleted: bool;
   online_secs: long = -1;
+  saved_ms: long = -1;
+  map: string;
+  x: int = -1;          // source map units
+  y: int = -1;
+  gold: long = -1;
+  exp: long = -1;
+  vending: bool;        // 摆摊
+  guild: string;
+}
+
+// One entry of a character's 日志 (the save's event log, kept here for good).
+table LogEntry {
+  character: string;
+  account: string;
+  seq: ulong;
+  at_ms: long;
+  category: string;     // Combat, Drop, Item, Upgrade, Trade, Quest, Level, Death, Gold, System
+  kind: string;         // Kill, Pickup, ItemGained, ... (the save's names)
+  text: string;         // the game's own 日志 line
+  subject: string;      // monster, item, quest or pet
+  place: string;        // map
+  quantity: long;       // item count, or a kill's experience
+  gold_delta: long;
+}
+
+// What an online character is doing, judged from its last minutes of 日志
+// and its latest save.
+enum Doing : ubyte {
+  Idle = 0,
+  Auto = 1,       // 挂机 (the assistant runs)
+  Fighting = 2,
+  Questing = 3,
+  Trading = 4,    // shop or player trade
+  Upgrading = 5,  // 强化, 锻造, 洗练
+  Vending = 6,    // 摆摊
+  Dead = 7,
+  Moving = 8,
+}
+
+table OnlinePlayer {
+  session: Session;
+  doing: Doing;
+  doing_detail: string;   // e.g. the monsters being fought
+  since_ms: long = -1;    // when the current activity began, if known
+  kills_10m: uint;
+  kills_1h: uint;
+  exp_1h: long;
+  gold_1h: long;          // net
+  last_entry_ms: long = -1;
+  recent: [LogEntry];     // newest first
+}
+
+table NameCount {
+  name: string;
+  count: long;      // kills or items
+  total: long;      // experience of those kills, or 0
+}
+
+// The character's state at one save where it changed.
+table StatePoint {
+  at_ms: long;
+  level: int;
+  exp: long;
+  gold: long;
+  map: string;
+  x: int;
+  y: int;
+}
+
+// `GET /api/player/<name>`: one character's history.
+table PlayerDetail {
+  generated_ms: long;
+  character: CharacterInfo;
+  online: OnlinePlayer;            // absent while offline
+  entries: [LogEntry];             // newest first
+  next_before_seq: ulong;          // 0: no older entry matches
+  sessions: [Session];             // newest first
+  play_7d_ms: long;
+  window_days: uint;               // the figures below
+  kills: [NameCount];              // by monster, most first
+  items: [NameCount];              // picked up or gained, by item
+  gold_in: long;
+  gold_out: long;
+  levels: [StatePoint];            // level-ups (at_ms, level)
+  trail: [StatePoint];             // saves where the state changed
 }
 
 // From a character entering the world to the line that ended its connection.
@@ -71,12 +159,13 @@ table Refusal {
 }
 
 table CollectStatus {
-  ingest_ok_ms: long = -1;
-  snapshot_ms: long = -1;
+  following: bool;              // the live journal follow is connected
+  follow_since_ms: long = -1;   // when it connected
+  last_line_ms: long = -1;      // when it last stored a line
+  poll_ok_ms: long = -1;        // last successful read of the save
+  poll_secs: uint;              // how often the save is read
   last_attempt_ms: long = -1;
-  last_error: string;
-  collecting: bool;
-  interval_secs: uint;
+  last_error: string;           // empty when the last poll and follow were fine
 }
 
 table Report {
@@ -103,6 +192,9 @@ table Report {
   sessions: [Session];
   refusal_days: [long];
   refusals: [Refusal];
+  version: ulong;                  // grows whenever the history changes
+  online_players: [OnlinePlayer];
+  feed: [LogEntry];                // every character, newest first
 }
 
 file_identifier "XPDR";

@@ -1,13 +1,15 @@
 //! Read-only player activity dashboard for the game server.
 //!
-//! * `collect` fetches the server's journal and a save snapshot over SSH.
+//! * `collect` follows the server's journal and polls the save over SSH.
 //! * `store` keeps the history in a local SQLite file.
 //! * `activity` turns log lines into sessions and figures.
+//! * `logbook` reads the save's 日志: lines, what players are doing, tallies.
 //! * `report` encodes one FlatBuffers `Report` (`schema/ops/player_dashboard.fbs`).
 //! * `web` serves the React page and `/api/report` (binary, never JSON).
 
 pub mod activity;
 pub mod collect;
+pub mod logbook;
 pub mod report;
 pub mod store;
 pub mod web;

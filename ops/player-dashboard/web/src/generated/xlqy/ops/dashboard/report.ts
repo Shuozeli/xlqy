@@ -13,6 +13,8 @@ import { CharacterInfo } from './character-info.js';
 import { CollectStatus } from './collect-status.js';
 import { ConcurrencyPoint } from './concurrency-point.js';
 import { Day } from './day.js';
+import { LogEntry } from './log-entry.js';
+import { OnlinePlayer } from './online-player.js';
 import { Refusal } from './refusal.js';
 import { Session } from './session.js';
 
@@ -203,8 +205,33 @@ export class Report {
     return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
   }
 
+  version():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 50);
+    return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+  }
+
+  onlinePlayers(index: number, obj?:OnlinePlayer):OnlinePlayer|null {
+    const offset = this.bb!.__offset(this.bb_pos, 52);
+    return offset ? (obj || new OnlinePlayer()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+  }
+
+  onlinePlayersLength():number {
+    const offset = this.bb!.__offset(this.bb_pos, 52);
+    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+  }
+
+  feed(index: number, obj?:LogEntry):LogEntry|null {
+    const offset = this.bb!.__offset(this.bb_pos, 54);
+    return offset ? (obj || new LogEntry()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+  }
+
+  feedLength():number {
+    const offset = this.bb!.__offset(this.bb_pos, 54);
+    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+  }
+
   static startReport(builder:flatbuffers.Builder) {
-    builder.startObject(23);
+    builder.startObject(26);
   }
 
   static addGeneratedMs(builder:flatbuffers.Builder, generatedMs:bigint) {
@@ -387,6 +414,42 @@ export class Report {
     builder.startVector(4, numElems, 4);
   }
 
+  static addVersion(builder:flatbuffers.Builder, version:bigint) {
+    builder.addFieldInt64(23, version, BigInt('0'));
+  }
+
+  static addOnlinePlayers(builder:flatbuffers.Builder, onlinePlayersOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(24, onlinePlayersOffset, 0);
+  }
+
+  static createOnlinePlayersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+    builder.startVector(4, data.length, 4);
+    for (let i = data.length - 1; i >= 0; i--) {
+      builder.addOffset(data[i]!);
+    }
+    return builder.endVector();
+  }
+
+  static startOnlinePlayersVector(builder:flatbuffers.Builder, numElems:number) {
+    builder.startVector(4, numElems, 4);
+  }
+
+  static addFeed(builder:flatbuffers.Builder, feedOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(25, feedOffset, 0);
+  }
+
+  static createFeedVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+    builder.startVector(4, data.length, 4);
+    for (let i = data.length - 1; i >= 0; i--) {
+      builder.addOffset(data[i]!);
+    }
+    return builder.endVector();
+  }
+
+  static startFeedVector(builder:flatbuffers.Builder, numElems:number) {
+    builder.startVector(4, numElems, 4);
+  }
+
   static endReport(builder:flatbuffers.Builder):flatbuffers.Offset {
     const offset = builder.endObject();
     return offset;
@@ -400,7 +463,7 @@ export class Report {
     builder.finish(offset, 'XPDR', true);
   }
 
-  static createReport(builder:flatbuffers.Builder, generatedMs:bigint, tzOffsetMinutes:number, historyStartMs:bigint, lastEventMs:bigint, status:flatbuffers.Offset, accountsTotal:number, charactersTotal:number, characters:flatbuffers.Offset, online:flatbuffers.Offset, activeToday:number, activeYesterday:number, active7d:number, newCharacters7d:number, days:flatbuffers.Offset, concurrencyStartMs:bigint, concurrencyEndMs:bigint, concurrency:flatbuffers.Offset, peak48h:number, peak48hAtMs:bigint, accounts:flatbuffers.Offset, sessions:flatbuffers.Offset, refusalDays:flatbuffers.Offset, refusals:flatbuffers.Offset):flatbuffers.Offset {
+  static createReport(builder:flatbuffers.Builder, generatedMs:bigint, tzOffsetMinutes:number, historyStartMs:bigint, lastEventMs:bigint, status:flatbuffers.Offset, accountsTotal:number, charactersTotal:number, characters:flatbuffers.Offset, online:flatbuffers.Offset, activeToday:number, activeYesterday:number, active7d:number, newCharacters7d:number, days:flatbuffers.Offset, concurrencyStartMs:bigint, concurrencyEndMs:bigint, concurrency:flatbuffers.Offset, peak48h:number, peak48hAtMs:bigint, accounts:flatbuffers.Offset, sessions:flatbuffers.Offset, refusalDays:flatbuffers.Offset, refusals:flatbuffers.Offset, version:bigint, onlinePlayers:flatbuffers.Offset, feed:flatbuffers.Offset):flatbuffers.Offset {
     Report.startReport(builder);
     Report.addGeneratedMs(builder, generatedMs);
     Report.addTzOffsetMinutes(builder, tzOffsetMinutes);
@@ -425,6 +488,9 @@ export class Report {
     Report.addSessions(builder, sessions);
     Report.addRefusalDays(builder, refusalDays);
     Report.addRefusals(builder, refusals);
+    Report.addVersion(builder, version);
+    Report.addOnlinePlayers(builder, onlinePlayers);
+    Report.addFeed(builder, feed);
     return Report.endReport(builder);
   }
 

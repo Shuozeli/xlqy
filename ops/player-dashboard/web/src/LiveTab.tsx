@@ -1,0 +1,173 @@
+// The 实时 tab: a card per online player (what they are doing, where, their
+// last 日志 lines) and the activity feed of every player.
+import { Badge, Chip, Group, Paper, ScrollArea, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { IconMapPin, IconSearch } from '@tabler/icons-react';
+import { useState } from 'react';
+import {
+  CATEGORIES,
+  DOINGS,
+  formatAgo,
+  formatDuration,
+  formatNumber,
+  formatSigned,
+} from './format';
+import { CharacterCell, EntryLine, Section, type OpenPlayer } from './parts';
+import type { OnlinePlayerModel, ReportModel } from './report';
+
+export function OnlinePlayers({ report, nowMs, onOpen }: { report: ReportModel; nowMs: number; onOpen: OpenPlayer }) {
+  return (
+    <Section title={`现在在线（${report.onlinePlayers.length}）`}>
+      {report.onlinePlayers.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          没有人在线。
+        </Text>
+      ) : (
+        <SimpleGrid cols={{ base: 1, md: 2, xl: 3 }}>
+          {report.onlinePlayers.map((p) => (
+            <OnlineCard key={`${p.session.character}-${p.session.startMs}`} report={report} player={p} nowMs={nowMs} onOpen={onOpen} />
+          ))}
+        </SimpleGrid>
+      )}
+    </Section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <Text size="xs" c="dimmed">
+        {label}
+      </Text>
+      <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {value}
+      </Text>
+    </div>
+  );
+}
+
+export function OnlineCard({
+  report,
+  player,
+  nowMs,
+  onOpen,
+}: {
+  report: ReportModel;
+  player: OnlinePlayerModel;
+  nowMs: number;
+  onOpen: OpenPlayer;
+}) {
+  const tz = report.tzOffsetMinutes;
+  const s = player.session;
+  const info = report.characters.get(s.character);
+  const doing = DOINGS[player.doing];
+  // The save is newer than the login line once the character has played.
+  const fromSave = info && info.savedMs !== null && info.savedMs >= s.startMs;
+  const map = fromSave ? info.map : s.maps[s.maps.length - 1];
+  const place = fromSave && info.x !== null && info.y !== null ? `${map}（${info.x}, ${info.y}）` : map;
+  const since = player.sinceMs === null ? '' : `，${formatDuration(Math.max(0, nowMs - player.sinceMs))}`;
+  return (
+    <Paper withBorder p="md" radius="md">
+      <Group justify="space-between" wrap="nowrap" align="flex-start">
+        <div style={{ minWidth: 0 }}>
+          <CharacterCell report={report} name={s.character} account={s.account} onOpen={onOpen} />
+          <Text size="xs" c="dimmed">
+            账号 {s.account || '?'} · 已在线 {formatDuration(Math.max(0, nowMs - s.startMs))}
+          </Text>
+        </div>
+        <Badge color={doing.color} variant="filled" style={{ flexShrink: 0 }}>
+          {doing.label}
+        </Badge>
+      </Group>
+      <Text size="sm" mt={6}>
+        {player.doingDetail || doing.label}
+        <Text span size="xs" c="dimmed">
+          {since}
+        </Text>
+      </Text>
+      <Group gap={4} mt={2} wrap="nowrap">
+        <IconMapPin size={14} style={{ flexShrink: 0 }} />
+        <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+          {place}
+          {info?.savedMs != null && ` · 存档 ${formatAgo(info.savedMs, nowMs)}`}
+        </Text>
+      </Group>
+      <Group gap="lg" mt="xs">
+        <Metric label="10 分钟击杀" value={String(player.kills10m)} />
+        <Metric label="1 小时经验" value={formatSigned(player.exp1h)} />
+        <Metric label="1 小时金钱" value={formatSigned(player.gold1h)} />
+        <Metric label="金钱" value={formatNumber(info?.gold ?? null)} />
+      </Group>
+      <Stack gap={4} mt="sm">
+        {player.recent.length === 0 ? (
+          <Text size="xs" c="dimmed">
+            这次上线还没有日志。
+          </Text>
+        ) : (
+          player.recent.map((e) => <EntryLine key={`${e.seq}-${e.atMs}`} entry={e} tz={tz} />)
+        )}
+      </Stack>
+    </Paper>
+  );
+}
+
+export function Feed({ report, onOpen }: { report: ReportModel; onOpen: OpenPlayer }) {
+  const [only, setOnly] = useState('all');
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const present = new Set(report.feed.map((e) => e.category));
+  const rows = report.feed.filter(
+    (e) =>
+      (only === 'all' || e.category === only) &&
+      (!needle || [e.character, e.account, e.text, e.place].some((v) => v.toLowerCase().includes(needle))),
+  );
+  return (
+    <Section
+      title="实时动态"
+      right={
+        <TextInput
+          size="xs"
+          placeholder="搜索角色、物品、怪物"
+          leftSection={<IconSearch size={14} />}
+          value={query}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+          w={200}
+        />
+      }
+    >
+      <Chip.Group multiple={false} value={only} onChange={(v) => setOnly(v)}>
+        <Group gap={6} mb="sm">
+          <Chip value="all" size="xs">
+            全部
+          </Chip>
+          {Object.entries(CATEGORIES)
+            .filter(([name]) => present.has(name))
+            .map(([name, c]) => (
+              <Chip key={name} value={name} size="xs" color={c.color}>
+                {c.label}
+              </Chip>
+            ))}
+        </Group>
+      </Chip.Group>
+      {rows.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          还没有动态。
+        </Text>
+      ) : (
+        <ScrollArea.Autosize mah={560} type="auto">
+          <Stack gap={6}>
+            {rows.map((e) => (
+              <EntryLine
+                key={`${e.account}-${e.character}-${e.seq}-${e.atMs}`}
+                entry={e}
+                tz={report.tzOffsetMinutes}
+                withDay
+                report={report}
+                onOpen={onOpen}
+              />
+            ))}
+          </Stack>
+        </ScrollArea.Autosize>
+      )}
+    </Section>
+  );
+}

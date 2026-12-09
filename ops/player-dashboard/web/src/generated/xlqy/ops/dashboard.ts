@@ -7,7 +7,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 export { SessionEnd } from './dashboard/session-end.js';
+export { Doing } from './dashboard/doing.js';
 export { CharacterInfo } from './dashboard/character-info.js';
+export { LogEntry } from './dashboard/log-entry.js';
+export { OnlinePlayer } from './dashboard/online-player.js';
+export { NameCount } from './dashboard/name-count.js';
+export { StatePoint } from './dashboard/state-point.js';
+export { PlayerDetail } from './dashboard/player-detail.js';
 export { Session } from './dashboard/session.js';
 export { Day } from './dashboard/day.js';
 export { ConcurrencyPoint } from './dashboard/concurrency-point.js';
