@@ -18,18 +18,51 @@ fn character(account: &str, name: &str, level: i64, deleted: bool) -> Character 
         account: account.into(),
         name: name.into(),
         deleted,
+        revision: 7,
         level: Some(level),
         profession: "Taoist".into(),
         asc_class: "Fourth".into(),
         online_secs: Some(7200),
-        saved_at_ms: None,
+        saved_at_ms: ts_ms("2026-12-07T23:58:00"),
         map: "杭州城".into(),
+        x: Some(10139),
+        y: Some(10265),
+        gold: Some(474_441),
+        exp: Some(920_000),
+        vending: false,
+        guild: String::new(),
+        log_version: Some(1),
+        log_seq: 5,
     }
 }
 
-/// A small, fixed history: two days, an online player, a hostile name, a
-/// refused login and a deleted character.
-pub fn sample() -> (Vec<Event>, Vec<Character>, Status, i64) {
+fn entry(ts: &str, seq: i64, kind: &str, category: &str, subject: &str, quantity: i64) -> LogEntry {
+    LogEntry {
+        account: "acct-a".into(),
+        character: "甲侠客".into(),
+        seq,
+        at_ms: ts_ms(ts).unwrap(),
+        category: category.into(),
+        kind: kind.into(),
+        subject: subject.into(),
+        place: "杭州城".into(),
+        quantity,
+        ..LogEntry::default()
+    }
+}
+
+/// A small, fixed history: two days, an online player who is 挂机 against
+/// 小妖, a hostile name, a refused login and a deleted character.
+pub struct Sample {
+    pub events: Vec<Event>,
+    pub characters: Vec<Character>,
+    pub entries: Vec<LogEntry>,
+    pub points: Vec<(String, String, StatePoint)>,
+    pub status: Status,
+    pub now: i64,
+}
+
+pub fn sample() -> Sample {
     let events = vec![
         ev("2026-12-06T02:00:00", Kind::ServerStart, "", "", ""),
         ev("2026-12-06T10:00:00", Kind::Enter, "甲侠客", "", "杭州城"),
@@ -47,27 +80,81 @@ pub fn sample() -> (Vec<Event>, Vec<Character>, Status, i64) {
         character("acct-b", "<img src=x onerror=alert(1)>", 1, false),
         character("acct-c", "旧角色", 60, true),
     ];
-    let status = Status {
-        ingest_ok_ms: ts_ms("2026-12-07T23:55:00"),
-        snapshot_ms: ts_ms("2026-12-07T23:55:00"),
-        last_attempt_ms: ts_ms("2026-12-07T23:55:00"),
-        last_error: String::new(),
-        collecting: false,
-        interval_secs: 300,
+    let mut level_up = entry("2026-12-07T23:40:00", 3, "PlayerLevelUp", "Level", "", 0);
+    level_up.after = 120;
+    let entries = vec![
+        entry("2026-12-07T23:05:00", 1, "AssistantStarted", "System", "", 0),
+        entry("2026-12-07T23:30:00", 2, "Pickup", "Drop", "金创药", 2),
+        level_up,
+        entry("2026-12-07T23:52:00", 4, "Kill", "Combat", "小妖", 120),
+        entry("2026-12-07T23:55:00", 5, "Kill", "Combat", "小妖", 120),
+        entry("2026-12-07T23:58:00", 6, "Kill", "Combat", "小妖", 130),
+    ];
+    let point = |ts: &str, x: i64| StatePoint {
+        at_ms: ts_ms(ts).unwrap(),
+        level: Some(120),
+        exp: Some(920_000),
+        gold: Some(474_441),
+        map: "杭州城".into(),
+        x: Some(x),
+        y: Some(10265),
     };
-    (events, characters, status, ts_ms("2026-12-08T00:00:00").unwrap())
+    let points = vec![
+        ("acct-a".into(), "甲侠客".into(), point("2026-12-07T23:50:00", 10100)),
+        ("acct-a".into(), "甲侠客".into(), point("2026-12-07T23:58:00", 10139)),
+    ];
+    let status = Status {
+        following: true,
+        follow_since_ms: ts_ms("2026-12-07T20:00:00"),
+        last_line_ms: ts_ms("2026-12-07T23:00:01"),
+        poll_ok_ms: ts_ms("2026-12-07T23:59:55"),
+        poll_secs: 10,
+        last_attempt_ms: ts_ms("2026-12-07T23:59:55"),
+        follow_error: String::new(),
+        poll_error: String::new(),
+    };
+    Sample { events, characters, entries, points, status, now: ts_ms("2026-12-08T00:00:00").unwrap() }
 }
 
 fn encode_sample() -> Vec<u8> {
-    let (events, characters, status, now) = sample();
+    let s = sample();
+    let feed: Vec<LogEntry> = s.entries.iter().rev().cloned().collect();
     encode(&Inputs {
-        events: &events,
-        characters: &characters,
+        events: &s.events,
+        characters: &s.characters,
         accounts_total: Some(3),
-        status: &status,
-        now_ms: now,
+        status: &s.status,
+        now_ms: s.now,
         tz_offset_minutes: 480,
         chart_days: 30,
+        version: 42,
+        recent_entries: &s.entries,
+        recent_points: &s.points,
+        feed: &feed,
+    })
+}
+
+fn encode_sample_detail() -> Vec<u8> {
+    let s = sample();
+    let sessions = sessions(&s.events, &s.characters);
+    let mine: Vec<&Session> = sessions.iter().rev().filter(|x| x.character == "甲侠客").collect();
+    let newest_first: Vec<LogEntry> = s.entries.iter().rev().take(4).cloned().collect();
+    let online = mine
+        .iter()
+        .find(|x| x.end_ms.is_none())
+        .map(|x| online(x, Some(&s.characters[0]), &s.entries, &s.points, s.now));
+    let trail: Vec<StatePoint> = s.points.iter().map(|(_, _, p)| p.clone()).collect();
+    encode_detail(&DetailInputs {
+        now_ms: s.now,
+        character: &s.characters[0],
+        online,
+        entries: &newest_first,
+        next_before_seq: 3,
+        sessions: &mine,
+        play_7d_ms: 3 * act::HOUR_MS,
+        window_days: 7,
+        window_entries: &s.entries,
+        trail: &trail,
     })
 }
 
@@ -78,7 +165,7 @@ fn report_carries_the_identifier_and_the_figures() {
     // Assert
     assert!(fb::report_buffer_has_identifier(&bytes));
     let report = fb::root_as_report(&bytes).unwrap();
-    assert_eq!(report.tz_offset_minutes(), 480);
+    assert_eq!((report.tz_offset_minutes(), report.version()), (480, 42));
     assert_eq!((report.accounts_total(), report.characters_total()), (3, 2));
     assert_eq!(report.days().unwrap().len(), 3, "12-06 .. 12-08 Beijing");
     assert_eq!((report.active_today(), report.active_yesterday(), report.active_7d()), (2, 1, 2));
@@ -87,6 +174,45 @@ fn report_carries_the_identifier_and_the_figures() {
     assert_eq!((online.get(0).character(), online.get(0).account()), (Some("甲侠客"), Some("acct-a")));
     assert_eq!(online.get(0).end(), fb::SessionEnd::Online);
     assert_eq!(online.get(0).end_ms(), -1);
+}
+
+#[test]
+fn online_players_show_what_they_are_doing_and_their_rates() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let player = report.online_players().unwrap().get(0);
+    assert_eq!(player.session().unwrap().character(), Some("甲侠客"));
+    assert_eq!((player.doing(), player.doing_detail()), (fb::Doing::Auto, Some("小妖×3")));
+    assert_eq!(player.since_ms(), ts_ms("2026-12-07T23:05:00").unwrap());
+    assert_eq!((player.kills_10m(), player.kills_1h(), player.exp_1h()), (3, 3, 370));
+    let recent: Vec<&str> = player.recent().unwrap().iter().map(|e| e.text().unwrap()).collect();
+    assert_eq!(recent[..2], ["击败了小妖，经验+130", "击败了小妖，经验+120"]);
+}
+
+#[test]
+fn characters_carry_their_saved_place_and_money() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let first = report.characters().unwrap().get(0);
+    assert_eq!((first.map(), first.x(), first.y()), (Some("杭州城"), 10139, 10265));
+    assert_eq!((first.gold(), first.exp(), first.vending()), (474_441, 920_000, false));
+}
+
+#[test]
+fn feed_lists_the_newest_entries_with_their_lines() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let feed: Vec<(&str, &str)> =
+        report.feed().unwrap().iter().map(|e| (e.category().unwrap(), e.text().unwrap())).collect();
+    assert_eq!(feed[0], ("Combat", "击败了小妖，经验+130"));
+    assert_eq!(feed[3], ("Level", "等级提升到120级"));
+    assert_eq!(feed[4], ("Drop", "拾取了金创药×2"));
 }
 
 #[test]
@@ -123,20 +249,64 @@ fn refusals_line_up_with_their_days() {
     assert_eq!(refusal.counts().unwrap().iter().collect::<Vec<u32>>(), vec![0, 0, 1]);
 }
 
-/// The web app's tests decode this exact report (`web/src/fixtures/`).
-/// Regenerate after a schema or report change:
-/// `UPDATE_FIXTURES=1 cargo test --release sample_report_fixture`.
 #[test]
-fn sample_report_fixture_is_current() {
+fn status_joins_the_follow_and_poll_errors() {
     // Arrange
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("web/src/fixtures/sample-report.bin");
+    let status = Status { follow_error: "ssh exited".into(), poll_error: "timeout".into(), ..Status::default() };
     // Act
-    let bytes = encode_sample();
+    let text = status.last_error();
     // Assert
-    if std::env::var_os("UPDATE_FIXTURES").is_some() {
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, &bytes).unwrap();
+    assert_eq!(text, "live log: ssh exited; save poll: timeout");
+}
+
+#[test]
+fn detail_carries_a_page_of_entries_and_the_tallies() {
+    // Act
+    let bytes = encode_sample_detail();
+    // Assert
+    assert!(flatbuffers::buffer_has_identifier(&bytes, DETAIL_IDENTIFIER, false));
+    let detail = flatbuffers::root::<fb::PlayerDetail>(&bytes).unwrap();
+    assert_eq!(detail.character().unwrap().name(), Some("甲侠客"));
+    assert_eq!((detail.entries().unwrap().len(), detail.next_before_seq()), (4, 3));
+    let kills = detail.kills().unwrap().get(0);
+    assert_eq!((kills.name(), kills.count(), kills.total()), (Some("小妖"), 3, 370));
+    assert_eq!(detail.items().unwrap().get(0).name(), Some("金创药"));
+    assert_eq!(detail.levels().unwrap().get(0).level(), 120);
+    assert_eq!(detail.online().unwrap().doing(), fb::Doing::Auto);
+    assert_eq!(detail.trail().unwrap().len(), 2);
+}
+
+#[test]
+fn moving_counts_only_a_changed_position() {
+    // Arrange
+    let s = sample();
+    let mut points = s.points.clone();
+    points[1].2.x = points[0].2.x;
+    let still: Vec<&StatePoint> = points.iter().map(|(_, _, p)| p).collect();
+    let walked: Vec<&StatePoint> = s.points.iter().map(|(_, _, p)| p).collect();
+    // Act
+    let (a, b) = (moved_ms(&still, 0), moved_ms(&walked, 0));
+    // Assert
+    assert_eq!((a, b), (None, ts_ms("2026-12-07T23:58:00")));
+}
+
+/// The web app's tests decode these exact bodies (`web/src/fixtures/`).
+/// Regenerate after a schema or report change:
+/// `UPDATE_FIXTURES=1 cargo test --release sample_fixtures`.
+#[test]
+fn sample_fixtures_are_current() {
+    // Arrange
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("web/src/fixtures");
+    // Act
+    let bodies = [("sample-report.bin", encode_sample()), ("sample-detail.bin", encode_sample_detail())];
+    // Assert
+    for (name, bytes) in bodies {
+        let path = dir.join(name);
+        if std::env::var_os("UPDATE_FIXTURES").is_some() {
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(&path, &bytes).unwrap();
+        }
+        let committed = std::fs::read(&path).unwrap_or_default();
+        assert!(committed == bytes, "{} is stale: run UPDATE_FIXTURES=1 cargo test --release sample_fixtures", path.display());
     }
-    let committed = std::fs::read(&path).unwrap_or_default();
-    assert!(committed == bytes, "{} is stale: run UPDATE_FIXTURES=1 cargo test --release sample_report_fixture", path.display());
 }

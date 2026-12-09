@@ -4,8 +4,6 @@ import {
   Badge,
   Button,
   Group,
-  Paper,
-  ScrollArea,
   SimpleGrid,
   Stack,
   Table,
@@ -15,16 +13,20 @@ import {
   Title,
 } from '@mantine/core';
 import { IconAlertTriangle, IconRefresh, IconSearch } from '@tabler/icons-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import type { LiveState } from './live';
+import { Feed, OnlinePlayers } from './LiveTab';
 import {
   SESSION_ENDS,
   bucketConcurrency,
-  describeCharacter,
+  formatAgo,
   formatDay,
   formatDuration,
   formatTime,
   formatZone,
 } from './format';
+import { CharacterCell, DataTable, Section, Stat, type OpenPlayer } from './parts';
+import { PlayerDrawer, type PlayerTarget } from './PlayerDrawer';
 import type { ReportModel, SessionModel } from './report';
 
 const HOUR_MS = 3_600_000;
@@ -34,34 +36,44 @@ export interface DashboardProps {
   report: ReportModel;
   /** The browser clock (ms), for "online for" and staleness. */
   nowMs: number;
+  live: LiveState;
   refreshing: boolean;
   loadError: string | null;
   onRefresh: () => void;
 }
 
-export function Dashboard({ report, nowMs, refreshing, loadError, onRefresh }: DashboardProps) {
+const LIVE_BADGES: Record<LiveState, { label: string; color: string }> = {
+  live: { label: '实时', color: 'green' },
+  connecting: { label: '连接中', color: 'gray' },
+  retrying: { label: '重连中', color: 'orange' },
+};
+
+export function Dashboard({ report, nowMs, live, refreshing, loadError, onRefresh }: DashboardProps) {
+  const [target, setTarget] = useState<PlayerTarget | null>(null);
+  const open: OpenPlayer = (account, name) => setTarget({ account, name });
   const tz = report.tzOffsetMinutes;
   const t = (ms: number | null, withYear = false) => formatTime(ms, tz, withYear);
   const status = report.status;
-  const staleAfterMs = Math.max(3 * status.intervalSecs * 1000, 15 * 60_000);
-  const stale = status.ingestOkMs === null || nowMs - status.ingestOkMs > staleAfterMs;
+  const staleAfterMs = Math.max(6 * status.pollSecs * 1000, 2 * 60_000);
+  const stale = status.pollOkMs === null || nowMs - status.pollOkMs > staleAfterMs;
+  const badge = LIVE_BADGES[live];
 
   return (
     <Stack gap="md">
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <div>
-          <Title order={2}>仙侣奇缘2 · 玩家活跃</Title>
+          <Group gap="xs">
+            <Title order={2}>仙侣奇缘2 · 玩家监控</Title>
+            <Badge color={badge.color} variant="dot" size="lg">
+              {badge.label}
+            </Badge>
+          </Group>
           <Text size="sm" c="dimmed">
-            日志取到 {t(status.ingestOkMs)} · 最新事件 {t(report.lastEventMs)} · 存档快照 {t(status.snapshotMs)} ·
-            时间为 {formatZone(tz)}
+            存档读取 {formatAgo(status.pollOkMs, nowMs)}（每 {status.pollSecs} 秒）· 服务器日志
+            {status.following ? '实时跟随中' : '未连接'} · 最新上下线 {t(report.lastEventMs)} · 时间为 {formatZone(tz)}
           </Text>
         </div>
-        <Button
-          leftSection={<IconRefresh size={16} />}
-          variant="light"
-          loading={refreshing || status.collecting}
-          onClick={onRefresh}
-        >
+        <Button leftSection={<IconRefresh size={16} />} variant="light" loading={refreshing} onClick={onRefresh}>
           立即刷新
         </Button>
       </Group>
@@ -72,13 +84,13 @@ export function Dashboard({ report, nowMs, refreshing, loadError, onRefresh }: D
         </Alert>
       )}
       {status.lastError && (
-        <Alert color="orange" icon={<IconAlertTriangle size={18} />} title="上次采集失败">
+        <Alert color="orange" icon={<IconAlertTriangle size={18} />} title="采集出错">
           {status.lastError}
         </Alert>
       )}
       {stale && !status.lastError && (
         <Alert color="yellow" icon={<IconAlertTriangle size={18} />}>
-          日志很久没有更新，“现在在线”可能不准。
+          存档很久没有读到了，在线玩家在做什么可能不准。
         </Alert>
       )}
 
@@ -87,32 +99,34 @@ export function Dashboard({ report, nowMs, refreshing, loadError, onRefresh }: D
         <Stat label="今天活跃账号" value={report.activeToday} note={`昨天 ${report.activeYesterday}`} />
         <Stat label="7 天活跃账号" value={report.active7d} />
         <Stat label="7 天新角色" value={report.newCharacters7d} note="有记录以来第一次进入游戏" />
-        <Stat
-          label="账号 / 角色"
-          value={`${report.accountsTotal ?? '—'} / ${report.charactersTotal}`}
-          note="存档里的总数"
-        />
+        <Stat label="账号 / 角色" value={`${report.accountsTotal ?? '—'} / ${report.charactersTotal}`} note="存档里的总数" />
       </SimpleGrid>
 
-      <Tabs defaultValue="overview" keepMounted={false}>
+      <Tabs defaultValue="live" keepMounted={false}>
         <Tabs.List>
-          <Tabs.Tab value="overview">概览</Tabs.Tab>
-          <Tabs.Tab value="accounts">账号（{report.accounts.length}）</Tabs.Tab>
-          <Tabs.Tab value="sessions">会话（{report.sessions.length}）</Tabs.Tab>
+          <Tabs.Tab value="live">实时</Tabs.Tab>
+          <Tabs.Tab value="figures">统计</Tabs.Tab>
+          <Tabs.Tab value="accounts">玩家（{report.accounts.length}）</Tabs.Tab>
+          <Tabs.Tab value="sessions">上线记录（{report.sessions.length}）</Tabs.Tab>
           <Tabs.Tab value="refusals">被拒绝的登录</Tabs.Tab>
         </Tabs.List>
-        <Tabs.Panel value="overview" pt="md">
+        <Tabs.Panel value="live" pt="md">
           <Stack gap="md">
-            <Online report={report} nowMs={nowMs} />
+            <OnlinePlayers report={report} nowMs={nowMs} onOpen={open} />
+            <Feed report={report} onOpen={open} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="figures" pt="md">
+          <Stack gap="md">
             <DailyCharts report={report} />
             <Concurrency report={report} />
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="accounts" pt="md">
-          <Accounts report={report} />
+          <Accounts report={report} onOpen={open} />
         </Tabs.Panel>
         <Tabs.Panel value="sessions" pt="md">
-          <Sessions report={report} nowMs={nowMs} />
+          <Sessions report={report} nowMs={nowMs} onOpen={open} />
         </Tabs.Panel>
         <Tabs.Panel value="refusals" pt="md">
           <Refusals report={report} />
@@ -120,98 +134,13 @@ export function Dashboard({ report, nowMs, refreshing, loadError, onRefresh }: D
       </Tabs>
 
       <Text size="xs" c="dimmed">
-        记录从 {t(report.historyStartMs, true)} 开始。账号 = 一个玩家。会话从角色进入游戏算到下线、断开或被新登录顶替；
-        服务器重启时算到旧进程最后一条记录。数据只读地取自游戏服务器日志和存档，不含密码。
+        上下线记录从 {t(report.historyStartMs, true)} 开始。账号 = 一个玩家。“在做什么”和“实时动态”来自每个角色存档里的游戏日志
+        （击杀、拾取、获得物品、买卖、交易、强化、任务、升级、死亡、金钱、挂机），存档每 {status.pollSecs} 秒读一次；
+        这里保存看到过的每一条，不会像游戏里那样只留最近 1000 条。数据只读地取自游戏服务器，不含密码。
       </Text>
+
+      <PlayerDrawer report={report} target={target} nowMs={nowMs} onClose={() => setTarget(null)} />
     </Stack>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
-  return (
-    <Paper withBorder p="md" radius="md">
-      <Text size="xs" c="dimmed">
-        {label}
-      </Text>
-      <Text fz={28} fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-        {value}
-      </Text>
-      {note && (
-        <Text size="xs" c="dimmed">
-          {note}
-        </Text>
-      )}
-    </Paper>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Paper withBorder p="md" radius="md">
-      <Title order={4} mb="sm">
-        {title}
-      </Title>
-      {children}
-    </Paper>
-  );
-}
-
-function CharacterCell({ report, name }: { report: ReportModel; name: string }) {
-  const detail = describeCharacter(report.characters.get(name));
-  return (
-    <Text size="sm" span>
-      {name}{' '}
-      {detail && (
-        <Text size="xs" c="dimmed" span>
-          {detail}
-        </Text>
-      )}
-    </Text>
-  );
-}
-
-function DataTable({ head, children, empty }: { head: string[]; children: ReactNode[]; empty: string }) {
-  if (children.length === 0) {
-    return (
-      <Text size="sm" c="dimmed">
-        {empty}
-      </Text>
-    );
-  }
-  return (
-    <ScrollArea type="auto">
-      <Table striped highlightOnHover verticalSpacing={6} style={{ whiteSpace: 'nowrap' }}>
-        <Table.Thead>
-          <Table.Tr>
-            {head.map((h) => (
-              <Table.Th key={h}>{h}</Table.Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>{children}</Table.Tbody>
-      </Table>
-    </ScrollArea>
-  );
-}
-
-function Online({ report, nowMs }: { report: ReportModel; nowMs: number }) {
-  const tz = report.tzOffsetMinutes;
-  return (
-    <Section title="现在在线">
-      <DataTable head={['角色', '账号', '地图', '上线', '已在线']} empty="没有人在线。">
-        {report.online.map((s) => (
-          <Table.Tr key={`${s.character}-${s.startMs}`}>
-            <Table.Td>
-              <CharacterCell report={report} name={s.character} />
-            </Table.Td>
-            <Table.Td>{s.account || '?'}</Table.Td>
-            <Table.Td>{s.maps[s.maps.length - 1]}</Table.Td>
-            <Table.Td>{formatTime(s.startMs, tz)}</Table.Td>
-            <Table.Td>{formatDuration(Math.max(0, nowMs - s.startMs))}</Table.Td>
-          </Table.Tr>
-        ))}
-      </DataTable>
-    </Section>
   );
 }
 
@@ -285,14 +214,17 @@ function useFilter() {
   return { input, matches };
 }
 
-function Accounts({ report }: { report: ReportModel }) {
+function Accounts({ report, onOpen }: { report: ReportModel; onOpen: OpenPlayer }) {
   const tz = report.tzOffsetMinutes;
   const { input, matches } = useFilter();
   const rows = report.accounts.filter((a) => matches(a.account, ...a.characters));
   return (
-    <Section title="账号（最近 7 天）">
+    <Section title="玩家（最近 7 天上线过的账号）">
+      <Text size="xs" c="dimmed" mb="sm">
+        点角色名看这个角色的全部日志、统计和上线记录。
+      </Text>
       {input}
-      <DataTable head={['账号', '角色', '24 小时', '7 天', '次数', '最后在线', '首次记录']} empty="没有符合的账号。">
+      <DataTable head={['账号', '角色', '24 小时', '7 天', '上线次数', '最后在线', '首次记录']} empty="没有符合的账号。">
         {rows.map((a) => (
           <Table.Tr key={a.account}>
             <Table.Td>
@@ -306,7 +238,7 @@ function Accounts({ report }: { report: ReportModel }) {
             <Table.Td>
               <Stack gap={2}>
                 {a.characters.map((name) => (
-                  <CharacterCell key={name} report={report} name={name} />
+                  <CharacterCell key={name} report={report} name={name} account={a.account} onOpen={onOpen} />
                 ))}
               </Stack>
             </Table.Td>
@@ -322,18 +254,22 @@ function Accounts({ report }: { report: ReportModel }) {
   );
 }
 
-function Sessions({ report, nowMs }: { report: ReportModel; nowMs: number }) {
+function Sessions({ report, nowMs, onOpen }: { report: ReportModel; nowMs: number; onOpen: OpenPlayer }) {
   const tz = report.tzOffsetMinutes;
   const { input, matches } = useFilter();
   const rows = report.sessions.filter((s: SessionModel) => matches(s.account, s.character));
   return (
-    <Section title="最近 48 小时的会话">
+    <Section title="最近 48 小时的上线记录">
+      <Text size="xs" c="dimmed" mb="sm">
+        一条记录 = 一个角色从进入游戏到离开的一段时间。离开的方式有：下线保存、连接断开、同一账号在别处登录（被顶替）、
+        服务器重启、离线保留到期，或同一账号换了另一个角色进游戏。
+      </Text>
       {input}
-      <DataTable head={['角色', '账号', '开始', '结束', '时长', '地图', '结束方式']} empty="没有符合的会话。">
+      <DataTable head={['角色', '账号', '开始', '结束', '时长', '去过的地图', '结束方式']} empty="没有符合的记录。">
         {rows.map((s) => (
           <Table.Tr key={`${s.character}-${s.startMs}`}>
             <Table.Td>
-              <CharacterCell report={report} name={s.character} />
+              <CharacterCell report={report} name={s.character} account={s.account} onOpen={onOpen} />
             </Table.Td>
             <Table.Td>{s.account || '?'}</Table.Td>
             <Table.Td>{formatTime(s.startMs, tz)}</Table.Td>

@@ -87,7 +87,7 @@ ci_job = "rust-dist-launcher-client"
 id = "ops-player-dashboard"
 tier = "pr"
 category = "tools"
-title = "Player dashboard (Rust): log parsing, sessions, report encoding, HTTP no-JSON guard, generated TypeScript freshness"
+title = "Player dashboard (Rust): log parsing, sessions, save poll SQL on a real SQLite file, journal export follow, 日志 activity, report encoding, live WebSocket, HTTP no-JSON guard, generated TypeScript freshness"
 cwd = "ops/player-dashboard"
 run = [["cargo", "test", "--release"]]
 needs = ["cargo"]
@@ -164,7 +164,7 @@ ci_job = "javascript"
 id = "ops-player-dashboard-web"
 tier = "pr"
 category = "tools"
-title = "Player dashboard page (React + Mantine): decoding the Rust-encoded report, rendering, build, no-JSON gate"
+title = "Player dashboard page (React + Mantine): decoding the Rust-encoded report and player detail, live socket reconnects, rendering, build, no-JSON gate"
 cwd = "ops/player-dashboard/web"
 run = [
   ["pnpm", "install", "--frozen-lockfile"],

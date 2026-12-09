@@ -1,15 +1,17 @@
 //! `xlqy-player-dashboard`: read-only player activity dashboard.
 //!
-//! * `serve` collects every `--interval-secs` and serves the page and
-//!   `/api/report` on `--bind` (a private network address).
+//! * `serve` follows the server's journal live, reads the save every
+//!   `--poll-secs`, and serves the page, `/api/report`, the `/api/live`
+//!   WebSocket and `/api/player/...` on `--bind` (a private network address).
 //! * `ingest` fetches journal lines once (`--since`/`--until` for a backfill
 //!   of a previous host; a bounded backfill keeps the live cursor).
-//! * `snapshot` copies the character list from the live save once.
+//! * `poll` reads the save once (`--full` re-reads every character).
 //! * `report` writes the current report to a file.
 //!
-//! `--ssh` is the SSH command prefix for the game host, e.g. `ssh game-host`.
-//! Give journal times in UTC with the `UTC` suffix: `journalctl` otherwise
-//! reads them in the host's time zone.
+//! `--ssh` is the SSH command prefix for the game host, e.g. `ssh game-host`;
+//! connection sharing (`-o ControlMaster=auto ...`) keeps the frequent polls
+//! cheap. Give journal times in UTC with the `UTC` suffix: `journalctl`
+//! otherwise reads them in the host's time zone.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -37,7 +39,7 @@ struct Remote {
     /// SSH command prefix for the game host.
     #[arg(long)]
     ssh: String,
-    /// Seconds before a remote command is stopped.
+    /// Seconds before a one-off remote command is stopped.
     #[arg(long, default_value_t = 120)]
     remote_timeout_secs: u64,
 }
@@ -68,8 +70,9 @@ enum Command {
         unit: String,
         #[arg(long, default_value = "/var/lib/xlqy/save.sqlite3")]
         save: String,
-        #[arg(long, default_value_t = 300)]
-        interval_secs: u32,
+        /// How often the save is read.
+        #[arg(long, default_value_t = 10)]
+        poll_secs: u32,
         /// Local time zone of the figures, minutes east of UTC (Beijing: 480).
         #[arg(long, default_value_t = 480)]
         tz_offset_minutes: i32,
@@ -91,11 +94,14 @@ enum Command {
         #[arg(long)]
         until: Option<String>,
     },
-    Snapshot {
+    Poll {
         #[command(flatten)]
         remote: Remote,
         #[arg(long, default_value = "/var/lib/xlqy/save.sqlite3")]
         save: String,
+        /// Re-read every character, not only those whose save changed.
+        #[arg(long)]
+        full: bool,
     },
     Report {
         #[arg(long)]
@@ -114,35 +120,22 @@ async fn main() -> Result<()> {
     if let Some(parent) = cli.db.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
-    let store = Mutex::new(Store::open(&cli.db)?);
+    let store = Store::open(&cli.db)?;
     match cli.command {
-        Command::Serve { remote, bind, web_dir, source, unit, save, interval_secs, tz_offset_minutes, chart_days, since } => {
+        Command::Serve { remote, bind, web_dir, source, unit, save, poll_secs, tz_offset_minutes, chart_days, since } => {
             anyhow::ensure!(web_dir.join("index.html").is_file(), "{} has no index.html: build web/ first", web_dir.display());
+            let store = Mutex::new(store);
             let has_cursor = store.lock().unwrap().cursor(&source)?.is_some();
             if !has_cursor {
                 let since = since.context("the live source has no cursor yet: give --since for the first run")?;
                 let added = collect::ingest(&store, &remote.ssh(), &source, &unit, now_ms(), Some(&since), None).await?;
                 tracing::info!(added, "first ingest");
             }
-            let status = App::load_status(&store.lock().unwrap(), interval_secs)?;
-            let app = Arc::new(App {
-                store,
-                status: Mutex::new(status),
-                web_dir,
-                tz_offset_minutes,
-                chart_days,
-                collector: Some(Collector { remote: remote.ssh(), source, unit, save_path: save }),
-                collecting: tokio::sync::Mutex::new(()),
-            });
-            let collector = app.clone();
-            tokio::spawn(async move {
-                let mut tick = tokio::time::interval(Duration::from_secs(u64::from(interval_secs)));
-                tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-                loop {
-                    tick.tick().await;
-                    collector.collect(true).await;
-                }
-            });
+            let store = store.into_inner().unwrap();
+            let collector = Collector { remote: remote.ssh(), source, unit, save_path: save };
+            let app = Arc::new(App::new(store, web_dir, tz_offset_minutes, chart_days, Some(collector), poll_secs)?);
+            tokio::spawn(app.clone().run_poll());
+            tokio::spawn(app.clone().run_follow());
             let listener = tokio::net::TcpListener::bind(bind).await.with_context(|| format!("bind {bind}"))?;
             tracing::info!("serving http://{bind}/");
             axum::serve(listener, web::router(app))
@@ -152,25 +145,18 @@ async fn main() -> Result<()> {
                 .await?;
         }
         Command::Ingest { remote, source, unit, since, until } => {
+            let store = Mutex::new(store);
             let added =
                 collect::ingest(&store, &remote.ssh(), &source, &unit, now_ms(), since.as_deref(), until.as_deref()).await?;
             println!("{source}: {added} new events");
         }
-        Command::Snapshot { remote, save } => {
-            let count = collect::snapshot(&store, &remote.ssh(), &save, now_ms()).await?;
-            println!("{count} characters");
+        Command::Poll { remote, save, full } => {
+            let store = Mutex::new(store);
+            let applied = collect::poll(&store, &remote.ssh(), &save, full).await?;
+            println!("{} characters changed, {} new 日志 entries, {} removed", applied.characters, applied.entries, applied.removed);
         }
         Command::Report { out, tz_offset_minutes } => {
-            let status = App::load_status(&store.lock().unwrap(), 0)?;
-            let app = App {
-                store,
-                status: Mutex::new(status),
-                web_dir: PathBuf::new(),
-                tz_offset_minutes,
-                chart_days: 30,
-                collector: None,
-                collecting: tokio::sync::Mutex::new(()),
-            };
+            let app = App::new(store, PathBuf::new(), tz_offset_minutes, 30, None, 0)?;
             std::fs::write(&out, app.report(now_ms())?)?;
             println!("wrote {}", out.display());
         }

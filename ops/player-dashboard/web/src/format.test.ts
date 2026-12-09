@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { bucketConcurrency, describeCharacter, formatDuration, formatTime, formatZone } from './format';
+import {
+  bucketConcurrency,
+  category,
+  describeCharacter,
+  formatAgo,
+  formatClock,
+  formatDuration,
+  formatSigned,
+  formatTime,
+  formatZone,
+} from './format';
 
 const utc = (text: string) => Date.parse(`${text}Z`);
 
@@ -37,6 +47,14 @@ describe('formatZone and describeCharacter', () => {
       ascClass: 'Fourth',
       deleted: true,
       onlineSecs: null,
+      savedMs: null,
+      map: '',
+      x: null,
+      y: null,
+      gold: null,
+      exp: null,
+      vending: false,
+      guild: '',
     });
     // Assert
     expect(zone).toEqual(['UTC+8', 'UTC-5:30']);
@@ -58,5 +76,32 @@ describe('bucketConcurrency', () => {
     // Assert
     expect(buckets.map((b) => b.count)).toEqual([0, 2, 1, 1]);
     expect(buckets.map((b) => b.atMs)).toEqual([0, 10, 20, 30]);
+  });
+});
+
+describe('formatClock and formatAgo', () => {
+  it('show seconds in the report time zone and a rough age', () => {
+    // Arrange
+    const at = utc('2026-12-07T16:20:05');
+    // Act
+    const shown = [
+      formatClock(at, 480),
+      formatAgo(at, at + 30_000),
+      formatAgo(at, at + 5 * 60_000),
+      formatAgo(at, at + 3 * 3_600_000),
+      formatAgo(at, at + 50 * 3_600_000),
+      formatAgo(null, at),
+    ];
+    // Assert
+    expect(shown).toEqual(['00:20:05', '刚刚', '5 分钟前', '3 小时前', '2 天前', '—']);
+  });
+});
+
+describe('formatSigned and category', () => {
+  it('sign gains and name unknown categories', () => {
+    // Act
+    const shown = [formatSigned(1200), formatSigned(-30), formatSigned(0), category('Combat').label, category('New').label];
+    // Assert
+    expect(shown).toEqual(['+1,200', '-30', '0', '战斗', 'New']);
   });
 });

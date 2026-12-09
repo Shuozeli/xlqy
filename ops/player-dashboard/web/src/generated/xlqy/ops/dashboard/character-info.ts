@@ -74,8 +74,52 @@ export class CharacterInfo {
     return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
   }
 
+  savedMs():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 18);
+    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+  }
+
+  map():string|null
+  map(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+  map(optionalEncoding?:any):string|Uint8Array|null {
+    const offset = this.bb!.__offset(this.bb_pos, 20);
+    return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+  }
+
+  x():number {
+    const offset = this.bb!.__offset(this.bb_pos, 22);
+    return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+  }
+
+  y():number {
+    const offset = this.bb!.__offset(this.bb_pos, 24);
+    return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+  }
+
+  gold():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 26);
+    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+  }
+
+  exp():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 28);
+    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+  }
+
+  vending():boolean {
+    const offset = this.bb!.__offset(this.bb_pos, 30);
+    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+  }
+
+  guild():string|null
+  guild(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+  guild(optionalEncoding?:any):string|Uint8Array|null {
+    const offset = this.bb!.__offset(this.bb_pos, 32);
+    return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+  }
+
   static startCharacterInfo(builder:flatbuffers.Builder) {
-    builder.startObject(7);
+    builder.startObject(15);
   }
 
   static addName(builder:flatbuffers.Builder, nameOffset:flatbuffers.Offset) {
@@ -106,12 +150,44 @@ export class CharacterInfo {
     builder.addFieldInt64(6, onlineSecs, BigInt('-1'));
   }
 
+  static addSavedMs(builder:flatbuffers.Builder, savedMs:bigint) {
+    builder.addFieldInt64(7, savedMs, BigInt('-1'));
+  }
+
+  static addMap(builder:flatbuffers.Builder, mapOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(8, mapOffset, 0);
+  }
+
+  static addX(builder:flatbuffers.Builder, x:number) {
+    builder.addFieldInt32(9, x, -1);
+  }
+
+  static addY(builder:flatbuffers.Builder, y:number) {
+    builder.addFieldInt32(10, y, -1);
+  }
+
+  static addGold(builder:flatbuffers.Builder, gold:bigint) {
+    builder.addFieldInt64(11, gold, BigInt('-1'));
+  }
+
+  static addExp(builder:flatbuffers.Builder, exp:bigint) {
+    builder.addFieldInt64(12, exp, BigInt('-1'));
+  }
+
+  static addVending(builder:flatbuffers.Builder, vending:boolean) {
+    builder.addFieldInt8(13, +vending, +false);
+  }
+
+  static addGuild(builder:flatbuffers.Builder, guildOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(14, guildOffset, 0);
+  }
+
   static endCharacterInfo(builder:flatbuffers.Builder):flatbuffers.Offset {
     const offset = builder.endObject();
     return offset;
   }
 
-  static createCharacterInfo(builder:flatbuffers.Builder, name:flatbuffers.Offset, account:flatbuffers.Offset, level:number, profession:flatbuffers.Offset, ascClass:flatbuffers.Offset, deleted:boolean, onlineSecs:bigint):flatbuffers.Offset {
+  static createCharacterInfo(builder:flatbuffers.Builder, name:flatbuffers.Offset, account:flatbuffers.Offset, level:number, profession:flatbuffers.Offset, ascClass:flatbuffers.Offset, deleted:boolean, onlineSecs:bigint, savedMs:bigint, map:flatbuffers.Offset, x:number, y:number, gold:bigint, exp:bigint, vending:boolean, guild:flatbuffers.Offset):flatbuffers.Offset {
     CharacterInfo.startCharacterInfo(builder);
     CharacterInfo.addName(builder, name);
     CharacterInfo.addAccount(builder, account);
@@ -120,6 +196,14 @@ export class CharacterInfo {
     CharacterInfo.addAscClass(builder, ascClass);
     CharacterInfo.addDeleted(builder, deleted);
     CharacterInfo.addOnlineSecs(builder, onlineSecs);
+    CharacterInfo.addSavedMs(builder, savedMs);
+    CharacterInfo.addMap(builder, map);
+    CharacterInfo.addX(builder, x);
+    CharacterInfo.addY(builder, y);
+    CharacterInfo.addGold(builder, gold);
+    CharacterInfo.addExp(builder, exp);
+    CharacterInfo.addVending(builder, vending);
+    CharacterInfo.addGuild(builder, guild);
     return CharacterInfo.endCharacterInfo(builder);
   }
 

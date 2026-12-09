@@ -31,64 +31,73 @@ export class CollectStatus {
     return 'xlqy.ops.dashboard.CollectStatus';
   }
 
-  ingestOkMs():bigint {
+  following():boolean {
     const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
   }
 
-  snapshotMs():bigint {
+  followSinceMs():bigint {
     const offset = this.bb!.__offset(this.bb_pos, 6);
     return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
   }
 
-  lastAttemptMs():bigint {
+  lastLineMs():bigint {
     const offset = this.bb!.__offset(this.bb_pos, 8);
+    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+  }
+
+  pollOkMs():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 10);
+    return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
+  }
+
+  pollSecs():number {
+    const offset = this.bb!.__offset(this.bb_pos, 12);
+    return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+  }
+
+  lastAttemptMs():bigint {
+    const offset = this.bb!.__offset(this.bb_pos, 14);
     return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('-1');
   }
 
   lastError():string|null
   lastError(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
   lastError(optionalEncoding?:any):string|Uint8Array|null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb!.__offset(this.bb_pos, 16);
     return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
   }
 
-  collecting():boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
-    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
-  }
-
-  intervalSecs():number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
-  }
-
   static startCollectStatus(builder:flatbuffers.Builder) {
-    builder.startObject(6);
+    builder.startObject(7);
   }
 
-  static addIngestOkMs(builder:flatbuffers.Builder, ingestOkMs:bigint) {
-    builder.addFieldInt64(0, ingestOkMs, BigInt('-1'));
+  static addFollowing(builder:flatbuffers.Builder, following:boolean) {
+    builder.addFieldInt8(0, +following, +false);
   }
 
-  static addSnapshotMs(builder:flatbuffers.Builder, snapshotMs:bigint) {
-    builder.addFieldInt64(1, snapshotMs, BigInt('-1'));
+  static addFollowSinceMs(builder:flatbuffers.Builder, followSinceMs:bigint) {
+    builder.addFieldInt64(1, followSinceMs, BigInt('-1'));
+  }
+
+  static addLastLineMs(builder:flatbuffers.Builder, lastLineMs:bigint) {
+    builder.addFieldInt64(2, lastLineMs, BigInt('-1'));
+  }
+
+  static addPollOkMs(builder:flatbuffers.Builder, pollOkMs:bigint) {
+    builder.addFieldInt64(3, pollOkMs, BigInt('-1'));
+  }
+
+  static addPollSecs(builder:flatbuffers.Builder, pollSecs:number) {
+    builder.addFieldInt32(4, pollSecs, 0);
   }
 
   static addLastAttemptMs(builder:flatbuffers.Builder, lastAttemptMs:bigint) {
-    builder.addFieldInt64(2, lastAttemptMs, BigInt('-1'));
+    builder.addFieldInt64(5, lastAttemptMs, BigInt('-1'));
   }
 
   static addLastError(builder:flatbuffers.Builder, lastErrorOffset:flatbuffers.Offset) {
-    builder.addFieldOffset(3, lastErrorOffset, 0);
-  }
-
-  static addCollecting(builder:flatbuffers.Builder, collecting:boolean) {
-    builder.addFieldInt8(4, +collecting, +false);
-  }
-
-  static addIntervalSecs(builder:flatbuffers.Builder, intervalSecs:number) {
-    builder.addFieldInt32(5, intervalSecs, 0);
+    builder.addFieldOffset(6, lastErrorOffset, 0);
   }
 
   static endCollectStatus(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -96,14 +105,15 @@ export class CollectStatus {
     return offset;
   }
 
-  static createCollectStatus(builder:flatbuffers.Builder, ingestOkMs:bigint, snapshotMs:bigint, lastAttemptMs:bigint, lastError:flatbuffers.Offset, collecting:boolean, intervalSecs:number):flatbuffers.Offset {
+  static createCollectStatus(builder:flatbuffers.Builder, following:boolean, followSinceMs:bigint, lastLineMs:bigint, pollOkMs:bigint, pollSecs:number, lastAttemptMs:bigint, lastError:flatbuffers.Offset):flatbuffers.Offset {
     CollectStatus.startCollectStatus(builder);
-    CollectStatus.addIngestOkMs(builder, ingestOkMs);
-    CollectStatus.addSnapshotMs(builder, snapshotMs);
+    CollectStatus.addFollowing(builder, following);
+    CollectStatus.addFollowSinceMs(builder, followSinceMs);
+    CollectStatus.addLastLineMs(builder, lastLineMs);
+    CollectStatus.addPollOkMs(builder, pollOkMs);
+    CollectStatus.addPollSecs(builder, pollSecs);
     CollectStatus.addLastAttemptMs(builder, lastAttemptMs);
     CollectStatus.addLastError(builder, lastError);
-    CollectStatus.addCollecting(builder, collecting);
-    CollectStatus.addIntervalSecs(builder, intervalSecs);
     return CollectStatus.endCollectStatus(builder);
   }
 

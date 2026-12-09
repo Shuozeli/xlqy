@@ -24,7 +24,8 @@ export default defineConfig({
   server: {
     host: process.env.TAILSCALE_IP || '127.0.0.1',
     proxy: {
-      '/api': process.env.DASHBOARD_API || 'http://127.0.0.1:9993',
+      // ws: the live socket goes through too.
+      '/api': { target: process.env.DASHBOARD_API || 'http://127.0.0.1:9993', ws: true },
     },
   },
   test: {

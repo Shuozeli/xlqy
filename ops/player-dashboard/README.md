@@ -1,44 +1,71 @@
-# Player activity dashboard
+# Player monitoring dashboard
 
-An operator page showing who plays and for how long. It is read-only toward
-the game host: it never writes there and never reads password columns.
+An operator page that shows, live, who is playing, what each player is doing,
+and the full history of every character. It is read-only toward the game
+host: it never writes there and never reads password columns.
 
-- **Rust service** (`src/`, axum): collects on a timer over SSH, keeps the
-  history in its own SQLite file, and serves the page and its data.
-- **Page** (`web/`, React + Vite + Mantine): tiles, charts and searchable
-  tables.
-- **Data:** one FlatBuffers `Report` (`schema/ops/player_dashboard.fbs`). The
-  repository's no-JSON rule holds: the server never answers JSON, and the
-  page's build fails on JSON files or JSON parsing.
+- **Rust service** (`src/`, axum): follows the server's journal live, reads
+  the save every few seconds over SSH, keeps everything in its own SQLite
+  file, and serves the page and its data.
+- **Page** (`web/`, React + Vite + Mantine): live player cards, an activity
+  feed, a history drawer for each character, charts and tables.
+- **Data:** FlatBuffers only (`schema/ops/player_dashboard.fbs`): a `Report`
+  for the page, pushed over a WebSocket as binary frames, and a
+  `PlayerDetail` per character. The repository's no-JSON rule holds: the
+  server never answers JSON, and the page's build fails on JSON files or
+  JSON parsing.
 
 ## What the page shows
 
 - **Tiles:** online now; active accounts today (and yesterday); active
   accounts over 7 days; new characters over 7 days; total accounts and
   characters in the save.
-- **概览 tab:**
-  - who is online, with map and time online;
-  - daily active accounts and the peak at once each day;
-  - daily play hours;
-  - players at once over the last 48 hours.
-- **账号 tab:** accounts of the last 7 days, searchable, with each
-  character's level, profession and rebirth tier, plus play time over 24
-  hours and 7 days, sessions, last seen and first seen.
-- **会话 tab:** sessions of the last 48 hours, searchable, with maps visited
-  and how each ended.
+- **实时 tab:**
+  - one card per online player: what they are doing (挂机, 打怪, 做任务,
+    买卖, 强化装备, 摆摊, 走动, 死亡, 空闲) and for how long, the monsters
+    they are fighting, their map and position, kills of the last 10
+    minutes, experience and net gold of the last hour, and their latest
+    日志 lines;
+  - 实时动态: every player's 日志 as it happens, filterable by category and
+    searchable.
+- **统计 tab:** daily active accounts and the peak at once, daily play
+  hours, and players at once over the last 48 hours.
+- **玩家 tab:** accounts of the last 7 days, searchable.
+- **上线记录 tab:** sessions of the last 48 hours: one row per stint from
+  entering the world to leaving it, with the maps visited and how it ended.
 - **被拒绝的登录 tab:** refused logins by reason and day.
+- **Player drawer** (click any character name):
+  - where the character is, gold, experience, guild, total time online;
+  - 日志: every entry ever seen, newest first, by category, with older pages
+    on demand;
+  - the last 7 days: time online, kills by monster with experience, items
+    gained, gold in and out, level and gold over time;
+  - its sessions of the last 30 days.
 
-The page reloads its data every minute, and **立即刷新** asks the service to
-collect now (at most once every 20 seconds).
+The page holds a WebSocket to the service and redraws whenever the history
+changes. It falls back to fetching every 30 seconds while the socket is
+down. **立即刷新** reads the save now (at most once every 5 seconds).
 
-## How the numbers are made
+## Where the numbers come from
 
-- **Server log.** The game server's journal lines at info level are fetched
-  over SSH: enter, saved, left, taken over, resumed, refused, server start
-  and stop. Each fetch resumes from the last journald cursor.
-- **Save snapshot.** `sqlite3 -readonly -ascii` queries read each character's
-  account, level, profession, rebirth tier, online time and last save, plus
-  the account count.
+- **Server journal, followed live.** `journalctl -f -o export`, filtered on
+  the host with `--grep` to the lines the dashboard knows: enter, saved,
+  left, taken over, resumed, refused, server start and stop. It resumes
+  from the last journald cursor and reconnects after a growing pause.
+- **The save, read every `--poll-secs` (default 10).** One `sqlite3
+  -readonly -ascii` query sends the save revision and 日志 sequence the
+  dashboard already holds of every character. The host parses only the
+  characters whose save changed, and returns their state and only their
+  new 日志 entries. Every 5 minutes a full read also notices deleted
+  characters.
+  - The 日志 is the game's own per-character event log (kills, pickups,
+    items, shop, trades, 强化, quests, level-ups, deaths, gold, 挂机). The
+    save keeps its newest 1,000 entries; the dashboard keeps every entry
+    it has seen.
+  - It reads the 日志 only at schema version 1; any other version is
+    reported as an error and none of its entries are copied.
+  - The game saves a character after most actions, so the save is close to
+    live.
 - **Sessions.**
   - A session runs from entering the world to the line that ends the
     connection: saved, left, taken over, saving for a restart, or offline
@@ -47,8 +74,12 @@ collect now (at most once every 20 seconds).
     crash undercounts instead of overcounting.
   - When an account enters with another character, the previous session
     ends.
-  - Characters are linked to accounts from the snapshot, or from a resume
-    line just before the character enters.
+  - Characters are linked to accounts from the save, or from a resume line
+    just before the character enters.
+- **What a player is doing** comes from its 日志 since it logged in: a
+  running 挂机 assistant, then the newest entry of the last 3 minutes
+  (kill, quest, shop or trade, 强化), then a position change in the last 2
+  minutes; a recent death or a vending stall wins over all of them.
 - **Days.** Days use `--tz-offset-minutes`, default 480 (UTC+8).
 
 ## Use
@@ -59,33 +90,41 @@ cd .. && cargo build --release
 
 # first run: give where the live journal starts (UTC, with the suffix)
 target/release/xlqy-player-dashboard --db history.sqlite3 serve \
-  --bind 100.64.0.10:9993 --web-dir web/dist \
-  --ssh "ssh -o BatchMode=yes game-host" --since "2026-01-01 00:00:00 UTC"
+  --bind 100.64.0.10:9993 --web-dir web/dist --since "2026-01-01 00:00:00 UTC" \
+  --ssh "ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=%d/.ssh/dash-%C -o ControlPersist=10m game-host"
 
 # optional: history from a previous host; a bounded backfill keeps the cursor
 target/release/xlqy-player-dashboard --db history.sqlite3 ingest --source old-host \
   --ssh "ssh old-host" --since "2025-12-01 00:00:00 UTC" --until "2026-01-01 00:00:00 UTC"
 ```
 
+- **SSH connection sharing.** Give `ControlMaster`/`ControlPersist` as above:
+  the save is read every 10 seconds, and a shared connection makes each read
+  one round trip instead of a new login.
 - **Time zone of `--since` and `--until`.** `journalctl` reads them in the
   game host's time zone unless they end in `UTC`.
-- **Binding.** `--bind` must be a private network address: the report lists
-  account and character names.
-- **Other commands.** `snapshot` copies the character list once. `report
-  --out FILE` writes the current report.
+- **Binding.** `--bind` must be a private network address: the data names
+  accounts and characters. The WebSocket also refuses pages of another
+  origin.
+- **Other commands.** `poll [--full]` reads the save once. `report --out
+  FILE` writes the current report.
 
 ## Develop and test
 
 ```sh
-cargo test --release            # parsing, sessions, report, HTTP, bindings
+cargo test --release            # sessions, save poll SQL, journal export, 日志, report, HTTP, WebSocket, bindings
 cd web && pnpm run check        # types, tests, build, no-JSON gate
 ```
 
+- **Save poll SQL.** `src/collect/tests.rs` runs the real query on an
+  SQLite file shaped like the save, through a fake remote that prints rows
+  the way `sqlite3 -ascii` does.
 - **Generated TypeScript.** `web/src/generated/` is generated from the schema
   by flatc-rs, the same compiler the Rust side uses. After a schema change,
   run `UPDATE_TS_BINDINGS=1 cargo test --release --test ts_bindings`.
-- **Sample report.** `web/src/fixtures/sample-report.bin` is a report the
-  Rust tests encode; the page's tests decode it. Regenerate it with
-  `UPDATE_FIXTURES=1 cargo test --release sample_report_fixture`.
+- **Sample bodies.** `web/src/fixtures/sample-report.bin` and
+  `sample-detail.bin` are encoded by the Rust tests and decoded by the
+  page's tests. Regenerate them with
+  `UPDATE_FIXTURES=1 cargo test --release sample_fixtures`.
 - **Development server.** `pnpm dev` serves the page with `/api` proxied to
-  `DASHBOARD_API` (default `http://127.0.0.1:9993`).
+  `DASHBOARD_API` (default `http://127.0.0.1:9993`), the live socket included.
