@@ -51,6 +51,15 @@ changed and returns only new entries.
 - **Rejected:** a full read every 10 s, which would parse about 2 MB of JSON
   on a small game host each time; and a full read every 5 minutes only,
   which is not live.
+- **Read as the server's account, not root (2026-12-09).** The first build
+  read the save as root. The server opens a SQLite connection per write, so
+  the save's `-wal` and `-shm` files come and go; when the root reader
+  recreated them, a server write could hit the moment before SQLite handed
+  them to `xlqy`. In production two save batches failed that way with
+  "unable to open database file", and the next restart exited with that
+  error. Both characters were saved again within minutes, so no progress
+  was lost. The read now runs through `setpriv --reuid xlqy` and waits up to 5 s
+  for a lock.
 
 ### 3. Follow the journal instead of re-reading it
 

@@ -77,6 +77,12 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
   characters whose save changed, and returns their state and only their
   new 日志 entries. Every 5 minutes a full read also notices deleted
   characters.
+  - The read runs as the game server's account (`--save-owner`, default
+    `xlqy`, through `setpriv`, so the SSH login is root). The server opens
+    a new SQLite connection for each write, so the save's `-wal` and
+    `-shm` files come and go; a reader running as root that recreates
+    them leaves a moment where the server cannot open them, and that write
+    fails. The reader also waits up to 5 s for a lock instead of failing.
   - The 日志 is the game's own per-character event log (kills, pickups,
     items, shop, trades, 强化, quests, level-ups, deaths, gold, 挂机). The
     save keeps its newest 1,000 entries; the dashboard keeps every entry
@@ -126,6 +132,9 @@ target/release/xlqy-player-dashboard --db history.sqlite3 ingest --source old-ho
 - **Binding.** `--bind` must be a private network address: the data names
   accounts and characters. The WebSocket also refuses pages of another
   origin.
+- **Save options.** `--save` (default `/var/lib/xlqy/save.sqlite3`) and
+  `--save-owner` (default `xlqy`; give `""` when the SSH login already is
+  the server's account).
 - **Other commands.** `poll [--full]` reads the save once. `report --out
   FILE` writes the current report.
 

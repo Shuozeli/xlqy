@@ -345,8 +345,37 @@ pub fn poll_sql(known: &[Known], full: bool) -> String {
     format!("{characters} {entries} SELECT 'A', count(*) FROM accounts;")
 }
 
-pub fn poll_command(save_path: &str, known: &[Known], full: bool) -> String {
-    format!("sqlite3 -readonly -ascii -noheader {} {}", sh_quote(save_path), sh_quote(&poll_sql(known, full)))
+/// The game's SQLite save on the host, and the account the game server runs
+/// as (`owner`).
+///
+/// The server opens a fresh connection for each write, so the save's `-wal`
+/// and `-shm` files come and go. A reader running as root that opens the save
+/// while they are gone creates them as root and only then hands them to the
+/// owner; a server write in that gap fails with "unable to open database
+/// file", and that save is lost. So the read runs as `owner` (`setpriv`,
+/// the SSH login being root; unlike `runuser` it opens no PAM session, so it
+/// writes nothing to the host's journal); `None` when the login already is
+/// the owner.
+#[derive(Debug, Clone)]
+pub struct Save {
+    pub path: String,
+    pub owner: Option<String>,
+}
+
+/// How long the reader waits for a lock the server holds before giving up.
+const READ_BUSY_TIMEOUT_MS: u32 = 5_000;
+
+pub fn poll_command(save: &Save, known: &[Known], full: bool) -> String {
+    let as_owner = save.owner.as_deref().map_or(String::new(), |owner| {
+        let owner = sh_quote(owner);
+        format!("setpriv --reuid {owner} --regid {owner} --init-groups -- ")
+    });
+    format!(
+        "{as_owner}sqlite3 -readonly -ascii -noheader -cmd {} {} {}",
+        sh_quote(&format!(".timeout {READ_BUSY_TIMEOUT_MS}")),
+        sh_quote(&save.path),
+        sh_quote(&poll_sql(known, full))
+    )
 }
 
 fn records(text: &str) -> impl Iterator<Item = Vec<&str>> {
@@ -423,9 +452,9 @@ pub fn parse_poll(text: &str, full: bool) -> Result<Poll> {
 /// Characters whose 日志 has an unknown schema version keep their state but
 /// none of their entries (the poll never selects them), and are reported in
 /// the error.
-pub async fn poll(store: &Mutex<Store>, remote: &impl Remote, save_path: &str, full: bool) -> Result<Applied> {
+pub async fn poll(store: &Mutex<Store>, remote: &impl Remote, save: &Save, full: bool) -> Result<Applied> {
     let known = store.lock().unwrap().known()?;
-    let text = remote.run(&poll_command(save_path, &known, full)).await?;
+    let text = remote.run(&poll_command(save, &known, full)).await?;
     let mut poll = parse_poll(&text, full)?;
     let mut unreadable = Vec::new();
     for c in &mut poll.characters {

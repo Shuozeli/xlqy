@@ -62,7 +62,7 @@ pub struct Collector {
     pub remote: Ssh,
     pub source: String,
     pub unit: String,
-    pub save_path: String,
+    pub save: collect::Save,
 }
 
 pub struct App {
@@ -203,7 +203,7 @@ impl App {
             }
             status.last_attempt_ms = Some(started);
         }
-        let result = collect::poll(&self.store, &collector.remote, &collector.save_path, full).await;
+        let result = collect::poll(&self.store, &collector.remote, &collector.save, full).await;
         if full {
             let cutoff = started - PRESENCE_DAYS * DAY_MS;
             if let Err(error) = self.store.lock().unwrap().prune_presence(cutoff) {
