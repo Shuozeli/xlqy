@@ -1,0 +1,109 @@
+// Player activity dashboard (ops/player-dashboard): the body of
+// `GET /api/report` and `POST /api/refresh`. Times are Unix milliseconds
+// (UTC); -1 means "none". Durations are milliseconds.
+
+namespace xlqy.ops.dashboard;
+
+// How a session ended.
+enum SessionEnd : ubyte {
+  Online = 0,       // still in the world
+  Save = 1,         // left and saved
+  Leave = 2,        // the connection ended
+  Takeover = 3,     // a newer login took the account over
+  RestartSave = 4,  // saved for a server restart
+  TrustEnd = 5,     // offline trust expired
+  Server = 6,       // the server process ended
+  Switch = 7,       // the account entered with another character
+}
+
+// One character of the save snapshot.
+table CharacterInfo {
+  name: string;
+  account: string;
+  level: int = -1;
+  profession: string;   // Buddhist, Taoist, Scholar
+  asc_class: string;    // Mortal, First .. Fifth
+  deleted: bool;
+  online_secs: long = -1;
+}
+
+// From a character entering the world to the line that ended its connection.
+table Session {
+  character: string;
+  account: string;
+  start_ms: long;
+  end_ms: long = -1;
+  end: SessionEnd;
+  maps: [string];
+}
+
+// One local day (Report.tz_offset_minutes).
+table Day {
+  start_ms: long;
+  active_accounts: uint;
+  active_characters: uint;
+  play_ms: long;
+  peak: uint;
+  new_characters: [string];
+}
+
+struct ConcurrencyPoint {
+  at_ms: long;
+  count: uint;
+}
+
+// An account that played in the last 7 days.
+table Account {
+  account: string;
+  characters: [string];
+  play_24h_ms: long;
+  play_7d_ms: long;
+  sessions_7d: uint;
+  last_seen_ms: long;
+  first_seen_ms: long;
+  online: bool;
+}
+
+// Refused logins of one reason, one count per Report.refusal_days entry.
+table Refusal {
+  reason: string;
+  counts: [uint];
+}
+
+table CollectStatus {
+  ingest_ok_ms: long = -1;
+  snapshot_ms: long = -1;
+  last_attempt_ms: long = -1;
+  last_error: string;
+  collecting: bool;
+  interval_secs: uint;
+}
+
+table Report {
+  generated_ms: long;
+  tz_offset_minutes: int;
+  history_start_ms: long = -1;
+  last_event_ms: long = -1;
+  status: CollectStatus;
+  accounts_total: int = -1;
+  characters_total: uint;
+  characters: [CharacterInfo];
+  online: [Session];
+  active_today: uint;
+  active_yesterday: uint;
+  active_7d: uint;
+  new_characters_7d: uint;
+  days: [Day];
+  concurrency_start_ms: long;
+  concurrency_end_ms: long;
+  concurrency: [ConcurrencyPoint];
+  peak_48h: uint;
+  peak_48h_at_ms: long = -1;
+  accounts: [Account];
+  sessions: [Session];
+  refusal_days: [long];
+  refusals: [Refusal];
+}
+
+file_identifier "XPDR";
+root_type Report;

@@ -84,6 +84,17 @@ minutes = 3
 ci_job = "rust-dist-launcher-client"
 
 [[suite]]
+id = "ops-player-dashboard"
+tier = "pr"
+category = "tools"
+title = "Player dashboard (Rust): log parsing, sessions, report encoding, HTTP no-JSON guard, generated TypeScript freshness"
+cwd = "ops/player-dashboard"
+run = [["cargo", "test", "--release"]]
+needs = ["cargo"]
+minutes = 3
+ci_job = "rust-dist-launcher-client"
+
+[[suite]]
 id = "desktop-electron"
 tier = "pr"
 category = "frontend"
@@ -147,6 +158,20 @@ run = [
 ]
 needs = ["pnpm", "node"]
 minutes = 1
+ci_job = "javascript"
+
+[[suite]]
+id = "ops-player-dashboard-web"
+tier = "pr"
+category = "tools"
+title = "Player dashboard page (React + Mantine): decoding the Rust-encoded report, rendering, build, no-JSON gate"
+cwd = "ops/player-dashboard/web"
+run = [
+  ["pnpm", "install", "--frozen-lockfile"],
+  ["pnpm", "run", "check"],
+]
+needs = ["pnpm", "node"]
+minutes = 2
 ci_job = "javascript"
 
 [[suite]]

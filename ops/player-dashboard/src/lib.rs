@@ -1,0 +1,18 @@
+//! Read-only player activity dashboard for the game server.
+//!
+//! * `collect` fetches the server's journal and a save snapshot over SSH.
+//! * `store` keeps the history in a local SQLite file.
+//! * `activity` turns log lines into sessions and figures.
+//! * `report` encodes one FlatBuffers `Report` (`schema/ops/player_dashboard.fbs`).
+//! * `web` serves the React page and `/api/report` (binary, never JSON).
+
+pub mod activity;
+pub mod collect;
+pub mod report;
+pub mod store;
+pub mod web;
+
+#[allow(clippy::all, dead_code, unused_imports, non_snake_case, non_camel_case_types)]
+pub mod fbs {
+    include!(concat!(env!("OUT_DIR"), "/player_dashboard_generated.rs"));
+}
